@@ -884,21 +884,7 @@
             "provider": "rows-pipeline",
             "source": "criticality-assessment-row",
             "args": { "id": "param:id" },
-            "stages": [
-              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
-                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
-                }
-              },
-              {
-                "compute": {
-                  "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
-                }
-              },
-              { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
-            ]
+            "stages": [{ "stages": "criticality-assessment-queue" }]
           },
           "criticality-assessment-history": {
             "title": { "fa": "ارزیابی‌های دیگر همین تجهیز", "en": "Other assessments of the same equipment" },
@@ -909,19 +895,7 @@
             "stages": [
               { "join": { "source": "criticality-assessment-row", "args": { "id": "param:id" }, "columns": { "shownId": "id", "shownEquipmentId": "equipmentId" } } },
               { "where": "row.equipmentId == row.shownEquipmentId and row.id != row.shownId" },
-              { "join": { "source": "criticality-assessment-classes", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClass": "name" }, "default": "" } },
-              {
-                "compute": {
-                  "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))",
-                  "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
-                }
-              },
-              {
-                "compute": {
-                  "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-a-from'], 'A', if(row.calculatedMaxScore >= settings['reliability.settings']['criticality-b-from'], 'B', 'C')))"
-                }
-              },
-              { "texts": { "statusText": { "of": "state", "texts": "reliability.criticality-assessment.state" } } }
+              { "stages": "criticality-assessment-queue" }
             ]
           },
           "criticality-assessment-evidence": {

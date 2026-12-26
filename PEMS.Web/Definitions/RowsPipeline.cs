@@ -43,9 +43,9 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : IGridDat
     /// <summary>The stage that reads another source: a join or a union.</summary>
     private static JsonObject? Reads(JsonNode? stage) => (stage?["join"] ?? stage?["union"]) as JsonObject;
 
-    /// <summary>The sources a request reads: its own and the ones of its join and union stages.</summary>
+    /// <summary>The sources a request reads: its own, the ones of its join and union stages, and a shared list of stages that could not be put in (SCRUM-1427), so that one is refused.</summary>
     public static IReadOnlyList<string> Sources(IReadOnlyDictionary<string, string?> parameters)
-        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str(Reads(s)?["source"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        => Stages(parameters).OfType<JsonObject>().Select(s => EntityJson.Str(Reads(s)?["source"] ?? s["stages"])).Prepend(parameters.GetValueOrDefault("source")).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
     {

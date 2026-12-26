@@ -423,7 +423,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (!await AllowedAsync(key, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
-            var parameters = ParametersOf(root["parameters"], provider, under);
+            var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.WithStagesAsync(root["parameters"], ct), provider, under);   // SCRUM-1427: the sources of shared stages count too
             if (!await gate.MayAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), culture, roles, userName, parameters), ct)) return DataStatus.Forbidden;
         }
         return DataStatus.Ok;

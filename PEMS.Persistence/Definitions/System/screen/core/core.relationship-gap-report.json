@@ -12,25 +12,12 @@
     "fa": "گزارش شکاف روابط"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "relationship-gap-report",
-      "origin": {
-        "kind": "page",
-        "key": "relationship-gap-report"
-      }
-    },
+    "screen": { "module": "core", "slug": "relationship-gap-report", "origin": { "kind": "page", "key": "relationship-gap-report" } },
     "pages": {
       "relationship-gap-report": {
         "version": 1,
-        "title": {
-          "en": "Relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
-        "description": {
-          "en": "Relationship gap report",
-          "fa": "گزارش شکاف روابط"
-        },
+        "title": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
+        "description": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
         "payload": {
           "layout": "list-page",
           "route": "relationship-gap-report",
@@ -41,83 +28,21 @@
             "idField": "equipmentId",
             "viewsKey": "relationship-gaps",
             "columns": [
-              {
-                "key": "tagNumber",
-                "width": 140
-              },
-              {
-                "key": "name",
-                "width": 220
-              },
-              {
-                "key": "area",
-                "header": {
-                  "en": "Area",
-                  "fa": "ناحیه"
-                },
-                "width": 110
-              },
-              {
-                "key": "disciplineName",
-                "header": {
-                  "en": "Discipline",
-                  "fa": "دیسیپلین"
-                },
-                "width": 130
-              },
-              {
-                "key": "hasDocuments",
-                "header": {
-                  "en": "Documents",
-                  "fa": "مدارک"
-                },
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "hasVdrItems",
-                "header": {
-                  "en": "VDR",
-                  "fa": "VDR"
-                },
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "hasMR",
-                "header": {
-                  "en": "MR",
-                  "fa": "MR"
-                },
-                "width": 90,
-                "type": "bool"
-              },
-              {
-                "key": "hasWorkOrders",
-                "header": {
-                  "en": "Work orders",
-                  "fa": "دستور کار"
-                },
-                "width": 90,
-                "type": "bool"
-              },
+              { "key": "tagNumber", "width": 140 },
+              { "key": "name", "width": 220 },
+              { "key": "area", "header": { "en": "Area", "fa": "ناحیه" }, "width": 110 },
+              { "key": "disciplineName", "header": { "en": "Discipline", "fa": "دیسیپلین" }, "width": 130 },
+              { "key": "hasDocuments", "header": { "en": "Documents", "fa": "مدارک" }, "width": 90, "type": "bool" },
+              { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "VDR" }, "width": 90, "type": "bool" },
+              { "key": "hasMR", "header": { "en": "MR", "fa": "MR" }, "width": 90, "type": "bool" },
+              { "key": "hasWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "width": 90, "type": "bool" },
               {
                 "key": "_actions",
                 "type": "actions",
                 "width": 120,
                 "sortable": false,
                 "filterable": false,
-                "actions": [
-                  {
-                    "key": "explore",
-                    "label": {
-                      "en": "Explore",
-                      "fa": "کاوش"
-                    },
-                    "url": "/p/relationship-explorer?kind=equipment&id={id}",
-                    "method": "get"
-                  }
-                ]
+                "actions": [{ "key": "explore", "label": { "en": "Explore", "fa": "کاوش" }, "url": "/p/relationship-explorer?kind=equipment&id={id}", "method": "get" }]
               }
             ],
             "variant": "minimal",
@@ -130,34 +55,19 @@
     "sources": {
       "relationship-gap-items": {
         "version": 1,
-        "title": {
-          "en": "Equipment that is not fully linked",
-          "fa": "تجهیزهایی که کامل وصل نیستند"
-        },
-        "description": {
-          "en": "Equipment that is not fully linked",
-          "fa": "تجهیزهایی که کامل وصل نیستند"
-        },
+        "title": { "en": "Equipment that is not fully linked", "fa": "تجهیزهایی که کامل وصل نیستند" },
+        "description": { "en": "Equipment that is not fully linked", "fa": "تجهیزهایی که کامل وصل نیستند" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "Relationship.View",
           "parameters": {
             "source": "relationship-gap-rows",
-            "args": {
-              "projectId": "param:projectId?"
-            },
+            "args": { "projectId": "param:projectId?" },
             "maxRows": 50000,
             "stages": [
-              {
-                "where": "row.linked < 4"
-              },
-              {
-                "sort": [
-                  "area",
-                  "tagNumber"
-                ]
-              },
+              { "where": "row.linked < 4" },
+              { "sort": ["area", "tagNumber"] },
               {
                 "select": {
                   "equipmentId": "equipmentId",
@@ -178,14 +88,8 @@
       },
       "relationship-document-counts": {
         "version": 1,
-        "title": {
-          "en": "Engineering documents per equipment",
-          "fa": "مدارک مهندسی هر تجهیز"
-        },
-        "description": {
-          "en": "Engineering documents per equipment",
-          "fa": "مدارک مهندسی هر تجهیز"
-        },
+        "title": { "en": "Engineering documents per equipment", "fa": "مدارک مهندسی هر تجهیز" },
+        "description": { "en": "Engineering documents per equipment", "fa": "مدارک مهندسی هر تجهیز" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -200,47 +104,23 @@
       },
       "relationship-vendor-document-counts": {
         "version": 1,
-        "title": {
-          "en": "Vendor documents per equipment",
-          "fa": "مدارک فروشنده‌ی هر تجهیز"
-        },
-        "description": {
-          "en": "Vendor documents per equipment",
-          "fa": "مدارک فروشنده‌ی هر تجهیز"
-        },
+        "title": { "en": "Vendor documents per equipment", "fa": "مدارک فروشنده‌ی هر تجهیز" },
+        "description": { "en": "Vendor documents per equipment", "fa": "مدارک فروشنده‌ی هر تجهیز" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
             "recordType": "vdr.item",
-            "where": {
-              "is-active": true,
-              "equipment": {
-                "null": false
-              }
-            },
-            "groupBy": [
-              "equipment"
-            ],
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ]
+            "where": { "is-active": true, "equipment": { "null": false } },
+            "groupBy": ["equipment"],
+            "measures": [{ "name": "count", "fn": "count" }]
           }
         }
       },
       "relationship-requisition-counts": {
         "version": 1,
-        "title": {
-          "en": "Requisitions per equipment tag",
-          "fa": "درخواست‌های خرید هر تگ"
-        },
-        "description": {
-          "en": "Requisitions per equipment tag",
-          "fa": "درخواست‌های خرید هر تگ"
-        },
+        "title": { "en": "Requisitions per equipment tag", "fa": "درخواست‌های خرید هر تگ" },
+        "description": { "en": "Requisitions per equipment tag", "fa": "درخواست‌های خرید هر تگ" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -255,93 +135,32 @@
       },
       "relationship-work-order-counts": {
         "version": 1,
-        "title": {
-          "en": "Work orders per equipment",
-          "fa": "دستورکارهای هر تجهیز"
-        },
-        "description": {
-          "en": "Work orders per equipment",
-          "fa": "دستورکارهای هر تجهیز"
-        },
+        "title": { "en": "Work orders per equipment", "fa": "دستورکارهای هر تجهیز" },
+        "description": { "en": "Work orders per equipment", "fa": "دستورکارهای هر تجهیز" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "work.work-order",
-            "groupBy": "equipment",
-            "as": { "equipmentId": "equipment" },
-            "measures": [{ "name": "count", "fn": "count" }]
-          }
+          "parameters": { "recordType": "work.work-order", "groupBy": "equipment", "as": { "equipmentId": "equipment" }, "measures": [{ "name": "count", "fn": "count" }] }
         }
       },
       "relationship-gap-rows": {
         "version": 1,
-        "title": {
-          "en": "What each equipment is linked to",
-          "fa": "هر تجهیز به چه چیزهایی وصل است"
-        },
-        "description": {
-          "en": "What each equipment is linked to",
-          "fa": "هر تجهیز به چه چیزهایی وصل است"
-        },
+        "title": { "en": "What each equipment is linked to", "fa": "هر تجهیز به چه چیزهایی وصل است" },
+        "description": { "en": "What each equipment is linked to", "fa": "هر تجهیز به چه چیزهایی وصل است" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "parameters": {
             "source": "relationship-equipment-rows",
-            "args": {
-              "projectId": "param:projectId?"
-            },
+            "args": { "projectId": "param:projectId?" },
             "maxRows": 50000,
             "stages": [
+              { "join": { "source": "relationship-document-counts", "match": { "id": "equipmentId" }, "columns": { "documents": "count" }, "default": 0 } },
+              { "join": { "source": "relationship-vendor-document-counts", "match": { "id": "equipment" }, "columns": { "vendorDocuments": "count" }, "default": 0 } },
               {
-                "join": {
-                  "source": "relationship-document-counts",
-                  "match": {
-                    "id": "equipmentId"
-                  },
-                  "columns": {
-                    "documents": "count"
-                  },
-                  "default": 0
-                }
+                "join": { "source": "relationship-requisition-counts", "match": { "tagNumber": "equipmentTagNumber" }, "columns": { "requisitions": "count" }, "default": 0 }
               },
-              {
-                "join": {
-                  "source": "relationship-vendor-document-counts",
-                  "match": {
-                    "id": "equipment"
-                  },
-                  "columns": {
-                    "vendorDocuments": "count"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "relationship-requisition-counts",
-                  "match": {
-                    "tagNumber": "equipmentTagNumber"
-                  },
-                  "columns": {
-                    "requisitions": "count"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "relationship-work-order-counts",
-                  "match": {
-                    "id": "equipmentId"
-                  },
-                  "columns": {
-                    "workOrders": "count"
-                  },
-                  "default": 0
-                }
-              },
+              { "join": { "source": "relationship-work-order-counts", "match": { "id": "equipmentId" }, "columns": { "workOrders": "count" }, "default": 0 } },
               {
                 "compute": {
                   "equipmentId": "row.id",
@@ -358,44 +177,25 @@
       },
       "relationship-gap-report": {
         "version": 1,
-        "title": {
-          "en": "Totals of the relationship gap report",
-          "fa": "جمع‌های گزارش شکاف روابط"
-        },
-        "description": {
-          "en": "Totals of the relationship gap report",
-          "fa": "جمع‌های گزارش شکاف روابط"
-        },
+        "title": { "en": "Totals of the relationship gap report", "fa": "جمع‌های گزارش شکاف روابط" },
+        "description": { "en": "Totals of the relationship gap report", "fa": "جمع‌های گزارش شکاف روابط" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "Relationship.View",
           "parameters": {
             "source": "relationship-gap-rows",
-            "args": {
-              "projectId": "param:projectId?"
-            },
+            "args": { "projectId": "param:projectId?" },
             "maxRows": 50000,
             "stages": [
               {
                 "group": {
                   "by": [],
                   "measures": {
-                    "totalEquipmentCount": {
-                      "calc": "count"
-                    },
-                    "fullyLinkedCount": {
-                      "calc": "count",
-                      "when": "row.linked == 4"
-                    },
-                    "partiallyLinkedCount": {
-                      "calc": "count",
-                      "when": "row.linked > 0 and row.linked < 4"
-                    },
-                    "unlinkedCount": {
-                      "calc": "count",
-                      "when": "row.linked == 0"
-                    }
+                    "totalEquipmentCount": { "calc": "count" },
+                    "fullyLinkedCount": { "calc": "count", "when": "row.linked == 4" },
+                    "partiallyLinkedCount": { "calc": "count", "when": "row.linked > 0 and row.linked < 4" },
+                    "unlinkedCount": { "calc": "count", "when": "row.linked == 0" }
                   }
                 }
               }

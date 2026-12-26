@@ -17,7 +17,16 @@ public static class ShippedSettings
 
     /// <summary>The payload of a source or an action as it runs: its settings and named texts filled in.</summary>
     public static JsonObject Filled(JsonObject payload)
-        => (JsonObject)ParameterSettings.WithTexts(ParameterSettings.Filled(payload, (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field)), TextsOf);
+        => (JsonObject)ParameterSettings.WithTexts(ParameterSettings.Filled(WithStages(payload), (model, field) => Of(model).GetValueOrDefault(model)?.GetValueOrDefault(field)), TextsOf);
+
+    /// <summary>SCRUM-1427: the payload with the stages it takes from other shipped sources.</summary>
+    private static JsonObject WithStages(JsonObject payload)
+    {
+        if (ParameterSettings.SharedStages(payload["parameters"]).Count == 0) return payload;
+        var filled = (JsonObject)payload.DeepClone();
+        filled["parameters"] = ParameterSettings.WithStages(payload["parameters"]!, source => ParameterSettings.StagesOf(ShippedDefinitions.Payload("data-source", source))!);
+        return filled;
+    }
 
     /// <summary>SCRUM-1426: the titles of the choices or statuses of a shipped field (<c>module.model.field</c>, with <c>.stored</c> for the words of the table); null when it has none.</summary>
     public static JsonObject? TextsOf(string named)

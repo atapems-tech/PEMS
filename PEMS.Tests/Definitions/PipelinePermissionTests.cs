@@ -46,12 +46,33 @@ public sealed class PipelinePermissionTests
         var (asking, plain) = (new AskingRows(), new Rows("plain"));
         var services = new ServiceCollection();
         services.AddSingleton<IGridDataProvider>(asking).AddSingleton<IGridDataProvider>(plain).AddSingleton<IGridDataProvider>(sp => new RowsPipelineProvider(sp.GetRequiredService<IServiceScopeFactory>()));
-        services.AddSingleton<IDefinitionStore>(new Store(sources)).AddSingleton<IDefinitionAccess>(new Holds(held)).AddScoped<DataSourceExecutor>();
+        services.AddSingleton<IDefinitionStore>(new Store(sources)).AddSingleton<IDefinitionAccess>(new Holds(held)).AddScoped<ParameterSettings>().AddScoped<DataSourceExecutor>();
         await using var provider = services.BuildServiceProvider();
         // a permission named by the request never reaches the parameters
         var asked = new Dictionary<string, string?> { ["permission"] = "Asked.View" };
         var result = await provider.GetRequiredService<DataSourceExecutor>().QueryAsync(key, asked, "en", ["R"], "sara");
+        Assert.Equal(result.Status == DataStatus.Ok, await provider.GetRequiredService<DataSourceExecutor>().AccessAsync(key, "en", ["R"], "sara") == DataStatus.Ok);   // the access check says what the run does
         return (result.Status, asking, plain);
+    }
+
+    /// <summary>SCRUM-1427: a shared list of stages brings the rights of the sources it reads, and one that is not there refuses the run instead of leaving its stages out.</summary>
+    [Fact]
+    public async Task Shared_stages_are_read_and_refused_as_stages_of_the_pipeline_itself()
+    {
+        (string, string)[] sources =
+        [
+            ("rows", """{ "kind": "grid", "provider": "asking" }"""), ("secret", """{ "kind": "grid", "provider": "asking", "permission": "Secret.View" }"""), ("open", """{ "kind": "grid", "provider": "asking" }"""),
+            ("ending", """{ "kind": "grid", "provider": "rows-pipeline", "parameters": { "source": "rows", "stages": [ { "join": { "source": "open", "match": { "id": "id" }, "columns": { "a": "id" } } } ] } }"""),
+            ("closed-ending", """{ "kind": "grid", "provider": "rows-pipeline", "parameters": { "source": "rows", "stages": [ { "join": { "source": "secret", "match": { "id": "id" }, "columns": { "a": "id" } } } ] } }"""),
+            ("page", """{ "kind": "grid", "provider": "rows-pipeline", "permission": "Shop.View", "parameters": { "source": "rows", "permission": "Shop.View", "stages": [ { "stages": "ending" } ] } }"""),
+            ("closed", """{ "kind": "grid", "provider": "rows-pipeline", "permission": "Shop.View", "parameters": { "source": "rows", "permission": "Shop.View", "stages": [ { "stages": "closed-ending" } ] } }"""),
+            ("lost", """{ "kind": "grid", "provider": "rows-pipeline", "permission": "Shop.View", "parameters": { "source": "rows", "permission": "Shop.View", "stages": [ { "stages": "gone" } ] } }"""),
+        ];
+        var (status, asking, _) = await ReadAsync("page", "Shop.View", sources);
+        Assert.Equal(DataStatus.Ok, status);
+        Assert.Equal(["Shop.View", "Shop.View"], asking.Under);
+        Assert.Equal(DataStatus.Forbidden, (await ReadAsync("closed", "Shop.View", sources)).Status);
+        Assert.NotEqual(DataStatus.Ok, (await ReadAsync("lost", "Shop.View", sources)).Status);
     }
 
     [Fact]

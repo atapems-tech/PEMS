@@ -8,8 +8,8 @@
     "en": "AI settings"
   },
   "description": {
-    "fa": "وزن‌های برآورد اطمینان یک خواندن هوش مصنوعی: پایه، و آنچه هر یافته به آن می‌افزاید. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مرز «بالا» و «متوسط» در «آستانه‌های اطمینان هوش مصنوعی» است.",
-    "en": "The weights of the estimated confidence of an AI reading: the base, and what each finding adds. One row; until it is saved these defaults apply. The limits of \"high\" and \"medium\" stand in \"AI confidence thresholds\"."
+    "fa": "وزن‌های برآورد اطمینان یک خواندن هوش مصنوعی (پایه، و آنچه هر یافته به آن می‌افزاید) و وزن‌های جستجوی مدرک. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مرز «بالا» و «متوسط» در «آستانه‌های اطمینان هوش مصنوعی» است.",
+    "en": "The weights of the estimated confidence of an AI reading (the base, and what each finding adds) and the weights of the document search. One row; until it is saved these defaults apply. The limits of \"high\" and \"medium\" stand in \"AI confidence thresholds\"."
   },
   "payload": {
     "model": { "module": "ai", "slug": "settings", "singleton": true },
@@ -80,6 +80,61 @@
         "min": 0,
         "max": 1,
         "default": 0.1
+      },
+      {
+        "slug": "search-number",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن شماره‌ی دقیق", "en": "Document search: weight of the exact number" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 1
+      },
+      {
+        "slug": "search-number-part",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن بخشی از شماره", "en": "Document search: weight of a part of the number" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.7
+      },
+      {
+        "slug": "search-title",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن عنوان", "en": "Document search: weight of the title" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.6
+      },
+      {
+        "slug": "search-description",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن شرح", "en": "Document search: weight of the description" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.3
+      },
+      {
+        "slug": "search-filters",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده", "en": "Document search: weight when only filters are given" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0,
+        "max": 1,
+        "default": 0.2
       }
     ]
   }

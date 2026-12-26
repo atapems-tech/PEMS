@@ -1921,6 +1921,7 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
   takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
   A name may stand for the choices of a field: `"result": { "texts": "shop.order.result" }`, then `step.texts.result[record.result]` is the title of the value the record holds.
   In an action the same is `texts` of `values.compute`.
+- **Stages several `rows-pipeline` sources share** (SCRUM-1427, `ParameterStages.cs`): `"stages": [ { "union": { ... } }, { "stages": "relationship-links" } ]` runs the stages (not the rows) of that source in this place, so an ending that many lists have alike stands once. A shared list holds no shared list itself. Used by the lists of `core.relationship-explorer` and of `reliability.criticality-assessment`.
 - **A `file-analysis` source that takes its `setup` from another** reads the settings and named texts that setup names, too (SCRUM-1427).
 - **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
 - **`choices` on a `number` or `decimal` field** (SCRUM-1425) are the levels a form offers, each with a number as its `value`; offered and not enforced, `min` and `max` still hold.
