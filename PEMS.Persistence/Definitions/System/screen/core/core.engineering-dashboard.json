@@ -751,7 +751,7 @@
             "maxRows": 50000,
             "stages": [
               {
-                "where": "row.rejections > 0 || row.revisions >= 2"
+                "where": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']"
               },
               {
                 "sort": [
@@ -766,7 +766,7 @@
               {
                 "compute": {
                   "reason": "if(row.rejections > 0, text(row.rejections) + ' rejection(s)', 'Revision pressure')",
-                  "severity": "if(row.rejections > 2 || row.revisions >= 4, 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
+                  "severity": "if(row.rejections > settings['documents.settings']['critical-rejections-over'] || row.revisions >= settings['documents.settings']['critical-revisions-from'], 'Critical', if(row.rejections > 0, 'High', 'Medium'))"
                 }
               },
               {
@@ -1224,7 +1224,7 @@
                     },
                     "atRisk": {
                       "calc": "count",
-                      "when": "row.rejections > 0 || row.revisions >= 2"
+                      "when": "row.rejections > 0 || row.revisions >= settings['documents.settings']['quality-revisions-from']"
                     },
                     "known": {
                       "calc": "count",
@@ -1329,7 +1329,7 @@
               {
                 "compute": {
                   "approvedShare": "row.approved / max(row.total, 1)",
-                  "healthScore": "min(100, max(0, roundEven((row.approvedShare * 0.45 + (1 - row.pending / max(row.total, 1)) * 0.2 + (1 - row.overdue / max(row.total, 1)) * 0.2 + (1 - row.atRisk / max(row.documents, 1)) * 0.15) * 100)))",
+                  "healthScore": "min(100, max(0, roundEven(row.approvedShare * settings['documents.settings']['health-approved-weight'] + (1 - row.pending / max(row.total, 1)) * settings['documents.settings']['health-pending-weight'] + (1 - row.overdue / max(row.total, 1)) * settings['documents.settings']['health-overdue-weight'] + (1 - row.atRisk / max(row.documents, 1)) * settings['documents.settings']['health-at-risk-weight'])))",
                   "firstPassRate": "if(row.known == 0, 'N/A', text(round(row.passed * 100 / max(row.known, 1))) + ' %')",
                   "approvedRate": "grouped(row.approvedShare * 100, 1) + '%'"
                 }

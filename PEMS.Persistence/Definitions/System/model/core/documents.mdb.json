@@ -172,10 +172,13 @@
             "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
             "computed": [
               { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-              { "name": "indexDue", "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null" },
+              {
+                "name": "indexDue",
+                "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+              },
               {
                 "name": "indexOverdue",
-                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()"
+                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
               },
               { "name": "hardCopy", "expression": "row['hard-copy-shipped-date'] != null ? 'x' : null", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
               { "name": "softCopy", "expression": "row['soft-copy-delivered-date'] != null ? 'x' : null", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
@@ -648,10 +651,13 @@
             "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
             "computed": [
               { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-              { "name": "indexDue", "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null" },
+              {
+                "name": "indexDue",
+                "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+              },
               {
                 "name": "indexOverdue",
-                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()"
+                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
               },
               {
                 "name": "hardCopy",

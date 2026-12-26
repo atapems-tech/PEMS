@@ -25,6 +25,7 @@
         "documents.mdb",
         "documents.mdb-document",
         "documents.revision",
+        "documents.settings",
         "documents.tag-link",
         "documents.technical-query",
         "documents.transmittal",

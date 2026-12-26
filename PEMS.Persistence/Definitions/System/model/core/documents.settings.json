@@ -1,0 +1,25 @@
+{
+  "kind": "model",
+  "key": "documents.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات مدارک مهندسی", "en": "Engineering document settings" },
+  "description": {
+    "fa": "مهلت فهرست دیتابوک، وزن‌های امتیاز سلامت (جمع آن‌ها ۱۰۰ باشد) و مرزهای فهرست کیفیت داشبورد مهندسی. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The due date of a data book index, the weights of the health score (they add up to 100) and the limits of the quality list on the engineering dashboard. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "documents", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 110 },
+    "fields": [
+      { "slug": "mdb-index-days", "type": "number", "title": { "fa": "فهرست دیتابوک: چند روز پیش از صدور نهایی", "en": "Data book index due before the final issue (days)" }, "required": true, "min": 0, "max": 366, "default": 28 },
+      { "slug": "health-approved-weight", "type": "number", "title": { "fa": "امتیاز سلامت: وزن مدارک تأییدشده", "en": "Health score: weight of approved documents" }, "required": true, "min": 0, "max": 100, "default": 45 },
+      { "slug": "health-pending-weight", "type": "number", "title": { "fa": "امتیاز سلامت: وزن نبود مدرک در انتظار", "en": "Health score: weight of no pending documents" }, "required": true, "min": 0, "max": 100, "default": 20 },
+      { "slug": "health-overdue-weight", "type": "number", "title": { "fa": "امتیاز سلامت: وزن نبود تأخیر", "en": "Health score: weight of no overdue documents" }, "required": true, "min": 0, "max": 100, "default": 20 },
+      { "slug": "health-at-risk-weight", "type": "number", "title": { "fa": "امتیاز سلامت: وزن نبود مدرک در خطر", "en": "Health score: weight of no documents at risk" }, "required": true, "min": 0, "max": 100, "default": 15 },
+      { "slug": "quality-revisions-from", "type": "number", "title": { "fa": "فهرست کیفیت: از چند رویژن", "en": "Quality list from (revisions)" }, "required": true, "min": 1, "max": 100, "default": 2 },
+      { "slug": "critical-rejections-over", "type": "number", "title": { "fa": "بحرانی: بیش از چند رد", "en": "Critical when rejected more than (times)" }, "required": true, "min": 0, "max": 100, "default": 2 },
+      { "slug": "critical-revisions-from", "type": "number", "title": { "fa": "بحرانی: از چند رویژن", "en": "Critical from (revisions)" }, "required": true, "min": 1, "max": 100, "default": 4 }
+    ]
+  }
+}
