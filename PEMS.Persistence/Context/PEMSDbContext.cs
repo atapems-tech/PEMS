@@ -345,7 +345,6 @@ public partial class PEMSDbContext
     public DbSet<WorkflowBinding> WorkflowBindings { get; set; }
     public DbSet<AIConfidenceSettings> AIConfidenceSettings { get; set; }
     public DbSet<KnowledgeBaseEntry> KnowledgeBaseEntries { get; set; }
-    public DbSet<SavedFilter> SavedFilters { get; set; }
     public DbSet<LetterTemplate> LetterTemplates { get; set; }
     public DbSet<LetterApprovalStep> LetterApprovalSteps { get; set; }
     public DbSet<LetterViewLog> LetterViewLogs { get; set; }

@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Lx = System.Linq.Expressions;
 
 namespace PEMS.Application.Expressions;
 
@@ -180,18 +179,6 @@ public sealed partial class CompiledExpression
         try { return ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits)); }
         catch (ExpressionException e) { e.Expression = Source; throw; }
     }
-
-    /// <summary>
-    /// SCRUM-1177: the expression as a LINQ expression a database can run, for a filter over a table. <paramref name="property"/> gives the field a name stands for (<c>"OnHandQuantity"</c>,
-    /// or <c>"values.amount"</c> for a dotted name), or null when there is none. The result is a <see cref="Nullable{Double}"/> (a number), a <see cref="string"/>, a
-    /// <see cref="Nullable{Boolean}"/> (a condition; null counts as false) or a null constant, and it gives what <see cref="Evaluate"/> gives over the same values. A part without such a form
-    /// throws <see cref="ExpressionException"/> with the code <c>not-translatable</c>; call it when the definition is checked, so the error comes before any request does.
-    /// SCRUM-1177: a date field gives a <see cref="Nullable{DateTime}"/> (its day); <c>today()</c> is the day of <see cref="DateTime.Today"/>, a constant of the query built now.
-    /// </summary>
-    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property) => ToLinq(property, DateTime.Today);
-
-    /// <summary>SCRUM-1177: <c>ToLinq(property)</c> with the clock of <c>today()</c> given, the <c>now</c> an <see cref="ExpressionContext"/> of the same request would have.</summary>
-    public Lx.Expression ToLinq(Func<string, Lx.Expression?> property, DateTime today) => ExpressionCompiler.Linq.Translate(_root, property, today);
 
     /// <summary>
     /// SCRUM-1250 (G6): the expression as T-SQL over the columns of a row, for a read that filters in the database. A name <c>row['field']</c> or <c>row.field</c> is the column <paramref name="column"/> gives

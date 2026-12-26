@@ -12369,56 +12369,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("RotatingEquipments");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.SavedFilter", b =>
-                {
-                    b.Property<int>("SavedFilterId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SavedFilterId"));
-
-                    b.Property<int>("ApplicationUserId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsDefault")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PageKey")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<string>("QueryString")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("SavedFilterId");
-
-                    b.HasIndex("ApplicationUserId", "PageKey");
-
-                    b.ToTable("SavedFilters");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.SecurityEvent", b =>
                 {
                     b.Property<int>("SecurityEventId")
