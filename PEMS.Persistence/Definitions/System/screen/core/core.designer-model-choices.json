@@ -363,7 +363,7 @@
               },
               "kind": "number",
               "step": "any",
-              "visibleWhen": "values.number == 'true'",
+              "visible": "values.number == 'true'",
               "requiredWhen": "values.number == 'true'",
               "helpText": {
                 "en": "Users see the name; the record keeps this number. It is fixed once published.",
