@@ -43,22 +43,31 @@ def short_source(written: dict, before: dict[str, dict]) -> dict:
     return best
 
 
+def whole(doc: dict) -> dict:
+    """The container with every source written out."""
+    all_of = ms.written_sources(doc["payload"])
+    return replaced(doc, {id(s): whole_source(s, all_of) for s in all_of.values() if LIKE in s})
+
+
 def short(doc: dict) -> dict:
     """The container with every source that is like one before it written so."""
-    all_of, before, liked = ms.written_sources(doc["payload"]), {}, {}
-    for key, written in all_of.items():
-        full = whole_source(written, all_of)
-        new = short_source(full, before)
-        if LIKE not in new:
-            before[key] = full
-        if new is not full or LIKE in written:
-            liked[id(written)] = new
+    doc, before, likes = whole(doc), {}, {}
+    for key, written in ms.written_sources(doc["payload"]).items():
+        new = short_source(written, before)
+        if LIKE in new:
+            likes[id(written)] = new
+        else:
+            before[key] = written
+    return replaced(doc, likes)
 
+
+def replaced(doc: dict, by: dict[int, dict]) -> dict:
+    """The container with other sources in the places of these (by their identity)."""
     def go(node):
-        if id(node) in liked:
-            return liked[id(node)]
+        if id(node) in by:
+            return by[id(node)]
         return {k: go(v) for k, v in node.items()} if isinstance(node, dict) else [go(x) for x in node] if isinstance(node, list) else node
-    return {**doc, "payload": go(doc["payload"])}
+    return {**doc, "payload": go(doc["payload"])} if by else doc
 
 
 if __name__ == "__main__":
