@@ -27,18 +27,23 @@ def whole_source(written: dict, sources: dict[str, dict]) -> dict:
     other = sources.get(written[LIKE]) if isinstance(written[LIKE], str) else None
     if other is None or LIKE in other:
         raise ValueError(f"like: '{written[LIKE]}' is no source written here, or is like another one itself.")
-    taken = {k: v for k, v in other.items() if k not in NAMED and k not in written}
-    return taken | {k: v for k, v in written.items() if k != LIKE and (v is not None or k in NAMED)}   # a description of null says there is none
+    return taking(written, other, NAMED)
 
 
-def short_source(written: dict, before: dict[str, dict]) -> dict:
-    """The source written like the one of `before` that says most of it, when that is worth it."""
+def taking(written: dict, other: dict, named: tuple) -> dict:
+    """What is written, with every property of the other it does not write itself, but for those each one says of itself."""
+    taken = {k: v for k, v in other.items() if k not in named and k not in written}
+    return taken | {k: v for k, v in written.items() if k != LIKE and (v is not None or k in named)}   # a description of null says there is none
+
+
+def short_like(written: dict, before: dict[str, dict], named: tuple = NAMED) -> dict:
+    """What is written, like the one of `before` that says most of it, when that is worth it."""
     best = written
     for key, other in before.items():
-        mine, others = ({k: v for k, v in s.items() if k not in NAMED} for s in (written, other))
+        mine, others = ({k: v for k, v in s.items() if k not in named} for s in (written, other))
         less = {k: v for k, v in mine.items() if k not in others or not ms.same(others[k], v)} | {k: None for k in others if k not in mine}
-        new = {k: written[k] for k in NAMED if k in written} | {LIKE: key} | less
-        if size(new) < size(best) and size(written) - size(new) >= LEAST and ms.same(whole_source(new, before), written):
+        new = {k: written[k] for k in named if k in written} | {LIKE: key} | less
+        if size(new) < size(best) and size(written) - size(new) >= LEAST and ms.same(taking(new, other, named), written):
             best = new
     return best
 
@@ -53,7 +58,7 @@ def short(doc: dict) -> dict:
     """The container with every source that is like one before it written so."""
     doc, before, likes = whole(doc), {}, {}
     for key, written in ms.written_sources(doc["payload"]).items():
-        new = short_source(written, before)
+        new = short_like(written, before)
         if LIKE in new:
             likes[id(written)] = new
         else:

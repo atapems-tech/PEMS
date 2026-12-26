@@ -9,7 +9,7 @@ namespace PEMS.Application.Definitions;
 /// </summary>
 public static class SourceLikes
 {
-    private const string Like = "like";
+    public const string Like = "like";
 
     // what a source says of itself, never taken from another
     private static readonly string[] Named = ["key", "title", "description", "version"];
@@ -19,8 +19,14 @@ public static class SourceLikes
     {
         if (!written.ContainsKey(Like)) return written;
         if (Other(written, container) is not { } other) throw new FormatException($"like: '{written[Like]}' is no source written here, or is like another one itself.");
-        var taken = other.Where(p => !Named.Contains(p.Key) && !written.ContainsKey(p.Key));
-        var said = written.Where(p => p.Key != Like && (p.Value is not null || Named.Contains(p.Key)));   // a description of null says there is none
+        return Taking(written, other, Named);
+    }
+
+    /// <summary>A copy of <paramref name="written"/> with every property of <paramref name="other"/> it does not write itself, but for those each one says of itself.</summary>
+    public static JsonObject Taking(JsonObject written, JsonObject other, string[] named)
+    {
+        var taken = other.Where(p => !named.Contains(p.Key) && !written.ContainsKey(p.Key));
+        var said = written.Where(p => p.Key != Like && (p.Value is not null || named.Contains(p.Key)));   // a description of null says there is none
         return new JsonObject(taken.Concat(said).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
     }
 

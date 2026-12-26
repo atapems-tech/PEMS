@@ -363,7 +363,7 @@ def whole_parts(regions):
         all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
         return [{**all_of, **{k: v for k, v in tile.items() if k in PART}, "component": "kpi-tile", "inputs": {k: v for k, v in tile.items() if k not in PART and k != "value"},
                  "bindings": {"record": {"source": p["source"], "first": True, "map": {"value": tile["value"]}}}} for tile in p[TILES]]
-    return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in regions.items()} if isinstance(regions, dict) else regions
+    return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in part_shapes.whole_likes(regions).items()} if isinstance(regions, dict) else regions
 
 
 def list_part(regions) -> dict | None:

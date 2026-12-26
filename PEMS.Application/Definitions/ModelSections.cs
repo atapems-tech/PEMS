@@ -207,7 +207,7 @@ public static class ModelSections
 
         // the regions with their short parts written out
         private static JsonNode? Whole(JsonNode? regions)
-            => regions is not JsonObject named ? regions?.DeepClone()
+            => PartLikes.Whole(regions) is not JsonObject named ? regions?.DeepClone()
                 : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray()) : r.Value?.DeepClone())));
 
         private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
