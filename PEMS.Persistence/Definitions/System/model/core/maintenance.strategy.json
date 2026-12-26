@@ -67,35 +67,31 @@
         "type": "text",
         "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
         "choices": [
-          { "slug": "preventive", "value": "Preventive", "title": { "fa": "Preventive", "en": "Preventive" } },
-          { "slug": "predictive", "value": "Predictive", "title": { "fa": "Predictive", "en": "Predictive" } },
-          { "slug": "cbm", "value": "CBM", "title": { "fa": "CBM", "en": "CBM" } },
-          { "slug": "corrective", "value": "Corrective", "title": { "fa": "Corrective", "en": "Corrective" } },
-          { "slug": "run-to-failure", "value": "RunToFailure", "title": { "fa": "RunToFailure", "en": "RunToFailure" } },
-          { "slug": "failure-finding", "value": "FailureFinding", "title": { "fa": "FailureFinding", "en": "FailureFinding" } },
-          { "slug": "redesign", "value": "Redesign", "title": { "fa": "Redesign", "en": "Redesign" } }
+          { "slug": "preventive", "value": "Preventive" },
+          { "slug": "predictive", "value": "Predictive" },
+          { "slug": "cbm", "value": "CBM" },
+          { "slug": "corrective", "value": "Corrective" },
+          { "slug": "run-to-failure", "value": "RunToFailure" },
+          { "slug": "failure-finding", "value": "FailureFinding" },
+          { "slug": "redesign", "value": "Redesign" }
         ],
         "required": true,
         "maxLength": 50
       },
       { "slug": "version-number", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version number" }, "default": 1 },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Draft" },
+      { "slug": "status", "type": "text", "required": true, "maxLength": 20, "default": "Draft" },
       { "slug": "failure-mode", "type": "lookup", "title": { "fa": "حالت خرابی", "en": "Failure mode" }, "target": "entity:FailureMode", "targetLabel": "Name" },
       {
         "slug": "recommended-trigger-type",
         "type": "text",
         "title": { "fa": "نوع محرک پیشنهادی", "en": "Recommended trigger type" },
-        "choices": [
-          { "slug": "calendar", "value": "Calendar", "title": { "fa": "Calendar", "en": "Calendar" } },
-          { "slug": "meter", "value": "Meter", "title": { "fa": "Meter", "en": "Meter" } },
-          { "slug": "both", "value": "Both", "title": { "fa": "Both", "en": "Both" } }
-        ],
+        "choices": [{ "slug": "calendar", "value": "Calendar" }, { "slug": "meter", "value": "Meter" }, { "slug": "both", "value": "Both" }],
         "default": "Calendar",
         "maxLength": 30
       },
       { "slug": "default-interval-days", "type": "number", "title": { "fa": "بازه‌ی پیش‌فرض (روز)", "en": "Default interval (days)" } },
       { "slug": "inspection-interval-days", "type": "number", "title": { "fa": "بازه‌ی بازرسی (روز)", "en": "Inspection interval (days)" } },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200 },
+      { "slug": "title", "type": "text", "maxLength": 200 },
       { "slug": "equipment-class", "type": "lookup", "title": { "fa": "کلاس تجهیز", "en": "Equipment class" }, "target": "entity:EquipmentClass", "targetLabel": "Name" },
       { "slug": "equipment", "type": "lookup", "title": { "fa": "تگ قدیمی", "en": "Legacy tag" }, "target": "entity:Equipment", "targetLabel": "TagNumber" },
       { "slug": "failure-mode-code", "type": "text", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
@@ -106,11 +102,11 @@
         "type": "text",
         "title": { "fa": "پیامد", "en": "Consequence" },
         "choices": [
-          { "slug": "hidden", "value": "Hidden", "title": { "fa": "Hidden", "en": "Hidden" } },
-          { "slug": "safety", "value": "Safety", "title": { "fa": "Safety", "en": "Safety" } },
-          { "slug": "environmental", "value": "Environmental", "title": { "fa": "Environmental", "en": "Environmental" } },
-          { "slug": "operational", "value": "Operational", "title": { "fa": "Operational", "en": "Operational" } },
-          { "slug": "non-operational", "value": "NonOperational", "title": { "fa": "NonOperational", "en": "NonOperational" } }
+          { "slug": "hidden", "value": "Hidden" },
+          { "slug": "safety", "value": "Safety" },
+          { "slug": "environmental", "value": "Environmental" },
+          { "slug": "operational", "value": "Operational" },
+          { "slug": "non-operational", "value": "NonOperational" }
         ],
         "maxLength": 50
       },
@@ -121,12 +117,12 @@
         "type": "text",
         "title": { "fa": "تناوب", "en": "Frequency" },
         "choices": [
-          { "slug": "daily", "value": "Daily", "title": { "fa": "Daily", "en": "Daily" } },
-          { "slug": "weekly", "value": "Weekly", "title": { "fa": "Weekly", "en": "Weekly" } },
-          { "slug": "monthly", "value": "Monthly", "title": { "fa": "Monthly", "en": "Monthly" } },
-          { "slug": "quarterly", "value": "Quarterly", "title": { "fa": "Quarterly", "en": "Quarterly" } },
-          { "slug": "semi-annual", "value": "SemiAnnual", "title": { "fa": "SemiAnnual", "en": "SemiAnnual" } },
-          { "slug": "yearly", "value": "Yearly", "title": { "fa": "Yearly", "en": "Yearly" } }
+          { "slug": "daily", "value": "Daily" },
+          { "slug": "weekly", "value": "Weekly" },
+          { "slug": "monthly", "value": "Monthly" },
+          { "slug": "quarterly", "value": "Quarterly" },
+          { "slug": "semi-annual", "value": "SemiAnnual" },
+          { "slug": "yearly", "value": "Yearly" }
         ],
         "maxLength": 4000
       },
@@ -135,14 +131,14 @@
         "type": "text",
         "title": { "fa": "نوع وظیفه", "en": "Task type" },
         "choices": [
-          { "slug": "inspection", "value": "Inspection", "title": { "fa": "Inspection", "en": "Inspection" } },
-          { "slug": "lubrication", "value": "Lubrication", "title": { "fa": "Lubrication", "en": "Lubrication" } },
-          { "slug": "calibration", "value": "Calibration", "title": { "fa": "Calibration", "en": "Calibration" } },
-          { "slug": "function-test", "value": "FunctionTest", "title": { "fa": "FunctionTest", "en": "FunctionTest" } },
-          { "slug": "restoration", "value": "Restoration", "title": { "fa": "Restoration", "en": "Restoration" } },
-          { "slug": "replacement", "value": "Replacement", "title": { "fa": "Replacement", "en": "Replacement" } },
-          { "slug": "condition-monitoring", "value": "ConditionMonitoring", "title": { "fa": "ConditionMonitoring", "en": "ConditionMonitoring" } },
-          { "slug": "overhaul", "value": "Overhaul", "title": { "fa": "Overhaul", "en": "Overhaul" } }
+          { "slug": "inspection", "value": "Inspection" },
+          { "slug": "lubrication", "value": "Lubrication" },
+          { "slug": "calibration", "value": "Calibration" },
+          { "slug": "function-test", "value": "FunctionTest" },
+          { "slug": "restoration", "value": "Restoration" },
+          { "slug": "replacement", "value": "Replacement" },
+          { "slug": "condition-monitoring", "value": "ConditionMonitoring" },
+          { "slug": "overhaul", "value": "Overhaul" }
         ]
       },
       { "slug": "owner-discipline", "type": "lookup", "title": { "fa": "رشته‌ی مسئول", "en": "Owner discipline" }, "target": "entity:Discipline", "targetLabel": "Name" },
@@ -151,11 +147,11 @@
         "type": "text",
         "title": { "fa": "منبع", "en": "Source" },
         "choices": [
-          { "slug": "oem", "value": "OEM", "title": { "fa": "OEM", "en": "OEM" } },
-          { "slug": "rcm-study", "value": "RcmStudy", "title": { "fa": "RcmStudy", "en": "RcmStudy" } },
-          { "slug": "history", "value": "History", "title": { "fa": "History", "en": "History" } },
-          { "slug": "standard", "value": "Standard", "title": { "fa": "Standard", "en": "Standard" } },
-          { "slug": "regulation", "value": "Regulation", "title": { "fa": "Regulation", "en": "Regulation" } }
+          { "slug": "oem", "value": "OEM" },
+          { "slug": "rcm-study", "value": "RcmStudy" },
+          { "slug": "history", "value": "History" },
+          { "slug": "standard", "value": "Standard" },
+          { "slug": "regulation", "value": "Regulation" }
         ],
         "maxLength": 30
       },
@@ -817,45 +813,42 @@
               {
                 "as": "s",
                 "handler": "record.read",
-                "parameters": { "permission": "MaintenanceStrategy.Edit", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
+                "permission": "MaintenanceStrategy.Edit",
+                "match": { "id": "id" },
+                "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
               },
               {
                 "as": "v",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.status != 'Draft'",
-                      "message": { "en": "The transition from {status} to InReview is not allowed.", "fa": "گذار از وضعیت {status} به InReview مجاز نیست." }
-                    }
-                  ],
-                  "values": { "now": "now()" }
-                },
+                "refuse": [
+                  {
+                    "when": "values.status != 'Draft'",
+                    "message": { "en": "The transition from {status} to InReview is not allowed.", "fa": "گذار از وضعیت {status} به InReview مجاز نیست." }
+                  }
+                ],
+                "compute": { "now": "now()" },
                 "values": { "status": "step:s.status" }
               },
               {
                 "as": "u",
                 "handler": "record.update",
-                "parameters": {
-                  "permission": "MaintenanceStrategy.Edit",
-                  "gate": "submit",
-                  "rules": "content",
-                  "map": { "toStatus": "status", "by": "submitted-by-employee", "at": "submitted-at" }
-                },
+                "permission": "MaintenanceStrategy.Edit",
+                "gate": "submit",
+                "rules": "content",
+                "map": { "toStatus": "status", "by": "submitted-by-employee", "at": "submitted-at" },
                 "values": { "toStatus": "literal:InReview", "by": "context:employeeId", "at": "step:v.now" }
               },
               {
                 "as": "w",
                 "handler": "workflow.start",
-                "parameters": { "recordType": "maintenance.strategy", "flow": "maintenance.strategy-approval", "permission": "MaintenanceStrategy.Edit" },
+                "flow": "maintenance.strategy-approval",
+                "permission": "MaintenanceStrategy.Edit",
                 "values": { "recordId": "field:id" }
               },
               {
                 "handler": "record.create",
-                "parameters": {
-                  "recordType": "maintenance.strategy-history",
-                  "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status" }
-                },
+                "recordType": "maintenance.strategy-history",
+                "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status" },
                 "values": {
                   "strategyKey": "field:id",
                   "version": "step:s.version-number",
@@ -915,55 +908,53 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.status != 'Approved'",
-                    "message": { "en": "The transition from {status} to Active is not allowed.", "fa": "گذار از وضعیت {status} به Active مجاز نیست." }
-                  }
-                ],
-                "values": { "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')" }
-              },
+              "refuse": [
+                {
+                  "when": "values.status != 'Approved'",
+                  "message": { "en": "The transition from {status} to Active is not allowed.", "fa": "گذار از وضعیت {status} به Active مجاز نیست." }
+                }
+              ],
+              "compute": { "move": "if(lower(coalesce(values.moveAssignments, '')) in ['true', 'on', '1'], 'true', 'false')" },
               "values": { "status": "step:s.status" }
             },
             {
               "as": "p",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "previous" }, "optional": true },
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "previous" },
+              "optional": true,
               "values": { "previous": "step:s.supersedes" }
             },
             {
               "as": "a",
               "handler": "record.read",
               "when": "steps.p.found == 'true' and steps.v.move == 'true' and steps.s['strategy-type'] in ['RunToFailure', 'Corrective']",
-              "parameters": {
-                "recordType": "assets.equipment-criticality",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "criticality-class": "critical" },
-                "where": {
-                  "is-active": true,
-                  "exists": { "model": "maintenance.strategy-assignment", "match": { "equipment": "equipment" }, "where": { "strategy": "param:previous", "is-active": true } }
-                },
-                "optional": true
+              "recordType": "assets.equipment-criticality",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "criticality-class": "critical" },
+              "where": {
+                "is-active": true,
+                "exists": { "model": "maintenance.strategy-assignment", "match": { "equipment": "equipment" }, "where": { "strategy": "param:previous", "is-active": true } }
               },
+              "optional": true,
               "values": { "previous": "step:p.id", "critical": "literal:A" }
             },
             {
               "as": "b",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.found == 'true'",
-                    "message": { "en": "Class A (critical) equipment cannot use a {type} strategy.", "fa": "تجهیز کلاس A (بحرانی) نمی‌تواند از استراتژی {type} استفاده کند." }
-                  }
-                ]
-              },
+              "refuse": [
+                {
+                  "when": "values.found == 'true'",
+                  "message": { "en": "Class A (critical) equipment cannot use a {type} strategy.", "fa": "تجهیز کلاس A (بحرانی) نمی‌تواند از استراتژی {type} استفاده کند." }
+                }
+              ],
               "values": { "found": "step:a.found", "type": "step:s.strategy-type" }
             },
             {
@@ -1013,18 +1004,16 @@
               "as": "h",
               "handler": "record.create-rows",
               "when": "steps.p.found == 'true' and steps.v.move == 'true'",
-              "parameters": {
-                "recordType": "maintenance.strategy-history",
-                "source": "strategy-active-tags",
-                "args": { "strategyId": "param:previous" },
-                "all": true,
-                "values": {
-                  "strategy": "values.id",
-                  "version-number": "values.version",
-                  "action": "'Assigned'",
-                  "assignment": "row.id",
-                  "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'"
-                }
+              "recordType": "maintenance.strategy-history",
+              "source": "strategy-active-tags",
+              "args": { "strategyId": "param:previous" },
+              "all": true,
+              "compute": {
+                "strategy": "values.id",
+                "version-number": "values.version",
+                "action": "'Assigned'",
+                "assignment": "row.id",
+                "comment": "coalesce(row.tag, '') + ' (moved from v' + values.before + ')'"
               },
               "values": { "previous": "step:p.id", "version": "step:s.version-number", "before": "step:p.version-number" }
             },
@@ -1032,13 +1021,11 @@
               "as": "k",
               "handler": "record.update-where",
               "when": "steps.p.found == 'true' and steps.v.move == 'true'",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "all": true,
-                "where": { "strategy": "param:previous", "is-active": true },
-                "set": { "strategy": "values.id" }
-              },
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "all": true,
+              "where": { "strategy": "param:previous", "is-active": true },
+              "set": { "strategy": "values.id" },
               "values": { "previous": "step:p.id" }
             }
           ]
@@ -1080,24 +1067,24 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.status != 'InReview'",
-                    "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به Approved مجاز نیست." }
-                  },
-                  {
-                    "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
-                    "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد." }
-                  }
-                ],
-                "values": { "now": "now()" }
-              },
+              "refuse": [
+                {
+                  "when": "values.status != 'InReview'",
+                  "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به Approved مجاز نیست." }
+                },
+                {
+                  "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
+                  "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد." }
+                }
+              ],
+              "compute": { "now": "now()" },
               "values": {
                 "status": "step:s.status",
                 "author": "step:s.author-employee",
@@ -1109,7 +1096,8 @@
             {
               "as": "w",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "maintenance.strategy", "flow": "maintenance.strategy-approval", "permission": "MaintenanceStrategy.Approve" },
+              "flow": "maintenance.strategy-approval",
+              "permission": "MaintenanceStrategy.Approve",
               "values": { "recordId": "field:id", "actionType": "literal:Approve", "comment": "field:comment" }
             },
             {
@@ -1156,25 +1144,25 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "match": { "id": "id" }, "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." } }
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "id" },
+              "missing": { "en": "The strategy was not found.", "fa": "استراتژی یافت نشد." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.status != 'InReview'",
-                    "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به Draft مجاز نیست." }
-                  },
-                  {
-                    "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
-                    "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد." }
-                  },
-                  { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }
-                ],
-                "values": { "now": "now()" }
-              },
+              "refuse": [
+                {
+                  "when": "values.status != 'InReview'",
+                  "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به Draft مجاز نیست." }
+                },
+                {
+                  "when": "(not isEmpty(values.employee) and (values.employee == values.author or values.employee == values.submitter)) or (isEmpty(values.employee) and not isEmpty(values.maker) and lower(values.maker) == lower(coalesce(user.name, '')))",
+                  "message": { "en": "Separation of duties: you cannot approve or reject your own work.", "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد." }
+                },
+                { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }
+              ],
+              "compute": { "now": "now()" },
               "values": {
                 "status": "step:s.status",
                 "author": "step:s.author-employee",
@@ -1186,7 +1174,8 @@
             {
               "as": "w",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "maintenance.strategy", "flow": "maintenance.strategy-approval", "permission": "MaintenanceStrategy.Approve" },
+              "flow": "maintenance.strategy-approval",
+              "permission": "MaintenanceStrategy.Approve",
               "values": { "recordId": "field:id", "actionType": "literal:Reject", "comment": "field:comment" }
             },
             {
@@ -1237,29 +1226,33 @@
               {
                 "as": "c",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
-                    "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
-                    "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
-                    "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
-                    "title": "if(isEmpty(values.title), '', trim(values.title))",
-                    "description": "if(isEmpty(values.description), '', trim(values.description))",
-                    "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
-                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', text(settings['maintenance.settings']['daily-days']), if(values.frequency == 'Weekly', text(settings['maintenance.settings']['weekly-days']), if(values.frequency == 'Monthly', text(settings['maintenance.settings']['monthly-days']), if(values.frequency == 'Quarterly', text(settings['maintenance.settings']['quarterly-days']), if(values.frequency == 'SemiAnnual', text(settings['maintenance.settings']['semi-annual-days']), if(values.frequency == 'Yearly', text(settings['maintenance.settings']['yearly-days']), '')))))), values.defaultIntervalDays)",
-                    "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))"
-                  }
+                "compute": {
+                  "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
+                  "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
+                  "isHiddenFailure": "if(lower(coalesce(values.isHiddenFailure, '')) in ['true', 'on', '1'] or values.consequenceCategory == 'Hidden', 'true', 'false')",
+                  "justification": "if(isEmpty(values.justification), '', trim(values.justification))",
+                  "title": "if(isEmpty(values.title), '', trim(values.title))",
+                  "description": "if(isEmpty(values.description), '', trim(values.description))",
+                  "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
+                  "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', text(settings['maintenance.settings']['daily-days']), if(values.frequency == 'Weekly', text(settings['maintenance.settings']['weekly-days']), if(values.frequency == 'Monthly', text(settings['maintenance.settings']['monthly-days']), if(values.frequency == 'Quarterly', text(settings['maintenance.settings']['quarterly-days']), if(values.frequency == 'SemiAnnual', text(settings['maintenance.settings']['semi-annual-days']), if(values.frequency == 'Yearly', text(settings['maintenance.settings']['yearly-days']), '')))))), values.defaultIntervalDays)",
+                  "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))"
                 }
               },
               {
                 "as": "m",
                 "handler": "record.read",
-                "parameters": { "recordType": "maintenance.failure-mode", "permission": "MaintenanceStrategy.Create", "match": { "id": "failureModeId" }, "optional": true }
+                "recordType": "maintenance.failure-mode",
+                "permission": "MaintenanceStrategy.Create",
+                "match": { "id": "failureModeId" },
+                "optional": true
               },
               {
                 "as": "t",
                 "handler": "record.read",
-                "parameters": { "recordType": "maintenance.strategy-type", "permission": "MaintenanceStrategy.Create", "match": { "code": "typeCode" }, "optional": true },
+                "recordType": "maintenance.strategy-type",
+                "permission": "MaintenanceStrategy.Create",
+                "match": { "code": "typeCode" },
+                "optional": true,
                 "values": { "typeCode": "step:c.typeCode" }
               },
               {

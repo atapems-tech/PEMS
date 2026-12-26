@@ -148,8 +148,8 @@
         },
         "fields": [
           { "name": "parentKey", "kind": "select", "label": { "en": "Parent", "fa": "والد" }, "required": true, "optionsFrom": "navigation-menu-parents" },
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 200, "kind": null },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 200, "kind": null },
+          { "name": "titleEn", "required": true, "maxLength": 200, "kind": null },
+          { "name": "titleFa", "required": true, "maxLength": 200, "kind": null },
           { "name": "icon", "label": { "en": "Icon", "fa": "نماد" }, "maxLength": 100, "kind": null },
           { "name": "area", "label": { "en": "Area (blank = none)", "fa": "ناحیه (خالی = ندارد)" }, "maxLength": 100, "kind": null },
           { "name": "controller", "label": { "en": "Controller", "fa": "کنترلر" }, "required": true, "maxLength": 100, "kind": null },
@@ -187,12 +187,12 @@
           "load": { "operation": { "model": "NavigationMenu", "action": "ItemOf", "args": { "key": "param:id" } } }
         },
         "fields": [
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "maxLength": 200, "kind": null },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "maxLength": 200, "kind": null },
+          { "name": "titleEn", "maxLength": 200, "kind": null },
+          { "name": "titleFa", "maxLength": 200, "kind": null },
           { "name": "parentKey", "kind": "select", "label": { "en": "Parent", "fa": "والد" }, "optionsFrom": "navigation-menu-parents" },
           { "name": "icon", "label": { "en": "Icon", "fa": "نماد" }, "maxLength": 100, "kind": null },
           { "name": "badgeKey", "kind": "select", "label": { "en": "Counter badge", "fa": "شمارنده" }, "optionsFrom": "navigation-menu-badges" },
-          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "switch" },
           { "name": "rowVersion", "label": { "en": "Version (read only)", "fa": "نسخه (فقط خواندنی)" }, "readOnly": true, "kind": null }
         ]
       }

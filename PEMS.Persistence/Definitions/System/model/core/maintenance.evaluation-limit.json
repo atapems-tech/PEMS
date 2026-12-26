@@ -27,7 +27,7 @@
         "required": true,
         "requireActive": true
       },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "required": true },
+      { "slug": "status", "type": "text", "multiline": true, "required": true },
       { "slug": "low-value", "type": "decimal", "title": { "en": "Low value", "fa": "مقدار پایین" }, "precision": 18, "scale": 2 },
       { "slug": "high-value", "type": "decimal", "title": { "en": "High value", "fa": "مقدار بالا" }, "precision": 18, "scale": 2 },
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },

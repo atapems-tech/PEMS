@@ -278,13 +278,18 @@
             {
               "as": "line",
               "handler": "record.read",
-              "parameters": { "match": { "id": "lineKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "PurchaseOrder.Edit" },
+              "match": { "id": "lineKey" },
+              "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+              "permission": "PurchaseOrder.Edit",
               "values": { "lineKey": "field:lineId" }
             },
             {
               "as": "irn",
               "handler": "record.read",
-              "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "PurchaseOrder.Edit" },
+              "recordType": "warehouse.irn",
+              "match": { "id": "irnKey" },
+              "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+              "permission": "PurchaseOrder.Edit",
               "values": { "irnKey": "step:line.irn" }
             },
             {
@@ -321,12 +326,9 @@
             },
             {
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "warehouse.irn-line",
-                "where": { "id": "param:lineKey" },
-                "set": { "rejection-action": "values.decision", "rejection-decided-at": "now()", "rejection-decided-by": "values.by" },
-                "permission": "PurchaseOrder.Edit"
-              },
+              "where": { "id": "param:lineKey" },
+              "set": { "rejection-action": "values.decision", "rejection-decided-at": "now()", "rejection-decided-by": "values.by" },
+              "permission": "PurchaseOrder.Edit",
               "values": { "lineKey": "step:line.id", "decision": "field:action", "by": "step:c.by" }
             }
           ]
@@ -396,7 +398,9 @@
             {
               "as": "irn",
               "handler": "record.read",
-              "parameters": { "recordType": "warehouse.irn", "match": { "id": "irnKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." } },
+              "recordType": "warehouse.irn",
+              "match": { "id": "irnKey" },
+              "missing": { "en": "Not found.", "fa": "پیدا نشد." },
               "values": { "irnKey": "field:id" }
             },
             {
@@ -425,7 +429,10 @@
             {
               "as": "po",
               "handler": "record.read",
-              "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Create" },
+              "recordType": "core.purchase-order",
+              "match": { "id": "orderId" },
+              "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+              "permission": "IRN.Create",
               "values": { "orderId": "step:irn.purchase-order" }
             },
             {
@@ -449,11 +456,9 @@
             {
               "as": "line",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "warehouse.order-line",
-                "match": { "id": "lineKey", "order": "orderKey" },
-                "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." }
-              },
+              "recordType": "warehouse.order-line",
+              "match": { "id": "lineKey", "order": "orderKey" },
+              "missing": { "en": "A line does not belong to the PO of this receipt.", "fa": "یکی از ردیف‌ها متعلق به PO این رسید نیست." },
               "values": { "lineKey": "field:purchaseOrderLineId", "orderKey": "step:irn.purchase-order" }
             },
             {
@@ -473,12 +478,10 @@
             {
               "as": "material",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "warehouse.material-item",
-                "match": { "id": "materialId" },
-                "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
-                "permission": "IRN.Create"
-              },
+              "recordType": "warehouse.material-item",
+              "match": { "id": "materialId" },
+              "missing": { "en": "A non-catalogued PO line cannot be received into stock.", "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد." },
+              "permission": "IRN.Create",
               "values": { "materialId": "step:line.material-item" }
             },
             {

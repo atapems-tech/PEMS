@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 60, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 60, "required": true, "unique": true },
       { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
       { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
@@ -76,7 +76,7 @@
               "handler": "record.update",
               "writes": ["requires-spare-parts-review", "is-active"],
               "parameters": { "map": { "confirm": "routing-needs-confirmation" } },
-              "values": { "id": "field:id", "confirm": "literal:false" }
+              "values": { "confirm": "literal:false" }
             }
           ]
         },
@@ -84,7 +84,7 @@
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Section", "fa": "بخش" }, "required": true, "hidden": true },
           { "field": "requires-spare-parts-review" },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
+          { "name": "isActive", "kind": "checkbox" }
         ]
       }
     }

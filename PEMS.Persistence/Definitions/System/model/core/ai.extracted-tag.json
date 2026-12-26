@@ -27,14 +27,7 @@
       { "slug": "service", "type": "text", "title": { "en": "Service", "fa": "سرویس" } },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "en": "Equipment", "fa": "تجهیز" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model"
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
       {
         "slug": "review-status",

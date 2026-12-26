@@ -117,8 +117,8 @@
             "url": "/d/storage-providers-grid",
             "idField": "storageProviderId",
             "fields": [
-              { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-              { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+              "name",
+              "code",
               { "key": "providerType", "label": { "en": "Type", "fa": "نوع" } },
               { "key": "rootPath", "label": { "en": "Root path", "fa": "مسیر ریشه" } },
               { "key": "isEnabled", "label": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },

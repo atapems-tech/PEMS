@@ -158,14 +158,7 @@
           "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
           "permission": "Production.Create",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.batch" },
-              "values": { "id": "field:id", "transition": "literal:submit" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -178,18 +171,8 @@
           "redirect": "/ProductionRun/BatchDetails/{id}",
           "permission": "Production.Approve",
           "steps": [
-            {
-              "as": "sod",
-              "handler": "access.check",
-              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
-              "values": { "resourceId": "field:id" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.batch" },
-              "values": { "id": "field:id", "transition": "literal:release" }
-            }
+            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
           ]
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
@@ -212,20 +195,15 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل توقف باید مشخص شود.", "en": "A block reason is required." } }],
                 "map": { "reason": "quality-status-reason" }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.batch" },
-              "values": { "id": "field:id", "transition": "literal:block" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:block" } }
           ]
         },
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
+          { "name": "reason", "required": true, "maxLength": 500 }
         ]
       },
       "production-batch-unblock": {
@@ -235,14 +213,7 @@
           "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
           "permission": "Production.ReleaseHold",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.batch" },
-              "values": { "id": "field:id", "transition": "literal:unblock" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:unblock" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -256,12 +227,7 @@
           "redirect": "/ProductionRun/BatchDetails/{id}",
           "permission": "Production.Approve",
           "steps": [
-            {
-              "as": "sod",
-              "handler": "access.check",
-              "parameters": { "resource": "Production", "action": "Approve", "mode": "sod" },
-              "values": { "resourceId": "field:id" }
-            },
+            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
             {
               "as": "reason",
               "handler": "record.update",
@@ -270,20 +236,15 @@
                 "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل رد باید مشخص شود.", "en": "A rejection reason is required." } }],
                 "map": { "reason": "quality-status-reason" }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "production.batch" },
-              "values": { "id": "field:id", "transition": "literal:reject" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reject" } }
           ]
         },
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 500 }
+          { "name": "reason", "required": true, "maxLength": 500 }
         ]
       }
     },

@@ -16,14 +16,13 @@
       }
     },
     "fields": [
-      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline", "required": true },
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "core.project" },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "multiline": true, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
+      { "slug": "project", "type": "lookup", "target": "core.project" },
+      { "slug": "title", "type": "text", "multiline": true, "required": true },
+      { "slug": "description", "type": "text", "multiline": true },
       {
         "slug": "type",
         "type": "text",
-        "title": { "en": "Type", "fa": "نوع" },
         "choices": [
           { "slug": "task", "value": "Task", "title": { "fa": "وظیفه", "en": "Task" } },
           { "slug": "activity", "value": "Activity", "title": { "fa": "فعالیت", "en": "Activity" } },
@@ -34,7 +33,7 @@
       },
       { "slug": "responsible-employee", "type": "lookup", "title": { "en": "Responsible", "fa": "مسئول" }, "target": "organization.employee" },
       { "slug": "due-date", "type": "datetime", "title": { "en": "Due", "fa": "سررسید" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Open" },
+      { "slug": "status", "type": "text", "multiline": true, "default": "Open" },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
     ],
     "access": {

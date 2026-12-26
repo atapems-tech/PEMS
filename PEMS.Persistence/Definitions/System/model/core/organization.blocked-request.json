@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "request-number", "type": "text", "title": { "en": "Request number", "fa": "شماره درخواست" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" } },
+      { "slug": "status", "type": "text" },
       {
         "slug": "requester",
         "type": "lookup",

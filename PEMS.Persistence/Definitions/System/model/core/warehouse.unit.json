@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 100, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "code", "type": "text", "maxLength": 20, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "description", "type": "text", "multiline": true },
       { "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "precision": 18, "scale": 6 }
     ],
     "access": {
@@ -119,13 +119,7 @@
           "id": "uoms-record",
           "url": "/d/uoms-grid",
           "idField": "materialUOMId",
-          "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-            { "key": "conversionFactor", "label": { "en": "Conversion factor", "fa": "ضریب تبدیل" }, "type": "number" },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
-          ],
+          "fields": ["code", "name", { "key": "description", "wide": true }, { "key": "conversionFactor", "type": "number" }, { "key": "isActive", "type": "bool" }],
           "backUrl": "/p/uoms",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/uoms",

@@ -21,9 +21,9 @@
     },
     "menu": { "in": "services", "order": 16, "key": "services-travel-cost-claim" },
     "fields": [
-      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },
+      { "slug": "number", "type": "text", "maxLength": 30, "unique": true, "numbering": "TC-{jyyyy}-{seq:4}" },
       { "slug": "claim-date", "type": "date", "title": { "fa": "تاریخ", "en": "Claim date" }, "default": "$now" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
       {
         "slug": "travel-kind",
         "type": "choice",
@@ -34,7 +34,7 @@
       { "slug": "payee", "type": "text", "title": { "fa": "دریافت‌کننده", "en": "Payee" }, "maxLength": 100 },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
@@ -67,10 +67,9 @@
             "redirect": "/services/travel-cost-claim",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "row",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.travel-cost-claim",
                   "map": { "unit": "unit", "travel-kind": "travel-kind", "payee": "payee", "notes": "notes" },
                   "required": ["unit", "travel-kind"],
                   "defaults": { "claim-date": "$now", "requester": "$user" }

@@ -26,9 +26,9 @@
     },
     "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "KRI-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مالک", "en": "Owner unit" } },
       { "slug": "period", "type": "choice", "list": "erm-period", "title": { "fa": "دوره", "en": "Period" } },
       { "slug": "direction", "type": "choice", "list": "erm-direction", "title": { "fa": "جهت", "en": "Direction" } },

@@ -16,8 +16,8 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline" },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "access": {
@@ -177,12 +177,7 @@
           "id": "skills-record",
           "url": "/d/skills-grid",
           "idField": "skillId",
-          "fields": [
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
-          ],
+          "fields": ["name", "discipline", { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }, { "key": "isActive", "type": "bool" }],
           "backUrl": "/p/skills",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/skills",

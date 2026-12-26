@@ -81,10 +81,10 @@
           },
           { "name": "itemKey", "label": { "en": "Key", "fa": "کلید" }, "required": true, "maxLength": 100 },
           { "name": "parent", "label": { "en": "Parent key", "fa": "کلید والد" }, "maxLength": 100 },
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 200 },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 200 },
+          { "name": "titleEn", "required": true, "maxLength": 200 },
+          { "name": "titleFa", "required": true, "maxLength": 200 },
           { "name": "page", "label": { "en": "Page key", "fa": "کلید صفحه" }, "required": true, "maxLength": 100 },
-          { "name": "order", "label": { "en": "Order", "fa": "ترتیب" }, "maxLength": 6 }
+          { "name": "order", "maxLength": 6 }
         ]
       }
     }

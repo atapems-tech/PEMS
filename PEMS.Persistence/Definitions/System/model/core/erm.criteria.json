@@ -31,7 +31,7 @@
       { "slug": "medium-from", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
       { "slug": "high-from", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },

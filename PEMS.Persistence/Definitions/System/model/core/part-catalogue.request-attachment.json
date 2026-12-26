@@ -32,10 +32,10 @@
         "type": "text",
         "title": { "fa": "نوع", "en": "Kind" },
         "choices": [
-          { "slug": "document", "value": "Document", "title": { "fa": "Document", "en": "Document" } },
-          { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "Datasheet", "en": "Datasheet" } },
-          { "slug": "drawing", "value": "Drawing", "title": { "fa": "Drawing", "en": "Drawing" } },
-          { "slug": "image", "value": "Image", "title": { "fa": "Image", "en": "Image" } }
+          { "slug": "document", "value": "Document" },
+          { "slug": "datasheet", "value": "Datasheet" },
+          { "slug": "drawing", "value": "Drawing" },
+          { "slug": "image", "value": "Image" }
         ],
         "maxLength": 20,
         "default": "Document"
@@ -112,7 +112,7 @@
             "title": { "en": "Remove the attachment", "fa": "حذف پیوست" },
             "permission": "PartCatalogue.Create",
             "success": { "en": "Removed.", "fa": "حذف شد." },
-            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "gate": "edit", "deactivate": true }, "values": { "id": "field:id" } }]
+            "steps": [{ "as": "gone", "handler": "record.delete", "gate": "edit", "deactivate": true }]
           },
           "pc-request-attachment": {
             "title": { "en": "Download an attachment", "fa": "دریافت پیوست" },
@@ -137,20 +137,18 @@
           "success": { "en": "Attachment added.", "fa": "پیوست افزوده شد." },
           "redirect": "/f/pc-request-edit?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "parameters": { "recordType": "part-catalogue.request" }, "values": { "id": "field:id" } },
+            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
             {
               "as": "n",
               "handler": "record.measure",
-              "parameters": { "measures": [{ "name": "files", "recordType": "part-catalogue.request-attachment", "where": { "request": "param:id", "is-active": true } }] },
-              "values": { "id": "field:id" }
+              "id": "field:id",
+              "measures": [{ "name": "files", "recordType": "part-catalogue.request-attachment", "where": { "request": "param:id", "is-active": true } }]
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "number(values.files) >= 30", "message": { "en": "Too many attachments.", "fa": "تعداد پیوست‌ها بیش از حد مجاز است." } }],
-                "values": { "kind": "if(values.kind == 'Drawing' or values.kind == 'Support', values.kind, 'Document')" }
-              },
+              "refuse": [{ "when": "number(values.files) >= 30", "message": { "en": "Too many attachments.", "fa": "تعداد پیوست‌ها بیش از حد مجاز است." } }],
+              "compute": { "kind": "if(values.kind == 'Drawing' or values.kind == 'Support', values.kind, 'Document')" },
               "values": { "files": "step:n.files" }
             },
             {

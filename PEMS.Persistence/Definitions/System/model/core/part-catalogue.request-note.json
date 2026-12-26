@@ -72,20 +72,18 @@
           "success": { "en": "The note was added.", "fa": "یادداشت افزوده شد." },
           "redirect": "/p/pc-request-details?id={id}",
           "steps": [
-            { "as": "req", "handler": "record.read", "parameters": { "recordType": "part-catalogue.request" }, "values": { "id": "field:id" } },
+            { "as": "req", "handler": "record.read", "recordType": "part-catalogue.request" },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.employee)",
-                    "message": { "en": "Your user account is not linked to an employee record.", "fa": "حساب کاربری شما به پرونده کارمند متصل نیست." }
-                  },
-                  { "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
-                ],
-                "values": { "text": "trim(values.text)" }
-              },
+              "refuse": [
+                {
+                  "when": "isEmpty(values.employee)",
+                  "message": { "en": "Your user account is not linked to an employee record.", "fa": "حساب کاربری شما به پرونده کارمند متصل نیست." }
+                },
+                { "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
+              ],
+              "compute": { "text": "trim(values.text)" },
               "values": { "employee": "context:employeeId" }
             },
             {

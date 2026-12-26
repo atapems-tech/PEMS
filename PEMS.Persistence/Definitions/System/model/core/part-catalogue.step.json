@@ -96,7 +96,7 @@
                 ],
                 "map": { "confirm": "needs-confirmation" }
               },
-              "values": { "id": "field:id", "confirm": "literal:false" }
+              "values": { "confirm": "literal:false" }
             }
           ]
         },
@@ -104,7 +104,7 @@
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
           { "field": "step-order", "name": "order" },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "checkbox" },
           { "field": "condition-key", "maxLength": 100 }
         ]
       }

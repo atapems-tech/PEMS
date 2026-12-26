@@ -21,10 +21,10 @@
       "follows": { "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}", "code": "{VendorCode}", "party-type": "Vendor" } }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true, "maxLength": 200 },
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 50 },
+      { "slug": "name", "type": "text", "required": true, "maxLength": 200 },
+      { "slug": "code", "type": "text", "maxLength": 50 },
       { "slug": "party-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "required": true, "maxLength": 30 },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "title": { "fa": "فروشنده", "en": "Vendor" } },
+      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name" },
       { "slug": "is-provisional", "type": "bool", "title": { "fa": "موقت", "en": "Provisional" } }
     ],
     "access": {

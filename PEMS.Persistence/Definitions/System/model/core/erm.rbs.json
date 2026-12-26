@@ -15,9 +15,9 @@
     },
     "menu": { "in": "erm", "order": 2, "key": "erm-rbs-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       { "slug": "parent", "type": "lookup", "target": "erm.rbs", "title": { "fa": "والد", "en": "Parent" } },
       { "slug": "level", "type": "number", "title": { "fa": "سطح", "en": "Level" }, "min": 1, "max": 3 }
     ],

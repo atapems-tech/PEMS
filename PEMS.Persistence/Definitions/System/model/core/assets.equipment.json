@@ -52,33 +52,16 @@
     },
     "fields": [
       { "slug": "tag-number", "type": "text", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
       { "slug": "equipment-type", "type": "text", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": { "en": "Project", "fa": "پروژه" },
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "en": "Discipline", "fa": "دیسیپلین" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "manufacturer", "type": "text", "title": { "en": "Manufacturer", "fa": "سازنده" }, "maxLength": 200 },
       { "slug": "model", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
       { "slug": "serial-number", "type": "text", "title": { "en": "Serial number", "fa": "شماره سریال" }, "maxLength": 200 },
       {
         "slug": "status",
         "type": "text",
-        "title": { "en": "Status", "fa": "وضعیت" },
         "choices": [
           { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
           { "slug": "inactive", "value": "Inactive", "title": { "fa": "غیرفعال", "en": "Inactive" } },
@@ -87,7 +70,7 @@
         ],
         "maxLength": 50
       },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true },
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true },
       { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" }, "maxLength": 100 },
       { "slug": "pid-number", "type": "text", "title": { "en": "P&ID number", "fa": "شماره P&ID" }, "maxLength": 100 },
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
@@ -444,44 +427,43 @@
               {
                 "as": "now",
                 "handler": "record.read",
-                "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
-                "values": { "id": "field:equipmentId" }
+                "id": "field:equipmentId",
+                "match": { "id": "id" },
+                "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
               },
               {
                 "as": "m",
                 "handler": "record.measure",
-                "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
+                "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
                 "values": { "parentEquipmentId": "field:parentEquipmentId" }
               },
               {
                 "as": "v",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
-                      "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
-                    },
-                    {
-                      "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                      "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                    },
-                    {
-                      "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                      "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                    }
-                  ],
-                  "values": {
-                    "tagNumber": "trim(coalesce(values.tagNumber, ''))",
-                    "name": "trim(coalesce(values.name, ''))",
-                    "equipmentType": "trim(coalesce(values.equipmentType, ''))",
-                    "manufacturer": "trim(coalesce(values.manufacturer, ''))",
-                    "model": "trim(coalesce(values.model, ''))",
-                    "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
-                    "area": "trim(coalesce(values.area, ''))",
-                    "pidNumber": "trim(coalesce(values.pidNumber, ''))",
-                    "description": "trim(coalesce(values.description, ''))"
+                "refuse": [
+                  {
+                    "when": "isEmpty(trim(coalesce(values.tagNumber, ''))) or isEmpty(trim(coalesce(values.name, ''))) or isEmpty(trim(coalesce(values.equipmentType, '')))",
+                    "message": { "en": "Tag number, name and equipment type are required.", "fa": "شماره تگ، نام و نوع تجهیز الزامی است." }
+                  },
+                  {
+                    "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                    "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+                  },
+                  {
+                    "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                    "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
                   }
+                ],
+                "compute": {
+                  "tagNumber": "trim(coalesce(values.tagNumber, ''))",
+                  "name": "trim(coalesce(values.name, ''))",
+                  "equipmentType": "trim(coalesce(values.equipmentType, ''))",
+                  "manufacturer": "trim(coalesce(values.manufacturer, ''))",
+                  "model": "trim(coalesce(values.model, ''))",
+                  "status": "isEmpty(trim(coalesce(values.status, ''))) ? values.was : trim(values.status)",
+                  "area": "trim(coalesce(values.area, ''))",
+                  "pidNumber": "trim(coalesce(values.pidNumber, ''))",
+                  "description": "trim(coalesce(values.description, ''))"
                 },
                 "values": {
                   "parentEquipmentId": "field:parentEquipmentId",
@@ -532,7 +514,7 @@
           }
         },
         "fields": [
-          { "name": "equipmentId", "kind": "number", "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" }, "required": true },
+          { "name": "equipmentId", "label": { "en": "Equipment ID", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "tag-number" },
           { "field": "name", "label": null },
           { "field": "equipment-type", "label": null },
@@ -595,38 +577,37 @@
             {
               "as": "now",
               "handler": "record.read",
-              "parameters": { "match": { "id": "id" }, "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." } },
-              "values": { "id": "field:equipmentId" }
+              "id": "field:equipmentId",
+              "match": { "id": "id" },
+              "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
             },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": { "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }] },
+              "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
               "values": { "parentEquipmentId": "field:parentEquipmentId" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
-                    "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
-                  },
-                  {
-                    "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
-                    "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
-                  }
-                ],
-                "values": { "parent": "values.parentEquipmentId" }
-              },
+              "refuse": [
+                {
+                  "when": "not isEmpty(values.parentEquipmentId) and text(values.parentEquipmentId) == text(values.equipmentId)",
+                  "message": { "en": "An equipment cannot be its own parent.", "fa": "یک تجهیز نمی‌تواند Parent خودش باشد." }
+                },
+                {
+                  "when": "not isEmpty(values.parentEquipmentId) and number(values.parents) == 0",
+                  "message": { "en": "The chosen parent equipment is not valid.", "fa": "تجهیز Parent انتخاب‌شده نامعتبر است." }
+                }
+              ],
+              "compute": { "parent": "values.parentEquipmentId" },
               "values": { "parentEquipmentId": "field:parentEquipmentId", "equipmentId": "field:equipmentId", "parents": "step:m.parents" }
             },
-            { "handler": "record.update", "writes": ["functional-location", "parent-equipment", "installation-date"], "values": { "id": "field:equipmentId" } }
+            { "handler": "record.update", "id": "field:equipmentId", "writes": ["functional-location", "parent-equipment", "installation-date"] }
           ]
         },
         "fields": [
-          { "name": "equipmentId", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "required": true },
+          { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه تجهیز" }, "kind": "number", "required": true },
           { "field": "functional-location", "optionsFrom": "asset-location-options", "searched": true },
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "installation-date", "kind": "date" }

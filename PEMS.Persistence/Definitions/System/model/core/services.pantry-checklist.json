@@ -19,7 +19,7 @@
       { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی آبدارخانه", "en": "Pantry staff" }, "maxLength": 100, "required": true },
       { "slug": "pantry", "type": "text", "title": { "fa": "آبدارخانه", "en": "Pantry" }, "maxLength": 150, "required": true },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول خدمات عمومی", "en": "General services officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.pantry-checklist.list": {
@@ -50,10 +50,9 @@
             "redirect": "/services/pantry-checklist",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.pantry-checklist",
                   "map": { "period": "period", "staff-name": "staff-name", "pantry": "pantry", "note": "note" },
                   "required": ["period", "staff-name", "pantry"],
                   "defaults": { "officer": "$user" }

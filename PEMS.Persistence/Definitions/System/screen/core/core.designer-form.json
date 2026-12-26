@@ -70,7 +70,7 @@
             "maxLength": 300,
             "placeholder": { "en": "appKey:kind:key, for example core:form:department-create", "fa": "appKey:kind:key" }
           },
-          { "name": "name", "label": { "en": "Name", "fa": "نام" }, "required": true, "maxLength": 100 },
+          { "name": "name", "required": true, "maxLength": 100 },
           {
             "name": "kind",
             "label": { "en": "Type", "fa": "نوع" },

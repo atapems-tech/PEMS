@@ -52,7 +52,7 @@
       { "slug": "subsystem", "type": "text", "title": { "en": "Subsystem", "fa": "زیرسیستم" } },
       { "slug": "revision-no", "type": "text", "title": { "en": "Revision", "fa": "بازنگری" } },
       { "slug": "issue-purpose", "type": "text", "title": { "en": "Issue purpose", "fa": "هدف صدور" } },
-      { "slug": "vendor-name", "type": "text", "title": { "en": "Vendor", "fa": "فروشنده" } },
+      { "slug": "vendor-name", "type": "text" },
       { "slug": "mr-number", "type": "text", "title": { "en": "MR number", "fa": "شماره MR" } },
       { "slug": "equipment-tag", "type": "text", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
       { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" }, "default": 0 },

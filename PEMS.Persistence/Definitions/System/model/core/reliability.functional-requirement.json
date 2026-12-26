@@ -20,9 +20,9 @@
     },
     "fields": [
       { "slug": "equipment-class", "type": "lookup", "title": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "target": "assets.equipment-class", "required": true },
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "required": true },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 200, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "code", "type": "text", "maxLength": 50, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "description", "type": "text", "multiline": true },
       { "slug": "required-function", "type": "text", "title": { "en": "Required function", "fa": "کارکرد الزامی" }, "multiline": true }
     ],
     "access": {

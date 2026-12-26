@@ -57,7 +57,7 @@
       { "slug": "plan", "type": "text", "title": { "en": "Plan: goal, questions, base opportunity", "fa": "برنامه: هدف، پرسش‌ها، فرصت مبنا" }, "multiline": true },
       { "slug": "findings", "type": "text", "title": { "en": "Findings", "fa": "یافته‌ها" }, "multiline": true },
       { "slug": "lesson-ref", "type": "text", "title": { "en": "Lesson learned reference", "fa": "ارجاع درس‌آموخته" }, "maxLength": 60 },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "productivity.benchmark.list": {

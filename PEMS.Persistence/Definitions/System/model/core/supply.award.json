@@ -37,7 +37,7 @@
       { "slug": "reasons", "type": "text", "title": { "fa": "دلایل", "en": "Reasons" }, "multiline": true, "required": true },
       { "slug": "letter-date", "type": "date", "title": { "fa": "تاریخ ابلاغ برنده", "en": "Award letter date" } },
       { "slug": "signed-letter", "type": "file", "title": { "fa": "نامه‌ی ابلاغ امضاشده", "en": "Signed award letter" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },

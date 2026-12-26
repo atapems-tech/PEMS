@@ -117,7 +117,7 @@
           { "field": "full-name", "kind": "text", "maxLength": 200, "span": null },
           { "name": "email", "label": { "en": "Email", "fa": "ایمیل" }, "maxLength": 256, "required": true },
           { "name": "password", "kind": "password" },
-          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "switch" },
           {
             "name": "roles",
             "kind": "checkboxMatrix",
@@ -140,8 +140,8 @@
           },
           {
             "name": "disciplineId",
-            "kind": "select",
             "label": { "en": "Discipline (to create an employee)", "fa": "دیسیپلین (برای ساخت کارمند)" },
+            "kind": "select",
             "optionsFrom": "skills-discipline-id-options"
           },
           {

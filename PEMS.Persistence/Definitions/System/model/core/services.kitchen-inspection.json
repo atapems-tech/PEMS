@@ -34,7 +34,7 @@
         ]
       },
       { "slug": "inspector", "type": "user", "title": { "fa": "بازرس", "en": "Inspector" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.kitchen-inspection.list": {
@@ -60,10 +60,9 @@
             "redirect": "/services/kitchen-inspection",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.kitchen-inspection",
                   "map": { "inspection-date": "inspection-date", "meal": "meal", "note": "note" },
                   "required": ["inspection-date", "meal"],
                   "defaults": { "inspector": "$user" }

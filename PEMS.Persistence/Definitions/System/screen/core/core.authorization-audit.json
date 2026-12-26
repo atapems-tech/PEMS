@@ -41,7 +41,7 @@
               { "key": "actionName", "label": { "en": "Action", "fa": "عملیات" } },
               { "key": "resourceId", "label": { "en": "Resource id", "fa": "شناسه‌ی منبع" } },
               { "key": "decision", "label": { "en": "Decision", "fa": "تصمیم" } },
-              { "key": "reason", "label": { "en": "Reason", "fa": "دلیل" } },
+              "reason",
               { "key": "ipAddress", "label": { "en": "IP address", "fa": "نشانی IP" } }
             ],
             "backUrl": "/p/authorization-audit",

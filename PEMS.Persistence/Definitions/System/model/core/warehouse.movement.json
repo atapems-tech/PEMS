@@ -74,7 +74,7 @@
       { "slug": "material-reservation", "type": "number", "title": { "fa": "رزرو", "en": "Reservation" } },
       { "slug": "employee", "type": "lookup", "title": { "fa": "توسط", "en": "By" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "maxLength": 500 },
+      { "slug": "reason", "type": "text", "maxLength": 500 },
       { "slug": "production-batch", "type": "number", "title": { "fa": "بچ تولید", "en": "Production batch" } }
     ],
     "access": {

@@ -32,7 +32,7 @@
         "required": true,
         "choices": [{ "slug": "allow", "title": { "fa": "اجازه", "en": "Allow" } }, { "slug": "deny", "title": { "fa": "منع", "en": "Deny" } }]
       },
-      { "slug": "reason", "type": "text", "title": { "fa": "دلیل", "en": "Reason" }, "maxLength": 500 }
+      { "slug": "reason", "type": "text", "maxLength": 500 }
     ]
   }
 }

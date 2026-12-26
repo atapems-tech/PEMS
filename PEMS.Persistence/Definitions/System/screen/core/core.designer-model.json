@@ -572,7 +572,6 @@
           {
             "name": "type",
             "kind": "select",
-            "label": { "en": "Type", "fa": "نوع" },
             "required": true,
             "options": [
               { "value": "text", "label": { "en": "Text (a name, a note)", "fa": "متن (نام، یادداشت)" } },

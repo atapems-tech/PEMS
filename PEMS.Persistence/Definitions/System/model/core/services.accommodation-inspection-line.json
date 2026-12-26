@@ -31,7 +31,7 @@
           { "slug": "na", "title": { "fa": "موضوعیت ندارد", "en": "Not applicable" } }
         ]
       },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
+      { "slug": "note", "type": "text", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "form": {

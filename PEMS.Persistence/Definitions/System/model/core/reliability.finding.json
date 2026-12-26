@@ -31,7 +31,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "condition-reading", "type": "lookup", "title": { "en": "Condition reading", "fa": "قرائت" }, "target": "reliability.condition-reading" },
       { "slug": "inspection-record", "type": "lookup", "title": { "en": "Inspection record", "fa": "بازرسی" }, "target": "assets.inspection" },
       { "slug": "observed-at", "type": "datetime", "title": { "en": "Observed on", "fa": "تاریخ مشاهده" }, "default": "$now" },
@@ -44,7 +44,6 @@
       {
         "slug": "status",
         "type": "text",
-        "title": { "en": "Status", "fa": "وضعیت" },
         "multiline": true,
         "default": "Open",
         "choices": [
@@ -80,7 +79,7 @@
                 "resetUrl": "/p/findings",
                 "fields": [
                   { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" },
-                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
                 ]
               },
               "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.finding.status.options", "valueField": "value" }] }
@@ -96,14 +95,14 @@
                 "columns": [
                   { "key": "equipment", "width": 140 },
                   { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
-                  { "key": "condition", "header": { "en": "Condition", "fa": "وضعیت" }, "width": 110 },
-                  { "key": "description", "header": { "en": "Description", "fa": "توضیح" }, "width": 300 },
-                  { "key": "recommendedAction", "header": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "width": 240 },
-                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 90 },
-                  { "key": "failureMode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 150 },
+                  { "field": "condition", "width": 110 },
+                  { "field": "description", "width": 300 },
+                  { "field": "recommendedAction", "width": 240 },
+                  { "field": "statusText", "width": 90 },
+                  { "field": "failureMode", "width": 150 },
                   { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
                   { "key": "source", "header": { "en": "Source", "fa": "منبع" }, "width": 130 },
-                  { "key": "workRequestId", "header": { "en": "Work request", "fa": "درخواست کار" }, "width": 110, "type": "number" },
+                  { "field": "workRequestId", "width": 110, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -182,17 +181,15 @@
             {
               "as": "inspection",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "assets.inspection",
-                "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-                "permission": "CMFinding.Create"
-              },
-              "values": { "id": "field:inspectionRecordId" }
+              "recordType": "assets.inspection",
+              "id": "field:inspectionRecordId",
+              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
+              "permission": "CMFinding.Create"
             },
             {
               "as": "found",
               "handler": "values.compute",
-              "parameters": { "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" } },
+              "compute": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" },
               "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
             },
             {
@@ -210,8 +207,8 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "inspection-record", "kind": "number", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "required": true, "optionsFrom": null },
-          { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "optionsFrom": null, "required": null },
+          { "field": "inspection-record", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number", "optionsFrom": null, "required": null },
           { "field": "description", "kind": "text", "maxLength": 2000, "span": null },
           { "field": "recommended-action", "kind": "text", "maxLength": 2000, "span": null },
           { "field": "failure-mode", "optionsFrom": "finding-failure-modes", "searched": true },
@@ -249,29 +246,27 @@
           "success": { "en": "The work request was created from the finding.", "fa": "Work Request از یافته ساخته شد." },
           "redirect": "/p/findings?f.equipmentId={equipmentId}",
           "steps": [
-            { "as": "f", "handler": "record.read", "parameters": { "permission": "WorkRequest.Create" }, "values": { "id": "field:findingId" } },
+            { "as": "f", "handler": "record.read", "id": "field:findingId", "permission": "WorkRequest.Create" },
             {
               "as": "fTexts",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not isEmpty(values.workRequest)",
-                    "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
-                  },
-                  { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
-                ],
-                "values": {
-                  "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
-                  "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
-                  "source": "'Finding#' + coalesce(values.id, '')"
-                }
+              "id": "step:f.id",
+              "refuse": [
+                {
+                  "when": "not isEmpty(values.workRequest)",
+                  "message": { "fa": "این یافته از قبل به یک Work Request متصل است.", "en": "This finding is already linked to a work request." }
+                },
+                { "when": "isEmpty(values.employeeId)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }
+              ],
+              "compute": {
+                "title": "'Finding - ' + coalesce(values.condition, '') + ' - Equipment #' + coalesce(values.equipment, '')",
+                "reported": "'یافته (' + coalesce(values.condition, '') + ') در تاریخ ' + left(values.observedAt, 10) + ': ' + coalesce(values.description, '')",
+                "source": "'Finding#' + coalesce(values.id, '')"
               },
               "values": {
                 "condition": "step:f.condition",
                 "description": "step:f.description",
                 "equipment": "step:f.equipment",
-                "id": "step:f.id",
                 "observedAt": "step:f.observed-at",
                 "workRequest": "step:f.work-request",
                 "employeeId": "context:employeeId"
@@ -280,19 +275,17 @@
             {
               "as": "m",
               "handler": "record.read",
-              "parameters": {
-                "permission": "WorkRequest.Create",
-                "match": { "condition": "condition" },
-                "where": { "is-active": true },
-                "optional": true,
-                "recordType": "maintenance.condition-priority"
-              },
+              "recordType": "maintenance.condition-priority",
+              "permission": "WorkRequest.Create",
+              "match": { "condition": "condition" },
+              "where": { "is-active": true },
+              "optional": true,
               "values": { "condition": "step:f.condition" }
             },
             {
               "as": "mOr",
               "handler": "values.compute",
-              "parameters": { "values": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" } },
+              "compute": { "priority": "if(isEmpty(values.priority), 'Medium', values.priority)" },
               "values": { "priority": "step:m.priority" }
             },
             {
@@ -334,7 +327,7 @@
         "columns": 1,
         "fields": [
           { "name": "findingId", "kind": "number", "label": { "en": "Finding id", "fa": "شناسه‌ی یافته" }, "required": true },
-          { "field": "equipment", "kind": "number", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "optionsFrom": null, "required": null }
+          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number", "optionsFrom": null, "required": null }
         ]
       }
     }

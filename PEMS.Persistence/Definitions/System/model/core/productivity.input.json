@@ -37,7 +37,7 @@
           { "slug": "mgmt-review", "title": { "en": "Management review", "fa": "بازنگری مدیریت" } }
         ]
       },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 100 },
+      { "slug": "unit", "type": "text", "maxLength": 100 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       {
         "slug": "decision",
@@ -50,8 +50,8 @@
           { "slug": "rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
         ]
       },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "multiline": true },
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "productivity.project" }
+      { "slug": "reason", "type": "text", "multiline": true },
+      { "slug": "project", "type": "lookup", "target": "productivity.project" }
     ],
     "rules": {
       "validation": [

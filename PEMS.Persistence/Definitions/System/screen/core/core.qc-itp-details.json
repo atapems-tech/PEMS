@@ -19,16 +19,16 @@
                 "id": "itp-record",
                 "fields": [
                   { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
-                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "title",
+                  "status",
                   { "key": "revision", "label": { "en": "Revision", "fa": "ویرایش" } },
-                  { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  "discipline",
+                  "equipment",
                   { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                   { "key": "contract", "label": { "en": "Contract", "fa": "قرارداد" }, "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                   { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
                   { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+                  { "key": "description", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } }

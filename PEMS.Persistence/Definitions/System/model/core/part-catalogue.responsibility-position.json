@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "responsibility", "type": "lookup", "title": { "fa": "مسئولیت", "en": "Responsibility" }, "target": "part-catalogue.responsibility", "required": true },
       { "slug": "position", "type": "lookup", "title": { "fa": "سمت", "en": "Position" }, "target": "part-catalogue.position", "required": true },
-      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" } }
+      { "slug": "priority", "type": "number" }
     ],
     "access": {
       "everyone": ["read"],

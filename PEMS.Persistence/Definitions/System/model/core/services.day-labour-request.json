@@ -20,7 +20,7 @@
     },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [
-      { "slug": "number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
+      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "DL-{jyyyy}-{seq:4}" },
       { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "required": true, "default": "$now" },
       { "slug": "unit", "type": "text", "title": { "fa": "واحد متقاضی", "en": "Requesting unit" }, "maxLength": 100, "required": true },
       { "slug": "worker-count", "type": "number", "title": { "fa": "تعداد نیرو", "en": "Workers needed" }, "required": true, "min": 1 },
@@ -30,7 +30,7 @@
       { "slug": "work-time", "type": "lookup", "title": { "fa": "کار روز یا شب", "en": "Day or night work" }, "required": true, "target": "services.work-time" },
       { "slug": "description", "type": "text", "title": { "fa": "شرح کار", "en": "Work description" }, "multiline": true, "required": true },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "requester": "$user" } }] } },
     "list": {
@@ -68,10 +68,9 @@
             "redirect": "/services/day-labour-request",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "row",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.day-labour-request",
                   "map": {
                     "unit": "unit",
                     "worker-count": "worker-count",

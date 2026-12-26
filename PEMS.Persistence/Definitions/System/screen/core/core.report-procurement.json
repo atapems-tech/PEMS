@@ -33,8 +33,8 @@
                 "id": "report-procurement-filters",
                 "resetUrl": "/p/report-procurement",
                 "fields": [
-                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}" },
+                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
                   { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
                 ]

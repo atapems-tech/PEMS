@@ -21,7 +21,7 @@
                   { "key": "assetNumber", "label": { "en": "Asset", "fa": "دارایی" } },
                   { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                   { "key": "equipmentName", "label": { "en": "Name", "fa": "نام" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   "isActive",
                   { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
                   { "key": "riskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" } },
@@ -36,7 +36,7 @@
                   { "key": "latestAction", "label": { "en": "Action taken", "fa": "اقدام انجام‌شده" } },
                   { "key": "latestTechnician", "label": { "en": "Technician", "fa": "تکنسین" } },
                   { "key": "latestDuration", "label": { "en": "Duration (h)", "fa": "مدت (ساعت)" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+                  { "key": "description", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/asset-head", "idField": "id", "id": "{{params.id}}" } }

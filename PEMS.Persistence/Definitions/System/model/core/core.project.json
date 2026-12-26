@@ -21,7 +21,7 @@
       { "slug": "project-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
       { "slug": "project-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
       { "slug": "client-name", "type": "text", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Planning" },
+      { "slug": "status", "type": "text", "multiline": true, "default": "Planning" },
       { "slug": "end-date", "type": "datetime", "title": { "en": "End date", "fa": "تاریخ پایان" } },
       { "slug": "job-number", "type": "text", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
       { "slug": "location", "type": "text", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
@@ -180,12 +180,12 @@
           "fields": [
             { "key": "projectCode", "label": { "en": "Project code", "fa": "کد پروژه" } },
             { "key": "projectName", "label": { "en": "Project name", "fa": "نام پروژه" } },
-            { "key": "clientName", "label": { "en": "Client", "fa": "کارفرما" } },
-            { "key": "location", "label": { "en": "Location", "fa": "محل" } },
-            { "key": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "type": "date" },
-            { "key": "endDate", "label": { "en": "End date", "fa": "تاریخ پایان" }, "type": "date" },
-            { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+            "clientName",
+            "location",
+            { "key": "startDate", "type": "date" },
+            { "key": "endDate", "type": "date" },
+            "status",
+            { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/projects",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

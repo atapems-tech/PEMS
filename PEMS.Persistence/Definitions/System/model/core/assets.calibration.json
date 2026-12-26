@@ -38,11 +38,7 @@
         "slug": "calibration-type",
         "type": "choice",
         "title": { "fa": "نوع", "en": "Type" },
-        "choices": [
-          { "slug": "routine", "value": "Routine", "title": { "fa": "Routine", "en": "Routine" } },
-          { "slug": "post-repair", "value": "PostRepair", "title": { "fa": "PostRepair", "en": "PostRepair" } },
-          { "slug": "pre-commissioning", "value": "PreCommissioning", "title": { "fa": "PreCommissioning", "en": "PreCommissioning" } }
-        ],
+        "choices": [{ "slug": "routine", "value": "Routine" }, { "slug": "post-repair", "value": "PostRepair" }, { "slug": "pre-commissioning", "value": "PreCommissioning" }],
         "required": true
       },
       { "slug": "standard-reference", "type": "text", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
@@ -53,11 +49,7 @@
         "slug": "result",
         "type": "choice",
         "title": { "fa": "نتیجه", "en": "Result" },
-        "choices": [
-          { "slug": "pass", "value": "Pass", "title": { "fa": "Pass", "en": "Pass" } },
-          { "slug": "fail", "value": "Fail", "title": { "fa": "Fail", "en": "Fail" } },
-          { "slug": "adjusted", "value": "Adjusted", "title": { "fa": "Adjusted", "en": "Adjusted" } }
-        ],
+        "choices": [{ "slug": "pass", "value": "Pass" }, { "slug": "fail", "value": "Fail" }, { "slug": "adjusted", "value": "Adjusted" }],
         "required": true
       },
       {

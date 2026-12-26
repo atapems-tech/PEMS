@@ -26,8 +26,8 @@
               "inputs": {
                 "id": "strategy-head",
                 "fields": [
-                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "title",
+                  "status",
                   { "key": "version", "label": { "en": "Version", "fa": "نسخه" }, "type": "number" },
                   { "key": "equipmentClass", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" } },
                   { "key": "strategyType", "label": { "en": "Strategy type", "fa": "نوع استراتژی" } },

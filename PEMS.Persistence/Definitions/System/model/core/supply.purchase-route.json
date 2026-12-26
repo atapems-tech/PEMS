@@ -57,7 +57,7 @@
       { "slug": "split-suspected", "type": "bool", "title": { "fa": "احتمال خرد کردن معامله", "en": "Possible split purchase" }, "default": false },
       { "slug": "split-note", "type": "text", "title": { "fa": "توضیح بررسی خرد کردن", "en": "Split check note" }, "multiline": true },
       { "slug": "buyer", "type": "user", "title": { "fa": "کارشناس خرید", "en": "Buyer" }, "default": "$user" },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Route", "edit": "Supply.Route", "delete": "Supply.Approve" },

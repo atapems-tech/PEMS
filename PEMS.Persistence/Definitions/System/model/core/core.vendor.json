@@ -38,7 +38,7 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "required": true, "multiline": true },
+      { "slug": "name", "type": "text", "required": true, "multiline": true },
       { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" }, "multiline": true },
       { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" }, "multiline": true },
       { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
@@ -230,66 +230,60 @@
             {
               "as": "m",
               "handler": "record.measure",
-              "values": { "vendorId": "field:id" },
-              "parameters": {
-                "measures": [
-                  { "name": "items", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true } },
-                  {
-                    "name": "overdue",
-                    "recordType": "vdr.item",
-                    "where": {
-                      "vendor": "param:vendorId",
-                      "is-active": true,
-                      "workflow-status": { "ne": "Closed" },
-                      "planned-first-issue-date": { "lt": "$now" },
-                      "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-                    }
-                  },
-                  { "name": "closed", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
-                  {
-                    "name": "reviewed",
-                    "recordType": "vdr.submission",
-                    "where": {
-                      "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
-                      "review-category": { "null": false, "ne": "" }
-                    }
-                  },
-                  {
-                    "name": "resub",
-                    "recordType": "vdr.submission",
-                    "where": {
-                      "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
-                      "review-category": { "in": ["CO", "RE"] }
-                    }
+              "measures": [
+                { "name": "items", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true } },
+                {
+                  "name": "overdue",
+                  "recordType": "vdr.item",
+                  "where": {
+                    "vendor": "param:vendorId",
+                    "is-active": true,
+                    "workflow-status": { "ne": "Closed" },
+                    "planned-first-issue-date": { "lt": "$now" },
+                    "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                   }
-                ]
-              }
+                },
+                { "name": "closed", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
+                {
+                  "name": "reviewed",
+                  "recordType": "vdr.submission",
+                  "where": {
+                    "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
+                    "review-category": { "null": false, "ne": "" }
+                  }
+                },
+                {
+                  "name": "resub",
+                  "recordType": "vdr.submission",
+                  "where": {
+                    "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
+                    "review-category": { "in": ["CO", "RE"] }
+                  }
+                }
+              ],
+              "values": { "vendorId": "field:id" }
             },
             {
               "as": "score",
               "handler": "values.compute",
-              "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" },
-              "parameters": {
-                "values": {
-                  "value": "if(number(values.items) == 0, null, round(min(1, max(0, settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / max(number(values.items), 1) + settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1) + settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
-                }
-              }
+              "compute": {
+                "value": "if(number(values.items) == 0, null, round(min(1, max(0, settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / max(number(values.items), 1) + settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1) + settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
+              },
+              "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" }
             },
             {
               "as": "level",
               "handler": "values.compute",
-              "values": { "score": "step:score.value" },
-              "parameters": {
-                "values": {
-                  "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < settings['core.vendor-risk-settings']['medium-from'], \"Low\", if(number(values.score) < settings['core.vendor-risk-settings']['high-from'], \"Medium\", \"High\")))"
-                }
-              }
+              "compute": {
+                "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < settings['core.vendor-risk-settings']['medium-from'], \"Low\", if(number(values.score) < settings['core.vendor-risk-settings']['high-from'], \"Medium\", \"High\")))"
+              },
+              "values": { "score": "step:score.value" }
             },
             {
               "as": "risk",
               "handler": "record.update",
               "parameters": { "permission": "Vendors.Edit", "map": { "riskScore": "risk-score", "riskLevel": "risk-level", "riskAssessedDate": "risk-assessed-date" } },
-              "values": { "id": "field:id", "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" }
+              "values": { "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" }
             }
           ]
         },
@@ -303,12 +297,7 @@
           "success": { "fa": "صلاحیت ثبت شد.", "en": "The qualification was saved." },
           "redirect": "/p/vendor-details?id={id}",
           "steps": [
-            {
-              "as": "vendor",
-              "handler": "record.read",
-              "parameters": { "match": { "id": "id" }, "missing": { "fa": "فروشنده یافت نشد.", "en": "Vendor not found." } },
-              "values": { "id": "field:id" }
-            },
+            { "as": "vendor", "handler": "record.read", "id": "field:id", "match": { "id": "id" }, "missing": { "fa": "فروشنده یافت نشد.", "en": "Vendor not found." } },
             {
               "as": "history",
               "handler": "record.create",
@@ -338,7 +327,7 @@
                 "gate": "qualify",
                 "map": { "newStatus": "qualification-status", "category": "qualification-category", "reviewedBy": "qualification-reviewed-by", "reason": "qualification-notes" }
               },
-              "values": { "id": "field:id", "newStatus": "field:newStatus", "category": "field:category", "reviewedBy": "context:employeeId", "reason": "field:reason" }
+              "values": { "newStatus": "field:newStatus", "category": "field:category", "reviewedBy": "context:employeeId", "reason": "field:reason" }
             }
           ]
         },
@@ -355,7 +344,7 @@
           { "field": "qualification-effective-date", "name": "effectiveDate" },
           { "field": "qualification-expiry-date", "name": "expiryDate" },
           { "field": "qualification-evidence-reference", "name": "evidenceReference", "kind": "text", "maxLength": 300 },
-          { "name": "reason", "kind": "textArea", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "span": 2 }
+          { "name": "reason", "kind": "textArea", "maxLength": 500, "span": 2 }
         ]
       }
     },

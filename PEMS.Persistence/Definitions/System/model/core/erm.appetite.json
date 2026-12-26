@@ -24,7 +24,7 @@
       { "slug": "indicator", "type": "text", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },
       { "slug": "indicator-fa", "type": "text", "title": { "fa": "شاخص پذیرش (فارسی)", "en": "Acceptance indicator (Persian)" }, "maxLength": 400 },
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },

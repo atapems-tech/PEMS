@@ -33,10 +33,10 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
       { "slug": "perspective", "type": "lookup", "title": { "fa": "منظر", "en": "Perspective" }, "target": "corp-strategy.perspective", "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
       { "slug": "macro-strategy", "type": "lookup", "title": { "fa": "استراتژی کلان", "en": "Macro strategy" }, "target": "corp-strategy.macro-strategy" },
       { "slug": "indicator-code", "type": "text", "title": { "fa": "کد شاخص", "en": "Indicator code" }, "maxLength": 40 },
       { "slug": "indicator", "type": "lookup", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "target": "indicators.indicator" },

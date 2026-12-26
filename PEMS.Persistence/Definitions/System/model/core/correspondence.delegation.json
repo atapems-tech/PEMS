@@ -205,11 +205,11 @@
                 "idField": "letterDelegationId",
                 "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
                 "columns": [
-                  { "key": "delegateName", "width": 200, "header": { "en": "Delegate", "fa": "جانشین" } },
+                  { "field": "delegateName", "width": 200 },
                   { "key": "delegatePosition", "width": 160, "header": { "en": "Position", "fa": "سمت" } },
-                  { "key": "fromDate", "width": 110, "header": { "en": "From", "fa": "از" }, "type": "date" },
-                  { "key": "toDate", "width": 110, "header": { "en": "To", "fa": "تا" }, "type": "date" },
-                  { "key": "note", "width": 200, "header": { "en": "Note", "fa": "یادداشت" } },
+                  { "field": "fromDate", "width": 110, "header": { "en": "From", "fa": "از" } },
+                  { "field": "toDate", "width": 110, "header": { "en": "To", "fa": "تا" } },
+                  { "field": "note", "width": 200 },
                   {
                     "key": "isEffectiveNow",
                     "width": 115,
@@ -259,9 +259,9 @@
                 "idField": "letterDelegationId",
                 "columns": [
                   { "key": "delegatorName", "width": 200, "header": { "en": "From colleague", "fa": "از همکار" } },
-                  { "key": "fromDate", "width": 110, "header": { "en": "From", "fa": "از" }, "type": "date" },
-                  { "key": "toDate", "width": 110, "header": { "en": "To", "fa": "تا" }, "type": "date" },
-                  { "key": "note", "width": 200, "header": { "en": "Note", "fa": "یادداشت" } },
+                  { "field": "fromDate", "width": 110, "header": { "en": "From", "fa": "از" } },
+                  { "field": "toDate", "width": 110, "header": { "en": "To", "fa": "تا" } },
+                  { "field": "note", "width": 200 },
                   {
                     "key": "isEffectiveNow",
                     "width": 115,
@@ -306,7 +306,9 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": { "gate": "revoke", "defaults": { "revoked-at": "$now" }, "map": { "active": "active" } },
+                "gate": "revoke",
+                "defaults": { "revoked-at": "$now" },
+                "map": { "active": "active" },
                 "values": { "active": "literal:false" }
               }
             ]

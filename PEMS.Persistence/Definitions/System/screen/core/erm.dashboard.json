@@ -170,7 +170,7 @@
                 "url": "/d/erm-by-unit",
                 "idField": "unitId",
                 "columns": [
-                  { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" }, "width": 200 },
+                  { "field": "unitName", "width": 200 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
                 ],
@@ -186,7 +186,7 @@
                 "url": "/d/erm-actions-by-unit",
                 "idField": "unitId",
                 "columns": [
-                  { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" }, "width": 200 },
+                  { "field": "unitName", "width": 200 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
                 ],

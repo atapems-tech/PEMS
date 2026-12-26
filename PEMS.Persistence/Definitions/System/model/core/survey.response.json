@@ -22,7 +22,7 @@
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
       { "slug": "response-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 1000, "multiline": true }
+      { "slug": "note", "type": "text", "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -64,11 +64,7 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              {
-                "handler": "record.create",
-                "as": "head",
-                "parameters": { "recordType": "survey.response", "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] }
-              },
+              { "as": "head", "handler": "record.create", "parameters": { "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] } },
               {
                 "handler": "record.createFrom",
                 "as": "answers",

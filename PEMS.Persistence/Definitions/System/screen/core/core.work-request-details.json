@@ -21,12 +21,12 @@
                 "id": "head",
                 "fields": [
                   { "key": "requestNumber", "label": { "en": "Request No", "fa": "شماره درخواست" } },
-                  { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "priority", "label": { "en": "Priority", "fa": "اولویت" } },
+                  "title",
+                  "status",
+                  "priority",
                   { "key": "requestedBy", "label": { "en": "Requested by", "fa": "درخواست‌کننده" } },
                   { "key": "requestedDate", "label": { "en": "Requested on", "fa": "تاریخ درخواست" }, "type": "datetime" },
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  "equipment",
                   { "key": "asset", "label": { "en": "Asset", "fa": "دارایی" } },
                   { "key": "location", "label": { "en": "Functional location", "fa": "مکان عملکردی" } },
                   { "key": "criticalityClass", "label": { "en": "Criticality class (context only)", "fa": "کلاس بحرانیت (فقط زمینه)" } },
@@ -43,7 +43,7 @@
                   { "key": "priorityRationale", "label": { "en": "Priority rationale", "fa": "دلیل اولویت" }, "wide": true },
                   { "key": "rejectionReason", "label": { "en": "Rejection reason", "fa": "دلیل رد" }, "wide": true },
                   { "key": "convertedTo", "label": { "en": "Converted to work order", "fa": "تبدیل‌شده به دستورکار" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+                  { "key": "description", "wide": true }
                 ]
               },
               "bindings": { "record": { "source": "/d/work-request-head", "idField": "id", "id": "{{params.id}}" } }
@@ -72,7 +72,7 @@
                 "url": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=stages",
                 "idField": "key",
                 "columns": [
-                  { "key": "order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
+                  { "field": "order", "width": 80, "sortable": false, "filterable": false, "type": "number" },
                   { "key": "label", "header": { "fa": "مرحله", "en": "Stage" }, "width": 260, "sortable": false, "filterable": false },
                   { "key": "state", "header": { "fa": "وضعیت", "en": "State" }, "width": 120, "sortable": false, "filterable": false }
                 ]

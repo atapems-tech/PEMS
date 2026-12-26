@@ -16,14 +16,14 @@
     },
     "menu": { "in": "km", "order": 30, "title": { "en": "Identification rounds", "fa": "دورهای شناسایی" }, "icon": "bi-calendar-check", "page": "km-rounds" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KH-{jyyyy}-{seq:3}" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KH-{jyyyy}-{seq:3}" },
+      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
       { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "round-year", "type": "number", "title": { "fa": "سال (شمسی)", "en": "Year (Jalali)" }, "required": true, "min": 1300, "max": 1600 },
       { "slug": "reviewer", "type": "user", "title": { "fa": "بررسی‌کننده (نام کاربری)", "en": "Reviewer (user name)" }, "required": true },
       { "slug": "review-date", "type": "date", "title": { "fa": "تاریخ بررسی", "en": "Review date" }, "required": true },
       { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {

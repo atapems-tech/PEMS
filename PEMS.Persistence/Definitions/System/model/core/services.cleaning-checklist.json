@@ -23,7 +23,7 @@
       { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی نظافت", "en": "Cleaning staff" }, "maxLength": 100, "required": true },
       { "slug": "area", "type": "text", "title": { "fa": "محدوده", "en": "Area" }, "maxLength": 150, "required": true },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول خدمات عمومی", "en": "General services officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.cleaning-checklist.list": {
@@ -54,10 +54,9 @@
             "redirect": "/services/cleaning-checklist",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.cleaning-checklist",
                   "map": { "week-start": "week-start", "staff-name": "staff-name", "area": "area", "note": "note" },
                   "required": ["week-start", "staff-name", "area"],
                   "defaults": { "officer": "$user" }

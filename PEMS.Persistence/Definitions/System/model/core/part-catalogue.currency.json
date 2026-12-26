@@ -17,8 +17,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 60 },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "name", "type": "text", "maxLength": 60 },
       { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 60 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],

@@ -26,7 +26,7 @@
       { "slug": "scope-type", "type": "text", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
       { "slug": "scope-value", "type": "text", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
       { "slug": "decision", "type": "text", "title": { "en": "Decision", "fa": "تصمیم" }, "maxLength": 30, "required": true },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 },
+      { "slug": "reason", "type": "text", "maxLength": 500 },
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
       { "slug": "ip-address", "type": "text", "title": { "en": "IP address", "fa": "نشانی IP" }, "maxLength": 64 }
     ],

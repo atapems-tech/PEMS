@@ -33,7 +33,6 @@
       {
         "slug": "status",
         "type": "choice",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "required": true,
         "choices": [
           { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },

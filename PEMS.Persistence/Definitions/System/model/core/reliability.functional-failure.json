@@ -26,8 +26,8 @@
         "target": "reliability.functional-requirement",
         "required": true
       },
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 50, "required": true },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 200, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 50, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
       { "slug": "failure-definition", "type": "text", "title": { "en": "Failure definition", "fa": "تعریف خرابی" }, "multiline": true }
     ],
     "access": {

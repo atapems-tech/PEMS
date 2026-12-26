@@ -34,15 +34,7 @@
     "fields": [
       { "slug": "bid-number", "type": "text", "title": { "fa": "شماره پیشنهاد", "en": "Bid number" }, "maxLength": 50, "numbering": "BID-{yyyy}-{counter:Bid:{yyyy}:4}" },
       { "slug": "tender", "type": "lookup", "title": { "fa": "مناقصه", "en": "Tender" }, "target": "core.tender", "required": true },
-      {
-        "slug": "vendor",
-        "type": "lookup",
-        "title": { "fa": "فروشنده", "en": "Vendor" },
-        "required": true,
-        "target": "entity:Vendor",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "submitted-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Submitted" }, "default": "$now" },
       { "slug": "original-value", "type": "decimal", "title": { "fa": "مبلغ اولیه", "en": "Original value" }, "precision": 18, "scale": 2 },
       { "slug": "currency", "type": "text", "title": { "fa": "ارز", "en": "Currency" }, "maxLength": 10, "default": "USD" },
@@ -210,49 +202,47 @@
             {
               "as": "tender",
               "handler": "record.read",
-              "parameters": { "recordType": "core.tender", "match": { "id": "tenderKey" }, "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." } },
+              "recordType": "core.tender",
+              "match": { "id": "tenderKey" },
+              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
               "values": { "tenderKey": "field:tenderId" }
             },
             {
               "as": "m",
               "handler": "record.measure",
-              "parameters": {
-                "measures": [
-                  { "name": "invited", "recordType": "core.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
-                  {
-                    "name": "confirmed",
-                    "recordType": "core.tender-invited-vendor",
-                    "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
-                  },
-                  { "name": "bids", "recordType": "core.bid", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } }
-                ]
-              },
+              "measures": [
+                { "name": "invited", "recordType": "core.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } },
+                {
+                  "name": "confirmed",
+                  "recordType": "core.tender-invited-vendor",
+                  "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
+                },
+                { "name": "bids", "recordType": "core.bid", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } }
+              ],
               "values": { "tenderKey": "field:tenderId", "vendorKey": "field:vendorId" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.status != 'Open'",
-                    "message": { "fa": "ثبت پیشنهاد فقط در مناقصه‌ی باز مجاز است.", "en": "A bid is submitted only while the tender is Open." }
-                  },
-                  { "when": "values.invited == '0'", "message": { "fa": "این فروشنده به این مناقصه دعوت نشده است.", "en": "This vendor is not invited to this tender." } },
-                  {
-                    "when": "values.requires == 'true' and values.confirmed == '0'",
-                    "message": {
-                      "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
-                      "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid."
-                    }
-                  },
-                  {
-                    "when": "values.bids != '0'",
-                    "message": { "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است.", "en": "This vendor has already submitted a bid for this tender." }
+              "refuse": [
+                {
+                  "when": "values.status != 'Open'",
+                  "message": { "fa": "ثبت پیشنهاد فقط در مناقصه‌ی باز مجاز است.", "en": "A bid is submitted only while the tender is Open." }
+                },
+                { "when": "values.invited == '0'", "message": { "fa": "این فروشنده به این مناقصه دعوت نشده است.", "en": "This vendor is not invited to this tender." } },
+                {
+                  "when": "values.requires == 'true' and values.confirmed == '0'",
+                  "message": {
+                    "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
+                    "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid."
                   }
-                ],
-                "values": { "checked": "'yes'" }
-              },
+                },
+                {
+                  "when": "values.bids != '0'",
+                  "message": { "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است.", "en": "This vendor has already submitted a bid for this tender." }
+                }
+              ],
+              "compute": { "checked": "'yes'" },
               "values": {
                 "status": "step:tender.tender-status",
                 "requires": "step:tender.requires-vendor-qualification",
@@ -279,7 +269,7 @@
           ]
         },
         "fields": [
-          { "field": "tender", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
           { "field": "vendor", "optionsFrom": "tender-invited-vendor-options" },
           { "field": "original-value", "label": { "en": "Value", "fa": "مبلغ" }, "required": true },
           "currency",

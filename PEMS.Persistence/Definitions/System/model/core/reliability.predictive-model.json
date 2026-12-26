@@ -79,11 +79,11 @@
                 "idField": "predictiveMaintenanceModelId",
                 "columns": [
                   { "key": "predictiveMaintenanceModelId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
-                  { "key": "targetName", "header": { "en": "Target", "fa": "هدف" }, "width": 160 },
-                  { "key": "algorithm", "header": { "en": "Algorithm", "fa": "الگوریتم" }, "width": 140 },
+                  { "field": "targetName", "width": 160 },
+                  { "field": "algorithm", "width": 140 },
                   { "key": "description", "width": 260 },
                   { "key": "trainingDataStatus", "header": { "en": "Training data", "fa": "داده آموزش" }, "width": 140 },
-                  { "key": "validationStatus", "header": { "en": "Validation", "fa": "اعتبارسنجی" }, "width": 130 },
+                  { "field": "validationStatus", "width": 130 },
                   { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }
                 ]
               }

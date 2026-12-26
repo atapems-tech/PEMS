@@ -20,15 +20,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "en": "Equipment", "fa": "تجهیز" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       {
         "slug": "work-order",
         "type": "lookup",
@@ -72,7 +64,7 @@
               "inputs": {
                 "id": "record",
                 "fields": [
-                  { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+                  "code",
                   { "key": "name", "label": { "en": "Class", "fa": "کلاس" } },
                   { "key": "equipmentCount", "label": { "en": "Equipment", "fa": "تجهیز" } },
                   { "key": "classifiedDirectlyCount", "label": { "en": "Classified directly", "fa": "طبقه‌بندی مستقیم" } },
@@ -201,7 +193,7 @@
               "inputs": {
                 "id": "record",
                 "fields": [
-                  { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+                  "code",
                   { "key": "name", "label": { "en": "Class", "fa": "کلاس" } },
                   { "key": "equipmentPopulation", "label": { "en": "Equipment", "fa": "تجهیز" } },
                   { "key": "equipmentWithFailureHistory", "label": { "en": "With failure history", "fa": "دارای سابقه خرابی" } },
@@ -282,10 +274,10 @@
               "inputs": {
                 "id": "record",
                 "fields": [
-                  { "key": "tagNumber", "label": { "en": "Tag", "fa": "تگ" } },
-                  { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+                  "tagNumber",
+                  "name",
                   { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
-                  { "key": "disciplineName", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+                  "disciplineName",
                   { "key": "parentEquipmentTagNumber", "label": { "en": "Parent", "fa": "والد" } },
                   { "key": "currentCriticalityClass", "label": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" } },
                   { "key": "currentRiskLevel", "label": { "en": "Risk level", "fa": "سطح ریسک" } },
@@ -531,7 +523,7 @@
               "inputs": {
                 "id": "record",
                 "fields": [
-                  { "key": "tagNumber", "label": { "en": "Tag", "fa": "تگ" } },
+                  "tagNumber",
                   { "key": "equipmentType", "label": { "en": "Type", "fa": "نوع" } },
                   { "key": "failureCount", "label": { "en": "Failures", "fa": "خرابی" } },
                   { "key": "firstFailureDate", "label": { "en": "First failure", "fa": "اولین خرابی" }, "type": "date" },
@@ -756,7 +748,7 @@
                 "url": "/d/rel-maintenance-types?f.from={{params.from|url}}&f.to={{params.to|url}}",
                 "idField": "typeName",
                 "columns": [
-                  { "key": "typeName", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
+                  { "field": "typeName", "width": 160 },
                   { "key": "count", "width": 90, "type": "number" },
                   { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
                   { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
@@ -1535,7 +1527,6 @@
       "failure-rows": {
         "title": { "en": "Failure records with their equipment, work order and coded mode and cause", "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار" },
         "permission": "Reliability.View",
-        "where": { "is-active": true },
         "fields": [
           "effect",
           "description",
@@ -1550,6 +1541,7 @@
           { "name": "corrective-action", "hidden": true },
           { "name": "downtime-hours", "hidden": true }
         ],
+        "where": { "is-active": true },
         "sort": ["failure-date"],
         "lookups": [
           { "name": "tagNumber", "field": "equipment", "label": "TagNumber", "columns": { "equipmentType": "EquipmentType", "equipmentClassId": "EquipmentClassId" } },
@@ -1576,8 +1568,8 @@
         "title": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" },
         "parameters": {
           "recordType": "assets.equipment",
-          "permission": "Reliability.View",
           "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+          "permission": "Reliability.View",
           "as": {
             "tagNumber": "tag-number",
             "equipmentType": "equipment-type",
@@ -1595,8 +1587,8 @@
         "title": { "en": "One equipment", "fa": "یک تجهیز" },
         "parameters": {
           "recordType": "assets.equipment",
-          "permission": "Reliability.View",
           "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+          "permission": "Reliability.View",
           "as": {
             "tagNumber": "tag-number",
             "equipmentType": "equipment-type",
@@ -2042,8 +2034,8 @@
         "title": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
         "parameters": {
           "recordType": "work.work-order",
-          "permission": "Reliability.View",
           "fields": ["equipment", "status", "due-date", "completion-date"],
+          "permission": "Reliability.View",
           "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
           "where": { "maintenance-plan": { "null": false } },
           "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "EquipmentClassId", "labelAccess": "grid" }]
@@ -2121,8 +2113,8 @@
         "title": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
         "parameters": {
           "recordType": "work.work-order",
-          "permission": "Reliability.View",
           "fields": ["work-order-type", "created-at", "downtime-hours"],
+          "permission": "Reliability.View",
           "as": { "workOrderType": "work-order-type", "createdDate": "created-at", "downtimeHours": "downtime-hours", "workOrderId": "id" }
         }
       },
@@ -2130,8 +2122,8 @@
         "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
         "parameters": {
           "recordType": "work.work-order-labor",
-          "permission": "Reliability.View",
           "fields": ["work-order", "regular-hours", "overtime-hours", "labor-cost"],
+          "permission": "Reliability.View",
           "as": { "workOrderId": "work-order", "regularHours": "regular-hours", "overtimeHours": "overtime-hours", "laborCost": "labor-cost", "workOrderLaborId": "id" },
           "where": { "is-active": true }
         }

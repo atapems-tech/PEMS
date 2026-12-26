@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true }
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "description", "type": "text", "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -158,12 +158,7 @@
           "id": "warehouses-record",
           "url": "/d/warehouses-grid",
           "idField": "warehouseId",
-          "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
-          ],
+          "fields": ["code", "name", { "key": "description", "wide": true }, { "key": "isActive", "type": "bool" }],
           "backUrl": "/p/warehouses",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/warehouses",

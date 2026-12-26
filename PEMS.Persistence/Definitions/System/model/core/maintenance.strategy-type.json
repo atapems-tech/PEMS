@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
       { "slug": "name-fa", "type": "text", "title": { "en": "Persian name", "fa": "نام فارسی" }, "maxLength": 150 },
       { "slug": "display-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" }, "default": 0 },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },

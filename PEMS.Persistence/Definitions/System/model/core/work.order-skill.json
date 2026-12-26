@@ -92,7 +92,9 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Add" },
+              "recordType": "work.work-order",
+              "part": "RequiredSkills",
+              "action": "Add",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:skillId" }
             },
             {
@@ -113,12 +115,10 @@
             },
             {
               "handler": "phase.record",
-              "parameters": {
-                "recordType": "work.work-order",
-                "part": "RequiredSkills",
-                "action": "Add",
-                "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}"
-              },
+              "recordType": "work.work-order",
+              "part": "RequiredSkills",
+              "action": "Add",
+              "audit": "SkillId={skillId}; Level={minimumProficiencyLevel}; PlannedHours={plannedHours}",
               "values": {
                 "recordId": "field:workOrderId",
                 "recordRef": "field:skillId",
@@ -130,7 +130,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           { "field": "skill", "optionsFrom": "work-order-skill-options-opts", "optionsArgs": { "id": "workOrderId" } },
           {
             "name": "minimumProficiencyLevel",
@@ -153,26 +153,30 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Remove" },
+              "recordType": "work.work-order",
+              "part": "RequiredSkills",
+              "action": "Remove",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:requiredSkillId" }
             },
-            { "as": "was", "handler": "record.read", "parameters": { "permission": "WorkOrder.Edit" }, "values": { "id": "field:requiredSkillId" } },
+            { "as": "was", "handler": "record.read", "id": "field:requiredSkillId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.delete",
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "deny": [
-                  {
-                    "when": "row['work-order'] != number(values.workOrderId)",
-                    "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                  }
-                ]
-              },
-              "values": { "id": "field:requiredSkillId", "workOrderId": "field:workOrderId" }
+              "id": "field:requiredSkillId",
+              "permission": "WorkOrder.Edit",
+              "deny": [
+                {
+                  "when": "row['work-order'] != number(values.workOrderId)",
+                  "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
+                }
+              ],
+              "values": { "workOrderId": "field:workOrderId" }
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "RequiredSkills", "action": "Remove", "before": "SkillId={skill}; Level={level}; PlannedHours={hours}" },
+              "recordType": "work.work-order",
+              "part": "RequiredSkills",
+              "action": "Remove",
+              "before": "SkillId={skill}; Level={level}; PlannedHours={hours}",
               "values": {
                 "recordId": "field:workOrderId",
                 "recordRef": "field:requiredSkillId",
@@ -184,7 +188,7 @@
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           { "name": "requiredSkillId", "kind": "number", "label": { "en": "Required skill id", "fa": "شناسه مهارت موردنیاز" }, "required": true }
         ]
       }

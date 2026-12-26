@@ -23,9 +23,9 @@
         "required": true
       },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
       { "slug": "is-key", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
-      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
+      { "slug": "priority", "type": "number", "min": 1, "max": 5 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

@@ -34,7 +34,7 @@
       { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
       { "slug": "row-no", "type": "number", "title": { "fa": "ردیف", "en": "Row" }, "required": true },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
       { "slug": "start-date", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-date", "type": "date", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
@@ -123,9 +123,9 @@
                 "url": "/d/corp-strategy-action-progress",
                 "idField": "actionId",
                 "columns": [
-                  { "key": "actionCode", "header": { "fa": "اقدام", "en": "Action" }, "width": 140 },
-                  { "key": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130, "type": "number" },
-                  { "key": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130, "type": "number" }
+                  { "field": "actionCode", "width": 140 },
+                  { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },
+                  { "field": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130 }
                 ],
                 "density": "compact"
               }

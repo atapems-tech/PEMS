@@ -31,7 +31,7 @@
       { "slug": "relative-root-path", "type": "text", "title": { "en": "Relative root", "fa": "مسیر نسبی" }, "multiline": true },
       { "slug": "is-enabled", "type": "bool", "title": { "en": "Enabled", "fa": "فعال" } },
       { "slug": "is-default", "type": "bool", "title": { "en": "Default", "fa": "پیش‌فرض" } },
-      { "slug": "priority", "type": "number", "title": { "en": "Priority", "fa": "اولویت" } }
+      { "slug": "priority", "type": "number" }
     ],
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } },
     "form": {

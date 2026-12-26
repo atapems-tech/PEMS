@@ -34,7 +34,7 @@
       },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "effective-start-date", "type": "datetime", "title": { "en": "Effective from", "fa": "شروع اثر" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Issued" },
+      { "slug": "status", "type": "text", "maxLength": 30, "default": "Issued" },
       { "slug": "reference", "type": "text", "title": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
       { "slug": "attachment-id", "type": "number", "title": { "en": "Attachment record", "fa": "رکورد پیوست" } }
     ],
@@ -84,12 +84,7 @@
           "success": { "en": "The NTP was issued.", "fa": "NTP صادر شد." },
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
@@ -117,9 +112,9 @@
           ]
         },
         "fields": [
-          { "field": "contract", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
           "reference",
-          { "field": "effective-start-date", "kind": "date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" } }
+          { "field": "effective-start-date", "label": { "en": "Effective start date", "fa": "تاریخ شروع مؤثر" }, "kind": "date" }
         ]
       }
     }

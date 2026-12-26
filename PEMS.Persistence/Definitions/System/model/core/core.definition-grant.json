@@ -22,7 +22,7 @@
       { "slug": "definition-key", "type": "text", "title": { "en": "Definition key", "fa": "کلید تعریف" }, "maxLength": 120, "required": true },
       { "slug": "role-name", "type": "text", "title": { "en": "Role", "fa": "نقش" }, "maxLength": 256, "required": true },
       { "slug": "effect", "type": "text", "title": { "en": "Effect", "fa": "اثر" }, "maxLength": 10, "default": "allow" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 },
+      { "slug": "reason", "type": "text", "maxLength": 500 },
       { "slug": "granted-by", "type": "text", "title": { "en": "Created by", "fa": "ایجادکننده" }, "maxLength": 200 }
     ],
     "access": {

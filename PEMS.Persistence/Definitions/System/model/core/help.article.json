@@ -183,7 +183,7 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 150, "normalize": ["trim"], "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 150, "normalize": ["trim"], "unique": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته", "en": "Category" }, "target": "help.category" },
       { "slug": "article-type", "type": "text", "title": { "fa": "نوع مقاله", "en": "Article type" }, "maxLength": 30 },
       { "slug": "help-key", "type": "text", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
@@ -209,7 +209,7 @@
         "twin": "content-fa"
       },
       { "slug": "keywords", "type": "text", "title": { "fa": "کلیدواژه‌ها (انگلیسی)", "en": "Search keywords (English)" }, "maxLength": 1000 },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "title-fa", "type": "text", "maxLength": 300, "normalize": ["trim"] },
       { "slug": "summary-fa", "type": "text", "title": { "fa": "خلاصه (فارسی)", "en": "Summary (Persian)" }, "maxLength": 1000, "multiline": true, "normalize": ["trim"] },
       { "slug": "content-fa", "type": "text", "title": { "fa": "محتوا (فارسی)", "en": "Content (Persian)" }, "multiline": true, "sanitize": "rich-text" },
       { "slug": "keywords-fa", "type": "text", "title": { "fa": "کلیدواژه‌ها (فارسی)", "en": "Search keywords (Persian)" }, "maxLength": 1000 },
@@ -297,27 +297,13 @@
             "title": { "en": "Publish an article", "fa": "انتشار مقاله" },
             "success": { "en": "Article published.", "fa": "مقاله منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:true" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
           },
           "help-article-unpublish": {
             "title": { "en": "Unpublish an article", "fa": "لغو انتشار مقاله" },
             "success": { "en": "Article unpublished (moved back to draft).", "fa": "انتشار مقاله لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:false" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
           },
           "help-article-delete": {
             "title": { "en": "Delete an article", "fa": "حذف مقاله" },
@@ -436,27 +422,13 @@
             "title": { "en": "Publish a standard reference", "fa": "انتشار مرجع" },
             "success": { "en": "Standard reference published.", "fa": "مرجع منتشر شد." },
             "redirect": "/p/help-standards",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:true" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
           },
           "help-standard-unpublish": {
             "title": { "en": "Unpublish a standard reference", "fa": "لغو انتشار مرجع" },
             "success": { "en": "Standard reference unpublished.", "fa": "انتشار مرجع لغو شد." },
             "redirect": "/p/help-standards",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:false" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
           },
           "help-standard-delete": {
             "title": { "en": "Delete a standard reference", "fa": "حذف مرجع" },
@@ -630,17 +602,17 @@
             "kind": "select",
             "required": true,
             "options": [
-              { "value": "Module", "label": { "en": "Module", "fa": "Module" } },
-              { "value": "Page", "label": { "en": "Page", "fa": "Page" } },
-              { "value": "Field", "label": { "en": "Field", "fa": "Field" } },
-              { "value": "Action", "label": { "en": "Action", "fa": "Action" } },
-              { "value": "Workflow", "label": { "en": "Workflow", "fa": "Workflow" } },
-              { "value": "Faq", "label": { "en": "Faq", "fa": "Faq" } },
-              { "value": "Glossary", "label": { "en": "Glossary", "fa": "Glossary" } },
-              { "value": "Troubleshooting", "label": { "en": "Troubleshooting", "fa": "Troubleshooting" } },
-              { "value": "RoleGuide", "label": { "en": "RoleGuide", "fa": "RoleGuide" } },
-              { "value": "Concept", "label": { "en": "Concept", "fa": "Concept" } },
-              { "value": "DisciplineGuide", "label": { "en": "DisciplineGuide", "fa": "DisciplineGuide" } }
+              { "value": "Module" },
+              { "value": "Page" },
+              { "value": "Field" },
+              { "value": "Action" },
+              { "value": "Workflow" },
+              { "value": "Faq" },
+              { "value": "Glossary" },
+              { "value": "Troubleshooting" },
+              { "value": "RoleGuide" },
+              { "value": "Concept" },
+              { "value": "DisciplineGuide" }
             ],
             "maxLength": null
           },
@@ -875,12 +847,12 @@
             "label": { "en": "Applicability", "fa": "کاربردپذیری" },
             "required": true,
             "options": [
-              { "value": "Applicable", "label": { "en": "Applicable", "fa": "Applicable" } },
-              { "value": "PotentiallyApplicable", "label": { "en": "PotentiallyApplicable", "fa": "PotentiallyApplicable" } },
-              { "value": "ContextDependent", "label": { "en": "ContextDependent", "fa": "ContextDependent" } },
-              { "value": "ReferenceOnly", "label": { "en": "ReferenceOnly", "fa": "ReferenceOnly" } },
-              { "value": "NotVerified", "label": { "en": "NotVerified", "fa": "NotVerified" } },
-              { "value": "NotApplicable", "label": { "en": "NotApplicable", "fa": "NotApplicable" } }
+              { "value": "Applicable" },
+              { "value": "PotentiallyApplicable" },
+              { "value": "ContextDependent" },
+              { "value": "ReferenceOnly" },
+              { "value": "NotVerified" },
+              { "value": "NotApplicable" }
             ]
           },
           {
@@ -889,11 +861,11 @@
             "label": { "en": "Verification", "fa": "راستی‌آزمایی" },
             "required": true,
             "options": [
-              { "value": "OfficialSourceVerified", "label": { "en": "OfficialSourceVerified", "fa": "OfficialSourceVerified" } },
-              { "value": "PublisherMetadataVerified", "label": { "en": "PublisherMetadataVerified", "fa": "PublisherMetadataVerified" } },
-              { "value": "RepositoryMappingVerified", "label": { "en": "RepositoryMappingVerified", "fa": "RepositoryMappingVerified" } },
-              { "value": "ExpertReviewRequired", "label": { "en": "ExpertReviewRequired", "fa": "ExpertReviewRequired" } },
-              { "value": "NotVerified", "label": { "en": "NotVerified", "fa": "NotVerified" } }
+              { "value": "OfficialSourceVerified" },
+              { "value": "PublisherMetadataVerified" },
+              { "value": "RepositoryMappingVerified" },
+              { "value": "ExpertReviewRequired" },
+              { "value": "NotVerified" }
             ]
           },
           {
@@ -902,13 +874,13 @@
             "label": { "en": "PEMS implementation", "fa": "پیاده‌سازی در PEMS" },
             "required": true,
             "options": [
-              { "value": "NotImplemented", "label": { "en": "NotImplemented", "fa": "NotImplemented" } },
-              { "value": "PartiallyRelated", "label": { "en": "PartiallyRelated", "fa": "PartiallyRelated" } },
-              { "value": "ConceptuallyMapped", "label": { "en": "ConceptuallyMapped", "fa": "ConceptuallyMapped" } },
-              { "value": "ImplementedButNotComplianceVerified", "label": { "en": "ImplementedButNotComplianceVerified", "fa": "ImplementedButNotComplianceVerified" } },
-              { "value": "ComplianceEvidenceAvailable", "label": { "en": "ComplianceEvidenceAvailable", "fa": "ComplianceEvidenceAvailable" } },
-              { "value": "NotApplicable", "label": { "en": "NotApplicable", "fa": "NotApplicable" } },
-              { "value": "NotVerified", "label": { "en": "NotVerified", "fa": "NotVerified" } }
+              { "value": "NotImplemented" },
+              { "value": "PartiallyRelated" },
+              { "value": "ConceptuallyMapped" },
+              { "value": "ImplementedButNotComplianceVerified" },
+              { "value": "ComplianceEvidenceAvailable" },
+              { "value": "NotApplicable" },
+              { "value": "NotVerified" }
             ]
           },
           { "field": "std-evidence", "name": "evidencePath", "maxLength": 500, "kind": null },
@@ -1057,7 +1029,7 @@
                 "fields": [
                   { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
                   "category",
-                  { "key": "type", "label": { "en": "Type", "fa": "نوع" } },
+                  "type",
                   { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" } },
                   { "key": "content", "label": { "en": "Article", "fa": "مقاله" }, "type": "html" },
                   { "key": "modified", "label": { "en": "Last updated", "fa": "آخرین به‌روزرسانی" }, "type": "date" }

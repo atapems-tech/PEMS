@@ -35,31 +35,24 @@
                 "fields": [
                   {
                     "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
                     "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
-                      { "value": "Open", "label": { "en": "Open", "fa": "Open" } },
-                      { "value": "Assigned", "label": { "en": "Assigned", "fa": "Assigned" } },
-                      { "value": "InProgress", "label": { "en": "InProgress", "fa": "InProgress" } },
-                      { "value": "OnHold", "label": { "en": "OnHold", "fa": "OnHold" } },
-                      { "value": "Completed", "label": { "en": "Completed", "fa": "Completed" } },
-                      { "value": "Closed", "label": { "en": "Closed", "fa": "Closed" } },
-                      { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "Cancelled" } },
-                      { "value": "Rejected", "label": { "en": "Rejected", "fa": "Rejected" } }
+                      { "value": "Open" },
+                      { "value": "Assigned" },
+                      { "value": "InProgress" },
+                      { "value": "OnHold" },
+                      { "value": "Completed" },
+                      { "value": "Closed" },
+                      { "value": "Cancelled" },
+                      { "value": "Rejected" }
                     ]
                   },
                   {
                     "name": "priority",
-                    "label": { "en": "Priority", "fa": "اولویت" },
                     "kind": "select",
                     "value": "{{params.priority}}",
-                    "options": [
-                      { "value": "Low", "label": { "en": "Low", "fa": "Low" } },
-                      { "value": "Normal", "label": { "en": "Normal", "fa": "Normal" } },
-                      { "value": "High", "label": { "en": "High", "fa": "High" } },
-                      { "value": "Critical", "label": { "en": "Critical", "fa": "Critical" } }
-                    ]
+                    "options": [{ "value": "Low" }, { "value": "Normal" }, { "value": "High" }, { "value": "Critical" }]
                   },
                   { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }

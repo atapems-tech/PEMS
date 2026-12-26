@@ -40,7 +40,6 @@
       {
         "slug": "status",
         "type": "text",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "maxLength": 20,
         "choices": [
           { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },

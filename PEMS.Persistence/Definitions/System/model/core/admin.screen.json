@@ -14,7 +14,7 @@
     "fields": [
       { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
       { "slug": "module", "type": "text", "title": { "fa": "ماژول", "en": "Module" }, "maxLength": 60, "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 1000, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 1000, "required": true },
       {
         "slug": "origin",
         "type": "choice",

@@ -60,7 +60,7 @@
           { "slug": "no", "title": { "en": "Not needed", "fa": "لازم نیست" } }
         ]
       },
-      { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "توضیح" }, "multiline": true }
+      { "slug": "note", "type": "text", "multiline": true }
     ],
     "list": {
       "productivity.redesign.list": {

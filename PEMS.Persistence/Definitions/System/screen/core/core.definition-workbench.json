@@ -95,15 +95,14 @@
           },
           {
             "name": "key",
-            "label": { "en": "Key", "fa": "کلید" },
             "required": true,
             "messages": { "pattern": { "en": "Lower-case letters, digits and . _ - only.", "fa": "فقط حروف کوچک، عدد و . _ -" } },
             "maxLength": 200,
             "pattern": "[a-z0-9][a-z0-9._-]*"
           },
           { "name": "appKey", "label": { "en": "App", "fa": "برنامه" }, "maxLength": 100, "placeholder": { "en": "core", "fa": "core" } },
-          { "name": "titleEn", "label": { "en": "Title (English)", "fa": "عنوان (انگلیسی)" }, "required": true, "maxLength": 200 },
-          { "name": "titleFa", "label": { "en": "Title (Persian)", "fa": "عنوان (فارسی)" }, "required": true, "maxLength": 200 },
+          { "name": "titleEn", "required": true, "maxLength": 200 },
+          { "name": "titleFa", "required": true, "maxLength": 200 },
           {
             "name": "payload",
             "kind": "textArea",

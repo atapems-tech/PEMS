@@ -23,8 +23,8 @@
                 "id": "irn-osd-record",
                 "fields": [
                   { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "vendorName", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                  "status",
+                  "vendorName",
                   { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
                   { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
                   { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },

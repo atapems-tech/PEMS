@@ -86,16 +86,14 @@
               {
                 "as": "row",
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                    }
-                  ],
-                  "map": { "isActive": "is-active" }
-                },
-                "values": { "id": "field:id", "isActive": "literal:false" }
+                "deny": [
+                  {
+                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                  }
+                ],
+                "map": { "isActive": "is-active" },
+                "values": { "isActive": "literal:false" }
               }
             ]
           }
@@ -130,7 +128,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "employee", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" } },
+          { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
           { "field": "certification", "optionsFrom": "employee-certification-choices" },
           { "field": "certificate-number", "label": { "en": "Certificate number", "fa": "شماره گواهی" }, "maxLength": 100 },
           { "field": "issuer", "maxLength": 200 },

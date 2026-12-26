@@ -20,7 +20,7 @@
                 "id": "sr-record",
                 "fields": [
                   { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
                   { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
                   { "key": "requestedBy", "label": { "en": "Requested by", "fa": "درخواست‌کننده" } },

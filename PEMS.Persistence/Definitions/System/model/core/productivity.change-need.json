@@ -52,7 +52,7 @@
           { "slug": "risk", "title": { "en": "Risk", "fa": "ریسک" } }
         ]
       },
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "target": "productivity.project" },
+      { "slug": "project", "type": "lookup", "target": "productivity.project" },
       { "slug": "source-ref", "type": "text", "title": { "en": "Other source reference", "fa": "ارجاع منبع دیگر" }, "maxLength": 60 },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "required": true },
       { "slug": "recorded-date", "type": "date", "title": { "en": "Recorded on", "fa": "تاریخ ثبت" }, "default": "$now" },
@@ -70,7 +70,7 @@
         ]
       },
       { "slug": "result-date", "type": "date", "title": { "en": "Result date", "fa": "تاریخ نتیجه" } },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "productivity.change-need.list": {

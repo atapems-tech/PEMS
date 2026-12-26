@@ -32,12 +32,12 @@
                     "section": { "en": "Purchase order", "fa": "سفارش خرید" },
                     "sectionIcon": "bi-receipt"
                   },
-                  { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
-                  { "key": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" } },
+                  "project",
+                  "vendor",
                   { "key": "contract", "label": { "en": "Contract", "fa": "قرارداد" } },
                   { "key": "value", "label": { "en": "Value", "fa": "مبلغ" }, "type": "number" },
                   { "key": "currency", "label": { "en": "Currency", "fa": "ارز" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "type": "badge" },
+                  { "key": "status", "type": "badge" },
                   { "key": "requisition", "label": { "en": "MR", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
                   { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true },
                   {

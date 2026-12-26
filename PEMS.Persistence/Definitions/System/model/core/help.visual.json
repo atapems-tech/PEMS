@@ -143,27 +143,13 @@
             "title": { "en": "Publish a visual", "fa": "انتشار تصویر" },
             "success": { "en": "Visual published.", "fa": "تصویر منتشر شد." },
             "redirect": "/p/help-admin",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:true" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:true" } }]
           },
           "help-visual-unpublish": {
             "title": { "en": "Unpublish a visual", "fa": "لغو انتشار تصویر" },
             "success": { "en": "Visual unpublished.", "fa": "انتشار تصویر لغو شد." },
             "redirect": "/p/help-admin",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "isPublished": "is-published" } },
-                "values": { "id": "field:id", "isPublished": "literal:false" }
-              }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "isPublished": "is-published" }, "values": { "isPublished": "literal:false" } }]
           },
           "help-visual-delete": {
             "title": { "en": "Delete a visual", "fa": "حذف تصویر" },
@@ -291,12 +277,12 @@
             "kind": "select",
             "required": true,
             "options": [
-              { "value": "WorkflowDiagram", "label": { "en": "WorkflowDiagram", "fa": "WorkflowDiagram" } },
-              { "value": "ProcessFlowchart", "label": { "en": "ProcessFlowchart", "fa": "ProcessFlowchart" } },
-              { "value": "LifecycleDiagram", "label": { "en": "LifecycleDiagram", "fa": "LifecycleDiagram" } },
-              { "value": "DecisionTree", "label": { "en": "DecisionTree", "fa": "DecisionTree" } },
-              { "value": "StepGuide", "label": { "en": "StepGuide", "fa": "StepGuide" } },
-              { "value": "EntityRelationship", "label": { "en": "EntityRelationship", "fa": "EntityRelationship" } }
+              { "value": "WorkflowDiagram" },
+              { "value": "ProcessFlowchart" },
+              { "value": "LifecycleDiagram" },
+              { "value": "DecisionTree" },
+              { "value": "StepGuide" },
+              { "value": "EntityRelationship" }
             ],
             "maxLength": null
           },
@@ -315,8 +301,8 @@
             "maxLength": 8000,
             "span": 2
           },
-          { "field": "caption", "name": "captionEn", "required": true, "maxLength": 300, "kind": null },
-          { "field": "caption-fa", "required": true, "maxLength": 300, "kind": null },
+          { "field": "caption", "name": "captionEn", "maxLength": 300, "required": true, "kind": null },
+          { "field": "caption-fa", "maxLength": 300, "required": true, "kind": null },
           { "field": "legend", "name": "legendEn", "kind": null },
           { "field": "legend-fa", "kind": null },
           { "field": "accessibility", "name": "accessibilityDescriptionEn", "kind": "textArea", "required": true, "span": null },

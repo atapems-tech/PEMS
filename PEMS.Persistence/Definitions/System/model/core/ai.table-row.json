@@ -48,7 +48,7 @@
     },
     "fields": [
       { "slug": "batch", "type": "lookup", "title": { "en": "Table", "fa": "جدول" }, "target": "ai.table-batch", "required": true },
-      { "slug": "tag-number", "type": "text", "title": { "en": "Tag", "fa": "تگ" } },
+      { "slug": "tag-number", "type": "text" },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "junction-box", "type": "text", "title": { "en": "Junction box", "fa": "جعبه تقسیم" } },
       { "slug": "terminal", "type": "text", "title": { "en": "Terminal", "fa": "ترمینال" } },
@@ -80,14 +80,7 @@
           { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "en": "Equipment", "fa": "تجهیز" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model"
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument" },
       { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {

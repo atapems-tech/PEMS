@@ -204,10 +204,10 @@
           }
         },
         "fields": [
-          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
+          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+          { "name": "reason", "maxLength": 500 }
         ]
       },
       "material-stock-adjust": {
@@ -260,10 +260,10 @@
           "recordType": null
         },
         "fields": [
-          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
+          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
           { "field": "warehouse", "optionsFrom": "material-item-warehouses" },
           { "name": "newOnHandQuantity", "kind": "number", "label": { "en": "New on-hand quantity", "fa": "موجودی جدید" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+          { "name": "reason", "maxLength": 500 }
         ]
       },
       "material-stock-transfer": {
@@ -341,7 +341,7 @@
           "recordType": null
         },
         "fields": [
-          { "field": "material-item", "kind": "number", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" } },
+          { "field": "material-item", "label": { "en": "Material id", "fa": "شناسه‌ی ماده" }, "kind": "number" },
           {
             "name": "fromWarehouseId",
             "kind": "select",
@@ -351,7 +351,7 @@
           },
           { "name": "toWarehouseId", "kind": "select", "label": { "en": "To warehouse", "fa": "به انبار" }, "required": true, "optionsFrom": "material-item-warehouses" },
           { "name": "quantity", "kind": "number", "label": { "en": "Quantity", "fa": "مقدار" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+          { "name": "reason", "maxLength": 500 }
         ]
       }
     }

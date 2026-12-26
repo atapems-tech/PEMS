@@ -135,7 +135,7 @@
         "scale": 1,
         "formula": "round(values['final-pct'] * values['criterion-points'] / 100, 1)"
       },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "rules": {
       "validation": [

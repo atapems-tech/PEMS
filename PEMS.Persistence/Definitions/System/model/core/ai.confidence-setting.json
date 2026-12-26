@@ -69,8 +69,8 @@
           "url": "/d/routing-confidence-grid",
           "idField": "aIConfidenceSettingsId",
           "fields": [
-            { "key": "highThreshold", "label": { "en": "High threshold", "fa": "آستانه‌ی بالا" }, "type": "number" },
-            { "key": "mediumThreshold", "label": { "en": "Medium threshold", "fa": "آستانه‌ی متوسط" }, "type": "number" },
+            { "key": "highThreshold", "type": "number" },
+            { "key": "mediumThreshold", "type": "number" },
             { "key": "modifiedDate", "label": { "en": "Modified", "fa": "آخرین تغییر" }, "type": "datetime" }
           ],
           "backUrl": "/p/routing-confidence",

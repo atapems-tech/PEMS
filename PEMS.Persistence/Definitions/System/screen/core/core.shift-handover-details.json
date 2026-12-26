@@ -29,7 +29,7 @@
                   { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                   { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
                   { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
                   { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
                   { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },

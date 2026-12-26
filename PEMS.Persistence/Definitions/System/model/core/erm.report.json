@@ -15,9 +15,9 @@
     },
     "menu": { "in": "erm", "order": 16, "key": "erm-report-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "title": { "fa": "کد", "en": "Code" }, "numbering": "RPT-{jyyyy}-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "numbering": "RPT-{jyyyy}-{seq:3}" },
       { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 300, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 300, "required": true },
+      { "slug": "title-fa", "type": "text", "maxLength": 300, "required": true },
       { "slug": "report-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
       { "slug": "author", "type": "user", "title": { "fa": "تهیه‌کننده", "en": "Author" } },
       { "slug": "framework", "type": "text", "maxLength": 100, "title": { "fa": "چارچوب", "en": "Framework" } },
@@ -76,7 +76,7 @@
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
-              { "handler": "file.upload", "as": "file", "parameters": { "field": "file", "profile": "attachment", "folder": "erm" } },
+              { "as": "file", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "erm" },
               {
                 "handler": "record.create",
                 "as": "row",
@@ -179,7 +179,7 @@
                 "idField": "id",
                 "columns": [
                   { "key": "code", "header": { "fa": "کد ثبت", "en": "Register code" }, "width": 140 },
-                  { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" }, "width": 140 },
+                  { "field": "unitName", "width": 140 },
                   { "key": "entryType", "header": { "fa": "نوع", "en": "Type" }, "width": 140 },
                   { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
                   { "key": "rpn", "header": { "fa": "عدد اولویت", "en": "RPN" }, "width": 140, "type": "number" },

@@ -38,7 +38,7 @@
       { "slug": "change-type", "type": "text", "title": { "en": "Change type", "fa": "نوع تغییر" }, "maxLength": 50, "default": "Variation" },
       { "slug": "previous-value", "type": "decimal", "title": { "en": "Previous value", "fa": "ارزش قبلی" }, "precision": 18, "scale": 2 },
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" }, "precision": 18, "scale": 2 },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "multiline": true },
+      { "slug": "reason", "type": "text", "multiline": true },
       { "slug": "change-description", "type": "text", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
       {
         "slug": "requested-by",
@@ -58,7 +58,7 @@
         "labelWith": "model"
       },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Pending" }
+      { "slug": "status", "type": "text", "maxLength": 30, "default": "Pending" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -126,12 +126,7 @@
           "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
           "redirect": "/Contract/Details/{contractId}",
           "steps": [
-            {
-              "as": "c",
-              "handler": "record.read",
-              "parameters": { "recordType": "supply.contract", "match": { "id": "contractId" } },
-              "values": { "contractId": "field:contractId" }
-            },
+            { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
             {
               "as": "state",
               "handler": "values.compute",
@@ -163,13 +158,15 @@
             {
               "as": "event",
               "handler": "access.record",
-              "parameters": { "resource": "Contracts", "action": "Edit", "reason": "Requested a contract revision" },
+              "resource": "Contracts",
+              "action": "Edit",
+              "reason": "Requested a contract revision",
               "values": { "resourceId": "field:contractId" }
             }
           ]
         },
         "fields": [
-          { "field": "contract", "kind": "number", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "optionsFrom": null },
+          { "field": "contract", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "optionsFrom": null },
           { "field": "change-type", "required": true },
           { "field": "new-value", "label": { "en": "New value", "fa": "مبلغ جدید" } },
           { "field": "reason", "kind": "text", "required": true, "maxLength": 2000, "span": null },

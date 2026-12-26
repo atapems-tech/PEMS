@@ -40,7 +40,7 @@
       },
       { "slug": "parent", "type": "lookup", "title": { "fa": "برچسب والد", "en": "Parent tag" }, "target": "correspondence.tag", "tree": true, "maxDepth": 4 },
       { "slug": "owner", "type": "number", "title": { "fa": "صاحب (کاربر)", "en": "Owner (user)" } },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": 0, "min": 0, "max": 9999, "clampInsteadOfRefuse": true },
+      { "slug": "sort-order", "type": "number", "default": 0, "min": 0, "max": 9999, "clampInsteadOfRefuse": true },
       { "slug": "creator", "type": "number", "title": { "fa": "سازنده (کاربر)", "en": "Created by (user)" } }
     ],
     "rules": {
@@ -193,7 +193,7 @@
                     "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
                   },
                   { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
-                  { "key": "sortOrder", "width": 80, "header": { "en": "Order", "fa": "ترتیب" }, "type": "number" },
+                  { "field": "sortOrder", "width": 80 },
                   {
                     "key": "_actions",
                     "type": "actions",

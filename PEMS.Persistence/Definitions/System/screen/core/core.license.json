@@ -61,17 +61,11 @@
             "kind": "select",
             "label": { "en": "Request type", "fa": "نوع درخواست" },
             "required": true,
-            "options": [
-              { "value": "activation", "label": { "en": "activation", "fa": "activation" } },
-              { "value": "renewal", "label": { "en": "renewal", "fa": "renewal" } },
-              { "value": "refresh", "label": { "en": "refresh", "fa": "refresh" } },
-              { "value": "transfer", "label": { "en": "transfer", "fa": "transfer" } },
-              { "value": "restore", "label": { "en": "restore", "fa": "restore" } }
-            ]
+            "options": [{ "value": "activation" }, { "value": "renewal" }, { "value": "refresh" }, { "value": "transfer" }, { "value": "restore" }]
           },
           { "name": "customerRef", "label": { "en": "Customer reference", "fa": "مرجع مشتری" }, "required": true, "maxLength": 64, "kind": null },
           { "name": "orderRef", "label": { "en": "Order reference", "fa": "مرجع سفارش" }, "maxLength": 64, "kind": null },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500, "kind": null }
+          { "name": "reason", "maxLength": 500, "kind": null }
         ]
       },
       "license-upload": {

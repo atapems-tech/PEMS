@@ -37,7 +37,7 @@
     },
     "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": { "en": "Settings", "fa": "تنظیمات" } },
     "fields": [
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 100, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "en": "Persian title", "fa": "عنوان فارسی" }, "maxLength": 100 },
       {
         "slug": "points-c1",
@@ -144,7 +144,7 @@
         "max": 3
       },
       { "slug": "gap-level", "type": "number", "title": { "en": "ADKAR gap: score at most", "fa": "شکاف ADKAR: امتیاز حداکثر" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "note", "type": "text", "title": { "en": "Note", "fa": "توضیح" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "productivity.settings.list": {

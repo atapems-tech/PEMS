@@ -26,12 +26,12 @@
                 "id": "mr-record",
                 "fields": [
                   { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" }, "mono": true },
-                  { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
-                  { "key": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" } },
+                  "project",
+                  "discipline",
                   { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "mono": true },
                   { "key": "requiredDate", "label": { "en": "Required date", "fa": "تاریخ نیاز" }, "type": "date" },
                   { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "type": "badge" },
+                  { "key": "status", "type": "badge" },
                   { "key": "description", "label": { "en": "Description", "fa": "شرح" }, "wide": true }
                 ],
                 "hero": {

@@ -25,7 +25,7 @@
     "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
-      { "slug": "unit-name", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 150, "required": true },
+      { "slug": "unit-name", "type": "text", "maxLength": 150, "required": true },
       { "slug": "item", "type": "text", "title": { "fa": "کالا یا خدمت", "en": "Item or service" }, "maxLength": 200, "required": true },
       { "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار", "en": "Quantity" }, "precision": 18, "scale": 3, "min": 0 },
       { "slug": "unit-of-measure", "type": "text", "title": { "fa": "واحد سنجش", "en": "Unit of measure" }, "maxLength": 30 },

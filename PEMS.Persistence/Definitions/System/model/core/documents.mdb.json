@@ -29,24 +29,8 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment-id",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "vendor-id",
-        "type": "lookup",
-        "title": { "fa": "فروشنده", "en": "Vendor" },
-        "target": "entity:Vendor",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment-id", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "vendor-id", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
       {
         "slug": "po-id",
         "type": "lookup",
@@ -55,15 +39,7 @@
         "targetLabel": "PoNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "project-id",
-        "type": "lookup",
-        "title": { "fa": "پروژه", "en": "Project" },
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "project-id", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "planned-final-issue-date", "type": "date", "title": { "fa": "تاریخ برنامه‌ریزی‌شده‌ی صدور نهایی", "en": "Planned final issue date" } },
       { "slug": "index-submitted-date", "type": "date", "title": { "fa": "تاریخ ارسال فهرست محتوا", "en": "Index of contents submitted" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
@@ -89,10 +65,7 @@
               "inputs": {
                 "id": "mdb-filters",
                 "resetUrl": "/p/mdb",
-                "fields": [
-                  { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "vendorId", "label": { "en": "Vendor", "fa": "فروشنده" }, "kind": "select", "value": "{{params.vendorId}}" }
-                ]
+                "fields": [{ "name": "projectId", "kind": "select", "value": "{{params.projectId}}" }, { "name": "vendorId", "kind": "select", "value": "{{params.vendorId}}" }]
               },
               "bindings": {
                 "filterOptions": [
@@ -117,7 +90,7 @@
                   { "key": "vendor", "width": 140 },
                   { "key": "po", "width": 110, "header": { "en": "PO", "fa": "سفارش خرید" } },
                   { "key": "project", "width": 140 },
-                  { "key": "plannedIssue", "width": 140, "type": "date", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
+                  { "field": "plannedIssue", "width": 140, "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
                   { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
                   { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
                   { "key": "status", "width": 110 },
@@ -211,8 +184,10 @@
               "as": "doc",
               "handler": "record.read",
               "when": "!isEmpty(values.documentId)",
-              "parameters": { "recordType": "documents.item", "match": { "id": "id" }, "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." } },
-              "values": { "id": "field:documentId" }
+              "recordType": "documents.item",
+              "id": "field:documentId",
+              "match": { "id": "id" },
+              "missing": { "fa": "مدرک پیوندشده یافت نشد.", "en": "The linked document was not found." }
             },
             {
               "as": "typed",
@@ -297,7 +272,7 @@
         "fields": [
           { "field": "project-id", "name": "projectId", "optionsFrom": "report-projects" },
           { "field": "equipment-id", "name": "equipmentId", "optionsFrom": "mdb-equipment-options", "searched": true },
-          { "name": "vendorId", "kind": "select", "label": { "en": "Vendor", "fa": "وندور" }, "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
+          { "name": "vendorId", "label": { "en": "Vendor", "fa": "وندور" }, "kind": "select", "required": true, "optionsFrom": "mdb-vendor-options", "searched": true },
           {
             "name": "poId",
             "kind": "select",
@@ -352,11 +327,11 @@
               "inputs": {
                 "id": "mdb-head",
                 "fields": [
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
-                  { "key": "vendor", "label": { "en": "Vendor", "fa": "فروشنده" } },
-                  { "key": "project", "label": { "en": "Project", "fa": "پروژه" } },
+                  "equipment",
+                  "vendor",
+                  "project",
                   { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" }, "type": "date" },
                   { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
                   { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
@@ -608,33 +583,15 @@
             "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
             "redirect": "/p/mdb-details?id={id}",
             "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "parameters": { "map": { "indexSubmittedDate": "index-submitted-date" } },
-                "values": { "id": "field:id", "indexSubmittedDate": "literal:$now" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "steps.set.state == 'planned'",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:submit-index" }
-              }
+              { "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } },
+              { "as": "move", "handler": "workflow.transition", "when": "steps.set.state == 'planned'", "values": { "transition": "literal:submit-index" } }
             ]
           },
           "mdb-final-issued": {
             "title": { "fa": "صدور نهایی", "en": "Final issued" },
             "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:issue-final" }
-              }
-            ]
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue-final" } }]
           },
           "mdb-soft-copy-delivered": {
             "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
@@ -644,23 +601,17 @@
               {
                 "as": "set",
                 "handler": "record.update",
-                "parameters": { "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" } },
-                "values": { "id": "field:id", "softCopyDeliveredDate": "literal:$now" }
+                "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
+                "values": { "softCopyDeliveredDate": "literal:$now" }
               },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "!isEmpty(steps.set['hard-copy-shipped-date'])",
-                "parameters": { "recordType": "documents.mdb" },
-                "values": { "id": "field:id", "transition": "literal:deliver" }
-              }
+              { "as": "move", "handler": "workflow.transition", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])", "values": { "transition": "literal:deliver" } }
             ]
           },
           "mdb-remove-document": {
             "title": { "fa": "حذف مدرک", "en": "Remove a document" },
             "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
             "redirect": "/p/mdb",
-            "steps": [{ "as": "gone", "handler": "record.delete", "parameters": { "recordType": "documents.mdb-document" }, "values": { "id": "field:id" } }]
+            "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
           }
         }
       }

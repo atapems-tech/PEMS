@@ -20,15 +20,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       {
         "slug": "work-order",
         "type": "lookup",

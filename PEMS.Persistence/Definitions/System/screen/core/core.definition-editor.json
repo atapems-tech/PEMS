@@ -314,7 +314,7 @@
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
           { "name": "kind", "label": { "en": "Kind", "fa": "نوع" }, "hidden": true, "maxLength": 300 },
-          { "name": "key", "label": { "en": "Key", "fa": "کلید" }, "hidden": true, "maxLength": 300 },
+          { "name": "key", "hidden": true, "maxLength": 300 },
           { "name": "appKey", "label": { "en": "App", "fa": "برنامه" }, "hidden": true, "maxLength": 300 },
           {
             "name": "payload",

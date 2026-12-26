@@ -22,7 +22,7 @@
       { "slug": "high-risks", "type": "text", "multiline": true, "title": { "fa": "ریسک‌های بالا", "en": "High risks" } },
       { "slug": "open-actions", "type": "text", "multiline": true, "title": { "fa": "اقدام‌های باز", "en": "Open actions" } },
       { "slug": "notes", "type": "text", "multiline": true, "title": { "fa": "رخدادها و نکات", "en": "Events and notes" } },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },

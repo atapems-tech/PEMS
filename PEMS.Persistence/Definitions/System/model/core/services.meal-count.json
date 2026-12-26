@@ -17,7 +17,7 @@
     "fields": [
       { "slug": "count-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "unique": true },
       { "slug": "supervisor", "type": "user", "title": { "fa": "ناظر", "en": "Supervisor" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.meal-count.list": {

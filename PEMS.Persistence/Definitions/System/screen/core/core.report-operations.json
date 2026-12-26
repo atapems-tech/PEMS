@@ -38,11 +38,7 @@
                     "label": { "en": "Period", "fa": "دوره" },
                     "kind": "select",
                     "value": "{{params.periodType}}",
-                    "options": [
-                      { "value": "Day", "label": { "en": "Day", "fa": "Day" } },
-                      { "value": "Month", "label": { "en": "Month", "fa": "Month" } },
-                      { "value": "CustomRange", "label": { "en": "CustomRange", "fa": "CustomRange" } }
-                    ]
+                    "options": [{ "value": "Day" }, { "value": "Month" }, { "value": "CustomRange" }]
                   },
                   { "name": "anchorOrFrom", "label": { "en": "Day or from", "fa": "روز یا از تاریخ" }, "kind": "date", "value": "{{params.anchorOrFrom}}" },
                   { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" },
@@ -399,11 +395,9 @@
           {
             "as": "range",
             "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
-                "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
-              }
+            "compute": {
+              "incomplete": "values.type == 'CustomRange' and (isEmpty(values.from) or isEmpty(values.to)) ? 'true' : ''",
+              "reversed": "values.type == 'CustomRange' and not isEmpty(values.from) and not isEmpty(values.to) and values.to < values.from ? 'true' : ''"
             },
             "values": { "type": "field:periodType", "from": "field:anchorOrFrom", "to": "field:toDate" }
           }

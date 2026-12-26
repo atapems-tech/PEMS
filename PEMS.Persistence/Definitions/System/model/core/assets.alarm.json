@@ -22,29 +22,18 @@
         "slug": "alarm-type",
         "type": "choice",
         "title": { "fa": "نوع", "en": "Type" },
-        "choices": [
-          { "slug": "high", "value": "High", "title": { "fa": "High", "en": "High" } },
-          { "slug": "low", "value": "Low", "title": { "fa": "Low", "en": "Low" } },
-          { "slug": "high-high", "value": "HighHigh", "title": { "fa": "HighHigh", "en": "HighHigh" } },
-          { "slug": "low-low", "value": "LowLow", "title": { "fa": "LowLow", "en": "LowLow" } }
-        ],
+        "choices": [{ "slug": "high", "value": "High" }, { "slug": "low", "value": "Low" }, { "slug": "high-high", "value": "HighHigh" }, { "slug": "low-low", "value": "LowLow" }],
         "required": true
       },
       {
         "slug": "priority",
         "type": "choice",
-        "title": { "fa": "اولویت", "en": "Priority" },
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "Low", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "Medium", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "High", "en": "High" } },
-          { "slug": "critical", "value": "Critical", "title": { "fa": "Critical", "en": "Critical" } }
-        ],
+        "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }, { "slug": "critical", "value": "Critical" }],
         "required": true
       },
       { "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" }, "precision": 18, "scale": 4 },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 50 },
-      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true },
+      { "slug": "unit", "type": "text", "maxLength": 50 },
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true },
       { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },

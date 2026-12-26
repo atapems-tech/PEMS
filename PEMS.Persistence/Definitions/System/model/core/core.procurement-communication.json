@@ -27,7 +27,6 @@
       {
         "slug": "type",
         "type": "choice",
-        "title": { "fa": "نوع", "en": "Type" },
         "choices": [
           { "slug": "technical-clarification", "value": "TechnicalClarification", "title": { "fa": "فنی", "en": "Technical" } },
           { "slug": "commercial-clarification", "value": "CommercialClarification", "title": { "fa": "بازرگانی", "en": "Commercial" } },
@@ -38,7 +37,7 @@
       },
       { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300 },
       { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
-      { "slug": "vendor", "type": "lookup", "title": { "fa": "فروشنده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "raised-by-name", "type": "text", "title": { "fa": "ثبت‌کننده", "en": "Raised by" }, "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },

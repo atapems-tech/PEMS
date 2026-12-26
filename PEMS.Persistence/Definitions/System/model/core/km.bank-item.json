@@ -36,9 +36,9 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KB-{seq:3}" },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KB-{seq:3}" },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
       {
         "slug": "item-kind",
@@ -57,7 +57,7 @@
         ]
       },
       { "slug": "item-kind-fa", "type": "text", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices['item-kind'].fa" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
       { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "item-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
       { "slug": "item-version", "type": "text", "title": { "fa": "ویرایش", "en": "Version" }, "maxLength": 20 },

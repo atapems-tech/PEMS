@@ -38,7 +38,7 @@
       },
       { "slug": "quantity", "type": "number", "title": { "fa": "تعداد", "en": "Quantity" }, "required": true, "min": 0 },
       { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"] },
     "form": {

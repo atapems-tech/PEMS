@@ -21,11 +21,11 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "type": "text", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
       { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       { "slug": "icon", "type": "text", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
       { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": { "next": { "scope": ["work-space"] } } }
+      { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["work-space"] } } }
     ],
     "rules": {
       "validation": [
@@ -96,12 +96,12 @@
           "title": { "en": "Enable or disable a task type", "fa": "فعال یا غیرفعال‌کردن نوع وظیفه" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
-          "steps": [{ "as": "type", "handler": "record.update", "writes": ["is-active"], "values": { "id": "field:typeId" } }]
+          "steps": [{ "as": "type", "handler": "record.update", "id": "field:typeId", "writes": ["is-active"] }]
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
-          { "name": "typeId", "kind": "number", "label": { "en": "Type id", "fa": "شناسه نوع" }, "required": true },
-          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
+          { "name": "isActive", "kind": "checkbox" }
         ]
       }
     },

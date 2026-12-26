@@ -40,7 +40,7 @@
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "required": true, "maxLength": 500 },
       { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" } },
       { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "مقدار" } },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" } },
+      { "slug": "unit", "type": "text" },
       { "slug": "unit-price", "type": "decimal", "title": { "en": "Unit price", "fa": "قیمت واحد" } },
       { "slug": "required-date", "type": "datetime", "title": { "en": "Required date", "fa": "تاریخ نیاز" } },
       { "slug": "is-stock-line", "type": "bool", "title": { "en": "Into stock", "fa": "ورود به انبار" } },
@@ -131,13 +131,18 @@
           {
             "as": "line",
             "handler": "record.read",
-            "parameters": { "match": { "id": "lineKey" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
+            "match": { "id": "lineKey" },
+            "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+            "permission": "IRN.Approve",
             "values": { "lineKey": "field:lineId" }
           },
           {
             "as": "po",
             "handler": "record.read",
-            "parameters": { "recordType": "core.purchase-order", "match": { "id": "orderId" }, "missing": { "en": "Not found.", "fa": "پیدا نشد." }, "permission": "IRN.Approve" },
+            "recordType": "core.purchase-order",
+            "match": { "id": "orderId" },
+            "missing": { "en": "Not found.", "fa": "پیدا نشد." },
+            "permission": "IRN.Approve",
             "values": { "orderId": "step:line.order" }
           },
           {
@@ -160,19 +165,18 @@
           },
           {
             "as": "plan",
-            "when": "!isEmpty(values.inspectionTestPlanId)",
             "handler": "record.read",
-            "parameters": { "recordType": "quality.itp", "match": { "id": "planKey" }, "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." } },
+            "when": "!isEmpty(values.inspectionTestPlanId)",
+            "recordType": "quality.itp",
+            "match": { "id": "planKey" },
+            "missing": { "en": "The selected ITP was not found.", "fa": "ITP انتخاب‌شده پیدا نشد." },
             "values": { "planKey": "field:inspectionTestPlanId" }
           },
           {
             "handler": "record.update-where",
-            "parameters": {
-              "recordType": "core.po-line",
-              "where": { "id": "param:lineKey" },
-              "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
-              "permission": "IRN.Approve"
-            },
+            "where": { "id": "param:lineKey" },
+            "set": { "inspection-plan": "isEmpty(values.plan) ? null : number(values.plan)", "inspection-released-at": "now()", "inspection-released-by": "values.by" },
+            "permission": "IRN.Approve",
             "values": { "lineKey": "step:line.id", "plan": "field:inspectionTestPlanId", "by": "step:c.by" }
           }
         ]

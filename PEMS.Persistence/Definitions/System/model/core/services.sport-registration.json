@@ -21,7 +21,7 @@
     "fields": [
       { "slug": "activity", "type": "lookup", "title": { "fa": "فعالیت", "en": "Activity" }, "required": true, "target": "services.sport-activity-plan" },
       { "slug": "person-name", "type": "text", "title": { "fa": "شرکت‌کننده", "en": "Participant" }, "maxLength": 100, "required": true },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
       {
         "slug": "discipline",
         "type": "choice",
@@ -41,7 +41,7 @@
       { "slug": "companions", "type": "number", "title": { "fa": "همراهان خانواده", "en": "Family companions" }, "default": 0, "min": 0 },
       { "slug": "registered-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Registered by" }, "default": "$user" },
       { "slug": "accepted", "type": "bool", "title": { "fa": "پذیرفته", "en": "Accepted" }, "default": false },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"], "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "registered-by": "$user" } }] } },
     "form": {

@@ -80,12 +80,12 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/letter-reminders",
           "steps": [
-            { "as": "letter", "handler": "record.read", "parameters": { "recordType": "correspondence.letter" }, "values": { "id": "field:letterId" } },
+            { "as": "letter", "handler": "record.read", "recordType": "correspondence.letter", "id": "field:letterId" },
             {
               "as": "reminder",
               "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } },
-              "values": { "id": "literal:" }
+              "id": "literal:",
+              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } }
             }
           ]
         },
@@ -140,10 +140,10 @@
                 "url": "/d/cartable-reminder-list",
                 "idField": "letterReminderId",
                 "columns": [
-                  { "key": "letterNumber", "width": 150, "header": { "en": "Letter", "fa": "نامه" } },
+                  { "field": "letterNumber", "width": 150 },
                   { "key": "subject", "width": 260, "header": { "en": "Subject", "fa": "موضوع" } },
-                  { "key": "remindAt", "width": 150, "header": { "en": "Remind at", "fa": "زمان یادآوری" }, "type": "datetime" },
-                  { "key": "note", "width": 200, "header": { "en": "Note", "fa": "یادداشت" } },
+                  { "field": "remindAt", "width": 150 },
+                  { "field": "note", "width": 200 },
                   {
                     "key": "isDue",
                     "width": 100,
@@ -201,10 +201,8 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }],
-                  "map": { "done": "is-done" }
-                },
+                "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }],
+                "map": { "done": "is-done" },
                 "values": { "done": "literal:true" }
               }
             ]

@@ -44,7 +44,6 @@
       {
         "slug": "discipline",
         "type": "text",
-        "title": { "fa": "دیسیپلین", "en": "Discipline" },
         "choices": [
           { "slug": "mechanical", "value": "Mechanical", "title": { "fa": "مکانیک (Mechanical)", "en": "Mechanical" } },
           { "slug": "electrical", "value": "Electrical", "title": { "fa": "برق (Electrical)", "en": "Electrical" } },
@@ -164,7 +163,7 @@
                 "resetUrl": "/p/avl",
                 "fields": [
                   { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "kind": "select", "value": "{{params.listVersionId}}" },
-                  { "name": "discipline", "label": { "fa": "دیسیپلین", "en": "Discipline" }, "kind": "select", "value": "{{params.discipline}}" },
+                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
                   { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "kind": "select", "value": "{{params.approvalStatus}}" },
                   { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "value": "{{params.matchStatus}}" }
                 ]

@@ -87,7 +87,7 @@
               { "key": "relativeRootPath", "label": { "en": "Relative root", "fa": "مسیر نسبی" } },
               { "key": "isEnabled", "label": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
               { "key": "isDefault", "label": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
-              { "key": "priority", "label": { "en": "Priority", "fa": "اولویت" }, "type": "number" }
+              { "key": "priority", "type": "number" }
             ],
             "backUrl": "/p/storage-routing",
             "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

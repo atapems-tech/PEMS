@@ -20,7 +20,7 @@
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "required": true, "target": "survey.questionnaire" },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true },
+      { "slug": "title", "type": "text", "maxLength": 200, "required": true },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
       { "slug": "period", "type": "text", "title": { "fa": "دوره", "en": "Period" }, "maxLength": 30, "required": true },
       {
@@ -32,7 +32,7 @@
       },
       { "slug": "open-date", "type": "date", "title": { "fa": "شروع", "en": "Opens" }, "required": true },
       { "slug": "close-date", "type": "date", "title": { "fa": "پایان", "en": "Closes" }, "required": true },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 1000, "multiline": true }
+      { "slug": "note", "type": "text", "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -69,10 +69,9 @@
             "redirect": "/survey/campaign",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "survey.campaign",
                   "map": {
                     "questionnaire": "questionnaire",
                     "title": "title",

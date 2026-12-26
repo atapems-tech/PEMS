@@ -23,7 +23,7 @@
                 "fields": [
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
                   { "name": "departmentId", "label": { "en": "Department", "fa": "دپارتمان" }, "kind": "select", "value": "{{params.departmentId}}", "options": [] },
-                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}", "options": [] }
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] }
                 ]
               },
               "bindings": {

@@ -28,7 +28,7 @@
                   { "key": "signalType", "label": { "en": "Signal type", "fa": "نوع سیگنال" } },
                   { "key": "processVariable", "label": { "en": "Process variable", "fa": "متغیر فرآیند" } },
                   { "key": "range", "label": { "en": "Range", "fa": "محدوده" } },
-                  { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
+                  "unit",
                   { "key": "accuracy", "label": { "en": "Accuracy", "fa": "دقت" } },
                   { "key": "calibrationStatus", "label": { "en": "Calibration status", "fa": "وضعیت کالیبراسیون" } },
                   { "key": "calibrationInterval", "label": { "en": "Calibration interval (days)", "fa": "فاصله کالیبراسیون (روز)" } },
@@ -59,7 +59,7 @@
                   { "key": "barrierRelay", "label": { "en": "Barrier / relay", "fa": "بریر / رله" } },
                   { "key": "ioCardChannel", "label": { "en": "I/O card / channel", "fa": "کارت / کانال I/O" } },
                   { "key": "systemCabinet", "label": { "en": "System cabinet", "fa": "تابلو سیستم" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                  "description"
                 ]
               },
               "bindings": { "record": { "source": "/d/instrument-head", "idField": "id", "id": "{{params.id}}" } }

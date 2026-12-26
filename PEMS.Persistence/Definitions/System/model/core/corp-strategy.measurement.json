@@ -296,8 +296,8 @@
                 "idField": "objectiveId",
                 "columns": [
                   { "key": "objectiveCode", "header": { "fa": "هدف", "en": "Objective" }, "width": 100 },
-                  { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "width": 90, "type": "number" },
-                  { "key": "achievement", "header": { "fa": "میانگین تحقق (درصد)", "en": "Mean achievement (%)" }, "width": 130, "type": "number" },
+                  { "field": "periodYear", "width": 90 },
+                  { "field": "achievement", "header": { "fa": "میانگین تحقق (درصد)", "en": "Mean achievement (%)" }, "width": 130 },
                   { "key": "score", "header": { "fa": "امتیاز وزنی", "en": "Weighted score" }, "width": 130, "type": "number" }
                 ],
                 "density": "compact"
@@ -315,9 +315,9 @@
                 "idField": "id",
                 "columns": [
                   { "key": "indicatorCode", "header": { "fa": "شاخص", "en": "Indicator" }, "width": 110 },
-                  { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "width": 80, "type": "number" },
-                  { "key": "quarter", "header": { "fa": "فصل", "en": "Quarter" }, "width": 70, "type": "number" },
-                  { "key": "achievement", "header": { "fa": "تحقق (درصد)", "en": "Achievement (%)" }, "width": 110, "type": "number" }
+                  { "field": "periodYear", "width": 80 },
+                  { "field": "quarter", "width": 70 },
+                  { "field": "achievement", "header": { "fa": "تحقق (درصد)", "en": "Achievement (%)" }, "width": 110 }
                 ],
                 "density": "compact"
               }
@@ -408,8 +408,8 @@
                 "idField": "unitId",
                 "columns": [
                   { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" }, "width": 180 },
-                  { "key": "periodYear", "header": { "fa": "سال", "en": "Year" }, "width": 90, "type": "number" },
-                  { "key": "achievement", "header": { "fa": "میانگین تحقق (درصد)", "en": "Mean achievement (%)" }, "width": 130, "type": "number" },
+                  { "field": "periodYear", "width": 90 },
+                  { "field": "achievement", "header": { "fa": "میانگین تحقق (درصد)", "en": "Mean achievement (%)" }, "width": 130 },
                   { "key": "score", "header": { "fa": "میانگین امتیاز وزنی", "en": "Mean weighted score" }, "width": 130, "type": "number" }
                 ],
                 "density": "compact"

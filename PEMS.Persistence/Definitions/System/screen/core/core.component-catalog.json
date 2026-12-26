@@ -30,7 +30,7 @@
             "url": "/d/component-catalog-grid",
             "idField": "key",
             "fields": [
-              { "key": "key", "label": { "en": "Key", "fa": "کلید" }, "mono": true },
+              { "key": "key", "mono": true },
               { "key": "component", "label": { "en": "Component", "fa": "مؤلفه" }, "mono": true },
               { "key": "category", "label": { "en": "Category", "fa": "دسته" } },
               { "key": "icon", "label": { "en": "Icon", "fa": "نماد" }, "mono": true },

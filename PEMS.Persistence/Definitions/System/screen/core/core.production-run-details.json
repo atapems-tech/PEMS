@@ -27,11 +27,11 @@
                 "fields": [
                   { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
                   { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
                   { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
                   { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
-                  { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                  "equipment",
                   { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
                   { "key": "shift", "label": { "en": "Shift", "fa": "شیفت" } },
                   { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },

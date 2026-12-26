@@ -19,7 +19,7 @@
       "origin": { "kind": "model", "key": "productivity.standardization", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      { "slug": "project", "type": "lookup", "title": { "en": "Project", "fa": "پروژه" }, "required": true, "target": "productivity.project" },
+      { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
       { "slug": "action", "type": "text", "title": { "en": "Action", "fa": "اقدام" }, "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user", "title": { "en": "Owner", "fa": "مسئول" } },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },

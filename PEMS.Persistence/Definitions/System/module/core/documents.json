@@ -195,54 +195,50 @@
             {
               "as": "files",
               "handler": "file.upload-each",
-              "parameters": {
-                "field": "files",
-                "profile": "attachment",
-                "folder": "intake",
-                "maxFileMb": 50,
-                "required": true,
-                "steps": [
-                  {
-                    "as": "row",
-                    "handler": "record.create",
-                    "parameters": {
-                      "recordType": "ai.file",
-                      "map": {
-                        "project": "project",
-                        "key": "file-path",
-                        "fileName": "file-name",
-                        "extension": "file-extension",
-                        "size": "file-size",
-                        "contentType": "mime-type",
-                        "hash": "file-hash"
-                      },
-                      "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
+              "field": "files",
+              "profile": "attachment",
+              "folder": "intake",
+              "maxFileMb": 50,
+              "required": true,
+              "steps": [
+                {
+                  "as": "row",
+                  "handler": "record.create",
+                  "parameters": {
+                    "recordType": "ai.file",
+                    "map": {
+                      "project": "project",
+                      "key": "file-path",
+                      "fileName": "file-name",
+                      "extension": "file-extension",
+                      "size": "file-size",
+                      "contentType": "mime-type",
+                      "hash": "file-hash"
                     },
-                    "values": { "project": "field:projectId" }
+                    "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
                   },
-                  { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
-                ]
-              }
+                  "values": { "project": "field:projectId" }
+                },
+                { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
+              ]
             },
             {
               "handler": "values.compute",
-              "parameters": {
-                "values": { "count": "values.count" },
-                "message": {
-                  "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
-                  "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
-                }
+              "compute": { "count": "values.count" },
+              "message": {
+                "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
               },
               "values": { "count": "step:files.count" }
             }
           ]
         },
         "fields": [
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "report-projects" },
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "report-projects" },
           {
             "name": "files",
-            "label": { "en": "Files", "fa": "فایل‌ها" },
             "kind": "file",
+            "label": { "en": "Files", "fa": "فایل‌ها" },
             "required": true,
             "multiple": true,
             "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
@@ -284,36 +280,30 @@
           }
         ],
         "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
           { "name": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" }, "required": true },
           { "name": "documentType", "label": { "en": "Type", "fa": "نوع" }, "required": true },
-          { "name": "title", "label": { "en": "Title", "fa": "عنوان" }, "required": true, "span": 2 },
+          { "name": "title", "required": true, "span": 2 },
           { "name": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2 },
-          { "name": "projectId", "label": { "en": "Project", "fa": "پروژه" }, "kind": "select", "required": true, "optionsFrom": "eng-doc-form-projects-opts" },
-          {
-            "name": "disciplineId",
-            "label": { "en": "Discipline", "fa": "دیسیپلین" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "eng-doc-form-disciplines-opts"
-          },
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "eng-doc-form-projects-opts" },
+          { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "eng-doc-form-disciplines-opts" },
           { "name": "area", "label": { "en": "Area", "fa": "ناحیه" } },
-          { "name": "issuePurpose", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "kind": "select", "optionsFrom": "documents.item.issue-purpose.options" },
+          { "name": "issuePurpose", "kind": "select", "label": { "en": "Issue purpose", "fa": "هدف صدور" }, "optionsFrom": "documents.item.issue-purpose.options" },
           { "name": "preparedBy", "label": { "en": "Prepared by", "fa": "تهیه‌کننده" } },
           { "name": "checkedBy", "label": { "en": "Checked by", "fa": "بررسی‌کننده" } },
           { "name": "approvedBy", "label": { "en": "Approved by", "fa": "تأییدکننده" } },
           { "name": "equipmentId", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" }, "kind": "select", "searchSource": "Equipment" },
           {
             "name": "contractId",
-            "label": { "en": "Related contract", "fa": "قرارداد مرتبط" },
             "kind": "select",
+            "label": { "en": "Related contract", "fa": "قرارداد مرتبط" },
             "optionsFrom": "eng-doc-form-contracts-opts",
             "searched": true
           },
           {
             "name": "relatedMRId",
-            "label": { "en": "Related material requisition", "fa": "درخواست خرید مرتبط" },
             "kind": "select",
+            "label": { "en": "Related material requisition", "fa": "درخواست خرید مرتبط" },
             "optionsFrom": "eng-doc-form-requisitions-opts",
             "searched": true
           }
@@ -358,7 +348,7 @@
         "permission": "OCRProcessing.Create",
         "success": { "en": "Re-analysis started in the background.", "fa": "تحلیل مجدد در پس‌زمینه شروع شد." },
         "redirect": "/p/ocr-processing",
-        "steps": [{ "handler": "action.run", "parameters": { "action": "ai-file-analyse" }, "values": { "id": "field:id" } }]
+        "steps": [{ "handler": "action.run", "id": "field:id", "action": "ai-file-analyse" }]
       }
     },
     "settings": {

@@ -125,7 +125,7 @@
       },
       { "slug": "strengths", "type": "text", "title": { "fa": "نقاط قوت", "en": "Strengths" }, "multiline": true },
       { "slug": "improvements", "type": "text", "title": { "fa": "نیازهای بهبود", "en": "Improvement needs" }, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
+      { "slug": "status", "type": "status" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Evaluate", "edit": "Supply.Evaluate", "delete": "Supply.Approve" },

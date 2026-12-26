@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
       { "slug": "task-number", "type": "number", "title": { "en": "Number", "fa": "شماره" }, "required": true },
-      { "slug": "title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "multiline": true, "required": true },
+      { "slug": "title", "type": "text", "multiline": true, "required": true },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-completed", "type": "bool", "title": { "en": "Done", "fa": "انجام‌شده" }, "default": false },
       { "slug": "completed-by", "type": "text", "title": { "en": "Completed by", "fa": "تکمیل‌کننده" }, "maxLength": 256 },
@@ -99,7 +99,9 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             },
             {
@@ -119,13 +121,15 @@
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
         ]
       },
@@ -141,7 +145,9 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             },
             {
@@ -161,13 +167,15 @@
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "JobPlanTasks", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "JobPlanTasks",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
         ]
       }

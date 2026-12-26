@@ -52,7 +52,7 @@
                   { "name": "to", "label": { "en": "To (custom)", "fa": "تا (دلخواه)" }, "kind": "date", "value": "{{params.to}}" },
                   { "name": "sectionId", "label": { "en": "Section", "fa": "بخش" }, "kind": "select", "value": "{{params.sectionId}}", "options": [] },
                   { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
-                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "text", "value": "{{params.status}}" },
+                  { "name": "status", "kind": "text", "value": "{{params.status}}" },
                   { "name": "employeeId", "label": { "en": "Person", "fa": "فرد" }, "kind": "select", "value": "{{params.employeeId}}", "options": [] },
                   { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "text", "value": "{{params.equipmentId}}" }
                 ]

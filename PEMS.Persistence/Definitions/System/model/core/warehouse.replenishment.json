@@ -200,63 +200,56 @@
             {
               "as": "sources",
               "handler": "record.merge",
-              "parameters": {
-                "recordType": "warehouse.replenishment",
-                "sets": {
-                  "heads": { "model": "warehouse.replenishment", "fields": { "id": "id", "revision": "revision", "state": "state" }, "where": { "id": "param:id" } },
-                  "parts": {
-                    "model": "warehouse.replenishment-source",
-                    "fields": {
-                      "recommendation": "replenishment",
-                      "revision": "revision",
-                      "type": "source-type",
-                      "line": "store-requisition-line",
-                      "orderLine": "work-order-material",
-                      "gross": "gross-quantity",
-                      "covered": "covered-quantity",
-                      "unreserved": "unreserved-quantity"
-                    },
-                    "by": { "field": "replenishment", "set": "heads", "column": "id" },
-                    "join": { "head": { "set": "heads", "on": "row.recommendation" } },
-                    "when": "row.revision == head.revision",
-                    "sort": ["type", "line", "orderLine"]
+              "id": "field:id",
+              "sets": {
+                "heads": { "model": "warehouse.replenishment", "fields": { "id": "id", "revision": "revision", "state": "state" }, "where": { "id": "param:id" } },
+                "parts": {
+                  "model": "warehouse.replenishment-source",
+                  "fields": {
+                    "recommendation": "replenishment",
+                    "revision": "revision",
+                    "type": "source-type",
+                    "line": "store-requisition-line",
+                    "orderLine": "work-order-material",
+                    "gross": "gross-quantity",
+                    "covered": "covered-quantity",
+                    "unreserved": "unreserved-quantity"
                   },
-                  "keys": {
-                    "from": "parts",
-                    "add": { "key": "row.type == 1 ? 'S:' + text(row.line) : 'W:' + text(row.orderLine)" },
-                    "group": { "by": ["recommendation"], "measures": { "keys": { "fn": "list", "expr": "row.key" } } }
-                  },
-                  "rows": { "from": "heads", "join": { "part": { "set": "keys", "on": { "recommendation": "row.id" } } }, "add": { "keys": "part.keys" } }
+                  "by": { "field": "replenishment", "set": "heads", "column": "id" },
+                  "join": { "head": { "set": "heads", "on": "row.recommendation" } },
+                  "when": "row.revision == head.revision",
+                  "sort": ["type", "line", "orderLine"]
                 },
-                "rows": "rows",
-                "lock": "'replenishment'",
-                "match": { "id": "id" },
-                "current": { "state": "open" },
-                "refuse": [
-                  { "when": "isEmpty(posted.reason)", "message": { "fa": "دلیل رد کردن الزامی است.", "en": "A dismissal reason is required." } },
-                  { "when": "sets.rows.size == 0", "message": { "fa": "توصیه پیدا نشد.", "en": "Recommendation not found." } },
-                  {
-                    "when": "sets.rows.first.state != 'open'",
-                    "message": { "fa": "فقط توصیه‌ی باز قابل رد کردن است.", "en": "Only an Open recommendation can be dismissed." }
-                  }
-                ],
-                "cases": [{ "write": "update", "set": { "dismissed-shortage": "current['shortage-quantity']", "dismissed-source-keys": "row.keys" } }]
+                "keys": {
+                  "from": "parts",
+                  "add": { "key": "row.type == 1 ? 'S:' + text(row.line) : 'W:' + text(row.orderLine)" },
+                  "group": { "by": ["recommendation"], "measures": { "keys": { "fn": "list", "expr": "row.key" } } }
+                },
+                "rows": { "from": "heads", "join": { "part": { "set": "keys", "on": { "recommendation": "row.id" } } }, "add": { "keys": "part.keys" } }
               },
-              "values": { "id": "field:id", "reason": "field:reason" }
+              "rows": "rows",
+              "lock": "'replenishment'",
+              "match": { "id": "id" },
+              "current": { "state": "open" },
+              "refuse": [
+                { "when": "isEmpty(posted.reason)", "message": { "fa": "دلیل رد کردن الزامی است.", "en": "A dismissal reason is required." } },
+                { "when": "sets.rows.size == 0", "message": { "fa": "توصیه پیدا نشد.", "en": "Recommendation not found." } },
+                {
+                  "when": "sets.rows.first.state != 'open'",
+                  "message": { "fa": "فقط توصیه‌ی باز قابل رد کردن است.", "en": "Only an Open recommendation can be dismissed." }
+                }
+              ],
+              "cases": [{ "write": "update", "set": { "dismissed-shortage": "current['shortage-quantity']", "dismissed-source-keys": "row.keys" } }],
+              "values": { "reason": "field:reason" }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "warehouse.replenishment" },
-              "values": { "id": "field:id", "transition": "literal:dismiss", "reason": "field:reason", "comment": "field:reason" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:dismiss", "reason": "field:reason", "comment": "field:reason" } }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true, "maxLength": 500 }
-        ],
-        "columns": 1
+          { "name": "id", "kind": "number", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "required": true },
+          { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }
+        ]
       },
       "replenishment-reopen": {
         "title": { "en": "Reopen a recommendation", "fa": "بازگشایی توصیه" },
@@ -265,14 +258,7 @@
           "permission": "ReplenishmentRecommendation.Edit",
           "success": { "en": "The recommendation was reopened.", "fa": "توصیه دوباره باز شد." },
           "redirect": "/p/replenishment-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "warehouse.replenishment" },
-              "values": { "id": "field:id", "transition": "literal:reopen", "note": "field:note", "comment": "field:note" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reopen", "note": "field:note", "comment": "field:note" } }]
         },
         "fields": [
           { "name": "id", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true },
@@ -291,54 +277,49 @@
             {
               "as": "line",
               "handler": "rows.read",
-              "parameters": { "source": "replenishment-demand-line", "args": { "id": "param:id" }, "first": { "refusal": "refusal" } },
-              "values": { "id": "field:recommendationId" }
+              "id": "field:recommendationId",
+              "source": "replenishment-demand-line",
+              "args": { "id": "param:id" },
+              "first": { "refusal": "refusal" }
             },
             {
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "number(values.count) == 0", "message": { "en": "Item not found.", "fa": "مورد پیدا نشد." } },
-                  {
-                    "when": "values.refusal == 'not-open'",
-                    "message": { "en": "Only an open, definitive recommendation can be sent to procurement.", "fa": "فقط پیشنهاد تأمینِ باز و قطعی را می‌توان به تدارکات فرستاد." }
-                  },
-                  {
-                    "when": "values.refusal == 'raised'",
-                    "message": { "en": "This is already in the procurement cartable.", "fa": "این مورد از قبل در کارتابل تدارکات است." }
-                  }
-                ]
-              },
+              "refuse": [
+                { "when": "number(values.count) == 0", "message": { "en": "Item not found.", "fa": "مورد پیدا نشد." } },
+                {
+                  "when": "values.refusal == 'not-open'",
+                  "message": { "en": "Only an open, definitive recommendation can be sent to procurement.", "fa": "فقط پیشنهاد تأمینِ باز و قطعی را می‌توان به تدارکات فرستاد." }
+                },
+                {
+                  "when": "values.refusal == 'raised'",
+                  "message": { "en": "This is already in the procurement cartable.", "fa": "این مورد از قبل در کارتابل تدارکات است." }
+                }
+              ],
               "values": { "count": "step:line.count", "refusal": "step:line.refusal" }
             },
             {
               "handler": "record.create-rows",
-              "parameters": {
-                "recordType": "supply.demand",
-                "source": "replenishment-demand-line",
-                "args": { "id": "param:id" },
-                "values": {
-                  "source-type": "'Replenishment'",
-                  "source-row": "row.id",
-                  "material-item": "row.item",
-                  "description": "row.description",
-                  "quantity": "row.quantity",
-                  "uom-id": "row.unit",
-                  "warehouse-id": "row.warehouse",
-                  "status": "'Open'",
-                  "raised-at": "now()",
-                  "raised-by-employee": "values.employee",
-                  "raised-by-user": "values.user"
-                },
-                "start": { "flow": "supply.pre-procurement", "permission": "ReplenishmentRecommendation.Edit" }
+              "recordType": "supply.demand",
+              "id": "field:recommendationId",
+              "source": "replenishment-demand-line",
+              "args": { "id": "param:id" },
+              "compute": {
+                "source-type": "'Replenishment'",
+                "source-row": "row.id",
+                "material-item": "row.item",
+                "description": "row.description",
+                "quantity": "row.quantity",
+                "uom-id": "row.unit",
+                "warehouse-id": "row.warehouse",
+                "status": "'Open'",
+                "raised-at": "now()",
+                "raised-by-employee": "values.employee",
+                "raised-by-user": "values.user"
               },
-              "values": { "id": "field:recommendationId", "employee": "context:employeeId", "user": "context:userName" }
+              "start": { "flow": "supply.pre-procurement", "permission": "ReplenishmentRecommendation.Edit" },
+              "values": { "employee": "context:employeeId", "user": "context:userName" }
             },
-            {
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "warehouse.replenishment" },
-              "values": { "id": "field:recommendationId", "transition": "literal:send" }
-            }
+            { "handler": "workflow.transition", "id": "field:recommendationId", "values": { "transition": "literal:send" } }
           ]
         },
         "fields": [{ "name": "recommendationId", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true }],
@@ -420,7 +401,6 @@
                   { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
                   {
                     "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
                     "kind": "select",
                     "value": "{{params.status}}",
                     "options": [
@@ -1433,7 +1413,7 @@
                   { "key": "material", "label": { "en": "Material", "fa": "ماده" }, "wide": true },
                   "warehouse",
                   { "key": "revision", "type": null },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                  "status",
                   { "key": "definitive", "label": { "en": "Definitive", "fa": "قطعی" }, "type": "bool" },
                   { "key": "firstDetected", "label": { "en": "First detected", "fa": "اولین شناسایی" }, "type": "date" },
                   { "key": "lastEvaluated", "label": { "en": "Evaluated", "fa": "آخرین بررسی" }, "type": "date" },

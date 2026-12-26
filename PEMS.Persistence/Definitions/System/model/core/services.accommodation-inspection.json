@@ -18,7 +18,7 @@
       { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
       { "slug": "block", "type": "text", "title": { "fa": "بلوک یا ساختمان", "en": "Block or building" }, "maxLength": 100, "required": true },
       { "slug": "inspector", "type": "user", "title": { "fa": "بازرس", "en": "Inspector" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "list": {
       "services.accommodation-inspection.list": {
@@ -45,10 +45,9 @@
             "redirect": "/services/accommodation-inspection",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "head",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "services.accommodation-inspection",
                   "map": { "inspection-date": "inspection-date", "block": "block", "note": "note" },
                   "required": ["inspection-date", "block"],
                   "defaults": { "inspector": "$user" }

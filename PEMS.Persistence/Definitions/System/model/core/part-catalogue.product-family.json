@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true }
     ],
     "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }

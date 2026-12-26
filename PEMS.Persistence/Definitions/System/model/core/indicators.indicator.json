@@ -48,7 +48,7 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
       { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
       { "slug": "name", "type": "text", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
       { "slug": "name-fa", "type": "text", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },

@@ -18,7 +18,7 @@
     },
     "fields": [
       { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument", "required": true },
-      { "slug": "tag-number", "type": "text", "title": { "en": "Tag", "fa": "تگ" }, "required": true },
+      { "slug": "tag-number", "type": "text", "required": true },
       { "slug": "io-type", "type": "text", "title": { "en": "IO type", "fa": "نوع IO" } },
       { "slug": "channel", "type": "text", "title": { "en": "Channel", "fa": "کانال" } },
       { "slug": "address", "type": "text", "title": { "en": "Address", "fa": "آدرس" } },

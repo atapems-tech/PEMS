@@ -34,13 +34,13 @@
     "fields": [
       { "slug": "name", "type": "text", "title": { "fa": "نام قانون", "en": "Rule name" }, "required": true, "maxLength": 120, "normalize": ["trim", { "cut": 120 }] },
       { "slug": "owner", "type": "number", "title": { "fa": "مالک (کاربر)", "en": "Owner (user)" }, "required": true },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": { "next": { "scope": ["owner"] } } },
+      { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["owner"] } } },
       { "slug": "active", "type": "bool", "title": { "fa": "فعال", "en": "Active" }, "default": true },
       { "slug": "letter-type", "type": "text", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20 },
-      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" }, "maxLength": 20 },
+      { "slug": "priority", "type": "text", "maxLength": 20 },
       { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 60 },
-      { "slug": "project", "type": "number", "title": { "fa": "پروژه", "en": "Project" } },
-      { "slug": "discipline", "type": "number", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
+      { "slug": "project", "type": "number" },
+      { "slug": "discipline", "type": "number" },
       {
         "slug": "sender-contains",
         "type": "text",
@@ -255,7 +255,7 @@
             "optionsFrom": "letter-compose-employees-opts",
             "searched": true
           },
-          { "field": "instruction", "name": "referInstruction", "kind": "textArea", "span": 2, "maxLength": 500 }
+          { "field": "instruction", "name": "referInstruction", "kind": "textArea", "maxLength": 500, "span": 2 }
         ]
       }
     },
@@ -313,16 +313,16 @@
                     "tones": { "true": "success", "false": "neutral" },
                     "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
                   },
-                  { "key": "sortOrder", "width": 75, "header": { "en": "Order", "fa": "ترتیب" }, "type": "number" },
+                  { "field": "sortOrder", "width": 75 },
                   { "key": "matchLetterTypeText", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
                   { "key": "matchPriorityText", "width": 90, "header": { "en": "Priority", "fa": "اولویت" } },
-                  { "key": "matchSenderContains", "width": 140, "header": { "en": "Sender contains", "fa": "فرستنده شامل" } },
-                  { "key": "matchSubjectContains", "width": 140, "header": { "en": "Subject contains", "fa": "موضوع شامل" } },
-                  { "key": "applyTagName", "width": 110, "header": { "en": "Tag", "fa": "برچسب" } },
-                  { "key": "starLetter", "width": 60, "header": { "en": "Star", "fa": "ستاره" }, "type": "bool" },
-                  { "key": "referToName", "width": 140, "header": { "en": "Refer to", "fa": "ارجاع به" } },
-                  { "key": "matchCount", "width": 80, "header": { "en": "Matches", "fa": "تطبیق" }, "type": "number" },
-                  { "key": "lastMatchedDate", "width": 140, "header": { "en": "Last match", "fa": "آخرین تطبیق" }, "type": "datetime" },
+                  { "field": "matchSenderContains", "width": 140 },
+                  { "field": "matchSubjectContains", "width": 140 },
+                  { "field": "applyTagName", "width": 110 },
+                  { "field": "starLetter", "width": 60 },
+                  { "field": "referToName", "width": 140 },
+                  { "field": "matchCount", "width": 80, "header": { "en": "Matches", "fa": "تطبیق" } },
+                  { "field": "lastMatchedDate", "width": 140 },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -419,10 +419,8 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
-                  "map": { "active": "active" }
-                },
+                "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
+                "map": { "active": "active" },
                 "values": { "active": "literal:false" }
               }
             ]
@@ -433,10 +431,8 @@
             "steps": [
               {
                 "handler": "record.update",
-                "parameters": {
-                  "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
-                  "map": { "active": "active" }
-                },
+                "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
+                "map": { "active": "active" },
                 "values": { "active": "literal:true" }
               }
             ]

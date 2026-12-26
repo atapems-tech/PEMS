@@ -16,13 +16,13 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 256 },
+      { "slug": "name", "type": "text", "maxLength": 256 },
       { "slug": "display-name", "type": "text", "title": { "en": "Display name", "fa": "نام نمایشی" }, "multiline": true },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "description", "type": "text", "multiline": true },
       { "slug": "domain", "type": "text", "title": { "en": "Domain", "fa": "حوزه" }, "multiline": true },
       { "slug": "category", "type": "text", "title": { "en": "Category", "fa": "دسته" }, "multiline": true },
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
-      { "slug": "sort-order", "type": "number", "title": { "en": "Order", "fa": "ترتیب" } }
+      { "slug": "sort-order", "type": "number" }
     ],
     "access": {
       "everyone": ["read"],

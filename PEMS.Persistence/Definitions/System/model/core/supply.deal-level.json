@@ -25,8 +25,8 @@
     },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 20, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "code", "type": "text", "maxLength": 20, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "maxLength": 100, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       { "slug": "upper-limit", "type": "decimal", "title": { "fa": "سقف مبلغ (خالی = بدون سقف)", "en": "Upper limit (empty = open)" }, "precision": 18, "scale": 2 },
       { "slug": "min-quotations", "type": "number", "title": { "fa": "حداقل تعداد استعلام", "en": "Minimum quotations" }, "min": 0 },
@@ -34,7 +34,7 @@
       { "slug": "route", "type": "text", "title": { "fa": "مسیر خرید", "en": "Buying route" }, "maxLength": 200, "twin": "route-fa" },
       { "slug": "route-fa", "type": "text", "title": { "fa": "مسیر خرید (فارسی)", "en": "Buying route (fa)" }, "maxLength": 200 },
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک از درخواست تا سفارش (روز)", "en": "Lead time, request to order (days)" }, "min": 0 },
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "sort-order", "type": "number" }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },

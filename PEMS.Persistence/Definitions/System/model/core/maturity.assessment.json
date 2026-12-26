@@ -43,7 +43,7 @@
           "fa": "کمترین سطح فعلی ردیف‌های زیرفرآیند این ارزیابی؛ سامانه آن را نگه می‌دارد."
         }
       },
-      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+      { "slug": "status", "type": "status" }
     ],
     "list": {
       "maturity.assessment.list": {
@@ -90,10 +90,9 @@
             "redirect": "/maturity/assessment",
             "steps": [
               {
-                "handler": "record.create",
                 "as": "rec",
+                "handler": "record.create",
                 "parameters": {
-                  "recordType": "maturity.assessment",
                   "map": { "process": "process", "period": "period", "assess-date": "assess-date", "assessor": "assessor", "approver": "approver" },
                   "required": ["process", "period"],
                   "defaults": { "assessor": "$user" }

@@ -29,9 +29,9 @@
                 "resetUrl": "/p/ai-search",
                 "fields": [
                   { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.discipline}}" },
+                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
                   { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "value": "{{params.documentType}}" },
-                  { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }
+                  { "name": "status", "kind": "select", "value": "{{params.status}}" }
                 ]
               },
               "bindings": {

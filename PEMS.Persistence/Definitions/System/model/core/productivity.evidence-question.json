@@ -20,7 +20,7 @@
     },
     "menu": { "in": "productivity", "order": 3, "key": "productivity-evidence", "title": { "en": "Evidence checklist", "fa": "چک‌لیست شواهد" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
       {
         "slug": "criterion",
         "type": "choice",

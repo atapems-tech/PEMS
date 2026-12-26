@@ -42,7 +42,6 @@
       {
         "slug": "status",
         "type": "choice",
-        "title": { "fa": "وضعیت", "en": "Status" },
         "choices": [
           { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
           { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },

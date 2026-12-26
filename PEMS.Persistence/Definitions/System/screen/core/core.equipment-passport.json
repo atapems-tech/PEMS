@@ -41,7 +41,7 @@
                     "hrefTemplate": "/p/equipment-hierarchy?id={{equipmentId}}",
                     "modal": true
                   },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true }
+                  { "key": "description", "wide": true }
                 ],
                 "hero": {
                   "titleKey": "tagNumber",
@@ -279,7 +279,7 @@
                 "columns": [
                   { "key": "sequenceNo", "header": { "en": "#", "fa": "#" }, "width": 60, "type": "number" },
                   { "key": "documentNumber", "header": { "en": "Document", "fa": "سند" }, "width": 160 },
-                  { "key": "vendorName", "header": { "en": "Vendor", "fa": "فروشنده" }, "width": 160 },
+                  { "field": "vendorName", "width": 160 },
                   { "key": "documentTypeCode", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
                   { "key": "workflowStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
                   { "key": "plannedFirstIssueDate", "header": { "en": "Planned", "fa": "برنامه‌ریزی" }, "width": 120, "type": "date" },

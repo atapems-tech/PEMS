@@ -26,7 +26,7 @@
                 "id": "bulk-filters",
                 "resetUrl": "/p/barcode-bulk",
                 "fields": [
-                  { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
+                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
                   {
                     "name": "equipmentType",
                     "label": { "en": "Equipment type", "fa": "نوع تجهیز" },

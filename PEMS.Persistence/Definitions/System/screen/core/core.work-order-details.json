@@ -33,8 +33,8 @@
                 "id": "work-order-head",
                 "fields": [
                   { "key": "workOrderNumber", "label": { "en": "Work order", "fa": "دستورکار" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "priority", "label": { "en": "Priority", "fa": "اولویت" } },
+                  "status",
+                  "priority",
                   { "key": "workOrderType", "label": { "en": "Type", "fa": "نوع" } },
                   { "key": "equipmentTag", "label": { "en": "Equipment", "fa": "تجهیز" } },
                   { "key": "equipmentName", "label": { "en": "Equipment name", "fa": "نام تجهیز" } },

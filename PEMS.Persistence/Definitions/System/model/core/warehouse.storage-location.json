@@ -16,8 +16,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
       { "slug": "warehouse", "type": "lookup", "title": { "en": "Warehouse", "fa": "انبار" }, "target": "warehouse.warehouse", "required": true },
       { "slug": "parent-location", "type": "lookup", "title": { "en": "Parent location", "fa": "محل والد" }, "target": "warehouse.storage-location" }
     ],
@@ -140,13 +140,7 @@
           "id": "storage-locations-record",
           "url": "/d/storage-locations-grid",
           "idField": "storageLocationId",
-          "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "warehouse", "label": { "en": "Warehouse", "fa": "انبار" } },
-            { "key": "parent", "label": { "en": "Parent location", "fa": "محل والد" } },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
-          ],
+          "fields": ["code", "name", "warehouse", "parent", { "key": "isActive", "type": "bool" }],
           "backUrl": "/p/storage-locations",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
           "editUrl": "/f/storage-locations",

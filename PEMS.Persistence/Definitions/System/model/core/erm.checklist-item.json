@@ -15,7 +15,7 @@
     },
     "menu": { "in": "erm", "order": 21, "key": "erm-checklist-item-link" },
     "fields": [
-      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "min": 0 },
+      { "slug": "sort-order", "type": "number", "min": 0 },
       { "slug": "area", "type": "text", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 100, "required": true, "twin": "area-fa" },
       { "slug": "area-fa", "type": "text", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 100, "required": true },
       { "slug": "question", "type": "text", "title": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "maxLength": 500, "required": true, "twin": "question-fa" },

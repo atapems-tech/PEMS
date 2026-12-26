@@ -43,16 +43,9 @@
                 "idField": "id",
                 "columns": [
                   { "key": "id", "header": { "en": "No.", "fa": "شماره" }, "width": 80, "type": "number" },
-                  { "key": "name", "header": { "en": "Name", "fa": "نام" }, "width": 240 },
+                  { "field": "name", "width": 240 },
                   { "key": "owner", "header": { "en": "Owner", "fa": "صاحب" }, "width": 140 },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "width": 140,
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "open": "info", "draft": "info" }
-                  },
+                  { "field": "statusText", "width": 140, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
                   { "key": "items", "header": { "en": "Definitions", "fa": "تعریف‌ها" }, "width": 100, "type": "number" },
                   { "key": "createdAt", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" },
                   { "key": "publishedBy", "header": { "en": "Published by", "fa": "منتشرکننده" }, "width": 140 },

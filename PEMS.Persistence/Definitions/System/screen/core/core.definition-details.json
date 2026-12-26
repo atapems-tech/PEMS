@@ -16,10 +16,10 @@
           "url": "/d/definitions-grid",
           "idField": "ref",
           "fields": [
-            { "key": "key", "label": { "en": "Key", "fa": "کلید" }, "mono": true },
+            { "key": "key", "mono": true },
             { "key": "kind", "label": { "en": "Kind", "fa": "نوع" }, "mono": true },
             { "key": "appKey", "label": { "en": "App", "fa": "برنامه" }, "mono": true },
-            { "key": "title", "label": { "en": "Title", "fa": "عنوان" } },
+            "title",
             { "key": "origin", "label": { "en": "Origin", "fa": "منشأ" } },
             { "key": "publishedVersion", "label": { "en": "Published version", "fa": "نسخه منتشرشده" } },
             { "key": "hasDraft", "label": { "en": "Has a draft", "fa": "پیش‌نویس دارد" }, "type": "bool" },

@@ -98,7 +98,7 @@
           },
           { "name": "itemKey", "label": { "en": "Item key", "fa": "کلید آیتم" }, "required": true, "maxLength": 100 },
           { "name": "parent", "label": { "en": "New parent item key (empty = top level)", "fa": "آیتم والد جدید (خالی = سطح اول)" }, "maxLength": 100 },
-          { "name": "order", "kind": "number", "label": { "en": "Order", "fa": "ترتیب" }, "required": true, "min": 0, "max": 9999 }
+          { "name": "order", "kind": "number", "required": true, "min": 0, "max": 9999 }
         ]
       }
     },

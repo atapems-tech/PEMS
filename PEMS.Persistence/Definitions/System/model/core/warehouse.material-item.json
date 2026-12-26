@@ -51,14 +51,7 @@
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "fa": "دیسیپلین", "en": "Discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model"
-      },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "manufacturer", "type": "text", "title": { "fa": "سازنده", "en": "Manufacturer" }, "multiline": true },

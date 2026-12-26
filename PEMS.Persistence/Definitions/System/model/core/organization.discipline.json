@@ -18,9 +18,9 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
-      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true, "normalize": ["trim", "upper"] },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "name", "type": "text", "multiline": true, "required": true },
+      { "slug": "code", "type": "text", "multiline": true, "required": true, "normalize": ["trim", "upper"] },
+      { "slug": "description", "type": "text", "multiline": true },
       {
         "slug": "import-aliases",
         "type": "text",
@@ -114,8 +114,9 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
-                "values": { "id": "field:id", "active": "literal:true" }
+                "permission": "DisciplineMaster.Edit",
+                "map": { "active": "is-active" },
+                "values": { "active": "literal:true" }
               }
             ]
           },
@@ -127,8 +128,9 @@
               {
                 "as": "discipline",
                 "handler": "record.update",
-                "parameters": { "permission": "DisciplineMaster.Edit", "map": { "active": "is-active" } },
-                "values": { "id": "field:id", "active": "literal:false" }
+                "permission": "DisciplineMaster.Edit",
+                "map": { "active": "is-active" },
+                "values": { "active": "literal:false" }
               }
             ]
           }
@@ -235,14 +237,14 @@
           "url": "/d/disciplines-grid",
           "idField": "disciplineId",
           "fields": [
-            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
-            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
-            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            "code",
+            "name",
+            { "key": "description", "wide": true },
             { "key": "importAliases", "label": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" } },
-            { "key": "transmittalCode", "label": { "en": "Transmittal code", "fa": "کد ترانسمیتال" } },
+            "transmittalCode",
             { "key": "employeeCount", "label": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },
             { "key": "documentCount", "label": { "en": "Documents", "fa": "اسناد" }, "type": "number" },
-            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+            { "key": "isActive", "type": "bool" }
           ],
           "backUrl": "/p/disciplines",
           "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },

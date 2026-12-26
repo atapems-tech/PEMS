@@ -22,7 +22,7 @@
       { "slug": "criterion", "type": "lookup", "title": { "fa": "معیار", "en": "Criterion" }, "required": true, "target": "services.staff-criterion" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (تا وزن معیار)", "en": "Score (up to the criterion weight)" }, "min": 0, "max": 100 },
       { "slug": "max-score", "type": "number", "title": { "fa": "وزن معیار", "en": "Criterion weight" }, "min": 0, "max": 100 },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
+      { "slug": "note", "type": "text", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "rules": {

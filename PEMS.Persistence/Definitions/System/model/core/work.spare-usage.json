@@ -97,86 +97,80 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Add" },
+              "recordType": "work.work-order",
+              "part": "SpareParts",
+              "action": "Add",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "coalesce(number(values.quantity), 0) <= 0",
-                    "message": { "en": "The used quantity must be greater than zero.", "fa": "تعداد مصرف باید بزرگ‌تر از صفر باشه." }
-                  },
-                  { "when": "coalesce(number(values.unitCost), 0) < 0", "message": { "en": "The unit cost cannot be negative.", "fa": "قیمت واحد نمی‌تونه منفی باشه." } }
-                ],
-                "values": { "total": "isEmpty(values.unitCost) ? '' : number(values.unitCost) * number(values.quantity)", "at": "now()" }
-              }
+              "refuse": [
+                {
+                  "when": "coalesce(number(values.quantity), 0) <= 0",
+                  "message": { "en": "The used quantity must be greater than zero.", "fa": "تعداد مصرف باید بزرگ‌تر از صفر باشه." }
+                },
+                { "when": "coalesce(number(values.unitCost), 0) < 0", "message": { "en": "The unit cost cannot be negative.", "fa": "قیمت واحد نمی‌تونه منفی باشه." } }
+              ],
+              "compute": { "total": "isEmpty(values.unitCost) ? '' : number(values.unitCost) * number(values.quantity)", "at": "now()" }
             },
             {
               "as": "item",
               "handler": "record.read",
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "missing": { "en": "The material item was not found or is inactive.", "fa": "قلم کالا پیدا نشد یا غیرفعال است." },
-                "recordType": "warehouse.material-item",
-                "match": { "id": "id" }
-              },
-              "values": { "id": "field:materialItemId" }
+              "recordType": "warehouse.material-item",
+              "id": "field:materialItemId",
+              "permission": "WorkOrder.Edit",
+              "missing": { "en": "The material item was not found or is inactive.", "fa": "قلم کالا پیدا نشد یا غیرفعال است." },
+              "match": { "id": "id" }
             },
             {
               "as": "stock",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "warehouse.stock",
-                "permission": "WorkOrder.Edit",
-                "match": { "material-item": "materialItemId" },
-                "where": { "is-active": true },
-                "orderExpr": "row['on-hand-quantity'] - row['reserved-quantity']",
-                "desc": true,
-                "missing": { "en": "Not enough stock - available quantity of \"{description}\": 0.", "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{description}»: 0." }
-              },
+              "recordType": "warehouse.stock",
+              "permission": "WorkOrder.Edit",
+              "match": { "material-item": "materialItemId" },
+              "where": { "is-active": true },
+              "orderExpr": "row['on-hand-quantity'] - row['reserved-quantity']",
+              "desc": true,
+              "missing": { "en": "Not enough stock - available quantity of \"{description}\": 0.", "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{description}»: 0." },
               "values": { "description": "step:item.description" }
             },
             {
               "handler": "record.post",
-              "parameters": {
-                "legs": [
-                  {
-                    "balance": "warehouse.stock",
-                    "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
-                    "activeOnly": true,
-                    "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
-                    "stamp": "last-updated",
-                    "refuse": [
-                      {
-                        "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)",
-                        "message": {
-                          "en": "Not enough stock - available quantity of \"{posted.description}\": {= balance['on-hand-quantity'] - balance['reserved-quantity']}.",
-                          "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{posted.description}»: {= balance['on-hand-quantity'] - balance['reserved-quantity']}."
-                        }
-                      }
-                    ],
-                    "ledger": {
-                      "model": "warehouse.movement",
-                      "values": {
-                        "material-item": "posted.material",
-                        "warehouse": "posted.warehouse",
-                        "storage-location": "posted.location",
-                        "transaction-type": "'Issue'",
-                        "quantity": "number(posted.quantity)",
-                        "reference-type": "'WorkOrder'",
-                        "reference-id": "posted.workOrderId",
-                        "work-order": "posted.workOrderId",
-                        "employee": "user.employee",
-                        "transaction-date": "now()",
-                        "reason": "'مصرف در WorkOrder #' + posted.workOrderId"
+              "legs": [
+                {
+                  "balance": "warehouse.stock",
+                  "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
+                  "activeOnly": true,
+                  "add": { "on-hand-quantity": "0 - number(posted.quantity)" },
+                  "stamp": "last-updated",
+                  "refuse": [
+                    {
+                      "when": "coalesce(balance['on-hand-quantity'], 0) - coalesce(balance['reserved-quantity'], 0) < number(posted.quantity)",
+                      "message": {
+                        "en": "Not enough stock - available quantity of \"{posted.description}\": {= balance['on-hand-quantity'] - balance['reserved-quantity']}.",
+                        "fa": "موجودی کافی نیست - موجودی قابل‌مصرف «{posted.description}»: {= balance['on-hand-quantity'] - balance['reserved-quantity']}."
                       }
                     }
+                  ],
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "material-item": "posted.material",
+                      "warehouse": "posted.warehouse",
+                      "storage-location": "posted.location",
+                      "transaction-type": "'Issue'",
+                      "quantity": "number(posted.quantity)",
+                      "reference-type": "'WorkOrder'",
+                      "reference-id": "posted.workOrderId",
+                      "work-order": "posted.workOrderId",
+                      "employee": "user.employee",
+                      "transaction-date": "now()",
+                      "reason": "'مصرف در WorkOrder #' + posted.workOrderId"
+                    }
                   }
-                ]
-              },
+                }
+              ],
               "values": {
                 "material": "field:materialItemId",
                 "description": "step:item.description",
@@ -202,18 +196,16 @@
             },
             {
               "handler": "phase.record",
-              "parameters": {
-                "recordType": "work.work-order",
-                "part": "SpareParts",
-                "action": "Add",
-                "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}"
-              },
+              "recordType": "work.work-order",
+              "part": "SpareParts",
+              "action": "Add",
+              "audit": "MaterialItemId={materialItemId}; Quantity={quantity}; UnitCost={unitCost}",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId", "reason": "field:correctionReason" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           {
             "name": "correctionReason",
             "label": { "en": "Correction reason (required after execution)", "fa": "دلیل اصلاح (پس از شروع اجرا الزامی است)" },
@@ -241,108 +233,105 @@
           "steps": [
             {
               "handler": "phase.check",
-              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Edit" },
+              "recordType": "work.work-order",
+              "part": "SpareParts",
+              "action": "Edit",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "coalesce(number(values.returnQuantity), 0) <= 0",
-                    "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
-                  }
-                ],
-                "values": { "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason" }
-              }
+              "refuse": [
+                {
+                  "when": "coalesce(number(values.returnQuantity), 0) <= 0",
+                  "message": { "en": "The returned quantity must be greater than zero.", "fa": "مقدار برگشتی باید بزرگ‌تر از صفر باشه." }
+                }
+              ],
+              "compute": { "why": "isEmpty(values.reason) ? 'برگشت از WorkOrder #' + values.workOrderId : values.reason" }
             },
             {
               "as": "usage",
               "handler": "record.read",
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "match": { "id": "maintenanceSpareUsageId", "work-order": "workOrderId" },
-                "missing": { "en": "The spare usage was not found.", "fa": "مصرف قطعه پیدا نشد." }
-              }
+              "permission": "WorkOrder.Edit",
+              "match": { "id": "maintenanceSpareUsageId", "work-order": "workOrderId" },
+              "missing": { "en": "The spare usage was not found.", "fa": "مصرف قطعه پیدا نشد." }
             },
             {
               "as": "issue",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "warehouse.movement",
-                "permission": "WorkOrder.Edit",
-                "match": { "work-order": "workOrderId", "material-item": "material" },
-                "where": { "transaction-type": "Issue", "reference-type": "WorkOrder" },
-                "agree": {
-                  "fields": ["warehouse", "storage-location"],
-                  "message": {
-                    "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
-                    "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
-                  }
-                },
-                "missing": {
-                  "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
-                  "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
+              "recordType": "warehouse.movement",
+              "permission": "WorkOrder.Edit",
+              "match": { "work-order": "workOrderId", "material-item": "material" },
+              "where": { "transaction-type": "Issue", "reference-type": "WorkOrder" },
+              "agree": {
+                "fields": ["warehouse", "storage-location"],
+                "message": {
+                  "en": "The issues of this material for work order {workOrderId} came from several warehouses or locations (warehouses {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '; locations ' + rows['storage-location']}) and the usage is not linked to one of them; the return destination is not guessed. Record the return in the right warehouse by hand.",
+                  "fa": "مصرف‌های این متریال برای Work Order {workOrderId} از چند انبار/محل خارج شده‌اند (انبارها {rows.warehouse}{= isEmpty(rows['storage-location']) ? '' : '؛ محل‌ها ' + rows['storage-location']}) و ثبت مصرف به یک تراکنش مشخص لینک نیست؛ مقصد برگشت حدس زده نمی‌شود. برگشت را دستی در انبار درست ثبت کنید."
                 }
+              },
+              "missing": {
+                "en": "No Issue transaction was found for this usage (work order {workOrderId}, material {material}), so the origin warehouse cannot be determined and nothing is returned automatically. Record the return by hand from the stock page.",
+                "fa": "تراکنش خروج (Issue) این مصرف برای Work Order {workOrderId} و متریال {material} پیدا نشد؛ انبار مبدأ مشخص نیست و برگشت خودکار انجام نمی‌شود. ورود دستی برگشت را از صفحه‌ی موجودی انجام دهید."
               },
               "values": { "material": "step:usage.material-item" }
             },
             {
               "handler": "record.post",
-              "parameters": {
-                "legs": [
-                  {
-                    "balance": "work.spare-usage",
-                    "key": { "id": "posted.maintenanceSpareUsageId", "work-order": "posted.workOrderId" },
-                    "add": { "returned-quantity": "number(posted.returnQuantity)" },
-                    "set": {
-                      "total-cost": "isEmpty(balance['unit-cost']) ? balance['total-cost'] : balance['unit-cost'] * (balance.quantity - coalesce(balance['returned-quantity'], 0) - number(posted.returnQuantity))"
-                    },
-                    "refuse": [
-                      {
-                        "when": "number(posted.returnQuantity) > balance.quantity - coalesce(balance['returned-quantity'], 0)",
-                        "message": {
-                          "en": "At most {= balance.quantity - coalesce(balance['returned-quantity'], 0)} can be returned.",
-                          "fa": "حداکثر مقدار قابل‌برگشت {= balance.quantity - coalesce(balance['returned-quantity'], 0)} است."
-                        }
-                      }
-                    ]
+              "legs": [
+                {
+                  "balance": "work.spare-usage",
+                  "key": { "id": "posted.maintenanceSpareUsageId", "work-order": "posted.workOrderId" },
+                  "add": { "returned-quantity": "number(posted.returnQuantity)" },
+                  "set": {
+                    "total-cost": "isEmpty(balance['unit-cost']) ? balance['total-cost'] : balance['unit-cost'] * (balance.quantity - coalesce(balance['returned-quantity'], 0) - number(posted.returnQuantity))"
                   },
-                  {
-                    "balance": "warehouse.stock",
-                    "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
-                    "create": true,
-                    "add": { "on-hand-quantity": "number(posted.returnQuantity)" },
-                    "stamp": "last-updated",
-                    "ledger": {
-                      "model": "warehouse.movement",
-                      "values": {
-                        "material-item": "posted.material",
-                        "warehouse": "posted.warehouse",
-                        "storage-location": "posted.location",
-                        "transaction-type": "'Return'",
-                        "quantity": "number(posted.returnQuantity)",
-                        "reference-type": "'Manual'",
-                        "employee": "user.employee",
-                        "transaction-date": "now()",
-                        "reason": "posted.why"
+                  "refuse": [
+                    {
+                      "when": "number(posted.returnQuantity) > balance.quantity - coalesce(balance['returned-quantity'], 0)",
+                      "message": {
+                        "en": "At most {= balance.quantity - coalesce(balance['returned-quantity'], 0)} can be returned.",
+                        "fa": "حداکثر مقدار قابل‌برگشت {= balance.quantity - coalesce(balance['returned-quantity'], 0)} است."
                       }
                     }
+                  ]
+                },
+                {
+                  "balance": "warehouse.stock",
+                  "key": { "material-item": "posted.material", "warehouse": "posted.warehouse", "storage-location": "posted.location" },
+                  "create": true,
+                  "add": { "on-hand-quantity": "number(posted.returnQuantity)" },
+                  "stamp": "last-updated",
+                  "ledger": {
+                    "model": "warehouse.movement",
+                    "values": {
+                      "material-item": "posted.material",
+                      "warehouse": "posted.warehouse",
+                      "storage-location": "posted.location",
+                      "transaction-type": "'Return'",
+                      "quantity": "number(posted.returnQuantity)",
+                      "reference-type": "'Manual'",
+                      "employee": "user.employee",
+                      "transaction-date": "now()",
+                      "reason": "posted.why"
+                    }
                   }
-                ]
-              },
+                }
+              ],
               "values": { "material": "step:usage.material-item", "warehouse": "step:issue.warehouse", "location": "step:issue.storage-location", "why": "step:v.why" }
             },
             {
               "handler": "phase.record",
-              "parameters": { "recordType": "work.work-order", "part": "SpareParts", "action": "Edit", "audit": "ReturnQuantity={returnQuantity}" },
+              "recordType": "work.work-order",
+              "part": "SpareParts",
+              "action": "Edit",
+              "audit": "ReturnQuantity={returnQuantity}",
               "values": { "recordId": "field:workOrderId", "recordRef": "field:maintenanceSpareUsageId", "reason": "field:reason" }
             }
           ]
         },
         "fields": [
-          { "field": "work-order", "kind": "number", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "optionsFrom": null },
+          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
           { "name": "maintenanceSpareUsageId", "kind": "number", "label": { "en": "Usage id", "fa": "شناسه مصرف" }, "required": true },
           { "name": "returnQuantity", "kind": "number", "label": { "en": "Quantity", "fa": "تعداد" }, "required": true, "step": "0.01" },
           { "name": "reason", "label": { "en": "Correction reason", "fa": "دلیل اصلاح" }, "required": true, "maxLength": 500 }

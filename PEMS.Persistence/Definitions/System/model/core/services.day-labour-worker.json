@@ -58,7 +58,7 @@
         "default": false,
         "write": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"]
       },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"] },
     "form": {

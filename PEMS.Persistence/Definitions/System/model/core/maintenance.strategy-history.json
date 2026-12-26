@@ -83,60 +83,55 @@
             {
               "as": "a",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "assignmentId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "assignmentId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
-                  {
-                    "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
-                    "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
-                  }
-                ]
-              },
+              "refuse": [
+                { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
+                {
+                  "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
+                  "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
+                }
+              ],
               "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
             },
             {
               "as": "done",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "where": { "id": "param:assignmentId", "is-active": true, "override-status": "Pending" },
-                "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" }
-              },
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "where": { "id": "param:assignmentId", "is-active": true, "override-status": "Pending" },
+              "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
               "values": { "employee": "context:employeeId" }
             },
             {
               "as": "w",
               "handler": "values.compute",
-              "parameters": { "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } }] },
+              "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } }],
               "values": { "count": "step:done.count" }
             },
             {
               "as": "tag",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "optional": true, "recordType": "assets.equipment", "match": { "id": "id" } },
-              "values": { "id": "step:a.equipment" }
+              "recordType": "assets.equipment",
+              "id": "step:a.equipment",
+              "permission": "MaintenanceStrategy.Approve",
+              "optional": true,
+              "match": { "id": "id" }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "strategyKey" },
-                "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
-              },
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "strategyKey" },
+              "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." },
               "values": { "strategyKey": "step:a.strategy" }
             },
             {
@@ -163,8 +158,8 @@
           ]
         },
         "fields": [
-          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
-          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
           { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       },
@@ -180,61 +175,56 @@
             {
               "as": "a",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "assignmentId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "assignmentId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
-                  {
-                    "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
-                    "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
-                  },
-                  { "when": "isEmpty(values.comment)", "message": { "fa": "هنگام رد، نوشتن توضیح الزامی است.", "en": "A comment is required when rejecting." } }
-                ]
-              },
+              "refuse": [
+                { "when": "values.held != 'Pending'", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } },
+                {
+                  "when": "not isEmpty(values.employee) and values.employee == values.requestedBy",
+                  "message": { "fa": "تفکیک وظایف: امکان تایید یا رد کار خودتان وجود ندارد.", "en": "Separation of duties: you cannot approve or reject your own work." }
+                },
+                { "when": "isEmpty(values.comment)", "message": { "fa": "هنگام رد، نوشتن توضیح الزامی است.", "en": "A comment is required when rejecting." } }
+              ],
               "values": { "held": "step:a.override-status", "requestedBy": "step:a.override-requested-by", "employee": "context:employeeId" }
             },
             {
               "as": "done",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "where": { "id": "param:assignmentId", "is-active": true, "override-status": "Pending" },
-                "set": { "override-status": "'Rejected'", "override-approved-by": "values.employee", "override-approved-at": "now()" }
-              },
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "where": { "id": "param:assignmentId", "is-active": true, "override-status": "Pending" },
+              "set": { "override-status": "'Rejected'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
               "values": { "employee": "context:employeeId" }
             },
             {
               "as": "w",
               "handler": "values.compute",
-              "parameters": { "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } }] },
+              "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استثنای در انتظاری وجود ندارد.", "en": "There is no pending override." } }],
               "values": { "count": "step:done.count" }
             },
             {
               "as": "tag",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "optional": true, "recordType": "assets.equipment", "match": { "id": "id" } },
-              "values": { "id": "step:a.equipment" }
+              "recordType": "assets.equipment",
+              "id": "step:a.equipment",
+              "permission": "MaintenanceStrategy.Approve",
+              "optional": true,
+              "match": { "id": "id" }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "strategyKey" },
-                "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
-              },
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "strategyKey" },
+              "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." },
               "values": { "strategyKey": "step:a.strategy" }
             },
             {
@@ -261,8 +251,8 @@
           ]
         },
         "fields": [
-          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
-          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
           { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       },
@@ -278,54 +268,51 @@
             {
               "as": "a",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Edit",
-                "match": { "id": "assignmentId" },
-                "where": { "is-active": true },
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Edit",
+              "match": { "id": "assignmentId" },
+              "where": { "is-active": true },
+              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
             },
             {
               "as": "tag",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Edit", "optional": true, "recordType": "assets.equipment", "match": { "id": "id" } },
-              "values": { "id": "step:a.equipment" }
+              "recordType": "assets.equipment",
+              "id": "step:a.equipment",
+              "permission": "MaintenanceStrategy.Edit",
+              "optional": true,
+              "match": { "id": "id" }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Edit",
-                "match": { "id": "strategyKey" },
-                "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
-              },
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Edit",
+              "match": { "id": "strategyKey" },
+              "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." },
               "values": { "strategyKey": "step:a.strategy" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.overrideIntervalDays) and isEmpty(values.overrideTaskNote)",
-                    "message": { "fa": "برای استثنا، تناوب یا توضیح کار را وارد کنید.", "en": "Provide an interval or a task note for the override." }
-                  },
-                  {
-                    "when": "not isEmpty(values.overrideIntervalDays) and coalesce(number(values.overrideIntervalDays), 0) <= 0",
-                    "message": { "fa": "تناوب باید بزرگ‌تر از صفر باشد.", "en": "The interval must be greater than zero." }
-                  },
-                  {
-                    "when": "len(trim(coalesce(values.overrideJustification, ''))) < 20",
-                    "message": { "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد.", "en": "The justification is mandatory and must be at least 20 characters." }
-                  }
-                ],
-                "values": {
-                  "note": "isEmpty(values.overrideTaskNote) ? '' : trim(values.overrideTaskNote)",
-                  "why": "trim(values.overrideJustification)",
-                  "summary": "coalesce(values.tag, '') + ': interval=' + (isEmpty(values.overrideIntervalDays) ? '-' : values.overrideIntervalDays)"
+              "refuse": [
+                {
+                  "when": "isEmpty(values.overrideIntervalDays) and isEmpty(values.overrideTaskNote)",
+                  "message": { "fa": "برای استثنا، تناوب یا توضیح کار را وارد کنید.", "en": "Provide an interval or a task note for the override." }
+                },
+                {
+                  "when": "not isEmpty(values.overrideIntervalDays) and coalesce(number(values.overrideIntervalDays), 0) <= 0",
+                  "message": { "fa": "تناوب باید بزرگ‌تر از صفر باشد.", "en": "The interval must be greater than zero." }
+                },
+                {
+                  "when": "len(trim(coalesce(values.overrideJustification, ''))) < 20",
+                  "message": { "fa": "توجیه الزامی است و باید حداقل 20 نویسه باشد.", "en": "The justification is mandatory and must be at least 20 characters." }
                 }
+              ],
+              "compute": {
+                "note": "isEmpty(values.overrideTaskNote) ? '' : trim(values.overrideTaskNote)",
+                "why": "trim(values.overrideJustification)",
+                "summary": "coalesce(values.tag, '') + ': interval=' + (isEmpty(values.overrideIntervalDays) ? '-' : values.overrideIntervalDays)"
               },
               "values": {
                 "overrideIntervalDays": "field:overrideIntervalDays",
@@ -337,19 +324,17 @@
             {
               "as": "done",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Edit",
-                "where": { "id": "param:assignmentId", "is-active": true },
-                "set": {
-                  "override-interval-days": "values.overrideIntervalDays",
-                  "override-task-note": "values.note",
-                  "override-justification": "values.why",
-                  "override-status": "'Pending'",
-                  "override-requested-by": "values.employee",
-                  "override-approved-by": "null",
-                  "override-approved-at": "null"
-                }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Edit",
+              "where": { "id": "param:assignmentId", "is-active": true },
+              "set": {
+                "override-interval-days": "values.overrideIntervalDays",
+                "override-task-note": "values.note",
+                "override-justification": "values.why",
+                "override-status": "'Pending'",
+                "override-requested-by": "values.employee",
+                "override-approved-by": "null",
+                "override-approved-at": "null"
               },
               "values": { "note": "step:v.note", "why": "step:v.why", "employee": "context:employeeId" }
             },
@@ -377,8 +362,8 @@
           ]
         },
         "fields": [
-          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
-          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
           {
@@ -403,38 +388,32 @@
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "id" },
-                "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
-              }
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "id" },
+              "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
             },
             {
               "as": "done",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "where": { "id": "param:id", "is-active": true },
-                "set": { "status": "'Retired'", "is-active": "false", "retired-at": "now()" }
-              }
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "where": { "id": "param:id", "is-active": true },
+              "set": { "status": "'Retired'", "is-active": "false", "retired-at": "now()" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": { "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استراتژی قبلاً بایگانی شده است.", "en": "The strategy is already retired." } }] },
+              "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "استراتژی قبلاً بایگانی شده است.", "en": "The strategy is already retired." } }],
               "values": { "count": "step:done.count" }
             },
             {
               "as": "closed",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "where": { "strategy": "param:id", "is-active": true },
-                "set": { "status": "'Retired'", "is-active": "false" }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "where": { "strategy": "param:id", "is-active": true },
+              "set": { "status": "'Retired'", "is-active": "false" }
             },
             {
               "handler": "record.create",
@@ -469,44 +448,41 @@
             {
               "as": "a",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "assignmentId" },
-                "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "assignmentId" },
+              "missing": { "fa": "تخصیص یافت نشد.", "en": "The assignment was not found." }
             },
             {
               "as": "done",
               "handler": "record.update-where",
-              "parameters": {
-                "recordType": "maintenance.strategy-assignment",
-                "permission": "MaintenanceStrategy.Approve",
-                "where": { "id": "param:assignmentId", "is-active": true },
-                "set": { "status": "'Retired'", "is-active": "false" }
-              }
+              "recordType": "maintenance.strategy-assignment",
+              "permission": "MaintenanceStrategy.Approve",
+              "where": { "id": "param:assignmentId", "is-active": true },
+              "set": { "status": "'Retired'", "is-active": "false" }
             },
             {
               "as": "v",
               "handler": "values.compute",
-              "parameters": { "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "تخصیص فعال نیست.", "en": "The assignment is not active." } }] },
+              "refuse": [{ "when": "number(values.count) == 0", "message": { "fa": "تخصیص فعال نیست.", "en": "The assignment is not active." } }],
               "values": { "count": "step:done.count" }
             },
             {
               "as": "tag",
               "handler": "record.read",
-              "parameters": { "permission": "MaintenanceStrategy.Approve", "optional": true, "recordType": "assets.equipment", "match": { "id": "id" } },
-              "values": { "id": "step:a.equipment" }
+              "recordType": "assets.equipment",
+              "id": "step:a.equipment",
+              "permission": "MaintenanceStrategy.Approve",
+              "optional": true,
+              "match": { "id": "id" }
             },
             {
               "as": "s",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "maintenance.strategy",
-                "permission": "MaintenanceStrategy.Approve",
-                "match": { "id": "strategyKey" },
-                "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." }
-              },
+              "recordType": "maintenance.strategy",
+              "permission": "MaintenanceStrategy.Approve",
+              "match": { "id": "strategyKey" },
+              "missing": { "fa": "استراتژی یافت نشد.", "en": "The strategy was not found." },
               "values": { "strategyKey": "step:a.strategy" }
             },
             {
@@ -533,8 +509,8 @@
           ]
         },
         "fields": [
-          { "field": "assignment", "kind": "number", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "required": true, "optionsFrom": null },
-          { "field": "strategy", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "optionsFrom": null },
+          { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
           { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null }
         ]
       }

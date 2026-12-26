@@ -43,32 +43,9 @@
     },
     "fields": [
       { "slug": "ncr-number", "type": "text", "title": { "fa": "شماره NCR", "en": "NCR number" }, "maxLength": 100, "required": true },
-      {
-        "slug": "project",
-        "type": "lookup",
-        "title": { "fa": "پروژه", "en": "Project" },
-        "target": "entity:Project",
-        "targetLabel": "ProjectName",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "fa": "دیسیپلین", "en": "Discipline" },
-        "target": "entity:QCDiscipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model"
-      },
+      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "itp-line", "type": "lookup", "title": { "fa": "ردیف ITP", "en": "ITP line item" }, "target": "quality.itp-line" },
       { "slug": "inspection-record", "type": "number", "title": { "fa": "رکورد بازرسی", "en": "Inspection record" } },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "required": true, "multiline": true },
@@ -99,7 +76,7 @@
       { "slug": "root-cause", "type": "text", "title": { "fa": "علت ریشه‌ای", "en": "Root cause" }, "maxLength": 2000, "multiline": true },
       { "slug": "corrective-action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "maxLength": 2000, "multiline": true },
       { "slug": "preventive-action", "type": "text", "title": { "fa": "اقدام پیشگیرانه", "en": "Preventive action" }, "maxLength": 2000, "multiline": true },
-      { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
+      { "slug": "status", "type": "status" },
       {
         "slug": "raised-by",
         "type": "lookup",
@@ -347,6 +324,7 @@
             {
               "as": "new",
               "handler": "record.create",
+              "id": "literal:",
               "parameters": {
                 "map": {
                   "ncrNumber": "ncr-number",
@@ -357,8 +335,7 @@
                   "equipmentId": "equipment",
                   "itpLineItemId": "itp-line"
                 }
-              },
-              "values": { "id": "literal:" }
+              }
             }
           ]
         },
@@ -392,16 +369,14 @@
             {
               "as": "approved",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:approve", "comment": "field:comment" },
-              "when": "values.decision == 'Approve'"
+              "when": "values.decision == 'Approve'",
+              "values": { "transition": "literal:approve", "comment": "field:comment" }
             },
             {
               "as": "rejected",
               "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:reject", "comment": "field:comment" },
-              "when": "values.decision != 'Approve'"
+              "when": "values.decision != 'Approve'",
+              "values": { "transition": "literal:reject", "comment": "field:comment" }
             }
           ]
         },
@@ -427,14 +402,7 @@
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "NCR بسته شد.", "en": "NCR closed." },
           "redirect": "/p/qc-ncr-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:close" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
         "columns": 1
@@ -454,15 +422,9 @@
               "parameters": {
                 "required": ["disposition"],
                 "map": { "disposition": "disposition", "rootCause": "root-cause", "correctiveAction": "corrective-action", "preventiveAction": "preventive-action" }
-              },
-              "values": { "id": "field:id" }
+              }
             },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "quality.ncr" },
-              "values": { "id": "field:id", "transition": "literal:disposition,disposition-critical" }
-            }
+            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:disposition,disposition-critical" } }
           ]
         },
         "columns": 1,

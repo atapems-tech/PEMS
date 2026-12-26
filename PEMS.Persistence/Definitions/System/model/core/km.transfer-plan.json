@@ -18,7 +18,7 @@
     },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
+      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },
       { "slug": "successor", "type": "user", "title": { "fa": "جانشین (نام کاربری)", "en": "Successor (user name)" }, "required": true },
       { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" }, "required": true },

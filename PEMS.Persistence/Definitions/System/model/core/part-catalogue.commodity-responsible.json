@@ -62,7 +62,7 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "default": 1 },
+      { "slug": "priority", "type": "number", "default": 1 },
       { "slug": "valid-from", "type": "datetime", "title": { "fa": "معتبر از", "en": "Valid from" } },
       { "slug": "valid-to", "type": "datetime", "title": { "fa": "معتبر تا", "en": "Valid to" } }
     ],
@@ -149,14 +149,14 @@
             {
               "as": "responsible",
               "handler": "record.save",
+              "id": "literal:",
               "writes": ["responsibility-key", "commodity-group", "position", "priority"],
               "parameters": {
-                "recordType": "part-catalogue.commodity-responsible",
                 "key": ["responsibility-key", "commodity-group", "position", "employee"],
                 "onExisting": "update",
                 "map": { "employeeId": "employee", "isActive": "is-active" }
               },
-              "values": { "id": "literal:", "employeeId": "field:responsibleEmployeeId", "isActive": "literal:true" }
+              "values": { "employeeId": "field:responsibleEmployeeId", "isActive": "literal:true" }
             }
           ]
         },

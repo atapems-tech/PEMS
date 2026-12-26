@@ -60,12 +60,14 @@
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
           "steps": [
-            { "as": "item", "handler": "record.read", "parameters": { "recordType": "tasks.item" } },
+            { "as": "item", "handler": "record.read", "recordType": "tasks.item" },
             {
               "as": "other",
               "handler": "record.read",
-              "parameters": { "recordType": "tasks.item", "match": { "item-key": "target" }, "missing": { "fa": "وظیفه‌ی مقصد یافت نشد.", "en": "Target task not found." } },
-              "values": { "id": "literal:" }
+              "recordType": "tasks.item",
+              "id": "literal:",
+              "match": { "item-key": "target" },
+              "missing": { "fa": "وظیفه‌ی مقصد یافت نشد.", "en": "Target task not found." }
             },
             {
               "handler": "record.create",
@@ -100,7 +102,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [{ "handler": "record.delete", "parameters": { "gate": "remove" }, "values": { "id": "field:linkId" } }]
+          "steps": [{ "handler": "record.delete", "id": "field:linkId", "gate": "remove" }]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },

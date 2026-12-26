@@ -129,7 +129,6 @@
           {
             "name": "type",
             "kind": "select",
-            "label": { "en": "Type", "fa": "نوع" },
             "required": true,
             "options": [
               { "value": "text", "label": { "en": "Text", "fa": "متن" } },

@@ -89,16 +89,16 @@
             "kind": "select",
             "label": { "en": "Calendar", "fa": "تقویم" },
             "required": true,
-            "options": [{ "value": "Jalali", "label": { "en": "Jalali", "fa": "Jalali" } }, { "value": "Gregorian", "label": { "en": "Gregorian", "fa": "Gregorian" } }]
+            "options": [{ "value": "Jalali" }, { "value": "Gregorian" }]
           },
           {
             "name": "resetPeriod",
             "kind": "select",
             "label": { "en": "Reset period", "fa": "دوره‌ی بازنشانی" },
             "required": true,
-            "options": [{ "value": "Never", "label": { "en": "Never", "fa": "Never" } }, { "value": "Yearly", "label": { "en": "Yearly", "fa": "Yearly" } }]
+            "options": [{ "value": "Never" }, { "value": "Yearly" }]
           },
-          { "name": "isActive", "kind": "switch", "label": { "en": "Active", "fa": "فعال" } },
+          { "name": "isActive", "kind": "switch" },
           { "name": "allowManualEntry", "kind": "switch", "label": { "en": "Allow manual entry", "fa": "ثبت دستی مجاز" } }
         ]
       }

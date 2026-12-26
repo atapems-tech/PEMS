@@ -21,15 +21,7 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "title": { "en": "Work order", "fa": "دستور کار" }, "target": "work.work-order", "required": true },
-      {
-        "slug": "discipline",
-        "type": "lookup",
-        "title": { "en": "Discipline", "fa": "دیسیپلین" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
       {
         "slug": "requested-by",

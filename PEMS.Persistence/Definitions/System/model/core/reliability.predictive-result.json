@@ -20,15 +20,7 @@
     },
     "fields": [
       { "slug": "model", "type": "lookup", "title": { "en": "Model", "fa": "مدل" }, "target": "reliability.predictive-model", "required": true },
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "en": "Equipment", "fa": "تجهیز" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      }
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true }
     ],
     "access": {
       "everyone": ["read"],

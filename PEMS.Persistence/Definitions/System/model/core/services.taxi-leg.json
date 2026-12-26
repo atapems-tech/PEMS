@@ -36,7 +36,7 @@
       { "slug": "destination", "type": "text", "title": { "fa": "مقصد", "en": "Destination" }, "maxLength": 200, "required": true },
       { "slug": "time-from", "type": "text", "title": { "fa": "از ساعت", "en": "Time from" }, "maxLength": 5 },
       { "slug": "time-to", "type": "text", "title": { "fa": "تا ساعت", "en": "Time to" }, "maxLength": 5 },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "form": {
       "services.taxi-leg.form": {

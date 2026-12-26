@@ -42,7 +42,7 @@
                     "sectionIcon": "bi-card-checklist"
                   },
                   { "key": "requestType", "label": { "en": "Type", "fa": "نوع" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                  { "key": "status", "label": { "en": "Status", "fa": "وضعیت" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "status", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   { "key": "requester", "label": { "en": "Requester", "fa": "درخواست‌دهنده" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "assignedPartNumber",
@@ -90,7 +90,7 @@
                     "label": { "en": "Product family", "fa": "خانواده‌ی محصول" },
                     "section": { "en": "Request Information", "fa": "اطلاعات درخواست" }
                   },
-                  { "key": "unit", "label": { "en": "Unit", "fa": "واحد" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                  { "key": "unit", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                   {
                     "key": "manufacturerPartNumber",

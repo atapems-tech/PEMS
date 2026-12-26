@@ -39,7 +39,7 @@
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      { "slug": "tag-number", "type": "text", "title": { "fa": "تگ", "en": "Tag" }, "maxLength": 100, "required": true },
+      { "slug": "tag-number", "type": "text", "maxLength": 100, "required": true },
       { "slug": "equipment-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
       { "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" }, "precision": 18, "scale": 4 },
       { "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" }, "precision": 18, "scale": 4 },
@@ -48,7 +48,7 @@
       { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
       { "slug": "manufacturer", "type": "text", "title": { "fa": "سازنده", "en": "Manufacturer" }, "maxLength": 200 },
       { "slug": "model", "type": "text", "title": { "fa": "مدل", "en": "Model" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {

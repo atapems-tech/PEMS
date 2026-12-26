@@ -25,7 +25,7 @@
     },
     "fields": [
       { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" } },
+      { "slug": "status", "type": "text" },
       { "slug": "manufacturer-part-number", "type": "text", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
       { "slug": "supplier-part-number", "type": "text", "title": { "en": "Supplier part number", "fa": "شماره‌ی تأمین‌کننده" } },
       { "slug": "old-manufacturer-part-number", "type": "text", "title": { "en": "Old manufacturer part number", "fa": "شماره‌ی قدیمی سازنده" } },

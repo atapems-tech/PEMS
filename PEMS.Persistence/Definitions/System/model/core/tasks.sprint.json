@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 150, "required": true, "normalize": ["trim"] },
+      { "slug": "name", "type": "text", "maxLength": 150, "required": true, "normalize": ["trim"] },
       { "slug": "goal", "type": "text", "title": { "fa": "هدف", "en": "Goal" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       { "slug": "start-date", "type": "date", "title": { "fa": "تاریخ شروع", "en": "Start date" } },
       { "slug": "end-date", "type": "date", "title": { "fa": "تاریخ پایان", "en": "End date" } },
@@ -122,6 +122,7 @@
             {
               "as": "sprint",
               "handler": "record.update",
+              "id": "field:sprintId",
               "writes": ["name", "goal", "start-date", "end-date"],
               "parameters": {
                 "gate": "manage",
@@ -137,8 +138,7 @@
                     "message": { "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد.", "en": "Start date must not be after the end/due date." }
                   }
                 ]
-              },
-              "values": { "id": "field:sprintId" }
+              }
             }
           ]
         },
@@ -169,14 +169,7 @@
           "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "tasks.sprint" },
-              "values": { "id": "field:sprintId", "transition": "literal:start" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:sprintId", "values": { "transition": "literal:start" } }]
         },
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
@@ -191,14 +184,7 @@
           "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
           "redirect": "/p/task-backlog?key={key}",
           "redirectBack": true,
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "parameters": { "recordType": "tasks.sprint" },
-              "values": { "id": "field:sprintId", "transition": "literal:complete", "moveTo": "field:moveTo" }
-            }
-          ]
+          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:sprintId", "values": { "transition": "literal:complete", "moveTo": "field:moveTo" } }]
         },
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },

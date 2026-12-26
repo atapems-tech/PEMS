@@ -24,7 +24,7 @@
       { "slug": "related-tag", "type": "text", "title": { "en": "Related tag", "fa": "تگ مرتبط" } },
       { "slug": "field-name", "type": "text", "title": { "en": "Field", "fa": "فیلد" }, "required": true },
       { "slug": "field-value", "type": "text", "title": { "en": "Value", "fa": "مقدار" } },
-      { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" } },
+      { "slug": "unit", "type": "text" },
       { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
       {
         "slug": "review-status",

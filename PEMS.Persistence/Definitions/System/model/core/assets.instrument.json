@@ -64,17 +64,9 @@
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       { "slug": "instrument-type", "type": "text", "title": { "fa": "نوع ابزار", "en": "Instrument type" }, "required": true },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" } },
+      { "slug": "unit", "type": "text" },
       { "slug": "signal-type", "type": "text", "title": { "fa": "نوع سیگنال", "en": "Signal type" } },
       { "slug": "loop-number", "type": "text", "title": { "fa": "شماره حلقه", "en": "Loop number" } },
       { "slug": "system", "type": "text", "title": { "fa": "سیستم", "en": "System" } },
@@ -490,11 +482,11 @@
           "success": { "en": "Calibration recorded.", "fa": "کالیبراسیون ثبت شد." },
           "redirect": "/p/instrument-passport?id={instrumentId}",
           "steps": [
-            { "as": "inst", "handler": "record.read", "values": { "id": "field:instrumentId" } },
+            { "as": "inst", "handler": "record.read", "id": "field:instrumentId" },
             {
               "as": "due",
               "handler": "values.compute",
-              "parameters": { "values": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" } },
+              "compute": { "nextDue": "isEmpty(values.interval) ? '' : addDays(values.calibrationDate, number(values.interval))" },
               "values": { "interval": "step:inst.calibration-interval" }
             },
             {
@@ -673,19 +665,17 @@
         "redirect": "/p/instruments",
         "redirectBack": true,
         "steps": [
-          { "as": "ce", "handler": "record.read", "parameters": { "recordType": "assets.cause-effect" }, "values": { "id": "field:id" } },
-          { "as": "alarm", "handler": "record.read", "parameters": { "recordType": "assets.alarm" }, "values": { "id": "step:ce.alarm" } },
-          { "as": "inst", "handler": "record.read", "values": { "id": "step:alarm.instrument" } },
+          { "as": "ce", "handler": "record.read", "recordType": "assets.cause-effect" },
+          { "as": "alarm", "handler": "record.read", "recordType": "assets.alarm", "id": "step:ce.alarm" },
+          { "as": "inst", "handler": "record.read", "id": "step:alarm.instrument" },
           {
             "as": "text",
             "handler": "values.compute",
-            "parameters": {
-              "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
-              "values": {
-                "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
-                "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
-                "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
-              }
+            "refuse": [{ "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee is linked to this user." } }],
+            "compute": {
+              "title": "'I&C Alarm/Trip - ' + values.alarmTag + ' - Equipment #' + values.equipment",
+              "condition": "'آلارم ' + values.alarmTag + ' (' + values.alarmType + '): علت «' + values.cause + '» → نتیجه «' + values.effect + '»' + (isEmpty(values.actionType) ? '' : (' - اقدام: ' + values.actionType)) + (isEmpty(values.tripSignal) ? '' : (' (سیگنال: ' + values.tripSignal + ')')) + '.'",
+              "priority": "(values.alarmPriority == 'Critical' or values.alarmPriority == 'High') ? values.alarmPriority : 'High'"
             },
             "values": {
               "employee": "context:employeeId",
@@ -702,16 +692,14 @@
           {
             "as": "request",
             "handler": "record.create",
-            "parameters": {
-              "recordType": "work.work-request",
-              "map": {
-                "title": "title",
-                "description": "description",
-                "requestedBy": "requested-by",
-                "equipmentId": "equipment",
-                "reportedCondition": "reported-condition",
-                "requestedPriority": "requested-priority"
-              }
+            "recordType": "work.work-request",
+            "map": {
+              "title": "title",
+              "description": "description",
+              "requestedBy": "requested-by",
+              "equipmentId": "equipment",
+              "reportedCondition": "reported-condition",
+              "requestedPriority": "requested-priority"
             },
             "values": {
               "title": "step:text.title",

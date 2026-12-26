@@ -33,7 +33,7 @@
         "default": "$employee"
       },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" } }
+      { "slug": "reason", "type": "text" }
     ],
     "access": {
       "everyone": ["read", "create"],

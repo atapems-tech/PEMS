@@ -37,7 +37,6 @@
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": { "fa": "تجهیز", "en": "Equipment" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model",
@@ -61,7 +60,7 @@
       { "slug": "upper-limit", "type": "decimal", "title": { "fa": "حد بالا", "en": "Upper limit" }, "precision": 18, "scale": 4 },
       { "slug": "recommendation", "type": "text", "title": { "fa": "توصیه", "en": "Recommendation" }, "maxLength": 2000, "multiline": true },
       { "slug": "next-inspection-date", "type": "datetime", "title": { "fa": "بازرسی بعدی", "en": "Next inspection" } },
-      { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

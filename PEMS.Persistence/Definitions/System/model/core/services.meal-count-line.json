@@ -29,7 +29,7 @@
     },
     "fields": [
       { "slug": "count", "type": "lookup", "title": { "fa": "آمار روزانه", "en": "Daily meal count" }, "required": true, "target": "services.meal-count" },
-      { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
       { "slug": "headcount", "type": "number", "title": { "fa": "تعداد نفرات", "en": "Headcount" }, "min": 0 },
       { "slug": "site-breakfast", "type": "number", "title": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "default": 0, "min": 0 },
       { "slug": "site-lunch", "type": "number", "title": { "fa": "ناهار سایت", "en": "Site lunch" }, "default": 0, "min": 0 },
@@ -44,7 +44,7 @@
         "title": { "fa": "جمع وعده‌ها", "en": "Meals in total" },
         "formula": "coalesce(values['site-breakfast'], 0) + coalesce(values['site-lunch'], 0) + coalesce(values['site-dinner'], 0) + coalesce(values['site-night'], 0) + coalesce(values['acc-breakfast'], 0) + coalesce(values['acc-lunch'], 0) + coalesce(values['acc-dinner'], 0)"
       },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "type": "text", "maxLength": 400 }
     ],
     "form": {
       "services.meal-count-line.form": {
