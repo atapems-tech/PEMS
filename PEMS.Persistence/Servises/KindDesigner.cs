@@ -11,7 +11,7 @@ namespace PEMS.Persistence.Services;
 /// SCRUM-1259 (W2-B of SCRUM-1250): the designers of the redesign kinds; see <see cref="IKindDesigner"/>. Edits go to the open draft through the definition service (opened when there is none);
 /// nothing is published here. The slug rule is <see cref="Slug"/>; the kind validators check the whole draft again when it is validated and published.
 /// </summary>
-public sealed partial class KindDesigner(IDefinitionService definitions) : IKindDesigner
+public sealed partial class KindDesigner(IDefinitionService definitions, IDefinitionStore? store = null) : IKindDesigner
 {
     /// <summary>The model field types (<c>ModelDefinitionKind.Types</c>, the same list).</summary>
     public static readonly IReadOnlyList<string> FieldTypes = ["text", "number", "decimal", "date", "datetime", "bool", "user", "file", "choice", "status", "lookup"];
@@ -68,7 +68,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
                 Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "",
                 Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",   // SCRUM-1265: the edit form freezes the slug only then
                 Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? "" : "", ConditionMatch: rows?.Any == true ? "any" : "all",
-                ConditionRows: ConditionRows.ToLines(rows?.Rows ?? []), Effects: o?["effects"] is JsonArray effects ? await EffectLinesAsync(reference, effects, culture) : "")
+                ConditionRows: ConditionRows.ToLines(rows?.Rows ?? []), Effects: o?["effects"] is JsonArray effects ? await EffectLinesAsync(reference, effects, culture) : "", Chosen: o?["choices"] is null ? "" : "true")
         ];
     }
 
@@ -92,8 +92,14 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
     public async Task<List<SlugOption>> ModelOptionsAsync(string? culture = null)
     {
         var page = await definitions.ListAsync(new DefinitionListQuery(SlugKinds.Model, "core", null, null, [], 1, 2000));
-        return page.Items.Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _)).OrderBy(d => d.Key, StringComparer.Ordinal)
+        var options = page.Items.Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _)).OrderBy(d => d.Key, StringComparer.Ordinal)
             .Select(d => new SlugOption(d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
+        if (store is null) return options;
+        // SCRUM-1420: the platform tables the shipped lookups point to, so a field that points to one shows its name and keeps it
+        var models = await store.ListPublishedAsync(SlugKinds.Model);
+        var table = (culture ?? "").StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "جدول سامانه" : "platform table";
+        options.AddRange(ModelTargets.PlatformTargets(models).Select(t => new SlugOption(t, Label(table, ModelTargets.Title(t, models), culture))));
+        return options;
     }
 
     // ------------------------------------------------------------------ shared parts
@@ -291,6 +297,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions) : IKind
     {
         var value = Clean(text);
         if (value is null) { field.Remove("default"); return null; }
+        if (field["default"] is JsonObject worked && worked.ToJsonString() == value) return null;   // SCRUM-1420: a default the engine works out (the next number) stays as it is
         switch (type)
         {
             case "number" or "decimal":

@@ -1076,6 +1076,16 @@
               "maxLength": 60
             },
             {
+              "name": "chosen",
+              "label": {
+                "en": "Has choices",
+                "fa": "گزینه دارد"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 5
+            },
+            {
               "name": "self",
               "label": {
                 "en": "Field being edited",
@@ -1286,7 +1296,7 @@
               },
               "kind": "textArea",
               "maxLength": 20000,
-              "visible": "values.type == 'choice'",
+              "visible": "values.type == 'choice' || (values.type == 'text' && values.chosen == 'true')",
               "helpText": {
                 "en": "One row for each choice. The short name is made from the English name and stays once it is published.",
                 "fa": "برای هر گزینه یک ردیف. نام کوتاه از نام انگلیسی ساخته می‌شود و پس از انتشار ثابت می‌ماند."
@@ -1842,7 +1852,79 @@
                 "en": "Type now",
                 "fa": "نوع کنونی"
               },
-              "kind": "text",
+              "kind": "select",
+              "options": [
+                {
+                  "value": "text",
+                  "label": {
+                    "en": "Text",
+                    "fa": "متن"
+                  }
+                },
+                {
+                  "value": "number",
+                  "label": {
+                    "en": "Whole number",
+                    "fa": "عدد صحیح"
+                  }
+                },
+                {
+                  "value": "decimal",
+                  "label": {
+                    "en": "Decimal number",
+                    "fa": "عدد اعشاری"
+                  }
+                },
+                {
+                  "value": "date",
+                  "label": {
+                    "en": "Date",
+                    "fa": "تاریخ"
+                  }
+                },
+                {
+                  "value": "datetime",
+                  "label": {
+                    "en": "Date and time",
+                    "fa": "تاریخ و ساعت"
+                  }
+                },
+                {
+                  "value": "bool",
+                  "label": {
+                    "en": "Yes or no",
+                    "fa": "بله یا خیر"
+                  }
+                },
+                {
+                  "value": "choice",
+                  "label": {
+                    "en": "Choice from a list",
+                    "fa": "انتخاب از فهرست"
+                  }
+                },
+                {
+                  "value": "lookup",
+                  "label": {
+                    "en": "A record of another model",
+                    "fa": "رکوردی از مدل دیگر"
+                  }
+                },
+                {
+                  "value": "user",
+                  "label": {
+                    "en": "Person",
+                    "fa": "شخص"
+                  }
+                },
+                {
+                  "value": "file",
+                  "label": {
+                    "en": "File",
+                    "fa": "فایل"
+                  }
+                }
+              ],
               "readOnly": true
             },
             {

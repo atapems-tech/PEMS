@@ -357,8 +357,8 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
 
     /// <summary>
     /// SCRUM-1261: a module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a draft no set holds yet joins the
-    /// publisher's open set first): a set with no other draft is checked and published as a whole; a set with other drafts is not, and the answer names it. Null when the definition is not
-    /// published through a change set (another kind or app, no draft, or no change set tables yet).
+    /// publisher's open set first): a set with no other draft is checked and published as a whole; out of an open set with other drafts this one is taken and published alone (SCRUM-1420), the others
+    /// stay drafts. When it cannot go alone it goes back to its set, and the answer says why. Null when the definition is not published through a change set (another kind or app, no draft, or no change set tables yet).
     /// </summary>
     public async Task<ChangeSetOutcome?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default)
     {
@@ -377,10 +377,27 @@ public sealed class ChangeSetService(IServiceProvider services, PEMSDbContext db
             set = await ChangeSetTables.SetOfDraftAsync(db, summary.Kind, summary.Key, version.PayloadJson, version.Info.Number, ct);
             if (set is null) return null;
         }
-        var others = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Count(i => i.Status == ChangeSetItemStatus.Draft && !(i.Kind == summary.Kind && i.Key == summary.Key));
-        if (others > 0)
-            return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.inAnotherSet", summary.Kind, summary.Key, set, others));
-        return await PublishAsync(set.Value, actor, ct);
+        var drafts = (await ChangeSetTables.ItemsAsync(db, set.Value, ct)).Where(i => i.Status == ChangeSetItemStatus.Draft).ToList();
+        if (drafts.Count == 1) return await PublishAsync(set.Value, actor, ct);
+        if ((await ChangeSetTables.GetAsync(db, set.Value, ct))?.Status != ChangeSetStatus.Open)
+            return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.inAnotherSet", set, drafts.Count - 1));
+        return await PublishAloneAsync(drafts.First(i => i.Kind == summary.Kind && i.Key == summary.Key), set.Value, drafts.Count - 1, actor, ct);
+    }
+
+    private async Task<ChangeSetOutcome> PublishAloneAsync(ChangeSetItem draft, int set, int others, string actor, CancellationToken ct)
+    {
+        var own = await ChangeSetTables.TakeOutAsync(db, draft, actor, ct);
+        var done = false;
+        try
+        {
+            var alone = await PublishAsync(own, actor, ct);
+            done = alone.Ok;
+            return done ? alone : ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.notAlone", alone.Message.Text, others, set));
+        }
+        finally
+        {
+            if (!done) await ChangeSetTables.PutBackAsync(db, own, set, CancellationToken.None);
+        }
     }
 
     async Task<DefinitionSetPublish?> IDefinitionSetPublisher.PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct)

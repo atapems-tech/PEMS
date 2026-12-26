@@ -16,7 +16,7 @@ public sealed partial class DefinitionStudio
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
             if (BySlug(root["fields"] as JsonArray ?? [], field) is null) return $"The model has no field '{field}'.";
             if (lines.Any(l => NameOf(l) == field)) return $"'{field}' is already shown.";
-            if (!Reads(owner, field) || !Saves(owner, field)) return Own;
+            if (!Reads(owner, field) || !Saves(owner, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal))) return Own;
             var last = lines.Count > 0 && lines[^1] is JsonObject buttons && Str(buttons["type"]) == "actions" ? 1 : 0;   // the buttons of a row stay at its end
             lines.Insert(lines.Count - last, field);
             return null;
@@ -32,7 +32,7 @@ public sealed partial class DefinitionStudio
             var name = NameOf(lines[row.Index]);
             lines.RemoveAt(row.Index);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is JsonObject owner)
-                foreach (var map in Maps(owner))
+                foreach (var map in Ways(owner).SelectMany(Writes).Select(write => (JsonObject)write["map"]!))
                     foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);   // what the form no longer asks is not saved as empty
             return null;
         });
@@ -85,22 +85,34 @@ public sealed partial class DefinitionStudio
         return true;
     }
 
-    /// <summary>Whether a form saves the field: one without maps saves what it shows; a map gets the field under its own name.</summary>
-    private static bool Saves(JsonObject owner, string field)
+    /// <summary>
+    /// Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own name; without a map it saves what it shows. Not when
+    /// what it writes is a record of another model, which does not have the field.
+    /// </summary>
+    private static bool Saves(JsonObject owner, string field, string model)
     {
-        if (owner["save"] is not JsonObject save) return true;
-        var maps = Maps(owner).ToList();
-        if (maps.Count > 1 || maps.Count == 0 && save["steps"] is not null) return false;
-        if (maps.Count == 1) maps[0][field] = field;
+        var ways = Ways(owner).Select(w => (Way: w, Writes: Writes(w).ToList())).ToList();
+        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way))) return false;
+        var writes = ways.SelectMany(w => w.Writes).ToList();
+        if (writes.Any(w => Str(w["recordType"]) is { } written && written != model && written != model.Replace('.', '-'))) return false;   // a converted model may still be named as before: shop-order
+        foreach (var write in writes) write["map"]![field] = field;
         return true;
     }
 
-    /// <summary>What a form saves, field by field: the map of its action, or of the steps of its action.</summary>
-    private static IEnumerable<JsonObject> Maps(JsonObject owner)
+    private static readonly string[] Conventional = ["-create", "-edit", "-update"];
+
+    /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own.</summary>
+    private static bool SavesWhatItShows(JsonObject way)
+        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Str(way["actionKey"]) is not { } action || Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
+
+    /// <summary>The ways a form saves: its modes, else the form itself; a list has none.</summary>
+    private static IEnumerable<JsonObject> Ways(JsonObject owner)
     {
-        var save = owner["save"] as JsonObject;
-        if (save?["map"] is JsonObject one) yield return one;
-        foreach (var step in (save?["steps"] as JsonArray ?? []).OfType<JsonObject>())
-            if (step["parameters"]?["map"] is JsonObject map) yield return map;
+        var modes = new[] { owner["create"], owner["edit"] }.OfType<JsonObject>().ToList();
+        return modes.Count > 0 ? modes : [owner];
     }
+
+    /// <summary>What a way writes, each with its map (field by field): its action, or the steps of its action.</summary>
+    private static IEnumerable<JsonObject> Writes(JsonObject way)
+        => way["save"] is not JsonObject save ? [] : (save["steps"] as JsonArray ?? []).Select(step => step?["parameters"]).Prepend(save).OfType<JsonObject>().Where(write => write["map"] is JsonObject);
 }

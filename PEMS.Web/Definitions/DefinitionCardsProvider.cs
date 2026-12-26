@@ -19,14 +19,18 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         if (pointer.Length == 0) pointer = KindDesigner.ListOf(view.Current, list, item).Pointer;
         if (pointer.Length == 0 || JsonPointer.Resolve(view.Current, pointer) is not JsonArray items) return [];
         var words = new EffectWords(list == "effects" ? await ModelAsync(services, view, ct) : null, view.Culture);
-        return items.Select((node, at) => (Item: node as JsonObject, At: at)).Where(x => x.Item is not null).Select(x => Card(view, x.Item!, list, item, $"{pointer}/{x.At}", words, request)).ToList();
+        var cards = items.Select((node, at) => (Item: node as JsonObject, At: at)).Where(x => x.Item is not null).ToList();
+        IReadOnlyList<PublishedDefinition> models = [];
+        if (cards.Any(x => x.Item!["target"] is not null) && services.GetService<IDefinitionStore>() is { } store) models = await store.ListPublishedAsync(SlugKinds.Model, "core", ct);
+        return cards.Select(x => Card(view, x.Item!, list, item, $"{pointer}/{x.At}", words, request, models)).ToList();
     }
 
     /// <summary>The model of a flow: it has the same key.</summary>
     private static async Task<JsonObject?> ModelAsync(IServiceProvider services, StudioView view, CancellationToken ct)
         => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), KindDesigner.ModelOf(view.Reference), ct)).Payload?.Root;
 
-    private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request)
+    private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request,
+        IReadOnlyList<PublishedDefinition> models)
     {
         var slug = KindChecks.Str(item["slug"]) ?? KindChecks.Str(item["name"]) ?? "";
         var type = KindChecks.Str(item["type"]) is { } named ? Json(request, "types")?[named] as JsonObject : null;
@@ -35,7 +39,7 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         {
             ["key"] = $"{view.Reference}|{JsonPointer.Parent(pointer)}|{JsonPointer.Segments(pointer)[^1]}",
             ["title"] = list == "effects" ? words.Of(item) : view.TextOf(item["title"]) ?? view.TextOf(item["message"]) ?? slug,
-            ["subtitle"] = Subtitle(view, item, type), ["icon"] = KindChecks.Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
+            ["subtitle"] = Subtitle(view, item, type, models), ["icon"] = KindChecks.Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
             ["url"] = view.Address(request.Parameters.GetValueOrDefault("url"), values), ["marks"] = Marks(view, item, list, slug), ["muted"] = DefinitionChecks.On(item["retired"]),
             ["problem"] = view.ProblemAt(pointer), ["buttons"] = Buttons(view, Json(request, "buttons"), values),
         };
@@ -43,9 +47,11 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     }
 
     /// <summary>The type in words with what belongs to it, or the condition of a rule.</summary>
-    private static string? Subtitle(StudioView view, JsonObject item, JsonObject? type)
+    private static string? Subtitle(StudioView view, JsonObject item, JsonObject? type, IReadOnlyList<PublishedDefinition> models)
     {
-        string?[] parts = [view.TextOf(type?["title"]) ?? KindChecks.Str(item["type"]), KindChecks.Str(item["target"]), item["maxLength"]?.ToString(), KindChecks.Str(item["when"])];
+        var target = KindChecks.Str(item["target"]);
+        var pointsTo = target is null ? null : view.TextOf(ModelTargets.Title(target, models));
+        string?[] parts = [view.TextOf(type?["title"]) ?? KindChecks.Str(item["type"]), pointsTo, item["maxLength"]?.ToString(), KindChecks.Str(item["when"])];
         return parts.Any(p => p is not null) ? string.Join(" · ", parts.OfType<string>()) : null;
     }
 

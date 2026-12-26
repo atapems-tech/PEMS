@@ -25,7 +25,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         var views = (view.Current[section] as JsonObject ?? []).Where(v => v.Value is JsonObject o && o[property] is JsonArray).ToDictionary(v => v.Key, v => (JsonObject)v.Value!, StringComparer.Ordinal);
         if (views.Count == 0) return [];
         if (show == "views")
-            return views.Select(v => new JsonObject { ["key"] = v.Key, ["title"] = view.TextOf(v.Value["title"]) ?? v.Key, ["url"] = view.Address(url, ("view", v.Key)) }).ToList();
+            return views.Select(v => new JsonObject { ["key"] = v.Key, ["title"] = view.TextOf(v.Value["title"]) ?? view.TextOf(v.Value["create"]?["title"]) ?? view.TextOf(v.Value["name"]) ?? v.Key, ["url"] = view.Address(url, ("view", v.Key)) }).ToList();
         var key = views.ContainsKey(open) ? open : views.Keys.First();
         var lines = (JsonArray)views[key][property]!;
         var pointer = JsonPointer.Of([section, key, property]);

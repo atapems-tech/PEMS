@@ -57,7 +57,7 @@ public static class RecordSchemaApplier
             catch (DbException ex) { problems.Add($"record-type {rollups.Key.Key}: the rollup fields could not be worked out: {ex.Message}"); }
         }
         log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added.Count);
-        foreach (var p in problems) log?.LogError("Record type problem: {Problem}", p);
+        foreach (var p in problems) log?.Log(InstallNote.Is(p) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", p);
         return problems;
     }
 
@@ -68,7 +68,7 @@ public static class RecordSchemaApplier
     {
         var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
         var problems = await ResolveAsync(services.GetRequiredService<PEMSDbContext>(), models, services.GetService<EntityCatalog>(), ct);
-        foreach (var problem in problems) log.LogError("Record type problem: {Problem}", problem);
+        foreach (var problem in problems) log.Log(InstallNote.Is(problem) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", problem);
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 

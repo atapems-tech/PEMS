@@ -47,6 +47,22 @@ public sealed class KindDesignerTests
     private const string Order = """{ "fields": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 20 } ] }""";
 
     [Fact]
+    public void A_lookup_target_is_a_model_or_a_platform_table_and_has_a_name()
+    {
+        PublishedDefinition Model(string key, string title, string payload = "{}") => new("model", key, "core", 1, payload, "", title);
+        var models = new[]
+        {
+            Model("work.work-order", """{"en":"Work order","fa":"دستور کار"}""", """{"fields":[{"slug":"unit","type":"lookup","target":"entity:MaterialUOM"},{"slug":"who","target": "entity:Employee"}]}"""),
+        };
+
+        Assert.All(["entity:WorkOrder", "work.work-order"], t => Assert.True(ModelTargets.IsTarget(t)));
+        Assert.All([null, "", "entity:", "WorkOrder"], t => Assert.False(ModelTargets.IsTarget(t)));
+        Assert.All(["entity:WorkOrder", "work.work-order"], t => Assert.Equal("دستور کار", (string?)ModelTargets.Title(t, models)["fa"]));
+        Assert.Equal("Material UOM", (string?)ModelTargets.Title("entity:MaterialUOM", models));   // no model of this name: its own words
+        Assert.Equal(["entity:Employee", "entity:MaterialUOM"], ModelTargets.PlatformTargets(models));
+    }
+
+    [Fact]
     public async Task A_new_field_takes_its_slug_from_the_English_name_and_the_values_of_its_type()
     {
         var (designer, service, _) = await WorldAsync(("model", "shop.order", Order));

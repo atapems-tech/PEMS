@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 
 public static class RecordEntityLookups
 {
-    public const string Prefix = "entity:";
+    public const string Prefix = ModelTargets.Platform;
     public static readonly Regex EntityTarget = new("^entity:[A-Z][A-Za-z0-9]{0,79}$", RegexOptions.Compiled);
 
     /// <summary>The entity name of an entity target, or null for a record-type target.</summary>

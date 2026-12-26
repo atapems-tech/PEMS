@@ -31,12 +31,18 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
             if (value is null) changed.Remove(name); else changed[name] = value;
         if (await ServedDefinitions.CurrentAsync(definitions, served) is (_, _, var current, _) && ServedDefinitions.Parse(current) is { } draft && Field(draft, field)?["choices"] is { } choices) changed["choices"] = choices.DeepClone();
 
-        var hidden = await new RecordTypeRegistry(store).GetAsync(key, CancellationToken.None) is not { } records || records.Field(field) is not { ReadRoles: null }
-            || records.RowAccess is not null || records.RowGrant is not null || !await RecordAccess.CanReadAsync(services, records, user.Roles, CancellationToken.None);
-        var answer = new FieldTypeChange(from, type, 0, 0, 0, [], hidden, await PlacesAsync(key, now, field), null);
+        // the whole container: the lists and forms beside the head name the field too
+        var whole = ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, new ServedDefinition(served.Row, null)))?.RowPayload) ?? now;
+        var answer = new FieldTypeChange(from, type, 0, 0, 0, [], !await SeesEveryValueAsync(key, field), await PlacesAsync(key, whole, field), null);
         try { return [await CountedAsync(ModelTable.Parse(module, model, next), field, answer)]; }
         catch (DbException ex) { return [answer with { Problem = ex.Message }]; }
     }
+
+    /// <summary>Whether the user may read the field in every record of the model: only then the values that do not fit are shown.</summary>
+    private async Task<bool> SeesEveryValueAsync(string key, string field)
+        => await new RecordTypeRegistry(store).GetAsync(key, CancellationToken.None) is { } records && records.Field(field) is { ReadRoles: null }
+            && await RecordAccess.CanReadAsync(services, records, user.Roles, CancellationToken.None)
+            && RecordRowAccess.Condition(await RecordRowAccess.BindAsync(services, records, user.Roles, CancellationToken.None), user.Roles, null, _ => "@none") is null;
 
     private async Task<FieldTypeChange> CountedAsync(ModelTable parsed, string field, FieldTypeChange answer)
     {

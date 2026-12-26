@@ -42,15 +42,12 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
         return notice;
     }
 
-    /// <summary>The page on which the users see the records of a model: the one its list names, its first list, or the page every model has.</summary>
     private static async Task<string?> PageAsync(IServiceProvider services, StudioView view, string? template, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(template)) return null;
         var reference = view.Fill(template, text => text);
         var (_, payload) = await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), reference, ct);
-        return payload?.Root is { } model ? PageOf(model, view.Served.Row.Key) : null;
+        return payload?.Root is { } model && services.GetService<IDefinitionStore>() is { } store
+            ? await ModelUsersPage.FindAsync(store, services.GetService<IDefinitionImpact>(), ServedDefinitions.Plain(reference).Split(':', 3)[^1], model, ct) : null;
     }
-
-    public static string PageOf(JsonObject model, string key)
-        => model["list"] is JsonObject lists ? KindChecks.Str(lists["page"]) ?? "/p/" + (lists.FirstOrDefault(l => l.Value is JsonObject).Key ?? key) : "/p/" + key;
 }
