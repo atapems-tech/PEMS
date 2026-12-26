@@ -12,36 +12,20 @@
     "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "ai-search",
-      "origin": {
-        "kind": "page",
-        "key": "ai-search"
-      }
-    },
+    "screen": { "module": "core", "slug": "ai-search", "origin": { "kind": "page", "key": "ai-search" } },
     "menu": {
       "in": "sec.ai",
       "order": 30,
       "key": "ai.search",
-      "title": {
-        "en": "AI Search",
-        "fa": "جستجوی هوشمند"
-      },
+      "title": { "en": "AI Search", "fa": "جستجوی هوشمند" },
       "icon": "bi-search-heart",
       "permission": "EngineeringDocuments.View"
     },
     "pages": {
       "ai-search": {
         "version": 1,
-        "title": {
-          "en": "AI search",
-          "fa": "جستجوی هوشمند"
-        },
-        "description": {
-          "en": "Search the engineering documents with the help of the AI model (page definition)",
-          "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)"
-        },
+        "title": { "en": "AI search", "fa": "جستجوی هوشمند" },
+        "description": { "en": "Search the engineering documents with the help of the AI model (page definition)", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)" },
         "payload": {
           "layout": "detail-page",
           "route": "ai-search",
@@ -55,61 +39,17 @@
                   "id": "ai-search-filters",
                   "resetUrl": "/p/ai-search",
                   "fields": [
-                    {
-                      "name": "q",
-                      "label": {
-                        "en": "Search query",
-                        "fa": "عبارت جستجو"
-                      },
-                      "kind": "text",
-                      "value": "{{params.q}}"
-                    },
-                    {
-                      "name": "discipline",
-                      "label": {
-                        "en": "Discipline",
-                        "fa": "دیسیپلین"
-                      },
-                      "kind": "select",
-                      "value": "{{params.discipline}}"
-                    },
-                    {
-                      "name": "documentType",
-                      "label": {
-                        "en": "Document type",
-                        "fa": "نوع مدرک"
-                      },
-                      "kind": "select",
-                      "value": "{{params.documentType}}"
-                    },
-                    {
-                      "name": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      },
-                      "kind": "select",
-                      "value": "{{params.status}}"
-                    }
+                    { "name": "q", "label": { "en": "Search query", "fa": "عبارت جستجو" }, "kind": "text", "value": "{{params.q}}" },
+                    { "name": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.discipline}}" },
+                    { "name": "documentType", "label": { "en": "Document type", "fa": "نوع مدرک" }, "kind": "select", "value": "{{params.documentType}}" },
+                    { "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }
                   ]
                 },
                 "bindings": {
                   "filterOptions": [
-                    {
-                      "field": "discipline",
-                      "source": "/d/ai-search-disciplines",
-                      "valueField": "value"
-                    },
-                    {
-                      "field": "documentType",
-                      "source": "/d/ai-search-document-types",
-                      "valueField": "value"
-                    },
-                    {
-                      "field": "status",
-                      "source": "/d/ai-search-statuses",
-                      "valueField": "value"
-                    }
+                    { "field": "discipline", "source": "/d/ai-search-disciplines", "valueField": "value" },
+                    { "field": "documentType", "source": "/d/ai-search-document-types", "valueField": "value" },
+                    { "field": "status", "source": "/d/ai-search-statuses", "valueField": "value" }
                   ]
                 }
               },
@@ -133,58 +73,22 @@
               {
                 "id": "results",
                 "component": "data-grid",
-                "settings": {
-                  "pageSize": 20,
-                  "height": 480,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "settings": { "pageSize": 20, "height": 480, "variant": "embedded", "density": "compact" },
                 "inputs": {
                   "id": "ai-search",
                   "idField": "documentId",
                   "columns": [
-                    {
-                      "key": "documentNumber",
-                      "header": {
-                        "en": "Document no.",
-                        "fa": "شماره مدرک"
-                      },
-                      "width": 180
-                    },
-                    {
-                      "key": "title",
-                      "width": 360
-                    },
-                    {
-                      "key": "reason",
-                      "header": {
-                        "en": "Why it matched",
-                        "fa": "دلیل تطابق"
-                      },
-                      "width": 420
-                    },
-                    {
-                      "key": "relevance",
-                      "header": {
-                        "en": "Relevance %",
-                        "fa": "ارتباط ٪"
-                      },
-                      "width": 120,
-                      "type": "number"
-                    },
+                    { "key": "documentNumber", "header": { "en": "Document no.", "fa": "شماره مدرک" }, "width": 180 },
+                    { "key": "title", "width": 360 },
+                    { "key": "reason", "header": { "en": "Why it matched", "fa": "دلیل تطابق" }, "width": 420 },
+                    { "key": "relevance", "header": { "en": "Relevance %", "fa": "ارتباط ٪" }, "width": 120, "type": "number" },
                     {
                       "key": "_actions",
                       "type": "actions",
                       "width": 110,
                       "sortable": false,
                       "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/EngineeringDocuments/Details/{id}",
-                          "method": "get"
-                        }
-                      ]
+                      "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
                     }
                   ],
                   "url": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}"
@@ -198,200 +102,123 @@
     "sources": {
       "ai-search-disciplines": {
         "version": 1,
-        "title": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
-        "description": {
-          "en": "Disciplines",
-          "fa": "دیسیپلین‌ها"
-        },
+        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+        "description": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "organization.discipline",
-            "fields": ["name"],
-            "as": { "disciplineId": "id" },
-            "computed": [{ "name": "value", "expression": "row.name" }]
-          }
+          "parameters": { "recordType": "organization.discipline", "fields": ["name"], "as": { "disciplineId": "id" }, "computed": [{ "name": "value", "expression": "row.name" }] }
         }
       },
       "ai-search-document-types": {
         "version": 1,
-        "title": {
-          "en": "Document types",
-          "fa": "انواع مدرک"
-        },
-        "description": {
-          "en": "Document types",
-          "fa": "انواع مدرک"
-        },
+        "title": { "en": "Document types", "fa": "انواع مدرک" },
+        "description": { "en": "Document types", "fa": "انواع مدرک" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-document-types-used",
-            "stages": [
-              {
-                "where": "not isEmpty(row['document-type'])"
-              },
-              {
-                "select": {
-                  "value": "document-type"
-                }
-              },
-              {
-                "sort": [
-                  "value"
-                ]
-              }
-            ]
+            "stages": [{ "where": "not isEmpty(row['document-type'])" }, { "select": { "value": "document-type" } }, { "sort": ["value"] }]
           }
         }
       },
       "ai-search-grid": {
         "version": 1,
-        "title": {
-          "en": "AI search rows",
-          "fa": "ردیف‌های جستجوی هوشمند"
-        },
-        "description": {
-          "en": "AI search rows",
-          "fa": "ردیف‌های جستجوی هوشمند"
-        },
+        "title": { "en": "AI search rows", "fa": "ردیف‌های جستجوی هوشمند" },
+        "description": { "en": "AI search rows", "fa": "ردیف‌های جستجوی هوشمند" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-documents",
-            "args": {
-              "documentType": "param:documentType?",
-              "status": "param:status?"
-            },
+            "args": { "documentType": "param:documentType?", "status": "param:status?" },
             "maxRows": 50000,
             "stages": [
-              {
-                "where": "not (isEmpty(param.q) and isEmpty(param.discipline) and isEmpty(param.documentType) and isEmpty(param.status))"
-              },
-              {
-                "where": "isEmpty(param.discipline) or contains(lower(coalesce(row.disciplineName, '')), lower(param.discipline))"
-              },
+              { "where": "not (isEmpty(param.q) and isEmpty(param.discipline) and isEmpty(param.documentType) and isEmpty(param.status))" },
+              { "where": "isEmpty(param.discipline) or contains(lower(coalesce(row.disciplineName, '')), lower(param.discipline))" },
               {
                 "join": {
                   "source": "ai-search-file-hits",
-                  "args": {
-                    "q": "param:q?"
-                  },
-                  "match": {
-                    "id": "document"
-                  },
-                  "columns": {
-                    "summary": "summary",
-                    "keywords": "keywords",
-                    "tags": "tags"
-                  }
+                  "args": { "q": "param:q?" },
+                  "match": { "id": "document" },
+                  "columns": { "summary": "summary", "keywords": "keywords", "tags": "tags" }
+                }
+              },
+              { "compute": { "term": "lower(trim(coalesce(param.q, '')))" } },
+              {
+                "compute": {
+                  "byNumber": "row.term == '' ? '' : (lower(coalesce(row['document-no'], '')) == row.term ? 'number' : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 'numberPart' : ''))",
+                  "number": "row.byNumber == 'number' ? settings['ai.settings']['search-number'] : (row.byNumber == 'numberPart' ? settings['ai.settings']['search-number-part'] : 0)",
+                  "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? settings['ai.settings']['search-title'] : 0",
+                  "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? settings['ai.settings']['search-description'] : 0"
                 }
               },
               {
                 "compute": {
-                  "term": "lower(trim(coalesce(param.q, '')))"
+                  "score": "row.term == '' ? settings['ai.settings']['search-filters'] : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
                 }
               },
-              {
-                "compute": {
-                  "number": "row.term == '' ? 0 : (lower(coalesce(row['document-no'], '')) == row.term ? 1 : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 0.7 : 0))",
-                  "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? 0.6 : 0",
-                  "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? 0.3 : 0"
-                }
-              },
-              {
-                "compute": {
-                  "score": "row.term == '' ? 0.2 : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
-                }
-              },
-              {
-                "where": "row.score > 0"
-              },
+              { "where": "row.score > 0" },
               {
                 "compute": {
                   "relevance": "round(min(row.score, 1) * 100, 0)",
-                  "why": "row.term == '' ? 'matched by filters, ' : (row.number == 1 ? 'exact document number match, ' : '') + (row.number > 0 and row.number < 1 ? 'document number contains query, ' : '') + (row.inTitle > 0 ? 'title match, ' : '') + (row.inDescription > 0 ? 'description match, ' : '') + (coalesce(row.summary, 0) > 0 ? 'AI summary match, ' : '') + (coalesce(row.keywords, 0) > 0 ? 'AI keyword match, ' : '') + (coalesce(row.tags, 0) > 0 ? 'AI-extracted tag match, ' : '')"
+                  "byFilters": "row.term == '' ? 'filters' : ''",
+                  "byTitle": "row.inTitle > 0 ? 'title' : ''",
+                  "byDescription": "row.inDescription > 0 ? 'description' : ''",
+                  "bySummary": "coalesce(row.summary, 0) > 0 ? 'summary' : ''",
+                  "byKeywords": "coalesce(row.keywords, 0) > 0 ? 'keywords' : ''",
+                  "byTags": "coalesce(row.tags, 0) > 0 ? 'tags' : ''"
+                }
+              },
+              {
+                "texts": {
+                  "byFilters": { "of": "byFilters", "texts": { "filters": { "fa": "مطابق فیلترها، ", "en": "matched by filters, " } } },
+                  "byNumber": {
+                    "of": "byNumber",
+                    "texts": {
+                      "number": { "fa": "شماره‌ی مدرک دقیقاً همین است، ", "en": "exact document number match, " },
+                      "numberPart": { "fa": "شماره‌ی مدرک شامل این عبارت است، ", "en": "document number contains query, " }
+                    }
+                  },
+                  "byTitle": { "of": "byTitle", "texts": { "title": { "fa": "تطابق در عنوان، ", "en": "title match, " } } },
+                  "byDescription": { "of": "byDescription", "texts": { "description": { "fa": "تطابق در شرح، ", "en": "description match, " } } },
+                  "bySummary": { "of": "bySummary", "texts": { "summary": { "fa": "تطابق در خلاصه‌ی هوش مصنوعی، ", "en": "AI summary match, " } } },
+                  "byKeywords": { "of": "byKeywords", "texts": { "keywords": { "fa": "تطابق در کلیدواژه‌ی هوش مصنوعی، ", "en": "AI keyword match, " } } },
+                  "byTags": { "of": "byTags", "texts": { "tags": { "fa": "تطابق در برچسب استخراج‌شده با هوش مصنوعی، ", "en": "AI-extracted tag match, " } } }
                 }
               },
               {
                 "compute": {
+                  "why": "row.byFilters + row.byNumber + row.byTitle + row.byDescription + row.bySummary + row.byKeywords + row.byTags",
                   "reason": "left(row.why, len(row.why) - 2)"
                 }
               },
-              {
-                "sort": [
-                  "-relevance"
-                ]
-              },
-              {
-                "limit": 50
-              },
-              {
-                "select": {
-                  "documentId": "id",
-                  "documentNumber": "document-no",
-                  "title": "title",
-                  "reason": "reason",
-                  "relevance": "relevance"
-                }
-              }
+              { "sort": ["-relevance"] },
+              { "limit": 50 },
+              { "select": { "documentId": "id", "documentNumber": "document-no", "title": "title", "reason": "reason", "relevance": "relevance" } }
             ]
           }
         }
       },
       "ai-search-statuses": {
         "version": 1,
-        "title": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
-        "description": {
-          "en": "Statuses",
-          "fa": "وضعیت‌ها"
-        },
+        "title": { "en": "Statuses", "fa": "وضعیت‌ها" },
+        "description": { "en": "Statuses", "fa": "وضعیت‌ها" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "source": "ai-search-statuses-used",
-            "stages": [
-              {
-                "where": "not isEmpty(row['status'])"
-              },
-              {
-                "select": {
-                  "value": "status"
-                }
-              },
-              {
-                "sort": [
-                  "value"
-                ]
-              }
-            ]
-          }
+          "parameters": { "source": "ai-search-statuses-used", "stages": [{ "where": "not isEmpty(row['status'])" }, { "select": { "value": "status" } }, { "sort": ["value"] }] }
         }
       },
       "ai-search-document-types-used": {
         "version": 1,
-        "title": {
-          "en": "Document types (used)",
-          "fa": "انواع مدرک (به‌کاررفته)"
-        },
-        "description": {
-          "en": "Document types (used)",
-          "fa": "انواع مدرک (به‌کاررفته)"
-        },
+        "title": { "en": "Document types (used)", "fa": "انواع مدرک (به‌کاررفته)" },
+        "description": { "en": "Document types (used)", "fa": "انواع مدرک (به‌کاررفته)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -399,31 +226,16 @@
           "parameters": {
             "recordType": "documents.item",
             "groupBy": "document-type",
-            "where": {
-              "document-type": {
-                "null": false
-              }
-            },
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
+            "where": { "document-type": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }],
             "limit": 500
           }
         }
       },
       "ai-search-statuses-used": {
         "version": 1,
-        "title": {
-          "en": "Statuses (used)",
-          "fa": "وضعیت‌ها (به‌کاررفته)"
-        },
-        "description": {
-          "en": "Statuses (used)",
-          "fa": "وضعیت‌ها (به‌کاررفته)"
-        },
+        "title": { "en": "Statuses (used)", "fa": "وضعیت‌ها (به‌کاررفته)" },
+        "description": { "en": "Statuses (used)", "fa": "وضعیت‌ها (به‌کاررفته)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -431,77 +243,33 @@
           "parameters": {
             "recordType": "documents.item",
             "groupBy": "status",
-            "where": {
-              "status": {
-                "null": false
-              }
-            },
-            "measures": [
-              {
-                "name": "count",
-                "fn": "count"
-              }
-            ],
+            "where": { "status": { "null": false } },
+            "measures": [{ "name": "count", "fn": "count" }],
             "limit": 500
           }
         }
       },
       "ai-search-documents": {
         "version": 1,
-        "title": {
-          "en": "Documents to search",
-          "fa": "مدارک برای جستجو"
-        },
-        "description": {
-          "en": "Documents to search",
-          "fa": "مدارک برای جستجو"
-        },
+        "title": { "en": "Documents to search", "fa": "مدارک برای جستجو" },
+        "description": { "en": "Documents to search", "fa": "مدارک برای جستجو" },
         "payload": {
           "kind": "grid",
           "provider": "record",
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "recordType": "documents.item",
-            "fields": [
-              "id",
-              "document-no",
-              "title",
-              "description",
-              {
-                "name": "discipline",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "is-active": true,
-              "document-type": {
-                "contains": "param:documentType?"
-              },
-              "status": "param:status?"
-            },
-            "lookups": [
-              {
-                "name": "disciplineName",
-                "field": "discipline",
-                "label": "{Name}"
-              }
-            ],
-            "sort": [
-              "id"
-            ]
+            "fields": ["id", "document-no", "title", "description", { "name": "discipline", "hidden": true }],
+            "where": { "is-active": true, "document-type": { "contains": "param:documentType?" }, "status": "param:status?" },
+            "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "{Name}" }],
+            "sort": ["id"]
           }
         }
       },
       "ai-search-files": {
         "version": 1,
-        "title": {
-          "en": "Files whose AI findings hold the text",
-          "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد"
-        },
-        "description": {
-          "en": "Files whose AI findings hold the text",
-          "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد"
-        },
+        "title": { "en": "Files whose AI findings hold the text", "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد" },
+        "description": { "en": "Files whose AI findings hold the text", "fa": "فایل‌هایی که یافته‌های هوش مصنوعی آن‌ها متن را دارد" },
         "payload": {
           "kind": "grid",
           "provider": "record",
@@ -509,60 +277,26 @@
           "parameters": {
             "recordType": "ai.file",
             "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "document",
-              "ai-summary",
-              "ai-keywords",
-              "ai-tags"
-            ],
+            "fields": ["id", "document", "ai-summary", "ai-keywords", "ai-tags"],
             "where": {
-              "document": {
-                "null": false
-              },
-              "$or": [
-                {
-                  "ai-summary": {
-                    "contains": "param:q"
-                  }
-                },
-                {
-                  "ai-keywords": {
-                    "contains": "param:q"
-                  }
-                },
-                {
-                  "ai-tags": {
-                    "contains": "param:q"
-                  }
-                }
-              ]
+              "document": { "null": false },
+              "$or": [{ "ai-summary": { "contains": "param:q" } }, { "ai-keywords": { "contains": "param:q" } }, { "ai-tags": { "contains": "param:q" } }]
             },
-            "sort": [
-              "id"
-            ]
+            "sort": ["id"]
           }
         }
       },
       "ai-search-file-hits": {
         "version": 1,
-        "title": {
-          "en": "What the files of a document add to its score",
-          "fa": "سهم فایل‌های مدرک در امتیاز آن"
-        },
-        "description": {
-          "en": "What the files of a document add to its score",
-          "fa": "سهم فایل‌های مدرک در امتیاز آن"
-        },
+        "title": { "en": "What the files of a document add to its score", "fa": "سهم فایل‌های مدرک در امتیاز آن" },
+        "description": { "en": "What the files of a document add to its score", "fa": "سهم فایل‌های مدرک در امتیاز آن" },
         "payload": {
           "kind": "grid",
           "provider": "rows-pipeline",
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "source": "ai-search-files",
-            "args": {
-              "q": "param:q"
-            },
+            "args": { "q": "param:q" },
             "maxRows": 50000,
             "stages": [
               {
@@ -574,23 +308,8 @@
               },
               {
                 "group": {
-                  "by": [
-                    "document"
-                  ],
-                  "measures": {
-                    "summary": {
-                      "calc": "sum",
-                      "of": "summary"
-                    },
-                    "keywords": {
-                      "calc": "sum",
-                      "of": "keywords"
-                    },
-                    "tags": {
-                      "calc": "sum",
-                      "of": "tags"
-                    }
-                  }
+                  "by": ["document"],
+                  "measures": { "summary": { "calc": "sum", "of": "summary" }, "keywords": { "calc": "sum", "of": "keywords" }, "tags": { "calc": "sum", "of": "tags" } }
                 }
               }
             ]

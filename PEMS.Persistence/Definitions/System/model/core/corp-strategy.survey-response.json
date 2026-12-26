@@ -15,33 +15,28 @@
     "model": {
       "module": "corp-strategy",
       "slug": "survey-response",
-      "titleField": "factorId",
-      "legacy": { "recordType": "corp-strategy-survey-response" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-survey-response", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "factor",
+      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "factorId": "factor", "respondentGroup": "respondent-group" } },
+      "origin": { "kind": "model", "key": "corp-strategy.survey-response", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [
+      { "slug": "factor", "type": "lookup", "title": { "fa": "عامل SWOT", "en": "SWOT factor" }, "target": "corp-strategy.factor", "required": true },
       {
-        "name": "factorId",
-        "type": "lookup",
-        "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
-        "target": "corp-strategy-factor",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      {
-        "name": "respondentGroup",
+        "slug": "respondent-group",
         "type": "lookup",
         "title": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" },
-        "target": "corp-strategy-respondent-group",
+        "target": "corp-strategy.respondent-group",
         "required": true
       },
-      { "name": "respondent", "type": "text", "title": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "maxLength": 100 },
-      { "name": "agree", "type": "bool", "title": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "default": false },
-      { "name": "rating", "type": "number", "title": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "min": 1, "max": 4 }
+      { "slug": "respondent", "type": "text", "title": { "fa": "پاسخ‌دهنده (کد یا نام)", "en": "Respondent (code or name)" }, "maxLength": 100 },
+      { "slug": "agree", "type": "bool", "title": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "default": false },
+      { "slug": "rating", "type": "number", "title": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "min": 1, "max": 4 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-survey-response": {
         "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
@@ -53,9 +48,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های پاسخ نظرسنجی SWOT", "en": "SWOT survey answer rows" },
           "description": { "fa": "خواندن جدول پاسخ نظرسنجی SWOT", "en": "Reads the swot survey answer table" },
-          "search": ["factorId"],
-          "sort": ["factorId"],
-          "lookups": { "factorName": "factorId.title", "respondentGroupName": "respondentGroup.title" }
+          "search": ["factor"],
+          "sort": ["factor"],
+          "lookups": { "factorName": "factor.title", "respondentGroupName": "respondent-group.title" },
+          "as": { "factorId": "factor", "respondentGroup": "respondent-group", "isActive": "is-active" }
         }
       }
     },
@@ -68,7 +64,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پاسخ نظرسنجی SWOT جدید", "en": "New swot survey answer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پاسخ نظرسنجی SWOT", "en": "Edit: SWOT survey answer" }, "actionKey": "corp-strategy-survey-response-update", "warnOnLeave": true },
-        "fields": ["factorId", "respondentGroup", "respondent", "agree", "rating"]
+        "fields": ["factor", { "name": "respondent-group", "optionsFrom": "corp-strategy-respondent-group-options" }, "respondent", "agree", "rating"]
       }
     },
     "detail": {

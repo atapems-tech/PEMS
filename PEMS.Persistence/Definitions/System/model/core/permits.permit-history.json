@@ -71,7 +71,11 @@
               "toStatus": "to-status",
               "changedBy": "changedByName",
               "changedDate": "changed-date"
-            }
+            },
+            "computed": [
+              { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
+              { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" }
+            ]
           }
         }
       }

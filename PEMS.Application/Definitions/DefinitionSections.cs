@@ -157,7 +157,7 @@ public static class DefinitionSections
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
         if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
-        if (kind == Model) found.AddRange(ModelSections.Read(payload, problems));   // SCRUM-1328: the pages, forms, sources and actions of list, detail, views and form
+        if (kind == Model) found.AddRange(ModelArrangements.Read(payload, problems));   // SCRUM-1328, SCRUM-1424: the pages, forms, screens, sources and actions of list, detail, views and form
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
@@ -322,10 +322,14 @@ public static class DefinitionSections
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own)
         {
-            if (held.Made) ModelSections.Unfold(payload, held.Kind, held.Key);   // SCRUM-1328: the edited document no longer follows from the entry
-            if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject entry)
+            if (held.Made)   // SCRUM-1328: the edited document no longer follows from the entry
+            {
+                if (ModelArrangements.Unfold(payload, held) is { } entry) { entry[Screen] = flat.DeepClone(); return null; }   // SCRUM-1424: a screen stays in its entry
+                ModelSections.Unfold(payload, held.Kind, held.Key);
+            }
+            if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject member)
                 return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
-            entry["payload"] = flat.DeepClone();
+            member["payload"] = flat.DeepClone();
             return null;
         }
         if (!IsContainerKind(containerKind) || payload[containerKind] is not JsonObject head || !Heads.TryGetValue(held.Kind, out var rows))

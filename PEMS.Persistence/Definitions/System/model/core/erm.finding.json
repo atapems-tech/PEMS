@@ -16,19 +16,22 @@
       "module": "erm",
       "slug": "finding",
       "titleField": "text",
-      "legacy": { "recordType": "erm-finding" },
-      "origin": { "kind": "record-type", "key": "erm-finding", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "erm-finding", "columns": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref" } },
+      "origin": { "kind": "model", "key": "erm.finding", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "erm", "order": 20, "key": "erm-finding-link" },
     "fields": [
-      { "name": "auditId", "type": "lookup", "target": "erm-audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true, "sortable": "asc" },
-      { "name": "findingClass", "type": "choice", "list": "erm-finding-class", "title": { "fa": "طبقه", "en": "Class" }, "required": true },
-      { "name": "text", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "maxLength": 1000, "searchable": true },
-      { "name": "textFa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "maxLength": 1000, "searchable": true },
-      { "name": "dueOn", "type": "date", "title": { "fa": "مهلت", "en": "Deadline" } },
-      { "name": "capaRef", "type": "text", "maxLength": 40, "title": { "fa": "شماره‌ی NCR/CAPA", "en": "NCR/CAPA reference" }, "searchable": true }
+      { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },
+      { "slug": "finding-class", "type": "choice", "list": "erm-finding-class", "title": { "fa": "طبقه", "en": "Class" }, "required": true },
+      { "slug": "text", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "maxLength": 1000, "twin": "text-fa" },
+      { "slug": "text-fa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "maxLength": 1000 },
+      { "slug": "due-on", "type": "date", "title": { "fa": "مهلت", "en": "Deadline" } },
+      { "slug": "capa-ref", "type": "text", "maxLength": 40, "title": { "fa": "شماره‌ی NCR/CAPA", "en": "NCR/CAPA reference" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" } },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "erm-finding": {
         "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
@@ -43,9 +46,10 @@
         "rows": {
           "title": { "fa": "فهرست یافته‌های ممیزی", "en": "Audit findings list" },
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "search": ["text", "capaRef", "textFa"],
-          "sort": ["auditId"],
-          "lookups": { "auditCode": "auditId.code" }
+          "search": ["text", "capa-ref", "text-fa"],
+          "sort": ["audit"],
+          "lookups": { "auditCode": "audit.code" },
+          "as": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref", "isActive": "is-active" }
         }
       }
     },
@@ -59,7 +63,7 @@
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } },
         "edit": { "title": { "fa": "ویرایش: یافته‌های ممیزی", "en": "Edit: Audit findings" }, "actionKey": "erm-finding-update" },
-        "fields": ["auditId", "findingClass", "text", "textFa", "dueOn", "capaRef"]
+        "fields": ["audit", "finding-class", "text", "text-fa", "due-on", "capa-ref"]
       }
     }
   }

@@ -43,12 +43,12 @@ public sealed class LostLinksShippedTests
         _ => [],
     };
 
-    /// <summary>Every text of the package with the definition it stands in: the pages, forms, sources and actions by their keys, and the other sections of each container.</summary>
+    /// <summary>Every text of the package with the definition it stands in: the pages, forms, sources, actions and screens (a model gives them too) by their keys, and the other sections of each container.</summary>
     private static List<(string Who, string? Property, string Text)> Package()
     {
         string[] members = ["page", "form", "data-source", "action"];
         var held = members.Select(DefinitionSections.MemberSection).ToHashSet(StringComparer.Ordinal);
-        var texts = members.SelectMany(kind => ShippedDefinitions.All(kind).SelectMany(d => Texts(d.Payload).Select(t => ($"{kind} {d.Key}", t.Property, t.Text)))).ToList();
+        var texts = members.Append(DefinitionSections.Screen).SelectMany(kind => ShippedDefinitions.All(kind).SelectMany(d => Texts(d.Payload).Select(t => ($"{kind} {d.Key}", t.Property, t.Text)))).ToList();
         foreach (var kind in DefinitionSections.ContainerKinds)
             foreach (var file in Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, kind, "core"), "*.json"))
             {
@@ -142,7 +142,7 @@ public sealed class LostLinksShippedTests
     [Fact]
     public void A_returned_letter_is_edited_and_sent_again_by_its_author()
     {
-        var button = ShippedDefinitions.ContainerText("screen", "core.letter-details");
+        var button = ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["detail"]!["letter-details"]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options);
         Assert.Contains("/f/letter-resubmit/{id}", button);
         Assert.Contains("row.canResubmit == true", button);
         var computed = ShippedDefinitions.Payload("data-source", "letter-head-actions")["parameters"]!["computed"]!.AsArray();

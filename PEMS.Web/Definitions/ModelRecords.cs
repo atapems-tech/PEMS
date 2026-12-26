@@ -107,7 +107,7 @@ public static class ModelRecords
             Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),   // SCRUM-1398
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),   // SCRUM-1250 (wave 2, P19)
             PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),   // SCRUM-1250 (ERP round 1)
-            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(root["rules"]), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
+            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, Slug.Address(module, model))), fields, titles), root, Slug.Address(module, model)),   // SCRUM-1302: the rules of the cascading lookups after the model's own; A12: the singleton's
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             Follows = RecordFollows.Parse(root["follows"]),   // SCRUM-1130
@@ -125,7 +125,7 @@ public static class ModelRecords
         var numbering = text ? EntityJson.Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
+            On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, type == "choice" ? EntityJson.Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => Slug.IsValid(EntityJson.Str(c["slug"])))
                 .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"])) { Value = EntityJson.Str(c["value"]) ?? EntityJson.Str(c["slug"])! }).ToList(),

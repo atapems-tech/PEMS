@@ -1,0 +1,117 @@
+{
+  "kind": "screen",
+  "key": "corp-strategy.value-lists",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "فهرست‌های مقادیر",
+    "en": "Value lists"
+  },
+  "description": {
+    "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+    "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+  },
+  "payload": {
+    "screen": { "module": "corp-strategy", "slug": "value-lists", "origin": { "kind": "page", "key": "corp-strategy-value-lists" } },
+    "menu": { "in": "corp-strategy", "order": 56, "key": "corp-strategy-value-lists-link", "icon": "bi-card-list" },
+    "pages": {
+      "corp-strategy-value-lists": {
+        "version": 1,
+        "title": { "fa": "فهرست‌های مقادیر", "en": "Value lists" },
+        "description": {
+          "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+          "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+        },
+        "payload": {
+          "layout": "dashboard-page",
+          "route": "corp-strategy-value-lists",
+          "permission": "CorpStrategy.Edit",
+          "regions": {
+            "main": [
+              {
+                "id": "lists",
+                "component": "content-blocks",
+                "inputs": {
+                  "id": "corp-strategy-value-lists",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": {
+                        "fa": "فهرست‌هایی که فیلدهای انتخابی این ماژول از آن‌ها پر می‌شود. کد هر مقدار را پس از استفاده تغییر ندهید.",
+                        "en": "The lists the choice fields of this module are filled from. Do not change the code of a value that is in use."
+                      }
+                    },
+                    {
+                      "type": "cards",
+                      "columns": 3,
+                      "cards": [
+                        {
+                          "title": { "fa": "سطح اقدام اصلاحی", "en": "Corrective action level" },
+                          "links": [{ "href": "/corp-strategy/ca-level", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "وضعیت تغییر استراتژی", "en": "Strategy change status" },
+                          "links": [{ "href": "/corp-strategy/change-status", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع جزء اقدام", "en": "Action component type" },
+                          "links": [{ "href": "/corp-strategy/component-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع هزینه‌ی اقدام", "en": "Action cost type" },
+                          "links": [{ "href": "/corp-strategy/cost-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
+                          "links": [{ "href": "/corp-strategy/direction", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "سمت عامل", "en": "Factor side" },
+                          "links": [{ "href": "/corp-strategy/factor-side", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نهاد حاکمیتی", "en": "Governance body" },
+                          "links": [{ "href": "/corp-strategy/governance-body", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "افق زمانی", "en": "Horizon" },
+                          "links": [{ "href": "/corp-strategy/horizon", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        { "title": { "fa": "دوره", "en": "Period" }, "links": [{ "href": "/corp-strategy/period", "label": { "fa": "مقدارها", "en": "Values" } }] },
+                        {
+                          "title": { "fa": "منظرهای کارت امتیازی", "en": "Scorecard perspectives" },
+                          "links": [{ "href": "/corp-strategy/perspective", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" },
+                          "links": [{ "href": "/corp-strategy/respondent-group", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
+                          "links": [{ "href": "/corp-strategy/stakeholder-group", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع مورد ذی‌نفع", "en": "Stakeholder item type" },
+                          "links": [{ "href": "/corp-strategy/stakeholder-item-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
+                          "links": [{ "href": "/corp-strategy/strategy-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        {
+                          "title": { "fa": "نوع عامل SWOT", "en": "SWOT factor type" },
+                          "links": [{ "href": "/corp-strategy/swot-type", "label": { "fa": "مقدارها", "en": "Values" } }]
+                        },
+                        { "title": { "fa": "روند", "en": "Trend" }, "links": [{ "href": "/corp-strategy/trend", "label": { "fa": "مقدارها", "en": "Values" } }] }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,8 +8,8 @@
     "en": "Monthly quota delivery"
   },
   "description": {
-    "en": "Monthly quota delivery. Converted from the record type services-quota-delivery (SCRUM-1308): its table [mod].[services_quota_delivery] moves to [services].[quota-delivery] once, with every row.",
-    "fa": "تحویل سهمیه‌ی ماهانه. برگردانده از نوع رکورد services-quota-delivery (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[quota-delivery] می‌رود."
+    "en": "Monthly quota delivery.",
+    "fa": "تحویل سهمیه‌ی ماهانه."
   },
   "payload": {
     "model": {
@@ -36,11 +36,147 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
+    "list": {
+      "services.quota-delivery.list": {
+        "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
+        "new": { "fa": "تحویل سهمیه‌ی جدید", "en": "New quota delivery" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "width": 140,
+        "columns": [
+          "number",
+          { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
+          { "key": "delivery-date", "width": 120 },
+          { "key": "location", "width": 170 },
+          { "key": "receiver-name", "width": 150 },
+          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" } },
+          "status"
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.quota-delivery.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "تحویل سهمیه‌ی جدید", "en": "New quota delivery" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: تحویل سهمیه‌ی ماهانه", "en": "Create: monthly quota delivery" },
+            "success": { "fa": "ثبت شد. اقلام را از ردیف‌های آن اضافه کنید.", "en": "Saved. Add the items from the delivery's rows." },
+            "redirect": "/services/quota-delivery",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "services.quota-delivery",
+                  "map": {
+                    "period": "period",
+                    "delivery-date": "delivery-date",
+                    "location": "location",
+                    "receiver-name": "receiver-name",
+                    "note": "note",
+                    "receiver": "receiver"
+                  },
+                  "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
+                  "defaults": { "officer": "$user" }
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" }, "actionKey": "services.quota-delivery.edit" },
+        "fields": [
+          "period",
+          "delivery-date",
+          "location",
+          "receiver-name",
+          {
+            "name": "receiver",
+            "label": { "fa": "کاربر تحویل‌گیرنده (تأیید دریافت)", "en": "Receiver user (confirms the receipt)" },
+            "kind": "select",
+            "optionsFrom": "erm-user-options",
+            "required": true,
+            "maxLength": null
+          },
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
+    "detail": {
+      "services.quota-delivery.detail": {
+        "title": { "fa": "تحویل سهمیه‌ی ماهانه: ردیف‌ها و جمع", "en": "Monthly quota delivery: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.quota-delivery-line.quota-delivery-totals?f.delivery={{params.id|url}}",
+                "idField": "confirmed",
+                "columns": [
+                  { "key": "confirmed", "header": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "width": 180, "type": "bool" },
+                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                  { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 100, "type": "number" },
+                  { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.quota-delivery-line?f.delivery={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item_label", "header": { "fa": "قلم", "en": "Item" }, "width": 220 },
+                  { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 100, "type": "number" },
+                  { "key": "confirmed", "header": { "fa": "تأیید", "en": "Confirmed" }, "width": 100, "type": "bool" },
+                  { "key": "note", "width": 240 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/quota-delivery-line/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.quota-delivery-line.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "actions": {
       "services.quota-delivery.edit": {
         "version": 1,
         "title": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" },
-        "description": { "fa": "ویرایش: تحویل سهمیه‌ی ماهانه", "en": "Edit: monthly quota delivery" },
         "payload": { "kind": "convention", "parameters": { "required": ["receiver"] } }
       }
     }

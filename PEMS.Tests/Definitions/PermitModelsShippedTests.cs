@@ -39,11 +39,11 @@ public sealed class PermitModelsShippedTests
     }
 
     [Fact]
-    public void The_permit_functions_are_gone_and_the_screens_hold_only_their_pages()
+    public void The_permit_functions_are_gone_and_the_pages_stand_in_the_model()
     {
         Assert.DoesNotContain(typeof(RecordChecksProvider).Assembly.GetTypes(), t => t.Namespace == "PEMS.Web.Functions.Permits");
-        foreach (var screen in new[] { "core.permits", "core.permit-details" })
-            Assert.Equal(new[] { "pages", "screen" }, ShippedDefinitions.ContainerPayload("screen", screen).Select(s => s.Key).Where(k => k != "menu").OrderBy(k => k, StringComparer.Ordinal).ToArray());   // its place in the menu is no function
+        Assert.False(ShippedDefinitions.Exists("screen", "core.permits") || ShippedDefinitions.Exists("screen", "core.permit-details"));
+        Assert.True(ShippedDefinitions.Exists("page", "permits") && ShippedDefinitions.Exists("page", "permit-details"));   // the addresses stay (SCRUM-1426)
     }
 
     // ---- who counts the permit rows outside the module
@@ -75,16 +75,16 @@ public sealed class PermitModelsShippedTests
     public void A_permit_type_without_a_requirement_asks_the_three_required_checks_and_passes()
     {
         var answers = Gate(Row());
-        Assert.Equal(new[] { "Permit Status", "Permit Not Expired", "No Unresolved High SIMOPS" }, answers.Keys.ToArray());
+        Assert.Equal(new[] { "وضعیت مجوز", "منقضی نشدن مجوز", "نبود تعارض شدید حل‌نشده" }, answers.Keys.ToArray());
         Assert.All(answers.Values, a => Assert.True(a.Passed));
-        Assert.Equal("وضعیت: Issued", answers["Permit Status"].Detail);
+        Assert.Equal("وضعیت: Issued", answers["وضعیت مجوز"].Detail);
     }
 
     [Fact]
     public void A_permit_without_an_end_never_expires_and_one_that_ended_says_when()
     {
-        Assert.True(Gate(Row(), until: null)["Permit Not Expired"].Passed);
-        var ended = Gate(Row(), until: "2026-12-24T09:30:00")["Permit Not Expired"];
+        Assert.True(Gate(Row(), until: null)["منقضی نشدن مجوز"].Passed);
+        var ended = Gate(Row(), until: "2026-12-24T09:30:00")["منقضی نشدن مجوز"];
         Assert.False(ended.Passed);
         Assert.Equal("Permit در 2026-12-24 09:30 منقضی شده.", ended.Detail);
     }
@@ -95,7 +95,7 @@ public sealed class PermitModelsShippedTests
     [InlineData(3, 0, true, "همه‌ی 3 نقطه‌ی ایزوله‌سازی Verified است.")]
     public void A_required_isolation_needs_points_and_all_of_them_verified(int points, int unverified, bool passed, string text)
     {
-        var answer = Gate(Row(("requirement", Row(("require-isolation", true), ("require-gas-test", false))), ("points", points), ("unverified", unverified)))["Isolation Verified"];
+        var answer = Gate(Row(("requirement", Row(("require-isolation", true), ("require-gas-test", false))), ("points", points), ("unverified", unverified)))["تأیید ایزوله‌سازی"];
         Assert.Equal((passed, text), (answer.Passed, answer.Detail));
     }
 
@@ -107,7 +107,7 @@ public sealed class PermitModelsShippedTests
     public void A_required_gas_test_must_be_the_latest_passed_and_not_expired(string? state, string? stored, string? until, bool passed, string text)
     {
         var test = state is null ? null : Row(("state", state), ("state.stored", stored), ("valid-until", until));
-        var answer = Gate(Row(("requirement", Row(("require-isolation", false), ("require-gas-test", true))), ("test", test)))["Valid Gas Test"];
+        var answer = Gate(Row(("requirement", Row(("require-isolation", false), ("require-gas-test", true))), ("test", test)))["تست گاز معتبر"];
         Assert.Equal((passed, text), (answer.Passed, answer.Detail));
     }
 
@@ -115,9 +115,9 @@ public sealed class PermitModelsShippedTests
     public void A_high_conflict_blocks_and_a_lower_one_only_advises()
     {
         var answers = Gate(Row(("high", 2), ("other", 1)));
-        var high = answers["No Unresolved High SIMOPS"];
+        var high = answers["نبود تعارض شدید حل‌نشده"];
         Assert.Equal((false, false, "2 تعارض SIMOPS با شدت High حل‌نشده."), (high.Passed, high.Advisory, high.Detail));
-        Assert.True(answers["Other Unresolved SIMOPS"].Advisory);
+        Assert.True(answers["سایر تعارض‌های حل‌نشده"].Advisory);
         Assert.Equal(1, RecordChecksProvider.Summary(1, answers.Values.ToList(), new JsonObject())["failed"]);
     }
 
@@ -137,12 +137,12 @@ public sealed class PermitModelsShippedTests
 
     [Fact]
     public void Each_failed_check_is_named_in_the_refusal()
-        => Assert.Equal("User Identity / Active Account: حساب کاربری غیرفعال است. | Assigned Role / Permit Role Authority: نقش کاربر اجازه‌ی «Approve» روی ماژول «Permit» را ندارد.", Authority(holds: false, active: false));
+        => Assert.Equal("هویت کاربر و حساب فعال: حساب کاربری غیرفعال است. | نقش کاربر و اختیار مجوز: نقش کاربر اجازه‌ی «Approve» روی ماژول «Permit» را ندارد.", Authority(holds: false, active: false));
 
     [Fact]
     public void A_competency_rule_asks_the_certification_first_then_the_qualification()
     {
-        const string name = "Required Competency / Certification Validity: ";
+        const string name = "صلاحیت لازم و اعتبار گواهینامه: ";
         var both = Row(("certification", 3), ("certificationName", "Gas tester"), ("qualification", 4), ("qualificationName", "HSE"));
         Assert.Equal(name + "گواهینامه‌ی الزامی «Gas tester» یافت نشد یا منقضی شده.", Authority(both, qualifications: 1));
         Assert.Equal("", Authority(both, certifications: 1));

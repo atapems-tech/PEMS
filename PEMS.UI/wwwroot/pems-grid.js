@@ -1321,7 +1321,8 @@
             if (item && c.type === 'badge' && v != null && v !== '') {
                 var rawVal = String(v);
                 var displayLabel = (c.labels && Object.prototype.hasOwnProperty.call(c.labels, rawVal)) ? c.labels[rawVal] : rawVal;
-                var iconCls = (c.icons && Object.prototype.hasOwnProperty.call(c.icons, rawVal)) ? c.icons[rawVal] : '';
+                var iconKey = c.toneField ? String(item[c.toneField]) : rawVal;   // a translated text: the icon follows the same raw word as the tone
+                var iconCls = (c.icons && Object.prototype.hasOwnProperty.call(c.icons, iconKey)) ? c.icons[iconKey] : '';
                 if (iconCls) {
                     cell = tpl('dg-cell-badge-icon', { text: displayLabel, icon: { attrs: { class: 'bi ' + iconCls + ' pems-grid__badge-icon' } } });
                 } else {

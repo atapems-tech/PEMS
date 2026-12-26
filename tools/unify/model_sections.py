@@ -286,12 +286,18 @@ def form_title(payload: dict):
     return payload.get("title") or next((b["title"] for b in modes if isinstance(b, dict) and b.get("title")), None)
 
 
+def gives_screen(payload: dict, section: str, key: str) -> bool:
+    """SCRUM-1424: an entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
+    head = payload.get("model") or {}
+    return section != "views" and key.startswith(f"{head.get('module')}.{head.get('slug')}.")
+
+
 def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
     """Every old document the sections give: (member section, key, entry, pointer of the section entry)."""
     m, out = Model(key, doc), []
     for section in SECTIONS:
         for k, e in (doc["payload"].get(section) or {}).items():
-            if not isinstance(e, dict):
+            if not isinstance(e, dict) or gives_screen(doc["payload"], section, k):
                 continue   # list.page, detail.page: an address
             made = None if section == FORM else (TABLES, k, member(e, table(m, k, e), None)) if TABLE in e else ("pages", k, member(e, page(m, section, k, e), None))
             given = [made, *attached(m, k, e, e["title"])] if made else form(m, k, e)
@@ -301,7 +307,7 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
 
 def pages_of(kind: str, payload: dict) -> list[str]:
     """The addresses of the pages a container holds, as members or as entries."""
-    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict) and TABLE not in e)]
+    return [*(payload.get("pages") or {}), *(k for s in PAGES if kind == "model" for k, e in (payload.get(s) or {}).items() if isinstance(e, dict) and TABLE not in e and not gives_screen(payload, s, k))]
 
 
 def own_page(kind: str, payload: dict) -> str | None:

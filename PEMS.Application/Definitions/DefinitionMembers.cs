@@ -121,7 +121,7 @@ public static class DefinitionMembers
             if (value is null) target.Remove(unit.Key);
             else target[unit.Key] = value;
             if (target.Count == 0) result.Remove(unit.Section);
-            kept.Add((held ?? ModelSections.KindOf(unit.Section, value)) + " " + unit.Key);
+            kept.Add((held ?? ModelArrangements.KindOf(result, unit.Section, unit.Key, value)) + " " + unit.Key);
         }
         return new(result.ToJsonString(), kept);
     }
@@ -129,6 +129,7 @@ public static class DefinitionMembers
     /// <summary>Takes a definition out of its container, wherever it stands.</summary>
     private static void TakeOut(JsonObject container, string kind, string key)
     {
+        if (kind == DefinitionSections.Screen) return;   // SCRUM-1424: a screen stands in its entry only
         ModelSections.Unfold(container, kind, key);
         var section = DefinitionSections.MemberSection(kind);
         if (container[section] is JsonObject members && members.Remove(key) && members.Count == 0) container.Remove(section);
@@ -261,7 +262,7 @@ public static class DefinitionMembers
         }
         var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
         if (!held.Made) ModelSections.Unfold(current, kind, key);
-        else if (current[parts[0]]?[parts[1]] is null)   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
+        else if (current[parts[0]]?[parts[1]] is null || ModelArrangements.Is(source, held.Pointer))   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
             foreach (var given in DefinitionSections.Expand(containerKind, containerKey, source).Definitions.Where(d => d.Pointer == held.Pointer))
                 TakeOut(current, given.Kind, given.Key);
         if (current[parts[0]] is not JsonObject target) current[parts[0]] = target = new JsonObject();

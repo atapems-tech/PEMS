@@ -39,9 +39,10 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] }
     },
-    "detail": {
+    "views": {
       "reliability-predictive": {
         "title": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" },
+        "layout": "detail-page",
         "permission": "Reliability.View",
         "parts": {
           "content": [
@@ -161,7 +162,24 @@
                 "compute": {
                   "engineStatus": "'READY'",
                   "productionModelStatus": "if(row.validatedModelCount > 0, 'PARTIAL', 'NOT_READY')",
-                  "reason": "if(row.validatedModelCount > 0, text(row.validatedModelCount) + ' مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.', 'هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.')"
+                  "reason": "if(row.validatedModelCount > 0, 'some', 'none')"
+                }
+              },
+              {
+                "texts": {
+                  "reason": {
+                    "of": "reason",
+                    "texts": {
+                      "some": {
+                        "fa": "{validatedModelCount} مدل با شواهد اعتبارسنجی ثبت شده، اما هنوز برای استفاده‌ی تولیدی کامل تایید نشده.",
+                        "en": "{validatedModelCount} model(s) with validation evidence are recorded, but not yet approved for full production use."
+                      },
+                      "none": {
+                        "fa": "هیچ مدل پیش‌بینانه‌ای هنوز با داده‌ی واقعی خرابی/نگهداری اعتبارسنجی نشده - معماری/زیرساخت آماده است، مدل تولیدی آماده نیست.",
+                        "en": "No predictive model is validated with real failure or maintenance data yet: the structure is ready, a production model is not."
+                      }
+                    }
+                  }
                 }
               }
             ]

@@ -32,6 +32,19 @@ public sealed class RebaseliningOptionsTests
     }
 
     [Fact]
+    public async Task A_translated_hero_badge_takes_its_tone_from_the_word_the_record_holds()
+    {
+        var record = Record("Approved", null);
+        var html = await Render("record-view", record with
+        {
+            Values = new Dictionary<string, string?>(record.Values!) { ["statusText"] = "تأییدشده" },
+            Hero = record.Hero! with { Badges = [new RecordHeroBadge { Key = "statusText", ToneField = "status", Tones = new Dictionary<string, string> { ["Approved"] = "success" } }] },
+        });
+        Assert.Contains("pems-ws-pill--success", html);
+        Assert.Contains("تأییدشده", System.Net.WebUtility.HtmlDecode(html));
+    }
+
+    [Fact]
     public async Task A_hero_badge_without_a_map_keeps_its_one_tone()
     {
         var html = await Render("record-view", Record("Approved", null));

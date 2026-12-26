@@ -136,7 +136,7 @@ public sealed class ListsAndFormsShippedTests
     [InlineData("document-register", "status discipline project")]
     public void A_saved_view_of_a_list_still_knows_its_columns(string page, string former)
     {
-        var columns = Objects(ShippedDefinitions.ContainerPayload("screen", "core." + page)).Single(o => o["viewsKey"] is not null)["columns"]!.AsArray().OfType<JsonObject>().ToList();
+        var columns = Objects(ShippedDefinitions.ContainerPayload("model", "documents.item")["list"]![page]!).Single(o => o["viewsKey"] is not null)["columns"]!.AsArray().OfType<JsonObject>().ToList();
         Assert.Equal(former.Split(' ').Order(), columns.Select(c => (string?)c["formerKey"]).OfType<string>().Order());
         Assert.DoesNotContain(columns, c => former.Split(' ').Contains((string?)c["key"]));
     }

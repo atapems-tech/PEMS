@@ -71,40 +71,8 @@
             ],
             "computed": [
               { "name": "key", "expression": "'import-' + text(row.id)" },
-              {
-                "name": "from",
-                "expression": "row['from-status']",
-                "texts": {
-                  "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "Submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "IDC Review": { "fa": "بازبینی IDC", "en": "IDC Review" },
-                  "Checked": { "fa": "بررسی‌شده", "en": "Checked" },
-                  "Approved": { "fa": "تاییدشده", "en": "Approved" },
-                  "Issued": { "fa": "صادرشده", "en": "Issued" },
-                  "Rejected": { "fa": "ردشده", "en": "Rejected" },
-                  "Revise & Resubmit": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & Resubmit" },
-                  "Client Approved": { "fa": "تایید کارفرما", "en": "Client Approved" },
-                  "Archived": { "fa": "بایگانی‌شده", "en": "Archived" },
-                  "Superseded": { "fa": "منسوخ‌شده", "en": "Superseded" }
-                }
-              },
-              {
-                "name": "to",
-                "expression": "row['to-status']",
-                "texts": {
-                  "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "Submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "IDC Review": { "fa": "بازبینی IDC", "en": "IDC Review" },
-                  "Checked": { "fa": "بررسی‌شده", "en": "Checked" },
-                  "Approved": { "fa": "تاییدشده", "en": "Approved" },
-                  "Issued": { "fa": "صادرشده", "en": "Issued" },
-                  "Rejected": { "fa": "ردشده", "en": "Rejected" },
-                  "Revise & Resubmit": { "fa": "اصلاح و ارسال مجدد", "en": "Revise & Resubmit" },
-                  "Client Approved": { "fa": "تایید کارفرما", "en": "Client Approved" },
-                  "Archived": { "fa": "بایگانی‌شده", "en": "Archived" },
-                  "Superseded": { "fa": "منسوخ‌شده", "en": "Superseded" }
-                }
-              },
+              { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
+              { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
               {
                 "name": "title",
                 "expression": "row.action",

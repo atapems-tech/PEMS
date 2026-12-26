@@ -8,8 +8,8 @@
     "en": "Sport activity plan and log"
   },
   "description": {
-    "en": "Sport activity plan and log. Converted from the record type services-sport-activity-plan (SCRUM-1308): its table [mod].[services_sport_activity_plan] moves to [services].[sport-activity-plan] once, with every row.",
-    "fa": "برنامه و گزارش فعالیت ورزشی. برگردانده از نوع رکورد services-sport-activity-plan (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[sport-activity-plan] می‌رود."
+    "en": "Sport activity plan and log.",
+    "fa": "برنامه و گزارش فعالیت ورزشی."
   },
   "payload": {
     "model": {
@@ -82,11 +82,161 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
+    "list": {
+      "services.sport-activity-plan.list": {
+        "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
+        "new": { "fa": "برنامه‌ی فعالیت ورزشی جدید", "en": "New sport activity plan" },
+        "buttons": [
+          { "key": "details", "label": { "fa": "ثبت‌نام‌ها", "en": "Registrations" } },
+          { "key": "log", "label": { "fa": "شرکت‌کننده و هزینه", "en": "Participants and cost" } },
+          "edit"
+        ],
+        "buttonsWidth": 280,
+        "width": 130,
+        "columns": [
+          "number",
+          { "key": "activity-date", "width": 110 },
+          "activity_label",
+          { "key": "discipline_label", "width": 120 },
+          "venue_label",
+          { "key": "occasion", "width": 150 },
+          { "key": "planned-participants", "header": { "fa": "پیش‌بینی", "en": "Planned" }, "width": 90 },
+          { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100 },
+          { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120 },
+          { "key": "status", "width": 150 }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.sport-activity-plan.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "برنامه‌ی فعالیت ورزشی جدید", "en": "New sport activity plan" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "برنامه‌ریزی فعالیت ورزشی", "en": "Plan a sport activity" },
+            "success": { "fa": "برنامه برای مدیر خدمات ارسال شد.", "en": "Plan sent to the services manager." },
+            "redirect": "/services/sport-activity-plan",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "services.sport-activity-plan",
+                  "map": {
+                    "activity-date": "activity-date",
+                    "activity": "activity",
+                    "discipline": "discipline",
+                    "venue": "venue",
+                    "occasion": "occasion",
+                    "planned-participants": "planned-participants",
+                    "planned-cost": "planned-cost",
+                    "note": "note"
+                  },
+                  "required": ["activity-date", "activity"],
+                  "defaults": { "officer": "$user" }
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: برنامه‌ی فعالیت ورزشی", "en": "Edit: sport activity plan" }, "actionKey": "services.sport-activity-plan.edit" },
+        "fields": [
+          "activity-date",
+          "activity",
+          "discipline",
+          "venue",
+          { "name": "occasion", "span": 2 },
+          "planned-participants",
+          { "name": "planned-cost", "kind": "money" },
+          { "name": "note", "span": 2 }
+        ]
+      },
+      "services.sport-activity-plan.log": {
+        "title": { "fa": "ثبت شرکت‌کننده و هزینه", "en": "Record participants and cost" },
+        "warnOnLeave": true,
+        "actionKey": "services.sport-activity-plan.log",
+        "fields": [{ "name": "participants", "required": true }, { "name": "cost", "kind": "money", "required": true }, { "name": "note", "span": 2 }]
+      }
+    },
+    "detail": {
+      "services.sport-activity-plan.detail": {
+        "title": { "fa": "برنامه و گزارش فعالیت ورزشی: ردیف‌ها و جمع", "en": "Sport activity plan and log: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/sport-registration/new?activity={{params.id}}", "text": { "fa": "ثبت‌نام", "en": "Register" } },
+                  { "type": "link", "href": "/services/sport-activity-plan", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع ثبت‌نام", "en": "Registrations in total" },
+                "url": "/d/services.sport-registration.sport-activity-plan-registrations?f.activity={{params.id|url}}",
+                "idField": "accepted",
+                "columns": [
+                  { "key": "accepted", "header": { "fa": "پذیرفته", "en": "Accepted" }, "width": 110, "type": "bool" },
+                  { "key": "registrations", "header": { "fa": "ثبت‌نام", "en": "Registrations" }, "width": 110, "type": "number" },
+                  { "key": "companions", "header": { "fa": "همراهان", "en": "Companions" }, "width": 110, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ثبت‌نام‌ها", "en": "Registrations" },
+                "url": "/d/services.sport-registration?f.activity={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "person-name", "header": { "fa": "شرکت‌کننده", "en": "Participant" }, "width": 170 },
+                  { "key": "unit", "width": 130 },
+                  { "key": "discipline_label", "header": { "fa": "رشته", "en": "Discipline" }, "width": 120 },
+                  { "key": "contact", "header": { "fa": "تماس", "en": "Contact" }, "width": 120 },
+                  { "key": "companions", "header": { "fa": "همراهان", "en": "Companions" }, "width": 90, "type": "number" },
+                  { "key": "accepted", "header": { "fa": "پذیرفته", "en": "Accepted" }, "width": 90, "type": "bool" },
+                  { "key": "note", "width": 160 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "accept", "label": { "fa": "پذیرش", "en": "Accept" }, "url": "/f/services.sport-registration.accept/{id}", "method": "get" },
+                      { "key": "edit", "url": "/services/sport-registration/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.sport-registration.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "services.sport-activity-plan.sport-by-activity": {
         "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک نوع", "en": "Sport activities by type" },
-        "description": { "fa": "فعالیت‌های ورزشی به تفکیک نوع", "en": "Sport activities by type" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -106,7 +256,6 @@
       "services.sport-activity-plan.sport-by-status": {
         "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک وضعیت", "en": "Sport activities by status" },
-        "description": { "fa": "فعالیت‌های ورزشی به تفکیک وضعیت", "en": "Sport activities by status" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -117,7 +266,6 @@
       "services.sport-activity-plan.sport-by-venue": {
         "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک مکان", "en": "Sport activities by venue" },
-        "description": { "fa": "فعالیت‌های ورزشی به تفکیک مکان", "en": "Sport activities by venue" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -132,7 +280,6 @@
       "services.sport-activity-plan.total-sport": {
         "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی (کل)", "en": "Sport activities (total)" },
-        "description": { "fa": "فعالیت‌های ورزشی (کل)", "en": "Sport activities (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -151,7 +298,6 @@
       "services.sport-activity-plan.log": {
         "version": 1,
         "title": { "fa": "ثبت شرکت‌کننده و هزینه", "en": "Record participants and cost" },
-        "description": { "fa": "ثبت شرکت‌کننده و هزینه", "en": "Record participants and cost" },
         "payload": {
           "kind": "handler",
           "handler": "record.update",

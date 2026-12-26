@@ -23,6 +23,25 @@ public static class ConvertedKeys
         return null;
     }
 
+    /// <summary>
+    /// SCRUM-1424: the option source that took the place of the choice list <paramref name="oldKey"/>, so a customised form or page that still names it finds the same choices: <c>m.x.options</c> for
+    /// the list <c>{recordType}-options</c> of a converted record type, <c>m.x.f.options</c> for the list a field with choices names as its <c>formerOptions</c>; null when no model took it over.
+    /// </summary>
+    public static async Task<string?> OptionsNowAsync(IDefinitionStore store, string oldKey, CancellationToken ct = default)
+    {
+        if (await ModelOfRecordTypeAsync(store, DerivedDataSources.RecordTypeOf(DerivedDataSources.Kind, oldKey), ct) is { } model) return model.Key + ".options";
+        var needle = "\"" + oldKey + "\"";
+        foreach (var definition in await store.ListPublishedAsync(SlugKinds.Model, "core", ct))
+            if (definition.PayloadJson.Contains("\"" + FormerOptions + "\"", StringComparison.Ordinal) && definition.PayloadJson.Contains(needle, StringComparison.Ordinal)
+                && JsonNode.Parse(definition.PayloadJson)?["fields"] is JsonArray fields
+                && fields.OfType<JsonObject>().FirstOrDefault(f => (string?)f[FormerOptions] == oldKey) is { } field)
+                return $"{definition.Key}.{(string?)field["slug"]}.options";
+        return null;
+    }
+
+    /// <summary>The input of a field that names the choice list its choices replaced.</summary>
+    public const string FormerOptions = "formerOptions";
+
     /// <summary>The record type a model payload says it was converted from (<c>legacy.recordType</c>); null when it names none.</summary>
     public static string? RecordTypeOf(string payloadJson)
     {

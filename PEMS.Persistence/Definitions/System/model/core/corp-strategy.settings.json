@@ -16,23 +16,26 @@
       "module": "corp-strategy",
       "slug": "settings",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-settings" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-settings", "props": ["titleField", "fields", "permissions"] }
+      "legacy": {
+        "recordType": "corp-strategy-settings",
+        "columns": {
+          "titleFa": "title-fa",
+          "mandatoryTotal": "mandatory-total",
+          "mandatoryShare": "mandatory-share",
+          "watchTotal": "watch-total",
+          "achievedThreshold": "achieved-threshold",
+          "nearThreshold": "near-threshold",
+          "swotAlpha": "swot-alpha"
+        }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.settings", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 48, "key": "corp-strategy-settings-link" },
     "fields": [
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
       {
-        "name": "title",
-        "type": "text",
-        "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" },
-        "maxLength": 400,
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      {
-        "name": "mandatoryTotal",
+        "slug": "mandatory-total",
         "type": "number",
         "title": { "fa": "آستانه‌ی جمع امتیاز برای اعلام الزامی", "en": "Total score for a mandatory notice" },
         "required": true,
@@ -40,7 +43,7 @@
         "max": 21
       },
       {
-        "name": "mandatoryShare",
+        "slug": "mandatory-share",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی سهم وزن کارت برای اعلام الزامی (درصد)", "en": "Scorecard share for a mandatory notice (%)" },
         "precision": 5,
@@ -50,7 +53,7 @@
         "max": 100
       },
       {
-        "name": "watchTotal",
+        "slug": "watch-total",
         "type": "number",
         "title": { "fa": "آستانه‌ی جمع امتیاز برای تحت نظر", "en": "Total score for watch" },
         "required": true,
@@ -58,7 +61,7 @@
         "max": 21
       },
       {
-        "name": "achievedThreshold",
+        "slug": "achieved-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی تحقق (درصد)", "en": "Achieved from (%)" },
         "precision": 5,
@@ -68,7 +71,7 @@
         "max": 120
       },
       {
-        "name": "nearThreshold",
+        "slug": "near-threshold",
         "type": "decimal",
         "title": { "fa": "آستانه‌ی نزدیک به هدف؛ کمتر از آن اقدام اصلاحی (درصد)", "en": "Near target from (%); under it a corrective action" },
         "precision": 5,
@@ -78,7 +81,7 @@
         "max": 120
       },
       {
-        "name": "swotAlpha",
+        "slug": "swot-alpha",
         "type": "decimal",
         "title": { "fa": "سهم اهمیت SWOT در وزن محاسبه‌شده (درصد)", "en": "Share of SWOT importance in the computed weight (%)" },
         "precision": 5,
@@ -88,7 +91,10 @@
         "default": 50
       }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-settings": {
         "title": { "fa": "تنظیمات استراتژی", "en": "Strategy settings" },
@@ -110,8 +116,18 @@
         "rows": {
           "title": { "fa": "ردیف‌های تنظیمات استراتژی", "en": "Strategy settings rows" },
           "description": { "fa": "خواندن جدول تنظیمات استراتژی", "en": "Reads the strategy settings table" },
-          "search": ["title", "titleFa"],
-          "sort": ["title"]
+          "search": ["title", "title-fa"],
+          "sort": ["title"],
+          "as": {
+            "titleFa": "title-fa",
+            "mandatoryTotal": "mandatory-total",
+            "mandatoryShare": "mandatory-share",
+            "watchTotal": "watch-total",
+            "achievedThreshold": "achieved-threshold",
+            "nearThreshold": "near-threshold",
+            "swotAlpha": "swot-alpha",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -124,7 +140,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "تنظیمات استراتژی جدید", "en": "New strategy settings" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: تنظیمات استراتژی", "en": "Edit: Strategy settings" }, "actionKey": "corp-strategy-settings-update", "warnOnLeave": true },
-        "fields": ["title", "titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha"]
+        "fields": ["title", "title-fa", "mandatory-total", "mandatory-share", "watch-total", "achieved-threshold", "near-threshold", "swot-alpha"]
       }
     },
     "detail": {

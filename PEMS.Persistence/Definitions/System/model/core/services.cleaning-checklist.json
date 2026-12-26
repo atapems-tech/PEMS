@@ -8,8 +8,8 @@
     "en": "Cleaning checklist"
   },
   "description": {
-    "en": "Cleaning checklist. Converted from the record type services-cleaning-checklist (SCRUM-1308): its table [mod].[services_cleaning_checklist] moves to [services].[cleaning-checklist] once, with every row.",
-    "fa": "چک‌لیست نظافت. برگردانده از نوع رکورد services-cleaning-checklist (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[cleaning-checklist] می‌رود."
+    "en": "Cleaning checklist.",
+    "fa": "چک‌لیست نظافت."
   },
   "payload": {
     "model": {
@@ -18,75 +18,150 @@
       "titleField": "area",
       "legacy": {
         "recordType": "services-cleaning-checklist",
-        "columns": {
-          "weekStart": "week-start",
-          "staffName": "staff-name"
-        },
-        "views": [
-          {
-            "key": "services-cleaning-checklist"
-          }
-        ]
+        "columns": { "weekStart": "week-start", "staffName": "staff-name" },
+        "views": [{ "key": "services-cleaning-checklist" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.cleaning-checklist",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.cleaning-checklist", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "services", "order": 51, "key": "services-cleaning-checklist" },
     "fields": [
-      {
-        "slug": "week-start",
-        "type": "date",
-        "title": {
-          "fa": "شروع هفته",
-          "en": "Week start"
-        },
-        "required": true
-      },
-      {
-        "slug": "staff-name",
-        "type": "text",
-        "title": {
-          "fa": "نیروی نظافت",
-          "en": "Cleaning staff"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "area",
-        "type": "text",
-        "title": {
-          "fa": "محدوده",
-          "en": "Area"
-        },
-        "maxLength": 150,
-        "required": true
-      },
-      {
-        "slug": "officer",
-        "type": "user",
-        "title": {
-          "fa": "مسئول خدمات عمومی",
-          "en": "General services officer"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
+      { "slug": "week-start", "type": "date", "title": { "fa": "شروع هفته", "en": "Week start" }, "required": true },
+      { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی نظافت", "en": "Cleaning staff" }, "maxLength": 100, "required": true },
+      { "slug": "area", "type": "text", "title": { "fa": "محدوده", "en": "Area" }, "maxLength": 150, "required": true },
+      { "slug": "officer", "type": "user", "title": { "fa": "مسئول خدمات عمومی", "en": "General services officer" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+    ],
+    "list": {
+      "services.cleaning-checklist.list": {
+        "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
+        "new": { "fa": "چک‌لیست نظافت جدید", "en": "New cleaning checklist" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "columns": [
+          { "key": "week-start", "width": 120 },
+          { "key": "staff-name", "width": 160 },
+          { "key": "area", "width": 180 },
+          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" }, "width": 140 }
+        ],
+        "page": {}
       }
-    ]
+    },
+    "form": {
+      "services.cleaning-checklist.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "چک‌لیست نظافت جدید", "en": "New cleaning checklist" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: چک‌لیست نظافت", "en": "Create: Cleaning checklist" },
+            "success": {
+              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+            },
+            "redirect": "/services/cleaning-checklist",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "head",
+                "parameters": {
+                  "recordType": "services.cleaning-checklist",
+                  "map": { "week-start": "week-start", "staff-name": "staff-name", "area": "area", "note": "note" },
+                  "required": ["week-start", "staff-name", "area"],
+                  "defaults": { "officer": "$user" }
+                }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "items",
+                "parameters": {
+                  "recordType": "services.cleaning-checklist-line",
+                  "source": { "recordType": "services.cleaning-item", "order": "display-order" },
+                  "map": { "id": "item", "display-order": "item-order" },
+                  "parent": "checklist"
+                },
+                "values": { "parentId": "step:head.id" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: چک‌لیست نظافت", "en": "Edit: Cleaning checklist" }, "actionKey": "services.cleaning-checklist.edit" },
+        "fields": ["week-start", "staff-name", { "name": "area", "span": 2 }, { "name": "note", "span": 2 }]
+      }
+    },
+    "detail": {
+      "services.cleaning-checklist.detail": {
+        "title": { "fa": "چک‌لیست نظافت: ردیف‌ها و جمع", "en": "Cleaning checklist: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/cleaning-checklist-line/new?checklist={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/cleaning-checklist", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.cleaning-checklist-line.cleaning-checklist-totals?f.checklist={{params.id|url}}",
+                "idField": "checklist",
+                "columns": [
+                  { "key": "items", "header": { "fa": "اقلام (هر کدام ۷ روز)", "en": "Items (x 7 days possible)" }, "width": 180, "type": "number" },
+                  { "key": "done-days", "header": { "fa": "روزهای انجام‌شده", "en": "Days done" }, "width": 140, "type": "number" },
+                  { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.cleaning-checklist-line?f.checklist={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },
+                  { "key": "sat", "header": { "fa": "شنبه", "en": "Sat" }, "width": 70, "type": "bool" },
+                  { "key": "sun", "header": { "fa": "یکشنبه", "en": "Sun" }, "width": 70, "type": "bool" },
+                  { "key": "mon", "header": { "fa": "دوشنبه", "en": "Mon" }, "width": 70, "type": "bool" },
+                  { "key": "tue", "header": { "fa": "سه‌شنبه", "en": "Tue" }, "width": 70, "type": "bool" },
+                  { "key": "wed", "header": { "fa": "چهارشنبه", "en": "Wed" }, "width": 70, "type": "bool" },
+                  { "key": "thu", "header": { "fa": "پنجشنبه", "en": "Thu" }, "width": 70, "type": "bool" },
+                  { "key": "fri", "header": { "fa": "جمعه", "en": "Fri" }, "width": 70, "type": "bool" },
+                  { "key": "done-days", "header": { "fa": "روزهای انجام", "en": "Days done" }, "width": 100, "type": "number" },
+                  { "key": "done-pct", "header": { "fa": "درصد انجام", "en": "Done %" }, "width": 100, "type": "number" },
+                  { "key": "remarks", "header": { "fa": "ملاحظات", "en": "Remarks" }, "width": 200 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/cleaning-checklist-line/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.cleaning-checklist-line.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 }

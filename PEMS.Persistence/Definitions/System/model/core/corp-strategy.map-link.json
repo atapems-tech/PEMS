@@ -16,25 +16,27 @@
       "module": "corp-strategy",
       "slug": "map-link",
       "titleField": "logic",
-      "legacy": { "recordType": "corp-strategy-map-link" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-map-link", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "corp-strategy-map-link", "columns": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa" } },
+      "origin": { "kind": "model", "key": "corp-strategy.map-link", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 36, "key": "corp-strategy-map-link-link" },
     "fields": [
+      { "slug": "from-objective", "type": "lookup", "title": { "fa": "از هدف", "en": "From objective" }, "target": "corp-strategy.objective", "required": true },
+      { "slug": "to-objective", "type": "lookup", "title": { "fa": "به هدف", "en": "To objective" }, "target": "corp-strategy.objective", "required": true },
       {
-        "name": "fromObjectiveId",
-        "type": "lookup",
-        "title": { "fa": "از هدف", "en": "From objective" },
-        "target": "corp-strategy-objective",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
+        "slug": "logic",
+        "type": "text",
+        "title": { "fa": "منطق علّی (انگلیسی)", "en": "Cause-effect logic (English)" },
+        "multiline": true,
+        "maxLength": 2000,
+        "twin": "logic-fa"
       },
-      { "name": "toObjectiveId", "type": "lookup", "title": { "fa": "به هدف", "en": "To objective" }, "target": "corp-strategy-objective", "required": true },
-      { "name": "logic", "type": "text", "title": { "fa": "منطق علّی (انگلیسی)", "en": "Cause-effect logic (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "logicFa", "type": "text", "title": { "fa": "منطق علّی (فارسی)", "en": "Cause-effect logic (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "logic-fa", "type": "text", "title": { "fa": "منطق علّی (فارسی)", "en": "Cause-effect logic (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-map-link": {
         "title": { "fa": "پیوند نقشه‌ی استراتژی", "en": "Strategy map link" },
@@ -46,9 +48,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های پیوند نقشه‌ی استراتژی", "en": "Strategy map link rows" },
           "description": { "fa": "خواندن جدول پیوند نقشه‌ی استراتژی", "en": "Reads the strategy map link table" },
-          "search": ["fromObjectiveId"],
-          "sort": ["fromObjectiveId"],
-          "lookups": { "fromObjectiveName": "fromObjectiveId.title", "toObjectiveName": "toObjectiveId.title" }
+          "search": ["from-objective"],
+          "sort": ["from-objective"],
+          "lookups": { "fromObjectiveName": "from-objective.title", "toObjectiveName": "to-objective.title" },
+          "as": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa", "isActive": "is-active" }
         }
       }
     },
@@ -61,7 +64,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "پیوند نقشه‌ی استراتژی جدید", "en": "New strategy map link" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پیوند نقشه‌ی استراتژی", "en": "Edit: Strategy map link" }, "actionKey": "corp-strategy-map-link-update", "warnOnLeave": true },
-        "fields": ["fromObjectiveId", "toObjectiveId", "logic", "logicFa"]
+        "fields": ["from-objective", "to-objective", "logic", "logic-fa"]
       }
     },
     "detail": {

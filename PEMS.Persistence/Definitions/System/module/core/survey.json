@@ -33,21 +33,6 @@
         "survey.response"
       ],
       "screens": [
-        "survey.answer.form",
-        "survey.answer.list",
-        "survey.campaign-question.form",
-        "survey.campaign-question.list",
-        "survey.campaign.detail",
-        "survey.campaign.form",
-        "survey.campaign.list",
-        "survey.question.form",
-        "survey.question.list",
-        "survey.questionnaire.detail",
-        "survey.questionnaire.form",
-        "survey.questionnaire.list",
-        "survey.response.detail",
-        "survey.response.form",
-        "survey.response.list",
         "survey.results"
       ]
     },

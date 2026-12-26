@@ -8,77 +8,122 @@
     "en": "Questionnaires"
   },
   "description": {
-    "en": "Questionnaires. Converted from the record type survey-questionnaire (SCRUM-1270): its table [mod].[survey_questionnaire] moves to [survey].[questionnaire] once, with every row.",
-    "fa": "پرسشنامه‌ها. برگردانده از نوع رکورد survey-questionnaire (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[questionnaire] می‌رود."
+    "en": "Questionnaires.",
+    "fa": "پرسشنامه‌ها."
   },
   "payload": {
     "model": {
       "module": "survey",
       "slug": "questionnaire",
       "titleField": "title",
-      "legacy": {
-        "recordType": "survey-questionnaire",
-        "columns": {
-          "titleFa": "title-fa",
-          "descriptionFa": "description-fa"
-        },
-        "views": [
-          {
-            "key": "survey-questionnaire"
-          }
-        ]
-      },
-      "origin": {
-        "kind": "model",
-        "key": "survey.questionnaire",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "legacy": { "recordType": "survey-questionnaire", "columns": { "titleFa": "title-fa", "descriptionFa": "description-fa" }, "views": [{ "key": "survey-questionnaire" }] },
+      "origin": { "kind": "model", "key": "survey.questionnaire", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "title-fa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان فارسی",
-          "en": "Persian title"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "maxLength": 1000,
-        "multiline": true
-      },
-      {
-        "slug": "description-fa",
-        "type": "text",
-        "title": {
-          "fa": "شرح فارسی",
-          "en": "Persian description"
-        },
-        "maxLength": 1000,
-        "multiline": true
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 200, "required": true },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "multiline": true },
+      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح فارسی", "en": "Persian description" }, "maxLength": 1000, "multiline": true }
+    ],
+    "list": {
+      "survey.questionnaire.list": {
+        "title": { "fa": "پرسشنامه‌ها", "en": "Questionnaires" },
+        "new": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" },
+        "columns": ["title", "title-fa"],
+        "buttons": ["new", "open", "edit"],
+        "sort": "title",
+        "openLabel": { "fa": "پرسش‌ها و روند", "en": "Questions and trend" }
       }
-    ]
+    },
+    "form": {
+      "survey.questionnaire.form": {
+        "title": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" },
+        "description": {
+          "fa": "پرسشنامه‌ی جدید / ویرایش: پرسشنامه (یک فرم، حالت ایجاد و ویرایش، در پنجره)",
+          "en": "New questionnaire / Edit: questionnaire (one form, create and edit modes, in a dialog)"
+        },
+        "afterSave": "list",
+        "titles": { "create": { "fa": "پرسشنامه‌ی جدید", "en": "New questionnaire" }, "edit": { "fa": "ویرایش: پرسشنامه", "en": "Edit: questionnaire" } },
+        "openIn": "dialog"
+      }
+    },
+    "detail": {
+      "survey.questionnaire.detail": {
+        "title": { "fa": "پرسشنامه: پرسش‌ها و روند", "en": "Questionnaire: questions and trend" },
+        "page": { "permission": "survey.questionnaire.write" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/survey/question/new?questionnaire={{params.id}}", "text": { "fa": "افزودن پرسش", "en": "Add a question" } },
+                  { "type": "link", "href": "/survey/questionnaire", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "questions",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "questions",
+                "title": { "fa": "پرسش‌ها", "en": "Questions" },
+                "url": "/d/survey.question?f.questionnaire={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item-order", "header": { "fa": "ترتیب", "en": "Order" }, "width": 70, "type": "number" },
+                  { "key": "text", "header": { "fa": "پرسش", "en": "Question" }, "width": 280 },
+                  { "key": "text-fa", "header": { "fa": "پرسش فارسی", "en": "Persian question" }, "width": 280 },
+                  { "key": "kind_label", "header": { "fa": "نوع", "en": "Kind" }, "width": 120 },
+                  { "key": "group-name", "header": { "fa": "گروه", "en": "Group" }, "width": 120 },
+                  { "key": "scale-max", "header": { "fa": "مقیاس", "en": "Scale" }, "width": 80, "type": "number" },
+                  { "key": "weight", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/survey/question/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/survey.question.delete",
+                        "method": "post",
+                        "confirm": {
+                          "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند.",
+                          "en": "Delete this question? Campaigns already created keep their own copy."
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "trend",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "trend",
+                "title": { "fa": "روند به تفکیک دوره", "en": "Trend by campaign" },
+                "url": "/d/survey.answer.results-by-campaign?f.questionnaire={{params.id|url}}",
+                "idField": "campaign",
+                "columns": [
+                  { "key": "campaignName", "header": { "fa": "دوره", "en": "Campaign" }, "width": 240 },
+                  { "key": "answers", "header": { "fa": "پاسخ‌ها", "en": "Answers" }, "width": 90, "type": "number" },
+                  { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
+                  { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 }

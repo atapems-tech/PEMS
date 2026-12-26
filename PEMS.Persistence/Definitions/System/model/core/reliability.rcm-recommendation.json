@@ -48,13 +48,35 @@
       },
       { "slug": "strategy", "type": "lookup", "title": { "en": "Strategy", "fa": "استراتژی" }, "target": "maintenance.strategy", "required": true },
       { "slug": "decision", "type": "lookup", "title": { "en": "RCM decision", "fa": "تصمیم RCM" }, "target": "reliability.rcm-decision" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 100, "required": true },
+      {
+        "slug": "reason",
+        "type": "text",
+        "title": { "en": "Reason", "fa": "دلیل" },
+        "maxLength": 100,
+        "required": true,
+        "choices": [
+          { "slug": "repeat-failure", "value": "RepeatFailure", "title": { "fa": "خرابی تکراری", "en": "Repeat failure" } },
+          { "slug": "high-failure-frequency", "value": "HighFailureFrequency", "title": { "fa": "خرابی پرتعداد", "en": "Frequent failures" } },
+          { "slug": "high-downtime", "value": "HighDowntime", "title": { "fa": "توقف زیاد", "en": "High downtime" } }
+        ]
+      },
       { "slug": "evidence", "type": "text", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true, "maxLength": 4000, "required": true },
       { "slug": "repeat-failure-count", "type": "number", "title": { "en": "Repeat failures", "fa": "خرابی تکراری" } },
       { "slug": "failure-count", "type": "number", "title": { "en": "Failures in the window", "fa": "خرابی در بازه" } },
       { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime (hours)", "fa": "توقف (ساعت)" }, "precision": 18, "scale": 2 },
       { "slug": "window-days", "type": "number", "title": { "en": "Window (days)", "fa": "بازه (روز)" }, "required": true },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "PENDING" },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "maxLength": 30,
+        "default": "PENDING",
+        "choices": [
+          { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
+          { "slug": "rejected", "value": "REJECTED", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } },
       { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
@@ -66,9 +88,10 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
       "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
     },
-    "detail": {
+    "list": {
       "reliability-rcm-feedback": {
         "title": { "en": "RCM feedback", "fa": "بازخورد RCM" },
+        "layout": "detail-page",
         "permission": "Reliability.View",
         "parts": {
           "content": [
@@ -78,20 +101,9 @@
               "inputs": {
                 "id": "rcm-filters",
                 "resetUrl": "/p/reliability-rcm-feedback",
-                "fields": [
-                  {
-                    "name": "status",
-                    "label": { "en": "Status", "fa": "وضعیت" },
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "PENDING", "label": { "en": "Pending", "fa": "در انتظار" } },
-                      { "value": "ACCEPTED", "label": { "en": "Accepted", "fa": "پذیرفته‌شده" } },
-                      { "value": "REJECTED", "label": { "en": "Rejected", "fa": "ردشده" } }
-                    ]
-                  }
-                ]
-              }
+                "fields": [{ "name": "status", "label": { "en": "Status", "fa": "وضعیت" }, "kind": "select", "value": "{{params.status}}" }]
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.rcm-recommendation.status.options", "valueField": "value" }] }
             },
             {
               "id": "generate",
@@ -129,13 +141,13 @@
                   { "key": "equipmentTagNumber", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 140 },
                   { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
                   { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
-                  { "key": "triggerReason", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
+                  { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
                   { "key": "evidence", "header": { "en": "Evidence", "fa": "شواهد" }, "width": 260 },
                   { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100, "type": "number" },
                   { "key": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130, "type": "number" },
                   { "key": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
                   { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100, "type": "number" },
-                  { "key": "status", "width": 110 },
+                  { "key": "statusText", "header": { "fa": "وضعیت", "en": "Status" }, "width": 110 },
                   { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
                   { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
                   { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
@@ -211,7 +223,11 @@
               "reviewedBy": "reviewed-by",
               "reviewedAt": "reviewed-at",
               "reviewNotes": "review-notes"
-            }
+            },
+            "computed": [
+              { "name": "statusText", "expression": "row.status", "texts": "reliability.rcm-recommendation.status" },
+              { "name": "reasonText", "expression": "row.reason", "texts": "reliability.rcm-recommendation.reason" }
+            ]
           },
           "rcm-evidence-due": {
             "title": {
@@ -245,7 +261,7 @@
                   "compute": {
                     "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
                     "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
-                    "reasons": "if(row.failures >= 2, 'RepeatFailure,', '') + if(row.failures >= 3, 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= 24, 'HighDowntime', '')"
+                    "reasons": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '') + if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
                   }
                 },
                 { "split": { "column": "reasons", "as": "reason" } },
@@ -254,14 +270,39 @@
                 { "where": "isEmpty(row.pending)" },
                 {
                   "compute": {
-                    "evidence": "if(row.reason == 'RepeatFailure', text(row.failures) + ' occurrences of this failure mode within 90 days, including at least one pair 90 days or less apart.', if(row.reason == 'HighFailureFrequency', text(row.failures) + ' qualifying failures recorded in the last 90 days (threshold: 3).', text(round(row.downtime, 1)) + ' hours of recorded downtime in the last 90 days (threshold: 24h).'))"
+                    "windowDays": "settings['reliability.settings']['window-days']",
+                    "gapDays": "settings['reliability.settings']['repeat-gap-days']",
+                    "frequent": "settings['reliability.settings']['frequent-failures-min']",
+                    "high": "settings['reliability.settings']['downtime-hours-high']",
+                    "hours": "round(row.downtime, 1)"
+                  }
+                },
+                {
+                  "texts": {
+                    "evidence": {
+                      "of": "reason",
+                      "texts": {
+                        "RepeatFailure": {
+                          "fa": "این مد خرابی در {windowDays} روز گذشته {failures} بار رخ داده و دست‌کم دو رخداد {gapDays} روز یا کمتر از هم فاصله دارند.",
+                          "en": "{failures} occurrences of this failure mode within {windowDays} days, including at least one pair {gapDays} days or less apart."
+                        },
+                        "HighFailureFrequency": {
+                          "fa": "{failures} خرابی در {windowDays} روز گذشته ثبت شده است (آستانه: {frequent}).",
+                          "en": "{failures} qualifying failures recorded in the last {windowDays} days (threshold: {frequent})."
+                        },
+                        "HighDowntime": {
+                          "fa": "{hours} ساعت توقف در {windowDays} روز گذشته ثبت شده است (آستانه: {high} ساعت).",
+                          "en": "{hours} hours of recorded downtime in the last {windowDays} days (threshold: {high}h)."
+                        }
+                      }
+                    }
                   }
                 }
               ]
             }
           },
           "rcm-window-by-equipment": {
-            "title": { "en": "Failures of the last 90 days per equipment", "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز" },
+            "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز", "en": "Failures of the evidence window per equipment" },
             "permission": "Reliability.View",
             "provider": "rows-pipeline",
             "source": "rcm-window-failures",
@@ -269,7 +310,7 @@
             "stages": [{ "group": { "by": ["equipmentId"], "measures": { "failures": { "calc": "count" }, "downtime": { "calc": "sum", "of": "downtimeHours" } } } }]
           },
           "rcm-window-by-mode": {
-            "title": { "en": "Failures of the last 90 days per equipment and failure mode", "fa": "خرابی‌های ۹۰ روز گذشته به تفکیک تجهیز و مد خرابی" },
+            "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز و مد خرابی", "en": "Failures of the evidence window per equipment and failure mode" },
             "permission": "Reliability.View",
             "provider": "rows-pipeline",
             "source": "rcm-window-failures",
@@ -293,12 +334,12 @@
             "as": { "strategyId": "strategy" }
           },
           "rcm-window-failures": {
-            "title": { "en": "Failures of the last 90 days", "fa": "خرابی‌های ۹۰ روز گذشته" },
+            "title": { "fa": "خرابی‌های بازه‌ی شواهد", "en": "Failures of the evidence window" },
             "permission": "Reliability.View",
             "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
-            "stages": [{ "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()" }]
+            "stages": [{ "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" }]
           }
         },
         "actions": {
@@ -321,10 +362,10 @@
                     "strategy": "row.strategyId",
                     "reason": "row.reason",
                     "evidence": "row.evidence",
-                    "repeat-failure-count": "if(row.failures >= 2, row.failures, null)",
+                    "repeat-failure-count": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], row.failures, null)",
                     "failure-count": "row.failures",
                     "downtime-hours": "row.downtime",
-                    "window-days": "90",
+                    "window-days": "row.windowDays",
                     "status": "'PENDING'",
                     "generated-date": "now()"
                   }

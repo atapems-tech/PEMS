@@ -39,9 +39,6 @@
       ],
       "screens": [
         "core.asset-details",
-        "core.criticality-assessment-dashboard",
-        "core.criticality-assessment-details",
-        "core.criticality-assessments",
         "core.efla",
         "core.equipment-passport",
         "core.instrument-passport",
@@ -918,7 +915,12 @@
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": { "recordType": "organization.discipline", "label": "name", "model": "assets.equipment", "field": "discipline" }
+          "parameters": {
+            "recordType": "organization.discipline",
+            "label": "name",
+            "model": "assets.equipment",
+            "field": "discipline"
+          }
         }
       },
       "equipment-options": {
@@ -934,7 +936,12 @@
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": { "recordType": "assets.equipment", "byGrant": true, "label": "tag-number", "activeOnly": false }
+          "parameters": {
+            "recordType": "assets.equipment",
+            "byGrant": true,
+            "label": "tag-number",
+            "activeOnly": false
+          }
         }
       },
       "equipment-project-options": {
@@ -950,7 +957,12 @@
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": { "recordType": "core.project", "label": "project-name", "model": "assets.equipment", "field": "project" }
+          "parameters": {
+            "recordType": "core.project",
+            "label": "project-name",
+            "model": "assets.equipment",
+            "field": "project"
+          }
         }
       }
     },

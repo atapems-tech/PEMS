@@ -40,8 +40,34 @@
     "fields": [
       { "slug": "permit-a", "type": "lookup", "title": { "fa": "مجوز نخست", "en": "First permit" }, "target": "permits.permit", "required": true },
       { "slug": "permit-b", "type": "lookup", "title": { "fa": "مجوز دوم", "en": "Second permit" }, "target": "permits.permit", "required": true },
-      { "slug": "basis", "type": "text", "title": { "fa": "مبنای تعارض", "en": "Conflict basis" }, "required": true },
-      { "slug": "severity", "type": "text", "title": { "fa": "شدت", "en": "Severity" }, "required": true },
+      {
+        "slug": "basis",
+        "type": "text",
+        "title": { "fa": "مبنای تعارض", "en": "Conflict basis" },
+        "required": true,
+        "choices": [
+          {
+            "slug": "same-equipment-same-functional-location",
+            "value": "Same Equipment + Same Functional Location",
+            "title": { "fa": "تجهیز و مکان عملکردی یکسان", "en": "Same equipment and functional location" }
+          },
+          { "slug": "same-equipment", "value": "Same Equipment", "title": { "fa": "تجهیز یکسان", "en": "Same equipment" } },
+          { "slug": "same-functional-location", "value": "Same Functional Location", "title": { "fa": "مکان عملکردی یکسان", "en": "Same functional location" } },
+          { "slug": "manually-raised", "value": "Manually raised", "title": { "fa": "ثبت دستی", "en": "Raised by hand" } }
+        ]
+      },
+      {
+        "slug": "severity",
+        "type": "text",
+        "title": { "fa": "شدت", "en": "Severity" },
+        "required": true,
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "unknown", "value": "Unknown", "title": { "fa": "نامعلوم", "en": "Unknown" } }
+        ]
+      },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       {
         "slug": "raised-by",
@@ -102,7 +128,7 @@
         "save": {
           "title": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
           "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.AcceptRisk",
           "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
           "steps": [
@@ -188,7 +214,7 @@
         "save": {
           "title": { "en": "Confirm a conflict", "fa": "تأیید تعارض" },
           "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Confirm",
           "stepUp": { "resource": "Simops", "action": "Confirm" },
           "steps": [
@@ -260,7 +286,7 @@
         "save": {
           "title": { "en": "Record a conflict", "fa": "ثبت تعارض" },
           "success": { "en": "The conflict was recorded.", "fa": "تعارض ثبت شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Create",
           "steps": [
             {
@@ -357,6 +383,7 @@
               },
               "values": { "a": "field:permitId", "b": "field:otherPermitId", "basis": "step:basis.basis", "severity": "step:basis.severity" }
             },
+            { "as": "words", "handler": "values.compute", "parameters": { "texts": { "first": { "fa": "ثبت اولیه‌ی تعارض", "en": "First record of the conflict" } } } },
             {
               "as": "history",
               "handler": "record.create",
@@ -366,7 +393,7 @@
                 "map": { "conflict": "simops-conflict", "to": "to-status", "by": "changed-by", "reason": "reason" },
                 "defaults": { "changed-date": "$now" }
               },
-              "values": { "conflict": "step:made.id", "to": "literal:Potential", "by": "context:employeeId", "reason": "literal:ثبت اولیه‌ی تعارض" }
+              "values": { "conflict": "step:made.id", "to": "literal:Potential", "by": "context:employeeId", "reason": "step:words.first" }
             }
           ]
         },
@@ -383,7 +410,7 @@
         "save": {
           "title": { "en": "Resolve a conflict", "fa": "رفع تعارض" },
           "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Resolve",
           "stepUp": { "resource": "Simops", "action": "Resolve" },
           "steps": [
@@ -490,22 +517,16 @@
               { "name": "raisedByName", "field": "raised-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
             ],
             "computed": [
-              {
-                "name": "statusText",
-                "expression": "row.state",
-                "texts": {
-                  "potential": { "fa": "Potential", "en": "Potential" },
-                  "confirmed": { "fa": "Confirmed", "en": "Confirmed" },
-                  "resolved": { "fa": "Resolved", "en": "Resolved" },
-                  "accepted-risk": { "fa": "AcceptedRisk", "en": "AcceptedRisk" }
-                }
-              },
+              { "name": "statusWord", "expression": "row.state", "texts": "permits.simops-conflict.state.stored" },
+              { "name": "statusText", "expression": "row.state", "texts": "permits.simops-conflict.state" },
+              { "name": "basisText", "expression": "row.basis", "texts": "permits.simops-conflict.basis" },
+              { "name": "severityText", "expression": "row.severity", "texts": "permits.simops-conflict.severity" },
               {
                 "name": "notes",
                 "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''"
               }
             ],
-            "as": { "permitA": "permit-a", "permitB": "permit-b", "status": "statusText", "raisedBy": "raisedByName" }
+            "as": { "permitA": "permit-a", "permitB": "permit-b", "status": "statusWord", "raisedBy": "raisedByName" }
           }
         }
       },
@@ -532,8 +553,11 @@
                   "otherPermit": "otherPermit",
                   "otherPermitId": "otherPermitId",
                   "basis": "basis",
+                  "basisText": "basisText",
                   "severity": "severity",
+                  "severityText": "severityText",
                   "status": "status",
+                  "statusText": "statusText",
                   "raisedBy": "raisedBy",
                   "notes": "notes"
                 }

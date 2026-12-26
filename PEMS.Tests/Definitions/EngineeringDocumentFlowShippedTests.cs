@@ -151,7 +151,8 @@ public sealed class EngineeringDocumentFlowShippedTests
         var letter = effects.Single(e => (string?)e["kind"] == "create-record");
         Assert.Equal(("correspondence.letter", "related-document", "'Internal'", "'High'"),
             ((string?)letter["model"], (string?)letter["field"], (string?)letter["values"]!["letter-type"], (string?)letter["values"]!["priority"]));
-        Assert.Contains(stage, (string)letter["values"]!["subject"]!);
+        Assert.StartsWith("fillTokens(step.texts.subject,", (string)letter["values"]!["subject"]!);
+        Assert.Contains(stage, (string)letter["texts"]!["subject"]!["en"]!);
     }
 
     [Fact]
@@ -171,7 +172,7 @@ public sealed class EngineeringDocumentFlowShippedTests
     {
         var steps = Steps("eng-doc-client-response");
         Assert.Equal("Document.RecordClientResponse", (string?)ShippedDefinitions.Payload("action", "eng-doc-client-response")["permission"]);
-        var refusals = steps.Single(s => (string?)s["handler"] == "values.compute")["parameters"]!["refuse"]!.AsArray().Select(r => (string)r!["when"]!).ToArray();
+        var refusals = steps.Single(s => s["parameters"]?["refuse"] is not null)["parameters"]!["refuse"]!.AsArray().Select(r => (string)r!["when"]!).ToArray();
         Assert.Equal(["values.type != 'Incoming'", "!isEmpty(values.of) and text(values.of) != text(values.id)", "!(upper(trim(values.code)) in ['A', 'B', 'C', 'D'])"], refusals);
         foreach (var slug in new[] { "client-approve", "client-return" })
         {

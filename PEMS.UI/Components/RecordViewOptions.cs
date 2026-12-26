@@ -48,6 +48,8 @@ public sealed record RecordHeroBadge
     public string Tone { get; init; } = "neutral";
     /// <summary>SCRUM-889: the tone by value (<c>Approved</c> to success, <c>Rejected</c> to danger); a value without an entry uses <see cref="Tone"/>.</summary>
     public IReadOnlyDictionary<string, string>? Tones { get; init; }
+    /// <summary>SCRUM-1426: for a badge that shows a translated text: the record property whose value picks the tone; empty = the value shown (as the toneField of a grid column).</summary>
+    public string? ToneField { get; init; }
 }
 
 public sealed record RecordHeroAction

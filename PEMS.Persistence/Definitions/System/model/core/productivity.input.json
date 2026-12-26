@@ -8,8 +8,8 @@
     "en": "Improvement input"
   },
   "description": {
-    "en": "One register of every improvement input and its screening decision. Converted from the record type productivity-input (SCRUM-1307): its table [mod].[productivity_input] moves to [productivity].[input] once, with every row.",
-    "fa": "ثبت واحد همه‌ی ورودی‌های بهبود و تصمیم غربال آن‌ها. برگردانده از نوع رکورد productivity-input (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[input] می‌رود."
+    "en": "One register of every improvement input and its screening decision.",
+    "fa": "ثبت واحد همه‌ی ورودی‌های بهبود و تصمیم غربال آن‌ها."
   },
   "payload": {
     "model": {
@@ -66,6 +66,33 @@
           "message": { "en": "Give the reason of a referral or a rejection.", "fa": "دلیل ارجاع یا رد را بنویسید." }
         }
       ]
+    },
+    "list": {
+      "productivity.input.list": {
+        "title": { "fa": "ورودی‌های بهبود", "en": "Improvement inputs" },
+        "new": { "fa": "ورودی بهبود جدید", "en": "New improvement input" },
+        "columns": ["code", "input-date", "source-choice", "unit", "decision", "project"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.input.form": {
+        "afterSave": "list",
+        "id": "productivity.input.form",
+        "cancelUrl": "/productivity/input",
+        "create": { "title": { "en": "New improvement input", "fa": "ورودی بهبود جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit improvement input", "fa": "ویرایش ورودی بهبود" }, "warnOnLeave": true },
+        "fields": [
+          "input-date",
+          "source-choice",
+          "unit",
+          "description",
+          "decision",
+          { "name": "reason", "requiredWhen": "values.decision == 'referred' or values.decision == 'rejected'" },
+          "project"
+        ]
+      }
     },
     "sources": {
       "productivity.input.by-decision": {

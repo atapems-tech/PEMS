@@ -80,7 +80,7 @@ public sealed class EveryModelEditedTests
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
-                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User));
+                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
             if (fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
                 await TryAsync("type", () => _studio.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
         }
@@ -128,7 +128,13 @@ public sealed class EveryModelEditedTests
             foreach (var (list, entry) in (stored["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray columns && columns.Any(c => DefinitionStudio.NameOf(c) == "trial-word")))
             {
                 var given = made[$"/list/{list}"].ToList();
-                var page = given.Single(d => d.Kind is "page" or "component").PayloadJson;
+                var shown = given.Single(d => d.Kind is "page" or "component" or DefinitionSections.Screen);
+                var page = shown.PayloadJson;
+                if (shown.Kind == DefinitionSections.Screen && JsonNode.Parse(page)!["page"] is null)   // it arranges the derived list, which heads its columns and reads its rows by the model
+                {
+                    if (JsonNode.Parse(page)!["fields"]!.AsArray().Any(f => (string?)f == "trial-word")) Done.Add("list shows"); else Refused.Add($"{kind} {key}, list {list} does not show the new column: {page}");
+                    continue;
+                }
                 var rows = (entry!["rows"] as JsonObject)?["fields"] is JsonArray ? given.Where(d => d.Kind == "data-source").Any(d => d.PayloadJson.Contains("\"trial-word\"", StringComparison.Ordinal)) : true;
                 if (rows && Regex.IsMatch(page, "\"key\":\"trial-word\",\"header\":\\{[^}]*\"Trial word\"")) Done.Add("list shows"); else Refused.Add($"{kind} {key}, list {list} does not show the new column: {page}");
             }

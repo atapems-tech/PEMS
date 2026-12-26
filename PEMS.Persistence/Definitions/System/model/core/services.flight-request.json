@@ -8,8 +8,8 @@
     "en": "Flight register"
   },
   "description": {
-    "en": "Flight register. Converted from the record type services-flight-request (SCRUM-1308): its table [mod].[services_flight_request] moves to [services].[flight-request] once, with every row.",
-    "fa": "ثبت پرواز. برگردانده از نوع رکورد services-flight-request (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[flight-request] می‌رود."
+    "en": "Flight register.",
+    "fa": "ثبت پرواز."
   },
   "payload": {
     "model": {
@@ -102,11 +102,48 @@
         }
       ]
     },
+    "list": {
+      "services.flight-request.list": {
+        "title": { "fa": "ثبت پرواز", "en": "Flight register" },
+        "new": { "fa": "ثبت پرواز", "en": "New flight" },
+        "buttons": ["edit"],
+        "buttonsWidth": 160,
+        "width": 120,
+        "columns": [
+          { "key": "register-date", "header": { "fa": "تاریخ ثبت", "en": "Registered" } },
+          { "key": "person", "width": 150 },
+          { "key": "person-group_label", "width": 150 },
+          { "key": "traveller_label", "width": 110 },
+          { "key": "route", "width": 180 },
+          "flight-date",
+          "result_label",
+          { "key": "quota-period", "header": { "fa": "دوره‌ی سهمیه", "en": "Quota period" } }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.flight-request.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ثبت پرواز", "en": "New flight" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.flight-request.create" },
+        "edit": { "title": { "fa": "ویرایش: ثبت پرواز", "en": "Edit: Flight register" }, "actionKey": "services.flight-request.edit" },
+        "fields": [
+          "person",
+          "person-group",
+          "traveller",
+          "route",
+          "flight-date",
+          "external-request-no",
+          "result",
+          { "name": "quota-period", "label": { "fa": "دوره‌ی سهمیه", "en": "Quota period" } },
+          "notes"
+        ]
+      }
+    },
     "sources": {
       "services.flight-request.flights-by-result": {
         "version": 1,
         "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
-        "description": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -117,7 +154,6 @@
       "services.flight-request.total-flights": {
         "version": 1,
         "title": { "fa": "پروازها (کل)", "en": "Flights (total)" },
-        "description": { "fa": "پروازها (کل)", "en": "Flights (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",

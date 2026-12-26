@@ -36,6 +36,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "sort": Columns(node, at, descending: true); return;
             case "limit": if (!IsRowCount(node)) errors.WrongType(at, $"limit is a whole number from 1 to {MaxRows}."); return;
             case "select": Renames(node, at); return;
+            case "stages": errors.Expect(node, n => Slug.IsValid(EntityJson.Str(n)), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
             case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
         }

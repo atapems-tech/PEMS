@@ -81,9 +81,10 @@
         },
         {
           "on": "create",
-          "when": "diffDays(values['to-date'], values['from-date']) > 180",
+          "when": "diffDays(values['to-date'], values['from-date']) > settings['delegation-days-max']",
+          "settings": "correspondence.settings",
           "field": "to-date",
-          "message": { "fa": "یک تفویض حداکثر ۱۸۰ روز می‌تواند باشد.", "en": "A delegation can last at most 180 days." }
+          "message": { "fa": "یک تفویض حداکثر {settings.delegation-days-max} روز می‌تواند باشد.", "en": "A delegation can last at most {settings.delegation-days-max} days." }
         },
         {
           "on": "create",

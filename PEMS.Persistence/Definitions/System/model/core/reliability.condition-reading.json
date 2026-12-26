@@ -12,18 +12,11 @@
     "en": "One reading of a condition monitoring point, on the table ConditionReadings; the workbook import of readings (reading-import) runs on the generic staged import."
   },
   "payload": {
-    "model": {
-      "module": "reliability",
-      "slug": "condition-reading",
-      "titleField": "reading-date"
-    },
+    "model": { "module": "reliability", "slug": "condition-reading", "titleField": "reading-date" },
     "storage": {
       "adopt": {
         "entity": "ConditionReading",
-        "table": {
-          "name": "ConditionReadings",
-          "key": "ConditionReadingId"
-        },
+        "table": { "name": "ConditionReadings", "key": "ConditionReadingId" },
         "columns": {
           "point": "ConditionMonitoringPointId",
           "reading-date": "ReadingDate",
@@ -38,13 +31,7 @@
           "instrument": "InstrumentId",
           "recorded-by": "RecordedBy"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
@@ -52,254 +39,105 @@
       {
         "slug": "point",
         "type": "lookup",
-        "title": {
-          "fa": "نقطه‌ی پایش",
-          "en": "Monitoring point"
-        },
+        "title": { "fa": "نقطه‌ی پایش", "en": "Monitoring point" },
         "target": "entity:ConditionMonitoringPoint",
         "targetLabel": "Tag",
         "labelWith": "model",
         "required": true
       },
-      {
-        "slug": "reading-date",
-        "type": "datetime",
-        "title": {
-          "fa": "تاریخ قرائت",
-          "en": "Reading date"
-        },
-        "required": true
-      },
-      {
-        "slug": "value",
-        "type": "decimal",
-        "title": {
-          "fa": "مقدار",
-          "en": "Value"
-        },
-        "precision": 18,
-        "scale": 2,
-        "required": true
-      },
+      { "slug": "reading-date", "type": "datetime", "title": { "fa": "تاریخ قرائت", "en": "Reading date" }, "required": true },
+      { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "precision": 18, "scale": 2, "required": true },
       {
         "slug": "source",
         "type": "text",
-        "title": {
-          "fa": "منبع",
-          "en": "Source"
-        },
-        "default": "Manual"
+        "title": { "fa": "منبع", "en": "Source" },
+        "default": "Manual",
+        "choices": [
+          { "slug": "manual", "value": "Manual", "title": { "fa": "دستی", "en": "Manual" } },
+          { "slug": "route", "value": "Route", "title": { "fa": "مسیر بازدید", "en": "Route" } },
+          { "slug": "online", "value": "Online", "title": { "fa": "برخط", "en": "Online" } },
+          { "slug": "import", "value": "Import", "title": { "fa": "ورود از فایل", "en": "Import" } }
+        ]
       },
-      {
-        "slug": "provenance",
-        "type": "text",
-        "title": {
-          "fa": "منشأ داده",
-          "en": "Provenance"
-        },
-        "default": "OBSERVED"
-      },
-      {
-        "slug": "is-alarm",
-        "type": "bool",
-        "title": {
-          "fa": "هشدار",
-          "en": "Alarm"
-        }
-      },
+      { "slug": "provenance", "type": "text", "title": { "fa": "منشأ داده", "en": "Provenance" }, "default": "OBSERVED" },
+      { "slug": "is-alarm", "type": "bool", "title": { "fa": "هشدار", "en": "Alarm" } },
       {
         "slug": "evaluation-profile",
         "type": "lookup",
-        "title": {
-          "fa": "پروفایل ارزیابی",
-          "en": "Evaluation profile"
-        },
+        "title": { "fa": "پروفایل ارزیابی", "en": "Evaluation profile" },
         "target": "entity:EvaluationProfile",
         "targetLabel": "Name",
         "labelWith": "model"
       },
-      {
-        "slug": "evaluation-profile-version",
-        "type": "number",
-        "title": {
-          "fa": "نسخه‌ی پروفایل ارزیابی",
-          "en": "Evaluation profile version"
-        }
-      },
+      { "slug": "evaluation-profile-version", "type": "number", "title": { "fa": "نسخه‌ی پروفایل ارزیابی", "en": "Evaluation profile version" } },
       {
         "slug": "evaluation-status",
         "type": "text",
-        "title": {
-          "fa": "وضعیت ارزیابی",
-          "en": "Evaluation status"
-        },
+        "title": { "fa": "وضعیت ارزیابی", "en": "Evaluation status" },
         "maxLength": 30,
-        "default": "NotEvaluated"
+        "default": "NotEvaluated",
+        "choices": [
+          { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
+          { "slug": "warning", "value": "Warning", "title": { "fa": "هشدار", "en": "Warning" } },
+          { "slug": "alarm", "value": "Alarm", "title": { "fa": "آلارم", "en": "Alarm" } },
+          { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } },
+          {
+            "slug": "requires-engineering-review",
+            "value": "RequiresEngineeringReview",
+            "title": { "fa": "نیازمند بازبینی مهندسی", "en": "Requires engineering review" }
+          },
+          { "slug": "not-evaluated", "value": "NotEvaluated", "title": { "fa": "ارزیابی‌نشده", "en": "Not evaluated" } }
+        ]
       },
-      {
-        "slug": "notes",
-        "type": "text",
-        "title": {
-          "fa": "یادداشت",
-          "en": "Notes"
-        },
-        "multiline": true
-      },
+      { "slug": "notes", "type": "text", "title": { "fa": "یادداشت", "en": "Notes" }, "multiline": true },
       {
         "slug": "instrument",
         "type": "lookup",
-        "title": {
-          "en": "Instrument",
-          "fa": "ابزار"
-        },
+        "title": { "en": "Instrument", "fa": "ابزار" },
         "target": "entity:Instrument",
         "targetLabel": "LoopNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "recorded-by",
-        "type": "text",
-        "title": {
-          "en": "Recorded by",
-          "fa": "ثبت‌کننده"
-        },
-        "maxLength": 200
-      }
+      { "slug": "recorded-by", "type": "text", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
     ],
     "access": {
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          },
-          {
-            "permission": "Reliability.View"
-          }
-        ]
-      },
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "gates": {
-        "record": {
-          "permission": "Reliability.Edit"
-        },
-        "markReview": {
-          "permission": "Reliability.Edit"
-        }
-      }
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "Reliability.View" }] },
+      "everyone": ["read", "create", "edit"],
+      "gates": { "record": { "permission": "Reliability.Edit" }, "markReview": { "permission": "Reliability.Edit" } }
     },
     "import": {
       "reading-import": {
-        "label": {
-          "fa": "قرائت‌های وضعیت",
-          "en": "condition reading"
-        },
+        "label": { "fa": "قرائت‌های وضعیت", "en": "condition reading" },
         "stage": {
           "file": "file",
           "folder": "reliability/reading-imports",
           "maxRows": 5000,
           "mappingVersion": "condition-reading-v1",
-          "sheets": {
-            "mode": "first"
-          },
-          "header": {
-            "detect": {
-              "scan": 6,
-              "keys": [
-                "tag",
-                "date",
-                "value",
-                "point"
-              ],
-              "match": "contains"
-            }
-          },
+          "sheets": { "mode": "first" },
+          "header": { "detect": { "scan": 6, "keys": ["tag", "date", "value", "point"], "match": "contains" } },
           "columns": {
-            "equipment-tag": [
-              "equipmenttag",
-              "tag",
-              "tagnumber",
-              "equipment"
-            ],
-            "point": [
-              "pointtag",
-              "point",
-              "monitoringpoint",
-              "cmpoint"
-            ],
-            "reading-date": [
-              "readingdate",
-              "date",
-              "measurementdate"
-            ],
-            "value": [
-              "value",
-              "reading",
-              "measurementvalue"
-            ],
-            "source": [
-              "source"
-            ],
-            "notes": [
-              "notes",
-              "remarks",
-              "description"
-            ]
+            "equipment-tag": ["equipmenttag", "tag", "tagnumber", "equipment"],
+            "point": ["pointtag", "point", "monitoringpoint", "cmpoint"],
+            "reading-date": ["readingdate", "date", "measurementdate"],
+            "value": ["value", "reading", "measurementvalue"],
+            "source": ["source"],
+            "notes": ["notes", "remarks", "description"]
           },
-          "transient": [
-            "equipment-tag"
-          ],
-          "skipRowWhen": {
-            "allBlank": [
-              "equipment-tag",
-              "point",
-              "reading-date"
-            ]
-          },
-          "required": [
-            "equipment-tag",
-            "point",
-            "reading-date",
-            "value"
-          ],
-          "normalizers": {
-            "value": "number",
-            "source": "trim",
-            "notes": "trim"
-          },
+          "transient": ["equipment-tag"],
+          "skipRowWhen": { "allBlank": ["equipment-tag", "point", "reading-date"] },
+          "required": ["equipment-tag", "point", "reading-date", "value"],
+          "normalizers": { "value": "number", "source": "trim", "notes": "trim" },
           "invalidFirst": true,
-          "identityKey": [
-            "point",
-            "reading-date"
-          ],
+          "identityKey": ["point", "reading-date"],
           "inFileDuplicate": "warn",
           "lookups": {
             "point": {
-              "match": [
-                "code"
-              ],
+              "match": ["code"],
               "code": "Tag",
               "name": "Tag",
               "parent": "EquipmentId",
-              "parentCode": {
-                "entity": "Equipment",
-                "code": "TagNumber",
-                "source": "equipment-tag"
-              }
+              "parentCode": { "entity": "Equipment", "code": "TagNumber", "source": "equipment-tag" }
             }
           },
           "statuses": {
@@ -312,23 +150,12 @@
           },
           "fill": {
             "read": [
-              {
-                "as": "point",
-                "entity": "ConditionMonitoringPoint",
-                "id": "values.point"
-              },
-              {
-                "as": "profile",
-                "entity": "EvaluationProfile",
-                "id": "point.EvaluationProfileId"
-              },
+              { "as": "point", "entity": "ConditionMonitoringPoint", "id": "values.point" },
+              { "as": "profile", "entity": "EvaluationProfile", "id": "point.EvaluationProfileId" },
               {
                 "as": "limit",
                 "entity": "EvaluationLimit",
-                "where": {
-                  "EvaluationProfileId": "profile.EvaluationProfileId",
-                  "IsActive": true
-                },
+                "where": { "EvaluationProfileId": "profile.EvaluationProfileId", "IsActive": true },
                 "band": {
                   "value": "values.value",
                   "low": "LowValue",
@@ -336,12 +163,7 @@
                   "lowInclusive": "LowInclusive",
                   "highInclusive": "HighInclusive",
                   "by": "Status",
-                  "order": [
-                    "Critical",
-                    "Alarm",
-                    "Warning",
-                    "Normal"
-                  ]
+                  "order": ["Critical", "Alarm", "Warning", "Normal"]
                 }
               }
             ],
@@ -360,10 +182,7 @@
             "read": "ConditionReadingImport.View"
           }
         },
-        "success": {
-          "fa": "فایل برای بازبینی مرحله‌بندی شد.",
-          "en": "The workbook was staged for review."
-        },
+        "success": { "fa": "فایل برای بازبینی مرحله‌بندی شد.", "en": "The workbook was staged for review." },
         "back": "/p/reading-import"
       }
     }

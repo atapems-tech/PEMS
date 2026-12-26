@@ -455,7 +455,8 @@ public static class RecordRules
         {
             if (await registry.GetAsync(key, ct) is not { } st) continue;
             var names = RecordFields.All(st);
-            var found = await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;", [], names, ct);
+            // without SQL Server there is no table of a model, so nobody has saved these settings
+            var found = !db.Database.IsSqlServer() ? [] : await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;", [], names, ct);
             if (found.Count == 1) settings[key] = found[0];
             else if (st.Singleton && Unsaved(st) is { } shipped) settings[key] = shipped;
         }

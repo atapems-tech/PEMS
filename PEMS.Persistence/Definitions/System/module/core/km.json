@@ -37,6 +37,7 @@
         "km.key-knowledge",
         "km.lesson",
         "km.lesson-score",
+        "km.limits",
         "km.question",
         "km.rejection-reason",
         "km.round",
@@ -54,15 +55,18 @@
         "km.suggestion"
       ],
       "screens": [
-        "km.dashboard",
-        "km.interview-view",
-        "km.key-employee-view",
-        "km.lesson-view",
-        "km.suggestion-view",
-        "km.transfer-plan-view"
+        "km.dashboard"
       ]
     },
-    "menu": { "title": {"en": "Knowledge management", "fa": "مدیریت دانش"}, "icon": "bi-mortarboard", "order": 950, "hidden": true },
+    "menu": {
+      "title": {
+        "en": "Knowledge management",
+        "fa": "مدیریت دانش"
+      },
+      "icon": "bi-mortarboard",
+      "order": 950,
+      "hidden": true
+    },
     "permissions": {
       "km-access": {
         "version": 1,
@@ -344,7 +348,8 @@
             {
               "key": "km-category",
               "list": "km-category",
-              "recordType": "km-category",
+              "recordType": "km.category",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -352,7 +357,7 @@
                   "values": {
                     "code": "DK-01",
                     "title": "Operations and production",
-                    "titleFa": "بهره‌برداری و تولید",
+                    "title-fa": "بهره‌برداری و تولید",
                     "priority": 1
                   }
                 },
@@ -361,7 +366,7 @@
                   "values": {
                     "code": "DK-02",
                     "title": "Maintenance and reliability",
-                    "titleFa": "نگهداری و قابلیت اطمینان",
+                    "title-fa": "نگهداری و قابلیت اطمینان",
                     "priority": 1
                   }
                 },
@@ -370,7 +375,7 @@
                   "values": {
                     "code": "DK-03",
                     "title": "Engineering and projects",
-                    "titleFa": "مهندسی و پروژه",
+                    "title-fa": "مهندسی و پروژه",
                     "priority": 2
                   }
                 },
@@ -379,7 +384,7 @@
                   "values": {
                     "code": "DK-04",
                     "title": "Health, safety and environment",
-                    "titleFa": "ایمنی، بهداشت و محیط‌زیست",
+                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
                     "priority": 3
                   }
                 },
@@ -388,7 +393,7 @@
                   "values": {
                     "code": "DK-05",
                     "title": "Supply, commerce and sales",
-                    "titleFa": "تأمین، بازرگانی و فروش",
+                    "title-fa": "تأمین، بازرگانی و فروش",
                     "priority": 2
                   }
                 },
@@ -397,7 +402,7 @@
                   "values": {
                     "code": "DK-06",
                     "title": "Laboratory and quality control",
-                    "titleFa": "آزمایشگاه و کنترل کیفیت",
+                    "title-fa": "آزمایشگاه و کنترل کیفیت",
                     "priority": 2
                   }
                 },
@@ -406,7 +411,7 @@
                   "values": {
                     "code": "DK-07",
                     "title": "Information technology and systems",
-                    "titleFa": "فناوری اطلاعات و سامانه‌ها",
+                    "title-fa": "فناوری اطلاعات و سامانه‌ها",
                     "priority": 3
                   }
                 },
@@ -415,7 +420,7 @@
                   "values": {
                     "code": "DK-08",
                     "title": "People and learning",
-                    "titleFa": "منابع انسانی و یادگیری",
+                    "title-fa": "منابع انسانی و یادگیری",
                     "priority": 3
                   }
                 },
@@ -424,7 +429,7 @@
                   "values": {
                     "code": "DK-09",
                     "title": "Finance and legal",
-                    "titleFa": "مالی و حقوقی",
+                    "title-fa": "مالی و حقوقی",
                     "priority": 3
                   }
                 },
@@ -433,7 +438,7 @@
                   "values": {
                     "code": "DK-10",
                     "title": "Excellence, productivity and change",
-                    "titleFa": "تعالی، بهره‌وری و تحول",
+                    "title-fa": "تعالی، بهره‌وری و تحول",
                     "priority": 2
                   }
                 }
@@ -442,7 +447,8 @@
             {
               "key": "km-criterion",
               "list": "km-criterion",
-              "recordType": "km-criterion",
+              "recordType": "km.criterion",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -450,8 +456,8 @@
                   "values": {
                     "code": "SC-1",
                     "title": "Economic saving",
-                    "titleFa": "صرفه‌ی اقتصادی",
-                    "maxScore": 32
+                    "title-fa": "صرفه‌ی اقتصادی",
+                    "max-score": 32
                   }
                 },
                 {
@@ -459,8 +465,8 @@
                   "values": {
                     "code": "SC-2",
                     "title": "Product and service quality",
-                    "titleFa": "کیفیت محصول و خدمت",
-                    "maxScore": 20
+                    "title-fa": "کیفیت محصول و خدمت",
+                    "max-score": 20
                   }
                 },
                 {
@@ -468,8 +474,8 @@
                   "values": {
                     "code": "SC-3",
                     "title": "Better work processes",
-                    "titleFa": "بهبود فرآیندهای کاری",
-                    "maxScore": 20
+                    "title-fa": "بهبود فرآیندهای کاری",
+                    "max-score": 20
                   }
                 },
                 {
@@ -477,8 +483,8 @@
                   "values": {
                     "code": "SC-4",
                     "title": "Health, safety and environment",
-                    "titleFa": "ایمنی، بهداشت و محیط‌زیست",
-                    "maxScore": 20
+                    "title-fa": "ایمنی، بهداشت و محیط‌زیست",
+                    "max-score": 20
                   }
                 },
                 {
@@ -486,8 +492,8 @@
                   "values": {
                     "code": "SC-5",
                     "title": "Teamwork and working conditions",
-                    "titleFa": "کار گروهی و شرایط کار",
-                    "maxScore": 12
+                    "title-fa": "کار گروهی و شرایط کار",
+                    "max-score": 12
                   }
                 },
                 {
@@ -495,8 +501,8 @@
                   "values": {
                     "code": "SC-6",
                     "title": "Completeness and feasibility",
-                    "titleFa": "کامل و قابل‌اجرا بودن",
-                    "maxScore": 12
+                    "title-fa": "کامل و قابل‌اجرا بودن",
+                    "max-score": 12
                   }
                 },
                 {
@@ -504,8 +510,8 @@
                   "values": {
                     "code": "SC-7",
                     "title": "Beyond job duties",
-                    "titleFa": "فراتر از وظایف شغلی",
-                    "maxScore": 10
+                    "title-fa": "فراتر از وظایف شغلی",
+                    "max-score": 10
                   }
                 }
               ]
@@ -513,7 +519,8 @@
             {
               "key": "km-exit-check",
               "list": "km-exit-check",
-              "recordType": "km-exit-check",
+              "recordType": "km.exit-check",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -521,8 +528,8 @@
                   "values": {
                     "code": "KC-1",
                     "title": "Knowledge documents handed over",
-                    "titleFa": "مستندات دانش تحویل شده است",
-                    "displayOrder": 10
+                    "title-fa": "مستندات دانش تحویل شده است",
+                    "display-order": 10
                   }
                 },
                 {
@@ -530,8 +537,8 @@
                   "values": {
                     "code": "KC-2",
                     "title": "Successor named and briefed",
-                    "titleFa": "جانشین تعیین و توجیه شده است",
-                    "displayOrder": 20
+                    "title-fa": "جانشین تعیین و توجیه شده است",
+                    "display-order": 20
                   }
                 },
                 {
@@ -539,8 +546,8 @@
                   "values": {
                     "code": "KC-3",
                     "title": "Evidence of transfer recorded",
-                    "titleFa": "شواهد انتقال ثبت شده است",
-                    "displayOrder": 30
+                    "title-fa": "شواهد انتقال ثبت شده است",
+                    "display-order": 30
                   }
                 }
               ]
@@ -963,7 +970,8 @@
             {
               "key": "km-question",
               "list": "km-question",
-              "recordType": "km-question",
+              "recordType": "km.question",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -971,8 +979,8 @@
                   "values": {
                     "code": "IQ-1",
                     "title": "What are your key tasks and decisions?",
-                    "titleFa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
-                    "displayOrder": 10
+                    "title-fa": "وظایف و تصمیم‌های کلیدی شما چیست؟",
+                    "display-order": 10
                   }
                 },
                 {
@@ -980,8 +988,8 @@
                   "values": {
                     "code": "IQ-2",
                     "title": "Which warning signs do you watch for?",
-                    "titleFa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
-                    "displayOrder": 20
+                    "title-fa": "به چه نشانه‌های هشداری توجه می‌کنید؟",
+                    "display-order": 20
                   }
                 },
                 {
@@ -989,8 +997,8 @@
                   "values": {
                     "code": "IQ-3",
                     "title": "What are the most common problems and their fixes?",
-                    "titleFa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
-                    "displayOrder": 30
+                    "title-fa": "رایج‌ترین مشکلات و راه‌حل‌هایشان چیست؟",
+                    "display-order": 30
                   }
                 },
                 {
@@ -998,8 +1006,8 @@
                   "values": {
                     "code": "IQ-4",
                     "title": "Which exceptions are not in the procedures?",
-                    "titleFa": "چه استثناهایی در روش‌ها نیامده است؟",
-                    "displayOrder": 40
+                    "title-fa": "چه استثناهایی در روش‌ها نیامده است؟",
+                    "display-order": 40
                   }
                 },
                 {
@@ -1007,8 +1015,8 @@
                   "values": {
                     "code": "IQ-5",
                     "title": "Which informal contacts are needed to get things done?",
-                    "titleFa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
-                    "displayOrder": 50
+                    "title-fa": "چه ارتباط‌های غیررسمی برای انجام کار لازم است؟",
+                    "display-order": 50
                   }
                 },
                 {
@@ -1016,8 +1024,8 @@
                   "values": {
                     "code": "IQ-6",
                     "title": "Which knowledge should be documented first?",
-                    "titleFa": "کدام دانش باید زودتر مستند شود؟",
-                    "displayOrder": 60
+                    "title-fa": "کدام دانش باید زودتر مستند شود؟",
+                    "display-order": 60
                   }
                 }
               ]
@@ -1025,7 +1033,8 @@
             {
               "key": "km-rejection-reason",
               "list": "km-rejection-reason",
-              "recordType": "km-rejection-reason",
+              "recordType": "km.rejection-reason",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
@@ -1033,7 +1042,7 @@
                   "values": {
                     "code": "duplicate",
                     "title": "Duplicate or already in progress",
-                    "titleFa": "تکراری یا در دست اجرا"
+                    "title-fa": "تکراری یا در دست اجرا"
                   }
                 },
                 {
@@ -1041,7 +1050,7 @@
                   "values": {
                     "code": "not-feasible",
                     "title": "Not feasible",
-                    "titleFa": "غیرقابل‌اجرا"
+                    "title-fa": "غیرقابل‌اجرا"
                   }
                 },
                 {
@@ -1049,7 +1058,7 @@
                   "values": {
                     "code": "no-economic-case",
                     "title": "No economic justification",
-                    "titleFa": "فاقد توجیه اقتصادی"
+                    "title-fa": "فاقد توجیه اقتصادی"
                   }
                 },
                 {
@@ -1057,7 +1066,7 @@
                   "values": {
                     "code": "own-duty",
                     "title": "Part of the author's own job",
-                    "titleFa": "جزو وظیفه‌ی ارائه‌دهنده"
+                    "title-fa": "جزو وظیفه‌ی ارائه‌دهنده"
                   }
                 },
                 {
@@ -1065,7 +1074,7 @@
                   "values": {
                     "code": "expired",
                     "title": "More than three months after referral",
-                    "titleFa": "بیش از سه ماه پس از ارجاع"
+                    "title-fa": "بیش از سه ماه پس از ارجاع"
                   }
                 },
                 {
@@ -1073,7 +1082,7 @@
                   "values": {
                     "code": "critique-only",
                     "title": "Critique without a solution",
-                    "titleFa": "صرفاً انتقادی بدون راه‌حل"
+                    "title-fa": "صرفاً انتقادی بدون راه‌حل"
                   }
                 },
                 {
@@ -1081,7 +1090,7 @@
                   "values": {
                     "code": "out-of-scope",
                     "title": "Outside the organisation's field",
-                    "titleFa": "خارج از حوزه‌ی کاری سازمان"
+                    "title-fa": "خارج از حوزه‌ی کاری سازمان"
                   }
                 }
               ]
@@ -1089,7 +1098,8 @@
             {
               "key": "km-sample-1-critical-items",
               "list": "km-sample-1-critical-items",
-              "recordType": "km-critical-item",
+              "recordType": "km.critical-item",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1098,20 +1108,20 @@
                   "values": {
                     "code": "KN-DEMO-01",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "categoryId": "DK-01",
+                    "unit-fa": "واحد الف",
+                    "category": "DK-01",
                     "title": "Start-up sequence of the main line after a long stop",
-                    "titleFa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
+                    "title-fa": "توالی راه‌اندازی خط اصلی پس از توقف طولانی",
                     "description": "Sample description of the knowledge: start-up sequence of the main line after a long stop.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
-                    "knowledgeType": "Tacit",
-                    "knowledgeTypeFa": "ضمنی",
+                    "description-fa": "شرح نمونه‌ی دانش: توالی راه‌اندازی خط اصلی پس از توقف طولانی.",
+                    "knowledge-type": "Tacit",
+                    "knowledge-type-fa": "ضمنی",
                     "importance": 5,
-                    "lossProbability": 4,
-                    "lossRisk": 20,
+                    "loss-probability": 4,
+                    "loss-risk": 20,
                     "priority": 1,
-                    "mapStatus": "Identified",
-                    "mapStatusFa": "شناسایی‌شده"
+                    "map-status": "Identified",
+                    "map-status-fa": "شناسایی‌شده"
                   }
                 },
                 {
@@ -1119,20 +1129,20 @@
                   "values": {
                     "code": "KN-DEMO-02",
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
-                    "categoryId": "DK-02",
+                    "unit-fa": "واحد ب",
+                    "category": "DK-02",
                     "title": "Vibration diagnosis of rotating equipment",
-                    "titleFa": "عیب‌یابی ارتعاش تجهیزات دوار",
+                    "title-fa": "عیب‌یابی ارتعاش تجهیزات دوار",
                     "description": "Sample description of the knowledge: vibration diagnosis of rotating equipment.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
-                    "knowledgeType": "Tacit",
-                    "knowledgeTypeFa": "ضمنی",
+                    "description-fa": "شرح نمونه‌ی دانش: عیب‌یابی ارتعاش تجهیزات دوار.",
+                    "knowledge-type": "Tacit",
+                    "knowledge-type-fa": "ضمنی",
                     "importance": 4,
-                    "lossProbability": 3,
-                    "lossRisk": 12,
+                    "loss-probability": 3,
+                    "loss-risk": 12,
                     "priority": 2,
-                    "mapStatus": "Documented",
-                    "mapStatusFa": "مستندشده"
+                    "map-status": "Documented",
+                    "map-status-fa": "مستندشده"
                   }
                 },
                 {
@@ -1140,20 +1150,20 @@
                   "values": {
                     "code": "KN-DEMO-03",
                     "unit": "Unit C",
-                    "unitFa": "واحد ج",
-                    "categoryId": "DK-05",
+                    "unit-fa": "واحد ج",
+                    "category": "DK-05",
                     "title": "Qualifying an alternative supplier for a spare part",
-                    "titleFa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
+                    "title-fa": "صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه",
                     "description": "Sample description of the knowledge: qualifying an alternative supplier for a spare part.",
-                    "descriptionFa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
-                    "knowledgeType": "Explicit",
-                    "knowledgeTypeFa": "صریح",
+                    "description-fa": "شرح نمونه‌ی دانش: صلاحیت‌سنجی تأمین‌کننده‌ی جایگزین برای یک قطعه.",
+                    "knowledge-type": "Explicit",
+                    "knowledge-type-fa": "صریح",
                     "importance": 3,
-                    "lossProbability": 2,
-                    "lossRisk": 6,
+                    "loss-probability": 2,
+                    "loss-risk": 6,
                     "priority": 3,
-                    "mapStatus": "Identified",
-                    "mapStatusFa": "شناسایی‌شده"
+                    "map-status": "Identified",
+                    "map-status-fa": "شناسایی‌شده"
                   }
                 }
               ]
@@ -1161,7 +1171,8 @@
             {
               "key": "km-sample-2-key-employees",
               "list": "km-sample-2-key-employees",
-              "recordType": "km-key-employee",
+              "recordType": "km.key-employee",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1170,16 +1181,16 @@
                   "values": {
                     "code": "KE-DEMO-01",
                     "person": "demo.keyemployee",
-                    "jobTitle": "Senior shift supervisor (sample)",
-                    "jobTitleFa": "سرپرست ارشد شیفت (نمونه)",
+                    "job-title": "Senior shift supervisor (sample)",
+                    "job-title-fa": "سرپرست ارشد شیفت (نمونه)",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "exitYear": 1406,
-                    "remainingYears": 1,
-                    "transferPriority": 1,
+                    "unit-fa": "واحد الف",
+                    "exit-year": 1406,
+                    "remaining-years": 1,
+                    "transfer-priority": 1,
                     "successor": "demo.successor",
-                    "transferStatus": "InProgress",
-                    "transferStatusFa": "در جریان"
+                    "transfer-status": "InProgress",
+                    "transfer-status-fa": "در جریان"
                   }
                 }
               ]
@@ -1187,15 +1198,16 @@
             {
               "key": "km-sample-3-key-knowledge",
               "list": "km-sample-3-key-knowledge",
-              "recordType": "km-key-knowledge",
+              "recordType": "km.key-knowledge",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "KK-DEMO-01",
                   "values": {
-                    "keyEmployeeId": "KE-DEMO-01",
-                    "criticalItemId": "KN-DEMO-01"
+                    "key-employee": "KE-DEMO-01",
+                    "critical-item": "KN-DEMO-01"
                   }
                 }
               ]
@@ -1203,7 +1215,8 @@
             {
               "key": "km-sample-4-lessons",
               "list": "km-sample-4-lessons",
-              "recordType": "km-lesson",
+              "recordType": "km.lesson",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1212,21 +1225,21 @@
                   "values": {
                     "code": "LL-DEMO-01",
                     "subject": "Check spare seals before a planned stop",
-                    "subjectFa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
+                    "subject-fa": "بررسی آب‌بندهای یدکی پیش از توقف برنامه‌ریزی‌شده",
                     "experience": "During a sample planned stop the work waited two days for seals that were assumed to be in stock.",
-                    "experienceFa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
+                    "experience-fa": "در یک توقف برنامه‌ریزی‌شده‌ی نمونه، کار دو روز منتظر آب‌بندهایی ماند که گمان می‌شد در انبار است.",
                     "lesson": "Confirm critical spares physically one week before any planned stop.",
-                    "lessonFa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
+                    "lesson-fa": "قطعات یدکی حیاتی را یک هفته پیش از هر توقف برنامه‌ریزی‌شده به‌صورت فیزیکی بررسی کنید.",
                     "kind": "Problem",
-                    "kindFa": "مسئله",
-                    "sourceKind": "Shutdown",
-                    "sourceKindFa": "توقف برنامه‌ریزی‌شده",
+                    "kind-fa": "مسئله",
+                    "source-kind": "Shutdown",
+                    "source-kind-fa": "توقف برنامه‌ریزی‌شده",
                     "impact": 3,
                     "repeatability": 3,
                     "rank": 9,
-                    "categoryId": "DK-02",
+                    "category": "DK-02",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف"
+                    "unit-fa": "واحد الف"
                   }
                 },
                 {
@@ -1234,21 +1247,21 @@
                   "values": {
                     "code": "LL-DEMO-02",
                     "subject": "Short daily handover note between shifts",
-                    "subjectFa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
+                    "subject-fa": "یادداشت کوتاه تحویل روزانه بین شیفت‌ها",
                     "experience": "A sample team used a five-line handover note and repeated questions between shifts dropped.",
-                    "experienceFa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
+                    "experience-fa": "یک تیم نمونه از یادداشت تحویل پنج‌خطی استفاده کرد و پرسش‌های تکراری بین شیفت‌ها کم شد.",
                     "lesson": "Use a fixed five-line handover template at every shift change.",
-                    "lessonFa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
+                    "lesson-fa": "در هر تعویض شیفت از قالب ثابت پنج‌خطی تحویل استفاده کنید.",
                     "kind": "BestPractice",
-                    "kindFa": "بهترین روش",
-                    "sourceKind": "ProblemSolving",
-                    "sourceKindFa": "حل مسئله",
+                    "kind-fa": "بهترین روش",
+                    "source-kind": "ProblemSolving",
+                    "source-kind-fa": "حل مسئله",
                     "impact": 2,
                     "repeatability": 3,
                     "rank": 6,
-                    "categoryId": "DK-01",
+                    "category": "DK-01",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف"
+                    "unit-fa": "واحد الف"
                   }
                 }
               ]
@@ -1256,7 +1269,8 @@
             {
               "key": "km-sample-5-bank-items",
               "list": "km-sample-5-bank-items",
-              "recordType": "km-bank-item",
+              "recordType": "km.bank-item",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1265,17 +1279,17 @@
                   "values": {
                     "code": "KB-DEMO-01",
                     "title": "Planned stop spare-parts checklist (sample)",
-                    "titleFa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
-                    "categoryId": "DK-02",
-                    "itemKind": "Lesson",
-                    "itemKindFa": "درس‌آموخته",
+                    "title-fa": "چک‌لیست قطعات یدکی توقف برنامه‌ریزی‌شده (نمونه)",
+                    "category": "DK-02",
+                    "item-kind": "Lesson",
+                    "item-kind-fa": "درس‌آموخته",
                     "unit": "Unit A",
-                    "unitFa": "واحد الف",
-                    "accessLevel": "Internal",
-                    "accessLevelFa": "داخلی",
+                    "unit-fa": "واحد الف",
+                    "access-level": "Internal",
+                    "access-level-fa": "داخلی",
                     "origin": "LL-DEMO-01",
-                    "itemStatus": "Published",
-                    "itemStatusFa": "منتشرشده"
+                    "item-status": "Published",
+                    "item-status-fa": "منتشرشده"
                   }
                 }
               ]
@@ -1283,7 +1297,8 @@
             {
               "key": "km-sample-6-suggestions",
               "list": "km-sample-6-suggestions",
-              "recordType": "km-suggestion",
+              "recordType": "km.suggestion",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
@@ -1292,32 +1307,32 @@
                   "values": {
                     "code": "SG-DEMO-01",
                     "kind": "Suggestion",
-                    "kindFa": "پیشنهاد",
+                    "kind-fa": "پیشنهاد",
                     "channel": "Electronic",
-                    "channelFa": "سامانه",
+                    "channel-fa": "سامانه",
                     "anonymous": false,
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
+                    "unit-fa": "واحد ب",
                     "title": "Reuse cleaned filter housings",
-                    "titleFa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
-                    "currentSituation": "Sample current situation.",
-                    "currentSituationFa": "وضع موجود نمونه.",
+                    "title-fa": "استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده",
+                    "current-situation": "Sample current situation.",
+                    "current-situation-fa": "وضع موجود نمونه.",
                     "proposal": "Sample proposal: reuse cleaned filter housings.",
-                    "proposalFa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
+                    "proposal-fa": "پیشنهاد نمونه: استفاده‌ی مجدد از بدنه‌ی فیلترهای تمیزشده.",
                     "quantitative": true,
-                    "costBefore": 120,
-                    "costAfter": 70,
-                    "yearlyQuantity": 200,
-                    "otherSaving": 0,
-                    "runningCost": 1000,
+                    "cost-before": 120,
+                    "cost-after": 70,
+                    "yearly-quantity": 200,
+                    "other-saving": 0,
+                    "running-cost": 1000,
                     "investment": 3000,
                     "confidence": 0.8,
-                    "grossSaving": 10000,
-                    "netSaving": 9000,
-                    "adjustedSaving": 7200.0,
-                    "paybackMonths": 5.0,
-                    "horizonSaving": 18600.0,
-                    "savingScore": 16
+                    "gross-saving": 10000,
+                    "net-saving": 9000,
+                    "adjusted-saving": 7200.0,
+                    "payback-months": 5.0,
+                    "horizon-saving": 18600.0,
+                    "saving-score": 16
                   }
                 },
                 {
@@ -1325,18 +1340,18 @@
                   "values": {
                     "code": "SG-DEMO-02",
                     "kind": "Critique",
-                    "kindFa": "انتقاد",
+                    "kind-fa": "انتقاد",
                     "channel": "Box",
-                    "channelFa": "صندوق",
+                    "channel-fa": "صندوق",
                     "anonymous": true,
                     "unit": "Unit B",
-                    "unitFa": "واحد ب",
+                    "unit-fa": "واحد ب",
                     "title": "Meeting room booking is unclear",
-                    "titleFa": "رزرو اتاق جلسه نامشخص است",
-                    "currentSituation": "Sample current situation.",
-                    "currentSituationFa": "وضع موجود نمونه.",
+                    "title-fa": "رزرو اتاق جلسه نامشخص است",
+                    "current-situation": "Sample current situation.",
+                    "current-situation-fa": "وضع موجود نمونه.",
                     "proposal": "Sample proposal: meeting room booking is unclear.",
-                    "proposalFa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
+                    "proposal-fa": "پیشنهاد نمونه: رزرو اتاق جلسه نامشخص است.",
                     "quantitative": false
                   }
                 }
@@ -1345,63 +1360,64 @@
             {
               "key": "km-sample-7-suggestion-scores",
               "list": "km-sample-7-suggestion-scores",
-              "recordType": "km-suggestion-score",
+              "recordType": "km.suggestion-score",
+              "keyField": "record-key",
               "owner": "application",
               "sample": true,
               "rows": [
                 {
                   "key": "SG-DEMO-01-SC-1",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-1",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-1",
                     "score": 8
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-2",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-2",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-2",
                     "score": 6
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-3",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-3",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-3",
                     "score": 10
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-4",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-4",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-4",
                     "score": 4
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-5",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-5",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-5",
                     "score": 4
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-6",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-6",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-6",
                     "score": 10
                   }
                 },
                 {
                   "key": "SG-DEMO-01-SC-7",
                   "values": {
-                    "suggestionId": "SG-DEMO-01",
-                    "criterionId": "SC-7",
+                    "suggestion": "SG-DEMO-01",
+                    "criterion": "SC-7",
                     "score": 6
                   }
                 }
@@ -1560,23 +1576,24 @@
             {
               "key": "km-settings-rows",
               "list": "km-settings-rows",
-              "recordType": "km-settings",
+              "recordType": "km.settings",
+              "keyField": "record-key",
               "owner": "platform",
               "rows": [
                 {
                   "key": "DEFAULT",
                   "values": {
                     "title": "Default settings",
-                    "titleFa": "تنظیمات پیش‌فرض",
-                    "savingTier1": 1000,
-                    "savingPoints1": 8,
-                    "savingTier2": 5000,
-                    "savingPoints2": 16,
-                    "savingTier3": 20000,
-                    "savingPoints3": 24,
-                    "savingTier4": 50000,
-                    "savingPoints4": 32,
-                    "horizonYears": 3
+                    "title-fa": "تنظیمات پیش‌فرض",
+                    "saving-tier1": 1000,
+                    "saving-points1": 8,
+                    "saving-tier2": 5000,
+                    "saving-points2": 16,
+                    "saving-tier3": 20000,
+                    "saving-points3": 24,
+                    "saving-tier4": 50000,
+                    "saving-points4": 32,
+                    "horizon-years": 3
                   }
                 }
               ]
@@ -1806,1254 +1823,6 @@
         }
       }
     },
-    "forms": {
-      "km-bank-item": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت قلم بانک دانش",
-          "en": "New knowledge bank item"
-        },
-        "description": {
-          "en": "New knowledge bank item / Edit knowledge bank item (one form, create and edit modes)",
-          "fa": "ثبت قلم بانک دانش / ویرایش قلم بانک دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "km-bank-item",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان",
-                "en": "Title"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "categoryId",
-              "label": {
-                "fa": "دسته‌ی دانش",
-                "en": "Knowledge category"
-              },
-              "kind": "select",
-              "optionsFrom": "km-category-options",
-              "required": true
-            },
-            {
-              "name": "itemKind",
-              "label": {
-                "fa": "نوع",
-                "en": "Kind"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Lesson",
-                  "label": {
-                    "fa": "درس‌آموخته",
-                    "en": "Lesson"
-                  }
-                },
-                {
-                  "value": "Interview",
-                  "label": {
-                    "fa": "مصاحبه",
-                    "en": "Interview"
-                  }
-                },
-                {
-                  "value": "VisitReport",
-                  "label": {
-                    "fa": "گزارش بازدید",
-                    "en": "Visit report"
-                  }
-                },
-                {
-                  "value": "Study",
-                  "label": {
-                    "fa": "مطالعه",
-                    "en": "Study"
-                  }
-                },
-                {
-                  "value": "Presentation",
-                  "label": {
-                    "fa": "ارائه",
-                    "en": "Presentation"
-                  }
-                },
-                {
-                  "value": "ExternalReference",
-                  "label": {
-                    "fa": "مرجع بیرونی",
-                    "en": "External reference"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "unit",
-              "label": {
-                "fa": "واحد",
-                "en": "Unit"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "unitFa",
-              "label": {
-                "fa": "واحد (فارسی)",
-                "en": "Unit (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "itemDate",
-              "label": {
-                "fa": "تاریخ",
-                "en": "Date"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "itemVersion",
-              "label": {
-                "fa": "ویرایش",
-                "en": "Version"
-              },
-              "kind": "text",
-              "maxLength": 20
-            },
-            {
-              "name": "accessLevel",
-              "label": {
-                "fa": "سطح دسترسی",
-                "en": "Access level"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Public",
-                  "label": {
-                    "fa": "عمومی",
-                    "en": "Public"
-                  }
-                },
-                {
-                  "value": "Internal",
-                  "label": {
-                    "fa": "داخلی",
-                    "en": "Internal"
-                  }
-                },
-                {
-                  "value": "Confidential",
-                  "label": {
-                    "fa": "محرمانه",
-                    "en": "Confidential"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "document",
-              "label": {
-                "fa": "سند",
-                "en": "Document"
-              },
-              "kind": "file"
-            },
-            {
-              "name": "origin",
-              "label": {
-                "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)",
-                "en": "Origin (lesson, interview or suggestion code)"
-              },
-              "kind": "text",
-              "maxLength": 60
-            },
-            {
-              "name": "keywords",
-              "label": {
-                "fa": "کلیدواژه‌ها",
-                "en": "Keywords"
-              },
-              "kind": "text",
-              "maxLength": 300
-            },
-            {
-              "name": "nextReviewDate",
-              "label": {
-                "fa": "بازنگری بعدی",
-                "en": "Next review"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "itemStatus",
-              "label": {
-                "fa": "وضعیت",
-                "en": "Status"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Draft",
-                  "label": {
-                    "fa": "پیش‌نویس",
-                    "en": "Draft"
-                  }
-                },
-                {
-                  "value": "Published",
-                  "label": {
-                    "fa": "منتشرشده",
-                    "en": "Published"
-                  }
-                },
-                {
-                  "value": "UnderReview",
-                  "label": {
-                    "fa": "در بازنگری",
-                    "en": "Under review"
-                  }
-                },
-                {
-                  "value": "Archived",
-                  "label": {
-                    "fa": "بایگانی‌شده",
-                    "en": "Archived"
-                  }
-                }
-              ],
-              "required": true
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت قلم بانک دانش",
-                "en": "New knowledge bank item"
-              },
-              "actionKey": "km-bank-item-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش قلم بانک دانش",
-                "en": "Edit knowledge bank item"
-              },
-              "actionKey": "km-bank-item-edit",
-              "fields": {
-                "code": null,
-                "document": null
-              }
-            }
-          }
-        }
-      },
-      "km-interview": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت مصاحبه‌ی دانش ضمنی",
-          "en": "New tacit knowledge interview"
-        },
-        "description": {
-          "en": "New tacit knowledge interview / Edit tacit knowledge interview (one form, create and edit modes)",
-          "fa": "ثبت مصاحبه‌ی دانش ضمنی / ویرایش مصاحبه‌ی دانش ضمنی (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "km-interview",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "keyEmployeeId",
-              "label": {
-                "fa": "مصاحبه‌شونده (کارمند کلیدی)",
-                "en": "Interviewee (key employee)"
-              },
-              "kind": "select",
-              "optionsFrom": "km-key-employee-options",
-              "required": true
-            },
-            {
-              "name": "criticalItemId",
-              "label": {
-                "fa": "دانش حیاتی",
-                "en": "Critical knowledge"
-              },
-              "kind": "select",
-              "optionsFrom": "km-critical-item-options"
-            },
-            {
-              "name": "interviewer",
-              "label": {
-                "fa": "مصاحبه‌کننده",
-                "en": "Interviewer"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "interviewDate",
-              "label": {
-                "fa": "تاریخ مصاحبه",
-                "en": "Interview date"
-              },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "recordingConsent",
-              "label": {
-                "fa": "رضایت به ضبط",
-                "en": "Consent to record"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "outputs",
-              "label": {
-                "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)",
-                "en": "Outputs (lessons, bank items)"
-              },
-              "kind": "textArea",
-              "span": 2
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت مصاحبه‌ی دانش ضمنی",
-                "en": "New tacit knowledge interview"
-              },
-              "actionKey": "km-interview-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش مصاحبه‌ی دانش ضمنی",
-                "en": "Edit tacit knowledge interview"
-              },
-              "actionKey": "km-interview-edit",
-              "fields": {
-                "code": null
-              }
-            }
-          }
-        }
-      },
-      "km-lesson": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت درس‌آموخته",
-          "en": "New lesson learned"
-        },
-        "description": {
-          "en": "New lesson learned / Edit lesson learned (one form, create and edit modes)",
-          "fa": "ثبت درس‌آموخته / ویرایش درس‌آموخته (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "km-lesson",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "subject",
-              "label": {
-                "fa": "موضوع (۵ تا ۷ کلمه)",
-                "en": "Subject (5 to 7 words)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "subjectFa",
-              "label": {
-                "fa": "موضوع (۵ تا ۷ کلمه) (فارسی)",
-                "en": "Subject (5 to 7 words) (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "experience",
-              "label": {
-                "fa": "تجربه",
-                "en": "Experience"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "experienceFa",
-              "label": {
-                "fa": "تجربه (فارسی)",
-                "en": "Experience (Persian)"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "lesson",
-              "label": {
-                "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود)",
-                "en": "Lesson (when it applies, how to apply it)"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "lessonFa",
-              "label": {
-                "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود) (فارسی)",
-                "en": "Lesson (when it applies, how to apply it) (Persian)"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "kind",
-              "label": {
-                "fa": "نوع",
-                "en": "Kind"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "BestPractice",
-                  "label": {
-                    "fa": "بهترین روش",
-                    "en": "Best practice"
-                  }
-                },
-                {
-                  "value": "Problem",
-                  "label": {
-                    "fa": "مسئله",
-                    "en": "Problem"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "sourceKind",
-              "label": {
-                "fa": "منبع",
-                "en": "Source"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Project",
-                  "label": {
-                    "fa": "پروژه",
-                    "en": "Project"
-                  }
-                },
-                {
-                  "value": "Shutdown",
-                  "label": {
-                    "fa": "توقف برنامه‌ریزی‌شده",
-                    "en": "Planned stop"
-                  }
-                },
-                {
-                  "value": "StartUp",
-                  "label": {
-                    "fa": "راه‌اندازی",
-                    "en": "Start-up"
-                  }
-                },
-                {
-                  "value": "Overhaul",
-                  "label": {
-                    "fa": "تعمیرات اساسی",
-                    "en": "Overhaul"
-                  }
-                },
-                {
-                  "value": "Incident",
-                  "label": {
-                    "fa": "رویداد",
-                    "en": "Incident"
-                  }
-                },
-                {
-                  "value": "Audit",
-                  "label": {
-                    "fa": "ممیزی",
-                    "en": "Audit"
-                  }
-                },
-                {
-                  "value": "Visit",
-                  "label": {
-                    "fa": "بازدید",
-                    "en": "Visit"
-                  }
-                },
-                {
-                  "value": "ProblemSolving",
-                  "label": {
-                    "fa": "حل مسئله",
-                    "en": "Problem solving"
-                  }
-                },
-                {
-                  "value": "Interview",
-                  "label": {
-                    "fa": "مصاحبه",
-                    "en": "Interview"
-                  }
-                },
-                {
-                  "value": "Session",
-                  "label": {
-                    "fa": "جلسه‌ی اشتراک",
-                    "en": "Sharing session"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "isGroup",
-              "label": {
-                "fa": "ثبت گروهی",
-                "en": "Group record"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "impact",
-              "label": {
-                "fa": "تأثیر",
-                "en": "Impact"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "3",
-                  "label": {
-                    "fa": "زیاد (۳)",
-                    "en": "High (3)"
-                  }
-                },
-                {
-                  "value": "2",
-                  "label": {
-                    "fa": "متوسط (۲)",
-                    "en": "Medium (2)"
-                  }
-                },
-                {
-                  "value": "1",
-                  "label": {
-                    "fa": "کم (۱)",
-                    "en": "Low (1)"
-                  }
-                },
-                {
-                  "value": "0",
-                  "label": {
-                    "fa": "بدون تأثیر (۰)",
-                    "en": "None (0)"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "repeatability",
-              "label": {
-                "fa": "تکرارپذیری",
-                "en": "Repeatability"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "3",
-                  "label": {
-                    "fa": "زیاد (۳)",
-                    "en": "High (3)"
-                  }
-                },
-                {
-                  "value": "2",
-                  "label": {
-                    "fa": "متوسط (۲)",
-                    "en": "Medium (2)"
-                  }
-                },
-                {
-                  "value": "1",
-                  "label": {
-                    "fa": "کم (۱)",
-                    "en": "Low (1)"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "speed",
-              "label": {
-                "fa": "سرعت پیاده‌سازی",
-                "en": "Implementation speed"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Quick",
-                  "label": {
-                    "fa": "سریع",
-                    "en": "Quick"
-                  }
-                },
-                {
-                  "value": "Medium",
-                  "label": {
-                    "fa": "متوسط",
-                    "en": "Medium"
-                  }
-                },
-                {
-                  "value": "Long",
-                  "label": {
-                    "fa": "بلندمدت",
-                    "en": "Long"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "categoryId",
-              "label": {
-                "fa": "دسته‌ی دانش",
-                "en": "Knowledge category"
-              },
-              "kind": "select",
-              "optionsFrom": "km-category-options",
-              "required": true
-            },
-            {
-              "name": "unit",
-              "label": {
-                "fa": "واحد",
-                "en": "Unit"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "unitFa",
-              "label": {
-                "fa": "واحد (فارسی)",
-                "en": "Unit (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "followUpOwner",
-              "label": {
-                "fa": "مسئول پیگیری",
-                "en": "Follow-up owner"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت درس‌آموخته",
-                "en": "New lesson learned"
-              },
-              "actionKey": "km-lesson-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش درس‌آموخته",
-                "en": "Edit lesson learned"
-              },
-              "actionKey": "km-lesson-edit",
-              "fields": {
-                "code": null
-              }
-            }
-          }
-        }
-      },
-      "km-round": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت دور شناسایی دانش",
-          "en": "New identification round"
-        },
-        "description": {
-          "en": "New identification round / Edit identification round (one form, create and edit modes)",
-          "fa": "ثبت دور شناسایی دانش / ویرایش دور شناسایی دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "km-round",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "unit",
-              "label": {
-                "fa": "واحد",
-                "en": "Unit"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "unitFa",
-              "label": {
-                "fa": "واحد (فارسی)",
-                "en": "Unit (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "roundYear",
-              "label": {
-                "fa": "سال (شمسی)",
-                "en": "Year (Jalali)"
-              },
-              "kind": "number",
-              "min": 1300,
-              "max": 1600,
-              "required": true
-            },
-            {
-              "name": "reviewer",
-              "label": {
-                "fa": "بررسی‌کننده",
-                "en": "Reviewer"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "reviewDate",
-              "label": {
-                "fa": "تاریخ بررسی",
-                "en": "Review date"
-              },
-              "kind": "date",
-              "required": true
-            },
-            {
-              "name": "notes",
-              "label": {
-                "fa": "یادداشت",
-                "en": "Notes"
-              },
-              "kind": "textArea",
-              "span": 2
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت دور شناسایی دانش",
-                "en": "New identification round"
-              },
-              "actionKey": "km-round-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش دور شناسایی دانش",
-                "en": "Edit identification round"
-              },
-              "actionKey": "km-round-edit",
-              "fields": {
-                "code": null
-              }
-            }
-          }
-        }
-      },
-      "km-suggestion": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت پیشنهاد یا انتقاد",
-          "en": "New suggestion or critique"
-        },
-        "description": {
-          "en": "New suggestion or critique / Edit suggestion or critique (one form, create and edit modes)",
-          "fa": "ثبت پیشنهاد یا انتقاد / ویرایش پیشنهاد یا انتقاد (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "km-suggestion",
-          "openIn": "dialog",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "label": {
-                "fa": "کد",
-                "en": "Code"
-              },
-              "kind": "text",
-              "maxLength": 30
-            },
-            {
-              "name": "kind",
-              "label": {
-                "fa": "نوع",
-                "en": "Kind"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Suggestion",
-                  "label": {
-                    "fa": "پیشنهاد",
-                    "en": "Suggestion"
-                  }
-                },
-                {
-                  "value": "Critique",
-                  "label": {
-                    "fa": "انتقاد",
-                    "en": "Critique"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "channel",
-              "label": {
-                "fa": "مجرا",
-                "en": "Channel"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Electronic",
-                  "label": {
-                    "fa": "سامانه",
-                    "en": "Electronic"
-                  }
-                },
-                {
-                  "value": "Box",
-                  "label": {
-                    "fa": "صندوق",
-                    "en": "Box"
-                  }
-                },
-                {
-                  "value": "Booklet",
-                  "label": {
-                    "fa": "دفترچه",
-                    "en": "Booklet"
-                  }
-                },
-                {
-                  "value": "VisitorForm",
-                  "label": {
-                    "fa": "فرم بازدیدکننده",
-                    "en": "Visitor form"
-                  }
-                }
-              ],
-              "required": true
-            },
-            {
-              "name": "anonymous",
-              "label": {
-                "fa": "بی‌نام",
-                "en": "Anonymous"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "externalName",
-              "label": {
-                "fa": "نام ارائه‌دهنده‌ی بیرونی",
-                "en": "External submitter name"
-              },
-              "kind": "text",
-              "maxLength": 150
-            },
-            {
-              "name": "unit",
-              "label": {
-                "fa": "واحد",
-                "en": "Unit"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "unitFa",
-              "label": {
-                "fa": "واحد (فارسی)",
-                "en": "Unit (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 120,
-              "required": true
-            },
-            {
-              "name": "title",
-              "label": {
-                "fa": "عنوان",
-                "en": "Title"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "titleFa",
-              "label": {
-                "fa": "عنوان (فارسی)",
-                "en": "Title (Persian)"
-              },
-              "kind": "text",
-              "maxLength": 200,
-              "required": true
-            },
-            {
-              "name": "currentSituation",
-              "label": {
-                "fa": "وضع موجود",
-                "en": "Current situation"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "currentSituationFa",
-              "label": {
-                "fa": "وضع موجود (فارسی)",
-                "en": "Current situation (Persian)"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "proposal",
-              "label": {
-                "fa": "پیشنهاد",
-                "en": "Proposal"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "proposalFa",
-              "label": {
-                "fa": "پیشنهاد (فارسی)",
-                "en": "Proposal (Persian)"
-              },
-              "kind": "textArea",
-              "span": 2,
-              "required": true
-            },
-            {
-              "name": "expectedBenefit",
-              "label": {
-                "fa": "مزایای مورد انتظار",
-                "en": "Expected benefit"
-              },
-              "kind": "textArea",
-              "span": 2
-            },
-            {
-              "name": "quantitative",
-              "label": {
-                "fa": "صرفه قابل سنجش است",
-                "en": "Saving can be measured"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "costBefore",
-              "label": {
-                "fa": "هزینه‌ی واحد پیش از اجرا (A)",
-                "en": "Unit cost before (A)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "costAfter",
-              "label": {
-                "fa": "هزینه‌ی واحد پس از اجرا (B)",
-                "en": "Unit cost after (B)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "yearlyQuantity",
-              "label": {
-                "fa": "مقدار سالانه (Q)",
-                "en": "Yearly quantity (Q)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "otherSaving",
-              "label": {
-                "fa": "صرفه‌ی سالانه‌ی دیگر (R)",
-                "en": "Other yearly saving (R)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "runningCost",
-              "label": {
-                "fa": "هزینه‌ی جاری سالانه (C)",
-                "en": "Yearly running cost (C)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "investment",
-              "label": {
-                "fa": "سرمایه‌گذاری یک‌باره (I)",
-                "en": "One-off investment (I)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "confidence",
-              "label": {
-                "fa": "ضریب اطمینان",
-                "en": "Confidence factor"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "1",
-                  "label": {
-                    "fa": "اندازه‌گیری‌شده (۱٫۰)",
-                    "en": "Measured (1.0)"
-                  }
-                },
-                {
-                  "value": "0.8",
-                  "label": {
-                    "fa": "برآورد خبره (۰٫۸)",
-                    "en": "Expert estimate (0.8)"
-                  }
-                },
-                {
-                  "value": "0.5",
-                  "label": {
-                    "fa": "برآورد تقریبی (۰٫۵)",
-                    "en": "Rough estimate (0.5)"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "decision",
-              "label": {
-                "fa": "تصمیم",
-                "en": "Decision"
-              },
-              "kind": "select",
-              "options": [
-                {
-                  "value": "Accepted",
-                  "label": {
-                    "fa": "پذیرفته",
-                    "en": "Accepted"
-                  }
-                },
-                {
-                  "value": "Rejected",
-                  "label": {
-                    "fa": "مردود",
-                    "en": "Rejected"
-                  }
-                },
-                {
-                  "value": "NeedsExpertReview",
-                  "label": {
-                    "fa": "نیازمند کارشناسی",
-                    "en": "Needs expert review"
-                  }
-                }
-              ]
-            },
-            {
-              "name": "rejectionReasonId",
-              "label": {
-                "fa": "دلیل رد",
-                "en": "Rejection reason"
-              },
-              "kind": "select",
-              "optionsFrom": "km-rejection-reason-options",
-              "visible": "values.decision == 'Rejected'"
-            },
-            {
-              "name": "implementer",
-              "label": {
-                "fa": "مجری",
-                "en": "Implementer"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "followUpMember",
-              "label": {
-                "fa": "عضو پیگیری",
-                "en": "Follow-up member"
-              },
-              "kind": "select",
-              "optionsFrom": "erm-user-options"
-            },
-            {
-              "name": "dueDate",
-              "label": {
-                "fa": "سررسید اجرا",
-                "en": "Implementation due"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "realSaving",
-              "label": {
-                "fa": "صرفه‌ی واقعی سالانه (پس از ۳ ماه)",
-                "en": "Real yearly saving (after 3 months)"
-              },
-              "kind": "number",
-              "min": 0
-            },
-            {
-              "name": "sentToHrOn",
-              "label": {
-                "fa": "تاریخ ارسال به منابع انسانی",
-                "en": "Sent to HR on"
-              },
-              "kind": "date"
-            },
-            {
-              "name": "hrAnswer",
-              "label": {
-                "fa": "پاسخ منابع انسانی (پاداش)",
-                "en": "HR answer (reward)"
-              },
-              "kind": "textArea",
-              "span": 2
-            }
-          ],
-          "modes": {
-            "create": {
-              "title": {
-                "fa": "ثبت پیشنهاد یا انتقاد",
-                "en": "New suggestion or critique"
-              },
-              "actionKey": "km-suggestion-create"
-            },
-            "edit": {
-              "title": {
-                "fa": "ویرایش پیشنهاد یا انتقاد",
-                "en": "Edit suggestion or critique"
-              },
-              "actionKey": "km-suggestion-edit",
-              "fields": {
-                "code": null
-              }
-            }
-          }
-        }
-      }
-    },
     "sources": {
       "km-meeting-options": {
         "version": 1,
@@ -3077,370 +1846,6 @@
               "is-active": true
             }
           }
-        }
-      }
-    },
-    "actions": {
-      "km-bank-item-create": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت قلم بانک دانش",
-          "en": "New knowledge bank item"
-        },
-        "description": {
-          "fa": "یک قلم بانک دانش ثبت می‌کند.",
-          "en": "Creates a knowledge bank item."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "file.upload",
-                "as": "document",
-                "parameters": {
-                  "field": "document",
-                  "profile": "attachment",
-                  "folder": "knowledge"
-                }
-              },
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-bank-item",
-                  "map": {
-                    "code": "code",
-                    "title": "title",
-                    "titleFa": "titleFa",
-                    "categoryId": "categoryId",
-                    "itemKind": "itemKind",
-                    "unit": "unit",
-                    "unitFa": "unitFa",
-                    "itemDate": "itemDate",
-                    "itemVersion": "itemVersion",
-                    "accessLevel": "accessLevel",
-                    "origin": "origin",
-                    "keywords": "keywords",
-                    "nextReviewDate": "nextReviewDate",
-                    "itemStatus": "itemStatus",
-                    "documentKey": "document"
-                  },
-                  "required": [
-                    "title",
-                    "titleFa",
-                    "categoryId",
-                    "itemKind",
-                    "unit",
-                    "unitFa",
-                    "accessLevel",
-                    "itemStatus"
-                  ],
-                  "unique": [
-                    {
-                      "fields": [
-                        "code"
-                      ],
-                      "message": {
-                        "fa": "این کد قبلاً ثبت شده است.",
-                        "en": "This code already exists."
-                      },
-                      "ignoreEmpty": true
-                    }
-                  ]
-                },
-                "values": {
-                  "documentKey": "step:document.key"
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "قلم بانک دانش ثبت شد.",
-            "en": "Knowledge bank item saved."
-          },
-          "redirect": "/p/km-bank"
-        }
-      },
-      "km-interview-create": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت مصاحبه‌ی دانش ضمنی",
-          "en": "New tacit knowledge interview"
-        },
-        "description": {
-          "fa": "یک مصاحبه‌ی دانش ضمنی ثبت می‌کند.",
-          "en": "Creates a tacit knowledge interview."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-interview",
-                  "map": {
-                    "code": "code",
-                    "keyEmployeeId": "keyEmployeeId",
-                    "criticalItemId": "criticalItemId",
-                    "interviewer": "interviewer",
-                    "interviewDate": "interviewDate",
-                    "recordingConsent": "recordingConsent",
-                    "outputs": "outputs"
-                  },
-                  "required": [
-                    "keyEmployeeId",
-                    "interviewer",
-                    "interviewDate"
-                  ],
-                  "unique": [
-                    {
-                      "fields": [
-                        "code"
-                      ],
-                      "message": {
-                        "fa": "این کد قبلاً ثبت شده است.",
-                        "en": "This code already exists."
-                      },
-                      "ignoreEmpty": true
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "مصاحبه‌ی دانش ضمنی ثبت شد.",
-            "en": "Tacit knowledge interview saved."
-          },
-          "redirect": "/p/km-interviews"
-        }
-      },
-      "km-lesson-create": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت درس‌آموخته",
-          "en": "New lesson learned"
-        },
-        "description": {
-          "fa": "یک درس‌آموخته ثبت می‌کند.",
-          "en": "Creates a lesson learned."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-lesson",
-                  "map": {
-                    "code": "code",
-                    "subject": "subject",
-                    "subjectFa": "subjectFa",
-                    "experience": "experience",
-                    "experienceFa": "experienceFa",
-                    "lesson": "lesson",
-                    "lessonFa": "lessonFa",
-                    "kind": "kind",
-                    "sourceKind": "sourceKind",
-                    "isGroup": "isGroup",
-                    "impact": "impact",
-                    "repeatability": "repeatability",
-                    "speed": "speed",
-                    "categoryId": "categoryId",
-                    "unit": "unit",
-                    "unitFa": "unitFa",
-                    "followUpOwner": "followUpOwner"
-                  },
-                  "required": [
-                    "subject",
-                    "subjectFa",
-                    "experience",
-                    "experienceFa",
-                    "lesson",
-                    "lessonFa",
-                    "kind",
-                    "sourceKind",
-                    "impact",
-                    "repeatability",
-                    "categoryId",
-                    "unit",
-                    "unitFa"
-                  ],
-                  "unique": [
-                    {
-                      "fields": [
-                        "code"
-                      ],
-                      "message": {
-                        "fa": "این کد قبلاً ثبت شده است.",
-                        "en": "This code already exists."
-                      },
-                      "ignoreEmpty": true
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "درس‌آموخته ثبت شد.",
-            "en": "Lesson learned saved."
-          },
-          "redirect": "/p/km-lessons"
-        }
-      },
-      "km-round-create": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت دور شناسایی دانش",
-          "en": "New identification round"
-        },
-        "description": {
-          "fa": "یک دور شناسایی دانش ثبت می‌کند.",
-          "en": "Creates a identification round."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-round",
-                  "map": {
-                    "code": "code",
-                    "unit": "unit",
-                    "unitFa": "unitFa",
-                    "roundYear": "roundYear",
-                    "reviewer": "reviewer",
-                    "reviewDate": "reviewDate",
-                    "notes": "notes"
-                  },
-                  "required": [
-                    "unit",
-                    "unitFa",
-                    "roundYear",
-                    "reviewer",
-                    "reviewDate"
-                  ],
-                  "unique": [
-                    {
-                      "fields": [
-                        "code"
-                      ],
-                      "message": {
-                        "fa": "این کد قبلاً ثبت شده است.",
-                        "en": "This code already exists."
-                      },
-                      "ignoreEmpty": true
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "دور شناسایی دانش ثبت شد.",
-            "en": "Identification round saved."
-          },
-          "redirect": "/p/km-rounds"
-        }
-      },
-      "km-suggestion-create": {
-        "version": 1,
-        "title": {
-          "fa": "ثبت پیشنهاد یا انتقاد",
-          "en": "New suggestion or critique"
-        },
-        "description": {
-          "fa": "یک پیشنهاد یا انتقاد ثبت می‌کند.",
-          "en": "Creates a suggestion or critique."
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "handler": "record.create",
-                "as": "row",
-                "parameters": {
-                  "recordType": "km-suggestion",
-                  "map": {
-                    "code": "code",
-                    "kind": "kind",
-                    "channel": "channel",
-                    "anonymous": "anonymous",
-                    "externalName": "externalName",
-                    "unit": "unit",
-                    "unitFa": "unitFa",
-                    "title": "title",
-                    "titleFa": "titleFa",
-                    "currentSituation": "currentSituation",
-                    "currentSituationFa": "currentSituationFa",
-                    "proposal": "proposal",
-                    "proposalFa": "proposalFa",
-                    "expectedBenefit": "expectedBenefit",
-                    "quantitative": "quantitative",
-                    "costBefore": "costBefore",
-                    "costAfter": "costAfter",
-                    "yearlyQuantity": "yearlyQuantity",
-                    "otherSaving": "otherSaving",
-                    "runningCost": "runningCost",
-                    "investment": "investment",
-                    "confidence": "confidence",
-                    "decision": "decision",
-                    "rejectionReasonId": "rejectionReasonId",
-                    "implementer": "implementer",
-                    "followUpMember": "followUpMember",
-                    "dueDate": "dueDate",
-                    "realSaving": "realSaving",
-                    "sentToHrOn": "sentToHrOn",
-                    "hrAnswer": "hrAnswer"
-                  },
-                  "required": [
-                    "kind",
-                    "channel",
-                    "unit",
-                    "unitFa",
-                    "title",
-                    "titleFa",
-                    "currentSituation",
-                    "currentSituationFa",
-                    "proposal",
-                    "proposalFa"
-                  ],
-                  "unique": [
-                    {
-                      "fields": [
-                        "code"
-                      ],
-                      "message": {
-                        "fa": "این کد قبلاً ثبت شده است.",
-                        "en": "This code already exists."
-                      },
-                      "ignoreEmpty": true
-                    }
-                  ]
-                }
-              }
-            ]
-          },
-          "success": {
-            "fa": "پیشنهاد یا انتقاد ثبت شد.",
-            "en": "Suggestion or critique saved."
-          },
-          "redirect": "/p/km-suggestions"
         }
       }
     }

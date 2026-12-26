@@ -23,8 +23,8 @@ public sealed class FileAnalysisTests
 
     // ---- the source ----
 
-    private static readonly JsonObject Document = (JsonObject)ShippedDefinitions.Payload("data-source", "ai-file-read-head")["parameters"]!;
-    private static readonly JsonObject Table = (JsonObject)ShippedDefinitions.Payload("data-source", "table-extraction-read-head")["parameters"]!;
+    private static readonly JsonObject Document = (JsonObject)ShippedSettings.Filled(ShippedDefinitions.Payload("data-source", "ai-file-read-head"))["parameters"]!;
+    private static readonly JsonObject Table = (JsonObject)ShippedSettings.Filled(ShippedDefinitions.Payload("data-source", "table-extraction-read-head"))["parameters"]!;
 
     private static FileAnswer AnswerOf(JsonObject setup) => FileAnswer.Of((JsonObject)setup["answer"]!);
 

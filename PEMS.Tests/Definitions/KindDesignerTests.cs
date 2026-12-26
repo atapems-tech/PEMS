@@ -171,6 +171,14 @@ public sealed class KindDesignerTests
         Assert.Equal(("shop", "order", "kind", "express", "Express", "code"), (values.Module, values.Model, values.Item, values.Self, values.TitleEn, values.Taken));
         var fresh = Assert.Single(await designer.SlugItemAsync(Model, "fields"));
         Assert.Equal(("", "", "code,kind"), (fresh.Self, fresh.Slug, fresh.Taken));
+
+        // a number field: the choice has the number the record keeps, and the dialog asks for it
+        Assert.True((await designer.SaveModelFieldAsync(Model, null, null, "Weight", "وزن", "number", null, null, null, null, null, null, null, null, null, null, null, User)).Success);
+        Assert.Contains("number", (await designer.SaveModelChoiceAsync(Model, "weight", null, null, "High", "زیاد", User)).Error);
+        Assert.True((await designer.SaveModelChoiceAsync(Model, "weight", null, null, "High", "زیاد", User, "3.0")).Success);
+        var high = Assert.Single(await designer.SlugItemAsync(Model, "choices", "high", "weight"));
+        Assert.Equal(("3", "true"), (high.Value, high.Number));
+        Assert.Equal(("", ""), (Assert.Single(await designer.SlugItemAsync(Model, "choices", "code", "kind")) is var word ? (word.Value, word.Number) : default));
     }
 
     [Fact]

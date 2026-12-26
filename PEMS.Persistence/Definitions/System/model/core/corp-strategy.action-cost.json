@@ -15,27 +15,22 @@
     "model": {
       "module": "corp-strategy",
       "slug": "action-cost",
-      "titleField": "actionId",
-      "legacy": { "recordType": "corp-strategy-action-cost" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-action-cost", "props": ["titleField", "fields", "permissions"] }
+      "titleField": "action",
+      "legacy": { "recordType": "corp-strategy-action-cost", "columns": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa" } },
+      "origin": { "kind": "model", "key": "corp-strategy.action-cost", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
-      {
-        "name": "actionId",
-        "type": "lookup",
-        "title": { "fa": "اقدام", "en": "Action" },
-        "target": "corp-strategy-action",
-        "required": true,
-        "searchable": true,
-        "sortable": "asc"
-      },
-      { "name": "costType", "type": "lookup", "title": { "fa": "نوع هزینه", "en": "Cost type" }, "target": "corp-strategy-cost-type", "required": true },
-      { "name": "amount", "type": "decimal", "title": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "precision": 18, "scale": 2, "min": 0, "required": true },
-      { "name": "note", "type": "text", "title": { "fa": "توضیح (انگلیسی)", "en": "Note (English)" }, "multiline": true, "maxLength": 2000 },
-      { "name": "noteFa", "type": "text", "title": { "fa": "توضیح (فارسی)", "en": "Note (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
+      { "slug": "cost-type", "type": "lookup", "title": { "fa": "نوع هزینه", "en": "Cost type" }, "target": "corp-strategy.cost-type", "required": true },
+      { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "precision": 18, "scale": 2, "min": 0, "required": true },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح (انگلیسی)", "en": "Note (English)" }, "multiline": true, "maxLength": 2000, "twin": "note-fa" },
+      { "slug": "note-fa", "type": "text", "title": { "fa": "توضیح (فارسی)", "en": "Note (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-action-cost": {
         "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
@@ -47,9 +42,10 @@
         "rows": {
           "title": { "fa": "ردیف‌های هزینه‌ی اقدام", "en": "Action cost line rows" },
           "description": { "fa": "خواندن جدول هزینه‌ی اقدام", "en": "Reads the action cost line table" },
-          "search": ["actionId"],
-          "sort": ["actionId"],
-          "lookups": { "actionName": "actionId.title", "costTypeName": "costType.title" }
+          "search": ["action"],
+          "sort": ["action"],
+          "lookups": { "actionName": "action.title", "costTypeName": "cost-type.title" },
+          "as": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa", "isActive": "is-active" }
         }
       }
     },
@@ -62,7 +58,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی اقدام", "en": "Edit: Action cost line" }, "actionKey": "corp-strategy-action-cost-update", "warnOnLeave": true },
-        "fields": ["actionId", "costType", "amount", "note", "noteFa"]
+        "fields": ["action", { "name": "cost-type", "optionsFrom": "corp-strategy-cost-type-options" }, "amount", "note", "note-fa"]
       }
     },
     "detail": {

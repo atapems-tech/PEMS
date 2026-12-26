@@ -12,17 +12,10 @@
     "fa": "تگی که هوش مصنوعی در یک فایل یافته و منتظر تأیید یا رد انسان است (جدول AIExtractedTags)."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "extracted-tag",
-      "titleField": "tag-number"
-    },
+    "model": { "module": "ai", "slug": "extracted-tag", "titleField": "tag-number" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "AIExtractedTags",
-          "key": "ExtractedTagId"
-        },
+        "table": { "name": "AIExtractedTags", "key": "ExtractedTagId" },
         "columns": {
           "file": "AttachmentId",
           "tag-number": "TagNumber",
@@ -38,157 +31,54 @@
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "file",
-        "type": "lookup",
-        "title": {
-          "en": "File",
-          "fa": "فایل"
-        },
-        "target": "ai.file",
-        "required": true
-      },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "en": "Tag number",
-          "fa": "شماره تگ"
-        },
-        "required": true
-      },
-      {
-        "slug": "tag-type",
-        "type": "text",
-        "title": {
-          "en": "Type",
-          "fa": "نوع"
-        }
-      },
-      {
-        "slug": "area",
-        "type": "text",
-        "title": {
-          "en": "Area",
-          "fa": "ناحیه"
-        }
-      },
-      {
-        "slug": "service",
-        "type": "text",
-        "title": {
-          "en": "Service",
-          "fa": "سرویس"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        }
-      },
-      {
-        "slug": "confidence",
-        "type": "decimal",
-        "title": {
-          "en": "Confidence",
-          "fa": "اطمینان"
-        }
-      },
+      { "slug": "file", "type": "lookup", "title": { "en": "File", "fa": "فایل" }, "target": "ai.file", "required": true },
+      { "slug": "tag-number", "type": "text", "title": { "en": "Tag number", "fa": "شماره تگ" }, "required": true },
+      { "slug": "tag-type", "type": "text", "title": { "en": "Type", "fa": "نوع" } },
+      { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" } },
+      { "slug": "service", "type": "text", "title": { "en": "Service", "fa": "سرویس" } },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "confidence", "type": "decimal", "title": { "en": "Confidence", "fa": "اطمینان" } },
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
+        "title": { "en": "Equipment", "fa": "تجهیز" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "created-tag",
-        "type": "lookup",
-        "title": {
-          "en": "Equipment tag",
-          "fa": "تگ تجهیز"
-        },
-        "target": "assets.equipment-tag"
-      },
+      { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
       {
         "slug": "review-status",
         "type": "text",
-        "title": {
-          "en": "Review status",
-          "fa": "وضعیت بررسی"
-        },
+        "title": { "en": "Review status", "fa": "وضعیت بررسی" },
         "maxLength": 20,
-        "default": "Draft"
+        "default": "Draft",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
       },
-      {
-        "slug": "review-comment",
-        "type": "text",
-        "title": {
-          "en": "Review comment",
-          "fa": "یادداشت بررسی"
-        }
-      },
+      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
         "type": "lookup",
-        "title": {
-          "en": "Reviewed by",
-          "fa": "بررسی‌کننده"
-        },
+        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "reviewed-at",
-        "type": "datetime",
-        "title": {
-          "en": "Reviewed at",
-          "fa": "زمان بررسی"
-        }
-      }
+      { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "AIExtraction.View"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
     }
   }
 }

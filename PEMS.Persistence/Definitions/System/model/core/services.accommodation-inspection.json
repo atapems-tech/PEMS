@@ -8,75 +8,143 @@
     "en": "Accommodation inspection"
   },
   "description": {
-    "en": "Accommodation inspection. Converted from the record type services-accommodation-inspection (SCRUM-1308): its table [mod].[services_accommodation_inspection] moves to [services].[accommodation-inspection] once, with every row.",
-    "fa": "بازرسی اسکان. برگردانده از نوع رکورد services-accommodation-inspection (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[accommodation-inspection] می‌رود."
+    "en": "Accommodation inspection.",
+    "fa": "بازرسی اسکان."
   },
   "payload": {
     "model": {
       "module": "services",
       "slug": "accommodation-inspection",
       "titleField": "block",
-      "legacy": {
-        "recordType": "services-accommodation-inspection",
-        "columns": {
-          "inspectionDate": "inspection-date"
-        },
-        "views": [
-          {
-            "key": "services-accommodation-inspection"
-          }
-        ]
-      },
-      "origin": {
-        "kind": "model",
-        "key": "services.accommodation-inspection",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "legacy": { "recordType": "services-accommodation-inspection", "columns": { "inspectionDate": "inspection-date" }, "views": [{ "key": "services-accommodation-inspection" }] },
+      "origin": { "kind": "model", "key": "services.accommodation-inspection", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "services", "order": 42, "key": "services-accommodation-inspection" },
     "fields": [
-      {
-        "slug": "inspection-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "required": true,
-        "default": "$now"
-      },
-      {
-        "slug": "block",
-        "type": "text",
-        "title": {
-          "fa": "بلوک یا ساختمان",
-          "en": "Block or building"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "inspector",
-        "type": "user",
-        "title": {
-          "fa": "بازرس",
-          "en": "Inspector"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
+      { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true, "default": "$now" },
+      { "slug": "block", "type": "text", "title": { "fa": "بلوک یا ساختمان", "en": "Block or building" }, "maxLength": 100, "required": true },
+      { "slug": "inspector", "type": "user", "title": { "fa": "بازرس", "en": "Inspector" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+    ],
+    "list": {
+      "services.accommodation-inspection.list": {
+        "title": { "fa": "بازرسی اسکان", "en": "Accommodation inspection" },
+        "new": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "width": 160,
+        "columns": [{ "key": "inspection-date", "width": 120 }, { "key": "block", "header": { "fa": "بلوک", "en": "Block" } }, "inspector", { "key": "note", "width": 260 }],
+        "page": {}
       }
-    ]
+    },
+    "form": {
+      "services.accommodation-inspection.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "بازرسی اسکان جدید", "en": "New accommodation inspection" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: بازرسی اسکان", "en": "Create: Accommodation inspection" },
+            "success": {
+              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+            },
+            "redirect": "/services/accommodation-inspection",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "head",
+                "parameters": {
+                  "recordType": "services.accommodation-inspection",
+                  "map": { "inspection-date": "inspection-date", "block": "block", "note": "note" },
+                  "required": ["inspection-date", "block"],
+                  "defaults": { "inspector": "$user" }
+                }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "items",
+                "parameters": {
+                  "recordType": "services.accommodation-inspection-line",
+                  "source": { "recordType": "services.accommodation-item", "order": "display-order" },
+                  "map": { "id": "item", "display-order": "item-order" },
+                  "parent": "inspection"
+                },
+                "values": { "parentId": "step:head.id" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: بازرسی اسکان", "en": "Edit: Accommodation inspection" }, "actionKey": "services.accommodation-inspection.edit" },
+        "fields": ["inspection-date", "block", { "name": "note", "span": 2 }]
+      }
+    },
+    "detail": {
+      "services.accommodation-inspection.detail": {
+        "title": { "fa": "بازرسی اسکان: ردیف‌ها و جمع", "en": "Accommodation inspection: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/accommodation-inspection-line/new?inspection={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/accommodation-inspection", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.accommodation-inspection-line.accommodation-inspection-results?f.inspection={{params.id|url}}",
+                "idField": "result",
+                "columns": [
+                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 160 },
+                  { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 100, "type": "number" },
+                  { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.accommodation-inspection-line?f.inspection={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item_label", "header": { "fa": "مورد", "en": "Item" }, "width": 260 },
+                  { "key": "result_label", "header": { "fa": "نتیجه", "en": "Result" }, "width": 130 },
+                  { "key": "note", "width": 260 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/accommodation-inspection-line/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.accommodation-inspection-line.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 }
