@@ -8,8 +8,8 @@
     "fa": "شاخص"
   },
   "description": {
-    "en": "One indicator with the common columns every process uses, so a dashboard reads every process the same way. Converted from the record type indicators-indicator (SCRUM-1309): its table [mod].[indicators_indicator] moves to [indicators].[indicator] once, with every row.",
-    "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند. برگردانده از نوع رکورد indicators-indicator (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [indicators].[indicator] می‌رود."
+    "en": "One indicator with the common columns every process uses, so a dashboard reads every process the same way.",
+    "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند."
   },
   "payload": {
     "model": {
@@ -99,11 +99,116 @@
       }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "list": {
+      "indicators.indicator.list": {
+        "title": { "en": "Indicator bank", "fa": "بانک شاخص" },
+        "new": { "en": "New indicator", "fa": "شاخص جدید" },
+        "buttons": [
+          { "key": "open", "permission": "indicators.indicator.read" },
+          { "key": "edit", "permission": "indicators.indicator.write" },
+          { "key": "toggle", "permission": "indicators.indicator.write" }
+        ],
+        "buttonsWidth": 260,
+        "width": 180,
+        "columns": [
+          "code",
+          "process",
+          "name",
+          { "key": "period-choice_label", "sortable": false, "filterable": false },
+          { "key": "target", "width": 120 },
+          { "key": "approval-choice_label", "sortable": false, "filterable": false },
+          { "key": "is-active", "width": 90 }
+        ],
+        "args": { "id": "indicators.indicator", "idField": "id", "newPermission": "indicators.indicator.write" },
+        "page": { "permission": "indicators.indicator.read" }
+      }
+    },
+    "form": {
+      "indicators.indicator.form": {
+        "afterSave": "list",
+        "id": "indicators.indicator.form",
+        "cancelUrl": "/indicators/indicator",
+        "create": { "title": { "en": "New indicator", "fa": "شاخص جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit indicator", "fa": "ویرایش شاخص" }, "warnOnLeave": true },
+        "fields": ["code", "process", "name", "name-fa", "formula", "uom", "direction-choice", "owner", "period-choice", "target", "source-choice", "approval-choice"]
+      }
+    },
+    "detail": {
+      "indicators.indicator.detail": {
+        "title": { "en": "Indicator", "fa": "شاخص" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "indicators-indicator-record",
+                "fields": [
+                  "code",
+                  "process",
+                  "name",
+                  "name-fa",
+                  "formula",
+                  "uom",
+                  "direction-choice_label",
+                  "owner",
+                  "period-choice_label",
+                  "target",
+                  "source-choice_label",
+                  "approval-choice_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/indicators.indicator", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "trend",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/indicators.value.trend?f.indicator={{params.id|url}}",
+                "labelField": "period",
+                "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
+                "kind": "line",
+                "ariaLabel": { "en": "Values of this indicator by period", "fa": "مقادیر این شاخص در هر دوره" },
+                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+                "sort": "period"
+              }
+            },
+            {
+              "id": "indicators-value",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "indicators-value",
+                "title": { "en": "Values", "fa": "مقادیر" },
+                "url": "/d/indicators.value?f.indicator={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
+                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
+                  { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
+                  { "key": "note", "header": { "en": "Note", "fa": "توضیح" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "indicators.indicator.by-process": {
         "version": 1,
         "title": { "en": "Indicators by process", "fa": "شاخص‌ها به تفکیک فرآیند" },
-        "description": { "en": "Aggregate read over indicators.indicator (SCRUM-1309).", "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -114,7 +219,6 @@
       "indicators.indicator.total": {
         "version": 1,
         "title": { "en": "Indicator count", "fa": "تعداد شاخص‌ها" },
-        "description": { "en": "Aggregate read over indicators.indicator (SCRUM-1309).", "fa": "خواندن تجمیعی روی indicators.indicator (SCRUM-1309)." },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
