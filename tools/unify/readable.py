@@ -226,6 +226,7 @@ def users(containers: dict[str, dict]) -> dict[tuple[str, str], set]:
         documents += [((s, k), e["payload"]) for s in MEMBERS for k, e in members(doc["payload"], s).items()]
         if doc["kind"] == "model":
             documents += [((s, k), d["payload"]) for s, k, d, _ in ms.expand(doc["key"], doc)]
+            documents += [(path, e) for s in ms.SECTIONS for k, e in (doc["payload"].get(s) or {}).items() if ms.gives_screen(doc["payload"], s, k)]
         documents.append((path, {k: v for k, v in doc["payload"].items() if k not in MEMBERS and not (doc["kind"] == "model" and k in ms.SECTIONS)}))
     known = {who for who, _ in documents}
     given: dict[str, set] = {}

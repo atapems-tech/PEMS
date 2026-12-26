@@ -8,8 +8,8 @@
     "en": "Evaluation criterion score"
   },
   "description": {
-    "en": "Evaluation criterion score. Converted from the record type services-staff-evaluation-line (SCRUM-1308): its table [mod].[services_staff_evaluation_line] moves to [services].[staff-evaluation-line] once, with every row.",
-    "fa": "امتیاز معیار ارزیابی. برگردانده از نوع رکورد services-staff-evaluation-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[staff-evaluation-line] می‌رود."
+    "en": "Evaluation criterion score.",
+    "fa": "امتیاز معیار ارزیابی."
   },
   "payload": {
     "model": {
@@ -40,11 +40,37 @@
         }
       ]
     },
+    "form": {
+      "services.staff-evaluation-line.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: امتیاز معیار ارزیابی", "en": "Add a row: Evaluation criterion score" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.staff-evaluation-line.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },
+          "actionKey": "services.staff-evaluation-line.edit",
+          "fields": { "evaluation": null }
+        },
+        "fields": [
+          {
+            "name": "evaluation",
+            "label": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
+            "kind": "number",
+            "hidden": true,
+            "optionsFrom": null
+          },
+          "criterion",
+          { "name": "score", "required": true },
+          { "name": "note", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.staff-evaluation-line.staff-evaluation-by-criterion": {
         "version": 1,
         "title": { "fa": "میانگین امتیاز به تفکیک معیار", "en": "Average score by criterion" },
-        "description": { "fa": "میانگین امتیاز به تفکیک معیار", "en": "Average score by criterion" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -60,7 +86,6 @@
       "services.staff-evaluation-line.staff-evaluation-totals": {
         "version": 1,
         "title": { "fa": "جمع ارزیابی (از ۱۰۰)", "en": "Staff evaluation total (out of 100)" },
-        "description": { "fa": "جمع ارزیابی (از ۱۰۰)", "en": "Staff evaluation total (out of 100)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -78,19 +103,16 @@
       "services.staff-evaluation-line.create": {
         "version": 1,
         "title": { "fa": "افزودن ردیف: امتیاز معیار ارزیابی", "en": "Add a row: Evaluation criterion score" },
-        "description": { "fa": "افزودن ردیف: امتیاز معیار ارزیابی", "en": "Add a row: Evaluation criterion score" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["score"] } }
       },
       "services.staff-evaluation-line.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
-        "description": { "fa": "حذف ردیف: امتیاز معیار ارزیابی", "en": "Delete a row: Evaluation criterion score" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.staff-evaluation-line.edit": {
         "version": 1,
         "title": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },
-        "description": { "fa": "ویرایش ردیف: امتیاز معیار ارزیابی", "en": "Edit a row: Evaluation criterion score" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["score"] } }
       }
     }

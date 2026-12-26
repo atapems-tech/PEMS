@@ -76,7 +76,7 @@
         "warnOnLeave": true,
         "save": {
           "success": { "en": "The gas test was recorded.", "fa": "تست گاز ثبت شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "GasTest.Create",
           "steps": [
             {
@@ -360,7 +360,7 @@
         "save": {
           "title": { "en": "Invalidate a gas test", "fa": "ابطال تست گاز" },
           "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "GasTest.Invalidate",
           "steps": [
             {
@@ -457,19 +457,21 @@
               }
             ],
             "computed": [
-              {
-                "name": "statusText",
-                "expression": "row.state",
-                "texts": {
-                  "recorded": { "fa": "Recorded", "en": "Recorded" },
-                  "passed": { "fa": "Passed", "en": "Passed" },
-                  "failed": { "fa": "Failed", "en": "Failed" },
-                  "invalidated": { "fa": "Invalidated", "en": "Invalidated" }
-                }
-              },
+              { "name": "statusWord", "expression": "row.state", "texts": "permits.gas-test.state.stored" },
+              { "name": "statusText", "expression": "row.state", "texts": "permits.gas-test.state" },
               {
                 "name": "calibrationStatus",
-                "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), 720) ? 'DueSoon' : 'OK'"
+                "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24) ? 'DueSoon' : 'OK'"
+              },
+              {
+                "name": "calibrationText",
+                "expression": "row.calibrationStatus",
+                "texts": {
+                  "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
+                  "Overdue": { "fa": "سررسید گذشته", "en": "Overdue" },
+                  "DueSoon": { "fa": "نزدیک سررسید", "en": "Due soon" },
+                  "OK": { "fa": "معتبر", "en": "OK" }
+                }
               },
               { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()" },
               { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
@@ -479,7 +481,7 @@
               "testedAt": "tested-at",
               "tester": "testerName",
               "instrument": "instrument-tag",
-              "status": "statusText",
+              "status": "statusWord",
               "validUntil": "valid-until",
               "invalidationReason": "invalidation-reason"
             }

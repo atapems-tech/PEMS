@@ -8,8 +8,8 @@
     "fa": "ارزیابی بلوغ"
   },
   "description": {
-    "en": "Yearly maturity assessment of a process (form F14). Overall level = the lowest level whose criteria are all met. Converted from the record type maturity-assessment (SCRUM-1309): its table [mod].[maturity_assessment] moves to [maturity].[assessment] once, with every row.",
-    "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده. برگردانده از نوع رکورد maturity-assessment (SCRUM-1309): جدول آن یک بار با همه‌ی ردیف‌ها به [maturity].[assessment] می‌رود."
+    "en": "Yearly maturity assessment of a process (form F14). Overall level = the lowest level whose criteria are all met.",
+    "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده."
   },
   "payload": {
     "model": {
@@ -17,141 +17,191 @@
       "slug": "assessment",
       "titleField": "code",
       "workflow": "assessment",
-      "legacy": {
-        "recordType": "maturity-assessment",
-        "columns": {
-          "assessDate": "assess-date",
-          "overallLevel": "overall-level"
-        },
-        "views": [
-          {
-            "key": "maturity-assessments"
-          }
-        ]
-      },
-      "origin": {
-        "kind": "model",
-        "key": "maturity.assessment",
-        "props": [
-          "titleField",
-          "fields",
-          "workflow",
-          "legacy"
-        ]
-      }
+      "legacy": { "recordType": "maturity-assessment", "columns": { "assessDate": "assess-date", "overallLevel": "overall-level" }, "views": [{ "key": "maturity-assessments" }] },
+      "origin": { "kind": "model", "key": "maturity.assessment", "props": ["titleField", "fields", "workflow", "legacy"] }
     },
     "menu": {
       "links": [
-        {
-          "in": "erm",
-          "order": 50,
-          "key": "erm-maturity-link",
-          "icon": "bi-bar-chart-steps"
-        },
-        {
-          "in": "km",
-          "order": 180,
-          "key": "km-maturity",
-          "icon": "bi-bar-chart-steps"
-        },
-        {
-          "in": "maturity",
-          "order": 1,
-          "key": "maturity-assessments",
-          "title": {
-            "en": "Maturity assessments",
-            "fa": "ارزیابی‌های بلوغ"
-          }
-        }
+        { "in": "erm", "order": 50, "key": "erm-maturity-link", "icon": "bi-bar-chart-steps" },
+        { "in": "km", "order": 180, "key": "km-maturity", "icon": "bi-bar-chart-steps" },
+        { "in": "maturity", "order": 1, "key": "maturity-assessments", "title": { "en": "Maturity assessments", "fa": "ارزیابی‌های بلوغ" } }
       ]
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Number",
-          "fa": "شماره"
-        },
-        "maxLength": 30,
-        "numbering": "MA-{jyyyy}-{seq:2}"
-      },
-      {
-        "slug": "process",
-        "type": "text",
-        "title": {
-          "en": "Process",
-          "fa": "فرآیند"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "period",
-        "type": "text",
-        "title": {
-          "en": "Period",
-          "fa": "دوره"
-        },
-        "maxLength": 20,
-        "required": true
-      },
-      {
-        "slug": "assess-date",
-        "type": "date",
-        "title": {
-          "en": "Date",
-          "fa": "تاریخ"
-        }
-      },
-      {
-        "slug": "assessor",
-        "type": "user",
-        "title": {
-          "en": "Assessor",
-          "fa": "ارزیاب"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "approver",
-        "type": "user",
-        "title": {
-          "en": "Approver",
-          "fa": "تأییدکننده"
-        }
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "numbering": "MA-{jyyyy}-{seq:2}" },
+      { "slug": "process", "type": "text", "title": { "en": "Process", "fa": "فرآیند" }, "maxLength": 100, "required": true },
+      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "assess-date", "type": "date", "title": { "en": "Date", "fa": "تاریخ" } },
+      { "slug": "assessor", "type": "user", "title": { "en": "Assessor", "fa": "ارزیاب" }, "default": "$user" },
+      { "slug": "approver", "type": "user", "title": { "en": "Approver", "fa": "تأییدکننده" } },
       {
         "slug": "overall-level",
         "type": "number",
-        "title": {
-          "en": "Overall level",
-          "fa": "سطح کلی"
-        },
+        "title": { "en": "Overall level", "fa": "سطح کلی" },
         "min": 1,
         "max": 5,
-        "rollup": {
-          "recordType": "maturity.row",
-          "parent": "assessment",
-          "measure": "min",
-          "field": "current-level",
-          "where": {
-            "is-active": true
-          }
-        },
+        "rollup": { "recordType": "maturity.row", "parent": "assessment", "measure": "min", "field": "current-level", "where": { "is-active": true } },
         "help": {
           "en": "Lowest current level of the assessment's sub-process rows; kept by the system.",
           "fa": "کمترین سطح فعلی ردیف‌های زیرفرآیند این ارزیابی؛ سامانه آن را نگه می‌دارد."
         }
       },
-      {
-        "slug": "status",
-        "type": "status",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
+      { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
+    ],
+    "list": {
+      "maturity.assessment.list": {
+        "title": { "en": "Maturity assessments", "fa": "ارزیابی‌های بلوغ" },
+        "new": { "en": "New maturity assessment", "fa": "ارزیابی بلوغ جدید" },
+        "buttons": [
+          { "key": "open", "permission": "maturity.assessment.read" },
+          { "key": "edit", "permission": "maturity.assessment.write" },
+          { "key": "toggle", "permission": "maturity.assessment.write" }
+        ],
+        "buttonsWidth": 260,
+        "width": 180,
+        "columns": [
+          "code",
+          "process",
+          "period",
+          "assessor",
+          { "key": "overall-level", "width": 120 },
+          { "key": "status_label", "sortable": false, "filterable": false },
+          { "key": "is-active", "width": 90 }
+        ],
+        "args": { "id": "maturity.assessment", "idField": "id", "newPermission": "maturity.assessment.write" },
+        "page": { "permission": "maturity.assessment.read" }
+      }
+    },
+    "form": {
+      "maturity.assessment.form": {
+        "afterSave": "list",
+        "id": "maturity.assessment.form",
+        "cancelUrl": "/maturity/assessment",
+        "create": {
+          "title": { "en": "New maturity assessment", "fa": "ارزیابی بلوغ جدید" },
+          "submitLabel": { "en": "Save", "fa": "ثبت" },
+          "save": {
+            "description": {
+              "en": "Saves a maturity assessment with one row per sub-process of its process, from the level-1 criteria (the old maturity-assessment-create, SCRUM-1309); the flow starts with the record.",
+              "fa": "ارزیابی بلوغ را با یک ردیف برای هر زیرفرآیند فرآیندش، از معیارهای سطح ۱، ثبت می‌کند (جایگزین maturity-assessment-create، SCRUM-1309)؛ گردش‌کار با ثبت رکورد آغاز می‌شود."
+            },
+            "permission": "maturity.assessment.write",
+            "success": {
+              "en": "Maturity assessment saved with one row per sub-process of its process; set the current and target level of each row.",
+              "fa": "ارزیابی بلوغ با یک ردیف برای هر زیرفرآیند فرآیندش ثبت شد؛ سطح فعلی و هدف هر ردیف را تعیین کنید."
+            },
+            "redirect": "/maturity/assessment",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "rec",
+                "parameters": {
+                  "recordType": "maturity.assessment",
+                  "map": { "process": "process", "period": "period", "assess-date": "assess-date", "assessor": "assessor", "approver": "approver" },
+                  "required": ["process", "period"],
+                  "defaults": { "assessor": "$user" }
+                }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "rows",
+                "values": { "parentId": "step:rec.id" },
+                "parameters": {
+                  "recordType": "maturity.row",
+                  "source": { "recordType": "maturity.criterion", "where": { "is-active": true, "level": 1 }, "match": { "process": "process" }, "order": "sub-process" },
+                  "map": { "sub-process": "sub-process" },
+                  "parent": "assessment",
+                  "defaults": { "current-level": 1 },
+                  "limit": 100
+                }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "en": "Edit maturity assessment", "fa": "ویرایش ارزیابی بلوغ" }, "warnOnLeave": true },
+        "fields": ["process", "period", "assess-date", "assessor", "approver"]
+      }
+    },
+    "detail": {
+      "maturity.assessment.detail": {
+        "title": { "en": "Maturity assessment", "fa": "ارزیابی بلوغ" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": { "id": "maturity-assessment-record", "fields": ["code", "process", "period", "assess-date", "assessor", "approver", "overall-level", "status_label"] },
+              "bindings": { "record": { "source": "/d/maturity.assessment", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/maturity/assessment/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/maturity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "maturity-assessment-workflow",
+                "url": "/d/maturity.assessment.workflow?f.id={{params.id|url}}",
+                "action": "/a/maturity.assessment.transition",
+                "history": true
+              }
+            },
+            {
+              "id": "levels",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/maturity.row?f.assessment={{params.id|url}}",
+                "labelField": "sub-process",
+                "series": [
+                  { "field": "current-level", "name": { "en": "Current level", "fa": "سطح فعلی" } },
+                  { "field": "target-level", "name": { "en": "Target level", "fa": "سطح هدف" } }
+                ],
+                "kind": "bar",
+                "ariaLabel": { "en": "Current and target maturity level by sub-process", "fa": "سطح بلوغ فعلی و هدف به تفکیک زیرفرآیند" },
+                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" }
+              }
+            },
+            {
+              "id": "level-mix",
+              "component": "def:entity-chart",
+              "inputs": {
+                "url": "/d/maturity.row.level-mix?f.assessment={{params.id|url}}",
+                "labelField": "current-level",
+                "series": [{ "field": "rows", "name": { "en": "Sub-processes", "fa": "زیرفرآیندها" } }],
+                "kind": "donut",
+                "ariaLabel": { "en": "Sub-processes of this assessment by current maturity level", "fa": "زیرفرآیندهای این ارزیابی به تفکیک سطح بلوغ فعلی" },
+                "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
+                "sort": "current-level"
+              }
+            },
+            {
+              "id": "maturity-row",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "maturity-row",
+                "title": { "en": "Sub-processes", "fa": "زیرفرآیندها" },
+                "url": "/d/maturity.row?f.assessment={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "sub-process", "header": { "en": "Sub-process", "fa": "زیرفرآیند" }, "width": 160 },
+                  { "key": "current-level", "header": { "en": "Current level", "fa": "سطح فعلی" }, "width": 160 },
+                  { "key": "target-level", "header": { "en": "Target level", "fa": "سطح هدف" }, "width": 160 },
+                  { "key": "action", "header": { "en": "Action to rise", "fa": "اقدام ارتقا" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
         }
       }
-    ]
+    }
   }
 }

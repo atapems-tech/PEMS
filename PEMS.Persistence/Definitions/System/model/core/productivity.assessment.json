@@ -8,8 +8,8 @@
     "en": "Criterion self-assessment"
   },
   "description": {
-    "en": "EFQM 2025 self-assessment of one criterion with RADAR attribute scores (form F17). Converted from the record type productivity-assessment (SCRUM-1307): its table [mod].[productivity_assessment] moves to [productivity].[assessment] once, with every row.",
-    "fa": "خودارزیابی یک معیار EFQM 2025 با نمره‌ی ویژگی‌های RADAR (فرم F17). برگردانده از نوع رکورد productivity-assessment (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[assessment] می‌رود."
+    "en": "EFQM 2025 self-assessment of one criterion with RADAR attribute scores (form F17).",
+    "fa": "خودارزیابی یک معیار EFQM 2025 با نمره‌ی ویژگی‌های RADAR (فرم F17)."
   },
   "payload": {
     "model": {
@@ -147,6 +147,107 @@
           "message": { "en": "The two assessors must be different people.", "fa": "دو ارزیاب باید دو نفر متفاوت باشند." }
         }
       ]
+    },
+    "list": {
+      "productivity.assessment.list": {
+        "title": { "fa": "خودارزیابی‌های معیار", "en": "Criterion self-assessments" },
+        "new": { "fa": "خودارزیابی معیار جدید", "en": "New criterion self-assessment" },
+        "columns": ["code", "period", "criterion", "assessor1", "assessor2", "final-pct", "points", "status"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.assessment.form": {
+        "afterSave": "list",
+        "id": "productivity.assessment.form",
+        "cancelUrl": "/productivity/assessment",
+        "create": { "title": { "en": "New criterion self-assessment", "fa": "خودارزیابی معیار جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit criterion self-assessment", "fa": "ویرایش خودارزیابی معیار" }, "warnOnLeave": true },
+        "fields": ["period", "criterion", "working-group", "scoring-date", "assessor1", "assessor2", "s1", "e1", "s2", "e2", "s3", "e3", "s4", "e4", "s5", "e5", "s6", "e6"]
+      }
+    },
+    "detail": {
+      "productivity.assessment.detail": {
+        "title": { "fa": "خودارزیابی معیار", "en": "Criterion self-assessment" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-assessment-record",
+                "fields": [
+                  "code",
+                  "period",
+                  "criterion_label",
+                  "working-group",
+                  "scoring-date",
+                  "assessor1",
+                  "assessor2",
+                  "s1",
+                  "e1",
+                  "s2",
+                  "e2",
+                  "s3",
+                  "e3",
+                  "s4",
+                  "e4",
+                  "s5",
+                  "e5",
+                  "s6",
+                  "e6",
+                  "average",
+                  "final-pct",
+                  "criterion-points",
+                  "points",
+                  "status_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/productivity.assessment", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/assessment/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/productivity/assessment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "productivity-assessment-workflow",
+                "url": "/d/productivity.assessment.workflow?f.id={{params.id|url}}",
+                "action": "/a/productivity.assessment.transition",
+                "history": true
+              }
+            },
+            {
+              "id": "productivity-finding",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-finding",
+                "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌های بهبود" },
+                "url": "/d/productivity.finding?f.assessment={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "code", "header": { "en": "Number", "fa": "شماره" }, "width": 160 },
+                  { "key": "finding-type_label", "header": { "en": "Type", "fa": "نوع" }, "width": 160 },
+                  { "key": "finding", "header": { "en": "Finding", "fa": "یافته" }, "width": 160 },
+                  { "key": "route-choice_label", "header": { "en": "Route", "fa": "مسیر" }, "width": 160 },
+                  { "key": "finding-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
     },
     "sources": {
       "productivity.assessment.by-criterion": {

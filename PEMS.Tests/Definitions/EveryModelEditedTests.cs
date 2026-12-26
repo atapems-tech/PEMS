@@ -80,7 +80,7 @@ public sealed class EveryModelEditedTests
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("form", () => Task.FromResult((added, error)));
             }
             if (fields.FirstOrDefault(f => f["choices"] is JsonArray) is { } choice)
-                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User));
+                await TryAsync("option", () => _designer.SaveModelChoiceAsync(Reference, (string)choice["slug"]!, null, "trial-option", "Trial option", "گزینه آزمایشی", User, (string?)choice["type"] is "number" or "decimal" ? "987" : null));
             if (fields.FirstOrDefault(f => Plain.Contains((string?)f["type"]) && IsFree(before, f)) is { } plain)
                 await TryAsync("type", () => _studio.SaveTypeChangeAsync(Reference, (string)plain["slug"]!, "text", "convert", User));
         }

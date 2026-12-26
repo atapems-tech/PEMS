@@ -8,8 +8,8 @@
     "en": "Adherence result"
   },
   "description": {
-    "en": "Adherence to a value per period, from the culture survey. Converted from the record type productivity-adherence (SCRUM-1307): its table [mod].[productivity_adherence] moves to [productivity].[adherence] once, with every row.",
-    "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ. برگردانده از نوع رکورد productivity-adherence (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[adherence] می‌رود."
+    "en": "Adherence to a value per period, from the culture survey.",
+    "fa": "پایبندی به یک ارزش در هر دوره، از نظرسنجی فرهنگ."
   },
   "payload": {
     "model": {
@@ -18,81 +18,36 @@
       "titleField": "period",
       "legacy": {
         "recordType": "productivity-adherence",
-        "columns": {
-          "valueId": "value",
-          "scorePct": "score-pct",
-          "surveyRef": "survey-ref"
-        },
-        "views": [
-          {
-            "key": "productivity-adherences",
-            "columns": {
-              "valueIdName": "value"
-            }
-          }
-        ]
+        "columns": { "valueId": "value", "scorePct": "score-pct", "surveyRef": "survey-ref" },
+        "views": [{ "key": "productivity-adherences", "columns": { "valueIdName": "value" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.adherence",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.adherence", "props": ["titleField", "fields", "legacy"] }
     },
     "fields": [
-      {
-        "slug": "value",
-        "type": "lookup",
-        "title": {
-          "en": "Value",
-          "fa": "ارزش"
-        },
-        "required": true,
-        "target": "productivity.value"
-      },
-      {
-        "slug": "period",
-        "type": "text",
-        "title": {
-          "en": "Period",
-          "fa": "دوره"
-        },
-        "maxLength": 20,
-        "required": true
-      },
-      {
-        "slug": "score-pct",
-        "type": "decimal",
-        "title": {
-          "en": "Adherence (%)",
-          "fa": "پایبندی (٪)"
-        },
-        "precision": 5,
-        "scale": 1,
-        "min": 0,
-        "max": 100
-      },
-      {
-        "slug": "method",
-        "type": "text",
-        "title": {
-          "en": "Method",
-          "fa": "روش"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "survey-ref",
-        "type": "text",
-        "title": {
-          "en": "Survey reference",
-          "fa": "ارجاع نظرسنجی"
-        },
-        "maxLength": 60
+      { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
+      { "slug": "period", "type": "text", "title": { "en": "Period", "fa": "دوره" }, "maxLength": 20, "required": true },
+      { "slug": "score-pct", "type": "decimal", "title": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
+      { "slug": "method", "type": "text", "title": { "en": "Method", "fa": "روش" }, "maxLength": 200 },
+      { "slug": "survey-ref", "type": "text", "title": { "en": "Survey reference", "fa": "ارجاع نظرسنجی" }, "maxLength": 60 }
+    ],
+    "list": {
+      "productivity.adherence.list": {
+        "title": { "fa": "نتایج پایبندی", "en": "Adherence results" },
+        "new": { "fa": "نتیجه‌ی پایبندی جدید", "en": "New adherence result" },
+        "columns": ["value", "period", "score-pct", "method"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-value"
       }
-    ]
+    },
+    "form": {
+      "productivity.adherence.form": {
+        "afterSave": "list",
+        "id": "productivity.adherence.form",
+        "cancelUrl": "/productivity/adherence",
+        "create": { "title": { "en": "New adherence result", "fa": "نتیجه‌ی پایبندی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit adherence result", "fa": "ویرایش نتیجه‌ی پایبندی" }, "warnOnLeave": true },
+        "fields": ["value", "period", "score-pct", "method", "survey-ref"]
+      }
+    }
   }
 }

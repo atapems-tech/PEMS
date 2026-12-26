@@ -76,12 +76,18 @@
             "kind": "create-record",
             "model": "permits.gas-test-history",
             "field": "gas-test",
+            "texts": {
+              "first": {
+                "fa": "ثبت اولیه‌ی تست گاز",
+                "en": "First record of the gas test"
+              }
+            },
             "values": {
               "from-status": "''",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'ثبت اولیه‌ی تست گاز'"
+              "reason": "step.texts.first"
             }
           }
         ]
@@ -103,12 +109,18 @@
             "kind": "create-record",
             "model": "permits.gas-test-history",
             "field": "gas-test",
+            "texts": {
+              "first": {
+                "fa": "ثبت اولیه‌ی تست گاز",
+                "en": "First record of the gas test"
+              }
+            },
             "values": {
               "from-status": "''",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'ثبت اولیه‌ی تست گاز'"
+              "reason": "step.texts.first"
             }
           }
         ]

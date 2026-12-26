@@ -25,6 +25,7 @@
         "documents.mdb",
         "documents.mdb-document",
         "documents.revision",
+        "documents.settings",
         "documents.tag-link",
         "documents.technical-query",
         "documents.transmittal",
@@ -38,13 +39,7 @@
         "documents.transmittal"
       ],
       "screens": [
-        "core.document-register",
-        "core.document-revisions",
-        "core.document-workflow",
-        "core.eng-doc-details",
-        "core.eng-docs",
-        "core.engineering-dashboard",
-        "core.report-engineering"
+        "core.engineering-dashboard"
       ]
     },
     "permissions": {
@@ -600,57 +595,7 @@
                 "fa": "هدف صدور"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "IFA",
-                  "label": {
-                    "en": "IFA - Issued for Approval",
-                    "fa": "IFA - صدور برای تأیید"
-                  }
-                },
-                {
-                  "value": "IFR",
-                  "label": {
-                    "en": "IFR - Issue for Review and Comments",
-                    "fa": "IFR - صدور برای بازبینی و نظر"
-                  }
-                },
-                {
-                  "value": "IFI",
-                  "label": {
-                    "en": "IFI - Issue for Information",
-                    "fa": "IFI - صدور برای اطلاع"
-                  }
-                },
-                {
-                  "value": "FI",
-                  "label": {
-                    "en": "FI - Final Issue (without comments)",
-                    "fa": "FI - صدور نهایی (بدون نظر)"
-                  }
-                },
-                {
-                  "value": "For Approval",
-                  "label": {
-                    "en": "For Approval (legacy)",
-                    "fa": "برای تأیید (قدیمی)"
-                  }
-                },
-                {
-                  "value": "For Construction",
-                  "label": {
-                    "en": "For Construction (legacy)",
-                    "fa": "برای ساخت (قدیمی)"
-                  }
-                },
-                {
-                  "value": "For Information",
-                  "label": {
-                    "en": "For Information (legacy)",
-                    "fa": "برای اطلاع (قدیمی)"
-                  }
-                }
-              ]
+              "optionsFrom": "documents.item.issue-purpose.options"
             },
             {
               "name": "preparedBy",

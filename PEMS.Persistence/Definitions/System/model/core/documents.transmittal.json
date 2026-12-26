@@ -148,7 +148,7 @@
                 "newUrl": "/f/transmittal-create",
                 "newLabel": { "en": "New transmittal", "fa": "ترنسمیتال جدید" },
                 "columns": [
-                  { "key": "no", "width": 140, "href": "/Transmittal/Details/{id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
+                  { "key": "no", "width": 140, "href": "/p/transmittal-details?id={id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
                   { "key": "project", "width": 140 },
                   { "key": "from", "width": 110, "header": { "en": "From", "fa": "از" } },
                   { "key": "to", "width": 140, "header": { "en": "To", "fa": "به" } },
@@ -163,7 +163,7 @@
                     "width": 100,
                     "sortable": false,
                     "filterable": false,
-                    "actions": [{ "key": "open", "url": "/Transmittal/Details/{id}", "method": "get", "label": { "en": "View", "fa": "مشاهده" } }]
+                    "actions": [{ "key": "open", "url": "/p/transmittal-details?id={id}", "method": "get", "label": { "en": "View", "fa": "مشاهده" } }]
                   }
                 ],
                 "variant": "minimal",
@@ -200,30 +200,8 @@
             "counts": [{ "name": "items", "recordType": "documents.transmittal-item", "parent": "transmittal" }],
             "lookups": { "project": "project-id.ProjectName" },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "sent": { "fa": "ارسال‌شده", "en": "Sent" },
-                  "acknowledged": { "fa": "تاییدشده", "en": "Acknowledged" },
-                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-                }
-              },
-              {
-                "name": "purpose",
-                "expression": "row['purpose-code']",
-                "texts": {
-                  "IFA": { "fa": "IFA - صدور برای تأیید", "en": "IFA - Issued for Approval" },
-                  "IFR": { "fa": "IFR - صدور برای بازبینی و نظر", "en": "IFR - Issue for Review and Comments" },
-                  "IFI": { "fa": "IFI - صدور برای اطلاع", "en": "IFI - Issue for Information" },
-                  "FI": { "fa": "FI - صدور نهایی (بدون نظر)", "en": "FI - Final Issue (without comments)" },
-                  "For Approval": { "fa": "برای تأیید", "en": "For Approval" },
-                  "For Construction": { "fa": "برای ساخت", "en": "For Construction" },
-                  "For Information": { "fa": "برای اطلاع", "en": "For Information" },
-                  "For Review": { "fa": "برای بازبینی", "en": "For Review" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+              { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
               {
                 "name": "responseOverdue",
                 "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
@@ -362,16 +340,7 @@
             "kind": "select",
             "required": true,
             "default": "For Information",
-            "options": [
-              { "value": "IFA", "label": { "en": "IFA - Issued for Approval", "fa": "IFA - صدور برای تأیید" } },
-              { "value": "IFR", "label": { "en": "IFR - Issue for Review and Comments", "fa": "IFR - صدور برای بازبینی و نظر" } },
-              { "value": "IFI", "label": { "en": "IFI - Issue for Information", "fa": "IFI - صدور برای اطلاع" } },
-              { "value": "FI", "label": { "en": "FI - Final Issue (without comments)", "fa": "FI - صدور نهایی (بدون نظر)" } },
-              { "value": "For Approval", "label": { "en": "For Approval (legacy)", "fa": "برای تأیید (قدیمی)" } },
-              { "value": "For Construction", "label": { "en": "For Construction (legacy)", "fa": "برای ساخت (قدیمی)" } },
-              { "value": "For Information", "label": { "en": "For Information (legacy)", "fa": "برای اطلاع (قدیمی)" } },
-              { "value": "For Review", "label": { "en": "For Review (legacy)", "fa": "برای بازبینی (قدیمی)" } }
-            ]
+            "optionsFrom": "documents.item.issue-purpose.options"
           },
           { "name": "responseRequired", "label": { "en": "Response required", "fa": "نیاز به پاسخ" }, "kind": "checkbox" },
           { "name": "description", "kind": "textArea" },
@@ -581,15 +550,8 @@
                     {
                       "key": "status",
                       "tone": "info",
-                      "tones": {
-                        "Draft": "neutral",
-                        "Sent": "success",
-                        "Acknowledged": "success",
-                        "Responded": "success",
-                        "Closed": "success",
-                        "Cancelled": "danger",
-                        "Overdue": "danger"
-                      }
+                      "toneField": "state",
+                      "tones": { "draft": "neutral", "sent": "success", "acknowledged": "success", "cancelled": "danger" }
                     }
                   ]
                 }
@@ -774,30 +736,8 @@
             ],
             "lookups": { "project": "project-id.ProjectName", "reissuedFrom": "supersedes.transmittal-no" },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "sent": { "fa": "ارسال‌شده", "en": "Sent" },
-                  "acknowledged": { "fa": "تاییدشده", "en": "Acknowledged" },
-                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-                }
-              },
-              {
-                "name": "purpose",
-                "expression": "row['purpose-code']",
-                "texts": {
-                  "IFA": { "fa": "IFA - صدور برای تأیید", "en": "IFA - Issued for Approval" },
-                  "IFR": { "fa": "IFR - صدور برای بازبینی و نظر", "en": "IFR - Issue for Review and Comments" },
-                  "IFI": { "fa": "IFI - صدور برای اطلاع", "en": "IFI - Issue for Information" },
-                  "FI": { "fa": "FI - صدور نهایی (بدون نظر)", "en": "FI - Final Issue (without comments)" },
-                  "For Approval": { "fa": "برای تأیید", "en": "For Approval" },
-                  "For Construction": { "fa": "برای ساخت", "en": "For Construction" },
-                  "For Information": { "fa": "برای اطلاع", "en": "For Information" },
-                  "For Review": { "fa": "برای بازبینی", "en": "For Review" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+              { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
               {
                 "name": "responseOverdue",
                 "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"

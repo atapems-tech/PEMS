@@ -61,7 +61,41 @@ public sealed class FieldChoicesTests
     [Theory]
     [InlineData("\"value\": \"FinishedGood\"", "\"value\": \"raw\"", "/fields/0/choices/1/value")]      // two choices hold one word
     [InlineData("\"value\": \"FinishedGood\"", "\"value\": 5", "/fields/0/choices/0/value")]
-    [InlineData("\"slug\": \"origin\", \"type\": \"text\", \"maxLength\": 30", "\"slug\": \"origin\", \"type\": \"number\"", "/fields/1/choices")]
+    [InlineData("\"slug\": \"origin\", \"type\": \"text\", \"maxLength\": 30", "\"slug\": \"origin\", \"type\": \"bool\"", "/fields/1/choices")]
+    [InlineData("\"slug\": \"origin\", \"type\": \"text\", \"maxLength\": 30", "\"slug\": \"origin\", \"type\": \"number\"", "/fields/1/choices/0/value")]   // SCRUM-1425: a choice of a number is a number
     public void Wrong_choices_are_refused_at_their_place(string from, string to, string pointer)
         => Assert.Contains(Check(Item.Replace(from, to, StringComparison.Ordinal)), e => e.Pointer == pointer);
+
+    // SCRUM-1425: levels of a number, a formula that writes the title of a choice, and a value list an administrator edits
+    private const string Lesson = """
+        { "fields": [
+            { "slug": "share", "type": "decimal", "precision": 9, "scale": 2, "title": { "fa": "سهم", "en": "Share" }, "choices": [
+                { "slug": "sure", "value": "1", "title": { "fa": "قطعی", "en": "Sure" } }, { "slug": "likely", "value": "0.8", "title": { "fa": "محتمل", "en": "Likely" } } ] },
+            { "slug": "source-kind", "type": "text", "maxLength": 30, "title": { "fa": "منبع", "en": "Source" }, "choices": [ { "slug": "own", "value": "Own", "title": { "fa": "خودی", "en": "Own" } } ] },
+            { "slug": "share-fa", "type": "text", "maxLength": 60, "title": { "fa": "سهم (فارسی)", "en": "Share (Persian)" }, "formula": "choices.share.fa" },
+            { "slug": "source-fa", "type": "text", "maxLength": 60, "title": { "fa": "منبع (فارسی)", "en": "Source (Persian)" }, "formula": "choices['source-kind'].fa" },
+            { "slug": "state", "type": "choice", "list": "shop-state", "title": { "fa": "وضعیت", "en": "State" } } ] }
+        """;
+
+    [Theory]
+    [InlineData("0.80", "Own", "محتمل", "خودی")]   // a decimal is compared as a number
+    [InlineData("0.5", "Bought", null, null)]      // no choice of the field: no title
+    [InlineData(null, null, null, null)]
+    public void A_formula_reads_the_title_of_the_choice_a_field_holds(string? share, string? source, string? shareFa, string? sourceFa)
+    {
+        Assert.Empty(Check(Lesson));
+        var type = ModelRecords.Parse("shop", "lesson", Lesson);
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["share"] = RecordValues.Convert(type.Field("share")!, share, null), ["source-kind"] = source };
+        Assert.Null(RecordComputed.Apply(type, row, "u", new DateTime(2026, 12, 26)));
+        Assert.Equal((shareFa, sourceFa), ((string?)row["share-fa"], (string?)row["source-fa"]));
+    }
+
+    [Fact]
+    public void A_choice_field_takes_its_choices_from_a_value_list_or_from_itself()
+    {
+        Assert.Equal("shop-state", ModelRecords.Parse("shop", "lesson", Lesson).Field("state")!.List);
+        Assert.Contains(new ModelDefinitionKind().References(Lesson), r => r.ToKind == "reference-data" && r.ToKey == "shop-state");
+        Assert.Contains(Check(Lesson.Replace("\"type\": \"choice\", \"list\"", "\"type\": \"text\", \"list\"", StringComparison.Ordinal)), e => e.Pointer == "/fields/4/list");
+        Assert.Contains(Check(Lesson.Replace("\"list\": \"shop-state\"", "\"list\": \"shop-state\", \"choices\": [ { \"slug\": \"a\", \"title\": { \"fa\": \"ا\", \"en\": \"A\" } } ]", StringComparison.Ordinal)), e => e.Pointer == "/fields/4/list");
+    }
 }

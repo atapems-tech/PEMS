@@ -20,6 +20,7 @@ public sealed class CriticalityRaceSqlTests
 {
     private const int People = 10;
     private const string Model = "assets.equipment-criticality", Assess = "equipment-criticality-assess";
+    private const string Asked = "assets.equipment";   // the first step reads the equipment (SCRUM-1398)
 
     /// <summary>Holds the first ten callers until all ten are there; later callers (a repeated transaction) go through.</summary>
     private sealed class Meeting
@@ -70,7 +71,7 @@ public sealed class CriticalityRaceSqlTests
     private static async Task<(ServiceProvider Services, ActionExecutor Runner)> RunnerAsync(DisposableSqlDatabase sql, Meeting? meeting)
     {
         var catalog = EntityCatalog.Default();
-        var store = new StubDefinitionStore(Shipped("model", Model), Shipped("action", Assess));
+        var store = new StubDefinitionStore(Shipped("model", Model), Shipped("model", Asked), Shipped("action", Assess));
         var access = new OpenDefinitionAccess();
         var services = new ServiceCollection()
             .AddScoped(_ => sql.NewContext())
@@ -81,7 +82,8 @@ public sealed class CriticalityRaceSqlTests
             .AddScoped<IRichTextSanitizerService, RichTextSanitizerService>()
             .BuildServiceProvider();
         await using (var db = sql.NewContext())
-            Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", "equipment-criticality", ShippedDefinitions.Payload("model", Model)), catalog, db.Model));
+            foreach (var key in new[] { Model, Asked })
+                Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse("assets", key["assets.".Length..], ShippedDefinitions.Payload("model", key)), catalog, db.Model));
 
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         var steps = new ServiceCollection();

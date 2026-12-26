@@ -22,7 +22,8 @@ public static partial class ModelFlows
     public static async Task<ActionOutcome?> RunEffectAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField,
         FlowTransition transition, string? from, FlowEffect effect, ActionInvocation invocation, CancellationToken ct, IReadOnlyDictionary<string, object?>? matched = null)
     {
-        Dictionary<string, object?> Step() => StepRoot(type, statusField, transition, from, row, invocation);
+        var texts = EffectTexts.Of(await EffectTexts.FilledAsync(services, effect.Texts, ct), invocation.Culture);
+        Dictionary<string, object?> Step() => new(StepRoot(type, statusField, transition, from, row, invocation), StringComparer.Ordinal) { ["texts"] = texts };
         try { if (effect.When is { } when && !await EffectHoldsAsync(db, when, row, Step(), invocation, ct)) return null; }   // SCRUM-1080
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"the effect {effect.Kind} of the step {transition.Slug} of the flow {type.FlowKey}", id); }   // SCRUM-1417
         switch (effect.Kind)

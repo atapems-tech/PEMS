@@ -123,6 +123,19 @@
             },
             "slugFrom": "titleEn",
             "slugCheck": { "url": "/d/slug-available?f.kind=eq:choice", "scope": { "module": "module", "model": "model", "parent": "item", "taken": "taken" } }
+          },
+          { "name": "number", "label": { "en": "The field holds numbers", "fa": "فیلد عدد نگه می‌دارد" }, "hidden": true, "maxLength": 5 },
+          {
+            "name": "value",
+            "label": { "en": "Number the record keeps", "fa": "عددی که رکورد نگه می‌دارد" },
+            "kind": "number",
+            "step": "any",
+            "visible": "values.number == 'true'",
+            "requiredWhen": "values.number == 'true'",
+            "helpText": {
+              "en": "Users see the name; the record keeps this number. It is fixed once published.",
+              "fa": "کاربر نام را می‌بیند و رکورد این عدد را نگه می‌دارد. پس از انتشار ثابت می‌ماند."
+            }
           }
         ]
       }
@@ -143,6 +156,7 @@
           "slug": "field:slug",
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa",
+          "value": "field:value",
           "actor": "context:userName"
         }
       }

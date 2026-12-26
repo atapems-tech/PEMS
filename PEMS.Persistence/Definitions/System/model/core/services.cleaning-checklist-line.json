@@ -8,8 +8,8 @@
     "en": "Cleaning item of the week"
   },
   "description": {
-    "en": "Cleaning item of the week. Converted from the record type services-cleaning-checklist-line (SCRUM-1308): its table [mod].[services_cleaning_checklist_line] moves to [services].[cleaning-checklist-line] once, with every row.",
-    "fa": "مورد نظافت هفته. برگردانده از نوع رکورد services-cleaning-checklist-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[cleaning-checklist-line] می‌رود."
+    "en": "Cleaning item of the week.",
+    "fa": "مورد نظافت هفته."
   },
   "payload": {
     "model": {
@@ -50,11 +50,37 @@
       { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
+    "form": {
+      "services.cleaning-checklist-line.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.cleaning-checklist-line.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" },
+          "actionKey": "services.cleaning-checklist-line.edit",
+          "fields": { "checklist": null }
+        },
+        "fields": [
+          { "name": "checklist", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "name": "item", "span": 2 },
+          "sat",
+          "sun",
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          { "name": "remarks", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.cleaning-checklist-line.cleaning-by-item": {
         "version": 1,
         "title": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
-        "description": { "fa": "انجام نظافت به تفکیک مورد", "en": "Cleaning done by item" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -70,7 +96,6 @@
       "services.cleaning-checklist-line.cleaning-checklist-totals": {
         "version": 1,
         "title": { "fa": "جمع چک‌لیست نظافت", "en": "Cleaning checklist totals" },
-        "description": { "fa": "جمع چک‌لیست نظافت", "en": "Cleaning checklist totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -86,7 +111,6 @@
       "services.cleaning-checklist-line.total-cleaning": {
         "version": 1,
         "title": { "fa": "چک‌لیست نظافت (کل)", "en": "Cleaning checklists (total)" },
-        "description": { "fa": "چک‌لیست نظافت (کل)", "en": "Cleaning checklists (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -104,19 +128,16 @@
       "services.cleaning-checklist-line.create": {
         "version": 1,
         "title": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" },
-        "description": { "fa": "افزودن ردیف: مورد نظافت هفته", "en": "Add a row: Cleaning item of the week" },
         "payload": { "kind": "convention", "redirectBack": true }
       },
       "services.cleaning-checklist-line.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
-        "description": { "fa": "حذف ردیف: مورد نظافت هفته", "en": "Delete a row: Cleaning item of the week" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.cleaning-checklist-line.edit": {
         "version": 1,
         "title": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" },
-        "description": { "fa": "ویرایش ردیف: مورد نظافت هفته", "en": "Edit a row: Cleaning item of the week" },
         "payload": { "kind": "convention", "redirectBack": true }
       }
     }

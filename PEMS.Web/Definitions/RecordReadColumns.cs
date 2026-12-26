@@ -27,7 +27,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class RecordReadColumns
 {
-    public const int MaxColumns = 20, MaxLimit = 5000;
+    public const int MaxColumns = 30, MaxLimit = 5000;
     public static readonly IReadOnlySet<string> Measures = new HashSet<string>(StringComparer.Ordinal) { "count", "sum", "min", "max", "latest", "list", Running };
     /// <summary>SCRUM-1364: <c>site</c> is the installation, as in <c>values.compute</c> (<see cref="ValuesComputeStep.Site"/>): its name, and <c>site.mail</c>, whether e-mail is switched on.</summary>
     public static readonly string[] Roots = ["row", "user", "site"];

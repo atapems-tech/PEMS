@@ -39,7 +39,7 @@ public interface IKindDesigner
 
     /// <summary>Adds a choice to the field <paramref name="item"/> of a model draft (<paramref name="self"/> empty) or renames the choice <paramref name="self"/>; the slug is unique among the field's choices.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelChoice", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor);
+    Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor, string? value = null);
 
     // ---- the workflow designer: the status lifecycle of one model (SCRUM-1255)
 
@@ -135,7 +135,7 @@ public sealed record SlugItemRow(string RowId, int Index, string Slug, string En
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa, string Taken,
     string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa,
     string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "",
-    string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "", string Chosen = "");
+    string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "", string Chosen = "", string Value = "", string Number = "");
 
 /// <summary>SCRUM-1259: a choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

@@ -8,8 +8,8 @@
     "en": "Change need"
   },
   "description": {
-    "en": "A change that a project, program, strategic action or risk needs: recorded and referred here, decided in change management. Converted from the record type productivity-change-need (SCRUM-1307): its table [mod].[productivity_change_need] moves to [productivity].[change-need] once, with every row.",
-    "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود. برگردانده از نوع رکورد productivity-change-need (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[change-need] می‌رود."
+    "en": "A change that a project, program, strategic action or risk needs: recorded and referred here, decided in change management.",
+    "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود."
   },
   "payload": {
     "model": {
@@ -75,6 +75,76 @@
       { "slug": "result-date", "type": "date", "title": { "en": "Result date", "fa": "تاریخ نتیجه" } },
       { "slug": "status", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } }
     ],
+    "list": {
+      "productivity.change-need.list": {
+        "title": { "fa": "نیازهای تغییر", "en": "Change needs" },
+        "new": { "fa": "نیاز به تغییر جدید", "en": "New change need" },
+        "columns": ["code", "source-type", "project", "referral-date", "result-choice", "status"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.change-need.form": {
+        "afterSave": "list",
+        "id": "productivity.change-need.form",
+        "cancelUrl": "/productivity/change-need",
+        "create": { "title": { "en": "New change need", "fa": "نیاز به تغییر جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit change need", "fa": "ویرایش نیاز به تغییر" }, "warnOnLeave": true },
+        "fields": ["source-type", "project", "source-ref", "description", "recorded-date", "referral-date", "referral-no", "result-choice", "result-date"]
+      }
+    },
+    "detail": {
+      "productivity.change-need.detail": {
+        "title": { "fa": "نیاز تغییر", "en": "Change need" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-change-need-record",
+                "fields": [
+                  "code",
+                  "source-type_label",
+                  "project_label",
+                  "source-ref",
+                  "description",
+                  "recorded-date",
+                  "referral-date",
+                  "referral-no",
+                  "result-choice_label",
+                  "result-date",
+                  "status_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/productivity.change-need", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/change-need/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/productivity/change-need", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "workflow",
+              "component": "def:entity-workflow",
+              "inputs": {
+                "id": "productivity-change-need-workflow",
+                "url": "/d/productivity.change-need.workflow?f.id={{params.id|url}}",
+                "action": "/a/productivity.change-need.transition",
+                "history": true
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "productivity.change-need.by-status": {
         "version": 1,

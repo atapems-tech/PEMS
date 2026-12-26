@@ -1,0 +1,19 @@
+{
+  "kind": "model",
+  "key": "vdr.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات مدارک فروشندگان", "en": "Vendor document settings" },
+  "description": {
+    "fa": "مهلت‌ها به روز کاری: نظر پیمانکار پس از دریافت مدرک، و بازگرداندن به فروشنده پس از نظر. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "Deadlines in working days: the comment of the contractor after a document came in, and the return to the vendor after the comment. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "vdr", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 90 },
+    "fields": [
+      { "slug": "comment-working-days", "type": "number", "title": { "fa": "مهلت نظر پیمانکار (روز کاری)", "en": "Contractor comment due after (working days)" }, "required": true, "min": 1, "max": 366, "default": 10 },
+      { "slug": "return-working-days", "type": "number", "title": { "fa": "مهلت بازگشت به فروشنده (روز کاری)", "en": "Return to vendor due after (working days)" }, "required": true, "min": 1, "max": 366, "default": 15 }
+    ]
+  }
+}

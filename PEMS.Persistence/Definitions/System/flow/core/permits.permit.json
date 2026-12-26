@@ -181,12 +181,18 @@
             "kind": "create-record",
             "model": "permits.permit-history",
             "field": "permit",
+            "texts": {
+              "done": {
+                "fa": "زنجیره‌ی تأیید کامل شد.",
+                "en": "The approval chain is complete."
+              }
+            },
             "values": {
               "from-status": "step.fromValue",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'زنجیره‌ی تایید کامل شد.'"
+              "reason": "step.texts.done"
             }
           }
         ]
@@ -234,12 +240,18 @@
             "kind": "create-record",
             "model": "permits.permit-history",
             "field": "permit",
+            "texts": {
+              "back": {
+                "fa": "بازگشت برای اصلاح",
+                "en": "Returned for rework"
+              }
+            },
             "values": {
               "from-status": "step.fromValue",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "isEmpty(posted.comment) ? 'بازگشت برای اصلاح.' : 'بازگشت برای اصلاح: ' + posted.comment"
+              "reason": "step.texts.back + (isEmpty(posted.comment) ? '.' : ': ' + posted.comment)"
             }
           }
         ]
@@ -294,12 +306,18 @@
             "kind": "create-record",
             "model": "permits.permit-history",
             "field": "permit",
+            "texts": {
+              "gate": {
+                "fa": "دروازه‌ی اجرا: مجاز - شروع کار",
+                "en": "Execution Gate: ELIGIBLE - Start Work"
+              }
+            },
             "values": {
               "from-status": "step.fromValue",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'Execution Gate: ELIGIBLE - Start Work'"
+              "reason": "step.texts.gate"
             }
           },
           {
@@ -335,12 +353,18 @@
             "kind": "create-record",
             "model": "permits.permit-history",
             "field": "permit",
+            "texts": {
+              "override": {
+                "fa": "عبور اضطراری",
+                "en": "Emergency Override"
+              }
+            },
             "values": {
               "from-status": "step.fromValue",
               "to-status": "step.toValue",
               "changed-by": "user.employee",
               "changed-date": "now()",
-              "reason": "'Emergency Override: ' + posted.reason"
+              "reason": "step.texts.override + ': ' + posted.reason"
             }
           },
           {

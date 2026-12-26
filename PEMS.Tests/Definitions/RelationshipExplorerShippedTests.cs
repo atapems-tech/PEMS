@@ -110,7 +110,7 @@ public sealed class RelationshipExplorerShippedTests
         Assert.Equal("Vendor#50 Acme Pumps [Low]", Nodes("vendors", start));
         Assert.Equal("PurchaseOrder#30 PO-30 [Issued]", Nodes("purchase-orders", start));
         Assert.Equal("Contract#60 C-60 [Signed]", Nodes("contracts", start));
-        Assert.Equal("MR#70 MR-70 [Approved] | MR#71 MR-71 [Draft (احتمالی - فقط طبق تطبیق شماره‌تگ)]", Nodes("mrs", start));
+        Assert.Equal("MR#70 MR-70 [Approved] | MR#71 MR-71 [Draft (probable - only by the match of the tag number)]", Nodes("mrs", start));
         Assert.Equal("MRQ#90 Q-90 [Received] | MRQ#91 Q-91 [Open]", Nodes("quotations", start));
         Assert.Equal("WorkOrder#100 WO-100 [Open]", Nodes("work-orders", start));
 

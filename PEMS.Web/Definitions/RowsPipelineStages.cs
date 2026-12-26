@@ -17,10 +17,11 @@ namespace PEMS.Web.Definitions;
 //   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
 //   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language ({column} in it is that column of the row, SCRUM-1385); a value without an entry stays as it is
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
+//   stages   "order-lines-shown"                     the stages of that source in this place, put in before the run (ParameterStages.cs, SCRUM-1427)
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
-    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "ancestors", "simulate", "unpivot", "texts", "sort", "limit", "select" };
+    public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group", "window", "ancestors", "simulate", "unpivot", "texts", "sort", "limit", "select", "stages" };
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept", "join" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "min", "max", "count" };
@@ -50,6 +51,7 @@ public static class RowsPipelineStages
                 "sort" => Sorted(rows, (JsonArray)node!),
                 "limit" => rows.Take(node!.GetValue<int>()).ToList(),
                 "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(EntityJson.Str(c.Value)!), StringComparer.Ordinal)).ToList(),
+                "stages" => throw new PEMS.Application.Grids.GridQueryException($"The stages of the data source '{EntityJson.Str(node)}' could not be read."),   // SCRUM-1427: they are put in before the run
                 _ => rows,
             };
         }

@@ -16,8 +16,19 @@
       "module": "corp-strategy",
       "slug": "action-step",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-action-step" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-action-step", "props": ["titleField", "fields", "permissions"] }
+      "legacy": {
+        "recordType": "corp-strategy-action-step",
+        "columns": {
+          "actionId": "action",
+          "rowNo": "row-no",
+          "titleFa": "title-fa",
+          "startDate": "start-date",
+          "endDate": "end-date",
+          "reportTo": "report-to",
+          "weightedProgress": "weighted-progress"
+        }
+      },
+      "origin": { "kind": "model", "key": "corp-strategy.action-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
     "menu": {
       "links": [
@@ -26,26 +37,29 @@
       ]
     },
     "fields": [
-      { "name": "actionId", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy-action", "required": true, "sortable": "asc" },
-      { "name": "rowNo", "type": "number", "title": { "fa": "ردیف", "en": "Row" }, "required": true },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "startDate", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
-      { "name": "endDate", "type": "date", "title": { "fa": "پایان", "en": "End" } },
-      { "name": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
-      { "name": "doer", "type": "user", "title": { "fa": "مجری", "en": "Doer" } },
-      { "name": "reportTo", "type": "user", "title": { "fa": "گزارش‌گیرنده", "en": "Report to" } },
-      { "name": "progress", "type": "decimal", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "precision": 5, "scale": 2, "min": 0, "max": 100 },
+      { "slug": "action", "type": "lookup", "title": { "fa": "اقدام", "en": "Action" }, "target": "corp-strategy.action", "required": true },
+      { "slug": "row-no", "type": "number", "title": { "fa": "ردیف", "en": "Row" }, "required": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "start-date", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
+      { "slug": "end-date", "type": "date", "title": { "fa": "پایان", "en": "End" } },
+      { "slug": "weight", "type": "number", "title": { "fa": "وزن", "en": "Weight" }, "min": 0, "max": 100 },
+      { "slug": "doer", "type": "user", "title": { "fa": "مجری", "en": "Doer" } },
+      { "slug": "report-to", "type": "user", "title": { "fa": "گزارش‌گیرنده", "en": "Report to" } },
+      { "slug": "progress", "type": "decimal", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "precision": 5, "scale": 2, "min": 0, "max": 100 },
       {
-        "name": "weightedProgress",
+        "slug": "weighted-progress",
         "type": "decimal",
         "title": { "fa": "وزن × پیشرفت", "en": "Weight × progress" },
         "precision": 18,
         "scale": 4,
-        "compute": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
+        "formula": "coalesce(values.weight, 0) * coalesce(values.progress, 0)"
       }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "corp-strategy-action-step": {
         "title": { "fa": "گام اقدام", "en": "Action step" },
@@ -57,9 +71,19 @@
         "rows": {
           "title": { "fa": "ردیف‌های گام اقدام", "en": "Action step rows" },
           "description": { "fa": "خواندن جدول گام اقدام", "en": "Reads the action step table" },
-          "search": ["title", "titleFa"],
-          "sort": ["actionId"],
-          "lookups": { "actionName": "actionId.title" }
+          "search": ["title", "title-fa"],
+          "sort": ["action"],
+          "lookups": { "actionName": "action.title" },
+          "as": {
+            "actionId": "action",
+            "rowNo": "row-no",
+            "titleFa": "title-fa",
+            "startDate": "start-date",
+            "endDate": "end-date",
+            "reportTo": "report-to",
+            "weightedProgress": "weighted-progress",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -70,15 +94,15 @@
         "create": { "title": { "fa": "گام اقدام جدید", "en": "New action step" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: گام اقدام", "en": "Edit: Action step" }, "actionKey": "corp-strategy-action-step-update", "warnOnLeave": true },
         "fields": [
-          "actionId",
-          "rowNo",
+          "action",
+          "row-no",
           "title",
-          "titleFa",
-          "startDate",
-          "endDate",
+          "title-fa",
+          "start-date",
+          "end-date",
           "weight",
           { "name": "doer", "optionsFrom": "erm-user-options" },
-          { "name": "reportTo", "optionsFrom": "erm-user-options" },
+          { "name": "report-to", "optionsFrom": "erm-user-options" },
           "progress"
         ]
       }
@@ -125,15 +149,16 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "corp-strategy-action-step",
+            "recordType": "corp-strategy.action-step",
             "measures": [
               { "name": "weight", "fn": "sum", "field": "weight" },
-              { "name": "weighted", "fn": "sum", "field": "weightedProgress" },
+              { "name": "weighted", "fn": "sum", "field": "weighted-progress" },
               { "name": "progress", "fn": "ratio", "of": "weighted", "by": "weight" }
             ],
-            "where": { "isActive": true },
-            "groupBy": ["actionId"],
-            "lookups": [{ "name": "actionCode", "field": "actionId", "label": "code" }]
+            "where": { "is-active": true },
+            "groupBy": ["action"],
+            "lookups": [{ "name": "actionCode", "field": "action", "label": "code" }],
+            "as": { "actionId": "action" }
           }
         }
       }

@@ -15,7 +15,7 @@ public sealed class DefinitionCatalogTests
     private const string User = HeldMemberWorld.User;
 
     // declared, and read by the engines, but used by no shipped definition yet (they have a default)
-    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed" };   // storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
+    private static readonly HashSet<string> Unused = new(StringComparer.Ordinal) { "model/import/*/review", "model/import/*/back", "module/module/license", "model/storage/changed", "screen/screen/form", "screen/screen/openIn" };   // SCRUM-1424: the product ships its forms in the model, a screen stored at a customer still has them; storage.changed: the editor writes it when a user changes a type (SCRUM-1418)
 
     private static IReadOnlyList<JsonObject> Shipped(string kind)
         => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, kind), "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal)

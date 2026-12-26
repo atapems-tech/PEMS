@@ -8,8 +8,8 @@
     "en": "Excellence working group"
   },
   "description": {
-    "en": "Working groups that collect the evidence of a criterion. Converted from the record type productivity-working-group (SCRUM-1307): its table [mod].[productivity_working_group] moves to [productivity].[working-group] once, with every row.",
-    "fa": "کارگروه‌هایی که شواهد یک معیار را گردآوری می‌کنند. برگردانده از نوع رکورد productivity-working-group (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[working-group] می‌رود."
+    "en": "Working groups that collect the evidence of a criterion.",
+    "fa": "کارگروه‌هایی که شواهد یک معیار را گردآوری می‌کنند."
   },
   "payload": {
     "model": {
@@ -18,149 +18,53 @@
       "titleField": "name",
       "legacy": {
         "recordType": "productivity-working-group",
-        "columns": {
-          "nameFa": "name-fa",
-          "memberUnits": "member-units"
-        },
-        "views": [
-          {
-            "key": "productivity-working-groups"
-          }
-        ]
+        "columns": { "nameFa": "name-fa", "memberUnits": "member-units" },
+        "views": [{ "key": "productivity-working-groups" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "productivity.working-group",
-        "props": [
-          "titleField",
-          "fields",
-          "unique",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "productivity.working-group", "props": ["titleField", "fields", "unique", "legacy"] }
     },
-    "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": {"en": "Working groups", "fa": "کارگروه‌ها"} },
+    "menu": { "in": "productivity", "order": 4, "key": "productivity-groups", "title": { "en": "Working groups", "fa": "کارگروه‌ها" } },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "en": "Code",
-          "fa": "کد"
-        },
-        "maxLength": 10,
-        "required": true,
-        "unique": true
-      },
-      {
-        "slug": "name",
-        "type": "text",
-        "title": {
-          "en": "Name",
-          "fa": "نام"
-        },
-        "maxLength": 200,
-        "required": true
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "en": "Name (Persian)",
-          "fa": "نام (فارسی)"
-        },
-        "maxLength": 200
-      },
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 10, "required": true, "unique": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200, "required": true },
+      { "slug": "name-fa", "type": "text", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 200 },
       {
         "slug": "criterion",
         "type": "choice",
-        "title": {
-          "en": "EFQM criterion",
-          "fa": "معیار EFQM"
-        },
+        "title": { "en": "EFQM criterion", "fa": "معیار EFQM" },
         "required": true,
         "choices": [
-          {
-            "slug": "c1",
-            "title": {
-              "en": "Purpose, vision and strategy",
-              "fa": "مأموریت، چشم‌انداز و استراتژی"
-            }
-          },
-          {
-            "slug": "c2",
-            "title": {
-              "en": "Organizational culture and leadership",
-              "fa": "فرهنگ سازمانی و رهبری"
-            }
-          },
-          {
-            "slug": "c3",
-            "title": {
-              "en": "Engaging stakeholders",
-              "fa": "درگیرسازی ذی‌نفعان"
-            }
-          },
-          {
-            "slug": "c4",
-            "title": {
-              "en": "Creating sustainable value",
-              "fa": "ایجاد ارزش پایدار"
-            }
-          },
-          {
-            "slug": "c5",
-            "title": {
-              "en": "Driving performance and transformation",
-              "fa": "هدایت عملکرد و تحول"
-            }
-          },
-          {
-            "slug": "c6",
-            "title": {
-              "en": "Stakeholder perceptions",
-              "fa": "برداشت ذی‌نفعان"
-            }
-          },
-          {
-            "slug": "c7",
-            "title": {
-              "en": "Strategic and operational performance",
-              "fa": "عملکرد راهبردی و عملیاتی"
-            }
-          }
+          { "slug": "c1", "title": { "en": "Purpose, vision and strategy", "fa": "مأموریت، چشم‌انداز و استراتژی" } },
+          { "slug": "c2", "title": { "en": "Organizational culture and leadership", "fa": "فرهنگ سازمانی و رهبری" } },
+          { "slug": "c3", "title": { "en": "Engaging stakeholders", "fa": "درگیرسازی ذی‌نفعان" } },
+          { "slug": "c4", "title": { "en": "Creating sustainable value", "fa": "ایجاد ارزش پایدار" } },
+          { "slug": "c5", "title": { "en": "Driving performance and transformation", "fa": "هدایت عملکرد و تحول" } },
+          { "slug": "c6", "title": { "en": "Stakeholder perceptions", "fa": "برداشت ذی‌نفعان" } },
+          { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
         ]
       },
-      {
-        "slug": "secretary",
-        "type": "user",
-        "title": {
-          "en": "Secretary",
-          "fa": "دبیر"
-        }
-      },
-      {
-        "slug": "member-units",
-        "type": "text",
-        "title": {
-          "en": "Member units",
-          "fa": "واحدهای عضو"
-        },
-        "maxLength": 500
-      }
+      { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
+      { "slug": "member-units", "type": "text", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],
-    "rules": {
-      "unique": [
-        {
-          "fields": [
-            "code"
-          ],
-          "message": {
-            "en": "This code already exists.",
-            "fa": "این کد قبلاً ثبت شده است."
-          }
-        }
-      ]
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "list": {
+      "productivity.working-group.list": {
+        "title": { "fa": "کارگروه‌های تعالی", "en": "Excellence working groups" },
+        "new": { "fa": "کارگروه تعالی جدید", "en": "New excellence working group" },
+        "columns": ["code", "name", "criterion", "secretary"],
+        "buttons": ["new", "export", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.working-group.form": {
+        "afterSave": "list",
+        "id": "productivity.working-group.form",
+        "cancelUrl": "/productivity/working-group",
+        "create": { "title": { "en": "New excellence working group", "fa": "کارگروه تعالی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit excellence working group", "fa": "ویرایش کارگروه تعالی" }, "warnOnLeave": true },
+        "fields": ["code", "name", "name-fa", "criterion", "secretary", "member-units"]
+      }
     }
   }
 }

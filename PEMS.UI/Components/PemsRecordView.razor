@@ -266,8 +266,12 @@ else
     private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
         => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When) || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The tone of a badge for its value: the entry of its Tones map, else its own Tone.</summary>
-    private static string BadgeTone(RecordHeroBadge badge, string value) => badge.Tones is not null && badge.Tones.TryGetValue(value, out var tone) ? tone : badge.Tone;
+    /// <summary>The tone of a badge for its value, or for the value of its ToneField: the entry of its Tones map, else its own Tone.</summary>
+    private string BadgeTone(RecordHeroBadge badge, string value)
+    {
+        var word = string.IsNullOrWhiteSpace(badge.ToneField) ? value : Options.Values?.GetValueOrDefault(badge.ToneField) ?? "";
+        return badge.Tones?.GetValueOrDefault(word) ?? badge.Tone;
+    }
 
     /// <summary>The meta line of the hero (its template merged and trimmed), or null when it is empty.</summary>
     private string? HeroMeta(RecordHeroOptions hero)

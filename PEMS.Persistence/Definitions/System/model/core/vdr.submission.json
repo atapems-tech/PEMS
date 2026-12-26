@@ -57,7 +57,19 @@
       { "slug": "purpose-code", "type": "text", "title": { "fa": "هدف صدور", "en": "Purpose of issue" }, "maxLength": 50 },
       { "slug": "comment-sheet-no", "type": "text", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
-      { "slug": "review-category", "type": "text", "title": { "fa": "کد بازبینی", "en": "Review category" }, "maxLength": 10 },
+      {
+        "slug": "review-category",
+        "type": "text",
+        "title": { "fa": "کد بازبینی", "en": "Review category" },
+        "maxLength": 10,
+        "choices": [
+          { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
+          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with Comments" } },
+          { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
+          { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      },
       { "slug": "reply-sheet-no", "type": "text", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
       { "slug": "reply-sheet-date", "type": "datetime", "title": { "fa": "تاریخ برگه پاسخ", "en": "Reply sheet date" } },
       {
@@ -106,6 +118,289 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }] },
       "gates": { "edit": { "permission": "VDR.Edit" } }
     },
+    "form": {
+      "vdr-comment-sheet": {
+        "title": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
+        "submitLabel": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
+        "save": {
+          "title": { "fa": "پیوست برگه‌ی نظرات", "en": "Attach the comment sheet" },
+          "success": { "fa": "انجام شد.", "en": "Done." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "csup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 25, "required": true }
+            },
+            {
+              "as": "csatt",
+              "handler": "record.create",
+              "when": "!isEmpty(steps.csup.key)",
+              "parameters": {
+                "recordType": "vdr.file",
+                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+                "defaults": { "ai-status": "NotApplicable" }
+              },
+              "values": {
+                "id": "literal:",
+                "fileName": "step:csup.fileName",
+                "fileExtension": "step:csup.extension",
+                "filePath": "step:csup.key",
+                "fileSize": "step:csup.size",
+                "mimeType": "step:csup.contentType"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "!isEmpty(steps.csatt.id)",
+              "parameters": { "recordType": "vdr.submission", "map": { "file": "comment-sheet-file" } },
+              "values": { "id": "field:submissionId", "file": "step:csatt.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
+          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+        ]
+      },
+      "vdr-reply-sheet": {
+        "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
+        "submitLabel": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
+        "save": {
+          "title": { "fa": "پیوست برگه‌ی پاسخ", "en": "Attach the reply sheet" },
+          "success": { "fa": "انجام شد.", "en": "Done." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "rsup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 25, "required": true }
+            },
+            {
+              "as": "rsatt",
+              "handler": "record.create",
+              "when": "!isEmpty(steps.rsup.key)",
+              "parameters": {
+                "recordType": "vdr.file",
+                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+                "defaults": { "ai-status": "NotApplicable" }
+              },
+              "values": {
+                "id": "literal:",
+                "fileName": "step:rsup.fileName",
+                "fileExtension": "step:rsup.extension",
+                "filePath": "step:rsup.key",
+                "fileSize": "step:rsup.size",
+                "mimeType": "step:rsup.contentType"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "!isEmpty(steps.rsatt.id)",
+              "parameters": { "recordType": "vdr.submission", "map": { "file": "reply-sheet-file" } },
+              "values": { "id": "field:submissionId", "file": "step:rsatt.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
+          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+        ]
+      },
+      "vdr-submission-file": {
+        "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
+        "submitLabel": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
+        "save": {
+          "title": { "fa": "بارگذاری فایل ارسال", "en": "Upload the file of a submission" },
+          "success": { "fa": "فایل بارگذاری شد.", "en": "File uploaded." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            {
+              "as": "Mainup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/documents", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'Main'"
+            },
+            {
+              "as": "Mainatt",
+              "handler": "record.create",
+              "when": "(values.kind == 'Main') && (!isEmpty(steps.Mainup.key))",
+              "parameters": {
+                "recordType": "vdr.file",
+                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+                "defaults": { "ai-status": "NotApplicable" }
+              },
+              "values": {
+                "id": "literal:",
+                "fileName": "step:Mainup.fileName",
+                "fileExtension": "step:Mainup.extension",
+                "filePath": "step:Mainup.key",
+                "fileSize": "step:Mainup.size",
+                "mimeType": "step:Mainup.contentType"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "values.kind == 'Main' && !isEmpty(steps.Mainatt.id)",
+              "parameters": {
+                "recordType": "vdr.submission",
+                "gate": "edit",
+                "map": { "file": "main-file" },
+                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
+              },
+              "values": { "id": "field:submissionId", "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
+            },
+            {
+              "as": "CommentSheetup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'CommentSheet'"
+            },
+            {
+              "as": "CommentSheetatt",
+              "handler": "record.create",
+              "when": "(values.kind == 'CommentSheet') && (!isEmpty(steps.CommentSheetup.key))",
+              "parameters": {
+                "recordType": "vdr.file",
+                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+                "defaults": { "ai-status": "NotApplicable" }
+              },
+              "values": {
+                "id": "literal:",
+                "fileName": "step:CommentSheetup.fileName",
+                "fileExtension": "step:CommentSheetup.extension",
+                "filePath": "step:CommentSheetup.key",
+                "fileSize": "step:CommentSheetup.size",
+                "mimeType": "step:CommentSheetup.contentType"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "values.kind == 'CommentSheet' && !isEmpty(steps.CommentSheetatt.id)",
+              "parameters": {
+                "recordType": "vdr.submission",
+                "gate": "edit",
+                "map": { "file": "comment-sheet-file" },
+                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
+              },
+              "values": { "id": "field:submissionId", "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
+            },
+            {
+              "as": "ReplySheetup",
+              "handler": "file.upload",
+              "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 50, "required": true },
+              "when": "values.kind == 'ReplySheet'"
+            },
+            {
+              "as": "ReplySheetatt",
+              "handler": "record.create",
+              "when": "(values.kind == 'ReplySheet') && (!isEmpty(steps.ReplySheetup.key))",
+              "parameters": {
+                "recordType": "vdr.file",
+                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
+                "defaults": { "ai-status": "NotApplicable" }
+              },
+              "values": {
+                "id": "literal:",
+                "fileName": "step:ReplySheetup.fileName",
+                "fileExtension": "step:ReplySheetup.extension",
+                "filePath": "step:ReplySheetup.key",
+                "fileSize": "step:ReplySheetup.size",
+                "mimeType": "step:ReplySheetup.contentType"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "values.kind == 'ReplySheet' && !isEmpty(steps.ReplySheetatt.id)",
+              "parameters": {
+                "recordType": "vdr.submission",
+                "gate": "edit",
+                "map": { "file": "reply-sheet-file" },
+                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
+              },
+              "values": { "id": "field:submissionId", "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          {
+            "name": "submissionId",
+            "kind": "select",
+            "label": { "en": "Revision", "fa": "ویرایش" },
+            "required": true,
+            "optionsFrom": "vdr-submission-options-opts",
+            "optionsArgs": { "id": "vdrItemId" }
+          },
+          {
+            "name": "kind",
+            "kind": "select",
+            "label": { "en": "File kind", "fa": "نوع فایل" },
+            "required": true,
+            "options": [
+              { "value": "Main", "label": { "en": "Main file", "fa": "فایل اصلی" } },
+              { "value": "CommentSheet", "label": { "en": "Comment sheet", "fa": "برگه نظر" } },
+              { "value": "ReplySheet", "label": { "en": "Reply sheet", "fa": "برگه پاسخ" } }
+            ]
+          },
+          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
+        ]
+      },
+      "vdr-upload-ftp": {
+        "title": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
+        "submitLabel": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
+        "save": {
+          "success": { "fa": "روی FTP بارگذاری شد.", "en": "Uploaded to FTP." },
+          "redirect": "/p/vdr-details?id={vdrItemId}",
+          "steps": [
+            { "as": "item", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
+            {
+              "as": "check",
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "vdr.submission",
+                "gate": "edit",
+                "map": { "vdrItem": "vdr-item" },
+                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
+              },
+              "values": { "id": "field:submissionId", "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
+            },
+            {
+              "handler": "record.number",
+              "when": "isEmpty(steps.item['ftp-folder'])",
+              "parameters": { "recordType": "vdr.item", "gate": "edit", "into": ["ftp-folder"], "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}" },
+              "values": { "id": "field:vdrItemId" }
+            },
+            { "as": "folder", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
+            {
+              "as": "ftp",
+              "handler": "file.ftp",
+              "parameters": { "field": "file", "required": true, "failed": { "fa": "آپلود روی FTP ناموفق بود.", "en": "The upload to the FTP server failed." } },
+              "values": { "folder": "step:folder.ftp-folder" }
+            },
+            {
+              "handler": "record.update",
+              "parameters": { "recordType": "vdr.submission", "gate": "edit", "map": { "remotePath": "ftp-remote-path" } },
+              "values": { "id": "field:submissionId", "remotePath": "step:ftp.remotePath" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
+          {
+            "name": "file",
+            "kind": "file",
+            "label": { "en": "File", "fa": "فایل" },
+            "required": true,
+            "helpText": { "en": "The file is sent to the FTP server; PEMS keeps no copy.", "fa": "فایل روی سرور FTP فرستاده می‌شود و نسخه‌ای در PEMS نگه داشته نمی‌شود." }
+          }
+        ],
+        "columns": 1
+      }
+    },
     "sources": {
       "vdr-submissions": {
         "version": 1,
@@ -137,8 +432,8 @@
             "where": { "vdr-item": "param:id" },
             "sort": ["revision-no"],
             "computed": [
-              { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], 10)" },
-              { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], 15)" },
+              { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])" },
+              { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
               {
                 "name": "dueKind",
                 "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
@@ -252,261 +547,6 @@
           "provider": "record-options",
           "permission": "VDR.View",
           "parameters": { "recordType": "vdr.submission", "value": "id", "label": "Rev {revision-no} - {vendor-transmittal-no}", "where": { "vdr-item": "param:id" } }
-        }
-      }
-    },
-    "actions": {
-      "vdr-submission-file": {
-        "version": 1,
-        "title": { "fa": "بارگذاری فایل ارسال", "en": "Upload the file of a submission" },
-        "description": { "fa": "بارگذاری فایل ارسال", "en": "Upload the file of a submission" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "Mainup",
-                "handler": "file.upload",
-                "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/documents", "maxFileMb": 50, "required": true },
-                "when": "values.kind == 'Main'"
-              },
-              {
-                "as": "Mainatt",
-                "handler": "record.create",
-                "when": "(values.kind == 'Main') && (!isEmpty(steps.Mainup.key))",
-                "parameters": {
-                  "recordType": "vdr.file",
-                  "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                  "defaults": { "ai-status": "NotApplicable" }
-                },
-                "values": {
-                  "id": "literal:",
-                  "fileName": "step:Mainup.fileName",
-                  "fileExtension": "step:Mainup.extension",
-                  "filePath": "step:Mainup.key",
-                  "fileSize": "step:Mainup.size",
-                  "mimeType": "step:Mainup.contentType"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "values.kind == 'Main' && !isEmpty(steps.Mainatt.id)",
-                "parameters": {
-                  "recordType": "vdr.submission",
-                  "gate": "edit",
-                  "map": { "file": "main-file" },
-                  "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
-                },
-                "values": { "id": "field:submissionId", "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
-              },
-              {
-                "as": "CommentSheetup",
-                "handler": "file.upload",
-                "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 50, "required": true },
-                "when": "values.kind == 'CommentSheet'"
-              },
-              {
-                "as": "CommentSheetatt",
-                "handler": "record.create",
-                "when": "(values.kind == 'CommentSheet') && (!isEmpty(steps.CommentSheetup.key))",
-                "parameters": {
-                  "recordType": "vdr.file",
-                  "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                  "defaults": { "ai-status": "NotApplicable" }
-                },
-                "values": {
-                  "id": "literal:",
-                  "fileName": "step:CommentSheetup.fileName",
-                  "fileExtension": "step:CommentSheetup.extension",
-                  "filePath": "step:CommentSheetup.key",
-                  "fileSize": "step:CommentSheetup.size",
-                  "mimeType": "step:CommentSheetup.contentType"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "values.kind == 'CommentSheet' && !isEmpty(steps.CommentSheetatt.id)",
-                "parameters": {
-                  "recordType": "vdr.submission",
-                  "gate": "edit",
-                  "map": { "file": "comment-sheet-file" },
-                  "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
-                },
-                "values": { "id": "field:submissionId", "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
-              },
-              {
-                "as": "ReplySheetup",
-                "handler": "file.upload",
-                "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 50, "required": true },
-                "when": "values.kind == 'ReplySheet'"
-              },
-              {
-                "as": "ReplySheetatt",
-                "handler": "record.create",
-                "when": "(values.kind == 'ReplySheet') && (!isEmpty(steps.ReplySheetup.key))",
-                "parameters": {
-                  "recordType": "vdr.file",
-                  "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                  "defaults": { "ai-status": "NotApplicable" }
-                },
-                "values": {
-                  "id": "literal:",
-                  "fileName": "step:ReplySheetup.fileName",
-                  "fileExtension": "step:ReplySheetup.extension",
-                  "filePath": "step:ReplySheetup.key",
-                  "fileSize": "step:ReplySheetup.size",
-                  "mimeType": "step:ReplySheetup.contentType"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "values.kind == 'ReplySheet' && !isEmpty(steps.ReplySheetatt.id)",
-                "parameters": {
-                  "recordType": "vdr.submission",
-                  "gate": "edit",
-                  "map": { "file": "reply-sheet-file" },
-                  "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
-                },
-                "values": { "id": "field:submissionId", "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
-              }
-            ]
-          },
-          "success": { "fa": "فایل بارگذاری شد.", "en": "File uploaded." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-comment-sheet": {
-        "version": 1,
-        "title": { "fa": "پیوست برگه‌ی نظرات", "en": "Attach the comment sheet" },
-        "description": { "fa": "پیوست برگه‌ی نظرات", "en": "Attach the comment sheet" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "csup",
-                "handler": "file.upload",
-                "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/comment-sheets", "maxFileMb": 25, "required": true }
-              },
-              {
-                "as": "csatt",
-                "handler": "record.create",
-                "when": "!isEmpty(steps.csup.key)",
-                "parameters": {
-                  "recordType": "vdr.file",
-                  "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                  "defaults": { "ai-status": "NotApplicable" }
-                },
-                "values": {
-                  "id": "literal:",
-                  "fileName": "step:csup.fileName",
-                  "fileExtension": "step:csup.extension",
-                  "filePath": "step:csup.key",
-                  "fileSize": "step:csup.size",
-                  "mimeType": "step:csup.contentType"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "!isEmpty(steps.csatt.id)",
-                "parameters": { "recordType": "vdr.submission", "map": { "file": "comment-sheet-file" } },
-                "values": { "id": "field:submissionId", "file": "step:csatt.id" }
-              }
-            ]
-          },
-          "success": { "fa": "انجام شد.", "en": "Done." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-reply-sheet": {
-        "version": 1,
-        "title": { "fa": "پیوست برگه‌ی پاسخ", "en": "Attach the reply sheet" },
-        "description": { "fa": "پیوست برگه‌ی پاسخ", "en": "Attach the reply sheet" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "rsup",
-                "handler": "file.upload",
-                "parameters": { "field": "file", "profile": "attachment", "folder": "vdr/reply-sheets", "maxFileMb": 25, "required": true }
-              },
-              {
-                "as": "rsatt",
-                "handler": "record.create",
-                "when": "!isEmpty(steps.rsup.key)",
-                "parameters": {
-                  "recordType": "vdr.file",
-                  "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                  "defaults": { "ai-status": "NotApplicable" }
-                },
-                "values": {
-                  "id": "literal:",
-                  "fileName": "step:rsup.fileName",
-                  "fileExtension": "step:rsup.extension",
-                  "filePath": "step:rsup.key",
-                  "fileSize": "step:rsup.size",
-                  "mimeType": "step:rsup.contentType"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "!isEmpty(steps.rsatt.id)",
-                "parameters": { "recordType": "vdr.submission", "map": { "file": "reply-sheet-file" } },
-                "values": { "id": "field:submissionId", "file": "step:rsatt.id" }
-              }
-            ]
-          },
-          "success": { "fa": "انجام شد.", "en": "Done." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
-        }
-      },
-      "vdr-upload-ftp": {
-        "version": 1,
-        "title": { "fa": "بارگذاری روی FTP", "en": "Upload to FTP" },
-        "description": { "fa": "بارگذاری روی FTP", "en": "Upload to FTP" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              { "as": "item", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
-              {
-                "as": "check",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "vdr.submission",
-                  "gate": "edit",
-                  "map": { "vdrItem": "vdr-item" },
-                  "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }]
-                },
-                "values": { "id": "field:submissionId", "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
-              },
-              {
-                "handler": "record.number",
-                "when": "isEmpty(steps.item['ftp-folder'])",
-                "parameters": { "recordType": "vdr.item", "gate": "edit", "into": ["ftp-folder"], "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}" },
-                "values": { "id": "field:vdrItemId" }
-              },
-              { "as": "folder", "handler": "record.read", "parameters": { "recordType": "vdr.item" }, "values": { "id": "field:vdrItemId" } },
-              {
-                "as": "ftp",
-                "handler": "file.ftp",
-                "parameters": { "field": "file", "required": true, "failed": { "fa": "آپلود روی FTP ناموفق بود.", "en": "The upload to the FTP server failed." } },
-                "values": { "folder": "step:folder.ftp-folder" }
-              },
-              {
-                "handler": "record.update",
-                "parameters": { "recordType": "vdr.submission", "gate": "edit", "map": { "remotePath": "ftp-remote-path" } },
-                "values": { "id": "field:submissionId", "remotePath": "step:ftp.remotePath" }
-              }
-            ]
-          },
-          "success": { "fa": "روی FTP بارگذاری شد.", "en": "Uploaded to FTP." },
-          "redirect": "/p/vdr-details?id={vdrItemId}"
         }
       }
     }

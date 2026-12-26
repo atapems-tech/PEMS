@@ -121,9 +121,10 @@
         },
         {
           "on": "create",
-          "when": "counts.mine >= 30",
+          "when": "counts.mine >= settings['personal-rules-max']",
+          "settings": "correspondence.settings",
           "counts": { "mine": { "recordType": "correspondence.routing-rule", "match": { "owner": "owner" } } },
-          "message": { "fa": "حداکثر ۳۰ قانون می‌توانید داشته باشید.", "en": "You can keep at most 30 rules." }
+          "message": { "fa": "حداکثر {settings.personal-rules-max} قانون می‌توانید داشته باشید.", "en": "You can keep at most {settings.personal-rules-max} rules." }
         }
       ]
     },
@@ -199,22 +200,13 @@
             "name": "matchLetterType",
             "label": { "en": "When the letter type is", "fa": "اگر نوع نامه" },
             "kind": "select",
-            "options": [
-              { "value": "Incoming", "label": { "en": "Incoming", "fa": "وارده" } },
-              { "value": "Outgoing", "label": { "en": "Outgoing", "fa": "صادره" } },
-              { "value": "Internal", "label": { "en": "Internal", "fa": "داخلی" } }
-            ]
+            "optionsFrom": "correspondence.letter.letter-type.options"
           },
           {
             "name": "matchPriority",
             "label": { "en": "When the priority is", "fa": "اگر اولویت" },
             "kind": "select",
-            "options": [
-              { "value": "Urgent", "label": { "en": "Urgent", "fa": "فوری" } },
-              { "value": "High", "label": { "en": "High", "fa": "بالا" } },
-              { "value": "Normal", "label": { "en": "Normal", "fa": "عادی" } },
-              { "value": "Low", "label": { "en": "Low", "fa": "پایین" } }
-            ]
+            "optionsFrom": "correspondence.letter.priority.options"
           },
           { "name": "matchProjectId", "label": { "en": "When the project is", "fa": "اگر پروژه" }, "kind": "select", "optionsFrom": "letter-compose-projects-opts" },
           {
@@ -337,8 +329,8 @@
                     "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
                   },
                   { "key": "sortOrder", "width": 75, "header": { "en": "Order", "fa": "ترتیب" }, "type": "number" },
-                  { "key": "matchLetterType", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
-                  { "key": "matchPriority", "width": 90, "header": { "en": "Priority", "fa": "اولویت" } },
+                  { "key": "matchLetterTypeText", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
+                  { "key": "matchPriorityText", "width": 90, "header": { "en": "Priority", "fa": "اولویت" } },
                   { "key": "matchSenderContains", "width": 140, "header": { "en": "Sender contains", "fa": "فرستنده شامل" } },
                   { "key": "matchSubjectContains", "width": 140, "header": { "en": "Subject contains", "fa": "موضوع شامل" } },
                   { "key": "applyTagName", "width": 110, "header": { "en": "Tag", "fa": "برچسب" } },
@@ -427,7 +419,11 @@
               "referInstruction": "instruction",
               "matchCount": "match-count",
               "lastMatchedDate": "last-matched"
-            }
+            },
+            "computed": [
+              { "name": "matchLetterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+              { "name": "matchPriorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" }
+            ]
           }
         },
         "actions": {

@@ -56,7 +56,25 @@
       },
       { "slug": "asset", "type": "lookup", "title": { "fa": "دارایی", "en": "Asset" }, "target": "entity:Asset", "targetLabel": "AssetNumber", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
-      { "slug": "energy-type", "type": "text", "title": { "fa": "نوع انرژی", "en": "Energy type" }, "required": true },
+      {
+        "slug": "energy-type",
+        "type": "text",
+        "title": { "fa": "نوع انرژی", "en": "Energy type" },
+        "required": true,
+        "choices": [
+          { "slug": "electrical", "value": "Electrical", "title": { "fa": "برقی", "en": "Electrical" } },
+          { "slug": "mechanical", "value": "Mechanical", "title": { "fa": "مکانیکی", "en": "Mechanical" } },
+          { "slug": "hydraulic", "value": "Hydraulic", "title": { "fa": "هیدرولیکی", "en": "Hydraulic" } },
+          { "slug": "pneumatic", "value": "Pneumatic", "title": { "fa": "پنوماتیکی", "en": "Pneumatic" } },
+          { "slug": "pressure", "value": "Pressure", "title": { "fa": "فشار", "en": "Pressure" } },
+          { "slug": "steam", "value": "Steam", "title": { "fa": "بخار", "en": "Steam" } },
+          { "slug": "thermal", "value": "Thermal", "title": { "fa": "حرارتی", "en": "Thermal" } },
+          { "slug": "chemical", "value": "Chemical", "title": { "fa": "شیمیایی", "en": "Chemical" } },
+          { "slug": "gravity", "value": "Gravity", "title": { "fa": "ثقلی", "en": "Gravity" } },
+          { "slug": "stored-energy", "value": "StoredEnergy", "title": { "fa": "انرژی ذخیره‌شده", "en": "Stored energy" } },
+          { "slug": "process-energy", "value": "ProcessEnergy", "title": { "fa": "انرژی فرایندی", "en": "Process energy" } }
+        ]
+      },
       { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "required": true },
       { "slug": "normal-state", "type": "text", "title": { "fa": "وضعیت عادی", "en": "Normal state" } },
       { "slug": "required-state", "type": "text", "title": { "fa": "وضعیت لازم برای ایزوله", "en": "Required isolation state" } },
@@ -112,7 +130,7 @@
         "save": {
           "title": { "en": "Cancel isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
           "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Cancel",
           "steps": [
             {
@@ -137,7 +155,7 @@
         "save": {
           "title": { "en": "Add isolation point", "fa": "ثبت نقطه‌ی ایزوله‌سازی" },
           "success": { "en": "The isolation point was recorded.", "fa": "نقطه‌ی ایزوله‌سازی ثبت شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Create",
           "steps": [
             {
@@ -158,7 +176,7 @@
               "parameters": {
                 "refuse": [
                   {
-                    "when": "!(coalesce(values.energy, '') in ['Electrical', 'Mechanical', 'Hydraulic', 'Pneumatic', 'Pressure', 'Steam', 'Thermal', 'Chemical', 'Gravity', 'StoredEnergy', 'ProcessEnergy'])",
+                    "when": "!(coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
                     "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
                   },
                   {
@@ -204,20 +222,8 @@
             "name": "energyType",
             "label": { "en": "Energy type", "fa": "نوع انرژی" },
             "kind": "select",
-            "options": [
-              { "value": "Electrical", "label": { "en": "Electrical", "fa": "Electrical" } },
-              { "value": "Mechanical", "label": { "en": "Mechanical", "fa": "Mechanical" } },
-              { "value": "Hydraulic", "label": { "en": "Hydraulic", "fa": "Hydraulic" } },
-              { "value": "Pneumatic", "label": { "en": "Pneumatic", "fa": "Pneumatic" } },
-              { "value": "Pressure", "label": { "en": "Pressure", "fa": "Pressure" } },
-              { "value": "Steam", "label": { "en": "Steam", "fa": "Steam" } },
-              { "value": "Thermal", "label": { "en": "Thermal", "fa": "Thermal" } },
-              { "value": "Chemical", "label": { "en": "Chemical", "fa": "Chemical" } },
-              { "value": "Gravity", "label": { "en": "Gravity", "fa": "Gravity" } },
-              { "value": "StoredEnergy", "label": { "en": "StoredEnergy", "fa": "StoredEnergy" } },
-              { "value": "ProcessEnergy", "label": { "en": "ProcessEnergy", "fa": "ProcessEnergy" } }
-            ],
-            "required": true
+            "required": true,
+            "optionsFrom": "permits.isolation-point.energy-type.options"
           },
           { "name": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
           { "name": "normalState", "label": { "en": "Normal state", "fa": "وضعیت عادی" }, "maxLength": 200 },
@@ -232,7 +238,7 @@
         "save": {
           "title": { "en": "De-isolate", "fa": "برداشتن ایزوله‌سازی" },
           "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Deisolate",
           "steps": [
             {
@@ -257,7 +263,7 @@
         "save": {
           "title": { "en": "Mark isolation point isolated", "fa": "ایزوله شدن نقطه" },
           "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Isolate",
           "steps": [
             {
@@ -283,7 +289,7 @@
         "warnOnLeave": true,
         "save": {
           "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
-          "redirect": "/Permit/Details/{permitId}",
+          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Verify",
           "stepUp": { "resource": "LOTO", "action": "Verify" },
           "steps": [
@@ -370,17 +376,9 @@
               }
             ],
             "computed": [
-              {
-                "name": "statusText",
-                "expression": "row.state",
-                "texts": {
-                  "requested": { "fa": "Requested", "en": "Requested" },
-                  "isolated": { "fa": "Isolated", "en": "Isolated" },
-                  "verified": { "fa": "Verified", "en": "Verified" },
-                  "deisolated": { "fa": "Deisolated", "en": "Deisolated" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-                }
-              },
+              { "name": "statusWord", "expression": "row.state", "texts": "permits.isolation-point.state.stored" },
+              { "name": "statusText", "expression": "row.state", "texts": "permits.isolation-point.state" },
+              { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
               { "name": "permitOpen", "expression": "row.openPermits > 0" }
             ],
             "as": {
@@ -389,7 +387,7 @@
               "requiredState": "required-state",
               "lockNumber": "lock-number",
               "tagNumber": "tag-number",
-              "status": "statusText",
+              "status": "statusWord",
               "equipment": "equipmentTag",
               "isolatedBy": "isolatedByName",
               "isolatedDate": "isolated-date",

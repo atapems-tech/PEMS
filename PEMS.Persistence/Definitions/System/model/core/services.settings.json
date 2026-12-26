@@ -8,8 +8,8 @@
     "en": "Services settings"
   },
   "description": {
-    "en": "Services settings. Converted from the record type services-settings (SCRUM-1308): its table [mod].[services_settings] moves to [services].[settings] once, with every row.",
-    "fa": "تنظیمات خدمات. برگردانده از نوع رکورد services-settings (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[settings] می‌رود."
+    "en": "Services settings.",
+    "fa": "تنظیمات خدمات."
   },
   "payload": {
     "model": {
@@ -18,65 +18,48 @@
       "titleField": "title",
       "legacy": {
         "recordType": "services-settings",
-        "columns": {
-          "titleFa": "title-fa",
-          "flightQuotaPerYear": "flight-quota-per-year"
-        },
-        "views": [
-          {
-            "key": "services-settings"
-          }
-        ]
+        "columns": { "titleFa": "title-fa", "flightQuotaPerYear": "flight-quota-per-year" },
+        "views": [{ "key": "services-settings" }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.settings",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.settings", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "services", "order": 90, "key": "services-settings", "icon": "bi-sliders" },
     "fields": [
-      {
-        "slug": "title",
-        "type": "text",
-        "title": {
-          "fa": "عنوان",
-          "en": "Title"
-        },
-        "maxLength": 100,
-        "required": true
-      },
-      {
-        "slug": "title-fa",
-        "type": "text",
-        "title": {
-          "fa": "عنوان فارسی",
-          "en": "Persian title"
-        },
-        "maxLength": 100
-      },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
       {
         "slug": "flight-quota-per-year",
         "type": "number",
-        "title": {
-          "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)",
-          "en": "Flights per person per year (default for the groups)"
-        },
+        "title": { "fa": "سهمیه‌ی پرواز هر نفر در سال (پیش‌فرض گروه‌ها)", "en": "Flights per person per year (default for the groups)" },
         "min": 0
       },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+    ],
+    "list": {
+      "services.settings.list": {
+        "title": { "fa": "تنظیمات خدمات", "en": "Services settings" },
+        "new": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" },
+        "buttons": ["edit"],
+        "columns": [
+          { "key": "title", "width": 200 },
+          { "key": "flight-quota-per-year", "header": { "fa": "سهمیه‌ی پرواز در سال", "en": "Flight quota per year" }, "width": 160 },
+          { "key": "note", "width": 260 }
+        ],
+        "page": {}
       }
-    ]
+    },
+    "form": {
+      "services.settings.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.settings.create" },
+        "edit": { "title": { "fa": "ویرایش: تنظیمات خدمات", "en": "Edit: Services settings" }, "actionKey": "services.settings.edit" },
+        "fields": [
+          "title",
+          "title-fa",
+          { "name": "flight-quota-per-year", "label": { "fa": "سهمیه‌ی پرواز هر نفر در سال", "en": "Flights per person per year (quota)" } },
+          { "name": "note", "span": 2 }
+        ]
+      }
+    }
   }
 }

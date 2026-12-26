@@ -15,6 +15,10 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
         return records is null || EntityJson.Str(source?["recordType"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
     }
 
+    /// <summary>SCRUM-1425: <see cref="RecordFormLoader.OldNamesAsync"/> of the action of a form; none when it saves no record.</summary>
+    public async Task<IReadOnlyDictionary<string, string>> OldNamesAsync(JsonObject? actionParameters, CancellationToken ct)
+        => records is null ? new Dictionary<string, string>() : await records.OldNamesAsync(actionParameters, ct);
+
     /// <summary>SCRUM-782: the values of the form from a read operation of a service (its first row); the form id is the parameter param:id.</summary>
     private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
     {

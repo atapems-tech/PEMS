@@ -8,8 +8,8 @@
     "en": "Questions"
   },
   "description": {
-    "en": "Questions. Converted from the record type survey-question (SCRUM-1270): its table [mod].[survey_question] moves to [survey].[question] once, with every row.",
-    "fa": "پرسش‌ها. برگردانده از نوع رکورد survey-question (SCRUM-1270): جدول آن یک بار با همه‌ی ردیف‌ها به [survey].[question] می‌رود."
+    "en": "Questions.",
+    "fa": "پرسش‌ها."
   },
   "payload": {
     "model": {
@@ -47,11 +47,30 @@
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" }, "default": 5, "min": 2, "max": 10 },
       { "slug": "weight", "type": "decimal", "title": { "fa": "وزن", "en": "Weight" }, "precision": 6, "scale": 2, "default": 1, "min": 0 }
     ],
+    "list": { "survey.question.list": { "title": { "fa": "پرسش‌ها", "en": "Questions" }, "buttons": ["new", "edit", "delete"], "sort": "item-order" } },
+    "form": {
+      "survey.question.form": {
+        "title": { "fa": "پرسش", "en": "Question" },
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "افزودن پرسش", "en": "Add a question" }, "submitLabel": { "fa": "افزودن", "en": "Add" }, "actionKey": "survey.question.save-back" },
+        "edit": { "title": { "fa": "ویرایش پرسش", "en": "Edit a question" }, "actionKey": "survey.question.save-back", "fields": { "questionnaire": null } },
+        "fields": [
+          { "name": "questionnaire", "kind": "number", "hidden": true, "optionsFrom": null },
+          "item-order",
+          "kind",
+          { "name": "text", "span": 2 },
+          { "name": "text-fa", "span": 2 },
+          "group-name",
+          "group-name-fa",
+          { "name": "scale-max", "label": { "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)", "en": "Scale (highest score, 2 to 10)" }, "default": 5 },
+          { "name": "weight", "default": 1 }
+        ]
+      }
+    },
     "actions": {
       "survey.question.save-back": {
         "version": 1,
         "title": { "fa": "ثبت پرسش", "en": "Save a question" },
-        "description": { "fa": "ثبت پرسش", "en": "Save a question" },
         "payload": {
           "kind": "handler",
           "handler": "record.save",

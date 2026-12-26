@@ -8,8 +8,8 @@
     "en": "Service-staff monthly evaluation"
   },
   "description": {
-    "en": "Service-staff monthly evaluation. Converted from the record type services-staff-evaluation (SCRUM-1308): its table [mod].[services_staff_evaluation] moves to [services].[staff-evaluation] once, with every row.",
-    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی. برگردانده از نوع رکورد services-staff-evaluation (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[staff-evaluation] می‌رود."
+    "en": "Service-staff monthly evaluation.",
+    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی."
   },
   "payload": {
     "model": {
@@ -41,11 +41,136 @@
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } }
     ],
+    "list": {
+      "services.staff-evaluation.list": {
+        "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
+        "new": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "width": 140,
+        "columns": [
+          { "key": "number", "width": 130 },
+          { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
+          { "key": "staff-name", "width": 170 },
+          "evaluator",
+          "status"
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.staff-evaluation.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Create: Service-staff monthly evaluation" },
+            "success": {
+              "fa": "ثبت شد. برای هر معیار یک ردیف امتیاز اضافه شد؛ از «ردیف‌ها و جمع» امتیاز دهید.",
+              "en": "Saved. A score row per criterion was added; score them from Rows and totals."
+            },
+            "redirect": "/services/staff-evaluation",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "row",
+                "parameters": {
+                  "recordType": "services.staff-evaluation",
+                  "map": { "period": "period", "staff-name": "staff-name", "position": "position", "note": "note" },
+                  "required": ["period", "staff-name", "position"],
+                  "defaults": { "evaluator": "$user" }
+                }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "items",
+                "parameters": {
+                  "recordType": "services.staff-evaluation-line",
+                  "source": { "recordType": "services.staff-criterion", "order": "display-order" },
+                  "map": { "id": "criterion", "max-score": "max-score", "display-order": "item-order" },
+                  "parent": "evaluation"
+                },
+                "values": { "parentId": "step:row.id" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Edit: Service-staff monthly evaluation" }, "actionKey": "services.staff-evaluation.edit" },
+        "fields": ["period", "staff-name", "position", { "name": "note", "span": 2 }]
+      }
+    },
+    "detail": {
+      "services.staff-evaluation.detail": {
+        "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی: ردیف‌ها و جمع", "en": "Service-staff monthly evaluation: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/staff-evaluation-line/new?evaluation={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/staff-evaluation", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.staff-evaluation-line.staff-evaluation-totals?f.evaluation={{params.id|url}}",
+                "idField": "evaluation",
+                "columns": [
+                  { "key": "criteria", "header": { "fa": "معیارها", "en": "Criteria" }, "width": 90, "type": "number" },
+                  { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "width": 140, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.staff-evaluation-line?f.evaluation={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "criterion_label", "header": { "fa": "معیار", "en": "Criterion" }, "width": 240 },
+                  { "key": "score", "header": { "fa": "امتیاز", "en": "Score" }, "width": 90, "type": "number" },
+                  { "key": "max-score", "header": { "fa": "وزن", "en": "Weight" }, "width": 80, "type": "number" },
+                  { "key": "note", "width": 240 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/staff-evaluation-line/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.staff-evaluation-line.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "services.staff-evaluation.total-staff-evaluations": {
         "version": 1,
         "title": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
-        "description": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",

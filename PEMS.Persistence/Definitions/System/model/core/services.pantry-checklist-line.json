@@ -8,8 +8,8 @@
     "en": "Pantry checklist item"
   },
   "description": {
-    "en": "Pantry checklist item. Converted from the record type services-pantry-checklist-line (SCRUM-1308): its table [mod].[services_pantry_checklist_line] moves to [services].[pantry-checklist-line] once, with every row.",
-    "fa": "مورد چک‌لیست آبدارخانه. برگردانده از نوع رکورد services-pantry-checklist-line (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[pantry-checklist-line] می‌رود."
+    "en": "Pantry checklist item.",
+    "fa": "مورد چک‌لیست آبدارخانه."
   },
   "payload": {
     "model": {
@@ -43,11 +43,32 @@
       { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
+    "form": {
+      "services.pantry-checklist-line.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه", "en": "Add a row: Pantry checklist item" },
+          "submitLabel": { "fa": "افزودن", "en": "Add" },
+          "actionKey": "services.pantry-checklist-line.create"
+        },
+        "edit": {
+          "title": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },
+          "actionKey": "services.pantry-checklist-line.edit",
+          "fields": { "checklist": null }
+        },
+        "fields": [
+          { "name": "checklist", "kind": "number", "hidden": true, "optionsFrom": null },
+          "item",
+          { "name": "frequency", "required": true },
+          { "name": "rating", "required": true },
+          { "name": "remarks", "span": 2 }
+        ]
+      }
+    },
     "sources": {
       "services.pantry-checklist-line.pantry-by-item": {
         "version": 1,
         "title": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
-        "description": { "fa": "امتیاز آبدارخانه به تفکیک مورد", "en": "Pantry rating by item" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -63,7 +84,6 @@
       "services.pantry-checklist-line.pantry-checklist-totals": {
         "version": 1,
         "title": { "fa": "جمع چک‌لیست آبدارخانه", "en": "Pantry checklist totals" },
-        "description": { "fa": "جمع چک‌لیست آبدارخانه", "en": "Pantry checklist totals" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -79,7 +99,6 @@
       "services.pantry-checklist-line.total-pantry": {
         "version": 1,
         "title": { "fa": "امتیاز آبدارخانه (میانگین)", "en": "Pantry rating (average)" },
-        "description": { "fa": "امتیاز آبدارخانه (میانگین)", "en": "Pantry rating (average)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -97,19 +116,16 @@
       "services.pantry-checklist-line.create": {
         "version": 1,
         "title": { "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه", "en": "Add a row: Pantry checklist item" },
-        "description": { "fa": "افزودن ردیف: مورد چک‌لیست آبدارخانه", "en": "Add a row: Pantry checklist item" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["frequency", "rating"] } }
       },
       "services.pantry-checklist-line.delete": {
         "version": 1,
         "title": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
-        "description": { "fa": "حذف ردیف: مورد چک‌لیست آبدارخانه", "en": "Delete a row: Pantry checklist item" },
         "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
       },
       "services.pantry-checklist-line.edit": {
         "version": 1,
         "title": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },
-        "description": { "fa": "ویرایش ردیف: مورد چک‌لیست آبدارخانه", "en": "Edit a row: Pantry checklist item" },
         "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["frequency", "rating"] } }
       }
     }

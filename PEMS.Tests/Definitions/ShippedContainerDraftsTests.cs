@@ -122,7 +122,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.True(world.Shipped.Ok, string.Join("; ", world.Shipped.Problems));
         Assert.All(world.Package, p => Assert.Contains(p.Kind, Containers));
         Assert.Equal(Containers.Order(StringComparer.Ordinal), world.Package.Select(p => p.Kind).Distinct().Order(StringComparer.Ordinal));
-        Assert.True(world.Package.Count >= 800, $"only {world.Package.Count} containers were read");
+        Assert.True(world.Package.Count >= 700, $"only {world.Package.Count} containers were read");
         var e = world.NewEditor();
         var problems = new List<string>();
         var checkedCount = 0;
@@ -329,8 +329,6 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     {
         var e = world.NewEditor();
         var none = DraftedDefinitions.None;
-        // the keys the package's own screens name and nothing stores: each must be derived, or the check of every shipped container above is green for another reason
-        var named = (await e.Db.DefinitionReferences.AsNoTracking().Where(r => r.ToKind == "action").Select(r => r.ToKey).Distinct().ToListAsync());
         const string model = "maturity.criterion", save = model + ".save";
         Assert.Null(await e.Store.GetPublishedAsync("action", save));
         Assert.True(await e.Derived.ExistsAsync("action", save, none));
@@ -339,16 +337,19 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", "departments-explode", none));
         Assert.False(await e.Derived.ExistsAsync("layout", model, none));
 
-        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out
-        var conventional = new List<(string Key, string Type)>();
-        foreach (var k in named)
-            if (ActionConventions.TryParse(k, out var type, out _) && await e.Store.GetPublishedAsync("action", k) is null && await e.Store.GetPublishedAsync("record-type", type) is not null) conventional.Add((k, type));
-        var (action, recordType) = conventional.First();
-        Assert.True(await e.Derived.ExistsAsync("action", action, none));
+        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
+        const string recordType = "staged-import-batch", action = recordType + "-toggle";
+        Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
+        var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.numbering");
+        var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
+        Payload(asking, "forms", "numbering-edit").Remove("save");
+        Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
+        var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
+        Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
         var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
-        var gone = new DraftedDefinitions([new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
+        var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
         Assert.True(gone.Removes("record-type", recordType));
         Assert.False(await e.Derived.ExistsAsync("action", action, gone));
     }
@@ -412,7 +413,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "erm.appetite"), ("module", "warehouse"), ("screen", "core.numbering") })
+        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.numbering") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);
@@ -459,7 +460,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>()).Build();
         var result = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).PublishAsync(id, revision, ShippedPackageWorld.User, acknowledge: false);
         Assert.Equal(PublishStages.Published, result.Stage);
-        Assert.NotNull(await e.Store.GetPublishedAsync("record-type", "erm-appetite"));
+        Assert.NotNull(await e.Store.GetPublishedAsync("model", "erm.appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not
         static void Label(JsonObject c) => Payload(c, "forms", "numbering-edit")["fields"]!.AsArray().OfType<JsonObject>().First(f => (string?)f["name"] == "pattern")["label"] = new JsonObject { ["en"] = "My name", ["fa"] = "نام من" };

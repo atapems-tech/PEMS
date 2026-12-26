@@ -8,8 +8,8 @@
     "en": "Readiness assessment"
   },
   "description": {
-    "en": "ADKAR readiness of the units affected by a program (form F13); the first component scored 2 or less is the main gap. Converted from the record type productivity-readiness (SCRUM-1307): its table [mod].[productivity_readiness] moves to [productivity].[readiness] once, with every row.",
-    "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است. برگردانده از نوع رکورد productivity-readiness (SCRUM-1307): جدول آن یک بار با همه‌ی ردیف‌ها به [productivity].[readiness] می‌رود."
+    "en": "ADKAR readiness of the units affected by a program (form F13); the first component scored 2 or less is the main gap.",
+    "fa": "آمادگی ADKAR واحدهای متأثر از برنامه (فرم F13)؛ نخستین مؤلفه با نمره‌ی ۲ یا کمتر شکاف اصلی است."
   },
   "payload": {
     "model": {
@@ -53,6 +53,86 @@
         "settings": "productivity.settings"
       }
     ],
+    "list": {
+      "productivity.readiness.list": {
+        "title": { "fa": "ارزیابی‌های آمادگی", "en": "Readiness assessments" },
+        "new": { "fa": "ارزیابی آمادگی جدید", "en": "New readiness assessment" },
+        "columns": ["code", "program", "assess-date", "people", "main-gap"],
+        "buttons": ["new", "export", "open", "edit", "toggle"],
+        "sort": "-code"
+      }
+    },
+    "form": {
+      "productivity.readiness.form": {
+        "afterSave": "list",
+        "id": "productivity.readiness.form",
+        "cancelUrl": "/productivity/readiness",
+        "create": { "title": { "en": "New readiness assessment", "fa": "ارزیابی آمادگی جدید" }, "submitLabel": { "en": "Save", "fa": "ثبت" } },
+        "edit": { "title": { "en": "Edit readiness assessment", "fa": "ویرایش ارزیابی آمادگی" }, "warnOnLeave": true },
+        "fields": ["program", "assess-date", "affected-units", "people", "assessor", "awareness", "desire", "knowledge", "ability", "reinforcement", "evidence"]
+      }
+    },
+    "detail": {
+      "productivity.readiness.detail": {
+        "title": { "fa": "ارزیابی آمادگی", "en": "Readiness assessment" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": {
+                "id": "productivity-readiness-record",
+                "fields": [
+                  "code",
+                  "program_label",
+                  "assess-date",
+                  "affected-units",
+                  "people",
+                  "assessor",
+                  "awareness",
+                  "desire",
+                  "knowledge",
+                  "ability",
+                  "reinforcement",
+                  "evidence",
+                  "main-gap_label"
+                ]
+              },
+              "bindings": { "record": { "source": "/d/productivity.readiness", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/productivity/readiness/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "type": "link", "href": "/productivity/readiness", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                ]
+              }
+            },
+            {
+              "id": "productivity-readiness-action",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "productivity-readiness-action",
+                "title": { "en": "Actions", "fa": "اقدام‌ها" },
+                "url": "/d/productivity.readiness-action?f.readiness={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
+                  { "key": "component-choice_label", "header": { "en": "ADKAR component", "fa": "مؤلفه‌ی ADKAR" }, "width": 160 },
+                  { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                  { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
+                  { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    },
     "sources": {
       "productivity.readiness.by-gap": {
         "version": 1,

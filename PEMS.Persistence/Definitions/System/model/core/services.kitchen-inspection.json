@@ -8,8 +8,8 @@
     "en": "Kitchen and dining-hall inspection"
   },
   "description": {
-    "en": "Kitchen and dining-hall inspection. Converted from the record type services-kitchen-inspection (SCRUM-1308): its table [mod].[services_kitchen_inspection] moves to [services].[kitchen-inspection] once, with every row.",
-    "fa": "بازرسی آشپزخانه و سالن. برگردانده از نوع رکورد services-kitchen-inspection (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[kitchen-inspection] می‌رود."
+    "en": "Kitchen and dining-hall inspection.",
+    "fa": "بازرسی آشپزخانه و سالن."
   },
   "payload": {
     "model": {
@@ -18,104 +18,148 @@
       "titleField": "inspection-date",
       "legacy": {
         "recordType": "services-kitchen-inspection",
-        "columns": {
-          "inspectionDate": "inspection-date"
-        },
-        "choices": [
-          {
-            "column": "mealId",
-            "field": "meal",
-            "recordType": "services-meal",
-            "value": "code"
-          }
-        ],
-        "views": [
-          {
-            "key": "services-kitchen-inspection",
-            "columns": {
-              "mealName": "meal"
-            }
-          }
-        ]
+        "columns": { "inspectionDate": "inspection-date" },
+        "choices": [{ "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" }],
+        "views": [{ "key": "services-kitchen-inspection", "columns": { "mealName": "meal" } }]
       },
-      "origin": {
-        "kind": "model",
-        "key": "services.kitchen-inspection",
-        "props": [
-          "titleField",
-          "fields",
-          "legacy"
-        ]
-      }
+      "origin": { "kind": "model", "key": "services.kitchen-inspection", "props": ["titleField", "fields", "legacy"] }
     },
     "menu": { "in": "services", "order": 33, "key": "services-kitchen-inspection" },
     "fields": [
-      {
-        "slug": "inspection-date",
-        "type": "date",
-        "title": {
-          "fa": "تاریخ",
-          "en": "Date"
-        },
-        "required": true
-      },
+      { "slug": "inspection-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
       {
         "slug": "meal",
         "type": "choice",
-        "title": {
-          "fa": "وعده",
-          "en": "Meal"
-        },
+        "title": { "fa": "وعده", "en": "Meal" },
         "required": true,
         "choices": [
-          {
-            "slug": "breakfast",
-            "title": {
-              "fa": "صبحانه",
-              "en": "Breakfast"
-            }
-          },
-          {
-            "slug": "lunch",
-            "title": {
-              "fa": "ناهار",
-              "en": "Lunch"
-            }
-          },
-          {
-            "slug": "dinner",
-            "title": {
-              "fa": "شام",
-              "en": "Dinner"
-            }
-          },
-          {
-            "slug": "night",
-            "title": {
-              "fa": "وعده‌ی شب",
-              "en": "Night meal"
-            }
-          }
+          { "slug": "breakfast", "title": { "fa": "صبحانه", "en": "Breakfast" } },
+          { "slug": "lunch", "title": { "fa": "ناهار", "en": "Lunch" } },
+          { "slug": "dinner", "title": { "fa": "شام", "en": "Dinner" } },
+          { "slug": "night", "title": { "fa": "وعده‌ی شب", "en": "Night meal" } }
         ]
       },
-      {
-        "slug": "inspector",
-        "type": "user",
-        "title": {
-          "fa": "بازرس",
-          "en": "Inspector"
-        },
-        "default": "$user"
-      },
-      {
-        "slug": "note",
-        "type": "text",
-        "title": {
-          "fa": "توضیح",
-          "en": "Note"
-        },
-        "maxLength": 400
+      { "slug": "inspector", "type": "user", "title": { "fa": "بازرس", "en": "Inspector" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
+    ],
+    "list": {
+      "services.kitchen-inspection.list": {
+        "title": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
+        "new": { "fa": "بازرسی جدید", "en": "New inspection" },
+        "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
+        "columns": [{ "key": "inspection-date", "width": 120 }, { "key": "meal_label", "width": 110 }, { "key": "inspector", "width": 160 }, { "key": "note", "width": 260 }],
+        "page": {}
       }
-    ]
+    },
+    "form": {
+      "services.kitchen-inspection.form": {
+        "warnOnLeave": true,
+        "create": {
+          "title": { "fa": "بازرسی جدید", "en": "New inspection" },
+          "submitLabel": { "fa": "ثبت", "en": "Submit" },
+          "save": {
+            "title": { "fa": "ثبت: بازرسی آشپزخانه و سالن", "en": "Create: Kitchen and dining-hall inspection" },
+            "success": {
+              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
+              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
+            },
+            "redirect": "/services/kitchen-inspection",
+            "steps": [
+              {
+                "handler": "record.create",
+                "as": "head",
+                "parameters": {
+                  "recordType": "services.kitchen-inspection",
+                  "map": { "inspection-date": "inspection-date", "meal": "meal", "note": "note" },
+                  "required": ["inspection-date", "meal"],
+                  "defaults": { "inspector": "$user" }
+                }
+              },
+              {
+                "handler": "record.createFrom",
+                "as": "items",
+                "parameters": {
+                  "recordType": "services.kitchen-inspection-line",
+                  "source": { "recordType": "services.kitchen-item", "order": "display-order" },
+                  "map": { "id": "item", "display-order": "item-order" },
+                  "parent": "inspection"
+                },
+                "values": { "parentId": "step:head.id" }
+              }
+            ]
+          }
+        },
+        "edit": { "title": { "fa": "ویرایش: بازرسی آشپزخانه و سالن", "en": "Edit: Kitchen and dining-hall inspection" }, "actionKey": "services.kitchen-inspection.edit" },
+        "fields": ["inspection-date", "meal", { "name": "note", "span": 2 }]
+      }
+    },
+    "detail": {
+      "services.kitchen-inspection.detail": {
+        "title": { "fa": "بازرسی آشپزخانه و سالن: ردیف‌ها و جمع", "en": "Kitchen and dining-hall inspection: rows and totals" },
+        "parts": {
+          "content": [
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/services/kitchen-inspection-line/new?inspection={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "type": "link", "href": "/services/kitchen-inspection", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "totals",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "totals",
+                "title": { "fa": "جمع", "en": "Totals" },
+                "url": "/d/services.kitchen-inspection-line.kitchen-inspection-results?f.inspection={{params.id|url}}",
+                "idField": "result",
+                "columns": [
+                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 160 },
+                  { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 100, "type": "number" },
+                  { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "rows",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "rows",
+                "title": { "fa": "ردیف‌ها", "en": "Rows" },
+                "url": "/d/services.kitchen-inspection-line?f.inspection={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "item_label", "header": { "fa": "مورد", "en": "Item" }, "width": 260 },
+                  { "key": "result_label", "header": { "fa": "نتیجه", "en": "Result" }, "width": 130 },
+                  { "key": "note", "width": 260 },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 180,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [
+                      { "key": "edit", "url": "/services/kitchen-inspection-line/{id}/edit", "method": "get" },
+                      {
+                        "key": "delete",
+                        "url": "/a/services.kitchen-inspection-line.delete",
+                        "method": "post",
+                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
+                      }
+                    ]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        }
+      }
+    }
   }
 }

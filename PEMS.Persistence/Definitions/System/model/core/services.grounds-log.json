@@ -8,8 +8,8 @@
     "en": "Grounds daily log"
   },
   "description": {
-    "en": "Grounds daily log. Converted from the record type services-grounds-log (SCRUM-1308): its table [mod].[services_grounds_log] moves to [services].[grounds-log] once, with every row.",
-    "fa": "گزارش روزانه‌ی فضای سبز. برگردانده از نوع رکورد services-grounds-log (SCRUM-1308): جدول آن یک بار با همه‌ی ردیف‌ها به [services].[grounds-log] می‌رود."
+    "en": "Grounds daily log.",
+    "fa": "گزارش روزانه‌ی فضای سبز."
   },
   "payload": {
     "model": {
@@ -61,11 +61,35 @@
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول فضای سبز", "en": "Grounds officer" }, "default": "$user" },
       { "slug": "note", "type": "text", "title": { "fa": "توضیح", "en": "Note" }, "maxLength": 400 }
     ],
+    "list": {
+      "services.grounds-log.list": {
+        "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
+        "new": { "fa": "گزارش فضای سبز جدید", "en": "New grounds log" },
+        "buttons": ["edit"],
+        "width": 130,
+        "columns": [
+          { "key": "log-date", "width": 110 },
+          { "key": "area", "width": 160 },
+          "activity_label",
+          { "key": "quantity-done", "header": { "fa": "مقدار", "en": "Quantity done" } },
+          { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80 },
+          { "key": "supervisor-check_label", "width": 120 }
+        ],
+        "page": {}
+      }
+    },
+    "form": {
+      "services.grounds-log.form": {
+        "warnOnLeave": true,
+        "create": { "title": { "fa": "گزارش فضای سبز جدید", "en": "New grounds log" }, "submitLabel": { "fa": "ثبت", "en": "Submit" }, "actionKey": "services.grounds-log.create" },
+        "edit": { "title": { "fa": "ویرایش: گزارش روزانه‌ی فضای سبز", "en": "Edit: Grounds daily log" }, "actionKey": "services.grounds-log.edit" },
+        "fields": ["log-date", "area", "activity", "quantity-done", "workers", "supervisor-check", { "name": "note", "span": 2 }]
+      }
+    },
     "sources": {
       "services.grounds-log.grounds-by-activity": {
         "version": 1,
         "title": { "fa": "کار فضای سبز به تفکیک فعالیت", "en": "Grounds work by activity" },
-        "description": { "fa": "کار فضای سبز به تفکیک فعالیت", "en": "Grounds work by activity" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",
@@ -80,7 +104,6 @@
       "services.grounds-log.total-grounds-logs": {
         "version": 1,
         "title": { "fa": "گزارش‌های فضای سبز (کل)", "en": "Grounds logs (total)" },
-        "description": { "fa": "گزارش‌های فضای سبز (کل)", "en": "Grounds logs (total)" },
         "payload": {
           "kind": "grid",
           "provider": "record-aggregate",

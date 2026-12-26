@@ -33,7 +33,17 @@
         "targetLabel": "{FullName}",
         "labelWith": "model"
       },
-      { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 20 },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
+      },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم‌گیری", "en": "Decided" } },
       { "slug": "comment", "type": "text", "title": { "fa": "نظر", "en": "Comment" } }
     ],
@@ -94,7 +104,8 @@
               {
                 "name": "stepState",
                 "expression": "if(row.status == 'Approved', 'done', if(row.status == 'Rejected', 'rejected', if(row.letterStatus == 'PendingApproval' and row['step-order'] == row.firstPending, 'current', 'upcoming')))"
-              }
+              },
+              { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
             ],
             "as": { "letterId": "letter", "order": "step-order", "decided": "decided-date" },
             "counts": [

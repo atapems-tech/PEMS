@@ -33,9 +33,6 @@
       ],
       "screens": [
         "core.asset-details",
-        "core.criticality-assessment-dashboard",
-        "core.criticality-assessment-details",
-        "core.criticality-assessments",
         "core.efla",
         "core.equipment-passport",
         "core.instrument-passport",

@@ -1,0 +1,172 @@
+{
+  "kind": "model",
+  "key": "reliability.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "تنظیمات قابلیت اطمینان",
+    "en": "Reliability settings"
+  },
+  "description": {
+    "fa": "حدهای تحلیل قابلیت اطمینان: کلاس بحرانی‌بودن، برازش وایبل، بازه‌ی مقایسه، خرابی تکراری، شواهد RCM و سررسید پایش وضعیت. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The limits of the reliability analysis: criticality class, Weibull fit, window of comparison, repeat failures, RCM evidence and due condition readings. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "reliability", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 130 },
+    "fields": [
+      {
+        "slug": "criticality-a-from",
+        "type": "number",
+        "title": { "fa": "کلاس A از امتیاز", "en": "Criticality class A from score" },
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "default": 4
+      },
+      {
+        "slug": "criticality-b-from",
+        "type": "number",
+        "title": { "fa": "کلاس B از امتیاز", "en": "Criticality class B from score" },
+        "required": true,
+        "min": 1,
+        "max": 5,
+        "default": 3
+      },
+      {
+        "slug": "weibull-failures-min",
+        "type": "number",
+        "title": { "fa": "کمترین تعداد خرابی برای برازش وایبل", "en": "Fewest failures for a Weibull fit" },
+        "required": true,
+        "min": 3,
+        "max": 1000,
+        "default": 5
+      },
+      {
+        "slug": "weibull-intervals-min",
+        "type": "number",
+        "title": { "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل", "en": "Fewest valid intervals for a Weibull fit" },
+        "required": true,
+        "min": 2,
+        "max": 1000,
+        "default": 4
+      },
+      {
+        "slug": "weibull-intervals-ready",
+        "type": "number",
+        "title": { "fa": "تعداد فاصله برای یک برازش قطعی", "en": "Intervals for a fit that is more than indicative" },
+        "required": true,
+        "min": 2,
+        "max": 1000,
+        "default": 7
+      },
+      {
+        "slug": "weibull-early-below",
+        "type": "decimal",
+        "title": { "fa": "خرابی زودرس وقتی β کمتر از", "en": "Early-life failures when beta is below" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0.1,
+        "max": 10,
+        "default": 0.9
+      },
+      {
+        "slug": "weibull-wear-above",
+        "type": "decimal",
+        "title": { "fa": "فرسودگی وقتی β بیشتر از", "en": "Wear-out when beta is above" },
+        "required": true,
+        "precision": 9,
+        "scale": 2,
+        "min": 0.1,
+        "max": 10,
+        "default": 1.1
+      },
+      {
+        "slug": "window-days",
+        "type": "number",
+        "title": { "fa": "بازه‌ی مقایسه و شواهد (روز)", "en": "Window of comparison and evidence (days)" },
+        "required": true,
+        "min": 1,
+        "max": 3660,
+        "default": 90
+      },
+      {
+        "slug": "trend-change-percent",
+        "type": "decimal",
+        "title": { "fa": "تغییری که روند شمرده می‌شود (درصد)", "en": "Change that counts as a trend (percent)" },
+        "required": true,
+        "precision": 9,
+        "scale": 1,
+        "min": 0,
+        "max": 100,
+        "default": 10
+      },
+      {
+        "slug": "repeat-gap-days",
+        "type": "number",
+        "title": { "fa": "خرابی تکراری: بیشترین فاصله (روز)", "en": "Repeat failure: longest gap (days)" },
+        "required": true,
+        "min": 1,
+        "max": 3660,
+        "default": 90
+      },
+      {
+        "slug": "repeat-failures-min",
+        "type": "number",
+        "title": { "fa": "خرابی تکراری: کمترین تعداد", "en": "Repeat failure: fewest failures" },
+        "required": true,
+        "min": 2,
+        "max": 1000,
+        "default": 2
+      },
+      {
+        "slug": "frequent-failures-min",
+        "type": "number",
+        "title": { "fa": "خرابی پرتعداد: کمترین تعداد در بازه", "en": "Frequent failures: fewest in the window" },
+        "required": true,
+        "min": 1,
+        "max": 1000,
+        "default": 3
+      },
+      {
+        "slug": "downtime-hours-high",
+        "type": "decimal",
+        "title": { "fa": "توقف زیاد در بازه از (ساعت)", "en": "High downtime in the window from (hours)" },
+        "required": true,
+        "precision": 9,
+        "scale": 1,
+        "min": 0,
+        "max": 100000,
+        "default": 24
+      },
+      {
+        "slug": "compliance-sample-min",
+        "type": "number",
+        "title": { "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه", "en": "Smallest sample for the compliance of preventive work" },
+        "required": true,
+        "min": 1,
+        "max": 1000,
+        "default": 5
+      },
+      {
+        "slug": "due-soon-days",
+        "type": "number",
+        "title": { "fa": "قرائت نزدیک سررسید تا (روز)", "en": "Reading due soon within (days)" },
+        "required": true,
+        "min": 1,
+        "max": 365,
+        "default": 7
+      },
+      {
+        "slug": "trend-days-max",
+        "type": "number",
+        "title": { "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)", "en": "Longest chosen range of a trend (days)" },
+        "required": true,
+        "min": 1,
+        "max": 3660,
+        "default": 730
+      }
+    ]
+  }
+}

@@ -285,7 +285,7 @@ public sealed class SurfaceParityTests(SurfaceFixture fixture, ITestOutputHelper
         var reader = await RoleThatReadsOnlyAsync("CorpStrategy.View", "CorpStrategy.UnitEdit");
         Assert.NotNull(reader);
         var actions = fixture.World.Actions();
-        var invocation = new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["actionId"] = "1", ["costType"] = "1", ["amount"] = "1" }, "en", [reader!], SurfaceWorld.Probe);
+        var invocation = new ActionInvocation(new Dictionary<string, string?>(StringComparer.Ordinal) { ["action"] = "1", ["cost-type"] = "1", ["amount"] = "1" }, "en", [reader!], SurfaceWorld.Probe);
         // the run refuses in the handler's gate (before any row is written) and the surface's question gets the same answer from the same method
         var run = await actions.RunAsync(Create, invocation);
         Assert.Equal(ActionStatus.Refused, run.Status);

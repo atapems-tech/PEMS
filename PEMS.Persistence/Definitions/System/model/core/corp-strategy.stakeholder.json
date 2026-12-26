@@ -16,48 +16,161 @@
       "module": "corp-strategy",
       "slug": "stakeholder",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-stakeholder" },
-      "origin": { "kind": "record-type", "key": "corp-strategy-stakeholder", "props": ["titleField", "fields", "permissions"] }
+      "legacy": { "recordType": "corp-strategy-stakeholder", "columns": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key" } },
+      "origin": { "kind": "model", "key": "corp-strategy.stakeholder", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
     },
+    "menu": { "in": "corp-strategy", "order": 21, "key": "corp-strategy-stakeholder-link" },
     "fields": [
       {
-        "name": "stakeholderGroup",
+        "slug": "stakeholder-group",
         "type": "lookup",
         "title": { "fa": "گروه ذی‌نفع", "en": "Stakeholder group" },
-        "target": "corp-strategy-stakeholder-group",
-        "required": true,
-        "sortable": "asc"
+        "target": "corp-strategy.stakeholder-group",
+        "required": true
       },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true, "searchable": true },
-      { "name": "isKey", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
-      { "name": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" }, "maxLength": 400, "required": true },
+      { "slug": "is-key", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
+      { "slug": "priority", "type": "number", "title": { "fa": "اولویت", "en": "Priority" }, "min": 1, "max": 5 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" } },
+    "access": {
+      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
+    "list": {
+      "corp-strategy-stakeholder": {
+        "title": { "fa": "ذی‌نفع", "en": "Stakeholder" },
+        "description": { "fa": "فهرست ذی‌نفع (تعریف صفحه)", "en": "Stakeholder list (page definition)" },
+        "columns": ["stakeholderGroupName", "title", { "key": "titleFa", "header": null }, "isKey", { "key": "priority", "header": null }, { "key": "isActive", "width": 90 }],
+        "width": 160,
+        "buttons": ["open", "edit", "toggle"],
+        "new": { "fa": "ذی‌نفع جدید", "en": "New stakeholder" },
+        "parts": {
+          "toolbar": [
+            {
+              "id": "export",
+              "component": "action-button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "action": "corp-strategy-stakeholder-export", "label": { "fa": "خروجی اکسل", "en": "Excel export" }, "icon": "bi-download" }
+            }
+          ]
+        },
+        "rows": {
+          "title": { "fa": "ردیف‌های ذی‌نفع", "en": "Stakeholder rows" },
+          "description": { "fa": "خواندن جدول ذی‌نفع", "en": "Reads the stakeholder table" },
+          "search": ["title", "title-fa"],
+          "sort": ["stakeholder-group"],
+          "lookups": { "stakeholderGroupName": "stakeholder-group.title" },
+          "as": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key", "isActive": "is-active" }
+        },
+        "actions": {
+          "corp-strategy-stakeholder-export": {
+            "title": { "fa": "خروجی اکسل: ذی‌نفع", "en": "Excel export: Stakeholder" },
+            "description": { "fa": "فایل اکسل فهرست ذی‌نفع", "en": "Excel file of the stakeholder list" },
+            "handler": "file.export",
+            "dataSource": "corp-strategy-stakeholder-grid",
+            "format": "xlsx",
+            "fileName": "Stakeholder",
+            "columns": ["stakeholderGroupName", "title", "titleFa", "isKey", "priority", "isActive"]
+          }
+        }
+      }
+    },
     "form": {
       "corp-strategy-stakeholder": {
         "description": { "en": "New stakeholder / Edit: Stakeholder (one form, create and edit modes)", "fa": "ذی‌نفع جدید / ویرایش: ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "ذی‌نفع جدید", "en": "New stakeholder" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: ذی‌نفع", "en": "Edit: Stakeholder" }, "actionKey": "corp-strategy-stakeholder-update", "warnOnLeave": true },
-        "fields": ["stakeholderGroup", "title", "titleFa", "isKey", "priority"]
+        "fields": [{ "name": "stakeholder-group", "optionsFrom": "corp-strategy-stakeholder-group-options" }, "title", "title-fa", "is-key", "priority"]
       }
     },
-    "sources": {
-      "corp-strategy-stakeholder-grid": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های ذی‌نفع", "en": "Stakeholder rows" },
-        "description": { "fa": "خواندن جدول ذی‌نفع", "en": "Reads the stakeholder table" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "corp-strategy-stakeholder",
-            "fields": ["stakeholderGroup", "title", "titleFa", "isKey", "priority", "isActive"],
-            "search": ["title", "titleFa"],
-            "sort": ["stakeholderGroup"],
-            "lookups": [{ "name": "stakeholderGroupName", "field": "stakeholderGroup", "label": "title" }]
-          }
+    "detail": {
+      "corp-strategy-stakeholder-details": {
+        "title": { "fa": "جزئیات ذی‌نفع", "en": "Stakeholder: details" },
+        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "component": "record-view",
+              "inputs": { "id": "corp-strategy-stakeholder-record", "fields": ["stakeholderGroupName", "title", "titleFa", "isKey", "priority", "isActive"] },
+              "bindings": { "record": { "source": "/d/corp-strategy-stakeholder-grid", "idField": "id", "id": "{{params.id}}" } }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/corp-strategy-stakeholder/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                  { "type": "link", "href": "/p/corp-strategy-stakeholder", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                ]
+              }
+            },
+            {
+              "id": "stakeholder-item",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-stakeholder-stakeholder-item",
+                "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
+                "url": "/d/corp-strategy-stakeholder-item-grid?f.stakeholderId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "itemTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
+                  { "key": "itemOwner", "header": { "fa": "متولی", "en": "Owner" }, "width": 160 },
+                  { "key": "reviewPeriodName", "header": { "fa": "دوره‌ی بازنگری", "en": "Review period" }, "width": 160 },
+                  { "key": "priority", "width": 160, "type": "number" }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "stakeholder-item-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "stakeholder-item-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-stakeholder-item?stakeholderId={{params.id|url}}",
+                    "text": { "fa": "جدید: مورد ذی‌نفع", "en": "New: Stakeholder item" }
+                  }
+                ]
+              }
+            },
+            {
+              "id": "stakeholder-review",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "corp-strategy-stakeholder-stakeholder-review",
+                "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
+                "url": "/d/corp-strategy-stakeholder-review-grid?f.stakeholderId={{params.id|url}}",
+                "idField": "id",
+                "columns": [
+                  { "key": "reviewYear", "header": { "fa": "سال", "en": "Year" }, "width": 160, "type": "number" },
+                  { "key": "half", "header": { "fa": "نیمسال", "en": "Half" }, "width": 160, "type": "number" },
+                  { "key": "satisfaction", "header": { "fa": "رضایت", "en": "Satisfaction" }, "width": 160, "type": "number" },
+                  { "key": "trendName", "header": { "fa": "روند", "en": "Trend" }, "width": 160 }
+                ],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "stakeholder-review-new",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "stakeholder-review-new",
+                "blocks": [
+                  {
+                    "type": "link",
+                    "href": "/f/corp-strategy-stakeholder-review?stakeholderId={{params.id|url}}",
+                    "text": { "fa": "جدید: پایش ذی‌نفع", "en": "New: Stakeholder review" }
+                  }
+                ]
+              }
+            }
+          ]
         }
       }
     }

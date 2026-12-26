@@ -12,17 +12,10 @@
     "fa": "یک ردیف از جدولی که از فایل خوانده شده: به تجهیز تطبیق داده و سپس به دست انسان تأیید یا رد می‌شود (جدول TableExtractionRows)."
   },
   "payload": {
-    "model": {
-      "module": "ai",
-      "slug": "table-row",
-      "titleField": "tag-number"
-    },
+    "model": { "module": "ai", "slug": "table-row", "titleField": "tag-number" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "TableExtractionRows",
-          "key": "TableExtractionRowId"
-        },
+        "table": { "name": "TableExtractionRows", "key": "TableExtractionRowId" },
         "columns": {
           "batch": "TableExtractionBatchId",
           "tag-number": "TagNumber",
@@ -50,252 +43,68 @@
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "batch",
-        "type": "lookup",
-        "title": {
-          "en": "Table",
-          "fa": "جدول"
-        },
-        "target": "ai.table-batch",
-        "required": true
-      },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "en": "Tag",
-          "fa": "تگ"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        }
-      },
-      {
-        "slug": "junction-box",
-        "type": "text",
-        "title": {
-          "en": "Junction box",
-          "fa": "جعبه تقسیم"
-        }
-      },
-      {
-        "slug": "terminal",
-        "type": "text",
-        "title": {
-          "en": "Terminal",
-          "fa": "ترمینال"
-        }
-      },
-      {
-        "slug": "cable-no",
-        "type": "text",
-        "title": {
-          "en": "Cable",
-          "fa": "کابل"
-        }
-      },
-      {
-        "slug": "marshalling-cabinet",
-        "type": "text",
-        "title": {
-          "en": "Marshalling cabinet",
-          "fa": "کابینت مارشالینگ"
-        }
-      },
-      {
-        "slug": "marshalling-terminal",
-        "type": "text",
-        "title": {
-          "en": "Marshalling terminal",
-          "fa": "ترمینال مارشالینگ"
-        }
-      },
-      {
-        "slug": "system-cabinet",
-        "type": "text",
-        "title": {
-          "en": "System cabinet",
-          "fa": "کابینت سیستم"
-        }
-      },
-      {
-        "slug": "io-card",
-        "type": "text",
-        "title": {
-          "en": "IO card",
-          "fa": "کارت IO"
-        }
-      },
-      {
-        "slug": "io-channel",
-        "type": "text",
-        "title": {
-          "en": "IO channel",
-          "fa": "کانال IO"
-        }
-      },
-      {
-        "slug": "io-address",
-        "type": "text",
-        "title": {
-          "en": "IO address",
-          "fa": "آدرس IO"
-        }
-      },
-      {
-        "slug": "dcs-tag-no",
-        "type": "text",
-        "title": {
-          "en": "DCS tag",
-          "fa": "تگ DCS"
-        }
-      },
-      {
-        "slug": "loop-no",
-        "type": "text",
-        "title": {
-          "en": "Loop",
-          "fa": "لوپ"
-        }
-      },
-      {
-        "slug": "system",
-        "type": "text",
-        "title": {
-          "en": "System",
-          "fa": "سیستم"
-        }
-      },
-      {
-        "slug": "signal-class",
-        "type": "text",
-        "title": {
-          "en": "Signal class",
-          "fa": "رده سیگنال"
-        }
-      },
-      {
-        "slug": "remarks",
-        "type": "text",
-        "title": {
-          "en": "Remarks",
-          "fa": "ملاحظات"
-        }
-      },
-      {
-        "slug": "raw-extra",
-        "type": "text",
-        "title": {
-          "en": "Other columns",
-          "fa": "ستون‌های دیگر"
-        }
-      },
-      {
-        "slug": "spare",
-        "type": "bool",
-        "title": {
-          "en": "Spare",
-          "fa": "یدک"
-        }
-      },
+      { "slug": "batch", "type": "lookup", "title": { "en": "Table", "fa": "جدول" }, "target": "ai.table-batch", "required": true },
+      { "slug": "tag-number", "type": "text", "title": { "en": "Tag", "fa": "تگ" } },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "junction-box", "type": "text", "title": { "en": "Junction box", "fa": "جعبه تقسیم" } },
+      { "slug": "terminal", "type": "text", "title": { "en": "Terminal", "fa": "ترمینال" } },
+      { "slug": "cable-no", "type": "text", "title": { "en": "Cable", "fa": "کابل" } },
+      { "slug": "marshalling-cabinet", "type": "text", "title": { "en": "Marshalling cabinet", "fa": "کابینت مارشالینگ" } },
+      { "slug": "marshalling-terminal", "type": "text", "title": { "en": "Marshalling terminal", "fa": "ترمینال مارشالینگ" } },
+      { "slug": "system-cabinet", "type": "text", "title": { "en": "System cabinet", "fa": "کابینت سیستم" } },
+      { "slug": "io-card", "type": "text", "title": { "en": "IO card", "fa": "کارت IO" } },
+      { "slug": "io-channel", "type": "text", "title": { "en": "IO channel", "fa": "کانال IO" } },
+      { "slug": "io-address", "type": "text", "title": { "en": "IO address", "fa": "آدرس IO" } },
+      { "slug": "dcs-tag-no", "type": "text", "title": { "en": "DCS tag", "fa": "تگ DCS" } },
+      { "slug": "loop-no", "type": "text", "title": { "en": "Loop", "fa": "لوپ" } },
+      { "slug": "system", "type": "text", "title": { "en": "System", "fa": "سیستم" } },
+      { "slug": "signal-class", "type": "text", "title": { "en": "Signal class", "fa": "رده سیگنال" } },
+      { "slug": "remarks", "type": "text", "title": { "en": "Remarks", "fa": "ملاحظات" } },
+      { "slug": "raw-extra", "type": "text", "title": { "en": "Other columns", "fa": "ستون‌های دیگر" } },
+      { "slug": "spare", "type": "bool", "title": { "en": "Spare", "fa": "یدک" } },
       {
         "slug": "match-status",
         "type": "text",
-        "title": {
-          "en": "Match",
-          "fa": "تطبیق"
-        },
+        "title": { "en": "Match", "fa": "تطبیق" },
         "maxLength": 50,
-        "default": "Unmatched"
+        "default": "Unmatched",
+        "choices": [
+          { "slug": "unmatched", "value": "Unmatched", "title": { "fa": "بدون تطبیق", "en": "Unmatched" } },
+          { "slug": "matched-no-instrument", "value": "MatchedNoInstrument", "title": { "fa": "تطبیق‌یافته، هنوز بدون ابزار دقیق", "en": "Matched, no instrument yet" } },
+          { "slug": "matched-has-instrument", "value": "MatchedHasInstrument", "title": { "fa": "تطبیق‌یافته، دارای ابزار دقیق", "en": "Matched, has an instrument" } },
+          { "slug": "confirmed", "value": "Confirmed", "title": { "fa": "تأییدشده", "en": "Confirmed" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ]
       },
       {
         "slug": "equipment",
         "type": "lookup",
-        "title": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
+        "title": { "en": "Equipment", "fa": "تجهیز" },
         "target": "entity:Equipment",
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      {
-        "slug": "instrument",
-        "type": "lookup",
-        "title": {
-          "en": "Instrument",
-          "fa": "ابزار دقیق"
-        },
-        "target": "assets.instrument"
-      },
-      {
-        "slug": "review-comment",
-        "type": "text",
-        "title": {
-          "en": "Review comment",
-          "fa": "یادداشت بررسی"
-        }
-      },
+      { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument" },
+      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
         "type": "lookup",
-        "title": {
-          "en": "Reviewed by",
-          "fa": "بررسی‌کننده"
-        },
+        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "reviewed-at",
-        "type": "datetime",
-        "title": {
-          "en": "Reviewed at",
-          "fa": "زمان بررسی"
-        }
-      }
+      { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "TableExtraction.View"
-          }
-        ]
-      }
+      "everyone": ["read", "create", "edit"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
     }
   }
 }

@@ -242,8 +242,8 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         }
         if (EntityJson.Str(m["expr"]) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, ExprRoots))
             errors.Add(new(at + "/expr", "invalid-expression", "Def_Err_Type", "expr is an expression over measures (the group values and the measures before it) and settings."));
-        if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.TypeKey.IsMatch(sk)))
-            errors.Add(new(at + "/settings", "invalid-name", "Def_Err_Key", "settings names the record type whose newest active row the expression reads."));
+        if (m["settings"] is { } st && (EntityJson.Str(st) is not { } sk || !RecordSql.IsTypeKey(sk)))
+            errors.Add(new(at + "/settings", "invalid-name", "Def_Err_Key", "settings names the record type or model whose newest active row the expression reads."));
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -319,7 +319,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
 
     // SCRUM-1398: with measureRows a filter on one of its two columns is a filter of those rows, not of the records
     private static IEnumerable<GridFilter> PageFilters(GridDataRequest request)
-        => AggregateMeasureRows.Of(request.Parameters) is { } shape ? request.Grid.Filters.Where(f => !AggregateMeasureRows.IsColumn(shape, f.Field)) : request.Grid.Filters;
+    {
+        var (shape, second) = (AggregateMeasureRows.Of(request.Parameters), request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject);
+        return request.Grid.Filters.Where(f => shape is null || !AggregateMeasureRows.IsColumn(shape, f.Field)).Select(f => f with { Field = EntityJson.Str(second?[f.Field]) ?? f.Field });   // SCRUM-1425: a page filters by the name it shows (as)
+    }
 
     // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order
     private static (IReadOnlyList<object> Items, int Total) Shaped(List<Dictionary<string, object?>> grouped, GridDataRequest request)

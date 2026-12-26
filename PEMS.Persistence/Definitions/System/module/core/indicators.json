@@ -29,12 +29,7 @@
         "indicators.value"
       ],
       "screens": [
-        "indicators.dashboard",
-        "indicators.indicator.detail",
-        "indicators.indicator.form",
-        "indicators.indicator.list",
-        "indicators.value.form",
-        "indicators.value.list"
+        "indicators.dashboard"
       ]
     },
     "menu": { "title": {"en": "Indicator bank", "fa": "بانک شاخص"}, "icon": "bi-speedometer2", "order": 660, "hidden": true },

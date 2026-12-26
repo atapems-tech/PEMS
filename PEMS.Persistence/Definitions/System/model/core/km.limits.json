@@ -1,0 +1,57 @@
+{
+  "kind": "model",
+  "key": "km.limits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حدهای مدیریت دانش",
+    "en": "Knowledge management limits"
+  },
+  "description": {
+    "fa": "از کدام ریسک، دانش بحرانی اولویت ۱ یا ۲ دارد و چند سال مانده به خروج، انتقال دانش اولویت ۱ یا ۲ دارد. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر رکورد اثر می‌کند.",
+    "en": "From which risk a critical knowledge item has priority 1 or 2, and how many years before leaving a transfer has priority 1 or 2. One row; until it is saved these defaults apply. A new value counts from the next save of each record."
+  },
+  "payload": {
+    "model": { "module": "km", "slug": "limits", "singleton": true },
+    "menu": { "in": "km", "order": 176, "icon": "bi-sliders2" },
+    "fields": [
+      {
+        "slug": "risk-first-from",
+        "type": "number",
+        "title": { "fa": "اولویت ۱ از ریسک از دست رفتن", "en": "Priority 1 from loss risk" },
+        "required": true,
+        "min": 0,
+        "max": 25,
+        "default": 15
+      },
+      {
+        "slug": "risk-second-from",
+        "type": "number",
+        "title": { "fa": "اولویت ۲ از ریسک از دست رفتن", "en": "Priority 2 from loss risk" },
+        "required": true,
+        "min": 0,
+        "max": 25,
+        "default": 8
+      },
+      {
+        "slug": "years-first-under",
+        "type": "number",
+        "title": { "fa": "اولویت ۱ با سال باقی‌مانده کمتر از", "en": "Priority 1 with fewer years left than" },
+        "required": true,
+        "min": 0,
+        "max": 50,
+        "default": 2
+      },
+      {
+        "slug": "years-second-up-to",
+        "type": "number",
+        "title": { "fa": "اولویت ۲ تا چند سال باقی‌مانده", "en": "Priority 2 up to years left" },
+        "required": true,
+        "min": 0,
+        "max": 50,
+        "default": 4
+      }
+    ],
+    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" } }
+  }
+}

@@ -41,8 +41,7 @@
         "permits.simops-conflict"
       ],
       "screens": [
-        "core.permit-details",
-        "core.permits"
+        
       ]
     },
     "permissions": {

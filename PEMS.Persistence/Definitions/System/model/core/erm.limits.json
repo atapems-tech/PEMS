@@ -1,0 +1,57 @@
+{
+  "kind": "model",
+  "key": "erm.limits",
+  "appKey": "core",
+  "version": 1,
+  "title": {
+    "fa": "حدهای ریسک سازمانی",
+    "en": "Enterprise risk limits"
+  },
+  "description": {
+    "fa": "امتیازی که نتیجه‌ی هر ممیزی ریسک را می‌دهد. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر ممیزی اثر می‌کند.",
+    "en": "The score that gives the result of a risk audit. One row; until it is saved these defaults apply. A new value counts from the next save of each audit."
+  },
+  "payload": {
+    "model": { "module": "erm", "slug": "limits", "singleton": true },
+    "menu": { "in": "erm", "order": 24, "icon": "bi-sliders2" },
+    "fields": [
+      {
+        "slug": "audit-very-good-from",
+        "type": "number",
+        "title": { "fa": "ممیزی: خیلی خوب از امتیاز", "en": "Audit: very good from score" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 90
+      },
+      {
+        "slug": "audit-good-from",
+        "type": "number",
+        "title": { "fa": "ممیزی: خوب از امتیاز", "en": "Audit: good from score" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 80
+      },
+      {
+        "slug": "audit-acceptable-from",
+        "type": "number",
+        "title": { "fa": "ممیزی: قابل قبول از امتیاز", "en": "Audit: acceptable from score" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 70
+      },
+      {
+        "slug": "audit-weak-from",
+        "type": "number",
+        "title": { "fa": "ممیزی: ضعیف از امتیاز", "en": "Audit: weak from score" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 60
+      }
+    ],
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" } }
+  }
+}

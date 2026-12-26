@@ -34,7 +34,16 @@
         "required": true,
         "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
       },
-      { "slug": "role", "type": "text", "title": { "fa": "نقش", "en": "Role" }, "maxLength": 20 }
+      {
+        "slug": "role",
+        "type": "text",
+        "title": { "fa": "نقش", "en": "Role" },
+        "maxLength": 20,
+        "choices": [
+          { "slug": "member", "value": "Member", "title": { "fa": "عضو", "en": "Member" } },
+          { "slug": "lead", "value": "Lead", "title": { "fa": "سرپرست", "en": "Lead" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read"],
@@ -61,7 +70,7 @@
         "save": {
           "title": { "en": "Add a space member", "fa": "افزودن عضو فضا" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [
             {
               "as": "member",
@@ -71,7 +80,7 @@
                 "key": ["work-space", "employee"],
                 "onExisting": "update",
                 "map": { "workSpaceId": "work-space", "employeeId": "employee", "role": "role", "isActive": "is-active" },
-                "deny": [{ "when": "values.role != 'Member' and values.role != 'Lead'", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
+                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
               },
               "values": { "id": "literal:", "workSpaceId": "field:workSpaceId", "employeeId": "field:employeeId", "role": "field:role", "isActive": "literal:true" }
             }
@@ -98,13 +107,7 @@
             },
             "optionsArgs": { "id": "workSpaceId" }
           },
-          {
-            "name": "role",
-            "kind": "select",
-            "required": true,
-            "options": [{ "value": "Member", "label": { "en": "Member", "fa": "عضو" } }, { "value": "Lead", "label": { "en": "Lead", "fa": "سرپرست" } }],
-            "maxLength": null
-          }
+          { "name": "role", "kind": "select", "required": true, "maxLength": null, "optionsFrom": "tasks.member.role.options" }
         ]
       },
       "tm-set-member": {
@@ -113,7 +116,7 @@
         "save": {
           "title": { "en": "Change a space member", "fa": "تغییر عضو فضا" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
-          "redirect": "/TaskManager/AdminSpace/{workSpaceId}",
+          "redirect": "/p/task-admin-space?id={workSpaceId}",
           "steps": [
             {
               "as": "member",
@@ -121,7 +124,7 @@
               "parameters": {
                 "recordType": "tasks.member",
                 "map": { "role": "role", "isActive": "is-active" },
-                "deny": [{ "when": "values.role != 'Member' and values.role != 'Lead'", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
+                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }]
               },
               "values": { "id": "field:memberId", "role": "field:role", "isActive": "field:isActive" }
             }
@@ -130,13 +133,7 @@
         "fields": [
           { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
           { "name": "memberId", "label": { "en": "Member id", "fa": "شناسه عضو" }, "kind": "number", "required": true },
-          {
-            "name": "role",
-            "kind": "select",
-            "required": true,
-            "options": [{ "value": "Member", "label": { "en": "Member", "fa": "عضو" } }, { "value": "Lead", "label": { "en": "Lead", "fa": "سرپرست" } }],
-            "maxLength": null
-          },
+          { "name": "role", "kind": "select", "required": true, "maxLength": null, "optionsFrom": "tasks.member.role.options" },
           { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
         ]
       }

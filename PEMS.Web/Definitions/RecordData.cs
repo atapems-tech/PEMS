@@ -175,7 +175,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     internal List<RecordRowsIn.Rows> RowsIn { get; init; } = [];
 
     /// <summary>
-    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. SCRUM-1027: a text on a lookup field to a record type is the row key
+    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. SCRUM-1027: a text on a lookup field to a record type or a model is the row key
     /// (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
     /// </summary>
     public void Fixed(JsonObject? where, string? userName)
@@ -188,10 +188,11 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
             if (v is JsonObject operators) { Operators(name, operators); continue; }   // SCRUM-1250 (E13)
-            if (field.Type == "lookup" && field.Target is { } target && RecordSql.TypeKey.IsMatch(target) && EntityJson.Str(v) is { } rowKey
+            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && EntityJson.Str(v) is { } rowKey
                 && !int.TryParse(rowKey, NumberStyles.None, CultureInfo.InvariantCulture, out _) && rowKey != "$user")
             {
-                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [Id] FROM {RecordSql.Quoted(target)} WHERE [RecordKey] = {Param(rowKey)})");
+                var (id, key) = RecordSql.IsModelKey(target, out _, out _) ? ("id", "record-key") : ("Id", "RecordKey");   // SCRUM-1425: a model has the same two columns under its own names
+                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
             }
             var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
