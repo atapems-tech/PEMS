@@ -57,7 +57,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             if (RecordFields.Of(target, EntityJson.Str(name)) is not { } field) continue;
             var value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(posted), invocation.UserName);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(posted, Msg("The selected value is not valid.", "مقدار انتخاب‌شده معتبر نیست."));
-            if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, Msg("This field is required.", "این فیلد الزامی است."));
+            if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, RefusalTexts.Required);
             _context[field.Name] = value;
         }
         return null;

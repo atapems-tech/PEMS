@@ -224,7 +224,7 @@ public static class ModelFlowRows
             var set = string.Join(", ", changes.Select(c => { var (column, value) = ModelAdoptions.WriteColumn(type, c.Key, c.Value); return $"{column} = {Param(value)}"; }));
             var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = {Param(stored)}";
             var moved = await RecordAudit.UpdateAsync(db, type, set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))), $"{RecordSql.Sys(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
-            if (moved == 0) return ActionOutcome.Refused(Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
+            if (moved == 0) return ActionOutcome.Refused(RefusalTexts.Stale);
             var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
             foreach (var (name, value) in changes) row[name] = value;
             if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;

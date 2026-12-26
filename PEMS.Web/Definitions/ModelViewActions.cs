@@ -44,7 +44,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : IActionHan
     {
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
-        if (type is not { IsModel: true }) return ActionOutcome.Refused(ModelViews.NotSetUp);
+        if (type is not { IsModel: true }) return ActionOutcome.NotSetUp;
         return await ModelViews.WorkflowMoveAsync(scope.ServiceProvider, type, invocation, ct);
     }
 }
@@ -164,7 +164,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         if (mode == "lane" || mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
         {
             var lane = string.IsNullOrWhiteSpace(values.GetValueOrDefault("to")) ? null : RecordValues.Convert(RecordFields.Of(type, laneField!)!, values.GetValueOrDefault("to"), invocation.UserName);
-            if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", ModelViews.NotValid);
+            if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", RefusalTexts.NotValid);
             changes[laneField!] = lane;
         }
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
@@ -215,7 +215,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         if (await OwnerAsync(services, invocation, ct) is not { } type || p?["file"] is not JsonObject file || p["pins"] is not JsonObject pins)
-            return ActionOutcome.Refused(ModelViews.NotSetUp);
+            return ActionOutcome.NotSetUp;
         var view = new JsonObject { ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() };
         var values = invocation.Values;
         if (!await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct)) return ActionOutcome.Refused(ScreenViews.PinNotAllowed);
@@ -236,10 +236,10 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : IActionHandl
         }
         var (row, refusal) = ScreenViews.PinSave(view, postedFile, previewed, true, values);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (await registry.GetAsync(EntityJson.Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.Refused(ModelViews.NotSetUp);
+        if (await registry.GetAsync(EntityJson.Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.NotSetUp;
         foreach (var (name, value) in row!.ToList())   // the posted text as the field's value (page, x, y as numbers)
             if (value is string text && RecordFields.Of(pinType, name) is { } field) row[name] = RecordValues.Convert(field, text, invocation.UserName);
-        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(ModelViews.NotValid);
+        if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(RefusalTexts.NotValid);
         if (RecordLookups.Id(values.GetValueOrDefault("id")) is { } pinId)   // a pin moved or its note changed: only a pin of the same record
         {
             if (await RecordFields.RowAsync(db, pinType, pinId, ct) is not { } current || RecordLookups.Id(current.GetValueOrDefault(EntityJson.Str(pins["owner"]) ?? "")) != ownerId)

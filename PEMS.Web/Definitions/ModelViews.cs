@@ -315,12 +315,7 @@ public static class ModelViews
         => type.Adopt is not null ? ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(ModelAdoptions.VersionSlug) : type.IsModel ? VersionColumn : "[RowVersion]";
 
     /// <summary>A card that was changed since it was loaded (the text of the model workflow's own compare-and-swap).</summary>
-    public static readonly TranslatableText Stale = Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
-
-    public static readonly TranslatableText Gone = Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.");
-    public static readonly TranslatableText Missing = Msg("The record is missing.", "رکورد مشخص نیست.");
-    public static readonly TranslatableText NotSetUp = Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
-    public static readonly TranslatableText NotValid = Msg("The value is not valid.", "مقدار معتبر نیست.");
+    public static readonly TranslatableText Stale = RefusalTexts.Stale;
 
     /// <summary>The version a row is sent with: its row version as hex text; null when there is none.</summary>
     public static string? Version(object? stored) => stored is byte[] { Length: > 0 } bytes ? Convert.ToHexString(bytes) : null;
@@ -352,13 +347,13 @@ public static class ModelViews
     public static async Task<ActionOutcome> WorkflowMoveAsync(IServiceProvider services, RecordType type, ActionInvocation invocation, CancellationToken ct)
     {
         var values = invocation.Values;
-        if (!int.TryParse(values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ActionOutcome.Refused(Missing);
+        if (!int.TryParse(values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ActionOutcome.Refused(RefusalTexts.Missing);
         var flow = await ModelFlows.ForAsync(services, type, ct);
         var field = ModelFlow.StatusField(type);
-        if (flow is null || field is null) return ActionOutcome.Refused(NotSetUp);
+        if (flow is null || field is null) return ActionOutcome.NotSetUp;
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row || !await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct))
-            return ActionOutcome.Refused(Gone);
+            return ActionOutcome.Refused(RefusalTexts.Gone);
         var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
         if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
         var current = VersionColumnOf(type) is { } versionColumn   // SCRUM-1311: an adopted table without a mapped version has none; a posted version is then stale

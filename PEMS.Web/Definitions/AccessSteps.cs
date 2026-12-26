@@ -68,9 +68,7 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : IActionHand
         var refused = denied ?? Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
         if (decision is null) return strict ? refused : null;
         if (!decision.Allowed && decision.Reason == AccessDecisionReason.DeniedBySoD)
-            return sod ?? (string.IsNullOrWhiteSpace(decision.Detail)
-                ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
-                : TranslatableText.Literal(decision.Detail));
+            return sod ?? RefusalTexts.Sod(decision);
         return strict && !(decision.Allowed && decision.Reason == AccessDecisionReason.Allow) ? refused : null;
     }
 

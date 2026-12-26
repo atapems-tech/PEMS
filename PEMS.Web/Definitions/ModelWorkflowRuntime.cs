@@ -408,7 +408,7 @@ public static partial class ModelFlows
         }
         // the move, only from the status that was read (a second click or another user in between changes nothing)
         if (!await FlowPlace.MoveAsync(db, type, field, id, move.Stored, transition.To, invocation.UserName, ct))
-            return ActionOutcome.Refused(Msg("The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
+            return ActionOutcome.Refused(RefusalTexts.Stale);
         var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
         row[field.Name] = transition.To;
         // SCRUM-1304 (E1-B4): the computed fields and the parents' rollups follow the move (RecordWrites, no save rule, as a move never ran them)

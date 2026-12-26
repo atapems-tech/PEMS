@@ -69,9 +69,9 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         {
             var property = entity.ClrType.GetProperty(EntityJson.Str(name)!)!;
             var posted = invocation.Values.GetValueOrDefault(field);
-            if (string.IsNullOrWhiteSpace(posted) && required.Contains(property.Name)) return ActionOutcome.Refused(field, Msg("This field is required.", "این فیلد الزامی است."));
+            if (string.IsNullOrWhiteSpace(posted) && required.Contains(property.Name)) return ActionOutcome.Refused(field, RefusalTexts.Required);
             var value = EntityJson.Convert(property.PropertyType, posted);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(field, Msg("The value is not valid.", "مقدار معتبر نیست."));
+            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(field, RefusalTexts.NotValid);
             if (EntityConstraints.Check(property, field, posted) is { } invalid) return invalid;   // SCRUM-373: the declared length and range
             EntityJson.SetValue(property, row, value);
         }
@@ -85,7 +85,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         {
             var fields = EntityJson.Names(rule["fields"]);
             if (!await Call<Task<bool>>(typeof(EntityCreateAction), nameof(ExistsAsync), [entity.ClrType], db, row, fields, ct)) continue;
-            var message = rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This already exists.", "این مورد از قبل وجود دارد.");
+            var message = rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
             return ActionOutcome.Refused(((JsonObject)p["map"]!).First(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key, message);
         }
         return null;
@@ -136,14 +136,14 @@ public sealed class EntityDeleteAction(IServiceScopeFactory scopes, EntityCatalo
         var id = invocation.Values.GetValueOrDefault("id");
         var known = !string.IsNullOrWhiteSpace(id) && EntityJson.Convert(entity.ClrType.GetProperty(entity.KeyProperty)!.PropertyType, id) is not (null or EntityJson.NotConvertible);
         if (!known || await Call<Task<object?>>(typeof(EntityDeleteAction), nameof(FirstAsync), [entity.ClrType], db, entity.KeyProperty, id, ct) is not { } row)
-            return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
+            return ActionOutcome.Refused(RefusalTexts.Gone);
         if (EntityJson.Denied(p["deny"], EntityJson.Row(row, entity), invocation.Values, invocation.UserName, invocation.Roles) is { } denied) return ActionOutcome.Refused(denied);
         db.Remove(row);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException)
         {
             db.ChangeTracker.Clear();
-            return ActionOutcome.Refused(Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود."));
+            return ActionOutcome.Refused(RefusalTexts.InUse);
         }
         return ActionOutcome.Done();
     }

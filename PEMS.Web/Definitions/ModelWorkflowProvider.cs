@@ -83,7 +83,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : IAct
     {
         var values = invocation.Values;
         if (!int.TryParse(new[] { "id", "recordId", "instanceId" }.Select(name => values.GetValueOrDefault(name)).FirstOrDefault(v => !string.IsNullOrEmpty(v)), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0)
-            return ActionOutcome.Refused(Msg("The record is missing.", "رکورد مشخص نیست."));
+            return ActionOutcome.Refused(RefusalTexts.Missing);
         var transition = Asked(invocation);
         if (string.IsNullOrEmpty(transition)) transition = values.GetValueOrDefault("to")?.Trim();   // SCRUM-1250 (wave 2, P17): the status row a record with a scope moves to
         using var scope = ActionScope.Open(scopes);

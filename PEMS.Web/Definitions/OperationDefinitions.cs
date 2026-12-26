@@ -260,9 +260,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         catch (Exception) when (strict) { return ActionOutcome.NotPermitted; }
 
         if (decision?.Reason == AccessDecisionReason.DeniedBySoD)
-            return ActionOutcome.Refused(string.IsNullOrWhiteSpace(decision.Detail)
-                ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
-                : TranslatableText.Literal(decision.Detail));
+            return ActionOutcome.Refused(RefusalTexts.Sod(decision));
         return strict && decision is not { Allowed: true, Reason: AccessDecisionReason.Allow } ? ActionOutcome.NotPermitted : null;
     }
 
