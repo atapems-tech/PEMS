@@ -89,7 +89,7 @@ public sealed partial class DefinitionStudio
     {
         if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
         SourceLikes.WriteOut(root, rows);
-        if (Str(rows["provider"]) is not (null or "record")) return false;
+        if (ModelSections.ProviderOf(rows) != "record") return false;
         if (rows["fields"] is not JsonArray read) return true;
         if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);
         else (there as JsonObject)?.Remove("hidden");

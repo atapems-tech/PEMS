@@ -64,7 +64,7 @@ def fold_source(m: ms.Model, p: dict) -> dict | None:
     out = {k: v for k, v in p.items() if k in ms.SOURCE - {"kind", "provider"}}
     if p.get("kind") != "grid":
         out["kind"] = p.get("kind")
-    if p.get("provider") != "record":
+    if p.get("provider") != ms.provider_of({"parameters": p.get("parameters") or {}}):
         out["provider"] = p.get("provider")
     given = dict(p.get("parameters") or {})
     given = without(m.asked(p.get("provider")), given)

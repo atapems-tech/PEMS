@@ -131,6 +131,13 @@ public static class ModelSections
         if (entries.Count == 0) payload.Remove(place[0]);
     }
 
+    /// <summary>The provider of a source as it is written: one that names none works its <c>stages</c> out, counts its <c>measures</c>, or gives the rows of a model (SCRUM-1446).</summary>
+    public static string ProviderOf(JsonObject written)
+    {
+        var given = written["parameters"] as JsonObject ?? written;
+        return Lines.Str(written["provider"]) ?? (given["stages"] is not null ? "rows-pipeline" : given["measures"] is not null ? "record-aggregate" : "record");
+    }
+
     /// <summary>Every source a container writes short, by key: an entry of <c>sources</c>, or <c>rows</c> and <c>reads</c> of an entry.</summary>
     public static IEnumerable<(string Key, JsonObject Written)> WrittenSources(JsonObject payload)
     {
@@ -349,7 +356,7 @@ public static class ModelSections
         private JsonObject Source(JsonObject written)
         {
             written = SourceLikes.Whole(written, payload);
-            var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = "record" }, Written(written, "source"));
+            var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = ProviderOf(written) }, Written(written, "source"));
             var parameters = Parameters(written, RowsOwn);
             if (parameters["lookups"] is JsonObject texts)
                 parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Lines.Str(t.Value))).ToArray());

@@ -240,10 +240,16 @@ def written_sources(payload: dict) -> dict[str, dict]:
     return out
 
 
+def provider_of(entry: dict) -> str:
+    """The provider of a source as it is written: one that names none works its `stages` out, counts its `measures`, or gives the rows of a model."""
+    given = entry.get("parameters") if isinstance(entry.get("parameters"), dict) else entry
+    return entry.get("provider") or ("rows-pipeline" if given.get("stages") is not None else "record-aggregate" if given.get("measures") is not None else "record")
+
+
 def source(m: Model, entry: dict) -> dict:
     entry = source_likes.whole_source(entry, m.written) if "like" in entry else entry
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
-    payload = over({"kind": "grid", "provider": "record"}, {k: v for k, v in entry.items() if k in SOURCE})
+    payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
         parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
     parameters = over(m.asked(payload.get("provider")), parameters)

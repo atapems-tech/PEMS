@@ -29,6 +29,23 @@ public class SourceLikesTests
     }
 
     [Theory]
+    [InlineData("""{ "stages": [ { "limit": 1 } ], "source": "order-all" }""", "rows-pipeline")]
+    [InlineData("""{ "measures": [ { "name": "n" } ] }""", "record-aggregate")]
+    [InlineData("""{ "parameters": { "measures": [ { "name": "n" } ] } }""", "record-aggregate")]
+    [InlineData("""{ "stages": [], "provider": "rows-union" }""", "rows-union")]
+    [InlineData("""{ "fields": [ "id" ] }""", "record")]
+    public void What_a_source_says_names_its_provider(string written, string provider)
+        => Assert.Equal(provider, ModelSections.ProviderOf(O(written)));
+
+    [Fact]
+    public void A_source_of_measures_is_an_aggregate_of_the_model()
+    {
+        var count = Source(Shop(""" "order-count": { "title": { "en": "Count", "fa": "شمار" }, "measures": [ { "name": "n" } ] } """), "order-count");
+        Assert.Equal(("record-aggregate", "shop.order"), ((string?)count["provider"], (string?)count["parameters"]!["recordType"]));
+        Assert.Null(count["parameters"]!["fields"]);   // the fields are asked for the rows of a model only
+    }
+
+    [Theory]
     [InlineData(""" "order-open": { "like": "order-gone" } """)]
     [InlineData(""" "order-open": { "like": "order-open" } """)]
     public void A_source_like_none_is_a_problem_of_its_entry(string open)

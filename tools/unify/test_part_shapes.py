@@ -35,7 +35,7 @@ class PartShapes(unittest.TestCase):
                 self.assertEqual(written, ps.short_part(written))
 
     def test_a_part_like_another_takes_what_it_does_not_write_itself(self):
-        open_ = {"id": "open", "table": "/d/open", "title": "Open", "columns": [{"key": "code", "width": 90}, {"key": "name", "width": 90}, "state"], "tab": {"key": "a"}}
+        open_ = {"id": "open", "table": "/d/open", "title": "Open", "columns": [{"key": "code", "width": 90}, {"key": "name", "width": 90}, "state", "shop", "note"], "tab": {"key": "a"}}
         closed = {"id": "closed", "table": "/d/closed", "columns": open_["columns"]}
         short = {"content": [open_, {"id": "closed", "like": "open", "table": "/d/closed"}]}
         self.assertEqual({"content": [open_, closed]}, ps.whole_likes(short))

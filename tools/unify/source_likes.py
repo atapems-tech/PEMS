@@ -6,6 +6,7 @@
 
 `"like": "letter-head"` takes every property of the source `letter-head` that this one does not write itself; null leaves one out. The key, title, description and version are never taken.
 What it writes replaces the whole property, so a filter always reads as it is. The other source is written short, stands before it and is not like a third one.
+A source with `stages` or `measures` needs no provider (model_sections.py), so it is not written there.
 Each is kept only when it gives back the same source. Standard library only.
 """
 from __future__ import annotations
@@ -56,7 +57,7 @@ def whole(doc: dict) -> dict:
 
 def short(doc: dict) -> dict:
     """The container with every source that is like one before it written so."""
-    doc, before, likes = whole(doc), {}, {}
+    doc, before, likes = without_provider(whole(doc)), {}, {}
     for key, written in ms.written_sources(doc["payload"]).items():
         new = short_like(written, before)
         if LIKE in new:
@@ -64,6 +65,12 @@ def short(doc: dict) -> dict:
         else:
             before[key] = written
     return replaced(doc, likes)
+
+
+def without_provider(doc: dict) -> dict:
+    """The container with no provider at the sources whose stages or measures say it already."""
+    less = [(s, {k: v for k, v in s.items() if k != "provider"}) for s in ms.written_sources(doc["payload"]).values() if s.get("provider")]
+    return replaced(doc, {id(s): new for s, new in less if ms.provider_of(new) == s["provider"]})
 
 
 def replaced(doc: dict, by: dict[int, dict]) -> dict:

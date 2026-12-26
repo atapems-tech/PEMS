@@ -206,7 +206,7 @@ def source(n: Names, own: str, entry: dict, at: str) -> dict:
     if entry.get("provider") == "model-workflow":
         return {**entry, "recordType": n.key(entry["recordType"])}
     held = {k: v for k, v in entry.items() if k in ms.SOURCE_OWN}
-    rows = asked(n, own, {k: v for k, v in entry.items() if k not in ms.SOURCE_OWN}, at) if entry.get("provider", "record").startswith("record") else {k: v for k, v in entry.items() if k not in held}
+    rows = asked(n, own, {k: v for k, v in entry.items() if k not in ms.SOURCE_OWN}, at) if ms.provider_of(entry).startswith("record") else {k: v for k, v in entry.items() if k not in held}
     return held | rows
 
 
