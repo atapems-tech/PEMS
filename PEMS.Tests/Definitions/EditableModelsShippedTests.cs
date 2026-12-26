@@ -65,6 +65,28 @@ public sealed partial class EditableModelsShippedTests
     [InlineData("production.product", "category", "FinishedGood|Intermediate|ByProduct")]
     [InlineData("work.pm-plan", "trigger-type", "Calendar|Meter|Both")]
     [InlineData("barcode.identity", "symbology", "Code128|QR")]
+    [InlineData("km.lesson", "impact", "3|2|1|0")]
+    [InlineData("km.suggestion", "confidence", "1|0.8|0.5")]
+    [InlineData("corp-strategy.measurement", "quarter", "1|2|3|4")]
     public void The_choices_of_a_field_hold_the_words_of_its_table(string model, string field, string values)
         => Assert.Equal(values.Split('|'), Type(model).Field(field)!.Choices!.Select(c => c.Value));
+
+    [Theory]   // SCRUM-1425: with the limits as delivered every level is the one the formula had before
+    [InlineData("km.limits", "km.critical-item", "priority", "loss-risk", "7|3 8|2 14|2 15|1")]
+    [InlineData("km.limits", "km.key-employee", "transfer-priority", "remaining-years", "1|1 2|2 4|2 5|3")]
+    [InlineData("corp-strategy.limits", "corp-strategy.cycle", "ie-column", "ife", "1.99|3 2|2 2.99|2 3|1")]
+    [InlineData("corp-strategy.limits", "corp-strategy.cycle", "ie-row", "efe", "1.99|3 2|2 2.99|2 3|1")]
+    [InlineData("erm.limits", "erm.audit", "result", "score", "59|INEFFECTIVE 60|WEAK 70|ACCEPTABLE 80|GOOD 89|GOOD 90|VERY_GOOD")]
+    public void The_limits_as_delivered_give_the_levels_as_before(string limits, string model, string field, string from, string levels)
+    {
+        var settings = RecordRules.Unsaved(Type(limits))!;
+        var computed = Type(model).Field(field)!;
+        Assert.Equal(limits, computed.ComputeSettings!.Key);
+        foreach (var (given, level) in levels.Split(' ').Select(l => (l.Split('|')[0], l.Split('|')[1])))
+        {
+            var row = new Dictionary<string, object?>(StringComparer.Ordinal) { [from] = decimal.Parse(given, System.Globalization.CultureInfo.InvariantCulture) };
+            Assert.Null(RecordComputed.Apply(Type(model) with { Fields = [computed] }, row, "u", new DateTime(2026, 12, 26), new Dictionary<string, IReadOnlyDictionary<string, object?>> { [limits] = settings }));
+            Assert.Equal(level, EntityJson.Show(row[field]));
+        }
+    }
 }

@@ -4,8 +4,8 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 
 | Section | Reason | Count |
 |---|---|---|
-| actions | named by another container | 263 |
-| sources | named by another container | 665 |
+| actions | named by another container | 259 |
+| sources | named by another container | 644 |
 
 | Model | Section | Key | Reason |
 |---|---|---|---|
@@ -200,27 +200,17 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | core.vendor-qualification | sources | `vendor-qualification-history` | named by another container: page vendor-details |
 | core.vendor | actions | `vendor-qualification` | named by another container: form vendor-qualification |
 | corp-strategy.action-step | sources | `corp-strategy-action-progress` | named by another container: model/core/corp-strategy.action-step.json, page corp-strategy-action-progress |
-| corp-strategy.action | sources | `corp-strategy-action-grid` | named by another container: page corp-strategy-action, page corp-strategy-action-details, page corp-strategy-micro-objective-details |
 | corp-strategy.ca-level | sources | `corp-strategy-ca-level-options` | named by another container: form corp-strategy-corrective-action |
 | corp-strategy.change-status | sources | `corp-strategy-change-status-options` | named by another container: form corp-strategy-macro-strategy, form corp-strategy-unit-strategy |
 | corp-strategy.component-type | sources | `corp-strategy-component-type-options` | named by another container: form corp-strategy-action-component |
 | corp-strategy.corrective-action | sources | `corp-strategy-total-corrective-actions` | named by another container: page corp-strategy-dashboard |
 | corp-strategy.cost-type | sources | `corp-strategy-cost-type-options` | named by another container: form corp-strategy-action-cost |
-| corp-strategy.cycle | sources | `corp-strategy-cycle-grid` | named by another container: page corp-strategy-cycle, page corp-strategy-cycle-details |
 | corp-strategy.direction | sources | `corp-strategy-direction-options` | named by another container: form corp-strategy-micro-objective, form corp-strategy-objective |
 | corp-strategy.factor-side | sources | `corp-strategy-factor-side-options` | named by another container: form corp-strategy-factor |
-| corp-strategy.factor | sources | `corp-strategy-factor-grid` | named by another container: page corp-strategy-cycle-details, page corp-strategy-factor, page corp-strategy-factor-details |
 | corp-strategy.governance-body | sources | `corp-strategy-governance-body-options` | named by another container: form corp-strategy-body-meeting, form corp-strategy-body-member |
 | corp-strategy.horizon | sources | `corp-strategy-horizon-options` | named by another container: form corp-strategy-unit-strategy |
-| corp-strategy.macro-goal | sources | `corp-strategy-macro-goal-grid` | named by another container: page corp-strategy-macro-goal, page corp-strategy-macro-goal-details |
-| corp-strategy.macro-strategy | sources | `corp-strategy-macro-strategy-grid` | named by another container: page corp-strategy-factor-details, page corp-strategy-macro-goal-details, page corp-strategy-macro-strategy and 1 more |
-| corp-strategy.macro-strategy | sources | `corp-strategy-macro-strategy-workflow` | named by another container: page corp-strategy-macro-strategy-details |
 | corp-strategy.measurement | sources | `corp-strategy-achievement-by-indicator` | named by another container: page corp-strategy-dashboard |
-| corp-strategy.measurement | sources | `corp-strategy-measurement-grid` | named by another container: page corp-strategy-measurement, page corp-strategy-measurement-details, page corp-strategy-micro-objective-details and 1 more |
-| corp-strategy.micro-objective | sources | `corp-strategy-micro-objective-grid` | named by another container: page corp-strategy-micro-objective, page corp-strategy-micro-objective-details, page corp-strategy-unit-strategy-details |
 | corp-strategy.objective | sources | `corp-strategy-map-objectives` | named by another container: page corp-strategy-map |
-| corp-strategy.objective | sources | `corp-strategy-objective-grid` | named by another container: page corp-strategy-macro-strategy-details, page corp-strategy-objective, page corp-strategy-objective-details |
-| corp-strategy.objective | sources | `corp-strategy-objective-workflow` | named by another container: page corp-strategy-objective-details |
 | corp-strategy.objective | sources | `corp-strategy-total-objectives` | named by another container: page corp-strategy-dashboard |
 | corp-strategy.objective | sources | `corp-strategy-weight-by-objective` | named by another container: page corp-strategy-dashboard |
 | corp-strategy.period | sources | `corp-strategy-period-options` | named by another container: form corp-strategy-micro-objective, form corp-strategy-stakeholder-item |
@@ -230,12 +220,9 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | corp-strategy.risk-notice | sources | `corp-strategy-total-mandatory-notices` | named by another container: page corp-strategy-dashboard |
 | corp-strategy.stakeholder-group | sources | `corp-strategy-stakeholder-group-options` | named by another container: form corp-strategy-stakeholder |
 | corp-strategy.stakeholder-item-type | sources | `corp-strategy-stakeholder-item-type-options` | named by another container: form corp-strategy-stakeholder-item |
-| corp-strategy.stakeholder | sources | `corp-strategy-stakeholder-grid` | named by another container: action corp-strategy-stakeholder-export, page corp-strategy-stakeholder, page corp-strategy-stakeholder-details |
 | corp-strategy.strategy-type | sources | `corp-strategy-strategy-type-options` | named by another container: form corp-strategy-macro-strategy, form corp-strategy-unit-strategy |
 | corp-strategy.swot-type | sources | `corp-strategy-swot-type-options` | named by another container: form corp-strategy-factor |
 | corp-strategy.trend | sources | `corp-strategy-trend-options` | named by another container: form corp-strategy-stakeholder-review |
-| corp-strategy.unit-strategy | sources | `corp-strategy-unit-strategy-grid` | named by another container: page corp-strategy-factor-details, page corp-strategy-macro-strategy-details, page corp-strategy-unit-strategy and 1 more |
-| corp-strategy.unit-strategy | sources | `corp-strategy-unit-strategy-workflow` | named by another container: page corp-strategy-unit-strategy-details |
 | correspondence.contact-group | sources | `letter-compose-groups-opts` | named by another container: form letter-compose |
 | correspondence.contact-group | sources | `letter-compose-parties-opts` | named by another container: form cartable-group-create, form dcc-register-incoming, form letter-compose |
 | correspondence.letter-approval-step | sources | `letter-steps` | named by another container: page letter-details, source letter-history-audit |
@@ -416,8 +403,6 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | erm.appetite-level | sources | `erm-appetite-level-options` | named by another container: form erm-appetite |
 | erm.assessment-kind | sources | `erm-assessment-kind-options` | named by another container: form erm-assessment |
 | erm.audit-kind | sources | `erm-audit-kind-options` | named by another container: form erm-audit |
-| erm.audit | sources | `erm-audit-grid` | named by another container: page erm-audit, page erm-audit-details |
-| erm.body | sources | `erm-body-grid` | named by another container: page erm-body, page erm-body-details |
 | erm.control-type | sources | `erm-control-type-options` | named by another container: form erm-control |
 | erm.declaration-result | sources | `erm-declaration-result-options` | named by another container: form erm-programme |
 | erm.dimension | sources | `erm-dimension-options` | named by another container: form erm-initiative |
@@ -427,7 +412,6 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | erm.entry | sources | `erm-by-strategy` | named by another container: page erm-dashboard |
 | erm.entry | sources | `erm-by-type` | named by another container: page erm-dashboard |
 | erm.entry | sources | `erm-by-unit` | named by another container: page erm-dashboard |
-| erm.entry | sources | `erm-entry-grid` | named by another container: action erm-entry-export, page erm-entry, page erm-entry-details |
 | erm.entry | sources | `erm-matrix` | named by another container: page erm-dashboard |
 | erm.entry | sources | `erm-matrix-opportunity` | named by another container: page erm-dashboard |
 | erm.entry | sources | `erm-total-entries` | named by another container: page erm-dashboard |
@@ -435,12 +419,10 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | erm.event | sources | `erm-events-by-risk` | named by another container: page erm-dashboard |
 | erm.event | sources | `erm-total-events` | named by another container: page erm-dashboard |
 | erm.finding-class | sources | `erm-finding-class-options` | named by another container: form erm-finding |
-| erm.kri | sources | `erm-kri-grid` | named by another container: page erm-entry-details, page erm-kri, page erm-kri-details |
 | erm.level | sources | `erm-level-options` | named by another container: form erm-entry, form erm-programme, form erm-report-line |
 | erm.origin | sources | `erm-origin-options` | named by another container: form erm-entry |
 | erm.period | sources | `erm-period-options` | named by another container: form erm-kri |
 | erm.report-validity | sources | `erm-report-validity-options` | named by another container: form erm-report |
-| erm.report | sources | `erm-report-grid` | named by another container: page erm-report, page erm-report-details |
 | erm.strategy | sources | `erm-strategy-options` | named by another container: form erm-entry, form erm-report-line |
 | help.article | sources | `help-article-row` | named by another container: page help-article-view |
 | help.article | sources | `help-context` | named by another container: module/core/help.json |
@@ -456,21 +438,14 @@ Written by `python tools/unify/readable.py --stays`; do not edit. A source or ac
 | km.critical-item | sources | `km-total-critical` | named by another container: page km-dashboard |
 | km.exit-item | sources | `km-exit-item-grid` | named by another container: page km-key-employee-view |
 | km.interview-answer | sources | `km-interview-answer-grid` | named by another container: page km-interview-view |
-| km.interview | sources | `km-interview-workflow` | named by another container: page km-interview-view |
-| km.interview | actions | `km-interview-edit` | named by another container: form km-interview |
 | km.key-employee | sources | `km-transfer-by-status` | named by another container: page km-dashboard |
 | km.key-knowledge | sources | `km-key-knowledge-grid` | named by another container: page km-key-employee-view |
 | km.lesson-score | sources | `km-lesson-score-grid` | named by another container: page km-lesson-view |
-| km.lesson | sources | `km-lesson-workflow` | named by another container: page km-lesson-view |
 | km.lesson | sources | `km-lessons-by-status` | named by another container: page km-dashboard |
 | km.lesson | sources | `km-total-lessons` | named by another container: page km-dashboard |
-| km.lesson | actions | `km-lesson-edit` | named by another container: form km-lesson |
-| km.round | actions | `km-round-edit` | named by another container: form km-round |
 | km.suggestion-score | sources | `km-suggestion-score-grid` | named by another container: page km-suggestion-view |
-| km.suggestion | sources | `km-suggestion-workflow` | named by another container: page km-suggestion-view |
 | km.suggestion | sources | `km-suggestions-by-status` | named by another container: page km-dashboard |
 | km.suggestion | sources | `km-total-suggestions` | named by another container: page km-dashboard |
-| km.suggestion | actions | `km-suggestion-edit` | named by another container: form km-suggestion |
 | km.transfer-step | sources | `km-transfer-step-grid` | named by another container: page km-transfer-plan-view |
 | maintenance.strategy-assignment | sources | `strategy-target` | named by another container: source strategy-assign-plan, source strategy-tag-fit |
 | maintenance.strategy-assignment | sources | `strategy-usable` | named by another container: source strategy-strategies-opts |

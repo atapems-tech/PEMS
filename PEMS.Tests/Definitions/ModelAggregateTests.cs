@@ -102,6 +102,13 @@ public sealed class ModelAggregateTests
         Assert.Equal(["open", "closed", "gone"], none.Select(r => (string?)r["stageTitle"]));
     }
 
+    [Theory]   // SCRUM-1425: an expression reads the settings row of a model as of a record type
+    [InlineData("desk.limits", true)]
+    [InlineData("desk-limits", true)]
+    [InlineData("Desk Limits", false)]
+    public void An_expression_measure_names_its_settings_model(string settings, bool good)
+        => Assert.Equal(good, Check($$$"""{ "recordType": "desk.ticket", "groupBy": "priority", "measures": [ { "name": "hours", "fn": "sum", "field": "hours" }, { "name": "part", "fn": "expr", "expr": "measures.hours / settings['full-week']", "settings": "{{{settings}}}" } ] }""").Count == 0);
+
     [Fact]
     public void An_unknown_slug_in_groupBy_is_refused()
     {

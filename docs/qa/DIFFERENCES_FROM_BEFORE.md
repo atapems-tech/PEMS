@@ -564,3 +564,13 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
 | EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |
 | EM12 | Improvement | The section filter of the part requests found nothing for any section | It finds the requests of the section | Part catalogue |
+
+## Knowledge, strategy and risk edited in the model (SCRUM-1425)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NB1 | Improvement | 33 value lists of enterprise risk (17) and strategic management (16) had no page; only the delivered rows were there | A page "Value lists" in each module opens every list; the right that could change them before (configure risk, edit strategy) adds and changes values. A code may stand once in a list | Enterprise risk, Strategic management |
+| NB2 | Limitation | - | A value cannot be switched off or deleted on these pages, and the code of a value that is in use must not be changed: rows keep the code | Value lists |
+| NB3 | Improvement | The limits of priorities, matrix, highest achievement and audit results were fixed in formulas | One page of limits in each module holds them. With the values as delivered every result is as before; a new value counts from the next save of a record | Knowledge, Strategic management, Enterprise risk |
+| NB4 | Improvement | The quarter of a measured value was typed as a number from 1 to 4 | It is chosen from the four quarters, in the form and in the filters of the scorecards | Strategic management, indicator values |
+| NB5 | Improvement | The Persian words of a kind, source, speed, status or decision stood in formulas | They are the titles of the choices. A changed title is written to a record at its next save | Knowledge |

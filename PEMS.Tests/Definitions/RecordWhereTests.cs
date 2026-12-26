@@ -39,6 +39,15 @@ public sealed class RecordWhereTests
     }
 
     [Fact]
+    public void A_text_on_a_lookup_to_a_model_is_the_key_of_the_target_row()   // SCRUM-1425: as on a lookup to a record type
+    {
+        var (sql, parameters) = Read("""{ "work-space": "STAFF", "title": "A" }""");
+        Assert.Equal($" WHERE [work-space] = (SELECT TOP (1) [id] FROM {RecordSql.Quoted("wq.space")} WHERE [record-key] = @p0) AND [title] = @p1", sql);
+        Assert.Equal(["STAFF", "A"], parameters);
+        Assert.Equal(" WHERE [work-space] = @p0", Read("""{ "work-space": "7" }""").Sql);
+    }
+
+    [Fact]
     public void A_where_of_the_old_grammar_reads_as_before()
     {
         var (sql, parameters) = Read("""{ "title": "Pump", "sprint": null, "assigned-to": { "notIn": [3, 4] }, "owner-user": "$user" }""");
