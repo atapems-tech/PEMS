@@ -314,8 +314,8 @@
                     "fa": "صفحه کاربران"
                   },
                   "empty": {
-                    "en": "No page shows a list of this model.",
-                    "fa": "هیچ صفحه‌ای فهرستی از این مدل نشان نمی‌دهد."
+                    "en": "This list has no page of its own. A table stands inside other pages.",
+                    "fa": "این فهرست صفحه جداگانه‌ای ندارد. جدول‌ها داخل صفحه‌های دیگر نشان داده می‌شوند."
                   }
                 },
                 "visible": "params.part == 'list'",
