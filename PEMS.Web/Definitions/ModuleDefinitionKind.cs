@@ -37,9 +37,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     {
         if (settings is not JsonObject groups) { errors.WrongType("/settings", "settings is an object of groups (context, topbarLinks)."); return; }
         KindChecks.UnknownProperties(groups, "/settings", CatalogInputs.Of("module.settings"), errors);
-        static bool Address(JsonNode? n) => Str(n) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
-        static bool Label(JsonNode? n) => n is JsonObject o && !string.IsNullOrWhiteSpace(Str(o["fa"])) && !string.IsNullOrWhiteSpace(Str(o["en"])) && o.Count == 2;
-        static bool Icon(JsonNode? n) => System.Text.RegularExpressions.Regex.IsMatch(Str(n) ?? "", "^bi-[a-z0-9-]{1,40}$");
         if (groups[ModuleSettings.Context] is { } context)
         {
             const string at = "/settings/context";
@@ -48,17 +45,17 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             {
                 KindChecks.UnknownProperties(c, at, ContextProperties, errors);
                 foreach (var name in new[] { "contextUrl", "articleUrl", "indexUrl" })
-                    if (!Address(c[name])) errors.Required($"{at}/{name}", $"{name} is a local address starting with a slash.");
+                    if (!IsAddress(c[name])) errors.Required($"{at}/{name}", $"{name} is a local address starting with a slash.");
                 if (c["articleUrl"] is { } article && !(Str(article) ?? "").Contains("{code}", StringComparison.Ordinal)) errors.WrongType($"{at}/articleUrl", "articleUrl holds {code}, replaced by the code of the article.");
                 foreach (var iconName in new[] { "icon", "buttonIcon" })
-                    if (c[iconName] is { } icon && !Icon(icon)) errors.WrongType($"{at}/{iconName}", "icon is a bootstrap icon name, bi-....");
+                    if (c[iconName] is { } icon && !IsIcon(icon)) errors.WrongType($"{at}/{iconName}", "icon is a bootstrap icon name, bi-....");
                 if (c["texts"] is { } texts)
                 {
                     if (texts is not JsonObject map) errors.WrongType($"{at}/texts", "texts maps a text name to { fa, en }.");
                     else
                     {
                         KindChecks.UnknownProperties(map, $"{at}/texts", ContextTexts, errors);
-                        foreach (var (name, value) in map) if (!Label(value)) errors.WrongType($"{at}/texts/{name}", "A text is { fa, en }, both filled.");
+                        foreach (var (name, value) in map) if (!IsInBoth(value)) errors.WrongType($"{at}/texts/{name}", "A text is { fa, en }, both filled.");
                     }
                 }
             }
@@ -69,7 +66,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             else foreach (var (name, value) in map)
             {
                 if (!RecordSql.IsModelKey(name, out _, out _)) errors.InvalidName($"/settings/linkTargets/{name}", "linkTargets names the address of a flow beside a record.");
-                if (!Address(value) || (Str(value) ?? "").Split("{id}").Length != 2) errors.WrongType($"/settings/linkTargets/{name}", "An address is local, starts with a slash and holds {id} once.");
+                if (!IsAddress(value) || (Str(value) ?? "").Split("{id}").Length != 2) errors.WrongType($"/settings/linkTargets/{name}", "An address is local, starts with a slash and holds {id} once.");
             }
         }
         // SCRUM-1250 (wave 2g): codeMatchers (a code list a raw text is matched against), documentTargets (the page of each document type) and paletteActions (actions of the command palette)
@@ -105,9 +102,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
                 var at = $"/settings/topbarLinks/{i}";
                 if (list[i] is not JsonObject link) { errors.WrongType(at, "A link is { url, icon, title }."); continue; }
                 KindChecks.UnknownProperties(link, at, CatalogInputs.Of("module.topbarLink"), errors);
-                if (!Address(link["url"])) errors.Required($"{at}/url", "url is a local address starting with a slash.");
-                if (!Icon(link["icon"])) errors.Required($"{at}/icon", "icon is a bootstrap icon name, bi-....");
-                if (!Label(link["title"])) errors.Required($"{at}/title", "title is { fa, en }, both filled.");
+                errors.ExpectLink(link, at);
             }
         }
     }

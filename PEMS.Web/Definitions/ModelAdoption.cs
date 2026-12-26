@@ -415,49 +415,58 @@ public static partial class ModelAdoptions
             childColumns.Add(Bracket(name));
             return Bracket(name);
         }
-        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (slug, name) in adopt.Columns.Concat(adopt.System).Append(new KeyValuePair<string, string>("id", store.Key)))
-            if (ColumnOf(name) is { } column) columns[slug] = column;
-        var constants = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var slug in Required.Where(adopt.Absent.Contains))
+        var tableName = $"{Bracket(store.Schema)}.{Bracket(store.Name)}";
+        var mapped = Mapped(type, adopt, model, where, tableName, store.Key, ColumnOf, present, problems);
+        if (problems.Count > 0) return (null, problems);
+        if (store.Base is not { } baseStore) return (mapped, []);
+        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts a table over two tables."]);
+        var key = mapped.Columns["id"];
+        if (!AdoptedStore.IsIdentifier(baseStore.Name) || !AdoptedStore.IsIdentifier(baseStore.Schema) || !AdoptedStore.IsIdentifier(baseStore.Key)) return (null, [$"{where}: the base table name is not a plain identifier."]);
+        baseColumns.Remove(key);
+        if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
+            return (null, [$"{where}: the column {twice} is mapped in both tables; the view cannot carry both under one name."]);
+        return (mapped with
         {
-            columns[slug] = ConstantSql(slug);
-            constants.Add(slug);
-        }
+            Table = ModelSql.Table(moduleSlug, modelSlug), BaseColumns = baseColumns,
+            Parts = new AdoptedParts(tableName, $"{Bracket(baseStore.Schema)}.{Bracket(baseStore.Name)}", key, Bracket(baseStore.Key)),
+        }, []);
+    }
+
+    /// <summary>
+    /// What <paramref name="adopt"/> reads from one table, by the column <paramref name="columnOf"/> finds for a name (it notes a problem when there is none): each field, the constants, the stored
+    /// values, the references, the side tables and the model's own columns. With a problem the table is not used.
+    /// </summary>
+    private static AdoptedTable Mapped(RecordType type, ModelAdoption adopt, IModel model, string where, string tableName, string key, Func<string, string?> columnOf, IReadOnlySet<string>? present,
+        List<string> problems)
+    {
+        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (slug, name) in adopt.Columns.Concat(adopt.System).Append(new KeyValuePair<string, string>("id", key)))
+            if (columnOf(name) is { } column) columns[slug] = column;
+        // SCRUM-1250 (P2): a required system column the table lacks reads a constant
+        var constants = Required.Where(adopt.Absent.Contains).ToHashSet(StringComparer.Ordinal);
+        foreach (var slug in constants) columns[slug] = ConstantSql(slug);
+        // SCRUM-1323 (G-WA): a field that keeps the entity's stored values reads as the model's slugs and is written as stored
         var values = new Dictionary<string, AdoptedValues>(StringComparer.Ordinal);
         foreach (var (slug, map) in adopt.Values)
         {
-            if (ColumnOf(map.Column) is not { } valueColumn) continue;
+            if (columnOf(map.Column) is not { } valueColumn) continue;
             values[slug] = map with { Column = valueColumn };
             columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
         }
+        // SCRUM-1302 (A8): a reference on two columns reads as target/id and is written to both
         var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
         foreach (var (slug, map) in adopt.References)
         {
-            var idColumn = ColumnOf(map.Id);
-            var typeColumn = map.Type is null ? null : ColumnOf(map.Type);
+            var idColumn = columnOf(map.Id);
+            var typeColumn = map.Type is null ? null : columnOf(map.Type);
             if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
             var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
             references[slug] = resolved;
             columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? map.Types.Keys.ToList());
         }
-        ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
-        if (problems.Count > 0) return (null, problems);
-        var tableName = $"{Bracket(store.Schema)}.{Bracket(store.Name)}";
-        OwnColumns(type, adopt, tableName, present, columns, constants);
-        if (store.Base is not { } baseStore)
-            return (new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists }, []);
-        if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts a table over two tables."]);
-        var key = columns["id"];
-        if (!AdoptedStore.IsIdentifier(baseStore.Name) || !AdoptedStore.IsIdentifier(baseStore.Schema) || !AdoptedStore.IsIdentifier(baseStore.Key)) return (null, [$"{where}: the base table name is not a plain identifier."]);
-        baseColumns.Remove(key);
-        if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
-            return (null, [$"{where}: the column {twice} is mapped in both tables; the view cannot carry both under one name."]);
-        return (new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
-        {
-            References = references, Values = values, Constants = constants, Children = children, Links = linkLists, BaseColumns = baseColumns,
-            Parts = new AdoptedParts(tableName, $"{Bracket(baseStore.Schema)}.{Bracket(baseStore.Name)}", key, Bracket(baseStore.Key)),
-        }, []);
+        ResolveSides(adopt, model, where, columns, problems, out var children, out var links);
+        if (problems.Count == 0) OwnColumns(type, adopt, tableName, present, columns, constants);
+        return new AdoptedTable(tableName, columns) { References = references, Values = values, Constants = constants, Children = children, Links = links };
     }
 
     /// <summary>
@@ -503,50 +512,19 @@ public static partial class ModelAdoptions
             problems.Add($"{where}: '{propertyName}' is not a mapped column of {entity.Name}.");
             return null;
         }
-        var columns = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (slug, propertyName) in adopt.Columns.Concat(adopt.System).Append(new KeyValuePair<string, string>("id", entity.KeyProperty)))
-            if (ColumnOf(propertyName) is { } column) columns[slug] = column;
-        // SCRUM-1250 (P2): a required system column the table lacks reads a constant
-        var constants = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var slug in Required.Where(adopt.Absent.Contains))
-        {
-            columns[slug] = ConstantSql(slug);
-            constants.Add(slug);
-        }
-        // SCRUM-1323 (G-WA): a field that keeps the entity's stored values reads as the model's slugs and is written as stored
-        var values = new Dictionary<string, AdoptedValues>(StringComparer.Ordinal);
-        foreach (var (slug, map) in adopt.Values)
-        {
-            if (ColumnOf(map.Column) is not { } valueColumn) continue;
-            values[slug] = map with { Column = valueColumn };
-            columns[slug] = ValuesReadSql(valueColumn, map.Values, FlowOf(type, slug, columns));
-        }
-        // SCRUM-1302 (A8): a reference on two columns reads as target/id and is written to both
-        var references = new Dictionary<string, AdoptedReference>(StringComparer.Ordinal);
-        foreach (var (slug, map) in adopt.References)
-        {
-            var idColumn = ColumnOf(map.Id);
-            var typeColumn = map.Type is null ? null : ColumnOf(map.Type);
-            if (idColumn is null || (map.Type is not null && typeColumn is null)) continue;
-            var resolved = new AdoptedReference(idColumn, typeColumn, map.Types);
-            references[slug] = resolved;
-            columns[slug] = ReadSql(resolved, type.Field(slug)?.Targets ?? map.Types.Keys.ToList());
-        }
-        ResolveSides(adopt, model, where, columns, problems, out var children, out var linkLists);
+        var mapped = Mapped(type, adopt, model, where, TableName(efType), entity.KeyProperty, ColumnOf, present, problems);
         if (problems.Count > 0) return (null, problems);
-        OwnColumns(type, adopt, TableName(efType), present, columns, constants);
-        if (baseType is null) return (new AdoptedTable(TableName(efType), columns) { References = references, Values = values, Constants = constants, Children = children, Links = linkLists }, []);
+        if (baseType is null) return (mapped, []);
         // SCRUM-1250 (P1): the model reads the view [module].[model]; the writes go to the two real tables
         if (!RecordSql.IsModelKey(type.Key, out var moduleSlug, out var modelSlug)) return (null, [$"{where}: only a model adopts an entity over two tables."]);
-        var key = columns["id"];
+        var key = mapped.Columns["id"];
         if (baseType.FindProperty(entity.KeyProperty)?.GetColumnName(baseStore!.Value) is not { } baseKeyName) return (null, [$"{where}: the key of {entity.Name} is not a column of its base table."]);
         baseColumns.Remove(key);
         if (childColumns.FirstOrDefault(c => c != key && baseColumns.Contains(c)) is { } twice)
             return (null, [$"{where}: the column {twice} is mapped in both tables of {entity.Name}; the view cannot carry both under one name."]);
-        var table = new AdoptedTable(ModelSql.Table(moduleSlug, modelSlug), columns)
+        var table = mapped with
         {
-            References = references, Values = values, Constants = constants, Children = children, Links = linkLists, BaseColumns = baseColumns,
-            Parts = new AdoptedParts(TableName(efType), TableName(baseType), key, Bracket(baseKeyName)),
+            Table = ModelSql.Table(moduleSlug, modelSlug), BaseColumns = baseColumns, Parts = new AdoptedParts(TableName(efType), TableName(baseType), key, Bracket(baseKeyName)),
         };
         return (table, adopt.Write ? Unfilled(where, adopt, baseType, baseStore!.Value, baseColumns, Bracket(baseKeyName)) : []);
     }

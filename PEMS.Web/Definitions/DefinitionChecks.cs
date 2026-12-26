@@ -1,5 +1,6 @@
 global using static PEMS.Web.Definitions.DefinitionChecks;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.UI.Abstractions;
@@ -65,6 +66,15 @@ internal static class DefinitionChecks
     public static bool IsPropertyName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
     public static bool IsLocalPath(JsonNode? node) => Str(node) is { } path && path.StartsWith('/') && !path.StartsWith("//");
+
+    /// <summary>A local address a link leads to (at most 300 characters).</summary>
+    public static bool IsAddress(JsonNode? node) => Str(node) is { Length: > 0 and <= 300 } url && url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal);
+
+    /// <summary>The name of a bootstrap icon.</summary>
+    public static bool IsIcon(JsonNode? node) => Regex.IsMatch(Str(node) ?? "", "^bi-[a-z0-9-]{1,40}$");
+
+    /// <summary>A text with both languages filled and nothing else.</summary>
+    public static bool IsInBoth(JsonNode? node) => node is JsonObject { Count: 2 } text && !string.IsNullOrWhiteSpace(Str(text["fa"])) && !string.IsNullOrWhiteSpace(Str(text["en"]));
 
     public static void WrongType(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "wrong-type", "Def_Err_Type", message));
 
@@ -164,6 +174,13 @@ internal static class DefinitionChecks
     public static void ExpectOptionalFields(this List<DefinitionFieldError> errors, JsonNode? node, string at)
     {
         if (node is not null) errors.ExpectFields(node, at);
+    }
+
+    public static void ExpectLink(this List<DefinitionFieldError> errors, JsonObject link, string at)
+    {
+        if (!IsAddress(link["url"])) errors.Required($"{at}/url", "url is a local address starting with a slash.");
+        if (!IsIcon(link["icon"])) errors.Required($"{at}/icon", "icon is a bootstrap icon name, bi-....");
+        if (!IsInBoth(link["title"])) errors.Required($"{at}/title", "title is { fa, en }, both filled.");
     }
 
     public static void ExpectRedirect(this List<DefinitionFieldError> errors, JsonObject parameters)
