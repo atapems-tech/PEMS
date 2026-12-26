@@ -263,6 +263,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             .AddSingleton<IDefinitionStore>(new Store(_definitions))
             .AddSingleton<IDefinitionAccess>(new Access(this))
             .AddSingleton<IFileStorageService>(new Files())
+            .AddSingleton(EntityCatalog.Default())
             .AddScoped<RecordTypeRegistry>();
         foreach (var rowGrant in ShippedKinds.RowGrantSources()) services.AddSingleton(rowGrant);   // SCRUM-1310: who reads the staged batches and rows
         _provider = services.BuildServiceProvider();
