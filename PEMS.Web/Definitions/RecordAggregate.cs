@@ -289,8 +289,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
         filter.Fixed(await RecordWhere.PrepareAsync(scope.ServiceProvider, filter, type, JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject, Asked, ct), request.UserName);   // SCRUM-1250 (P8)
         // SCRUM-1204: the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are not applied
         if (RecordFields.Unknown(type, filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
-        var second = request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject;   // SCRUM-1425: a page filters by the name it shows (as)
-        if (filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f with { Field = EntityJson.Str(second?[f.Field]) ?? f.Field }, filterable);
+        if (filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f, filterable);
         if (ReadsHidden(type, request.Roles, reads)) throw new UnauthorizedAccessException();   // SCRUM-1263, SCRUM-1301: the check MayAsync asks
         if (RecordFields.Unknown(type, reads.Conditioned) is { } notTested) throw new GridQueryException($"'{notTested}' is not a field of {type.Key}.");   // SCRUM-1250 (E13)
         var columns = groups.Concat(valueFields).ToList();
@@ -320,7 +319,10 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : IGrid
 
     // SCRUM-1398: with measureRows a filter on one of its two columns is a filter of those rows, not of the records
     private static IEnumerable<GridFilter> PageFilters(GridDataRequest request)
-        => AggregateMeasureRows.Of(request.Parameters) is { } shape ? request.Grid.Filters.Where(f => !AggregateMeasureRows.IsColumn(shape, f.Field)) : request.Grid.Filters;
+    {
+        var (shape, second) = (AggregateMeasureRows.Of(request.Parameters), request.Parameters.Json(RecordGridProvider.AliasParameter) as JsonObject);
+        return request.Grid.Filters.Where(f => shape is null || !AggregateMeasureRows.IsColumn(shape, f.Field)).Select(f => f with { Field = EntityJson.Str(second?[f.Field]) ?? f.Field });   // SCRUM-1425: a page filters by the name it shows (as)
+    }
 
     // SCRUM-1250 (wave 2c): `sort` is the order when the request asks for none, `limit` keeps the first groups of the order
     private static (IReadOnlyList<object> Items, int Total) Shaped(List<Dictionary<string, object?>> grouped, GridDataRequest request)
