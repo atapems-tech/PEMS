@@ -39,18 +39,6 @@
     --pems-pattern-hero: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%231bc5b3' stroke-width='1'%3E%3Ccircle cx='120' cy='120' r='96'/%3E%3Ccircle cx='120' cy='120' r='64'/%3E%3Crect x='56' y='56' width='128' height='128' transform='rotate(45 120 120)'/%3E%3Crect x='56' y='56' width='128' height='128'/%3E%3Cpath d='M120 24 L120 216 M24 120 L216 120'/%3E%3Ccircle cx='120' cy='120' r='6'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-.pems-persian-bg {
-    background-image: var(--pems-pattern-fine);
-    background-repeat: repeat;
-    background-size: 84px 84px;
-}
-
-.pems-persian-bg--hero {
-    background-image: var(--pems-pattern-hero);
-    background-repeat: no-repeat;
-    background-size: 480px 480px;
-}
-
 /* =========================================================================================
    Glass primitives - قابل‌استفاده در هر جایی که «سطح شناور» لازم است. طبق قاعده‌ی بند ۳۲:
    فقط برای ناوبری/هدر/کارت/مودال - هرگز خودِ جدول متراکم.
@@ -65,17 +53,6 @@
     .pems-glass {
         backdrop-filter: blur(var(--pems-glass-blur, 14px));
         -webkit-backdrop-filter: blur(var(--pems-glass-blur, 14px));
-    }
-}
-
-.pems-glass-strong {
-    background: var(--pems-glass-bg-strong, var(--pems-surface));
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .pems-glass-strong {
-        backdrop-filter: blur(var(--pems-glass-blur-strong, 20px));
-        -webkit-backdrop-filter: blur(var(--pems-glass-blur-strong, 20px));
     }
 }
 
@@ -284,36 +261,10 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .bg-icon-slate  { background: linear-gradient(135deg, #4f7686, #254452); }
 
 /* --- Typography --- */
-[data-theme="turquoise"] .pems-page-title { color: var(--pems-text); }
-[data-theme="turquoise"] .pems-page-section { color: var(--pems-text-muted); }
 [data-theme="turquoise"] .section-title { color: var(--pems-turquoise-bright); }
 
 /* --- Tables: کدر؛ هدر با خط فیروزه‌ای، ردیف انتخاب‌شده با لبه‌ی فیروزه‌ای در سمت شروع --- */
-[data-theme="turquoise"] .table-enterprise,
 [data-theme="turquoise"] .table { background: var(--pems-elev-1); }
-
-[data-theme="turquoise"] .table-enterprise thead th {
-    background: var(--pems-table-header-bg);
-    color: var(--pems-text);
-    border-bottom: 1px solid rgba(27, 197, 179, .38);
-}
-
-[data-theme="turquoise"] .table-enterprise tbody tr:hover { background: var(--pems-row-hover); }
-
-[data-theme="turquoise"] .table-enterprise tbody tr.selected > td,
-[data-theme="turquoise"] .table-enterprise tbody tr[aria-selected="true"] > td {
-    box-shadow: inset 0 0 0 9999px rgba(27, 197, 179, .12);
-}
-
-[data-theme="turquoise"] .table-enterprise tbody tr.selected > td:first-child,
-[data-theme="turquoise"] .table-enterprise tbody tr[aria-selected="true"] > td:first-child {
-    box-shadow: inset 3px 0 0 var(--pems-turquoise), inset 0 0 0 9999px rgba(27, 197, 179, .12);
-}
-
-html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr.selected > td:first-child,
-html[dir="rtl"][data-theme="turquoise"] .table-enterprise tbody tr[aria-selected="true"] > td:first-child {
-    box-shadow: inset -3px 0 0 var(--pems-turquoise), inset 0 0 0 9999px rgba(27, 197, 179, .12);
-}
 
 /* --- Forms: «چاهک» تیره‌تر از کارت با مرز ≥۳:۱؛ فوکوس فیروزه‌ای روشن + هاله --- */
 [data-theme="turquoise"] .form-control,

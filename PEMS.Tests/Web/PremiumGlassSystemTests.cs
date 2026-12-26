@@ -77,7 +77,7 @@ public class PremiumGlassSystemTests
     {
         var css = Web("wwwroot", "css", "pems-glass.css");
         // طبق بند ۸/۱۸ سند: جدول‌های متراکم عمداً Opaque می‌مانند، نه شیشه‌ای
-        var tableRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .table-enterprise,", StringComparison.Ordinal);
+        var tableRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .table {", StringComparison.Ordinal);
         Assert.True(tableRuleStart >= 0);
         var tableRuleEnd = css.IndexOf('}', tableRuleStart);
         var rule = css.Substring(tableRuleStart, tableRuleEnd - tableRuleStart);

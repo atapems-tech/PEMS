@@ -40,10 +40,6 @@
     cursor: grabbing;
 }
 
-.pems-orgchart-viewport.pems-orgchart-panning {
-    cursor: grabbing;
-}
-
 .pems-orgchart-canvas {
     width: 100%;
     height: 100%;
@@ -53,68 +49,7 @@
 .pems-orgchart-canvas svg { width: 100%; height: 100%; }
 .pems-orgchart-canvas foreignObject { overflow: visible; }
 
-/* Legacy list-tree selectors remain harmless for older cached pages; d3 renders nodes from org-node. */
-
-.pems-org-tree, .pems-org-tree ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    text-align: center;
-}
-
-.pems-org-tree ul {
-    display: flex;
-    padding-top: 28px;
-    position: relative;
-}
-
-.pems-org-tree li {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 0 12px;
-    position: relative;
-}
-
-/* vertical connector from a node down to its children row */
-.pems-org-tree li > ul::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 1px;
-    height: 28px;
-    background: var(--pems-steel);
-    opacity: .45;
-}
-
-/* horizontal connector across siblings */
-.pems-org-tree li ul li::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--pems-steel);
-    opacity: .45;
-}
-
-.pems-org-tree li ul li:first-child::before { left: 50%; width: 50%; }
-.pems-org-tree li ul li:last-child::before { width: 50%; }
-.pems-org-tree li ul li:only-child::before { display: none; }
-
 /* stub connecting each child up to the horizontal bar */
-.pems-org-tree li ul li::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 1px;
-    height: 14px;
-    background: var(--pems-steel);
-    opacity: .45;
-}
 
 .pems-org-node {
     display: inline-flex;
@@ -139,8 +74,7 @@
     transform: translateY(-1px);
 }
 
-.pems-org-node:focus-visible,
-.pems-org-node.pems-org-node-selected {
+.pems-org-node:focus-visible {
     outline: none;
     border-color: var(--pems-primary);
     box-shadow: 0 0 0 2px var(--pems-selection);
@@ -197,7 +131,6 @@
 .pems-org-node[data-kind="Position-Occupied"] {
     background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface));
 }
-.pems-org-node[data-inactive="true"] { opacity: .55; }
 
 /* Expand/collapse toggle sits above the node, centered on the connector */
 .pems-org-toggle {
@@ -217,8 +150,6 @@
 }
 
 .pems-org-toggle:hover { color: var(--pems-primary); border-color: var(--pems-primary); }
-
-.pems-org-children-hidden > ul { display: none; }
 
 /* ---- Detail side panel ---- */
 

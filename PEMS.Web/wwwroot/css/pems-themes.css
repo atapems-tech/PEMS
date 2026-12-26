@@ -71,17 +71,6 @@
 :is([data-theme="light"], [data-theme="dark"]) .nav-pills { --bs-nav-pills-link-active-bg: var(--pems-color-1d4ed8); --bs-nav-pills-link-active-color: var(--pems-color-fff); }
 :is([data-theme="light"], [data-theme="dark"]) .dropdown-menu { --bs-dropdown-link-active-bg: var(--pems-color-1d4ed8); --bs-dropdown-link-active-color: var(--pems-color-fff); }
 
-/* --- ردیف انتخاب‌شده در جدول: روی سلول‌ها (پس‌زمینه‌ی سلول مات است) + لبه‌ی آبی سمت شروع، هر دو جهت --- */
-:is([data-theme="light"], [data-theme="dark"]) .table-enterprise tbody tr:is(.selected, [aria-selected="true"]) > td {
-    box-shadow: inset 0 0 0 9999px rgba(37, 99, 235, .09);
-}
-:is([data-theme="light"], [data-theme="dark"]) .table-enterprise tbody tr:is(.selected, [aria-selected="true"]) > td:first-child {
-    box-shadow: inset 3px 0 0 var(--pems-focus), inset 0 0 0 9999px rgba(37, 99, 235, .09);
-}
-html[dir="rtl"]:is([data-theme="light"], [data-theme="dark"]) .table-enterprise tbody tr:is(.selected, [aria-selected="true"]) > td:first-child {
-    box-shadow: inset -3px 0 0 var(--pems-focus), inset 0 0 0 9999px rgba(37, 99, 235, .09);
-}
-
 /* =========================================================================================
    فقط Dark
    ========================================================================================= */

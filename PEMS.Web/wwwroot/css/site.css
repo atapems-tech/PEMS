@@ -33,12 +33,6 @@
         --bs-table-border-color: var(--pems-surface-border);
     }
 
-    [data-theme="dark"] .table-enterprise thead th,
-    [data-theme="turquoise"] .table-enterprise thead th {
-        background: var(--pems-table-header-bg);
-        color: var(--pems-text);
-    }
-
     [data-theme="dark"] .form-control, [data-theme="dark"] .form-select,
     [data-theme="turquoise"] .form-control, [data-theme="turquoise"] .form-select {
         background-color: var(--pems-surface);
@@ -495,13 +489,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     background: var(--pems-bg);
 }
 
-.pems-page-title {
-    font-size: 24px;
-    font-weight: 700;
-    color: var(--pems-primary);
-    margin-bottom: 24px;
-}
-
 /* =========================================
    Cards & KPI (Restored & Enhanced)
    ========================================= */
@@ -524,33 +511,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
 .bg-purple { background-color: var(--pems-color-6f42c1) !important; }
 
 /* =========================================
-   Correspondence Workspace - سایدبار پوشه‌ای سبک Gmail (بند ۸) و ردیف‌های فشرده‌ی فهرست (بند ۷/۲۶):
-   از همون توکن‌های رنگ/فاصله‌ی موجود استفاده می‌کند - سیستم طراحی جدیدی نیست
-   ========================================= */
-
-.pems-folder-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    color: var(--pems-navy, var(--pems-color-142033));
-    text-decoration: none;
-    font-size: 13px;
-}
-
-.pems-folder-link:hover {
-    background: var(--pems-surface-hover, rgba(20,32,51,0.05));
-}
-
-.pems-folder-link.active {
-    background: var(--pems-accent, var(--pems-color-d98c2b));
-    color: var(--pems-color-fff);
-    font-weight: 600;
-}
-
-
-/* =========================================
    PEMS — Azure-Inspired Enterprise UI Consolidation
    Shared, opt-in utility classes for resource-level command bars, filter bars, and status
    badges - not a new component framework, just consistent classes any existing view can adopt
@@ -558,76 +518,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
    automatically (طبق قرارداد موجود admin.rtl.css - فقط رگه‌های واقعاً جهت‌دار override می‌شوند،
    نه Flexbox که خودش با dir="rtl" برمی‌گردد).
    ========================================= */
-
-/* Command Bar - نوار عملیات سطح-منبع، درست زیر عنوان/هدر صفحه. جایگزین دکمه‌های پراکنده در
-   گوشه‌های مختلف صفحه - هر صفحه‌ی موجود فقط با اضافه‌کردن این کلاس به Wrapper دکمه‌های خودش
-   می‌تواند از آن استفاده کند، بدون هیچ تغییر در منطق دکمه‌ها/فرم‌ها/مجوزها. */
-.pems-command-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 0;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--pems-surface-border);
-}
-
-.pems-command-bar .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.pems-command-bar .pems-command-bar-spacer {
-    flex: 1 1 auto;
-}
-
-/* Filter Bar - ردیف فشرده‌ی فیلتر با برچسب/تعداد فیلتر فعال. فقط استایل - منطق فیلتر همچنان
-   سمت سرور و در همون Controller/Query موجود باقی می‌ماند (بدون تکرار منطق Filter سمت کلاینت). */
-.pems-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    background: var(--pems-table-header-bg);
-    border: 1px solid var(--pems-surface-border);
-    border-radius: 8px;
-    margin-bottom: 16px;
-}
-
-.pems-filter-bar .pems-filter-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--pems-text-muted);
-    text-transform: uppercase;
-    letter-spacing: .03em;
-}
-
-.pems-filter-active-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--pems-accent);
-    color: var(--pems-color-fff);
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.pems-filter-clear-all {
-    font-size: 12.5px;
-    color: var(--pems-text-muted);
-    text-decoration: none;
-}
-
-.pems-filter-clear-all:hover {
-    color: var(--pems-accent-dark);
-    text-decoration: underline;
-}
 
 /* =========================================
    Article body - sanitized HTML of a context article (IRichTextSanitizerService)
@@ -651,11 +541,6 @@ html[dir="rtl"] .pems-sidebar .collapse .nav-link {
     color: var(--pems-text-muted);
     margin: 0.75em 0;
 }
-
-/* Global page header: one compact row (title + muted module label). Replaces the old breadcrumb chain + duplicate H1. */
-.pems-page-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
-.pems-page-head .pems-page-title { margin: 0; font-size: 20px; line-height: 28px; }
-.pems-page-section { font-size: 12.5px; color: var(--pems-steel); }
 
 /* =========================================
    Accessibility shell: skip link + sidebar menu search

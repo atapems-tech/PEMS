@@ -34,13 +34,6 @@
 .vs-filters label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vs-muted); margin-block-end: 3px; }
 .vs-filters .form-select, .vs-filters .form-control { width: 100%; font-size: 13px; border-color: var(--vs-border); border-radius: var(--vs-radius); }
 
-/* ---------- tables ---------- */
-.vs-page .table-enterprise thead th { background: var(--vs-head-bg); font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
-    text-transform: uppercase; color: var(--vs-muted); padding: 8px 16px; border-bottom: 1px solid var(--vs-border); white-space: nowrap; }
-.vs-page .table-enterprise tbody td { padding: 8px 16px; font-size: 13px; vertical-align: middle; border-color: color-mix(in srgb, var(--vs-border) 70%, transparent); }
-.vs-page .table-enterprise tbody tr:hover { background: var(--pems-row-hover, rgba(31,78,120,.04)); }
-.vs-page .table-enterprise tr.table-danger > td { background: rgba(186, 26, 26, .06); }
-
 /* ---------- workflow lifecycle tracker (package detail) ---------- */
 .vs-tracker { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-block: 4px; }
 .vs-step { flex: 1 1 0; min-width: 96px; text-align: center; position: relative; }
@@ -63,7 +56,7 @@
 
 /* ---------- restyle of legacy content-cards that still hold functional forms ---------- */
 .vs-page .content-card { border-radius: 8px; box-shadow: none; border-color: var(--vs-border); padding: 16px 20px; }
-.vs-page .content-card > h6:first-child, .vs-page .content-card > .vs-card-title { font-size: 15px; font-weight: 700; margin-block-end: 12px; }
+.vs-page .content-card > h6:first-child { font-size: 15px; font-weight: 700; margin-block-end: 12px; }
 .vs-page .content-card p { unicode-bidi: plaintext; }
 .vs-page .form-check { min-width: 0; }
 .vs-page .form-check-label { overflow-wrap: anywhere; }
@@ -94,7 +87,6 @@
 
 /* document header (detail workspace) */
 .vs-doc-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px 24px; padding-block-end: 12px; margin-block-end: 12px; border-bottom: 1px solid var(--vs-border); }
-.vs-doc-title { color: var(--pems-text); font-size: 14px; margin-block-start: 2px; overflow-wrap: anywhere; }
 
 /* flat sections instead of stacked cards */
 .vs-section { margin-block-end: 20px; }
@@ -151,11 +143,6 @@
 [data-theme="dark"] .pems-content .badge.bg-dark, [data-theme="turquoise"] .pems-content .badge.bg-dark { background: var(--pems-color-2a3444) !important; color: var(--pems-color-e4e9f0) !important; }
 .pems-content .badge .bi { font-size: 11px; }
 .nav-tabs .badge { font-size: 10.5px; padding: 2px 7px; }
-
-/* Tables: compact, tabular numerals, no wrapping action clusters */
-.table-enterprise td, .table-enterprise th { padding-top: .38rem; padding-bottom: .38rem; font-variant-numeric: tabular-nums; }
-.table-enterprise td.text-end .btn, .table-enterprise td:last-child .btn-sm { white-space: nowrap; }
-.table-enterprise td .btn-sm + .btn-sm, .table-enterprise td form + .btn-sm, .table-enterprise td .btn-sm + form { margin-inline-start: 4px; }
 
 /* Forms: compact, legible labels, brand focus ring */
 .form-label { font-size: 12.5px; font-weight: 600; color: var(--pems-text-muted); margin-bottom: .25rem; }
@@ -220,7 +207,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
 /* Media never forces page width */
 .pems-content canvas, .pems-content img, .pems-content svg, .pems-content video { max-width: 100%; }
 .pems-content pre { max-width: 100%; overflow-x: auto; }
-.pems-content .pems-wo-stages, .pems-content .pems-stage-scroll { overflow-x: auto; }
 
 /* Shell (tablet / phone < 992px): ONE sidebar implementation. The layout script toggles .pems-opened, but the legacy CSS keyed the
    open state to margin-right (RTL) / .show (LTR), so in LTR the hamburger never revealed the menu. Direction-aware, transform based,
@@ -231,10 +217,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
     html[dir="rtl"] .pems-sidebar { left: auto; right: 0; transform: translateX(105%); }
     .pems-sidebar.pems-opened, .pems-sidebar.show, html[dir="rtl"] .pems-sidebar.pems-opened, html[dir="rtl"] .pems-sidebar.show { transform: none; visibility: visible; transition: transform .2s ease-in-out, visibility 0s; box-shadow: 0 0 24px rgba(0, 0, 0, .3); }
 }
-
-/* Folder navigation (Correspondence): the selected folder is a quiet marker, not a second filled primary next to "Compose" */
-.pems-folder-link.active { background: var(--pems-row-hover); color: var(--pems-text); font-weight: 600; box-shadow: inset 3px 0 0 var(--pems-accent); }
-html[dir="rtl"] .pems-folder-link.active { box-shadow: inset -3px 0 0 var(--pems-accent); }
 
 /* Topbar: the three groups (brand | search | tools) share the row without overlapping at any width (the search box used to overlap the brand near 820px) */
 .pems-topbar > :first-child, .pems-topbar > :last-child { flex: 0 0 auto; }
