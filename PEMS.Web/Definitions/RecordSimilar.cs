@@ -106,12 +106,9 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
-        int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
-        var typed = Typed(Asked(request.Parameters.GetValueOrDefault("text") ?? "text"));
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
+        int Number(string name, int fallback) => RecordLookups.Id(request.Parameters.GetValueOrDefault(name)) ?? fallback;
+        var typed = Typed(request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text"));
         var key = SimilarNames.Key(typed);
         if (typed.Length < Number("min", 2) || key.Length == 0) return ([], 0);
         var field = request.Parameters.GetValueOrDefault("field") ?? "";
@@ -124,7 +121,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         var where = request.Parameters.Json("where") as JsonObject;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, request.Asked, ct), request.UserName);
         if (normalized is not null) filter.Add(NarrowSql(RecordSql.Column(type, normalized), key, filter.Param));
         var stored = normalized is not null ? RecordSql.Column(type, normalized) : RecordSql.Column(type, field);
         var sql = $"SELECT TOP ({MaxCompared.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field)}, {stored} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";

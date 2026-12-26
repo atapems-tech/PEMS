@@ -30,7 +30,7 @@ public static class RecordKeptOption
         Func<string, Task<IReadOnlyList<FieldOption>>> read, CancellationToken ct)
     {
         if (request.Parameters.Json(Key) is not JsonObject keep || Param(keep) is not { } param) return options;
-        if (!int.TryParse(request.Query?.GetValueOrDefault(param), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return options;
+        if (RecordLookups.Id(request.Query?.GetValueOrDefault(param)) is not { } id) return options;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(keep["model"]), ct) is not { } type || type.Field(EntityJson.Str(keep["field"])) is not { } field) return options;
         var row = await RecordFields.RowAsync(db, type, id, ct);
         var current = EntityJson.Show(RecordValues.Shown(row?.GetValueOrDefault(field.Name)));

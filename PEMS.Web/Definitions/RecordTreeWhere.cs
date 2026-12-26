@@ -18,12 +18,10 @@ public static class RecordTreeWhere
     public const string Key = "inTree";
     private const string Ids = "ids", OrEmpty = "orEmpty";
 
-    private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
-
     /// <summary>The shape of the operand of <see cref="Key"/> as a definition writes it.</summary>
     public static bool IsShape(JsonNode? operand)
         => operand is JsonObject tree && tree.All(p => p.Key is "entity" or "parent" or "of" or "side" or OrEmpty)
-           && IsProperty(EntityJson.Str(tree["entity"])) && IsProperty(EntityJson.Str(tree["parent"])) && (tree["of"] is JsonValue || IsRowField(tree["of"]))
+           && RecordSql.IsProperty(EntityJson.Str(tree["entity"])) && RecordSql.IsProperty(EntityJson.Str(tree["parent"])) && (tree["of"] is JsonValue || IsRowField(tree["of"]))
            && (tree["side"] is null || EntityJson.Str(tree["side"]) is "up" or "down")
            && (tree[OrEmpty] is null || tree[OrEmpty] is JsonValue flag && flag.TryGetValue<bool>(out _));
 
@@ -104,7 +102,7 @@ public static class RecordTreeWhere
                     continue;
                 }
             }
-            if (!int.TryParse(of, NumberStyles.None, CultureInfo.InvariantCulture, out var node) || !IsShape(tree)
+            if (RecordLookups.Id(of) is not { } node || !IsShape(tree)
                 || RecordWhere.EntityKeyTable(EntityJson.Str(tree["entity"])!) is not { } table || !table.Columns.TryGetValue(EntityJson.Str(tree["parent"])!, out var parentColumn))
             {
                 resolved[name] = Answer([], false);

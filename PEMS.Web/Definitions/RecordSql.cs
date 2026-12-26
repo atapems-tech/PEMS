@@ -18,6 +18,9 @@ public static class RecordSql
         ["id"] = "Id", ["recordKey"] = "RecordKey", ["isActive"] = "IsActive", ["createdAtUtc"] = "CreatedAtUtc", ["createdBy"] = "CreatedBy", ["updatedAtUtc"] = "UpdatedAtUtc", ["updatedBy"] = "UpdatedBy",
     };
 
+    /// <summary>The name of a property of an entity: a letter, then letters and digits.</summary>
+    public static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
+
     public static bool IsReserved(string name) => SystemColumns.Keys.Any(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase)) || string.Equals(name, "rowVersion", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>

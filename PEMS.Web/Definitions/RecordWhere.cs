@@ -147,7 +147,6 @@ public static class RecordWhere
     public static bool IsWhere(JsonNode? node, bool requireEntry, bool inOr = false)
     {
         static bool Plain(JsonNode? v) => v is JsonValue;
-        static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
         if (node is not JsonObject where || requireEntry && where.Count == 0) return false;
         foreach (var (name, value) in where)
         {
@@ -168,8 +167,8 @@ public static class RecordWhere
                 var match = e["match"] as JsonObject ?? [];
                 if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
-                bool Member(string? n) => entity ? IsProperty(n) : Slug.IsValid(n);
-                if (entity ? !IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
+                bool Member(string? n) => entity ? RecordSql.IsProperty(n) : Slug.IsValid(n);
+                if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !RecordSql.IsModelKey(EntityJson.Str(e["model"]), out _, out _)) return false;
                 if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
                 if (e.Any(p => !CatalogInputs.Of("where.exists").Contains(p.Key)) || !RecordWhereGroups.ExistsShape(e)) return false;
                 if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled))) return false;   // SCRUM-1250 (wave 2c)

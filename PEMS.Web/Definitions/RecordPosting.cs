@@ -338,7 +338,7 @@ public static class RecordPosting
         var activeOnly = On(leg["activeOnly"]);
         var creates = On(leg["create"]);
         var (sql, parameters) = FindSql(type, key, activeOnly);
-        var ids = (await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct)).Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+        var ids = (await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct)).Select(r => RecordDb.IdOf(r)).ToList();
         if (ids.Count > 1) return ActionOutcome.Refused(Ambiguous(type, ids));
         int? id = ids.Count == 1 ? ids[0] : null;
         if (id is null && creates)
@@ -434,7 +434,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
             if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return RecordRefusals.NotAllowed();
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
             var notFound = type.NotFound();
-            if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) || posted <= 0) return notFound;
+            if (RecordLookups.Id(invocation.Values.GetValueOrDefault("id")) is not { } posted || posted <= 0) return notFound;
             if (!await RecordRowAccess.CanSeeAsync(db, type, posted, invocation.Roles, invocation.UserName, ct)) return notFound;
             record = await RecordFields.RowAsync(db, type, posted, ct);
             if (record is null) return notFound;

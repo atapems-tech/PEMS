@@ -186,27 +186,26 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         var services = scope.ServiceProvider;
         if (!await HoldsAsync(services, request, ct)) throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
-        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
-        int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
+        int Number(string name, int fallback) => RecordLookups.Id(request.Parameters.GetValueOrDefault(name)) ?? fallback;
 
         var has = request.Parameters.GetValueOrDefault("mode") == "has";
         var (min, max) = (Number("min", 2), Number("max", 20));
         var ignore = (Json(request, "ignore") as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var typed = (Json(request, "probes") as JsonObject ?? []).ToDictionary(p => p.Key, p => (Asked(EntityJson.Str(p.Value) ?? "") ?? "").Trim(), StringComparer.Ordinal);
+        var typed = (Json(request, "probes") as JsonObject ?? []).ToDictionary(p => p.Key, p => (request.Asked(EntityJson.Str(p.Value) ?? "") ?? "").Trim(), StringComparer.Ordinal);
         var probes = typed.Select(p => (p.Key, Form: SimilarNames.Key(p.Value))).Where(p => CodeMatches.Usable(p.Form, min, ignore)).ToDictionary(p => p.Key, p => p.Form, StringComparer.Ordinal);
         // mode has: the one typed text is also searched in the texts of a row, when it is long enough
         var typedText = has ? typed.Values.FirstOrDefault(v => v.Length >= min)?.ToUpperInvariant() : null;
         if (probes.Count == 0 && typedText is null) return ([], 0);
 
         var holder = Json(request, "holder") as JsonObject;
-        var typedHolder = holder is null ? null : await HolderAsync(services, db, request, holder, Asked, ct);
+        var typedHolder = holder is null ? null : await HolderAsync(services, db, request, holder, request.Asked, ct);
         var exceptId = request.Parameters.GetValueOrDefault("except") is { Length: > 0 } exceptParameter
-            && int.TryParse(Asked(exceptParameter), NumberStyles.None, CultureInfo.InvariantCulture, out var left) ? left : (int?)null;
+            && RecordLookups.Id(request.Asked(exceptParameter)) is { } left ? left : (int?)null;
 
         var look = new Look(has, max, probes, typedText, holder is not null, typedHolder, exceptId);
         var rows = new List<Dictionary<string, object?>>();
         var seen = new HashSet<string>(StringComparer.Ordinal);   // the own codes of the rows read so far: a later source does not repeat the same thing
-        foreach (var s in (Json(request, "sources") as JsonArray ?? []).OfType<JsonObject>()) await SourceAsync(services, db, request, s, look, Asked, rows, seen, ct);
+        foreach (var s in (Json(request, "sources") as JsonArray ?? []).OfType<JsonObject>()) await SourceAsync(services, db, request, s, look, request.Asked, rows, seen, ct);
         var ordered = CodeMatches.Ordered(rows, has, holder is not null, max);
         return (ordered.Cast<object>().ToList(), ordered.Count);
     }
@@ -218,7 +217,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
     private static async Task<string?> HolderAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject holder, Func<string, string?> asked, CancellationToken ct)
     {
         var typedHolder = EntityJson.Str(holder["text"]) is { } textParameter ? asked(textParameter) : null;
-        if (EntityJson.Str(holder["id"]) is { } idParameter && int.TryParse(asked(idParameter), NumberStyles.None, CultureInfo.InvariantCulture, out var holderId)
+        if (EntityJson.Str(holder["id"]) is { } idParameter && RecordLookups.Id(asked(idParameter)) is { } holderId
             && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(holder["recordType"]), ct) is { } holderType
             && EntityJson.Str(holder["field"]) is { } nameField && RecordFields.Of(holderType, nameField) is not null && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
         {

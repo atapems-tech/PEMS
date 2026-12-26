@@ -199,7 +199,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         var key = type.Key;
         foreach (var row in rows)
         {
-            var rowId = Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
+            var rowId = RecordDb.IdOf(row);
             ActionAfterCommit.Run(db, () => jobs.Enqueue<RecordMailJob>(job => job.SendAsync(key, rowId, carried)));
         }
         return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });

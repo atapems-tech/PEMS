@@ -59,7 +59,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
     {
         var type = await TypeAsync(recordType, ct);
         var (from, parameters) = await FromAsync(type, where, ct);
-        return Convert.ToInt32(await RecordDb.ScalarAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct), CultureInfo.InvariantCulture);
+        return await RecordDb.CountAsync(services.GetRequiredService<PEMSDbContext>(), "SELECT COUNT(*)" + from + ";", parameters, ct);
     }
 
     public async Task<string?> UpdateAsync(string recordType, int id, IReadOnlyDictionary<string, object?> changes, string? userName = null, CancellationToken ct = default)

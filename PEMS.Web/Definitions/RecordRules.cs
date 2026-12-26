@@ -292,7 +292,7 @@ public static class RecordRules
             var found = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
             foreach (var (name, fieldName) in rule.Lookups)
                 if (type.Field(fieldName)?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType
-                    && int.TryParse(Convert.ToString(row.GetValueOrDefault(fieldName), CultureInfo.InvariantCulture), NumberStyles.None, CultureInfo.InvariantCulture, out var targetId)
+                    && RecordLookups.Id(Convert.ToString(row.GetValueOrDefault(fieldName), CultureInfo.InvariantCulture)) is { } targetId
                     && await RecordFields.RowAsync(db, targetType, targetId, ct) is { } targetRow)
                     found[name] = targetRow;
             lookups[rule] = found;

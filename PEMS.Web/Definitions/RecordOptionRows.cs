@@ -19,6 +19,6 @@ public static class RecordOptionRows
 
     /// <summary>The cap of one read: maxRows, else <see cref="RecordOptionsProvider.MaxOptions"/>.</summary>
     public static int Of(IReadOnlyDictionary<string, string?> parameters)
-        => int.TryParse(parameters.GetValueOrDefault(Key), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var most) && most is >= 1 and <= Most
+        => RecordLookups.Id(parameters.GetValueOrDefault(Key)) is { } most && most is >= 1 and <= Most
             ? most : RecordOptionsProvider.MaxOptions;
 }

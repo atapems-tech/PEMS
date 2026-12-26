@@ -131,6 +131,13 @@ internal static class RecordDb
     public static Task<object?> ScalarAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, async c => { var v = await c.ExecuteScalarAsync(ct); return v is DBNull ? null : v; }, ct);
 
+    /// <summary>The whole number a statement answers: a count, or 1 and 0.</summary>
+    public static async Task<int> CountAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
+        => Convert.ToInt32(await ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture);
+
+    /// <summary>The id of a read row, which always carries one.</summary>
+    public static int IdOf(IReadOnlyDictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
+
     /// <summary>The rows of a query as name to value; the names are the ones given in <paramref name="names"/>, in column order.</summary>
     public static Task<List<Dictionary<string, object?>>> RowsAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, IReadOnlyList<string> names, CancellationToken ct)
         => RunAsync(db, sql, parameters, async c =>
@@ -189,7 +196,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
             if (v is JsonObject operators) { Operators(name, operators); continue; }   // SCRUM-1250 (E13)
             if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && EntityJson.Str(v) is { } rowKey
-                && !int.TryParse(rowKey, NumberStyles.None, CultureInfo.InvariantCulture, out _) && rowKey != "$user")
+                && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
                 var (id, key) = RecordSql.IsModelKey(target, out _, out _) ? ("id", "record-key") : ("Id", "RecordKey");   // SCRUM-1425: a model has the same two columns under its own names
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
@@ -374,4 +381,14 @@ internal static class RecordRequests
 
     /// <summary>The value of that name in the query of the request.</summary>
     public static string? Queried(this GridDataRequest request, string name) => request.Query?.GetValueOrDefault(name);
+
+    /// <summary>The value the page sends by that name: its filter, else its query.</summary>
+    public static string? Asked(this GridDataRequest request, string name) => request.Filtered(name) ?? request.Queried(name);
+
+    /// <summary>The type a gate gives to a read; an unknown type or a reader without the right ends the request.</summary>
+    public static RecordType Readable(this (RecordType? Type, bool May) gate)
+    {
+        var type = gate.Type ?? throw new GridQueryException("unknown record type");
+        return gate.May ? type : throw new UnauthorizedAccessException();
+    }
 }

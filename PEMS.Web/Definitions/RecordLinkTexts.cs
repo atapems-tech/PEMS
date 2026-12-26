@@ -14,8 +14,6 @@ public static class RecordLinkTexts
     public const int MaxColumns = 5;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("record.linkTexts");
 
-    private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
-
     public static void Check(JsonObject? parameters, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
@@ -33,10 +31,10 @@ public static class RecordLinkTexts
                 errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first).");
             if (EntityJson.Str(column["field"]) is not { } field || !fields.Contains(field))
                 errors.NotExposed(at + "/field", "field is one of the fields of the source: the link-list field whose linked rows are shown.");
-            if (!IsProperty(EntityJson.Str(column["entity"]))) errors.Required(at + "/entity", "A link text names the entity of the linked rows (entity).");
-            if (!IsProperty(EntityJson.Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
+            if (!RecordSql.IsProperty(EntityJson.Str(column["entity"]))) errors.Required(at + "/entity", "A link text names the entity of the linked rows (entity).");
+            if (!RecordSql.IsProperty(EntityJson.Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
             foreach (var optional in new[] { "second", "active" })
-                if (column[optional] is { } given && !IsProperty(EntityJson.Str(given))) errors.WrongType($"{at}/{optional}", $"{optional} names a property of the entity.");
+                if (column[optional] is { } given && !RecordSql.IsProperty(EntityJson.Str(given))) errors.WrongType($"{at}/{optional}", $"{optional} names a property of the entity.");
             if (column["separator"] is { } separator && EntityJson.Str(separator) is not { Length: >= 1 and <= 5 })
                 errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
         }

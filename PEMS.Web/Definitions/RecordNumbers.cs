@@ -187,7 +187,7 @@ public static class RecordNumbers
         foreach (var where in rules)
         {
             var (sql, parameters) = RecordWrites.UniqueSql(type, [field], [number], where, self, userName);
-            if (Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture) == 1) return true;
+            if (await RecordDb.CountAsync(db, sql, parameters, ct) == 1) return true;
         }
         return false;
     }

@@ -318,9 +318,9 @@ public static class RecordRowAccess
         errors.ExpectKnown(e, CatalogInputs.Of("exists"), at, "a property of exists");
         // SCRUM-1324 (G-RA): the member is a model (slug names) or a mapped entity of the database (property names, checked when the type is bound: a missing one gives no row)
         var entity = e["entity"] is not null;
-        bool IsMemberName(string? name) => entity ? RecordSql.FieldName.IsMatch(name ?? "") || IsPropertyName(name) : Slug.IsValid(name);
+        bool IsMemberName(string? name) => entity ? RecordSql.FieldName.IsMatch(name ?? "") || RecordSql.IsProperty(name) : Slug.IsValid(name);
         if (entity == e["model"] is not null) errors.Required($"{at}/model", "exists names the member model as module.model, or a platform entity as entity.");
-        else if (entity ? !IsPropertyName(EntityJson.Str(e["entity"])) : !Slug.TryParseKey(SlugKinds.Model, EntityJson.Str(e["model"]), out _, out _, out _))
+        else if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) : !Slug.TryParseKey(SlugKinds.Model, EntityJson.Str(e["model"]), out _, out _, out _))
             errors.Required($"{at}/{(entity ? "entity" : "model")}", entity ? "entity names a platform entity (its class name)." : "model names the member model as module.model.");
         if (e["match"] is not JsonObject match || match.Count is 0 or > MaxMatch) errors.WrongType($"{at}/match", $"match is 1 to {MaxMatch} entries {{ member field: field of this record }}.");
         else
@@ -339,7 +339,6 @@ public static class RecordRowAccess
     public static readonly IReadOnlyCollection<string> UserWords = ["$userEmployee", "$userId", "$userDepartment"];
 
     /// <summary>SCRUM-1324 (G-RA): a C# property or class name (letters and digits, a letter first, at most 64).</summary>
-    private static bool IsPropertyName(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
     /// <summary>
     /// SCRUM-1302 (E1-A2): the start check of the memberships of <paramref name="type"/>'s row access: the member model exists among <paramref name="types"/> and has the match, user and where
@@ -375,7 +374,7 @@ public static class RecordRowAccess
         {
             if (type.RowBound?.Entities.GetValueOrDefault(entityName) is not { } entityTable) return "1 = 0";
             table = entityTable.Table;
-            memberColumn = name => IsPropertyName(name) ? entityTable.Columns.GetValueOrDefault(name) : null;
+            memberColumn = name => RecordSql.IsProperty(name) ? entityTable.Columns.GetValueOrDefault(name) : null;
         }
         else
         {
@@ -636,7 +635,7 @@ public static class RecordRowAccess
         string Param(object? v) => RecordDb.Param(parameters, v);
         var conditions = new[] { WhereCondition(type, where, userName, Param), Condition(type, roles, userName, Param) }.OfType<string>();
         var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {string.Join(" AND ", conditions)}) THEN 1 ELSE 0 END;";
-        return System.Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture) == 1;
+        return await RecordDb.CountAsync(db, sql, parameters, ct) == 1;
     }
 
     /// <summary>Whether the user may see the row <paramref name="id"/> (true without rowAccess, so no extra read is made then).</summary>
@@ -648,6 +647,6 @@ public static class RecordRowAccess
         var condition = Condition(type, roles, userName, Param);
         if (condition is null) return true;
         var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 END;";
-        return System.Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture) == 1;
+        return await RecordDb.CountAsync(db, sql, parameters, ct) == 1;
     }
 }

@@ -114,7 +114,7 @@ public static class RecordPersonalRules
             var seen = new RecordFilter(bound, seenBy);
             RecordRowAccess.Apply(seen, bound, [], name);
             seen.Add($"{RecordSql.Sys(type, "id")} = {seen.Param(id)}");
-            if (Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct), System.Globalization.CultureInfo.InvariantCulture) == 0) continue;
+            if (await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct) == 0) continue;
 
             var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, [], ct), ct);
             IReadOnlySet<int>? staff = null;

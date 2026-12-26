@@ -64,7 +64,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var ids = new List<int>();
         foreach (var part in (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (!int.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return null;
+            if (RecordLookups.Id(part) is not { } id || id <= 0) return null;
             if (!ids.Contains(id)) ids.Add(id);
         }
         return ids;

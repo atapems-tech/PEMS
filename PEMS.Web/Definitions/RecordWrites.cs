@@ -424,7 +424,7 @@ public static class RecordWrites
             foreach (var compared in RecordListUnique.Is(rule) ? [] : UniqueOrders(rule, values))   // SCRUM-1250 (wave 2, P22): a symmetric rule also asks the pair the other way round
             {
                 var (sql, parameterValues) = UniqueSql(type, fields, compared, rule?["where"] as JsonObject, self, userName);
-                exists = Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameterValues, ct), CultureInfo.InvariantCulture) == 1;
+                exists = await RecordDb.CountAsync(db, sql, parameterValues, ct) == 1;
                 if (exists) break;
             }
             if (!exists) continue;
@@ -488,7 +488,7 @@ public static class RecordWrites
         var inserted = type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split   // SCRUM-1250 (P1): the base row, then the child row
             ? await RecordAudit.InsertSplitAsync(db, type, split, columns, values, parameters, numbered is null ? null : RecordSql.Column(type, numbered.Name), numbered?.Name, userName, ct)
             : await RecordAudit.InsertAsync(db, type, sql, parameters, names, userName, ct);
-        row["id"] = Convert.ToInt32(inserted["id"], CultureInfo.InvariantCulture);
+        row["id"] = RecordDb.IdOf(inserted);
         if (numbered is not null) row[numbered.Name] = inserted[numbered.Name];
         await RecordSideRows.WriteAsync(db, type, (int)row["id"]!, row, userName, ct);   // SCRUM-1250 (P3, P4)
         return null;
@@ -601,7 +601,7 @@ public static class RecordWrites
             var id = RecordSql.Sys(type, "id");
             var rows = await RecordDb.RowsAsync(db, $"SELECT {id}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};",
                 parameters, ["id", "rank"], ct);
-            var ranked = rows.Select(r => new RankedRow(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
+            var ranked = rows.Select(r => new RankedRow(RecordDb.IdOf(r), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
             row[field.Name] = RecordRanks.Place(ranked, scope);
         }
         return null;
@@ -630,12 +630,9 @@ public static class RecordWrites
         // SCRUM-1302 (A13): the model's [row-version], a record type's [RowVersion]; SCRUM-1311: an adopted table's mapped one
         var still = version is not null && ModelViews.VersionColumnOf(type) is { } versionColumn ? $" AND {versionColumn} = {RecordDb.Param(parameters, version)}" : "";
         if (sets.Count == 0)   // SCRUM-1323 (G-WA): nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
-            return CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
+            return RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters, ct);
         return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p1{still}", parameters, changes, userName, ct);   // SCRUM-1250: with its audit row
     }
-
-    private static async Task<int> CountAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
-        => Convert.ToInt32(await RecordDb.ScalarAsync(db, sql, parameters, ct), CultureInfo.InvariantCulture);
 
     /// <summary>SCRUM-35: the rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>
     internal static async Task<ActionOutcome?> RollupsAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyList<IReadOnlyDictionary<string, object?>> rows, string? userName, CancellationToken ct)

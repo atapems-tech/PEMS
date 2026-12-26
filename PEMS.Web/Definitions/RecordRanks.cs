@@ -329,7 +329,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         var active = spec.Active is { } a ? Column(type, a) : "1";
         var sql = $"SELECT {RecordSql.Sys(type, "id")}, {Column(type, field.Name)}, {active}{string.Concat(spec.Scope.Select(s => ", " + Column(type, s)))} FROM {RecordSql.Quoted(type.Key)} WHERE {string.Join(" OR ", any)};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
-        return rows.Select(r => new RankedRow(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture),
+        return rows.Select(r => new RankedRow(RecordDb.IdOf(r), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture),
             r["active"] is null || Convert.ToBoolean(r["active"], CultureInfo.InvariantCulture), RecordRanks.ScopeOf(spec, r))).ToList();
     }
 
@@ -408,7 +408,7 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
         var parts = (posted ?? "").Trim().TrimStart('[').TrimEnd(']').Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var ids = new List<int>();
         foreach (var part in parts)
-            if (int.TryParse(part.Trim('"'), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0) ids.Add(id);
+            if (RecordLookups.Id(part.Trim('"')) is { } id && id > 0) ids.Add(id);
             else return null;
         return ids;
     }

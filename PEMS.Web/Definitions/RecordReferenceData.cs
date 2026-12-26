@@ -158,7 +158,7 @@ public static class RecordReferenceDataApplier
             var field = RecordFields.Of(type, name)!;
             var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;   // SCRUM-1070: a key that is a number itself
             var text = named ? shipped![KeyPrefix.Length..] : shipped;
-            if (field.Type == "lookup" && text is not null && (named || !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out _)))
+            if (field.Type == "lookup" && text is not null && (named || RecordLookups.Id(text) is null))
             {
                 var target = await registry.GetAsync(field.Target, ct);
                 var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));   // a model with no unique field: its record-key
@@ -304,7 +304,7 @@ public static class RecordReferenceDataApplier
         var type = pending[0].Type;
         if (ModelAdoptions.TableOf(type.Key) is not { } table) return 0;
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, pending[0].KeyName)} IS NOT NULL;", [], ["id", "key"], ct))
-            .ToDictionary(r => Canon(r["key"])!, r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            .ToDictionary(r => Canon(r["key"])!, r => RecordDb.IdOf(r), StringComparer.Ordinal);
         var changed = 0;
         foreach (var item in pending)
         {

@@ -232,11 +232,8 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
-        var typed = Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
+        var typed = request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
         if (string.IsNullOrWhiteSpace(typed)) return ([], 0);
         if (typed.Length > TextRowMatcher.MaxTextLength) typed = typed[..TextRowMatcher.MaxTextLength];
         var code = request.Parameters.GetValueOrDefault("code") ?? "";
@@ -249,12 +246,12 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         var where = request.Parameters.Json("where") as JsonObject;
-        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
+        filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, request.Asked, ct), request.UserName);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))
             .Select(r => (Id: RecordLookups.Id(r["id"]), Code: EntityJson.Show(RecordValues.Shown(r["code"])), Name: EntityJson.Show(RecordValues.Shown(r["name"]))))
             .Where(r => r.Id is not null).Select(r => new TextRow(r.Id!.Value, r.Code, r.Name));
-        var max = int.TryParse(request.Parameters.GetValueOrDefault("max"), NumberStyles.None, CultureInfo.InvariantCulture, out var m) ? m : TextRowMatcher.MaxCandidates;
+        var max = RecordLookups.Id(request.Parameters.GetValueOrDefault("max")) ?? TextRowMatcher.MaxCandidates;
         var rows = Rows(new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), max).Resolve(typed), request.Parameters.GetValueOrDefault("label"));
         return (rows.Cast<object>().ToList(), rows.Count);
     }

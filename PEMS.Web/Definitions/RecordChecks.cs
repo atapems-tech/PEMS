@@ -227,7 +227,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         var filter = new RecordFilter(type, parameters);
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, fact["where"] as JsonObject, Value, ct), request.UserName);
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
-        if (count) return Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*){from};", parameters, ct), CultureInfo.InvariantCulture);
+        if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
         var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
         var order = EntityJson.Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
         if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first || await RecordFields.RowAsync(db, type, first, ct) is not { } row) return null;
@@ -252,7 +252,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
         var shape = await ShapeAsync(services, request.Parameters, ct) ?? throw new GridQueryException("The list of checks is not set up.");
         var type = await ReaderAsync(services, shape, request, ct) ?? throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
-        if (!int.TryParse(Asked(request, "id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } row)
+        if (RecordLookups.Id(Asked(request, "id")) is not { } id || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct) || await RecordFields.RowAsync(db, type, id, ct) is not { } row)
             return named is null ? ([], 0) : throw new GridQueryException("The record the checks are about no longer exists.");
 
         var user = await db.Users.AsNoTracking().Where(u => u.UserName == request.UserName).Select(u => new { u.EmployeeId, u.IsActive }).FirstOrDefaultAsync(ct);

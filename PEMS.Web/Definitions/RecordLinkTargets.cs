@@ -43,8 +43,8 @@ public static class RecordLinkTargets
             var active = table.Columns.GetValueOrDefault("IsActive") is { } flag ? $" AND {flag} = 1" : "";
             var known = 0;
             foreach (var part in ids.Chunk(Chunk))
-                known += Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {key} IN ({string.Join(", ", part.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))}){active};",
-                    part.Select(i => (object?)i).ToList(), ct), CultureInfo.InvariantCulture);
+                known += await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {key} IN ({string.Join(", ", part.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)))}){active};",
+                    part.Select(i => (object?)i).ToList(), ct);
             if (known != ids.Count) return new RecordRule("link-target", JsonSerializer.SerializeToNode(Unknown, PemsJson.Options), slug, null, []);
         }
         return null;

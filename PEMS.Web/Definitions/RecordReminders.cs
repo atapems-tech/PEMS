@@ -249,13 +249,11 @@ public static class RecordReminders
         {
             rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, names, ct);
             if (rows.Count == 0) yield break;
-            parameters[^1] = IdOf(rows[^1]);
+            parameters[^1] = RecordDb.IdOf(rows[^1]);
             yield return await SendAsync(services, type, reminder, rows, now, culture, ct);
         }
         while (rows.Count == ScheduledRuns.Batch);
     }
-
-    private static int IdOf(Dictionary<string, object?> row) => System.Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
 
     /// <summary>The notifications of the due rows of one batch. A row is told to all its people and, with a time of its own, stamped in one transaction, so a run that stops sends none of them twice.</summary>
     private static async Task<int> SendAsync(IServiceProvider services, RecordType type, RecordReminder reminder, List<Dictionary<string, object?>> rows, DateTime now, CultureInfo culture, CancellationToken ct)
@@ -265,7 +263,7 @@ public static class RecordReminders
         var due = Due(reminder, rows, now, (e, id) => BrokenConditions.Log(services, e, $"the reminder {reminder.Name} of {type.Key}", id)).ToLookup(d => d.Id, d => d.User);
         if (due.Count == 0) return 0;
         var users = await UsersAsync(db, due.SelectMany(d => d), ct);
-        var byId = rows.Where(r => due.Contains(IdOf(r))).ToDictionary(IdOf);
+        var byId = rows.Where(r => due.Contains(RecordDb.IdOf(r))).ToDictionary(RecordDb.IdOf);
         await LookedUpAsync(services, db, type, reminder, byId.Values, ct);
         var related = RelatedType(type, reminder);
         var notifications = services.GetRequiredService<INotificationService>();
@@ -321,7 +319,7 @@ public static class RecordReminders
         filter.Among(RecordSql.Sys(type, "id"), ids);
         var names = RecordFields.All(type);
         var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
-        return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(IdOf);
+        return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(RecordDb.IdOf);
     }
 
     /// <summary>SCRUM-1080: adds the values of the <c>{lookup.field}</c> placeholders to the rows, under that name.</summary>

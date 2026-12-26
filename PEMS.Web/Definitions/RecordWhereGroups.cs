@@ -99,7 +99,7 @@ public static class RecordWhereGroups
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
         if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModelKey(model, out _, out _) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id) return "1 = 0";
-        if (!int.TryParse(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString(), NumberStyles.None, CultureInfo.InvariantCulture, out var root)) return "1 = 0";
+        if (RecordLookups.Id(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)
         {

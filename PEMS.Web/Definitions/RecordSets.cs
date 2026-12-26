@@ -180,13 +180,13 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         }
         var model = set["model"] is not null;
         if (model && !RecordSql.IsTypeKey(EntityJson.Str(set["model"]))) errors.InvalidName(s + "/model", "model is a model (module.slug).");
-        if (!model && !IsProperty(EntityJson.Str(set["entity"]))) errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
-        if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !(model ? RecordSql.IsName(EntityJson.Str(f.Value)) : IsProperty(EntityJson.Str(f.Value)))))
+        if (!model && !RecordSql.IsProperty(EntityJson.Str(set["entity"]))) errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
+        if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !(model ? RecordSql.IsName(EntityJson.Str(f.Value)) : RecordSql.IsProperty(EntityJson.Str(f.Value)))))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
             errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or { in | notIn | ne }.");
         foreach (var expression in WorkedTexts(set["where"])) CheckExpression(expression, s + "/where", WhereRoots, errors);
-        if (set["by"] is { } by && (by is not JsonObject b || b["text"] is { } text && (text is not JsonValue tv || !tv.TryGetValue<bool>(out _) || (set["where"] as JsonObject)?.ContainsKey(EntityJson.Str(b["field"]) ?? "") == true) || CatalogInputs.Of("sets.by").Unknown(b).Any() || !(model ? RecordSql.IsName(EntityJson.Str(b["field"])) : IsProperty(EntityJson.Str(b["field"])))
+        if (set["by"] is { } by && (by is not JsonObject b || b["text"] is { } text && (text is not JsonValue tv || !tv.TryGetValue<bool>(out _) || (set["where"] as JsonObject)?.ContainsKey(EntityJson.Str(b["field"]) ?? "") == true) || CatalogInputs.Of("sets.by").Unknown(b).Any() || !(model ? RecordSql.IsName(EntityJson.Str(b["field"])) : RecordSql.IsProperty(EntityJson.Str(b["field"])))
                                     || !known.Contains(EntityJson.Str(b["set"]) ?? "") || !IsColumn(EntityJson.Str(b["column"]))))
             errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: true the values are texts, and the where has no entry of that field.");
     }
@@ -207,7 +207,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
                 {
                     var node = joins[alias];
                     var j = $"{s}/join/{alias}";
-                    if (!IsProperty(alias) || roots.Contains(alias)) errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
+                    if (!RecordSql.IsProperty(alias) || roots.Contains(alias)) errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
                     if (node is not JsonObject join || CatalogInputs.Of("sets.join").Unknown(join).Any() || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
                         errors.WrongType(j, "A join is { set, on }: another row set, and its columns to expressions over this row.");
                     else foreach (var (column, expression) in on)
@@ -278,9 +278,7 @@ public sealed class RecordSets(IServiceProvider services, PEMSDbContext db, IRea
         else if (!ExpressionCompiler.TryCompile(expression, out _, out var error, roots)) errors.Add(new(at, error!.Code, "Def_Err_Expression", error.Message));
     }
 
-    private static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
-
-    private static bool IsEntityWhere(JsonNode node) => node is JsonObject where && where.All(w => IsProperty(w.Key) && (w.Value is null or JsonValue
+    private static bool IsEntityWhere(JsonNode node) => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue
         || w.Value is JsonObject { Count: 1 } o && EntityOperators.Contains(o.First().Key) && (o.First().Key == "ne" ? o.First().Value is null or JsonValue : o.First().Value is JsonArray { Count: > 0 } a && a.All(v => v is JsonValue))));
 
     /// <summary>The columns a join matches on; an expression alone is the column <c>id</c>.</summary>

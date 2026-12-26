@@ -321,7 +321,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : IActionHandl
         }
         else
         {
-            id = int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) && posted > 0 ? posted : null;
+            id = RecordLookups.Id(invocation.Values.GetValueOrDefault("id")) is { } posted && posted > 0 ? posted : null;
             if (id is { } asked && !await RecordRowAccess.CanSeeAsync(db, type, asked, invocation.Roles, invocation.UserName, ct)) return notFound;
         }
         if (id is null && p["match"] is JsonObject && On(p[Optional]))

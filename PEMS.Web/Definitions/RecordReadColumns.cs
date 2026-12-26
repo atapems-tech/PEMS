@@ -306,7 +306,7 @@ public static class RecordReadColumns
     }
 
     /// <summary>The cap of a source (<c>limit</c>), or null.</summary>
-    public static int? Limit(string? limit) => int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : null;
+    public static int? Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : null;
 
     /// <summary>
     /// The FROM of a capped read: the first <paramref name="cap"/> rows under the fixed conditions (<paramref name="fixedSql"/>: row access and the fixed where) in the default order, as a

@@ -272,7 +272,7 @@ public static class RecordGates
         var parameters = new List<object?>();
         string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = ValuesSql(type, gateName, values, userName, Param);
-        return condition != "1 = 0" && Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN {condition} THEN 1 ELSE 0 END;", parameters, ct), CultureInfo.InvariantCulture) == 1;
+        return condition != "1 = 0" && await RecordDb.CountAsync(db, $"SELECT CASE WHEN {condition} THEN 1 ELSE 0 END;", parameters, ct) == 1;
     }
 
     /// <summary>The definition check of an action's <c>gate</c> parameter (a name; the model is checked at the run: an unknown gate lets nothing through).</summary>

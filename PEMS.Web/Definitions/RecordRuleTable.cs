@@ -275,8 +275,8 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (table is null || type is null) throw new GridQueryException("unknown rule table");
         if (!await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) throw new UnauthorizedAccessException();
         var name = request.Parameters.GetValueOrDefault("record") ?? "";
-        var given = request.Filtered(name) ?? request.Queried(name);
-        if (!int.TryParse(given, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return ([], 0);
+        var given = request.Asked(name);
+        if (RecordLookups.Id(given) is not { } id) return ([], 0);
 
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
         var parameters = new List<object?>();

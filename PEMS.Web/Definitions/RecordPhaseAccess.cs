@@ -627,7 +627,7 @@ public static class PhaseColumns
         foreach (var row in rows)
         {
             PhasePage? page = null;
-            if (phaseAccess is not null && int.TryParse(EntityJson.Show(row.GetValueOrDefault(key)), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && !pages.TryGetValue(id, out page))
+            if (phaseAccess is not null && RecordLookups.Id(EntityJson.Show(row.GetValueOrDefault(key))) is { } id && !pages.TryGetValue(id, out page))
                 pages[id] = page = await phaseAccess.PageAsync(recordType, id, roles);
             foreach (var (name, spec) in columns) row[name] = Value(EntityJson.Str(spec), page, culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase));
         }

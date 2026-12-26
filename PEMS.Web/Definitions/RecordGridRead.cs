@@ -100,7 +100,7 @@ internal sealed class RecordGridRead
 
         var order = await OrderAsync();
         var from = _cap is { } cap ? RecordReadColumns.CappedFrom(_type, cap, fixedSql, CapOrder(), _filter.Sql) : $" FROM {RecordSql.Quoted(_type.Key)}{_filter.Sql}";
-        var total = Convert.ToInt32(await RecordDb.ScalarAsync(_db, "SELECT COUNT(*)" + from + ";", _parameters, _ct), CultureInfo.InvariantCulture);
+        var total = await RecordDb.CountAsync(_db, "SELECT COUNT(*)" + from + ";", _parameters, _ct);
         List<Dictionary<string, object?>> rows;
         var tree = Json("tree") as JsonObject;
         if (nodeParent is null && Field(tree?["parent"]) is { } parent) (rows, total) = await TreeAsync(parent, LabelOf(tree!), from, order, total);

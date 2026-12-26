@@ -177,7 +177,7 @@ public static class RecordAudit
         => TogetherAsync(db, async () =>
         {
             var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};", parameters, ["id"], ct);
-            var ids = met.Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
+            var ids = met.Select(r => RecordDb.IdOf(r)).ToList();
             if (ids.Count == 0) return 0;
             var values = ids.ToDictionary(id => id, _ => new (object? Old, object? New)[columns.Count]);
             foreach (var update in SplitPlan(table, set, columns))
@@ -185,7 +185,7 @@ public static class RecordAudit
                 var names = new List<string> { "id" };
                 foreach (var i in update.Columns) { names.Add("old" + i.ToString(CultureInfo.InvariantCulture)); names.Add("new" + i.ToString(CultureInfo.InvariantCulture)); }
                 foreach (var row in await RecordDb.RowsAsync(db, update.Sql + string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture))) + ");", parameters, names, ct))
-                    if (values.TryGetValue(Convert.ToInt32(row["id"], CultureInfo.InvariantCulture), out var held))
+                    if (values.TryGetValue(RecordDb.IdOf(row), out var held))
                         foreach (var i in update.Columns) held[i] = (row["old" + i.ToString(CultureInfo.InvariantCulture)], row["new" + i.ToString(CultureInfo.InvariantCulture)]);
             }
             var entries = new List<RecordAuditRow>();
@@ -326,7 +326,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
     }
 
     /// <summary>The cap of a source (<c>limit</c>, else <see cref="DefaultLimit"/>).</summary>
-    public static int Limit(string? limit) => int.TryParse(limit, NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+    public static int Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
 
     /// <summary>The read of the history of the record <paramref name="id"/>; the values go into <paramref name="parameters"/>.</summary>
     public static string Sql(IReadOnlyList<string> entities, int id, int limit, List<object?> parameters)
@@ -344,13 +344,11 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var asked = request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
-        if (!int.TryParse(asked, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ([], 0);
+        if (RecordLookups.Id(asked) is not { } id || id <= 0) return ([], 0);
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         // the gate, in order: the read right of the record type, the record (it exists and the reader may see it), then the named roles
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
-        var type = gated ?? throw new GridQueryException("unknown record type");
-        if (!may) throw new UnauthorizedAccessException();
+        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
         if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();

@@ -126,7 +126,7 @@ public static class RecordSchemaApplier
     private static async Task<bool> TableAsync(PEMSDbContext db, RecordType type, Dictionary<string, string> takenOver, List<(RecordType Type, RecordField Field)> added, List<string> problems, CancellationToken ct)
     {
         var table = $"{RecordSql.Schema}.{type.Table}";
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) != 1)
+        if (await RecordDb.CountAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct) != 1)
         {
             if (takenOver.TryGetValue(type.Key, out var model))
             {
