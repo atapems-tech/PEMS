@@ -3,14 +3,8 @@
   "key": "services.grounds-log",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گزارش روزانه‌ی فضای سبز",
-    "en": "Grounds daily log"
-  },
-  "description": {
-    "en": "Grounds daily log.",
-    "fa": "گزارش روزانه‌ی فضای سبز."
-  },
+  "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
+  "description": { "en": "Grounds daily log.", "fa": "گزارش روزانه‌ی فضای سبز." },
   "payload": {
     "model": {
       "module": "services",
@@ -88,28 +82,21 @@
     },
     "sources": {
       "services.grounds-log.grounds-by-activity": {
-        "version": 1,
         "title": { "fa": "کار فضای سبز به تفکیک فعالیت", "en": "Grounds work by activity" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.grounds-log",
-            "groupBy": "activity",
-            "measures": [{ "name": "logs", "fn": "count" }, { "name": "workers", "fn": "sum", "field": "workers" }]
-          },
-          "permission": "services.grounds-log.read"
-        }
+        "description": null,
+        "permission": "services.grounds-log.read",
+        "provider": "record-aggregate",
+        "groupBy": "activity",
+        "measures": [{ "name": "logs", "fn": "count" }, { "name": "workers", "fn": "sum", "field": "workers" }]
       },
       "services.grounds-log.total-grounds-logs": {
-        "version": 1,
         "title": { "fa": "گزارش‌های فضای سبز (کل)", "en": "Grounds logs (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "services.grounds-log", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
-          "permission": "services.grounds-log.read"
-        }
+        "description": null,
+        "permission": "services.grounds-log.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       }
     }
   }

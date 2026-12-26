@@ -3,10 +3,7 @@
   "key": "erm.programme",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اعلام ریسک برنامه‌ها",
-    "en": "Programme risk declarations"
-  },
+  "title": { "fa": "اعلام ریسک برنامه‌ها", "en": "Programme risk declarations" },
   "description": {
     "fa": "برنامه‌های اصلی اعلام‌شده از دفتر راهبرد و نتیجه‌ی ارزیابی ریسک آن‌ها.",
     "en": "Main programmes declared by the strategy office and the result of their risk assessment."

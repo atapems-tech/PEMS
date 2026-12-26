@@ -3,14 +3,8 @@
   "key": "productivity.evidence-question",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پرسش چک‌لیست شواهد",
-    "en": "Evidence checklist question"
-  },
-  "description": {
-    "en": "Questions per criterion and the state of their evidence (no score).",
-    "fa": "پرسش‌های هر معیار و وضعیت شاهد آن‌ها (بدون نمره)."
-  },
+  "title": { "fa": "پرسش چک‌لیست شواهد", "en": "Evidence checklist question" },
+  "description": { "en": "Questions per criterion and the state of their evidence (no score).", "fa": "پرسش‌های هر معیار و وضعیت شاهد آن‌ها (بدون نمره)." },
   "payload": {
     "model": {
       "module": "productivity",

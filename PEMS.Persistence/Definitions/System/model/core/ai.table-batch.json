@@ -3,10 +3,7 @@
   "key": "ai.table-batch",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Extracted table",
-    "fa": "جدول استخراج‌شده"
-  },
+  "title": { "en": "Extracted table", "fa": "جدول استخراج‌شده" },
   "description": {
     "en": "The rows of a table read from a file, kept for review (table TableExtractionBatches).",
     "fa": "ردیف‌های جدولی که از یک فایل خوانده و برای بازبینی نگه داشته شده (جدول TableExtractionBatches)."
@@ -59,10 +56,6 @@
           "partial": { "en": "{done} rows were confirmed. {failed} rows were not: {reasons}", "fa": "{done} ردیف تأیید شد. {failed} ردیف انجام نشد: {reasons}" },
           "recordType": null
         },
-        "fields": [
-          { "name": "ids", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "required": true, "hidden": true },
-          { "name": "batchId", "label": { "en": "Batch", "fa": "بسته" }, "kind": "number", "required": true, "hidden": true }
-        ],
         "reads": {
           "table-extraction-chosen": {
             "title": { "en": "Chosen rows of the extracted table", "fa": "ردیف‌های انتخاب‌شده‌ی جدول" },
@@ -106,7 +99,11 @@
               }
             ]
           }
-        }
+        },
+        "fields": [
+          { "field": "total-rows", "name": "ids", "kind": "text", "required": true, "hidden": true },
+          { "name": "batchId", "kind": "number", "label": { "en": "Batch", "fa": "بسته" }, "required": true, "hidden": true }
+        ]
       },
       "table-extraction-confirm-row": {
         "title": { "en": "Confirm the row", "fa": "تأیید ردیف" },

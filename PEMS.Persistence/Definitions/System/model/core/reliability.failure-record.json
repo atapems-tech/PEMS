@@ -3,10 +3,7 @@
   "key": "reliability.failure-record",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Failure record",
-    "fa": "رکورد خرابی"
-  },
+  "title": { "en": "Failure record", "fa": "رکورد خرابی" },
   "description": {
     "en": "A failure of an equipment on the FailureRecords table, as work and the history import write it (read only here).",
     "fa": "خرابی یک تجهیز روی جدول FailureRecords، چنان‌که کار نگهداری و ایمپورت سوابق آن را می‌نویسد (اینجا فقط خواندنی)."
@@ -16,20 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "FailureRecords", "key": "FailureRecordId" },
-        "columns": {
-          "equipment": "EquipmentId",
-          "work-order": "WorkOrderId",
-          "failure-date": "FailureDate",
-          "mode": "FailureModeId",
-          "mode-text": "FailureMode",
-          "cause": "FailureCauseId",
-          "cause-text": "FailureCause",
-          "effect": "FailureEffect",
-          "root-cause": "RootCause",
-          "corrective-action": "CorrectiveAction",
-          "downtime-hours": "DowntimeHours",
-          "description": "Description"
-        },
+        "same": ["equipment", "work-order", "failure-date", "root-cause", "corrective-action", "downtime-hours", "description"],
+        "columns": { "mode": "FailureModeId", "mode-text": "FailureMode", "cause": "FailureCauseId", "cause-text": "FailureCause", "effect": "FailureEffect" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": false
       }
@@ -76,14 +61,10 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-class?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-class?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+              ]
             },
             {
               "id": "record",
@@ -209,14 +190,10 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-class-intelligence?id={{params.id}}", "text": { "en": "Intelligence profile", "fa": "پروفایل هوشمندی" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Back to the analysis", "fa": "بازگشت" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-class-intelligence?id={{params.id}}", "text": { "en": "Intelligence profile", "fa": "پروفایل هوشمندی" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Back to the analysis", "fa": "بازگشت" } }
+              ]
             },
             {
               "id": "record",
@@ -293,15 +270,11 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/equipment-criticalities", "text": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/equipment-criticalities", "text": { "en": "Criticality", "fa": "بحرانی‌بودن" } },
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+              ]
             },
             {
               "id": "record",
@@ -545,20 +518,12 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-equipment-profile?id={{params.id}}", "text": { "en": "Intelligence profile", "fa": "پروفایل هوشمندی" } },
-                  { "type": "link", "href": "/p/reliability-ram?id={{params.id}}", "text": { "en": "RAM / Weibull", "fa": "RAM / وایبول" } },
-                  {
-                    "type": "link",
-                    "href": "/p/reliability-condition-monitoring?equipmentId={{params.id}}",
-                    "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" }
-                  },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Back to the analysis", "fa": "بازگشت" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-equipment-profile?id={{params.id}}", "text": { "en": "Intelligence profile", "fa": "پروفایل هوشمندی" } },
+                { "type": "link", "href": "/p/reliability-ram?id={{params.id}}", "text": { "en": "RAM / Weibull", "fa": "RAM / وایبول" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring?equipmentId={{params.id}}", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Back to the analysis", "fa": "بازگشت" } }
+              ]
             },
             {
               "id": "record",
@@ -625,21 +590,17 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "quality",
@@ -716,21 +677,17 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "k-pm",
@@ -1069,21 +1026,17 @@
             },
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                  { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                  { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                  { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                  { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                  { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                  { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                  { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                  { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+              ]
             },
             {
               "id": "fleet",
@@ -1274,14 +1227,10 @@
           "content": [
             {
               "id": "links",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "links",
-                "blocks": [
-                  { "type": "link", "href": "/p/reliability-simulation?id={{params.id}}", "text": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" } },
-                  { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/p/reliability-simulation?id={{params.id}}", "text": { "en": "Monte Carlo simulation", "fa": "شبیه‌سازی مونت‌کارلو" } },
+                { "type": "link", "href": "/p/reliability-equipment?id={{params.id}}", "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }
+              ]
             },
             {
               "id": "ram",
@@ -1584,1170 +1533,865 @@
     },
     "sources": {
       "failure-rows": {
-        "version": 1,
         "title": { "en": "Failure records with their equipment, work order and coded mode and cause", "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار" },
-        "description": { "en": "Failure records with their equipment, work order and coded mode and cause", "fa": "رکوردهای خرابی با تجهیز، دستورکار و مد و علت کددار" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Reliability.View",
-          "parameters": {
-            "recordType": "reliability.failure-record",
-            "where": { "is-active": true },
-            "fields": [
-              "effect",
-              "description",
-              { "name": "equipment", "hidden": true },
-              { "name": "mode", "hidden": true },
-              { "name": "cause", "hidden": true },
-              { "name": "work-order", "hidden": true },
-              { "name": "failure-date", "hidden": true },
-              { "name": "mode-text", "hidden": true },
-              { "name": "cause-text", "hidden": true },
-              { "name": "root-cause", "hidden": true },
-              { "name": "corrective-action", "hidden": true },
-              { "name": "downtime-hours", "hidden": true }
-            ],
-            "sort": ["failure-date"],
-            "lookups": [
-              { "name": "tagNumber", "field": "equipment", "label": "TagNumber", "columns": { "equipmentType": "EquipmentType", "equipmentClassId": "EquipmentClassId" } },
-              { "name": "modeName", "field": "mode", "label": "name", "columns": { "modeCode": "code" }, "permission": "Reliability.View" },
-              { "name": "causeName", "field": "cause", "label": "name", "permission": "Reliability.View" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "columns": { "workStart": "StartDate", "workEnd": "CompletionDate" } }
-            ],
-            "as": {
-              "failureRecordId": "id",
-              "equipmentId": "equipment",
-              "workOrderId": "work-order",
-              "failureModeId": "mode",
-              "failureCauseId": "cause",
-              "failureDate": "failure-date",
-              "failureMode": "mode-text",
-              "failureCause": "cause-text",
-              "failureEffect": "effect",
-              "rootCause": "root-cause",
-              "correctiveAction": "corrective-action",
-              "downtimeHours": "downtime-hours"
-            }
-          }
+        "permission": "Reliability.View",
+        "where": { "is-active": true },
+        "fields": [
+          "effect",
+          "description",
+          { "name": "equipment", "hidden": true },
+          { "name": "mode", "hidden": true },
+          { "name": "cause", "hidden": true },
+          { "name": "work-order", "hidden": true },
+          { "name": "failure-date", "hidden": true },
+          { "name": "mode-text", "hidden": true },
+          { "name": "cause-text", "hidden": true },
+          { "name": "root-cause", "hidden": true },
+          { "name": "corrective-action", "hidden": true },
+          { "name": "downtime-hours", "hidden": true }
+        ],
+        "sort": ["failure-date"],
+        "lookups": [
+          { "name": "tagNumber", "field": "equipment", "label": "TagNumber", "columns": { "equipmentType": "EquipmentType", "equipmentClassId": "EquipmentClassId" } },
+          { "name": "modeName", "field": "mode", "label": "name", "columns": { "modeCode": "code" }, "permission": "Reliability.View" },
+          { "name": "causeName", "field": "cause", "label": "name", "permission": "Reliability.View" },
+          { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "columns": { "workStart": "StartDate", "workEnd": "CompletionDate" } }
+        ],
+        "as": {
+          "failureRecordId": "id",
+          "equipmentId": "equipment",
+          "workOrderId": "work-order",
+          "failureModeId": "mode",
+          "failureCauseId": "cause",
+          "failureDate": "failure-date",
+          "failureMode": "mode-text",
+          "failureCause": "cause-text",
+          "failureEffect": "effect",
+          "rootCause": "root-cause",
+          "correctiveAction": "corrective-action",
+          "downtimeHours": "downtime-hours"
         }
       },
       "equipment-figures-base": {
-        "version": 1,
         "title": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" },
-        "description": { "en": "Equipment with its class", "fa": "تجهیزها با کلاس" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "permission": "Reliability.View",
-            "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
-            "as": {
-              "tagNumber": "tag-number",
-              "equipmentType": "equipment-type",
-              "equipmentClassId": "equipment-class",
-              "parentEquipmentId": "parent-equipment",
-              "disciplineId": "discipline",
-              "classificationConfidence": "classification-confidence",
-              "classificationSource": "classification-source",
-              "equipmentId": "id"
-            },
-            "where": { "is-active": true }
-          }
+        "parameters": {
+          "recordType": "assets.equipment",
+          "permission": "Reliability.View",
+          "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+          "as": {
+            "tagNumber": "tag-number",
+            "equipmentType": "equipment-type",
+            "equipmentClassId": "equipment-class",
+            "parentEquipmentId": "parent-equipment",
+            "disciplineId": "discipline",
+            "classificationConfidence": "classification-confidence",
+            "classificationSource": "classification-source",
+            "equipmentId": "id"
+          },
+          "where": { "is-active": true }
         }
       },
       "equipment-one": {
-        "version": 1,
         "title": { "en": "One equipment", "fa": "یک تجهیز" },
-        "description": { "en": "One equipment", "fa": "یک تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "permission": "Reliability.View",
-            "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
-            "as": {
-              "tagNumber": "tag-number",
-              "equipmentType": "equipment-type",
-              "equipmentClassId": "equipment-class",
-              "parentEquipmentId": "parent-equipment",
-              "disciplineId": "discipline",
-              "classificationConfidence": "classification-confidence",
-              "classificationSource": "classification-source",
-              "equipmentId": "id"
-            },
-            "where": { "id": "param:id" }
-          }
+        "parameters": {
+          "recordType": "assets.equipment",
+          "permission": "Reliability.View",
+          "fields": ["tag-number", "name", "equipment-type", "equipment-class", "parent-equipment", "discipline", "classification-confidence", "classification-source"],
+          "as": {
+            "tagNumber": "tag-number",
+            "equipmentType": "equipment-type",
+            "equipmentClassId": "equipment-class",
+            "parentEquipmentId": "parent-equipment",
+            "disciplineId": "discipline",
+            "classificationConfidence": "classification-confidence",
+            "classificationSource": "classification-source",
+            "equipmentId": "id"
+          },
+          "where": { "id": "param:id" }
         }
       },
       "failure-steps": {
-        "version": 1,
         "title": { "en": "Failures with the time since the one before and the repair time", "fa": "خرابی‌ها با فاصله از خرابی پیشین و زمان تعمیر" },
-        "description": { "en": "Failures with the time since the one before and the repair time", "fa": "خرابی‌ها با فاصله از خرابی پیشین و زمان تعمیر" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "args": { "equipmentId": "param:equipmentId?" },
-            "maxRows": 50000,
-            "stages": [
-              { "window": { "by": ["equipmentId"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
-              {
-                "compute": { "gapHours": { "calc": "hours", "from": "previousDate", "to": "failureDate" }, "repairHours": { "calc": "hours", "from": "workStart", "to": "workEnd" } }
-              }
-            ]
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "args": { "equipmentId": "param:equipmentId?" },
+        "maxRows": 50000,
+        "stages": [
+          { "window": { "by": ["equipmentId"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
+          {
+            "compute": { "gapHours": { "calc": "hours", "from": "previousDate", "to": "failureDate" }, "repairHours": { "calc": "hours", "from": "workStart", "to": "workEnd" } }
           }
-        }
+        ]
       },
       "equipment-failure-totals": {
-        "version": 1,
         "title": { "en": "Failures, MTBF, MTTR and availability per equipment", "fa": "خرابی، MTBF، MTTR و دسترس‌پذیری هر تجهیز" },
-        "description": { "en": "Failures, MTBF, MTTR and availability per equipment", "fa": "خرابی، MTBF، MTTR و دسترس‌پذیری هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-steps",
-            "args": { "equipmentId": "param:equipmentId?" },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": ["equipmentId", "tagNumber", "equipmentType", "equipmentClassId"],
-                  "measures": {
-                    "failureCount": { "calc": "count" },
-                    "firstFailureDate": { "calc": "min", "of": "failureDate" },
-                    "lastFailureDate": { "calc": "max", "of": "failureDate" },
-                    "totalDowntimeHours": { "calc": "sum", "of": "downtimeHours" },
-                    "mttrHours": { "calc": "avg", "of": "repairHours" }
-                  }
-                }
-              },
-              {
-                "compute": {
-                  "spanHours": { "calc": "hours", "from": "firstFailureDate", "to": "lastFailureDate" },
-                  "mtbfHours": "if(row.failureCount >= 2, row.spanHours / (row.failureCount - 1), null)",
-                  "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, if(row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100, null))"
-                }
+        "provider": "rows-pipeline",
+        "source": "failure-steps",
+        "args": { "equipmentId": "param:equipmentId?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": ["equipmentId", "tagNumber", "equipmentType", "equipmentClassId"],
+              "measures": {
+                "failureCount": { "calc": "count" },
+                "firstFailureDate": { "calc": "min", "of": "failureDate" },
+                "lastFailureDate": { "calc": "max", "of": "failureDate" },
+                "totalDowntimeHours": { "calc": "sum", "of": "downtimeHours" },
+                "mttrHours": { "calc": "avg", "of": "repairHours" }
               }
-            ]
+            }
+          },
+          {
+            "compute": {
+              "spanHours": { "calc": "hours", "from": "firstFailureDate", "to": "lastFailureDate" },
+              "mtbfHours": "if(row.failureCount >= 2, row.spanHours / (row.failureCount - 1), null)",
+              "availabilityPercent": "if(isEmpty(row.mtbfHours) or isEmpty(row.mttrHours), null, if(row.mtbfHours + row.mttrHours > 0, row.mtbfHours / (row.mtbfHours + row.mttrHours) * 100, null))"
+            }
           }
-        }
+        ]
       },
       "rel-fleet": {
-        "version": 1,
         "title": { "en": "Reliability of the equipment that failed", "fa": "قابلیت اطمینان تجهیزهای دارای خرابی" },
-        "description": { "en": "Reliability of the equipment that failed", "fa": "قابلیت اطمینان تجهیزهای دارای خرابی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-failure-totals",
-            "maxRows": 50000,
-            "stages": [{ "compute": { "noAvailability": "if(isEmpty(row.availabilityPercent), 1, 0)" } }, { "sort": ["noAvailability", "availabilityPercent", "-failureCount"] }]
-          }
-        }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [{ "compute": { "noAvailability": "if(isEmpty(row.availabilityPercent), 1, 0)" } }, { "sort": ["noAvailability", "availabilityPercent", "-failureCount"] }]
       },
       "rel-fleet-summary": {
-        "version": 1,
         "title": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
-        "description": { "en": "Fleet reliability in one row", "fa": "قابلیت اطمینان کل تجهیزها در یک ردیف" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-failure-totals",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "equipmentCount": { "calc": "count" },
-                    "failureCount": { "calc": "sum", "of": "failureCount" },
-                    "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
-                    "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
-                    "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
-                    "mttrHours": { "calc": "avg", "of": "mttrHours" },
-                    "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
-                    "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
-                  }
-                }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "equipmentCount": { "calc": "count" },
+                "failureCount": { "calc": "sum", "of": "failureCount" },
+                "mtbfCount": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
+                "mtbfHours": { "calc": "avg", "of": "mtbfHours" },
+                "mttrCount": { "calc": "count", "when": "not isEmpty(row.mttrHours)" },
+                "mttrHours": { "calc": "avg", "of": "mttrHours" },
+                "availabilityCount": { "calc": "count", "when": "not isEmpty(row.availabilityPercent)" },
+                "availabilityPercent": { "calc": "avg", "of": "availabilityPercent" }
               }
-            ]
+            }
           }
-        }
+        ]
       },
       "rel-equipment": {
-        "version": 1,
         "title": { "en": "Reliability of one equipment", "fa": "قابلیت اطمینان یک تجهیز" },
-        "description": { "en": "Reliability of one equipment", "fa": "قابلیت اطمینان یک تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-one",
-            "args": { "id": "param:id" },
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "equipmentId": "row.id" } },
-              {
-                "join": {
-                  "source": "equipment-failure-totals",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": {
-                    "failureCount": "failureCount",
-                    "firstFailureDate": "firstFailureDate",
-                    "lastFailureDate": "lastFailureDate",
-                    "totalDowntimeHours": "totalDowntimeHours",
-                    "mttrHours": "mttrHours",
-                    "mtbfHours": "mtbfHours",
-                    "availabilityPercent": "availabilityPercent"
-                  },
-                  "args": { "equipmentId": "param:id" }
-                }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "equipment-one",
+        "args": { "id": "param:id" },
+        "maxRows": 50000,
+        "stages": [
+          { "compute": { "equipmentId": "row.id" } },
+          {
+            "join": {
+              "source": "equipment-failure-totals",
+              "match": { "equipmentId": "equipmentId" },
+              "columns": {
+                "failureCount": "failureCount",
+                "firstFailureDate": "firstFailureDate",
+                "lastFailureDate": "lastFailureDate",
+                "totalDowntimeHours": "totalDowntimeHours",
+                "mttrHours": "mttrHours",
+                "mtbfHours": "mtbfHours",
+                "availabilityPercent": "availabilityPercent"
               },
-              { "compute": { "failureCount": "coalesce(row.failureCount, 0)", "totalDowntimeHours": "coalesce(row.totalDowntimeHours, 0)" } }
-            ]
-          }
-        }
+              "args": { "equipmentId": "param:id" }
+            }
+          },
+          { "compute": { "failureCount": "coalesce(row.failureCount, 0)", "totalDowntimeHours": "coalesce(row.totalDowntimeHours, 0)" } }
+        ]
       },
       "class-failure-totals": {
-        "version": 1,
         "title": { "en": "Failures and averages per equipment class", "fa": "خرابی‌ها و میانگین‌های هر کلاس تجهیز" },
-        "description": { "en": "Failures and averages per equipment class", "fa": "خرابی‌ها و میانگین‌های هر کلاس تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "equipment-failure-totals",
-            "maxRows": 50000,
-            "stages": [
-              { "where": "not isEmpty(row.equipmentClassId)" },
-              {
-                "group": {
-                  "by": ["equipmentClassId"],
-                  "measures": {
-                    "equipmentWithFailureHistory": { "calc": "count" },
-                    "failureCount": { "calc": "sum", "of": "failureCount" },
-                    "totalDowntimeHours": { "calc": "sum", "of": "totalDowntimeHours" },
-                    "averageMTBFHours": { "calc": "avg", "of": "mtbfHours" },
-                    "averageMTTRHours": { "calc": "avg", "of": "mttrHours" },
-                    "averageAvailabilityPercent": { "calc": "avg", "of": "availabilityPercent" },
-                    "mtbfSampleSize": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
-                    "mttrSampleSize": { "calc": "count", "when": "not isEmpty(row.mttrHours)" }
-                  }
-                }
+        "provider": "rows-pipeline",
+        "source": "equipment-failure-totals",
+        "maxRows": 50000,
+        "stages": [
+          { "where": "not isEmpty(row.equipmentClassId)" },
+          {
+            "group": {
+              "by": ["equipmentClassId"],
+              "measures": {
+                "equipmentWithFailureHistory": { "calc": "count" },
+                "failureCount": { "calc": "sum", "of": "failureCount" },
+                "totalDowntimeHours": { "calc": "sum", "of": "totalDowntimeHours" },
+                "averageMTBFHours": { "calc": "avg", "of": "mtbfHours" },
+                "averageMTTRHours": { "calc": "avg", "of": "mttrHours" },
+                "averageAvailabilityPercent": { "calc": "avg", "of": "availabilityPercent" },
+                "mtbfSampleSize": { "calc": "count", "when": "not isEmpty(row.mtbfHours)" },
+                "mttrSampleSize": { "calc": "count", "when": "not isEmpty(row.mttrHours)" }
               }
-            ]
+            }
           }
-        }
+        ]
       },
       "rel-class-reliability": {
-        "version": 1,
         "title": { "en": "Reliability per equipment class", "fa": "قابلیت اطمینان هر کلاس تجهیز" },
-        "description": { "en": "Reliability per equipment class", "fa": "قابلیت اطمینان هر کلاس تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "class-failure-totals",
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "class-rows", "match": { "equipmentClassId": "id" }, "columns": { "code": "code", "name": "name" } } },
-              { "where": "not isEmpty(row.code)" },
-              {
-                "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentPopulation": "count" }, "default": 0 }
-              },
-              { "sort": ["-failureCount"] }
-            ],
-            "permission": "Reliability.View"
-          }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "class-failure-totals",
+          "maxRows": 50000,
+          "stages": [
+            { "join": { "source": "class-rows", "match": { "equipmentClassId": "id" }, "columns": { "code": "code", "name": "name" } } },
+            { "where": "not isEmpty(row.code)" },
+            {
+              "join": { "source": "rcm-class-equipment", "match": { "equipmentClassId": "equipmentClassId" }, "columns": { "equipmentPopulation": "count" }, "default": 0 }
+            },
+            { "sort": ["-failureCount"] }
+          ],
+          "permission": "Reliability.View"
         }
       },
       "rel-failure-mode-pareto": {
-        "version": 1,
         "title": { "en": "Pareto of failure modes", "fa": "پارتوی مدهای خرابی" },
-        "description": { "en": "Pareto of failure modes", "fa": "پارتوی مدهای خرابی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "not isEmpty(row.modeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
-              { "group": { "by": ["modeName"], "measures": { "count": { "calc": "count" }, "downtimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
-              { "compute": { "key": "row.modeName" } },
-              { "window": { "order": ["-count", "key"], "columns": { "place": { "calc": "rank" } } } },
-              { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
-              { "window": { "order": ["place"], "columns": { "soFar": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of": "count" } } } },
-              { "compute": { "cumulativePercent": "round(row.soFar * 100 / row.all, 1)" } },
-              { "sort": ["place"] }
-            ]
-          }
-        }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "where": "not isEmpty(row.modeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          { "group": { "by": ["modeName"], "measures": { "count": { "calc": "count" }, "downtimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
+          { "compute": { "key": "row.modeName" } },
+          { "window": { "order": ["-count", "key"], "columns": { "place": { "calc": "rank" } } } },
+          { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
+          { "window": { "order": ["place"], "columns": { "soFar": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of": "count" } } } },
+          { "compute": { "cumulativePercent": "round(row.soFar * 100 / row.all, 1)" } },
+          { "sort": ["place"] }
+        ]
       },
       "failures-in-dates": {
-        "version": 1,
         "title": { "en": "Failures per equipment in the chosen dates", "fa": "خرابی‌های هر تجهیز در بازه‌ی انتخابی" },
-        "description": { "en": "Failures per equipment in the chosen dates", "fa": "خرابی‌های هر تجهیز در بازه‌ی انتخابی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
-              { "group": { "by": ["equipmentId"], "measures": { "inDates": { "calc": "count" }, "downtimeInDates": { "calc": "sum", "of": "downtimeHours" } } } }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          { "group": { "by": ["equipmentId"], "measures": { "inDates": { "calc": "count" }, "downtimeInDates": { "calc": "sum", "of": "downtimeHours" } } } }
+        ]
       },
       "equipment-main-mode": {
-        "version": 1,
         "title": { "en": "The most frequent failure mode of an equipment", "fa": "پرتکرارترین مد خرابی هر تجهیز" },
-        "description": { "en": "The most frequent failure mode of an equipment", "fa": "پرتکرارترین مد خرابی هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "where": "not isEmpty(trim(text(row.failureMode)))" },
-              { "group": { "by": ["equipmentId", "failureMode"], "measures": { "times": { "calc": "count" }, "first": { "calc": "min", "of": "failureDate" } } } },
-              { "window": { "by": ["equipmentId"], "order": ["-times", "first"], "columns": { "place": { "calc": "rank" } } } },
-              { "where": "row.place == 1" }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          { "where": "not isEmpty(trim(text(row.failureMode)))" },
+          { "group": { "by": ["equipmentId", "failureMode"], "measures": { "times": { "calc": "count" }, "first": { "calc": "min", "of": "failureDate" } } } },
+          { "window": { "by": ["equipmentId"], "order": ["-times", "first"], "columns": { "place": { "calc": "rank" } } } },
+          { "where": "row.place == 1" }
+        ]
       },
       "equipment-main-cause": {
-        "version": 1,
         "title": { "en": "The most frequent failure cause of an equipment", "fa": "پرتکرارترین علت خرابی هر تجهیز" },
-        "description": { "en": "The most frequent failure cause of an equipment", "fa": "پرتکرارترین علت خرابی هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "where": "not isEmpty(trim(text(row.failureCause)))" },
-              { "group": { "by": ["equipmentId", "failureCause"], "measures": { "times": { "calc": "count" }, "first": { "calc": "min", "of": "failureDate" } } } },
-              { "window": { "by": ["equipmentId"], "order": ["-times", "first"], "columns": { "place": { "calc": "rank" } } } },
-              { "where": "row.place == 1" }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          { "where": "not isEmpty(trim(text(row.failureCause)))" },
+          { "group": { "by": ["equipmentId", "failureCause"], "measures": { "times": { "calc": "count" }, "first": { "calc": "min", "of": "failureDate" } } } },
+          { "window": { "by": ["equipmentId"], "order": ["-times", "first"], "columns": { "place": { "calc": "rank" } } } },
+          { "where": "row.place == 1" }
+        ]
       },
       "equipment-repeat-modes": {
-        "version": 1,
         "title": { "fa": "مدهای خرابی بازگشته در فاصله‌ی تعیین‌شده، به تفکیک تجهیز", "en": "Failure modes that came back within the set gap, per equipment" },
-        "description": { "fa": "مدهای خرابی بازگشته در فاصله‌ی تعیین‌شده، به تفکیک تجهیز", "en": "Failure modes that came back within the set gap, per equipment" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "window": { "by": ["equipmentId", "failureMode"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
-              { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
-              {
-                "group": {
-                  "by": ["equipmentId", "failureMode"],
-                  "measures": { "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" } }
-                }
-              },
-              { "where": "row.close > 0" },
-              { "group": { "by": ["equipmentId"], "measures": { "repeatFailureCount": { "calc": "count" } } } }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          { "window": { "by": ["equipmentId", "failureMode"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
+          { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
+          {
+            "group": {
+              "by": ["equipmentId", "failureMode"],
+              "measures": { "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" } }
+            }
+          },
+          { "where": "row.close > 0" },
+          { "group": { "by": ["equipmentId"], "measures": { "repeatFailureCount": { "calc": "count" } } } }
+        ]
       },
       "equipment-maintenance-totals": {
-        "version": 1,
         "title": { "en": "Maintenance records per equipment", "fa": "سوابق نگهداری هر تجهیز" },
-        "description": { "en": "Maintenance records per equipment", "fa": "سوابق نگهداری هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "work.maintenance-history", "where": { "is-active": true }, "groupBy": ["equipment"], "measures": [{ "name": "count", "fn": "count" }] }
-        }
+        "provider": "record-aggregate",
+        "recordType": "work.maintenance-history",
+        "where": { "is-active": true },
+        "groupBy": ["equipment"],
+        "measures": [{ "name": "count", "fn": "count" }]
       },
       "equipment-published-criticality": {
-        "version": 1,
         "title": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "description": { "en": "Published criticality per equipment", "fa": "بحرانیت منتشرشده‌ی هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.equipment-criticality",
-            "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticality-class", "hidden": true }, { "name": "risk-level", "hidden": true }],
-            "where": { "is-active": true },
-            "sort": ["id"],
-            "as": { "equipmentId": "equipment", "criticalityClass": "criticality-class", "riskLevel": "risk-level" }
-          }
-        }
+        "recordType": "assets.equipment-criticality",
+        "fields": ["id", { "name": "equipment", "hidden": true }, { "name": "criticality-class", "hidden": true }, { "name": "risk-level", "hidden": true }],
+        "where": { "is-active": true },
+        "sort": ["id"],
+        "as": { "equipmentId": "equipment", "criticalityClass": "criticality-class", "riskLevel": "risk-level" }
       },
       "rel-bad-actors": {
-        "version": 1,
         "title": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },
-        "description": { "en": "Equipment that fails most", "fa": "پرخرابی‌ترین تجهیزها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-failure-totals",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "join": {
-                  "source": "failures-in-dates",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": { "inDates": "inDates", "downtimeInDates": "downtimeInDates" },
-                  "args": { "from": "param:from?", "to": "param:to?" }
-                }
-              },
-              { "where": "row.inDates > 0" },
-              { "window": { "order": ["-inDates", "-downtimeInDates"], "columns": { "place": { "calc": "rank" } } } },
-              { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
-              { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
-              {
-                "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } }
-              },
-              { "join": { "source": "equipment-maintenance-totals", "match": { "equipmentId": "equipment" }, "columns": { "maintenanceCount": "count" }, "default": 0 } },
-              {
-                "join": { "source": "equipment-repeat-modes", "match": { "equipmentId": "equipmentId" }, "columns": { "repeatFailureCount": "repeatFailureCount" }, "default": 0 }
-              },
-              { "join": { "source": "equipment-main-mode", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureMode": "failureMode" } } },
-              { "join": { "source": "equipment-main-cause", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureCause": "failureCause" } } },
-              { "compute": { "failureCount": "row.inDates", "rankScore": "row.inDates", "totalDowntimeHours": "row.downtimeInDates" } },
-              { "sort": ["place"] }
-            ],
-            "permission": "Reliability.View"
-          }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "equipment-failure-totals",
+          "maxRows": 50000,
+          "stages": [
+            {
+              "join": {
+                "source": "failures-in-dates",
+                "match": { "equipmentId": "equipmentId" },
+                "columns": { "inDates": "inDates", "downtimeInDates": "downtimeInDates" },
+                "args": { "from": "param:from?", "to": "param:to?" }
+              }
+            },
+            { "where": "row.inDates > 0" },
+            { "window": { "order": ["-inDates", "-downtimeInDates"], "columns": { "place": { "calc": "rank" } } } },
+            { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
+            { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
+            { "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
+            { "join": { "source": "equipment-maintenance-totals", "match": { "equipmentId": "equipment" }, "columns": { "maintenanceCount": "count" }, "default": 0 } },
+            {
+              "join": { "source": "equipment-repeat-modes", "match": { "equipmentId": "equipmentId" }, "columns": { "repeatFailureCount": "repeatFailureCount" }, "default": 0 }
+            },
+            { "join": { "source": "equipment-main-mode", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureMode": "failureMode" } } },
+            { "join": { "source": "equipment-main-cause", "match": { "equipmentId": "equipmentId" }, "columns": { "primaryFailureCause": "failureCause" } } },
+            { "compute": { "failureCount": "row.inDates", "rankScore": "row.inDates", "totalDowntimeHours": "row.downtimeInDates" } },
+            { "sort": ["place"] }
+          ],
+          "permission": "Reliability.View"
         }
       },
       "failure-repeats": {
-        "version": 1,
         "title": { "fa": "خرابی‌های بازگشته در فاصله‌ی تعیین‌شده", "en": "Failures that came back within the set gap" },
-        "description": { "fa": "خرابی‌های بازگشته در فاصله‌ی تعیین‌شده", "en": "Failures that came back within the set gap" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
-              { "compute": { "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))" } },
-              {
-                "window": { "by": ["equipmentId", "failureModeKey"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } }
-              },
-              { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
-              {
-                "group": {
-                  "by": ["equipmentId", "tagNumber", "equipmentClassId", "failureModeKey"],
-                  "measures": {
-                    "occurrenceCount": { "calc": "count" },
-                    "firstOccurrence": { "calc": "min", "of": "failureDate" },
-                    "lastOccurrence": { "calc": "max", "of": "failureDate" },
-                    "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
-                  }
-                }
-              },
-              { "where": "row.close > 0" },
-              { "compute": { "windowDays": "settings['reliability.settings']['repeat-gap-days']" } },
-              { "sort": ["-occurrenceCount", "-lastOccurrence"] }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-rows",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          { "compute": { "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))" } },
+          { "window": { "by": ["equipmentId", "failureModeKey"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
+          { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
+          {
+            "group": {
+              "by": ["equipmentId", "tagNumber", "equipmentClassId", "failureModeKey"],
+              "measures": {
+                "occurrenceCount": { "calc": "count" },
+                "firstOccurrence": { "calc": "min", "of": "failureDate" },
+                "lastOccurrence": { "calc": "max", "of": "failureDate" },
+                "close": { "calc": "count", "when": "not isEmpty(row.gapDays) and row.gapDays <= settings['reliability.settings']['repeat-gap-days']" }
+              }
+            }
+          },
+          { "where": "row.close > 0" },
+          { "compute": { "windowDays": "settings['reliability.settings']['repeat-gap-days']" } },
+          { "sort": ["-occurrenceCount", "-lastOccurrence"] }
+        ]
       },
       "rel-repeat-failures": {
-        "version": 1,
         "title": { "en": "Repeat failures", "fa": "خرابی‌های تکراری" },
-        "description": { "en": "Repeat failures", "fa": "خرابی‌های تکراری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "failure-repeats",
-            "args": { "from": "param:from?", "to": "param:to?" },
-            "maxRows": 50000,
-            "stages": [{ "sort": ["-occurrenceCount", "-lastOccurrence"] }]
-          }
-        }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "failure-repeats",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [{ "sort": ["-occurrenceCount", "-lastOccurrence"] }]
       },
       "rel-repeat-summary": {
-        "version": 1,
         "title": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
-        "description": { "en": "Number of repeated failures", "fa": "تعداد خرابی‌های تکراری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "failure-repeats",
-            "args": { "from": "param:from?", "to": "param:to?" },
-            "maxRows": 50000,
-            "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
-          }
-        }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "failure-repeats",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "groupCount": { "calc": "count" } } } }]
       },
       "equipment-total": {
-        "version": 1,
         "title": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
-        "description": { "en": "Number of active equipment", "fa": "شمار تجهیزهای فعال" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "assets.equipment",
-            "permission": "Reliability.View",
-            "where": { "is-active": true },
-            "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
-          }
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "assets.equipment",
+          "permission": "Reliability.View",
+          "where": { "is-active": true },
+          "measures": [{ "name": "totalActiveEquipment", "fn": "count" }]
         }
       },
       "work-order-quality": {
-        "version": 1,
         "title": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
-        "description": { "en": "Completeness of the work orders", "fa": "کامل بودن دستورکارها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "work.work-order",
-            "permission": "Reliability.View",
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "totalWorkOrders", "fn": "count" },
-              { "name": "completedOrClosedWorkOrders", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
-              { "name": "workOrdersMissingCompletionDate", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "completion-date": { "null": true } } }
-            ]
-          }
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "work.work-order",
+          "permission": "Reliability.View",
+          "where": { "is-active": true },
+          "measures": [
+            { "name": "totalWorkOrders", "fn": "count" },
+            { "name": "completedOrClosedWorkOrders", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] } } },
+            { "name": "workOrdersMissingCompletionDate", "fn": "count", "where": { "status": { "in": ["Completed", "Closed"] }, "completion-date": { "null": true } } }
+          ]
         }
       },
       "equipment-criticality-total": {
-        "version": 1,
         "title": { "en": "Equipment with a criticality", "fa": "تجهیزهای دارای بحرانیت" },
-        "description": { "en": "Equipment with a criticality", "fa": "تجهیزهای دارای بحرانیت" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "equipment-published-criticality",
-            "maxRows": 50000,
-            "stages": [{ "group": { "by": [], "measures": { "equipmentWithCriticality": { "calc": "countDistinct", "of": "equipmentId" } } } }]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "equipment-published-criticality",
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "equipmentWithCriticality": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
       "equipment-strategy-links": {
-        "version": 1,
         "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
-        "description": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "maintenance.strategy",
-            "fields": ["id", { "name": "equipment", "hidden": true }],
-            "where": { "is-active": true, "equipment": { "null": false } },
-            "sort": ["id"],
-            "as": { "equipmentId": "equipment" }
-          }
-        }
+        "recordType": "maintenance.strategy",
+        "fields": ["id", { "name": "equipment", "hidden": true }],
+        "where": { "is-active": true, "equipment": { "null": false } },
+        "sort": ["id"],
+        "as": { "equipmentId": "equipment" }
       },
       "equipment-strategy-total": {
-        "version": 1,
         "title": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
-        "description": { "en": "Equipment with a strategy", "fa": "تجهیزهای دارای استراتژی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "equipment-strategy-links",
-            "maxRows": 50000,
-            "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "equipment-strategy-links",
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
       "equipment-plan-links": {
-        "version": 1,
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "description": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.pm-plan",
-            "fields": ["id", { "name": "equipment", "hidden": true }],
-            "where": { "is-active": true, "equipment": { "null": false } },
-            "sort": ["id"],
-            "as": { "equipmentId": "equipment" }
-          }
-        }
+        "recordType": "work.pm-plan",
+        "fields": ["id", { "name": "equipment", "hidden": true }],
+        "where": { "is-active": true, "equipment": { "null": false } },
+        "sort": ["id"],
+        "as": { "equipmentId": "equipment" }
       },
       "equipment-plan-total": {
-        "version": 1,
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "description": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "equipment-plan-links",
-            "maxRows": 50000,
-            "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenancePlan": { "calc": "countDistinct", "of": "equipmentId" } } } }]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "equipment-plan-links",
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenancePlan": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
       "rel-data-quality": {
-        "version": 1,
         "title": { "en": "Completeness of the reliability data", "fa": "کامل بودن داده‌های قابلیت اطمینان" },
-        "description": { "en": "Completeness of the reliability data", "fa": "کامل بودن داده‌های قابلیت اطمینان" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "failure-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "totalFailureRecords": { "calc": "count" },
-                    "equipmentWithFailureHistory": { "calc": "countDistinct", "of": "equipmentId" },
-                    "failureRecordsWithoutFailureMode": { "calc": "count", "when": "isEmpty(row.failureModeId)" },
-                    "failureRecordsWithoutFailureCause": { "calc": "count", "when": "isEmpty(row.failureCauseId)" },
-                    "failureRecordsWithoutDowntimeHours": { "calc": "count", "when": "isEmpty(row.downtimeHours)" },
-                    "failureRecordsWithInvalidDate": { "calc": "count", "when": "row.failureDate > now()" },
-                    "failureRecordsLinkedToWorkOrderMissingDuration": { "calc": "count", "when": "not isEmpty(row.workOrderId) and (isEmpty(row.workStart) or isEmpty(row.workEnd))" },
-                    "failureRecordsWithNegativeDuration": { "calc": "count", "when": "not isEmpty(row.workStart) and not isEmpty(row.workEnd) and row.workEnd < row.workStart" }
-                  }
-                }
-              },
-              { "join": { "source": "equipment-total", "columns": { "totalActiveEquipment": "totalActiveEquipment" }, "default": 0 } },
-              {
-                "join": {
-                  "source": "work-order-quality",
-                  "columns": {
-                    "totalWorkOrders": "totalWorkOrders",
-                    "completedOrClosedWorkOrders": "completedOrClosedWorkOrders",
-                    "workOrdersMissingCompletionDate": "workOrdersMissingCompletionDate"
-                  },
-                  "default": 0
-                }
-              },
-              { "join": { "source": "work-orders-typed", "columns": { "typed": "typed" }, "default": 0 } },
-              { "join": { "source": "equipment-criticality-total", "columns": { "equipmentWithCriticality": "equipmentWithCriticality" }, "default": 0 } },
-              { "join": { "source": "equipment-strategy-total", "columns": { "equipmentWithMaintenanceStrategy": "equipmentWithMaintenanceStrategy" }, "default": 0 } },
-              { "join": { "source": "equipment-plan-total", "columns": { "equipmentWithMaintenancePlan": "equipmentWithMaintenancePlan" }, "default": 0 } },
-              {
-                "compute": {
-                  "workOrdersMissingWorkOrderType": "row.totalWorkOrders - row.typed",
-                  "equipmentReliabilityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithFailureHistory * 100 / row.totalActiveEquipment, 2))",
-                  "failureTaxonomyCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsWithoutFailureMode) * 100 / row.totalFailureRecords, 2))",
-                  "repairDataCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsLinkedToWorkOrderMissingDuration) * 100 / row.totalFailureRecords, 2))",
-                  "maintenanceTypeCompletenessPercent": "if(row.totalWorkOrders == 0, 0, round(row.typed * 100 / row.totalWorkOrders, 2))",
-                  "workOrderCompletionCoveragePercent": "if(row.completedOrClosedWorkOrders == 0, 0, round((row.completedOrClosedWorkOrders - row.workOrdersMissingCompletionDate) * 100 / row.completedOrClosedWorkOrders, 2))",
-                  "criticalityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithCriticality * 100 / row.totalActiveEquipment, 2))",
-                  "maintenanceStrategyCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenanceStrategy * 100 / row.totalActiveEquipment, 2))",
-                  "maintenancePlanCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenancePlan * 100 / row.totalActiveEquipment, 2))"
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "failure-rows",
+          "maxRows": 50000,
+          "stages": [
+            {
+              "group": {
+                "by": [],
+                "measures": {
+                  "totalFailureRecords": { "calc": "count" },
+                  "equipmentWithFailureHistory": { "calc": "countDistinct", "of": "equipmentId" },
+                  "failureRecordsWithoutFailureMode": { "calc": "count", "when": "isEmpty(row.failureModeId)" },
+                  "failureRecordsWithoutFailureCause": { "calc": "count", "when": "isEmpty(row.failureCauseId)" },
+                  "failureRecordsWithoutDowntimeHours": { "calc": "count", "when": "isEmpty(row.downtimeHours)" },
+                  "failureRecordsWithInvalidDate": { "calc": "count", "when": "row.failureDate > now()" },
+                  "failureRecordsLinkedToWorkOrderMissingDuration": { "calc": "count", "when": "not isEmpty(row.workOrderId) and (isEmpty(row.workStart) or isEmpty(row.workEnd))" },
+                  "failureRecordsWithNegativeDuration": { "calc": "count", "when": "not isEmpty(row.workStart) and not isEmpty(row.workEnd) and row.workEnd < row.workStart" }
                 }
               }
-            ],
-            "permission": "Reliability.View"
-          }
+            },
+            { "join": { "source": "equipment-total", "columns": { "totalActiveEquipment": "totalActiveEquipment" }, "default": 0 } },
+            {
+              "join": {
+                "source": "work-order-quality",
+                "columns": {
+                  "totalWorkOrders": "totalWorkOrders",
+                  "completedOrClosedWorkOrders": "completedOrClosedWorkOrders",
+                  "workOrdersMissingCompletionDate": "workOrdersMissingCompletionDate"
+                },
+                "default": 0
+              }
+            },
+            { "join": { "source": "work-orders-typed", "columns": { "typed": "typed" }, "default": 0 } },
+            { "join": { "source": "equipment-criticality-total", "columns": { "equipmentWithCriticality": "equipmentWithCriticality" }, "default": 0 } },
+            { "join": { "source": "equipment-strategy-total", "columns": { "equipmentWithMaintenanceStrategy": "equipmentWithMaintenanceStrategy" }, "default": 0 } },
+            { "join": { "source": "equipment-plan-total", "columns": { "equipmentWithMaintenancePlan": "equipmentWithMaintenancePlan" }, "default": 0 } },
+            {
+              "compute": {
+                "workOrdersMissingWorkOrderType": "row.totalWorkOrders - row.typed",
+                "equipmentReliabilityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithFailureHistory * 100 / row.totalActiveEquipment, 2))",
+                "failureTaxonomyCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsWithoutFailureMode) * 100 / row.totalFailureRecords, 2))",
+                "repairDataCoveragePercent": "if(row.totalFailureRecords == 0, 0, round((row.totalFailureRecords - row.failureRecordsLinkedToWorkOrderMissingDuration) * 100 / row.totalFailureRecords, 2))",
+                "maintenanceTypeCompletenessPercent": "if(row.totalWorkOrders == 0, 0, round(row.typed * 100 / row.totalWorkOrders, 2))",
+                "workOrderCompletionCoveragePercent": "if(row.completedOrClosedWorkOrders == 0, 0, round((row.completedOrClosedWorkOrders - row.workOrdersMissingCompletionDate) * 100 / row.completedOrClosedWorkOrders, 2))",
+                "criticalityCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithCriticality * 100 / row.totalActiveEquipment, 2))",
+                "maintenanceStrategyCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenanceStrategy * 100 / row.totalActiveEquipment, 2))",
+                "maintenancePlanCoveragePercent": "if(row.totalActiveEquipment == 0, 0, round(row.equipmentWithMaintenancePlan * 100 / row.totalActiveEquipment, 2))"
+              }
+            }
+          ],
+          "permission": "Reliability.View"
         }
       },
       "pm-work-orders": {
-        "version": 1,
         "title": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
-        "description": { "en": "Work orders a maintenance plan made", "fa": "دستورکارهای ساخته‌ی برنامه‌ی نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.work-order",
-            "permission": "Reliability.View",
-            "fields": ["equipment", "status", "due-date", "completion-date"],
-            "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
-            "where": { "maintenance-plan": { "null": false } },
-            "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "EquipmentClassId", "labelAccess": "grid" }]
-          }
+        "parameters": {
+          "recordType": "work.work-order",
+          "permission": "Reliability.View",
+          "fields": ["equipment", "status", "due-date", "completion-date"],
+          "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
+          "where": { "maintenance-plan": { "null": false } },
+          "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "EquipmentClassId", "labelAccess": "grid" }]
         }
       },
       "pm-work-states": {
-        "version": 1,
         "title": { "en": "Each planned work order against its due date", "fa": "هر دستورکار برنامه‌ای در برابر سررسیدش" },
-        "description": { "en": "Each planned work order against its due date", "fa": "هر دستورکار برنامه‌ای در برابر سررسیدش" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "pm-work-orders",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "compute": {
-                  "state": "if(isEmpty(row.dueDate), 'none', if(row.status in ['Cancelled', 'Rejected'], 'cancelled', if(row.status in ['Completed', 'Closed'], if(isEmpty(row.completionDate), 'none', if(left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')), if(left(row.dueDate, 10) < today(), 'overdue', 'notDue'))))"
-                }
-              }
-            ]
+        "provider": "rows-pipeline",
+        "source": "pm-work-orders",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "compute": {
+              "state": "if(isEmpty(row.dueDate), 'none', if(row.status in ['Cancelled', 'Rejected'], 'cancelled', if(row.status in ['Completed', 'Closed'], if(isEmpty(row.completionDate), 'none', if(left(row.completionDate, 10) <= left(row.dueDate, 10), 'compliant', 'late')), if(left(row.dueDate, 10) < today(), 'overdue', 'notDue'))))"
+            }
           }
-        }
+        ]
       },
       "rel-pm-compliance": {
-        "version": 1,
         "title": { "en": "Compliance of the planned maintenance", "fa": "انطباق نگهداری برنامه‌ریزی‌شده" },
-        "description": { "en": "Compliance of the planned maintenance", "fa": "انطباق نگهداری برنامه‌ریزی‌شده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "pm-work-states",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "(isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId) and (isEmpty(param.from) or (not isEmpty(row.dueDate) and row.dueDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.dueDate) and row.dueDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
-              {
-                "group": {
-                  "by": [],
-                  "measures": {
-                    "totalQualifyingWorkOrders": { "calc": "count" },
-                    "insufficientDataCount": { "calc": "count", "when": "row.state == 'none'" },
-                    "cancelledCount": { "calc": "count", "when": "row.state == 'cancelled'" },
-                    "notYetDueCount": { "calc": "count", "when": "row.state == 'notDue'" },
-                    "compliantCount": { "calc": "count", "when": "row.state == 'compliant'" },
-                    "completedLateCount": { "calc": "count", "when": "row.state == 'late'" },
-                    "overdueCount": { "calc": "count", "when": "row.state == 'overdue'" }
-                  }
-                }
-              },
-              {
-                "compute": {
-                  "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
-                  "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-                  "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
-                  "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'none', if(row.determined == 0, 'open', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'few', null)))"
-                }
-              },
-              {
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "pm-work-states",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "where": "(isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId) and (isEmpty(param.from) or (not isEmpty(row.dueDate) and row.dueDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.dueDate) and row.dueDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "group": {
+              "by": [],
+              "measures": {
+                "totalQualifyingWorkOrders": { "calc": "count" },
+                "insufficientDataCount": { "calc": "count", "when": "row.state == 'none'" },
+                "cancelledCount": { "calc": "count", "when": "row.state == 'cancelled'" },
+                "notYetDueCount": { "calc": "count", "when": "row.state == 'notDue'" },
+                "compliantCount": { "calc": "count", "when": "row.state == 'compliant'" },
+                "completedLateCount": { "calc": "count", "when": "row.state == 'late'" },
+                "overdueCount": { "calc": "count", "when": "row.state == 'overdue'" }
+              }
+            }
+          },
+          {
+            "compute": {
+              "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+              "compliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
+              "dataStatus": "if(row.totalQualifyingWorkOrders == 0, 'NOT_READY', if(row.determined == 0, 'INSUFFICIENT_DATA', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'PARTIAL', 'READY')))",
+              "dataStatusReason": "if(row.totalQualifyingWorkOrders == 0, 'none', if(row.determined == 0, 'open', if(row.determined < settings['reliability.settings']['compliance-sample-min'], 'few', null)))"
+            }
+          },
+          {
+            "texts": {
+              "dataStatusReason": {
+                "of": "dataStatusReason",
                 "texts": {
-                  "dataStatusReason": {
-                    "of": "dataStatusReason",
-                    "texts": {
-                      "none": {
-                        "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است).",
-                        "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter)."
-                      },
-                      "open": {
-                        "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند.",
-                        "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date."
-                      },
-                      "few": {
-                        "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید.",
-                        "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only."
-                      }
-                    }
+                  "none": {
+                    "fa": "در این محدوده دستورکار ساخته‌شده از PM وجود ندارد (هیچ برنامه‌ی نگهداری دستورکاری مطابق این فیلتر نساخته است).",
+                    "en": "No PM-generated Work Orders exist in scope (no Maintenance Plan has produced a Work Order matching this filter)."
+                  },
+                  "open": {
+                    "fa": "همه‌ی دستورکارهای مشمول یا هنوز سررسید نشده‌اند، یا لغو شده‌اند، یا تاریخ سررسید/تکمیل ندارند.",
+                    "en": "All qualifying Work Orders are Not Yet Due, Cancelled, or missing a recorded due/completion date."
+                  },
+                  "few": {
+                    "fa": "وضعیت انطباق فقط برای {determined} دستورکار قابل‌تعیین است - درصد را فقط جهت‌نما در نظر بگیرید.",
+                    "en": "Only {determined} Work Order(s) have reached a determinable compliance state - treat the percentage as indicative only."
                   }
                 }
               }
-            ]
+            }
           }
-        }
+        ]
       },
       "work-order-type-rows": {
-        "version": 1,
         "title": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
-        "description": { "en": "Work orders with their type and downtime", "fa": "دستورکارها با نوع و توقف" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.work-order",
-            "permission": "Reliability.View",
-            "fields": ["work-order-type", "created-at", "downtime-hours"],
-            "as": { "workOrderType": "work-order-type", "createdDate": "created-at", "downtimeHours": "downtime-hours", "workOrderId": "id" }
-          }
+        "parameters": {
+          "recordType": "work.work-order",
+          "permission": "Reliability.View",
+          "fields": ["work-order-type", "created-at", "downtime-hours"],
+          "as": { "workOrderType": "work-order-type", "createdDate": "created-at", "downtimeHours": "downtime-hours", "workOrderId": "id" }
         }
       },
       "work-labour-rows": {
-        "version": 1,
         "title": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
-        "description": { "en": "Labour of the work orders", "fa": "نفرساعت دستورکارها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "work.work-order-labor",
-            "permission": "Reliability.View",
-            "fields": ["work-order", "regular-hours", "overtime-hours", "labor-cost"],
-            "as": { "workOrderId": "work-order", "regularHours": "regular-hours", "overtimeHours": "overtime-hours", "laborCost": "labor-cost", "workOrderLaborId": "id" },
-            "where": { "is-active": true }
-          }
+        "parameters": {
+          "recordType": "work.work-order-labor",
+          "permission": "Reliability.View",
+          "fields": ["work-order", "regular-hours", "overtime-hours", "labor-cost"],
+          "as": { "workOrderId": "work-order", "regularHours": "regular-hours", "overtimeHours": "overtime-hours", "laborCost": "labor-cost", "workOrderLaborId": "id" },
+          "where": { "is-active": true }
         }
       },
       "work-labour-totals": {
-        "version": 1,
         "title": { "en": "Labour per work order", "fa": "نفرساعت هر دستورکار" },
-        "description": { "en": "Labour per work order", "fa": "نفرساعت هر دستورکار" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "work-labour-rows",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "hours": "row.regularHours + row.overtimeHours" } },
-              { "group": { "by": ["workOrderId"], "measures": { "hours": { "calc": "sum", "of": "hours" }, "cost": { "calc": "sum", "of": "laborCost" } } } }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "work-labour-rows",
+        "maxRows": 50000,
+        "stages": [
+          { "compute": { "hours": "row.regularHours + row.overtimeHours" } },
+          { "group": { "by": ["workOrderId"], "measures": { "hours": { "calc": "sum", "of": "hours" }, "cost": { "calc": "sum", "of": "laborCost" } } } }
+        ]
       },
       "work-order-kinds": {
-        "version": 1,
         "title": { "en": "Work orders by kind of maintenance", "fa": "دستورکارها به تفکیک نوع نگهداری" },
-        "description": { "en": "Work orders by kind of maintenance", "fa": "دستورکارها به تفکیک نوع نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "work-order-type-rows",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "where": "(isEmpty(param.from) or (not isEmpty(row.createdDate) and row.createdDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.createdDate) and row.createdDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
-              {
-                "compute": {
-                  "typeName": "if(lower(text(row.workOrderType)) == 'preventive', 'Preventive', if(lower(text(row.workOrderType)) == 'corrective', 'Corrective', if(lower(text(row.workOrderType)) == 'emergency', 'Emergency', if(lower(text(row.workOrderType)) == 'predictive', 'Predictive', if(lower(text(row.workOrderType)) == 'inspection', 'Inspection', 'Other')))))"
-                }
-              }
-            ]
+        "provider": "rows-pipeline",
+        "source": "work-order-type-rows",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or (not isEmpty(row.createdDate) and row.createdDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.createdDate) and row.createdDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+          },
+          {
+            "compute": {
+              "typeName": "if(lower(text(row.workOrderType)) == 'preventive', 'Preventive', if(lower(text(row.workOrderType)) == 'corrective', 'Corrective', if(lower(text(row.workOrderType)) == 'emergency', 'Emergency', if(lower(text(row.workOrderType)) == 'predictive', 'Predictive', if(lower(text(row.workOrderType)) == 'inspection', 'Inspection', 'Other')))))"
+            }
           }
-        }
+        ]
       },
       "rel-maintenance-types": {
-        "version": 1,
         "title": { "en": "Work by kind of maintenance", "fa": "کار به تفکیک نوع نگهداری" },
-        "description": { "en": "Work by kind of maintenance", "fa": "کار به تفکیک نوع نگهداری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "work-order-kinds",
-            "args": { "from": "param:from?", "to": "param:to?" },
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "work-labour-totals", "match": { "id": "workOrderId" }, "columns": { "labourHours": "hours", "labourCost": "cost" } } },
-              {
-                "group": {
-                  "by": ["typeName"],
-                  "measures": {
-                    "count": { "calc": "count" },
-                    "downtimes": { "calc": "count", "when": "not isEmpty(row.downtimeHours)" },
-                    "downtime": { "calc": "sum", "of": "downtimeHours" },
-                    "labours": { "calc": "count", "when": "not isEmpty(row.labourHours)" },
-                    "hours": { "calc": "sum", "of": "labourHours" },
-                    "cost": { "calc": "sum", "of": "labourCost" }
-                  }
-                }
-              },
-              { "window": { "columns": { "all": { "calc": "sum", "of": "count" } } } },
-              {
-                "compute": {
-                  "percent": "round(row.count * 100 / row.all, 1)",
-                  "totalDowntimeHours": "if(row.downtimes > 0, row.downtime, null)",
-                  "totalHours": "if(row.labours > 0, row.hours, null)",
-                  "totalCost": "if(row.labours > 0, row.cost, null)"
-                }
-              },
-              { "sort": ["-count"] }
-            ]
-          }
-        }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "work-order-kinds",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [
+          { "join": { "source": "work-labour-totals", "match": { "id": "workOrderId" }, "columns": { "labourHours": "hours", "labourCost": "cost" } } },
+          {
+            "group": {
+              "by": ["typeName"],
+              "measures": {
+                "count": { "calc": "count" },
+                "downtimes": { "calc": "count", "when": "not isEmpty(row.downtimeHours)" },
+                "downtime": { "calc": "sum", "of": "downtimeHours" },
+                "labours": { "calc": "count", "when": "not isEmpty(row.labourHours)" },
+                "hours": { "calc": "sum", "of": "labourHours" },
+                "cost": { "calc": "sum", "of": "labourCost" }
+              }
+            }
+          },
+          { "window": { "columns": { "all": { "calc": "sum", "of": "count" } } } },
+          {
+            "compute": {
+              "percent": "round(row.count * 100 / row.all, 1)",
+              "totalDowntimeHours": "if(row.downtimes > 0, row.downtime, null)",
+              "totalHours": "if(row.labours > 0, row.hours, null)",
+              "totalCost": "if(row.labours > 0, row.cost, null)"
+            }
+          },
+          { "sort": ["-count"] }
+        ]
       },
       "rel-emergency-work": {
-        "version": 1,
         "title": { "en": "Share of emergency work", "fa": "سهم کار اضطراری" },
-        "description": { "en": "Share of emergency work", "fa": "سهم کار اضطراری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "work-order-kinds",
-            "args": { "from": "param:from?", "to": "param:to?" },
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": [],
-                  "measures": { "totalWorkOrdersInPeriod": { "calc": "count" }, "emergencyWorkOrderCount": { "calc": "count", "when": "row.typeName == 'Emergency'" } }
-                }
-              },
-              {
-                "compute": {
-                  "emergencyWorkRatioPercent": "if(row.totalWorkOrdersInPeriod == 0, null, round(row.emergencyWorkOrderCount * 100 / row.totalWorkOrdersInPeriod, 1))",
-                  "dataStatus": "if(row.totalWorkOrdersInPeriod == 0, 'NOT_READY', 'READY')"
-                }
-              }
-            ]
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "source": "work-order-kinds",
+        "args": { "from": "param:from?", "to": "param:to?" },
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": [],
+              "measures": { "totalWorkOrdersInPeriod": { "calc": "count" }, "emergencyWorkOrderCount": { "calc": "count", "when": "row.typeName == 'Emergency'" } }
+            }
+          },
+          {
+            "compute": {
+              "emergencyWorkRatioPercent": "if(row.totalWorkOrdersInPeriod == 0, null, round(row.emergencyWorkOrderCount * 100 / row.totalWorkOrdersInPeriod, 1))",
+              "dataStatus": "if(row.totalWorkOrdersInPeriod == 0, 'NOT_READY', 'READY')"
+            }
           }
-        }
+        ]
       },
       "equipment-pm-totals": {
-        "version": 1,
         "title": { "en": "Compliance per equipment", "fa": "انطباق هر تجهیز" },
-        "description": { "en": "Compliance per equipment", "fa": "انطباق هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "pm-work-states",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": ["equipmentId"],
-                  "measures": {
-                    "compliantCount": { "calc": "count", "when": "row.state == 'compliant'" },
-                    "completedLateCount": { "calc": "count", "when": "row.state == 'late'" },
-                    "overdueCount": { "calc": "count", "when": "row.state == 'overdue'" }
-                  }
-                }
+        "provider": "rows-pipeline",
+        "source": "pm-work-states",
+        "maxRows": 50000,
+        "stages": [
+          {
+            "group": {
+              "by": ["equipmentId"],
+              "measures": {
+                "compliantCount": { "calc": "count", "when": "row.state == 'compliant'" },
+                "completedLateCount": { "calc": "count", "when": "row.state == 'late'" },
+                "overdueCount": { "calc": "count", "when": "row.state == 'overdue'" }
               }
-            ]
+            }
           }
-        }
+        ]
       },
       "equipment-repeat-flags": {
-        "version": 1,
         "title": { "en": "Equipment with a repeat failure", "fa": "تجهیزهای دارای خرابی تکراری" },
-        "description": { "en": "Equipment with a repeat failure", "fa": "تجهیزهای دارای خرابی تکراری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": { "source": "failure-repeats", "maxRows": 50000, "stages": [{ "group": { "by": ["equipmentId"], "measures": { "repeats": { "calc": "count" } } } }] }
-        }
+        "provider": "rows-pipeline",
+        "source": "failure-repeats",
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": ["equipmentId"], "measures": { "repeats": { "calc": "count" } } } }]
       },
       "equipment-strategy-counts": {
-        "version": 1,
         "title": { "en": "Active strategies per equipment", "fa": "استراتژی‌های فعال هر تجهیز" },
-        "description": { "en": "Active strategies per equipment", "fa": "استراتژی‌های فعال هر تجهیز" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": { "source": "rcm-strategy-equipment", "maxRows": 50000, "stages": [{ "group": { "by": ["equipmentId"], "measures": { "strategies": { "calc": "count" } } } }] }
-        }
+        "provider": "rows-pipeline",
+        "source": "rcm-strategy-equipment",
+        "maxRows": 50000,
+        "stages": [{ "group": { "by": ["equipmentId"], "measures": { "strategies": { "calc": "count" } } } }]
       },
       "equipment-figures": {
-        "version": 1,
         "title": { "en": "Each active equipment with its criticality, failures, compliance and strategies", "fa": "هر تجهیز فعال با بحرانیت، خرابی، انطباق و استراتژی" },
-        "description": { "en": "Each active equipment with its criticality, failures, compliance and strategies", "fa": "هر تجهیز فعال با بحرانیت، خرابی، انطباق و استراتژی" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "equipment-figures-base",
-            "maxRows": 50000,
-            "stages": [
-              { "compute": { "equipmentId": "row.id" } },
-              {
-                "join": {
-                  "source": "equipment-published-criticality",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": { "criticalityClass": "criticalityClass" },
-                  "default": "Unclassified"
-                }
-              },
-              {
-                "join": {
-                  "source": "equipment-failure-totals",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": { "failures": "failureCount", "downtime": "totalDowntimeHours" },
-                  "default": 0
-                }
-              },
-              { "join": { "source": "equipment-repeat-flags", "match": { "equipmentId": "equipmentId" }, "columns": { "repeats": "repeats" }, "default": 0 } },
-              {
-                "join": {
-                  "source": "equipment-pm-totals",
-                  "match": { "equipmentId": "equipmentId" },
-                  "columns": { "compliantCount": "compliantCount", "completedLateCount": "completedLateCount", "overdueCount": "overdueCount" },
-                  "default": 0
-                }
-              },
-              { "join": { "source": "equipment-strategy-counts", "match": { "equipmentId": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
-              { "join": { "source": "rcm-class-rcm-counts", "match": { "equipmentClassId": "equipment-class" }, "columns": { "approvedRcm": "approved" }, "default": 0 } }
-            ]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "equipment-figures-base",
+        "maxRows": 50000,
+        "stages": [
+          { "compute": { "equipmentId": "row.id" } },
+          {
+            "join": {
+              "source": "equipment-published-criticality",
+              "match": { "equipmentId": "equipmentId" },
+              "columns": { "criticalityClass": "criticalityClass" },
+              "default": "Unclassified"
+            }
+          },
+          {
+            "join": {
+              "source": "equipment-failure-totals",
+              "match": { "equipmentId": "equipmentId" },
+              "columns": { "failures": "failureCount", "downtime": "totalDowntimeHours" },
+              "default": 0
+            }
+          },
+          { "join": { "source": "equipment-repeat-flags", "match": { "equipmentId": "equipmentId" }, "columns": { "repeats": "repeats" }, "default": 0 } },
+          {
+            "join": {
+              "source": "equipment-pm-totals",
+              "match": { "equipmentId": "equipmentId" },
+              "columns": { "compliantCount": "compliantCount", "completedLateCount": "completedLateCount", "overdueCount": "overdueCount" },
+              "default": 0
+            }
+          },
+          { "join": { "source": "equipment-strategy-counts", "match": { "equipmentId": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
+          { "join": { "source": "rcm-class-rcm-counts", "match": { "equipmentClassId": "equipment-class" }, "columns": { "approvedRcm": "approved" }, "default": 0 } }
+        ]
       },
       "rel-criticality-matrix": {
-        "version": 1,
         "title": { "en": "Failures per criticality class", "fa": "خرابی‌ها به تفکیک کلاس بحرانیت" },
-        "description": { "en": "Failures per criticality class", "fa": "خرابی‌ها به تفکیک کلاس بحرانیت" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-figures",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": ["criticalityClass"],
-                  "measures": {
-                    "equipmentWithFailureHistoryCount": { "calc": "count", "when": "row.failures > 0" },
-                    "totalDowntimeHours": { "calc": "sum", "of": "downtime" },
-                    "equipmentCount": { "calc": "count" },
-                    "failureCount": { "calc": "sum", "of": "failures" },
-                    "repeatFailureGroupCount": { "calc": "count", "when": "row.repeats > 0" },
-                    "compliantCount": { "calc": "sum", "of": "compliantCount" },
-                    "completedLateCount": { "calc": "sum", "of": "completedLateCount" },
-                    "overdueCount": { "calc": "sum", "of": "overdueCount" }
-                  }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "equipment-figures",
+          "maxRows": 50000,
+          "stages": [
+            {
+              "group": {
+                "by": ["criticalityClass"],
+                "measures": {
+                  "equipmentWithFailureHistoryCount": { "calc": "count", "when": "row.failures > 0" },
+                  "totalDowntimeHours": { "calc": "sum", "of": "downtime" },
+                  "equipmentCount": { "calc": "count" },
+                  "failureCount": { "calc": "sum", "of": "failures" },
+                  "repeatFailureGroupCount": { "calc": "count", "when": "row.repeats > 0" },
+                  "compliantCount": { "calc": "sum", "of": "compliantCount" },
+                  "completedLateCount": { "calc": "sum", "of": "completedLateCount" },
+                  "overdueCount": { "calc": "sum", "of": "overdueCount" }
                 }
-              },
-              {
-                "compute": {
-                  "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
-                  "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))"
-                }
-              },
-              { "sort": ["criticalityClass"] }
-            ],
-            "permission": "Reliability.View"
-          }
+              }
+            },
+            {
+              "compute": {
+                "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+                "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))"
+              }
+            },
+            { "sort": ["criticalityClass"] }
+          ],
+          "permission": "Reliability.View"
         }
       },
       "rel-criticality-maintenance-matrix": {
-        "version": 1,
         "title": { "en": "Strategies and RCM per criticality class", "fa": "استراتژی و RCM به تفکیک کلاس بحرانیت" },
-        "description": { "en": "Strategies and RCM per criticality class", "fa": "استراتژی و RCM به تفکیک کلاس بحرانیت" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-figures",
-            "maxRows": 50000,
-            "stages": [
-              {
-                "group": {
-                  "by": ["criticalityClass"],
-                  "measures": {
-                    "strategyCoveredEquipmentCount": { "calc": "count", "when": "row.strategies > 0" },
-                    "distinctEquipmentClassCount": { "calc": "countDistinct", "of": "equipmentClassId" },
-                    "equipmentClassesWithApprovedRcmCount": { "calc": "countDistinct", "of": "equipmentClassId", "when": "row.approvedRcm > 0" },
-                    "equipmentCount": { "calc": "count" },
-                    "failureCount": { "calc": "sum", "of": "failures" },
-                    "repeatFailureGroupCount": { "calc": "count", "when": "row.repeats > 0" },
-                    "compliantCount": { "calc": "sum", "of": "compliantCount" },
-                    "completedLateCount": { "calc": "sum", "of": "completedLateCount" },
-                    "overdueCount": { "calc": "sum", "of": "overdueCount" }
-                  }
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "equipment-figures",
+          "maxRows": 50000,
+          "stages": [
+            {
+              "group": {
+                "by": ["criticalityClass"],
+                "measures": {
+                  "strategyCoveredEquipmentCount": { "calc": "count", "when": "row.strategies > 0" },
+                  "distinctEquipmentClassCount": { "calc": "countDistinct", "of": "equipmentClassId" },
+                  "equipmentClassesWithApprovedRcmCount": { "calc": "countDistinct", "of": "equipmentClassId", "when": "row.approvedRcm > 0" },
+                  "equipmentCount": { "calc": "count" },
+                  "failureCount": { "calc": "sum", "of": "failures" },
+                  "repeatFailureGroupCount": { "calc": "count", "when": "row.repeats > 0" },
+                  "compliantCount": { "calc": "sum", "of": "compliantCount" },
+                  "completedLateCount": { "calc": "sum", "of": "completedLateCount" },
+                  "overdueCount": { "calc": "sum", "of": "overdueCount" }
                 }
-              },
-              {
-                "compute": {
-                  "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
-                  "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
-                  "strategyCoveragePercent": "100 * row.strategyCoveredEquipmentCount / row.equipmentCount",
-                  "rcmClassCoveragePercent": "if(row.distinctEquipmentClassCount == 0, null, 100 * row.equipmentClassesWithApprovedRcmCount / row.distinctEquipmentClassCount)"
-                }
-              },
-              { "sort": ["criticalityClass"] }
-            ],
-            "permission": "Reliability.View"
-          }
+              }
+            },
+            {
+              "compute": {
+                "determined": "(row.compliantCount + row.completedLateCount + row.overdueCount)",
+                "pmCompliancePercent": "if(row.determined == 0, null, round(row.compliantCount * 100 / row.determined, 1))",
+                "strategyCoveragePercent": "100 * row.strategyCoveredEquipmentCount / row.equipmentCount",
+                "rcmClassCoveragePercent": "if(row.distinctEquipmentClassCount == 0, null, 100 * row.equipmentClassesWithApprovedRcmCount / row.distinctEquipmentClassCount)"
+              }
+            },
+            { "sort": ["criticalityClass"] }
+          ],
+          "permission": "Reliability.View"
         }
       },
       "rel-critical-coverage": {
-        "version": 1,
         "title": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
-        "description": { "en": "Strategy cover of the most critical equipment", "fa": "پوشش استراتژی بحرانی‌ترین تجهیزها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
+        "permission": "Reliability.View",
+        "provider": "rows-pipeline",
+        "parameters": {
+          "source": "equipment-figures-base",
           "permission": "Reliability.View",
-          "parameters": {
-            "source": "equipment-figures-base",
-            "permission": "Reliability.View",
-            "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
-              { "where": "row.criticalityClass == 'A'" },
-              { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
-              {
-                "group": {
-                  "by": ["criticalityClass"],
-                  "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } }
-                }
-              }
-            ]
-          }
+          "maxRows": 50000,
+          "stages": [
+            { "join": { "source": "equipment-published-criticality", "match": { "id": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
+            { "where": "row.criticalityClass == 'A'" },
+            { "join": { "source": "equipment-strategy-counts", "match": { "id": "equipmentId" }, "columns": { "strategies": "strategies" }, "default": 0 } },
+            {
+              "group": { "by": ["criticalityClass"], "measures": { "equipmentCount": { "calc": "count" }, "uncoveredCount": { "calc": "count", "when": "row.strategies == 0" } } }
+            }
+          ]
         }
       },
       "work-orders-by-type": {
-        "version": 1,
         "title": { "en": "Work orders of each type", "fa": "دستور کارهای هر نوع" },
-        "description": { "en": "Work orders of each type", "fa": "دستور کارهای هر نوع" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "work.work-order",
-            "permission": "Reliability.View",
-            "groupBy": "work-order-type",
-            "as": { "workOrderType": "work-order-type" },
-            "where": { "is-active": true },
-            "measures": [{ "name": "count", "fn": "count" }]
-          }
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "work.work-order",
+          "permission": "Reliability.View",
+          "groupBy": "work-order-type",
+          "as": { "workOrderType": "work-order-type" },
+          "where": { "is-active": true },
+          "measures": [{ "name": "count", "fn": "count" }]
         }
       },
       "work-orders-typed": {
-        "version": 1,
         "title": { "en": "Work orders with a type", "fa": "دستور کارهای دارای نوع" },
-        "description": { "en": "Work orders with a type", "fa": "دستور کارهای دارای نوع" },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "parameters": {
-            "source": "work-orders-by-type",
-            "stages": [{ "where": "not isEmpty(row.workOrderType)" }, { "group": { "by": [], "measures": { "typed": { "calc": "sum", "of": "count" } } } }]
-          }
-        }
+        "provider": "rows-pipeline",
+        "source": "work-orders-by-type",
+        "stages": [{ "where": "not isEmpty(row.workOrderType)" }, { "group": { "by": [], "measures": { "typed": { "calc": "sum", "of": "count" } } } }]
       }
     }
   }

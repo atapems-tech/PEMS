@@ -3,14 +3,8 @@
   "key": "erm.appetite",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اشتهای ریسک",
-    "en": "Risk appetite"
-  },
-  "description": {
-    "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.",
-    "en": "Appetite statement per area with level and acceptance indicator."
-  },
+  "title": { "fa": "اشتهای ریسک", "en": "Risk appetite" },
+  "description": { "fa": "بیانیه‌ی اشتها برای هر حوزه با سطح و شاخص پذیرش.", "en": "Appetite statement per area with level and acceptance indicator." },
   "payload": {
     "model": {
       "module": "erm",

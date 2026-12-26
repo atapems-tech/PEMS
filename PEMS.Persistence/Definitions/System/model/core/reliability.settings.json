@@ -3,10 +3,7 @@
   "key": "reliability.settings",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تنظیمات قابلیت اطمینان",
-    "en": "Reliability settings"
-  },
+  "title": { "fa": "تنظیمات قابلیت اطمینان", "en": "Reliability settings" },
   "description": {
     "fa": "حدهای تحلیل قابلیت اطمینان: کلاس بحرانی‌بودن، برازش وایبل، بازه‌ی مقایسه، خرابی تکراری، شواهد RCM و سررسید پایش وضعیت. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
     "en": "The limits of the reliability analysis: criticality class, Weibull fit, window of comparison, repeat failures, RCM evidence and due condition readings. One row; until it is saved these defaults apply."

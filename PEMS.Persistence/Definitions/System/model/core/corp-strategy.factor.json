@@ -3,14 +3,8 @@
   "key": "corp-strategy.factor",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "عامل SWOT",
-    "en": "SWOT factor"
-  },
-  "description": {
-    "fa": "جدول عامل SWOT",
-    "en": "Table of swot factor records"
-  },
+  "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
+  "description": { "fa": "جدول عامل SWOT", "en": "Table of swot factor records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -224,14 +218,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-factor/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-factor/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-factor", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "survey-response",
@@ -252,17 +242,13 @@
             },
             {
               "id": "survey-response-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "survey-response-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}",
-                    "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-survey-response?factorId={{params.id|url}}",
+                  "text": { "fa": "جدید: پاسخ نظرسنجی SWOT", "en": "New: SWOT survey answer" }
+                }
+              ]
             },
             {
               "id": "macro-strategy-internalFactorId",
@@ -286,17 +272,13 @@
             },
             {
               "id": "macro-strategy-internalFactorId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "macro-strategy-internalFactorId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-macro-strategy?internalFactorId={{params.id|url}}",
-                    "text": { "fa": "جدید: استراتژی کلان (عامل داخلی)", "en": "New: Macro strategy (Internal factor)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-macro-strategy?internalFactorId={{params.id|url}}",
+                  "text": { "fa": "جدید: استراتژی کلان (عامل داخلی)", "en": "New: Macro strategy (Internal factor)" }
+                }
+              ]
             },
             {
               "id": "macro-strategy-externalFactorId",
@@ -320,17 +302,13 @@
             },
             {
               "id": "macro-strategy-externalFactorId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "macro-strategy-externalFactorId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-macro-strategy?externalFactorId={{params.id|url}}",
-                    "text": { "fa": "جدید: استراتژی کلان (عامل خارجی)", "en": "New: Macro strategy (External factor)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-macro-strategy?externalFactorId={{params.id|url}}",
+                  "text": { "fa": "جدید: استراتژی کلان (عامل خارجی)", "en": "New: Macro strategy (External factor)" }
+                }
+              ]
             },
             {
               "id": "unit-strategy-internalFactorId",
@@ -354,17 +332,13 @@
             },
             {
               "id": "unit-strategy-internalFactorId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "unit-strategy-internalFactorId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-unit-strategy?internalFactorId={{params.id|url}}",
-                    "text": { "fa": "جدید: استراتژی واحد (عامل داخلی)", "en": "New: Unit strategy (Internal factor)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-unit-strategy?internalFactorId={{params.id|url}}",
+                  "text": { "fa": "جدید: استراتژی واحد (عامل داخلی)", "en": "New: Unit strategy (Internal factor)" }
+                }
+              ]
             },
             {
               "id": "unit-strategy-externalFactorId",
@@ -388,17 +362,13 @@
             },
             {
               "id": "unit-strategy-externalFactorId-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "unit-strategy-externalFactorId-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-unit-strategy?externalFactorId={{params.id|url}}",
-                    "text": { "fa": "جدید: استراتژی واحد (عامل خارجی)", "en": "New: Unit strategy (External factor)" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-unit-strategy?externalFactorId={{params.id|url}}",
+                  "text": { "fa": "جدید: استراتژی واحد (عامل خارجی)", "en": "New: Unit strategy (External factor)" }
+                }
+              ]
             }
           ]
         }
@@ -464,20 +434,16 @@
           "side": [
             {
               "id": "ie-guide",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "ie-guide",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها ۲ و ۳. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
-                      "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are 2 and 3. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
-                    }
-                  },
-                  { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "خانه‌ی IE هر دوره", "en": "IE cell of each cycle" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "fa": "IFE روی محور افقی و EFE روی محور عمودی است؛ آستانه‌ها ۲ و ۳. خانه‌های ۱، ۲ و ۴: رشد و توسعه؛ ۳، ۵ و ۷: حفظ و نگهداری؛ ۶، ۸ و ۹: برداشت یا واگذاری.",
+                    "en": "IFE is on the horizontal axis and EFE on the vertical axis; the thresholds are 2 and 3. Cells 1, 2 and 4: grow and build; 3, 5 and 7: hold and maintain; 6, 8 and 9: harvest or divest."
+                  }
+                },
+                { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "خانه‌ی IE هر دوره", "en": "IE cell of each cycle" } }
+              ]
             }
           ]
         },

@@ -3,126 +3,53 @@
   "key": "corp-strategy.corrective-action",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقدام اصلاحی استراتژیک",
-    "en": "Strategic corrective action"
-  },
-  "description": {
-    "fa": "گردش کار ماژول مدیریت استراتژیک",
-    "en": "Workflow of the strategic management module"
-  },
+  "title": { "fa": "اقدام اصلاحی استراتژیک", "en": "Strategic corrective action" },
+  "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
   "payload": {
     "flow": {
       "slug": "approval",
       "model": "corrective-action",
-      "origin": {
-        "kind": "workflow",
-        "key": "corp-strategy.corrective-action",
-        "props": [
-          "slug",
-          "model",
-          "legacy",
-          "statuses",
-          "transitions"
-        ]
-      }
+      "origin": { "kind": "workflow", "key": "corp-strategy.corrective-action", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
     },
     "statuses": [
-      {
-        "slug": "in-progress",
-        "title": {
-          "fa": "در جریان",
-          "en": "In progress"
-        },
-        "initial": true
-      },
-      {
-        "slug": "effectiveness-check",
-        "title": {
-          "fa": "بررسی اثربخشی",
-          "en": "Effectiveness check"
-        }
-      },
-      {
-        "slug": "completed",
-        "title": {
-          "fa": "تکمیل‌شده",
-          "en": "Completed"
-        },
-        "final": true,
-        "aside": true
-      },
-      {
-        "slug": "rejected",
-        "title": {
-          "fa": "ردشده",
-          "en": "Rejected"
-        },
-        "final": true,
-        "aside": true
-      }
+      { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" }, "initial": true },
+      { "slug": "effectiveness-check", "title": { "fa": "بررسی اثربخشی", "en": "Effectiveness check" } },
+      { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
+      { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],
     "transitions": [
       {
         "slug": "approve-in-progress",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "in-progress"
-        ],
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["in-progress"],
         "to": "effectiveness-check",
         "action": "Approve",
-        "roles": [
-          "CorpStrategy.UnitRep"
-        ]
+        "roles": ["CorpStrategy.UnitRep"]
       },
       {
         "slug": "reject-in-progress",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "in-progress"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["in-progress"],
         "to": "rejected",
         "action": "Reject",
-        "roles": [
-          "CorpStrategy.UnitRep"
-        ]
+        "roles": ["CorpStrategy.UnitRep"]
       },
       {
         "slug": "approve-effectiveness-check",
-        "title": {
-          "fa": "تأیید",
-          "en": "Approve"
-        },
-        "from": [
-          "effectiveness-check"
-        ],
+        "title": { "fa": "تأیید", "en": "Approve" },
+        "from": ["effectiveness-check"],
         "to": "completed",
         "action": "Approve",
-        "roles": [
-          "CorpStrategy.Committee"
-        ],
+        "roles": ["CorpStrategy.Committee"],
         "permission": "CorpStrategy.Approve"
       },
       {
         "slug": "reject-effectiveness-check",
-        "title": {
-          "fa": "رد",
-          "en": "Reject"
-        },
-        "from": [
-          "effectiveness-check"
-        ],
+        "title": { "fa": "رد", "en": "Reject" },
+        "from": ["effectiveness-check"],
         "to": "rejected",
         "action": "Reject",
-        "roles": [
-          "CorpStrategy.Committee"
-        ],
+        "roles": ["CorpStrategy.Committee"],
         "permission": "CorpStrategy.Approve"
       }
     ],
@@ -131,10 +58,7 @@
       "module": "CorpStrategy",
       "context": "CorrectiveAction",
       "recordType": "corp-strategy-corrective-action",
-      "stages": {
-        "in-progress": "in-progress",
-        "effectiveness-check": "effectiveness-check"
-      },
+      "stages": { "in-progress": "in-progress", "effectiveness-check": "effectiveness-check" },
       "completed": "completed",
       "rejected": "rejected",
       "returned": "in-progress",

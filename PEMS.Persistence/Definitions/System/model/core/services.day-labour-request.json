@@ -3,14 +3,8 @@
   "key": "services.day-labour-request",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "درخواست نیروی روزمزد",
-    "en": "Day-labour request"
-  },
-  "description": {
-    "en": "Day-labour request.",
-    "fa": "درخواست نیروی روزمزد."
-  },
+  "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
+  "description": { "en": "Day-labour request.", "fa": "درخواست نیروی روزمزد." },
   "payload": {
     "model": {
       "module": "services",
@@ -170,30 +164,23 @@
     },
     "sources": {
       "services.day-labour-request.day-labour-by-status": {
-        "version": 1,
         "title": { "fa": "درخواست‌های روزمزد به تفکیک وضعیت", "en": "Day-labour requests by status" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "services.day-labour-request", "groupBy": "status", "measures": [{ "name": "requests", "fn": "count" }], "filterable": ["request-date"] },
-          "permission": "services.day-labour-request.read"
-        }
+        "description": null,
+        "permission": "services.day-labour-request.read",
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "requests", "fn": "count" }],
+        "filterable": ["request-date"]
       },
       "services.day-labour-request.total-day-labour": {
-        "version": 1,
         "title": { "fa": "درخواست‌های روزمزد (کل)", "en": "Day-labour requests (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.day-labour-request",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }],
-            "where": { "is-active": true },
-            "filterable": ["request-date"]
-          },
-          "permission": "services.day-labour-request.read"
-        }
+        "description": null,
+        "permission": "services.day-labour-request.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true },
+        "filterable": ["request-date"]
       }
     }
   }

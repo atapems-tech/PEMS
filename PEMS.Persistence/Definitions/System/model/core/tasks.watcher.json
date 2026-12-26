@@ -3,10 +3,7 @@
   "key": "tasks.watcher",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ناظر وظیفه",
-    "en": "Task watcher"
-  },
+  "title": { "fa": "ناظر وظیفه", "en": "Task watcher" },
   "description": {
     "fa": "ناظران یک وظیفه روی جدول WorkItemWatchers: ناظر وظیفه را می‌بیند و از تغییرهایش باخبر می‌شود.",
     "en": "Who watches a task, on the WorkItemWatchers table: a watcher sees the task and is told about its changes."

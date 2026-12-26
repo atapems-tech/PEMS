@@ -3,132 +3,36 @@
   "key": "vdr.file",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "فایل مدرک فروشنده",
-    "en": "File of a vendor document"
-  },
+  "title": { "fa": "فایل مدرک فروشنده", "en": "File of a vendor document" },
   "description": {
     "fa": "یک فایل ذخیره‌شده‌ی رجیستر مدارک فروشندگان (فایل اصلی، برگه نظر، برگه پاسخ، پیوست نظر) روی جدول DocumentAttachments؛ کنش‌های بارگذاری رجیستر آن را می‌نویسند.",
     "en": "A stored file of the vendor document register (a main file, a comment sheet, a reply sheet, a comment attachment), on the table DocumentAttachments. It is written by the upload actions of the register."
   },
   "payload": {
-    "model": {
-      "module": "vdr",
-      "slug": "file",
-      "titleField": "file-name"
-    },
+    "model": { "module": "vdr", "slug": "file", "titleField": "file-name" },
     "storage": {
       "adopt": {
         "entity": "DocumentAttachment",
         "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
+        "same": ["document", "file-name", "file-extension", "file-path", "file-size", "mime-type"],
+        "columns": { "ai-status": "AIStatus" },
         "write": true,
-        "columns": {
-          "document": "DocumentId",
-          "file-name": "FileName",
-          "file-extension": "FileExtension",
-          "file-path": "FilePath",
-          "file-size": "FileSize",
-          "mime-type": "MimeType",
-          "ai-status": "AIStatus"
-        },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "UploadDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "UploadDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "document",
-        "type": "lookup",
-        "title": {
-          "fa": "مدرک",
-          "en": "Document"
-        },
-        "target": "vdr.item"
-      },
-      {
-        "slug": "file-name",
-        "type": "text",
-        "title": {
-          "fa": "نام فایل",
-          "en": "File name"
-        },
-        "required": true,
-        "maxLength": 260
-      },
-      {
-        "slug": "file-extension",
-        "type": "text",
-        "title": {
-          "fa": "پسوند",
-          "en": "Extension"
-        },
-        "maxLength": 20
-      },
-      {
-        "slug": "file-path",
-        "type": "text",
-        "title": {
-          "fa": "کلید ذخیره‌سازی",
-          "en": "Storage key"
-        },
-        "required": true,
-        "maxLength": 500
-      },
-      {
-        "slug": "file-size",
-        "type": "number",
-        "title": {
-          "fa": "حجم",
-          "en": "Size"
-        }
-      },
-      {
-        "slug": "mime-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع محتوا",
-          "en": "Content type"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "ai-status",
-        "type": "text",
-        "title": {
-          "fa": "وضعیت هوش مصنوعی",
-          "en": "AI status"
-        },
-        "maxLength": 50
-      }
+      { "slug": "document", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item" },
+      { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "required": true, "maxLength": 260 },
+      { "slug": "file-extension", "type": "text", "title": { "fa": "پسوند", "en": "Extension" }, "maxLength": 20 },
+      { "slug": "file-path", "type": "text", "title": { "fa": "کلید ذخیره‌سازی", "en": "Storage key" }, "required": true, "maxLength": 500 },
+      { "slug": "file-size", "type": "number", "title": { "fa": "حجم", "en": "Size" } },
+      { "slug": "mime-type", "type": "text", "title": { "fa": "نوع محتوا", "en": "Content type" }, "maxLength": 200 },
+      { "slug": "ai-status", "type": "text", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 50 }
     ],
     "access": {
-      "everyone": [
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "VDR.View"
-          },
-          {
-            "permission": "EngineeringDocuments.View"
-          }
-        ]
-      }
+      "everyone": ["create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] }
     }
   }
 }

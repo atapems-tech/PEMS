@@ -3,14 +3,8 @@
   "key": "km.interview-answer",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پاسخ مصاحبه",
-    "en": "Interview answer"
-  },
-  "description": {
-    "fa": "پاسخ مصاحبه (مدیریت دانش، SCRUM-959).",
-    "en": "Interview answer (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "پاسخ مصاحبه", "en": "Interview answer" },
+  "description": { "fa": "پاسخ مصاحبه (مدیریت دانش، SCRUM-959).", "en": "Interview answer (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -44,21 +38,13 @@
     },
     "sources": {
       "km-interview-answer-grid": {
-        "version": 1,
         "title": { "fa": "ردیف‌های پاسخ مصاحبه", "en": "Interview answer rows" },
         "description": { "fa": "ردیف‌های جدول پاسخ مصاحبه.", "en": "Grid rows of interview answer." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km.interview-answer",
-            "fields": ["interview", "question", "is-active"],
-            "search": [],
-            "sort": ["interview"],
-            "lookups": [{ "name": "interviewLabel", "field": "interview", "label": "code" }, { "name": "questionLabel", "field": "question", "label": "title" }],
-            "as": { "interviewId": "interview", "questionId": "question", "isActive": "is-active" }
-          }
-        }
+        "fields": ["interview", "question", "is-active"],
+        "search": [],
+        "sort": ["interview"],
+        "lookups": { "interviewLabel": "interview.code", "questionLabel": "question.title" },
+        "as": { "interviewId": "interview", "questionId": "question", "isActive": "is-active" }
       }
     }
   }

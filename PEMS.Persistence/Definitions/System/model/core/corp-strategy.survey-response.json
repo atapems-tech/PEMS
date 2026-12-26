@@ -3,14 +3,8 @@
   "key": "corp-strategy.survey-response",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پاسخ نظرسنجی SWOT",
-    "en": "SWOT survey answer"
-  },
-  "description": {
-    "fa": "جدول پاسخ نظرسنجی SWOT",
-    "en": "Table of swot survey answer records"
-  },
+  "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
+  "description": { "fa": "جدول پاسخ نظرسنجی SWOT", "en": "Table of swot survey answer records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

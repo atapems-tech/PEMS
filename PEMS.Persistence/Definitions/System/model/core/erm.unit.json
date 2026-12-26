@@ -3,14 +3,8 @@
   "key": "erm.unit",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "واحدهای ثبت‌کننده",
-    "en": "Registering units"
-  },
-  "description": {
-    "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.",
-    "en": "Units that own and register risks, with their specialist category."
-  },
+  "title": { "fa": "واحدهای ثبت‌کننده", "en": "Registering units" },
+  "description": { "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.", "en": "Units that own and register risks, with their specialist category." },
   "payload": {
     "model": {
       "module": "erm",

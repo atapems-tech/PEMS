@@ -3,14 +3,8 @@
   "key": "km.key-knowledge",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دانش در اختیار",
-    "en": "Knowledge held"
-  },
-  "description": {
-    "fa": "دانش در اختیار (مدیریت دانش، SCRUM-959).",
-    "en": "Knowledge held (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
+  "description": { "fa": "دانش در اختیار (مدیریت دانش، SCRUM-959).", "en": "Knowledge held (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -44,21 +38,12 @@
     },
     "sources": {
       "km-key-knowledge-grid": {
-        "version": 1,
         "title": { "fa": "ردیف‌های دانش در اختیار", "en": "Knowledge held rows" },
         "description": { "fa": "ردیف‌های جدول دانش در اختیار.", "en": "Grid rows of knowledge held." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km.key-knowledge",
-            "fields": ["key-employee", "critical-item", "note", "is-active"],
-            "search": [],
-            "sort": ["key-employee"],
-            "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "criticalItemLabel", "field": "critical-item", "label": "title" }],
-            "as": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "isActive": "is-active" }
-          }
-        }
+        "search": [],
+        "sort": ["key-employee"],
+        "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" },
+        "as": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "isActive": "is-active" }
       }
     }
   }

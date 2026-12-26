@@ -3,14 +3,8 @@
   "key": "corp-strategy.change-status",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "وضعیت تغییر استراتژی",
-    "en": "Strategy change status"
-  },
-  "description": {
-    "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک",
-    "en": "Value list table of the strategic management module"
-  },
+  "title": { "fa": "وضعیت تغییر استراتژی", "en": "Strategy change status" },
+  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -32,18 +26,12 @@
     },
     "sources": {
       "corp-strategy-change-status-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های وضعیت تغییر استراتژی", "en": "Strategy change status options" },
         "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "corp-strategy.change-status",
-            "label": "title",
-            "order": "display-order"
-          }
-        }
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "title",
+        "order": "display-order"
       }
     }
   }

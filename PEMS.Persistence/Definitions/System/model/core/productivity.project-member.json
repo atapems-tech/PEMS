@@ -3,14 +3,8 @@
   "key": "productivity.project-member",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "عضو پروژه",
-    "en": "Project member"
-  },
-  "description": {
-    "en": "Team members and tools of a project.",
-    "fa": "اعضا و ابزارهای پروژه."
-  },
+  "title": { "fa": "عضو پروژه", "en": "Project member" },
+  "description": { "en": "Team members and tools of a project.", "fa": "اعضا و ابزارهای پروژه." },
   "payload": {
     "model": {
       "module": "productivity",

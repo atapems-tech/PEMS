@@ -3,10 +3,7 @@
   "key": "erm.action",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقدام‌های تیمار",
-    "en": "Treatment actions"
-  },
+  "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
   "description": {
     "fa": "اقدام‌های برنامه‌ی تیمار با انجام‌دهنده، مسئول پیگیری، سررسید و پیشرفت.",
     "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
@@ -130,53 +127,32 @@
     ],
     "sources": {
       "erm-actions-by-state": {
-        "version": 1,
         "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "erm.action",
-            "groupBy": "action-state",
-            "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "is-active": true },
-            "as": { "actionState": "action-state" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "action-state",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+        "where": { "is-active": true },
+        "as": { "actionState": "action-state" }
       },
       "erm-actions-by-unit": {
-        "version": 1,
         "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "erm.action",
-            "groupBy": "unit",
-            "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "unitName", "field": "unit", "label": "title" }],
-            "as": { "unitId": "unit" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "unit",
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+        "where": { "is-active": true },
+        "lookups": { "unitName": "unit.title" },
+        "as": { "unitId": "unit" }
       },
       "erm-total-actions-open": {
-        "version": 1,
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "erm.action",
-            "groupBy": "action-state",
-            "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-            "where": { "action-state": "IN_PROGRESS", "is-active": true },
-            "as": { "actionState": "action-state" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "action-state",
+        "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+        "where": { "action-state": "IN_PROGRESS", "is-active": true },
+        "as": { "actionState": "action-state" }
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "corp-strategy.settings",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تنظیمات استراتژی",
-    "en": "Strategy settings"
-  },
-  "description": {
-    "fa": "جدول تنظیمات استراتژی",
-    "en": "Table of strategy settings records"
-  },
+  "title": { "fa": "تنظیمات استراتژی", "en": "Strategy settings" },
+  "description": { "fa": "جدول تنظیمات استراتژی", "en": "Table of strategy settings records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

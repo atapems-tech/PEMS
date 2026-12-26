@@ -3,14 +3,8 @@
   "key": "km.question",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پرسش‌های مصاحبه",
-    "en": "Interview questions"
-  },
-  "description": {
-    "fa": "فهرست مقادیر ماژول مدیریت دانش: پرسش‌های مصاحبه.",
-    "en": "Value list of the knowledge management module: interview questions."
-  },
+  "title": { "fa": "پرسش‌های مصاحبه", "en": "Interview questions" },
+  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: پرسش‌های مصاحبه.", "en": "Value list of the knowledge management module: interview questions." },
   "payload": {
     "model": {
       "module": "km",

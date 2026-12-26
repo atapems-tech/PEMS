@@ -3,682 +3,231 @@
   "key": "core.eng-intel",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Document intelligence",
-    "fa": "هوشمندسازی مدارک"
-  },
-  "description": {
-    "en": "Document intelligence",
-    "fa": "هوشمندسازی مدارک"
-  },
+  "title": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
+  "description": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "eng-intel",
-      "origin": {
-        "kind": "page",
-        "key": "eng-intel"
-      }
-    },
-    "menu": { "in": "sec.ai", "order": 10, "key": "ai.docintel", "title": {"en": "Document Intelligence", "fa": "هوشمندی مدرک"}, "icon": "bi-diagram-3-fill" },
+    "screen": { "module": "core", "slug": "eng-intel", "origin": { "kind": "page", "key": "eng-intel" } },
+    "menu": { "in": "sec.ai", "order": 10, "key": "ai.docintel", "title": { "en": "Document Intelligence", "fa": "هوشمندی مدرک" }, "icon": "bi-diagram-3-fill" },
     "pages": {
       "eng-intel": {
-        "version": 1,
-        "title": {
-          "en": "Document intelligence",
-          "fa": "هوشمندسازی مدارک"
-        },
-        "description": {
-          "en": "Document intelligence",
-          "fa": "هوشمندسازی مدارک"
-        },
-        "payload": {
-          "layout": "list-page",
-          "route": "eng-intel",
-          "regions": {
-            "content": [
-              {
+        "title": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
+        "parts": {
+          "content": [
+            {
+              "id": "eng-intel-counts",
+              "component": "data-grid",
+              "settings": { "pageSize": 1, "height": 90, "variant": "collapsible" },
+              "inputs": {
                 "id": "eng-intel-counts",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 1,
-                  "height": 90,
-                  "variant": "collapsible"
-                },
-                "inputs": {
-                  "id": "eng-intel-counts",
-                  "url": "/d/eng-intel-counts",
-                  "idField": "total",
-                  "columns": [
-                    {
-                      "key": "total",
-                      "width": 110,
-                      "type": "number",
-                      "header": {
-                        "en": "Total",
-                        "fa": "جمع"
-                      }
-                    },
-                    {
-                      "key": "pendingClassification",
-                      "width": 200,
-                      "type": "number",
-                      "header": {
-                        "en": "Pending classification",
-                        "fa": "در انتظار طبقه‌بندی"
-                      }
-                    },
-                    {
-                      "key": "pendingTags",
-                      "width": 160,
-                      "type": "number",
-                      "header": {
-                        "en": "Pending tags",
-                        "fa": "تگ‌های در انتظار"
-                      }
-                    },
-                    {
-                      "key": "openComments",
-                      "width": 140,
-                      "type": "number",
-                      "header": {
-                        "en": "Open comments",
-                        "fa": "نظرهای باز"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "h-stages",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-stages",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Documents by workflow stage",
-                        "fa": "مدارک بر اساس مرحله گردش"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "stages",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "stages",
-                  "url": "/d/eng-intel-stages",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "stage",
-                      "width": 220,
-                      "header": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      }
-                    },
-                    {
-                      "key": "count",
-                      "width": 100,
-                      "type": "number"
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "intro",
-                "component": "content-blocks",
-                "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
-                "inputs": {
-                  "id": "intro",
-                  "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/p/intake",
-                      "text": {
-                        "en": "AI intake queue",
-                        "fa": "صف ورودی هوشمند"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "h-pending",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "h-pending",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 6,
-                      "text": {
-                        "en": "Documents waiting for engineering review",
-                        "fa": "مدارک منتظر بازبینی مهندسی"
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "pending",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "pending",
-                  "url": "/d/eng-intel-pending",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "documentNo",
-                      "width": 160,
-                      "header": {
-                        "en": "Document No",
-                        "fa": "شماره مدرک"
-                      }
-                    },
-                    {
-                      "key": "title",
-                      "width": 300
-                    },
-                    {
-                      "key": "stage",
-                      "width": 160,
-                      "header": {
-                        "en": "Stage",
-                        "fa": "مرحله"
-                      }
-                    },
-                    {
-                      "key": "pendingClassifications",
-                      "width": 170,
-                      "type": "number",
-                      "header": {
-                        "en": "Pending Classifications",
-                        "fa": "طبقه‌بندی‌های در انتظار"
-                      }
-                    },
-                    {
-                      "key": "pendingTags",
-                      "width": 140,
-                      "type": "number",
-                      "header": {
-                        "en": "Pending tags",
-                        "fa": "تگ‌های در انتظار"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "review",
-                          "url": "/p/eng-intel-review?id={id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
+                "url": "/d/eng-intel-counts",
+                "idField": "total",
+                "columns": [
+                  { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
+                  { "key": "pendingClassification", "width": 200, "type": "number", "header": { "en": "Pending classification", "fa": "در انتظار طبقه‌بندی" } },
+                  { "key": "pendingTags", "width": 160, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
+                  { "key": "openComments", "width": 140, "type": "number", "header": { "en": "Open comments", "fa": "نظرهای باز" } }
+                ]
               }
-            ]
-          },
-          "permission": "EngineeringDocuments.View"
-        }
+            },
+            { "id": "h-stages", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents by workflow stage", "fa": "مدارک بر اساس مرحله گردش" } }] },
+            {
+              "id": "stages",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "stages",
+                "url": "/d/eng-intel-stages",
+                "idField": "id",
+                "columns": [{ "key": "stage", "width": 220, "header": { "en": "Stage", "fa": "مرحله" } }, { "key": "count", "width": 100, "type": "number" }],
+                "density": "compact"
+              }
+            },
+            {
+              "id": "intro",
+              "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+              "blocks": [{ "type": "link", "href": "/p/intake", "text": { "en": "AI intake queue", "fa": "صف ورودی هوشمند" } }]
+            },
+            {
+              "id": "h-pending",
+              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents waiting for engineering review", "fa": "مدارک منتظر بازبینی مهندسی" } }]
+            },
+            {
+              "id": "pending",
+              "component": "def:related-table",
+              "inputs": {
+                "id": "pending",
+                "url": "/d/eng-intel-pending",
+                "idField": "id",
+                "columns": [
+                  { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                  { "key": "title", "width": 300 },
+                  { "key": "stage", "width": 160, "header": { "en": "Stage", "fa": "مرحله" } },
+                  { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
+                  { "key": "pendingTags", "width": 140, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "width": 120,
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "review", "url": "/p/eng-intel-review?id={id}", "method": "get" }]
+                  }
+                ],
+                "density": "compact"
+              }
+            }
+          ]
+        },
+        "layout": "list-page",
+        "permission": "EngineeringDocuments.View"
       }
     },
     "sources": {
       "eng-intel-documents": {
-        "version": 1,
-        "title": {
-          "fa": "مدارک بر اساس مرحله‌ی بازبینی",
-          "en": "Documents by stage of the review"
-        },
-        "description": {
-          "fa": "مدارک بر اساس مرحله‌ی بازبینی",
-          "en": "Documents by stage of the review"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
+        "title": { "fa": "مدارک بر اساس مرحله‌ی بازبینی", "en": "Documents by stage of the review" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "documents.item",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.item",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "is-active": true
-            },
-            "measures": [
-              {
-                "name": "total",
-                "fn": "count"
-              },
-              {
-                "name": "Uploaded",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "Uploaded"
-                }
-              },
-              {
-                "name": "AIProcessing",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "AIProcessing"
-                }
-              },
-              {
-                "name": "Classified",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "Classified"
-                }
-              },
-              {
-                "name": "DisciplineAssigned",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "DisciplineAssigned"
-                }
-              },
-              {
-                "name": "UnderReview",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "UnderReview"
-                }
-              },
-              {
-                "name": "CommentOpen",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "CommentOpen"
-                }
-              },
-              {
-                "name": "Revision",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "Revision"
-                }
-              },
-              {
-                "name": "Approved",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "Approved"
-                }
-              },
-              {
-                "name": "KnowledgeBase",
-                "fn": "count",
-                "where": {
-                  "ai-stage": "KnowledgeBase"
-                }
-              }
-            ]
-          }
+          "where": { "is-active": true },
+          "measures": [
+            { "name": "total", "fn": "count" },
+            { "name": "Uploaded", "fn": "count", "where": { "ai-stage": "Uploaded" } },
+            { "name": "AIProcessing", "fn": "count", "where": { "ai-stage": "AIProcessing" } },
+            { "name": "Classified", "fn": "count", "where": { "ai-stage": "Classified" } },
+            { "name": "DisciplineAssigned", "fn": "count", "where": { "ai-stage": "DisciplineAssigned" } },
+            { "name": "UnderReview", "fn": "count", "where": { "ai-stage": "UnderReview" } },
+            { "name": "CommentOpen", "fn": "count", "where": { "ai-stage": "CommentOpen" } },
+            { "name": "Revision", "fn": "count", "where": { "ai-stage": "Revision" } },
+            { "name": "Approved", "fn": "count", "where": { "ai-stage": "Approved" } },
+            { "name": "KnowledgeBase", "fn": "count", "where": { "ai-stage": "KnowledgeBase" } }
+          ]
         }
       },
       "eng-intel-count-classifications": {
-        "version": 1,
-        "title": {
-          "fa": "طبقه‌بندی‌های در انتظار بازبینی",
-          "en": "Classifications waiting for the review"
-        },
-        "description": {
-          "fa": "طبقه‌بندی‌های در انتظار بازبینی",
-          "en": "Classifications waiting for the review"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
+        "title": { "fa": "طبقه‌بندی‌های در انتظار بازبینی", "en": "Classifications waiting for the review" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "ai.classification",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "ai.classification",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "review-status": "Draft"
-            },
-            "measures": [
-              {
-                "name": "pendingClassification",
-                "fn": "count"
-              }
-            ]
-          }
+          "where": { "review-status": "Draft" },
+          "measures": [{ "name": "pendingClassification", "fn": "count" }]
         }
       },
       "eng-intel-count-tags": {
-        "version": 1,
-        "title": {
-          "fa": "پیوندهای تگ در انتظار بازبینی",
-          "en": "Tag links waiting for the review"
-        },
-        "description": {
-          "fa": "پیوندهای تگ در انتظار بازبینی",
-          "en": "Tag links waiting for the review"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
+        "title": { "fa": "پیوندهای تگ در انتظار بازبینی", "en": "Tag links waiting for the review" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "documents.tag-link",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.tag-link",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "review-status": "Draft",
-              "ai-proposed": true
-            },
-            "measures": [
-              {
-                "name": "pendingTags",
-                "fn": "count"
-              }
-            ]
-          }
+          "where": { "review-status": "Draft", "ai-proposed": true },
+          "measures": [{ "name": "pendingTags", "fn": "count" }]
         }
       },
       "eng-intel-count-comments": {
-        "version": 1,
-        "title": {
-          "fa": "نظرهای باز",
-          "en": "Open comments"
-        },
-        "description": {
-          "fa": "نظرهای باز",
-          "en": "Open comments"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
+        "title": { "fa": "نظرهای باز", "en": "Open comments" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "record-aggregate",
+        "parameters": {
+          "recordType": "vdr.comment",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "vdr.comment",
-            "permission": "EngineeringDocuments.View",
-            "where": {
-              "action-status": {
-                "notIn": [
-                  "Closed",
-                  "NoActionRequired"
-                ]
-              }
-            },
-            "measures": [
-              {
-                "name": "openComments",
-                "fn": "count"
-              }
-            ]
-          }
+          "where": { "action-status": { "notIn": ["Closed", "NoActionRequired"] } },
+          "measures": [{ "name": "openComments", "fn": "count" }]
         }
       },
       "eng-intel-counts": {
-        "version": 1,
-        "title": {
-          "fa": "ارقام هوشمندی مدارک",
-          "en": "Figures of the document intelligence"
-        },
-        "description": {
-          "fa": "ارقام هوشمندی مدارک",
-          "en": "Figures of the document intelligence"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "source": "eng-intel-documents",
-            "stages": [
-              {
-                "join": {
-                  "source": "eng-intel-count-classifications",
-                  "columns": {
-                    "pendingClassification": "pendingClassification"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "eng-intel-count-tags",
-                  "columns": {
-                    "pendingTags": "pendingTags"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "join": {
-                  "source": "eng-intel-count-comments",
-                  "columns": {
-                    "openComments": "openComments"
-                  },
-                  "default": 0
-                }
-              },
-              {
-                "select": {
-                  "total": "total",
-                  "pendingClassification": "pendingClassification",
-                  "pendingTags": "pendingTags",
-                  "openComments": "openComments"
-                }
-              }
-            ]
-          }
-        }
+        "title": { "fa": "ارقام هوشمندی مدارک", "en": "Figures of the document intelligence" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-intel-documents",
+        "stages": [
+          { "join": { "source": "eng-intel-count-classifications", "columns": { "pendingClassification": "pendingClassification" }, "default": 0 } },
+          { "join": { "source": "eng-intel-count-tags", "columns": { "pendingTags": "pendingTags" }, "default": 0 } },
+          { "join": { "source": "eng-intel-count-comments", "columns": { "openComments": "openComments" }, "default": 0 } },
+          { "select": { "total": "total", "pendingClassification": "pendingClassification", "pendingTags": "pendingTags", "openComments": "openComments" } }
+        ]
       },
       "eng-intel-stages": {
-        "version": 1,
-        "title": {
-          "fa": "مدارک بر اساس مرحله گردش",
-          "en": "Documents by workflow stage"
-        },
-        "description": {
-          "fa": "مدارک بر اساس مرحله گردش",
-          "en": "Documents by workflow stage"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "rows-pipeline",
-          "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "source": "eng-intel-documents",
-            "stages": [
-              {
-                "unpivot": {
-                  "columns": [
-                    "Uploaded",
-                    "AIProcessing",
-                    "Classified",
-                    "DisciplineAssigned",
-                    "UnderReview",
-                    "CommentOpen",
-                    "Revision",
-                    "Approved",
-                    "KnowledgeBase"
-                  ],
-                  "name": "key",
-                  "value": "count"
-                }
-              },
-              {
+        "title": { "fa": "مدارک بر اساس مرحله گردش", "en": "Documents by workflow stage" },
+        "permission": "EngineeringDocuments.View",
+        "provider": "rows-pipeline",
+        "source": "eng-intel-documents",
+        "stages": [
+          {
+            "unpivot": {
+              "columns": ["Uploaded", "AIProcessing", "Classified", "DisciplineAssigned", "UnderReview", "CommentOpen", "Revision", "Approved", "KnowledgeBase"],
+              "name": "key",
+              "value": "count"
+            }
+          },
+          {
+            "texts": {
+              "stage": {
+                "of": "key",
                 "texts": {
-                  "stage": {
-                    "of": "key",
-                    "texts": {
-                      "Uploaded": {
-                        "fa": "بارگذاری‌شده",
-                        "en": "Uploaded"
-                      },
-                      "AIProcessing": {
-                        "fa": "در حال پردازش هوشمند",
-                        "en": "AI processing"
-                      },
-                      "Classified": {
-                        "fa": "طبقه‌بندی‌شده",
-                        "en": "Classified"
-                      },
-                      "DisciplineAssigned": {
-                        "fa": "دیسیپلین تعیین‌شده",
-                        "en": "Discipline assigned"
-                      },
-                      "UnderReview": {
-                        "fa": "در حال بازبینی",
-                        "en": "Under review"
-                      },
-                      "CommentOpen": {
-                        "fa": "نظر باز",
-                        "en": "Comment open"
-                      },
-                      "Revision": {
-                        "fa": "ویرایش",
-                        "en": "Revision"
-                      },
-                      "Approved": {
-                        "fa": "تأییدشده",
-                        "en": "Approved"
-                      },
-                      "KnowledgeBase": {
-                        "fa": "پایگاه دانش",
-                        "en": "Knowledge base"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                "select": {
-                  "id": "key",
-                  "stage": "stage",
-                  "count": "count"
+                  "Uploaded": { "fa": "بارگذاری‌شده", "en": "Uploaded" },
+                  "AIProcessing": { "fa": "در حال پردازش هوشمند", "en": "AI processing" },
+                  "Classified": { "fa": "طبقه‌بندی‌شده", "en": "Classified" },
+                  "DisciplineAssigned": { "fa": "دیسیپلین تعیین‌شده", "en": "Discipline assigned" },
+                  "UnderReview": { "fa": "در حال بازبینی", "en": "Under review" },
+                  "CommentOpen": { "fa": "نظر باز", "en": "Comment open" },
+                  "Revision": { "fa": "ویرایش", "en": "Revision" },
+                  "Approved": { "fa": "تأییدشده", "en": "Approved" },
+                  "KnowledgeBase": { "fa": "پایگاه دانش", "en": "Knowledge base" }
                 }
               }
-            ]
-          }
-        }
+            }
+          },
+          { "select": { "id": "key", "stage": "stage", "count": "count" } }
+        ]
       },
       "eng-intel-pending": {
-        "version": 1,
-        "title": {
-          "fa": "مدارک منتظر بازبینی مهندسی",
-          "en": "Documents waiting for engineering review"
-        },
-        "description": {
-          "fa": "مدارک منتظر بازبینی مهندسی",
-          "en": "Documents waiting for engineering review"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "fa": "مدارک منتظر بازبینی مهندسی", "en": "Documents waiting for engineering review" },
+        "permission": "EngineeringDocuments.View",
+        "parameters": {
+          "recordType": "documents.item",
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.item",
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "document-no",
-              "title",
-              {
-                "name": "ai-stage",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "exists": {
-                "model": "ai.classification",
-                "match": {
-                  "document": "id"
-                },
-                "where": {
-                  "review-status": "Draft"
-                }
-              }
+          "fields": ["id", "document-no", "title", { "name": "ai-stage", "hidden": true }],
+          "where": { "exists": { "model": "ai.classification", "match": { "document": "id" }, "where": { "review-status": "Draft" } } },
+          "sort": ["id"],
+          "counts": [
+            {
+              "name": "pendingClassifications",
+              "recordType": "ai.classification",
+              "parent": "document",
+              "on": "id",
+              "permission": "EngineeringDocuments.View",
+              "where": { "review-status": "Draft" }
             },
-            "sort": [
-              "id"
-            ],
-            "counts": [
-              {
-                "name": "pendingClassifications",
-                "recordType": "ai.classification",
-                "parent": "document",
-                "on": "id",
-                "permission": "EngineeringDocuments.View",
-                "where": {
-                  "review-status": "Draft"
-                }
-              },
-              {
-                "name": "pendingTags",
-                "recordType": "documents.tag-link",
-                "parent": "document",
-                "on": "id",
-                "permission": "EngineeringDocuments.View",
-                "where": {
-                  "review-status": "Draft",
-                  "ai-proposed": true
-                }
-              }
-            ],
-            "computed": [
-              {
-                "name": "stage",
-                "expression": "row['ai-stage']",
-                "texts": {
-                  "Uploaded": {
-                    "fa": "بارگذاری‌شده",
-                    "en": "Uploaded"
-                  },
-                  "AIProcessing": {
-                    "fa": "در حال پردازش هوشمند",
-                    "en": "AI processing"
-                  },
-                  "Classified": {
-                    "fa": "طبقه‌بندی‌شده",
-                    "en": "Classified"
-                  },
-                  "DisciplineAssigned": {
-                    "fa": "دیسیپلین تعیین‌شده",
-                    "en": "Discipline assigned"
-                  },
-                  "UnderReview": {
-                    "fa": "در حال بازبینی",
-                    "en": "Under review"
-                  },
-                  "CommentOpen": {
-                    "fa": "نظر باز",
-                    "en": "Comment open"
-                  },
-                  "Revision": {
-                    "fa": "ویرایش",
-                    "en": "Revision"
-                  },
-                  "Approved": {
-                    "fa": "تأییدشده",
-                    "en": "Approved"
-                  },
-                  "KnowledgeBase": {
-                    "fa": "پایگاه دانش",
-                    "en": "Knowledge base"
-                  }
-                }
-              }
-            ],
-            "as": {
-              "documentNo": "document-no"
+            {
+              "name": "pendingTags",
+              "recordType": "documents.tag-link",
+              "parent": "document",
+              "on": "id",
+              "permission": "EngineeringDocuments.View",
+              "where": { "review-status": "Draft", "ai-proposed": true }
             }
-          }
+          ],
+          "computed": [
+            {
+              "name": "stage",
+              "expression": "row['ai-stage']",
+              "texts": {
+                "Uploaded": { "fa": "بارگذاری‌شده", "en": "Uploaded" },
+                "AIProcessing": { "fa": "در حال پردازش هوشمند", "en": "AI processing" },
+                "Classified": { "fa": "طبقه‌بندی‌شده", "en": "Classified" },
+                "DisciplineAssigned": { "fa": "دیسیپلین تعیین‌شده", "en": "Discipline assigned" },
+                "UnderReview": { "fa": "در حال بازبینی", "en": "Under review" },
+                "CommentOpen": { "fa": "نظر باز", "en": "Comment open" },
+                "Revision": { "fa": "ویرایش", "en": "Revision" },
+                "Approved": { "fa": "تأییدشده", "en": "Approved" },
+                "KnowledgeBase": { "fa": "پایگاه دانش", "en": "Knowledge base" }
+              }
+            }
+          ],
+          "as": { "documentNo": "document-no" }
         }
       }
     }

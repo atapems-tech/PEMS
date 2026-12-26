@@ -3,14 +3,8 @@
   "key": "corp-strategy.micro-objective",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "هدف خرد",
-    "en": "Micro objective"
-  },
-  "description": {
-    "fa": "جدول هدف خرد",
-    "en": "Table of micro objective records"
-  },
+  "title": { "fa": "هدف خرد", "en": "Micro objective" },
+  "description": { "fa": "جدول هدف خرد", "en": "Table of micro objective records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -129,14 +123,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-micro-objective/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-micro-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-micro-objective/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-micro-objective", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "action",
@@ -160,11 +150,7 @@
             },
             {
               "id": "action-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "action-new",
-                "blocks": [{ "type": "link", "href": "/f/corp-strategy-action?microObjectiveId={{params.id|url}}", "text": { "fa": "جدید: اقدام", "en": "New: Action" } }]
-              }
+              "blocks": [{ "type": "link", "href": "/f/corp-strategy-action?microObjectiveId={{params.id|url}}", "text": { "fa": "جدید: اقدام", "en": "New: Action" } }]
             },
             {
               "id": "measurement",
@@ -193,17 +179,13 @@
             },
             {
               "id": "measurement-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "measurement-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-measurement?microObjectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-measurement?microObjectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: مقدار شاخص", "en": "New: Indicator value" }
+                }
+              ]
             },
             {
               "id": "corrective-action",
@@ -227,17 +209,13 @@
             },
             {
               "id": "corrective-action-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "corrective-action-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-corrective-action?microObjectiveId={{params.id|url}}",
-                    "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-corrective-action?microObjectiveId={{params.id|url}}",
+                  "text": { "fa": "جدید: اقدام اصلاحی", "en": "New: Corrective action" }
+                }
+              ]
             }
           ]
         }

@@ -3,10 +3,7 @@
   "key": "reliability.engineering-relationship",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Engineering link",
-    "fa": "ارتباط مهندسی"
-  },
+  "title": { "en": "Engineering link", "fa": "ارتباط مهندسی" },
   "description": {
     "en": "A link between two records that no column of theirs holds, such as a drawing the AI found named in another document; a person reviews it.",
     "fa": "ارتباط دو رکورد که در هیچ ستونی از آن‌ها نگه داشته نمی‌شود، مانند نقشه‌ای که هوش مصنوعی نامش را در مدرکی دیگر یافته است؛ یک نفر آن را بازبینی می‌کند."
@@ -16,17 +13,9 @@
     "storage": {
       "adopt": {
         "table": { "name": "EngineeringRelationships", "key": "EngineeringRelationshipId" },
+        "same": ["source-type", "source-id", "target-type", "target-id", "relationship-type", "confidence", "review-status"],
+        "columns": { "ai-proposed": "IsAIProposed" },
         "write": true,
-        "columns": {
-          "source-type": "SourceType",
-          "source-id": "SourceId",
-          "target-type": "TargetType",
-          "target-id": "TargetId",
-          "relationship-type": "RelationshipType",
-          "confidence": "Confidence",
-          "ai-proposed": "IsAIProposed",
-          "review-status": "ReviewStatus"
-        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },

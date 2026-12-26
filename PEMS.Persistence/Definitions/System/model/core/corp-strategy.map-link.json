@@ -3,14 +3,8 @@
   "key": "corp-strategy.map-link",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیوند نقشه‌ی استراتژی",
-    "en": "Strategy map link"
-  },
-  "description": {
-    "fa": "جدول پیوند نقشه‌ی استراتژی",
-    "en": "Table of strategy map link records"
-  },
+  "title": { "fa": "پیوند نقشه‌ی استراتژی", "en": "Strategy map link" },
+  "description": { "fa": "جدول پیوند نقشه‌ی استراتژی", "en": "Table of strategy map link records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

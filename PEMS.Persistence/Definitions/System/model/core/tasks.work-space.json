@@ -3,10 +3,7 @@
   "key": "tasks.work-space",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "فضای کاری",
-    "en": "Task space"
-  },
+  "title": { "fa": "فضای کاری", "en": "Task space" },
   "description": {
     "fa": "فضاهای مدیریت وظایف روی جدول WorkSpaces: فضای یک واحد سازمانی با اعضا، وضعیت‌ها، گذارها، انواع و اسپرینت‌ها؛ همراه با صفحه‌ی شروع، مدیریت و صفحه‌ی فضا.",
     "en": "The spaces of the task manager on the WorkSpaces table: a space of an organizational unit with its members, statuses, transitions, types and sprints; with the start page, the administration and the space page."
@@ -18,7 +15,7 @@
       "adopt": {
         "entity": "WorkSpace",
         "table": { "name": "WorkSpaces", "key": "WorkSpaceId" },
-        "columns": { "key": "Key", "name": "Name", "name-fa": "NameFa", "description": "Description", "owner-department": "OwnerDepartmentId" },
+        "same": ["key", "name", "name-fa", "description", "owner-department"],
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -348,17 +345,16 @@
         },
         "fields": [
           {
-            "name": "key",
+            "field": "key",
             "required": true,
             "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
             "helpText": { "en": "2–10 letters/digits, starting with a letter. Cannot be changed later.", "fa": "۲ تا ۱۰ حرف یا رقم، با حرف شروع شود. بعداً قابل تغییر نیست." }
           },
-          { "name": "name", "required": true },
-          { "name": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 150 },
+          { "field": "name", "required": true },
+          { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           {
-            "name": "ownerDepartmentId",
+            "field": "owner-department",
             "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "kind": "select",
             "optionsSource": {
               "kind": "provider",
               "provider": "record-options",
@@ -373,8 +369,8 @@
             "optionsArgs": {},
             "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
           },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox", "default": "true" }
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" }, "default": "true" }
         ]
       },
       "tm-update-space": {
@@ -396,19 +392,18 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
           {
-            "name": "key",
+            "field": "key",
             "readOnly": true,
             "helpText": { "en": "The key is fixed because existing task keys depend on it.", "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است." },
             "maxLength": null
           },
-          { "name": "name", "required": true },
-          { "name": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 150 },
+          { "field": "name", "required": true },
+          { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           {
-            "name": "ownerDepartmentId",
+            "field": "owner-department",
             "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "kind": "select",
             "optionsSource": {
               "kind": "provider",
               "provider": "record-options",
@@ -423,8 +418,8 @@
             "optionsArgs": {},
             "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
           },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
-          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
+          { "name": "isActive", "kind": "checkbox", "label": { "en": "Active", "fa": "فعال" } }
         ]
       },
       "tm-bulk-archive": {
@@ -659,20 +654,16 @@
             },
             {
               "id": "h-members",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "h-members",
-                "blocks": [
-                  { "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
-                      "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
-                    }
+              "blocks": [
+                { "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
+                    "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "members",
@@ -704,11 +695,7 @@
                 "density": "compact"
               }
             },
-            {
-              "id": "h-types",
-              "component": "content-blocks",
-              "inputs": { "id": "h-types", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Types", "fa": "انواع" } }] }
-            },
+            { "id": "h-types", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
             {
               "id": "types",
               "component": "def:related-table",
@@ -742,20 +729,16 @@
             },
             {
               "id": "h-statuses",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "h-statuses",
-                "blocks": [
-                  { "type": "heading", "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
-                      "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
-                    }
+              "blocks": [
+                { "type": "heading", "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
+                    "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "statuses",
@@ -790,20 +773,16 @@
             },
             {
               "id": "h-transitions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "h-transitions",
-                "blocks": [
-                  { "type": "heading", "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Plain status changes only. Formal approvals use the workflow platform.",
-                      "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."
-                    }
+              "blocks": [
+                { "type": "heading", "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Plain status changes only. Formal approvals use the workflow platform.",
+                    "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "transitions",
@@ -1158,19 +1137,15 @@
             },
             {
               "id": "board-hint",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "board-hint",
-                "blocks": [
-                  {
-                    "type": "text",
-                    "text": {
-                      "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted.",
-                      "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند."
-                    }
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": {
+                    "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted.",
+                    "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند."
                   }
-                ]
-              }
+                }
+              ]
             },
             {
               "id": "board",

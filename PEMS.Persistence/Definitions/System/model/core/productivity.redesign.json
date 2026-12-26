@@ -3,10 +3,7 @@
   "key": "productivity.redesign",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نامزد بازطراحی",
-    "en": "Redesign candidate"
-  },
+  "title": { "fa": "نامزد بازطراحی", "en": "Redesign candidate" },
   "description": {
     "en": "Candidate processes scored on five criteria; the highest totals become projects or redesign work.",
     "fa": "فرآیندهای نامزد با پنج معیار نمره می‌گیرند؛ بیشترین جمع‌ها پروژه یا بازطراحی می‌شوند."

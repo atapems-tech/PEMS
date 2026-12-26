@@ -3,14 +3,8 @@
   "key": "corp-strategy.strategy-type",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نوع استراتژی",
-    "en": "Strategy type"
-  },
-  "description": {
-    "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک",
-    "en": "Value list table of the strategic management module"
-  },
+  "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
+  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -32,18 +26,12 @@
     },
     "sources": {
       "corp-strategy-strategy-type-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های نوع استراتژی", "en": "Strategy type options" },
         "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "corp-strategy.strategy-type",
-            "label": "title",
-            "order": "display-order"
-          }
-        }
+        "kind": "provider",
+        "provider": "record-options",
+        "label": "title",
+        "order": "display-order"
       }
     }
   }

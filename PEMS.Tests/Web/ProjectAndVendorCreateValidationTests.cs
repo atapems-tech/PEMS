@@ -46,6 +46,6 @@ public class ProjectAndVendorCreateValidationTests
     public void SCRUM558_A_code_that_exists_is_refused_on_create_and_edit(string action)
     {
         var unique = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("action", action)["parameters"]!["unique"]!.AsArray();
-        Assert.Contains(unique, u => u!["fields"]!.AsArray().Select(f => (string)f!).SequenceEqual(["ProjectCode"]));
+        Assert.Contains(unique, u => u!["fields"]!.AsArray().Select(f => (string)f!).SequenceEqual(["project-code"]));
     }
 }

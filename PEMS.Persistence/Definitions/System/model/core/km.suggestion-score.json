@@ -3,14 +3,8 @@
   "key": "km.suggestion-score",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "امتیاز پیشنهاد",
-    "en": "Suggestion score"
-  },
-  "description": {
-    "fa": "امتیاز پیشنهاد (مدیریت دانش، SCRUM-966).",
-    "en": "Suggestion score (knowledge management, SCRUM-966)."
-  },
+  "title": { "fa": "امتیاز پیشنهاد", "en": "Suggestion score" },
+  "description": { "fa": "امتیاز پیشنهاد (مدیریت دانش، SCRUM-966).", "en": "Suggestion score (knowledge management, SCRUM-966)." },
   "payload": {
     "model": {
       "module": "km",
@@ -62,21 +56,12 @@
     },
     "sources": {
       "km-suggestion-score-grid": {
-        "version": 1,
         "title": { "fa": "ردیف‌های امتیاز پیشنهاد", "en": "Suggestion score rows" },
         "description": { "fa": "ردیف‌های جدول امتیاز پیشنهاد.", "en": "Grid rows of suggestion score." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km.suggestion-score",
-            "fields": ["suggestion", "criterion", "score", "comment", "is-active"],
-            "search": [],
-            "sort": ["suggestion"],
-            "lookups": [{ "name": "suggestionLabel", "field": "suggestion", "label": "title" }, { "name": "criterionLabel", "field": "criterion", "label": "title" }],
-            "as": { "suggestionId": "suggestion", "criterionId": "criterion", "isActive": "is-active" }
-          }
-        }
+        "search": [],
+        "sort": ["suggestion"],
+        "lookups": { "suggestionLabel": "suggestion.title", "criterionLabel": "criterion.title" },
+        "as": { "suggestionId": "suggestion", "criterionId": "criterion", "isActive": "is-active" }
       }
     }
   }

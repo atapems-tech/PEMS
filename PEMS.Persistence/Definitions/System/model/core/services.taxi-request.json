@@ -3,14 +3,8 @@
   "key": "services.taxi-request",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "درخواست آژانس",
-    "en": "Taxi request"
-  },
-  "description": {
-    "en": "Taxi request.",
-    "fa": "درخواست آژانس."
-  },
+  "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
+  "description": { "en": "Taxi request.", "fa": "درخواست آژانس." },
   "payload": {
     "model": {
       "module": "services",
@@ -160,14 +154,13 @@
     },
     "sources": {
       "services.taxi-request.total-taxi-requests": {
-        "version": 1,
         "title": { "fa": "درخواست‌های آژانس (کل)", "en": "Taxi requests (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "services.taxi-request", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
-          "permission": "services.taxi-request.read"
-        }
+        "description": null,
+        "permission": "services.taxi-request.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "erm.level",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "سطح ریسک",
-    "en": "Risk levels"
-  },
-  "description": {
-    "fa": "فهرست مقادیر: سطح ریسک.",
-    "en": "Value list: Risk levels."
-  },
+  "title": { "fa": "سطح ریسک", "en": "Risk levels" },
+  "description": { "fa": "فهرست مقادیر: سطح ریسک.", "en": "Value list: Risk levels." },
   "payload": {
     "model": {
       "module": "erm",
@@ -32,10 +26,12 @@
     },
     "sources": {
       "erm-level-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های سطح ریسک", "en": "Risk levels options" },
         "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "erm.level", "value": "code", "label": "title" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "code",
+        "label": "title"
       }
     }
   }

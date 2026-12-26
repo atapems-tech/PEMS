@@ -3,10 +3,7 @@
   "key": "services.report",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گزارش خدمات و پشتیبانی",
-    "en": "Services and support report"
-  },
+  "title": { "fa": "گزارش خدمات و پشتیبانی", "en": "Services and support report" },
   "payload": {
     "screen": {
       "module": "services",

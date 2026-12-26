@@ -3,14 +3,8 @@
   "key": "corp-strategy.cycle",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دوره‌ی برنامه‌ریزی",
-    "en": "Planning cycle"
-  },
-  "description": {
-    "fa": "جدول دوره‌ی برنامه‌ریزی",
-    "en": "Table of planning cycle records"
-  },
+  "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
+  "description": { "fa": "جدول دوره‌ی برنامه‌ریزی", "en": "Table of planning cycle records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -212,14 +206,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-cycle/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-cycle/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "factor",
@@ -244,11 +234,7 @@
             },
             {
               "id": "factor-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "factor-new",
-                "blocks": [{ "type": "link", "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
-              }
+              "blocks": [{ "type": "link", "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
             }
           ]
         }

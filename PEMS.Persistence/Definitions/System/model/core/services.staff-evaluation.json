@@ -3,14 +3,8 @@
   "key": "services.staff-evaluation",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی",
-    "en": "Service-staff monthly evaluation"
-  },
-  "description": {
-    "en": "Service-staff monthly evaluation.",
-    "fa": "ارزیابی ماهانه‌ی نیروی خدماتی."
-  },
+  "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
+  "description": { "en": "Service-staff monthly evaluation.", "fa": "ارزیابی ماهانه‌ی نیروی خدماتی." },
   "payload": {
     "model": {
       "module": "services",
@@ -169,14 +163,13 @@
     },
     "sources": {
       "services.staff-evaluation.total-staff-evaluations": {
-        "version": 1,
         "title": { "fa": "ارزیابی‌های نیروها (کل)", "en": "Staff evaluations (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "services.staff-evaluation", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
-          "permission": "services.staff-evaluation.read"
-        }
+        "description": null,
+        "permission": "services.staff-evaluation.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       }
     }
   }

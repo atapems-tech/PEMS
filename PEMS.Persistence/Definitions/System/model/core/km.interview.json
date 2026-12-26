@@ -3,14 +3,8 @@
   "key": "km.interview",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مصاحبه‌ی دانش ضمنی",
-    "en": "Tacit knowledge interview"
-  },
-  "description": {
-    "fa": "مصاحبه‌ی دانش ضمنی (مدیریت دانش، SCRUM-959).",
-    "en": "Tacit knowledge interview (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
+  "description": { "fa": "مصاحبه‌ی دانش ضمنی (مدیریت دانش، SCRUM-959).", "en": "Tacit knowledge interview (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -150,15 +144,11 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
-                  { "type": "link", "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
+                { "type": "link", "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "km-interview-answer",

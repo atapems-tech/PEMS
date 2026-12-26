@@ -3,14 +3,8 @@
   "key": "services.staff-criterion",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "معیارهای ارزیابی نیروی خدماتی",
-    "en": "Service-staff evaluation criteria"
-  },
-  "description": {
-    "en": "Service-staff evaluation criteria.",
-    "fa": "معیارهای ارزیابی نیروی خدماتی."
-  },
+  "title": { "fa": "معیارهای ارزیابی نیروی خدماتی", "en": "Service-staff evaluation criteria" },
+  "description": { "en": "Service-staff evaluation criteria.", "fa": "معیارهای ارزیابی نیروی خدماتی." },
   "payload": {
     "model": {
       "module": "services",

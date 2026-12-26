@@ -3,14 +3,8 @@
   "key": "productivity.standardization",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اقدام استانداردسازی",
-    "en": "Standardization action"
-  },
-  "description": {
-    "en": "Updated documents, training and the six-month sustainability check of a project.",
-    "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه."
-  },
+  "title": { "fa": "اقدام استانداردسازی", "en": "Standardization action" },
+  "description": { "en": "Updated documents, training and the six-month sustainability check of a project.", "fa": "به‌روزرسانی مدارک، آموزش و پایش پایداری شش‌ماهه‌ی پروژه." },
   "payload": {
     "model": {
       "module": "productivity",

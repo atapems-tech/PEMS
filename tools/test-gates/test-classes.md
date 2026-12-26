@@ -4,8 +4,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 352 | 2562 |
-| source-scan | 98 | 737 |
+| free | 353 | 2570 |
+| source-scan | 97 | 729 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
 | sql | 39 | 188 |
@@ -279,6 +279,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ReliabilityShippedTests.cs | ReliabilityShippedTests | 14 |
 | free | Definitions/ReplenishmentSendShippedTests.cs | ReplenishmentSendShippedTests | 3 |
 | free | Definitions/ReplenishmentShippedTests.cs | ReplenishmentShippedTests | 21 |
+| free | Definitions/ReportPagesShippedTests.cs | ReportPagesShippedTests | 8 |
 | free | Definitions/RichTextFieldTests.cs | RichTextFieldTests | 10 |
 | free | Definitions/RouteTableTests.cs | RouteTableTests | 14 |
 | free | Definitions/RowAccessConfidentialTests.cs | RowAccessConfidentialTests | 7 |
@@ -531,7 +532,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/RecordSearchTests.cs | RecordSearchTests | 3 |
 | source-scan | Definitions/RecordTransactionTests.cs | RecordTransactionTests | 1 |
 | source-scan | Definitions/ReferenceDataOwnerTableTests.cs | ReferenceDataOwnerTableTests | 2 |
-| source-scan | Definitions/ReportPagesShippedTests.cs | ReportPagesShippedTests | 8 |
 | source-scan | Definitions/ShippedApprovalFlowsTests.cs | ShippedApprovalFlowsTests | 4 |
 | source-scan | Definitions/SlugTests.cs | SlugTests | 17 |
 | source-scan | Definitions/TasksPlatformLeftoversShippedTests.cs | TasksPlatformLeftoversShippedTests | 4 |

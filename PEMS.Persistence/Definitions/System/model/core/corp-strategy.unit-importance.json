@@ -3,14 +3,8 @@
   "key": "corp-strategy.unit-importance",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اهمیت هدف از دید واحد",
-    "en": "Objective importance by unit"
-  },
-  "description": {
-    "fa": "جدول اهمیت هدف از دید واحد",
-    "en": "Table of objective importance by unit records"
-  },
+  "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
+  "description": { "fa": "جدول اهمیت هدف از دید واحد", "en": "Table of objective importance by unit records" },
   "payload": {
     "model": {
       "module": "corp-strategy",

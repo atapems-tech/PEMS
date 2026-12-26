@@ -3,14 +3,8 @@
   "key": "corp-strategy.unit-strategy",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "استراتژی واحد",
-    "en": "Unit strategy"
-  },
-  "description": {
-    "fa": "جدول استراتژی واحد",
-    "en": "Table of unit strategy records"
-  },
+  "title": { "fa": "استراتژی واحد", "en": "Unit strategy" },
+  "description": { "fa": "جدول استراتژی واحد", "en": "Table of unit strategy records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -185,14 +179,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-unit-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-unit-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-unit-strategy/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-unit-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "micro-objective",
@@ -215,17 +205,13 @@
             },
             {
               "id": "micro-objective-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "micro-objective-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-micro-objective?unitStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-micro-objective?unitStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" }
+                }
+              ]
             },
             {
               "id": "risk-notice",
@@ -247,17 +233,13 @@
             },
             {
               "id": "risk-notice-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "risk-notice-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-risk-notice?unitStrategyId={{params.id|url}}",
-                    "text": { "fa": "جدید: اعلام برنامه به ریسک", "en": "New: Programme risk notice" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-risk-notice?unitStrategyId={{params.id|url}}",
+                  "text": { "fa": "جدید: اعلام برنامه به ریسک", "en": "New: Programme risk notice" }
+                }
+              ]
             }
           ]
         },

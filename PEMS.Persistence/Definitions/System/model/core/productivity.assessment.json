@@ -3,10 +3,7 @@
   "key": "productivity.assessment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "خودارزیابی معیار",
-    "en": "Criterion self-assessment"
-  },
+  "title": { "fa": "خودارزیابی معیار", "en": "Criterion self-assessment" },
   "description": {
     "en": "EFQM 2025 self-assessment of one criterion with RADAR attribute scores (form F17).",
     "fa": "خودارزیابی یک معیار EFQM 2025 با نمره‌ی ویژگی‌های RADAR (فرم F17)."
@@ -251,53 +248,32 @@
     },
     "sources": {
       "productivity.assessment.by-criterion": {
-        "version": 1,
         "title": { "en": "Self-assessment score by criterion", "fa": "امتیاز خودارزیابی به تفکیک معیار" },
         "description": { "en": "Self-assessment score by criterion (dashboard).", "fa": "امتیاز خودارزیابی به تفکیک معیار (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.assessment.read",
-          "parameters": {
-            "recordType": "productivity.assessment",
-            "groupBy": "criterion",
-            "measures": [{ "name": "finalPct", "fn": "avg", "field": "final-pct" }, { "name": "points", "fn": "sum", "field": "points" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "criterionName", "field": "criterion" }]
-          }
-        }
+        "permission": "productivity.assessment.read",
+        "provider": "record-aggregate",
+        "groupBy": "criterion",
+        "measures": [{ "name": "finalPct", "fn": "avg", "field": "final-pct" }, { "name": "points", "fn": "sum", "field": "points" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "criterionName", "field": "criterion" }]
       },
       "productivity.assessment.heat": {
-        "version": 1,
         "title": { "en": "Self-assessment score by criterion and period", "fa": "امتیاز خودارزیابی به تفکیک معیار و دوره" },
         "description": { "en": "Average final score % per EFQM criterion and period (heat map).", "fa": "میانگین درصد امتیاز نهایی هر معیار EFQM در هر دوره (نقشه‌ی حرارتی)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.assessment.read",
-          "parameters": {
-            "recordType": "productivity.assessment",
-            "groupBy": ["criterion", "period"],
-            "measures": [{ "name": "score", "fn": "avg", "field": "final-pct" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "criterionName", "field": "criterion" }]
-          }
-        }
+        "permission": "productivity.assessment.read",
+        "provider": "record-aggregate",
+        "groupBy": ["criterion", "period"],
+        "measures": [{ "name": "score", "fn": "avg", "field": "final-pct" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "criterionName", "field": "criterion" }]
       },
       "productivity.assessment.total": {
-        "version": 1,
         "title": { "en": "Self-assessment total", "fa": "جمع امتیاز خودارزیابی" },
         "description": { "en": "Total score out of 1000 per assessment period: the sum of the criterion points.", "fa": "جمع امتیاز از ۱۰۰۰ در هر دوره: مجموع امتیاز معیارها." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.assessment.read",
-          "parameters": {
-            "recordType": "productivity.assessment",
-            "groupBy": "period",
-            "measures": [{ "name": "total", "fn": "sum", "field": "points" }, { "name": "criteria", "fn": "count" }]
-          }
-        }
+        "permission": "productivity.assessment.read",
+        "provider": "record-aggregate",
+        "groupBy": "period",
+        "measures": [{ "name": "total", "fn": "sum", "field": "points" }, { "name": "criteria", "fn": "count" }]
       }
     }
   }

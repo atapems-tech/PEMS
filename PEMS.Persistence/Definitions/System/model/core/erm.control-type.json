@@ -3,14 +3,8 @@
   "key": "erm.control-type",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نوع کنترل",
-    "en": "Control types"
-  },
-  "description": {
-    "fa": "فهرست مقادیر: نوع کنترل.",
-    "en": "Value list: Control types."
-  },
+  "title": { "fa": "نوع کنترل", "en": "Control types" },
+  "description": { "fa": "فهرست مقادیر: نوع کنترل.", "en": "Value list: Control types." },
   "payload": {
     "model": {
       "module": "erm",
@@ -32,10 +26,12 @@
     },
     "sources": {
       "erm-control-type-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های نوع کنترل", "en": "Control types options" },
         "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "erm.control-type", "value": "code", "label": "title" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "code",
+        "label": "title"
       }
     }
   }

@@ -3,10 +3,7 @@
   "key": "km.session",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "جلسه‌های تسهیم دانش",
-    "en": "Knowledge-sharing sessions"
-  },
+  "title": { "fa": "جلسه‌های تسهیم دانش", "en": "Knowledge-sharing sessions" },
   "description": {
     "fa": "جلسه‌ی تسهیم دانش روی یک جلسه‌ی موجود: برنامه، ارائه‌دهنده، شرکت‌کنندگان، گزارش و اقدام‌ها. جدول جلسه‌ی دوم ساخته نمی‌شود.",
     "en": "A knowledge-sharing session over an existing meeting: programme, presenter, attendees, report and actions. No second meeting table."

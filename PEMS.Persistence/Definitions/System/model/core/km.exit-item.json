@@ -3,14 +3,8 @@
   "key": "km.exit-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "بند چک‌لیست خروج",
-    "en": "Exit checklist item"
-  },
-  "description": {
-    "fa": "بند چک‌لیست خروج (مدیریت دانش، SCRUM-959).",
-    "en": "Exit checklist item (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "بند چک‌لیست خروج", "en": "Exit checklist item" },
+  "description": { "fa": "بند چک‌لیست خروج (مدیریت دانش، SCRUM-959).", "en": "Exit checklist item (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -52,21 +46,12 @@
     },
     "sources": {
       "km-exit-item-grid": {
-        "version": 1,
         "title": { "fa": "ردیف‌های بند چک‌لیست خروج", "en": "Exit checklist item rows" },
         "description": { "fa": "ردیف‌های جدول بند چک‌لیست خروج.", "en": "Grid rows of exit checklist item." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "km.exit-item",
-            "fields": ["key-employee", "check", "done", "confirmed-by", "confirmed-on", "is-active"],
-            "search": [],
-            "sort": ["key-employee"],
-            "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "checkLabel", "field": "check", "label": "title" }],
-            "as": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on", "isActive": "is-active" }
-          }
-        }
+        "search": [],
+        "sort": ["key-employee"],
+        "lookups": { "keyEmployeeLabel": "key-employee.code", "checkLabel": "check.title" },
+        "as": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on", "isActive": "is-active" }
       }
     }
   }

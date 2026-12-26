@@ -3,14 +3,8 @@
   "key": "productivity.program-step",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "گام برنامه",
-    "en": "Program step"
-  },
-  "description": {
-    "en": "Kotter steps 4 to 8 of a program.",
-    "fa": "گام‌های ۴ تا ۸ کاتر در برنامه."
-  },
+  "title": { "fa": "گام برنامه", "en": "Program step" },
+  "description": { "en": "Kotter steps 4 to 8 of a program.", "fa": "گام‌های ۴ تا ۸ کاتر در برنامه." },
   "payload": {
     "model": {
       "module": "productivity",

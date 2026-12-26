@@ -3,10 +3,7 @@
   "key": "erm.limits",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "حدهای ریسک سازمانی",
-    "en": "Enterprise risk limits"
-  },
+  "title": { "fa": "حدهای ریسک سازمانی", "en": "Enterprise risk limits" },
   "description": {
     "fa": "امتیازی که نتیجه‌ی هر ممیزی ریسک را می‌دهد. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود. مقدار تازه از ذخیره‌ی بعدی هر ممیزی اثر می‌کند.",
     "en": "The score that gives the result of a risk audit. One row; until it is saved these defaults apply. A new value counts from the next save of each audit."

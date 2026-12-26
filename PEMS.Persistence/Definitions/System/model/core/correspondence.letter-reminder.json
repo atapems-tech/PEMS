@@ -3,10 +3,7 @@
   "key": "correspondence.letter-reminder",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "یادآور نامه",
-    "en": "Letter reminder"
-  },
+  "title": { "fa": "یادآور نامه", "en": "Letter reminder" },
   "description": {
     "fa": "یادآورهای شخصی نامه (جدول LetterReminders)؛ هر کس فقط یادآورهای خودش را می‌بیند و در زمانِ تعیین‌شده یک اعلان می‌گیرد.",
     "en": "The personal reminders of letters (the LetterReminders table); each person sees only their own and gets one notification at the chosen time."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "LetterReminder",
         "table": { "name": "LetterReminders", "key": "LetterReminderId" },
-        "columns": { "letter": "LetterId", "owner": "OwnerUserId", "remind-at": "RemindAt", "note": "Note", "is-done": "IsDone", "notified-at": "NotifiedDate" },
+        "same": ["letter", "remind-at", "note", "is-done"],
+        "columns": { "owner": "OwnerUserId", "notified-at": "NotifiedDate" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -86,21 +84,17 @@
             {
               "as": "reminder",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "correspondence.letter-reminder",
-                "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" },
-                "defaults": { "owner": "$userId", "is-done": false }
-              },
+              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } },
               "values": { "id": "literal:" }
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "remindAt", "label": { "en": "Remind me at", "fa": "زمان یادآوری" }, "kind": "dateTime", "required": true },
+          { "field": "letter", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "remind-at", "label": { "en": "Remind me at", "fa": "زمان یادآوری" } },
           "note"
-        ],
-        "columns": 1
+        ]
       }
     },
     "views": {
@@ -208,9 +202,8 @@
               {
                 "handler": "record.update",
                 "parameters": {
-                  "recordType": "correspondence.letter-reminder",
-                  "map": { "done": "is-done" },
-                  "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }]
+                  "deny": [{ "when": "row['is-done'] == true", "message": { "fa": "یادآور از قبل انجام شده است.", "en": "The reminder is already done." } }],
+                  "map": { "done": "is-done" }
                 },
                 "values": { "done": "literal:true" }
               }

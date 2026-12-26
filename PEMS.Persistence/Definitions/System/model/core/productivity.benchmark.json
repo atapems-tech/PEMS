@@ -3,10 +3,7 @@
   "key": "productivity.benchmark",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "هم‌طرازی",
-    "en": "Benchmarking"
-  },
+  "title": { "fa": "هم‌طرازی", "en": "Benchmarking" },
   "description": {
     "en": "Benchmarking plan and report (form F16). Confidential data of the host is never recorded.",
     "fa": "برنامه و گزارش هم‌طرازی (فرم F16). داده‌ی محرمانه‌ی میزبان ثبت نمی‌شود."

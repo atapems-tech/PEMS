@@ -12,8 +12,24 @@
     "model": { "module": "vdr", "slug": "settings", "singleton": true },
     "menu": { "in": "admin.sub.settings", "order": 90 },
     "fields": [
-      { "slug": "comment-working-days", "type": "number", "title": { "fa": "مهلت نظر پیمانکار (روز کاری)", "en": "Contractor comment due after (working days)" }, "required": true, "min": 1, "max": 366, "default": 10 },
-      { "slug": "return-working-days", "type": "number", "title": { "fa": "مهلت بازگشت به فروشنده (روز کاری)", "en": "Return to vendor due after (working days)" }, "required": true, "min": 1, "max": 366, "default": 15 }
+      {
+        "slug": "comment-working-days",
+        "type": "number",
+        "title": { "fa": "مهلت نظر پیمانکار (روز کاری)", "en": "Contractor comment due after (working days)" },
+        "required": true,
+        "min": 1,
+        "max": 366,
+        "default": 10
+      },
+      {
+        "slug": "return-working-days",
+        "type": "number",
+        "title": { "fa": "مهلت بازگشت به فروشنده (روز کاری)", "en": "Return to vendor due after (working days)" },
+        "required": true,
+        "min": 1,
+        "max": 366,
+        "default": 15
+      }
     ]
   }
 }

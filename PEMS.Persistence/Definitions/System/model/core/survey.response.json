@@ -3,14 +3,8 @@
   "key": "survey.response",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پاسخ‌های نظرسنجی",
-    "en": "Survey responses"
-  },
-  "description": {
-    "en": "Survey responses.",
-    "fa": "پاسخ‌های نظرسنجی."
-  },
+  "title": { "fa": "پاسخ‌های نظرسنجی", "en": "Survey responses" },
+  "description": { "en": "Survey responses.", "fa": "پاسخ‌های نظرسنجی." },
   "payload": {
     "model": {
       "module": "survey",
@@ -162,19 +156,13 @@
     },
     "sources": {
       "survey.response.by-campaign": {
-        "version": 1,
         "title": { "fa": "پاسخ‌های نظرسنجی به تفکیک دوره", "en": "Survey responses by campaign" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "survey.response.read",
-          "parameters": {
-            "recordType": "survey.response",
-            "groupBy": "campaign",
-            "measures": [{ "name": "responses", "fn": "count" }],
-            "lookups": [{ "name": "campaignName", "field": "campaign", "label": "title" }]
-          }
-        }
+        "description": null,
+        "permission": "survey.response.read",
+        "provider": "record-aggregate",
+        "groupBy": "campaign",
+        "measures": [{ "name": "responses", "fn": "count" }],
+        "lookups": { "campaignName": "campaign.title" }
       }
     }
   }

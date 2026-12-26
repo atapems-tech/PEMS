@@ -3,10 +3,7 @@
   "key": "productivity.change-need",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نیاز به تغییر",
-    "en": "Change need"
-  },
+  "title": { "fa": "نیاز به تغییر", "en": "Change need" },
   "description": {
     "en": "A change that a project, program, strategic action or risk needs: recorded and referred here, decided in change management.",
     "fa": "تغییری که پروژه، برنامه، اقدام استراتژیک یا ریسک لازم دارد: این‌جا ثبت و ارجاع و در مدیریت تغییر تصمیم‌گیری می‌شود."
@@ -147,32 +144,23 @@
     },
     "sources": {
       "productivity.change-need.by-status": {
-        "version": 1,
         "title": { "en": "Change needs by status", "fa": "نیازهای تغییر به تفکیک وضعیت" },
         "description": { "en": "Change needs by status (dashboard).", "fa": "نیازهای تغییر به تفکیک وضعیت (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.change-need.read",
-          "parameters": {
-            "recordType": "productivity.change-need",
-            "groupBy": "status",
-            "measures": [{ "name": "changes", "fn": "count" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "statusName", "field": "status" }]
-          }
-        }
+        "permission": "productivity.change-need.read",
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "changes", "fn": "count" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "statusName", "field": "status" }]
       },
       "productivity.change-need.total": {
-        "version": 1,
         "title": { "en": "Change need count", "fa": "تعداد نیازهای تغییر" },
         "description": { "en": "Change need count (dashboard).", "fa": "تعداد نیازهای تغییر (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.change-need.read",
-          "parameters": { "recordType": "productivity.change-need", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "permission": "productivity.change-need.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "erm.declaration-result",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "نتیجه‌ی اعلام برنامه",
-    "en": "Programme declaration result"
-  },
-  "description": {
-    "fa": "فهرست مقادیر: نتیجه‌ی اعلام برنامه.",
-    "en": "Value list: Programme declaration result."
-  },
+  "title": { "fa": "نتیجه‌ی اعلام برنامه", "en": "Programme declaration result" },
+  "description": { "fa": "فهرست مقادیر: نتیجه‌ی اعلام برنامه.", "en": "Value list: Programme declaration result." },
   "payload": {
     "model": {
       "module": "erm",
@@ -32,10 +26,12 @@
     },
     "sources": {
       "erm-declaration-result-options": {
-        "version": 1,
         "title": { "fa": "گزینه‌های نتیجه‌ی اعلام برنامه", "en": "Programme declaration result options" },
         "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "erm.declaration-result", "value": "code", "label": "title" } }
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "code",
+        "label": "title"
       }
     }
   }

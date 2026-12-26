@@ -3,26 +3,13 @@
   "key": "corp-strategy",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مدیریت استراتژیک",
-    "en": "Strategic management"
-  },
+  "title": { "fa": "مدیریت استراتژیک", "en": "Strategic management" },
   "description": {
     "fa": "روشن یا خاموش بودن ماژول مدیریت استراتژیک در این نصب. با enabled برابر false همه‌ی تعریف‌هایی که کلیدشان با «corp-strategy-» شروع می‌شود پنهان می‌شوند و چیزی حذف نمی‌شود.",
     "en": "Whether the Strategic management module is switched on in this installation. With enabled false every definition whose key starts with \"corp-strategy-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": {
-      "slug": "corp-strategy",
-      "enabled": true,
-      "origin": {
-        "kind": "module",
-        "key": "corp-strategy",
-        "props": [
-          "enabled"
-        ]
-      }
-    },
+    "module": { "slug": "corp-strategy", "enabled": true, "origin": { "kind": "module", "key": "corp-strategy", "props": ["enabled"] } },
     "contents": {
       "models": [
         "corp-strategy.action",
@@ -71,23 +58,11 @@
         "corp-strategy.unit-importance",
         "corp-strategy.unit-strategy"
       ],
-      "flows": [
-        "corp-strategy.corrective-action",
-        "corp-strategy.macro-strategy",
-        "corp-strategy.objective",
-        "corp-strategy.unit-strategy"
-      ],
-      "screens": [
-        "corp-strategy.dashboard",
-        "corp-strategy.map",
-        "corp-strategy.value-lists"
-      ]
+      "flows": ["corp-strategy.corrective-action", "corp-strategy.macro-strategy", "corp-strategy.objective", "corp-strategy.unit-strategy"],
+      "screens": ["corp-strategy.dashboard", "corp-strategy.map", "corp-strategy.value-lists"]
     },
     "menu": {
-      "title": {
-        "en": "Strategic management",
-        "fa": "مدیریت استراتژیک"
-      },
+      "title": { "en": "Strategic management", "fa": "مدیریت استراتژیک" },
       "icon": "bi-compass",
       "order": 910,
       "hidden": true,
@@ -96,50 +71,29 @@
           "key": "corp-strategy-direction",
           "kind": "subheading",
           "order": 10,
-          "title": {
-            "en": "Direction and macro strategies",
-            "fa": "ارکان و استراتژی‌های کلان"
-          },
+          "title": { "en": "Direction and macro strategies", "fa": "ارکان و استراتژی‌های کلان" },
           "icon": "bi-flag"
         },
         {
           "key": "corp-strategy-analysis",
           "kind": "subheading",
           "order": 20,
-          "title": {
-            "en": "Stakeholders and SWOT",
-            "fa": "ذی‌نفعان و تحلیل SWOT"
-          },
+          "title": { "en": "Stakeholders and SWOT", "fa": "ذی‌نفعان و تحلیل SWOT" },
           "icon": "bi-grid"
         },
         {
           "key": "corp-strategy-scorecard",
           "kind": "subheading",
           "order": 30,
-          "title": {
-            "en": "Scorecard and map",
-            "fa": "کارت امتیازی و نقشه"
-          },
+          "title": { "en": "Scorecard and map", "fa": "کارت امتیازی و نقشه" },
           "icon": "bi-bullseye"
         },
-        {
-          "key": "corp-strategy-units",
-          "kind": "subheading",
-          "order": 40,
-          "title": {
-            "en": "Unit programmes",
-            "fa": "برنامه‌های واحدها"
-          },
-          "icon": "bi-diagram-3"
-        },
+        { "key": "corp-strategy-units", "kind": "subheading", "order": 40, "title": { "en": "Unit programmes", "fa": "برنامه‌های واحدها" }, "icon": "bi-diagram-3" },
         {
           "key": "corp-strategy-monitoring",
           "kind": "subheading",
           "order": 50,
-          "title": {
-            "en": "Monitoring and corrective action",
-            "fa": "پایش و اقدام اصلاحی"
-          },
+          "title": { "en": "Monitoring and corrective action", "fa": "پایش و اقدام اصلاحی" },
           "icon": "bi-graph-up"
         }
       ]
@@ -147,89 +101,23 @@
     "permissions": {
       "corp-strategy-access": {
         "version": 1,
-        "title": {
-          "fa": "دسترسی‌های مدیریت استراتژیک",
-          "en": "Strategic management access"
-        },
-        "description": {
-          "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول",
-          "en": "Permissions, roles and default grants of the module"
-        },
+        "title": { "fa": "دسترسی‌های مدیریت استراتژیک", "en": "Strategic management access" },
+        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول", "en": "Permissions, roles and default grants of the module" },
         "payload": {
           "module": "CorpStrategy",
           "permissions": [
-            {
-              "name": "CorpStrategy.View",
-              "title": {
-                "fa": "مشاهده‌ی مدیریت استراتژیک",
-                "en": "View strategic management"
-              }
-            },
-            {
-              "name": "CorpStrategy.Edit",
-              "title": {
-                "fa": "ویرایش داده‌ی سازمانی استراتژی",
-                "en": "Edit organisation strategy data"
-              }
-            },
-            {
-              "name": "CorpStrategy.UnitEdit",
-              "title": {
-                "fa": "ویرایش برنامه و شاخص واحد",
-                "en": "Edit unit programmes and indicators"
-              }
-            },
-            {
-              "name": "CorpStrategy.Approve",
-              "title": {
-                "fa": "تصویب در شورا یا کمیته",
-                "en": "Approve in council or committee"
-              }
-            }
+            { "name": "CorpStrategy.View", "title": { "fa": "مشاهده‌ی مدیریت استراتژیک", "en": "View strategic management" } },
+            { "name": "CorpStrategy.Edit", "title": { "fa": "ویرایش داده‌ی سازمانی استراتژی", "en": "Edit organisation strategy data" } },
+            { "name": "CorpStrategy.UnitEdit", "title": { "fa": "ویرایش برنامه و شاخص واحد", "en": "Edit unit programmes and indicators" } },
+            { "name": "CorpStrategy.Approve", "title": { "fa": "تصویب در شورا یا کمیته", "en": "Approve in council or committee" } }
           ],
           "roles": [
-            {
-              "name": "CorpStrategy.Office",
-              "title": {
-                "fa": "دفتر استراتژی",
-                "en": "Strategy office"
-              }
-            },
-            {
-              "name": "CorpStrategy.Council",
-              "title": {
-                "fa": "شورای راهبردی",
-                "en": "Strategy council"
-              }
-            },
-            {
-              "name": "CorpStrategy.Committee",
-              "title": {
-                "fa": "کمیته اجرایی استراتژی",
-                "en": "Strategy executive committee"
-              }
-            },
-            {
-              "name": "CorpStrategy.UnitManager",
-              "title": {
-                "fa": "مدیر واحد",
-                "en": "Unit manager"
-              }
-            },
-            {
-              "name": "CorpStrategy.UnitRep",
-              "title": {
-                "fa": "نماینده‌ی تعالی واحد",
-                "en": "Unit excellence representative"
-              }
-            },
-            {
-              "name": "CorpStrategy.Viewer",
-              "title": {
-                "fa": "مشاهده‌گر استراتژی",
-                "en": "Strategy viewer"
-              }
-            }
+            { "name": "CorpStrategy.Office", "title": { "fa": "دفتر استراتژی", "en": "Strategy office" } },
+            { "name": "CorpStrategy.Council", "title": { "fa": "شورای راهبردی", "en": "Strategy council" } },
+            { "name": "CorpStrategy.Committee", "title": { "fa": "کمیته اجرایی استراتژی", "en": "Strategy executive committee" } },
+            { "name": "CorpStrategy.UnitManager", "title": { "fa": "مدیر واحد", "en": "Unit manager" } },
+            { "name": "CorpStrategy.UnitRep", "title": { "fa": "نماینده‌ی تعالی واحد", "en": "Unit excellence representative" } },
+            { "name": "CorpStrategy.Viewer", "title": { "fa": "مشاهده‌گر استراتژی", "en": "Strategy viewer" } }
           ],
           "grants": [
             {
@@ -244,32 +132,9 @@
                 "SystemAdmin"
               ]
             },
-            {
-              "permission": "CorpStrategy.Edit",
-              "roles": [
-                "CorpStrategy.Office",
-                "CorpStrategy.Committee",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "CorpStrategy.UnitEdit",
-              "roles": [
-                "CorpStrategy.Office",
-                "CorpStrategy.UnitManager",
-                "CorpStrategy.UnitRep",
-                "SystemAdmin"
-              ]
-            },
-            {
-              "permission": "CorpStrategy.Approve",
-              "roles": [
-                "CorpStrategy.Council",
-                "CorpStrategy.Committee",
-                "CorpStrategy.UnitManager",
-                "CorpStrategy.Office"
-              ]
-            }
+            { "permission": "CorpStrategy.Edit", "roles": ["CorpStrategy.Office", "CorpStrategy.Committee", "SystemAdmin"] },
+            { "permission": "CorpStrategy.UnitEdit", "roles": ["CorpStrategy.Office", "CorpStrategy.UnitManager", "CorpStrategy.UnitRep", "SystemAdmin"] },
+            { "permission": "CorpStrategy.Approve", "roles": ["CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.UnitManager", "CorpStrategy.Office"] }
           ]
         }
       }
@@ -277,10 +142,7 @@
     "seed": {
       "corp-strategy-reference-data": {
         "version": 1,
-        "title": {
-          "fa": "داده‌های مرجع راهبرد سازمانی",
-          "en": "Corporate strategy reference data"
-        },
+        "title": { "fa": "داده‌های مرجع راهبرد سازمانی", "en": "Corporate strategy reference data" },
         "description": {
           "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
           "en": "The value lists and sample rows of this module; each list keeps its own key"
@@ -294,24 +156,8 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "ORGANISATION",
-                  "values": {
-                    "code": "ORGANISATION",
-                    "title": "Organisation",
-                    "title-fa": "سازمان",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "UNIT",
-                  "values": {
-                    "code": "UNIT",
-                    "title": "Unit",
-                    "title-fa": "واحد",
-                    "display-order": 20
-                  }
-                }
+                { "key": "ORGANISATION", "values": { "code": "ORGANISATION", "title": "Organisation", "title-fa": "سازمان", "display-order": 10 } },
+                { "key": "UNIT", "values": { "code": "UNIT", "title": "Unit", "title-fa": "واحد", "display-order": 20 } }
               ]
             },
             {
@@ -321,42 +167,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "KEPT",
-                  "values": {
-                    "code": "KEPT",
-                    "title": "Kept",
-                    "title-fa": "نگه‌داشته‌شده",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "REVISED",
-                  "values": {
-                    "code": "REVISED",
-                    "title": "Revised",
-                    "title-fa": "اصلاح‌شده",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "NEW",
-                  "values": {
-                    "code": "NEW",
-                    "title": "New",
-                    "title-fa": "جدید",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "RETIRED",
-                  "values": {
-                    "code": "RETIRED",
-                    "title": "Retired",
-                    "title-fa": "کنارگذاشته",
-                    "display-order": 40
-                  }
-                }
+                { "key": "KEPT", "values": { "code": "KEPT", "title": "Kept", "title-fa": "نگه‌داشته‌شده", "display-order": 10 } },
+                { "key": "REVISED", "values": { "code": "REVISED", "title": "Revised", "title-fa": "اصلاح‌شده", "display-order": 20 } },
+                { "key": "NEW", "values": { "code": "NEW", "title": "New", "title-fa": "جدید", "display-order": 30 } },
+                { "key": "RETIRED", "values": { "code": "RETIRED", "title": "Retired", "title-fa": "کنارگذاشته", "display-order": 40 } }
               ]
             },
             {
@@ -366,33 +180,9 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "TEAM",
-                  "values": {
-                    "code": "TEAM",
-                    "title": "Team member",
-                    "title-fa": "عضو تیم",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "TRAINING",
-                  "values": {
-                    "code": "TRAINING",
-                    "title": "Training",
-                    "title-fa": "آموزش",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "RISK",
-                  "values": {
-                    "code": "RISK",
-                    "title": "Execution risk",
-                    "title-fa": "ریسک اجرا",
-                    "display-order": 30
-                  }
-                }
+                { "key": "TEAM", "values": { "code": "TEAM", "title": "Team member", "title-fa": "عضو تیم", "display-order": 10 } },
+                { "key": "TRAINING", "values": { "code": "TRAINING", "title": "Training", "title-fa": "آموزش", "display-order": 20 } },
+                { "key": "RISK", "values": { "code": "RISK", "title": "Execution risk", "title-fa": "ریسک اجرا", "display-order": 30 } }
               ]
             },
             {
@@ -402,33 +192,9 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "EXECUTION",
-                  "values": {
-                    "code": "EXECUTION",
-                    "title": "Execution",
-                    "title-fa": "هزینه‌ی اجرا",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "TRAINING",
-                  "values": {
-                    "code": "TRAINING",
-                    "title": "Training",
-                    "title-fa": "هزینه‌ی آموزش",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "CONTINGENCY",
-                  "values": {
-                    "code": "CONTINGENCY",
-                    "title": "Contingency",
-                    "title-fa": "هزینه‌ی پیش‌بینی‌نشده",
-                    "display-order": 30
-                  }
-                }
+                { "key": "EXECUTION", "values": { "code": "EXECUTION", "title": "Execution", "title-fa": "هزینه‌ی اجرا", "display-order": 10 } },
+                { "key": "TRAINING", "values": { "code": "TRAINING", "title": "Training", "title-fa": "هزینه‌ی آموزش", "display-order": 20 } },
+                { "key": "CONTINGENCY", "values": { "code": "CONTINGENCY", "title": "Contingency", "title-fa": "هزینه‌ی پیش‌بینی‌نشده", "display-order": 30 } }
               ]
             },
             {
@@ -438,24 +204,8 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "UP",
-                  "values": {
-                    "code": "UP",
-                    "title": "Increasing",
-                    "title-fa": "افزایشی",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "DOWN",
-                  "values": {
-                    "code": "DOWN",
-                    "title": "Decreasing",
-                    "title-fa": "کاهشی",
-                    "display-order": 20
-                  }
-                }
+                { "key": "UP", "values": { "code": "UP", "title": "Increasing", "title-fa": "افزایشی", "display-order": 10 } },
+                { "key": "DOWN", "values": { "code": "DOWN", "title": "Decreasing", "title-fa": "کاهشی", "display-order": 20 } }
               ]
             },
             {
@@ -465,24 +215,8 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "INTERNAL",
-                  "values": {
-                    "code": "INTERNAL",
-                    "title": "Internal",
-                    "title-fa": "داخلی",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "EXTERNAL",
-                  "values": {
-                    "code": "EXTERNAL",
-                    "title": "External",
-                    "title-fa": "خارجی",
-                    "display-order": 20
-                  }
-                }
+                { "key": "INTERNAL", "values": { "code": "INTERNAL", "title": "Internal", "title-fa": "داخلی", "display-order": 10 } },
+                { "key": "EXTERNAL", "values": { "code": "EXTERNAL", "title": "External", "title-fa": "خارجی", "display-order": 20 } }
               ]
             },
             {
@@ -492,23 +226,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "COUNCIL",
-                  "values": {
-                    "code": "COUNCIL",
-                    "title": "Strategy council",
-                    "title-fa": "شورای راهبردی",
-                    "display-order": 10
-                  }
-                },
+                { "key": "COUNCIL", "values": { "code": "COUNCIL", "title": "Strategy council", "title-fa": "شورای راهبردی", "display-order": 10 } },
                 {
                   "key": "COMMITTEE",
-                  "values": {
-                    "code": "COMMITTEE",
-                    "title": "Strategy executive committee",
-                    "title-fa": "کمیته اجرایی استراتژی",
-                    "display-order": 20
-                  }
+                  "values": { "code": "COMMITTEE", "title": "Strategy executive committee", "title-fa": "کمیته اجرایی استراتژی", "display-order": 20 }
                 }
               ]
             },
@@ -519,33 +240,9 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "SHORT",
-                  "values": {
-                    "code": "SHORT",
-                    "title": "Short term",
-                    "title-fa": "کوتاه‌مدت",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "MID",
-                  "values": {
-                    "code": "MID",
-                    "title": "Mid term",
-                    "title-fa": "میان‌مدت",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "LONG",
-                  "values": {
-                    "code": "LONG",
-                    "title": "Long term",
-                    "title-fa": "بلندمدت",
-                    "display-order": 30
-                  }
-                }
+                { "key": "SHORT", "values": { "code": "SHORT", "title": "Short term", "title-fa": "کوتاه‌مدت", "display-order": 10 } },
+                { "key": "MID", "values": { "code": "MID", "title": "Mid term", "title-fa": "میان‌مدت", "display-order": 20 } },
+                { "key": "LONG", "values": { "code": "LONG", "title": "Long term", "title-fa": "بلندمدت", "display-order": 30 } }
               ]
             },
             {
@@ -609,42 +306,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "MONTHLY",
-                  "values": {
-                    "code": "MONTHLY",
-                    "title": "Monthly",
-                    "title-fa": "ماهانه",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "QUARTERLY",
-                  "values": {
-                    "code": "QUARTERLY",
-                    "title": "Quarterly",
-                    "title-fa": "فصلی",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "HALF_YEARLY",
-                  "values": {
-                    "code": "HALF_YEARLY",
-                    "title": "Half-yearly",
-                    "title-fa": "شش‌ماهه",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "YEARLY",
-                  "values": {
-                    "code": "YEARLY",
-                    "title": "Yearly",
-                    "title-fa": "سالانه",
-                    "display-order": 40
-                  }
-                }
+                { "key": "MONTHLY", "values": { "code": "MONTHLY", "title": "Monthly", "title-fa": "ماهانه", "display-order": 10 } },
+                { "key": "QUARTERLY", "values": { "code": "QUARTERLY", "title": "Quarterly", "title-fa": "فصلی", "display-order": 20 } },
+                { "key": "HALF_YEARLY", "values": { "code": "HALF_YEARLY", "title": "Half-yearly", "title-fa": "شش‌ماهه", "display-order": 30 } },
+                { "key": "YEARLY", "values": { "code": "YEARLY", "title": "Yearly", "title-fa": "سالانه", "display-order": 40 } }
               ]
             },
             {
@@ -654,42 +319,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "FINANCIAL",
-                  "values": {
-                    "code": "FINANCIAL",
-                    "title": "Financial",
-                    "title-fa": "مالی",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "STAKEHOLDER",
-                  "values": {
-                    "code": "STAKEHOLDER",
-                    "title": "Stakeholders and market",
-                    "title-fa": "ذی‌نفعان و بازار",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "INTERNAL",
-                  "values": {
-                    "code": "INTERNAL",
-                    "title": "Internal processes",
-                    "title-fa": "فرآیندهای داخلی",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "LEARNING",
-                  "values": {
-                    "code": "LEARNING",
-                    "title": "Learning and growth",
-                    "title-fa": "رشد و یادگیری",
-                    "display-order": 40
-                  }
-                }
+                { "key": "FINANCIAL", "values": { "code": "FINANCIAL", "title": "Financial", "title-fa": "مالی", "display-order": 10 } },
+                { "key": "STAKEHOLDER", "values": { "code": "STAKEHOLDER", "title": "Stakeholders and market", "title-fa": "ذی‌نفعان و بازار", "display-order": 20 } },
+                { "key": "INTERNAL", "values": { "code": "INTERNAL", "title": "Internal processes", "title-fa": "فرآیندهای داخلی", "display-order": 30 } },
+                { "key": "LEARNING", "values": { "code": "LEARNING", "title": "Learning and growth", "title-fa": "رشد و یادگیری", "display-order": 40 } }
               ]
             },
             {
@@ -699,24 +332,8 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "INTERNAL",
-                  "values": {
-                    "code": "INTERNAL",
-                    "title": "Internal experts",
-                    "title-fa": "کارشناسان داخلی",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "EXTERNAL",
-                  "values": {
-                    "code": "EXTERNAL",
-                    "title": "External stakeholders",
-                    "title-fa": "ذی‌نفعان بیرونی",
-                    "display-order": 20
-                  }
-                }
+                { "key": "INTERNAL", "values": { "code": "INTERNAL", "title": "Internal experts", "title-fa": "کارشناسان داخلی", "display-order": 10 } },
+                { "key": "EXTERNAL", "values": { "code": "EXTERNAL", "title": "External stakeholders", "title-fa": "ذی‌نفعان بیرونی", "display-order": 20 } }
               ]
             },
             {
@@ -727,26 +344,8 @@
               "owner": "application",
               "sample": true,
               "rows": [
-                {
-                  "key": "B01",
-                  "values": {
-                    "body": "COUNCIL",
-                    "post": "Chief executive",
-                    "post-fa": "مدیر ارشد اجرایی",
-                    "body-role": "Chair",
-                    "body-role-fa": "رئیس"
-                  }
-                },
-                {
-                  "key": "B02",
-                  "values": {
-                    "body": "COUNCIL",
-                    "post": "Senior managers",
-                    "post-fa": "مدیران ارشد",
-                    "body-role": "Member",
-                    "body-role-fa": "عضو"
-                  }
-                },
+                { "key": "B01", "values": { "body": "COUNCIL", "post": "Chief executive", "post-fa": "مدیر ارشد اجرایی", "body-role": "Chair", "body-role-fa": "رئیس" } },
+                { "key": "B02", "values": { "body": "COUNCIL", "post": "Senior managers", "post-fa": "مدیران ارشد", "body-role": "Member", "body-role-fa": "عضو" } },
                 {
                   "key": "B03",
                   "values": {
@@ -947,24 +546,9 @@
               "rows": [
                 {
                   "key": "SH01",
-                  "values": {
-                    "stakeholder-group": "CUSTOMERS",
-                    "title": "Industrial customers",
-                    "title-fa": "مشتریان صنعتی",
-                    "is-key": true,
-                    "priority": 1
-                  }
+                  "values": { "stakeholder-group": "CUSTOMERS", "title": "Industrial customers", "title-fa": "مشتریان صنعتی", "is-key": true, "priority": 1 }
                 },
-                {
-                  "key": "SH02",
-                  "values": {
-                    "stakeholder-group": "EMPLOYEES",
-                    "title": "Employees",
-                    "title-fa": "کارکنان",
-                    "is-key": true,
-                    "priority": 2
-                  }
-                }
+                { "key": "SH02", "values": { "stakeholder-group": "EMPLOYEES", "title": "Employees", "title-fa": "کارکنان", "is-key": true, "priority": 2 } }
               ]
             },
             {
@@ -1236,21 +820,11 @@
                 },
                 {
                   "key": "P1-C1",
-                  "values": {
-                    "from-objective": "P1",
-                    "to-objective": "C1",
-                    "logic": "Consistent quality raises sales.",
-                    "logic-fa": "کیفیت یکنواخت فروش را افزایش می‌دهد."
-                  }
+                  "values": { "from-objective": "P1", "to-objective": "C1", "logic": "Consistent quality raises sales.", "logic-fa": "کیفیت یکنواخت فروش را افزایش می‌دهد." }
                 },
                 {
                   "key": "C1-F1",
-                  "values": {
-                    "from-objective": "C1",
-                    "to-objective": "F1",
-                    "logic": "Higher sales improve the margin.",
-                    "logic-fa": "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد."
-                  }
+                  "values": { "from-objective": "C1", "to-objective": "F1", "logic": "Higher sales improve the margin.", "logic-fa": "فروش بیشتر حاشیه‌ی سود را بهبود می‌دهد." }
                 }
               ]
             },
@@ -1302,102 +876,18 @@
               "owner": "application",
               "sample": true,
               "rows": [
-                {
-                  "key": "F1-Y1",
-                  "values": {
-                    "objective": "F1",
-                    "plan-year": 2030,
-                    "target": 9
-                  }
-                },
-                {
-                  "key": "F1-Y2",
-                  "values": {
-                    "objective": "F1",
-                    "plan-year": 2031,
-                    "target": 10
-                  }
-                },
-                {
-                  "key": "F1-Y3",
-                  "values": {
-                    "objective": "F1",
-                    "plan-year": 2032,
-                    "target": 11
-                  }
-                },
-                {
-                  "key": "C1-Y1",
-                  "values": {
-                    "objective": "C1",
-                    "plan-year": 2030,
-                    "target": 8
-                  }
-                },
-                {
-                  "key": "C1-Y2",
-                  "values": {
-                    "objective": "C1",
-                    "plan-year": 2031,
-                    "target": 10
-                  }
-                },
-                {
-                  "key": "C1-Y3",
-                  "values": {
-                    "objective": "C1",
-                    "plan-year": 2032,
-                    "target": 12
-                  }
-                },
-                {
-                  "key": "P1-Y1",
-                  "values": {
-                    "objective": "P1",
-                    "plan-year": 2030,
-                    "target": 3.5
-                  }
-                },
-                {
-                  "key": "P1-Y2",
-                  "values": {
-                    "objective": "P1",
-                    "plan-year": 2031,
-                    "target": 3.0
-                  }
-                },
-                {
-                  "key": "P1-Y3",
-                  "values": {
-                    "objective": "P1",
-                    "plan-year": 2032,
-                    "target": 2.5
-                  }
-                },
-                {
-                  "key": "L1-Y1",
-                  "values": {
-                    "objective": "L1",
-                    "plan-year": 2030,
-                    "target": 20
-                  }
-                },
-                {
-                  "key": "L1-Y2",
-                  "values": {
-                    "objective": "L1",
-                    "plan-year": 2031,
-                    "target": 24
-                  }
-                },
-                {
-                  "key": "L1-Y3",
-                  "values": {
-                    "objective": "L1",
-                    "plan-year": 2032,
-                    "target": 28
-                  }
-                }
+                { "key": "F1-Y1", "values": { "objective": "F1", "plan-year": 2030, "target": 9 } },
+                { "key": "F1-Y2", "values": { "objective": "F1", "plan-year": 2031, "target": 10 } },
+                { "key": "F1-Y3", "values": { "objective": "F1", "plan-year": 2032, "target": 11 } },
+                { "key": "C1-Y1", "values": { "objective": "C1", "plan-year": 2030, "target": 8 } },
+                { "key": "C1-Y2", "values": { "objective": "C1", "plan-year": 2031, "target": 10 } },
+                { "key": "C1-Y3", "values": { "objective": "C1", "plan-year": 2032, "target": 12 } },
+                { "key": "P1-Y1", "values": { "objective": "P1", "plan-year": 2030, "target": 3.5 } },
+                { "key": "P1-Y2", "values": { "objective": "P1", "plan-year": 2031, "target": 3.0 } },
+                { "key": "P1-Y3", "values": { "objective": "P1", "plan-year": 2032, "target": 2.5 } },
+                { "key": "L1-Y1", "values": { "objective": "L1", "plan-year": 2030, "target": 20 } },
+                { "key": "L1-Y2", "values": { "objective": "L1", "plan-year": 2031, "target": 24 } },
+                { "key": "L1-Y3", "values": { "objective": "L1", "plan-year": 2032, "target": 28 } }
               ]
             },
             {
@@ -1473,51 +963,19 @@
               "rows": [
                 {
                   "key": "IND-FIN-01-Y1-Q1",
-                  "values": {
-                    "indicator-code": "IND-FIN-01",
-                    "objective": "F1",
-                    "period-year": 2030,
-                    "quarter": 1,
-                    "actual": 8.6,
-                    "target": 9,
-                    "decreasing": false
-                  }
+                  "values": { "indicator-code": "IND-FIN-01", "objective": "F1", "period-year": 2030, "quarter": 1, "actual": 8.6, "target": 9, "decreasing": false }
                 },
                 {
                   "key": "IND-MKT-01-Y1-Q1",
-                  "values": {
-                    "indicator-code": "IND-MKT-01",
-                    "objective": "C1",
-                    "period-year": 2030,
-                    "quarter": 1,
-                    "actual": 6.5,
-                    "target": 8,
-                    "decreasing": false
-                  }
+                  "values": { "indicator-code": "IND-MKT-01", "objective": "C1", "period-year": 2030, "quarter": 1, "actual": 6.5, "target": 8, "decreasing": false }
                 },
                 {
                   "key": "IND-OPS-01-Y1-Q1",
-                  "values": {
-                    "indicator-code": "IND-OPS-01",
-                    "objective": "P1",
-                    "period-year": 2030,
-                    "quarter": 1,
-                    "actual": 3.9,
-                    "target": 3.5,
-                    "decreasing": true
-                  }
+                  "values": { "indicator-code": "IND-OPS-01", "objective": "P1", "period-year": 2030, "quarter": 1, "actual": 3.9, "target": 3.5, "decreasing": true }
                 },
                 {
                   "key": "IND-HRD-01-Y1-Q1",
-                  "values": {
-                    "indicator-code": "IND-HRD-01",
-                    "objective": "L1",
-                    "period-year": 2030,
-                    "quarter": 1,
-                    "actual": 21,
-                    "target": 20,
-                    "decreasing": false
-                  }
+                  "values": { "indicator-code": "IND-HRD-01", "objective": "L1", "period-year": 2030, "quarter": 1, "actual": 21, "target": 20, "decreasing": false }
                 }
               ]
             },
@@ -1531,25 +989,11 @@
               "rows": [
                 {
                   "key": "MKT-01-A01-1",
-                  "values": {
-                    "action": "MKT-01-A01",
-                    "row-no": 1,
-                    "title": "Plan the study",
-                    "title-fa": "تهیه‌ی برنامه‌ی مطالعه",
-                    "weight": 30,
-                    "progress": 0
-                  }
+                  "values": { "action": "MKT-01-A01", "row-no": 1, "title": "Plan the study", "title-fa": "تهیه‌ی برنامه‌ی مطالعه", "weight": 30, "progress": 0 }
                 },
                 {
                   "key": "MKT-01-A01-2",
-                  "values": {
-                    "action": "MKT-01-A01",
-                    "row-no": 2,
-                    "title": "Collect and analyse data",
-                    "title-fa": "گردآوری و تحلیل داده",
-                    "weight": 70,
-                    "progress": 0
-                  }
+                  "values": { "action": "MKT-01-A01", "row-no": 2, "title": "Collect and analyse data", "title-fa": "گردآوری و تحلیل داده", "weight": 70, "progress": 0 }
                 }
               ]
             },
@@ -1581,51 +1025,14 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "SOCIETY",
-                  "values": {
-                    "code": "SOCIETY",
-                    "title": "Society and regulators",
-                    "title-fa": "جامعه و نهادهای قانونی",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "CUSTOMERS",
-                  "values": {
-                    "code": "CUSTOMERS",
-                    "title": "Customers",
-                    "title-fa": "مشتریان",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "EMPLOYEES",
-                  "values": {
-                    "code": "EMPLOYEES",
-                    "title": "Employees",
-                    "title-fa": "کارکنان",
-                    "display-order": 30
-                  }
-                },
+                { "key": "SOCIETY", "values": { "code": "SOCIETY", "title": "Society and regulators", "title-fa": "جامعه و نهادهای قانونی", "display-order": 10 } },
+                { "key": "CUSTOMERS", "values": { "code": "CUSTOMERS", "title": "Customers", "title-fa": "مشتریان", "display-order": 20 } },
+                { "key": "EMPLOYEES", "values": { "code": "EMPLOYEES", "title": "Employees", "title-fa": "کارکنان", "display-order": 30 } },
                 {
                   "key": "SUPPLIERS",
-                  "values": {
-                    "code": "SUPPLIERS",
-                    "title": "Contractors and suppliers",
-                    "title-fa": "پیمانکاران و تأمین‌کنندگان",
-                    "display-order": 40
-                  }
+                  "values": { "code": "SUPPLIERS", "title": "Contractors and suppliers", "title-fa": "پیمانکاران و تأمین‌کنندگان", "display-order": 40 }
                 },
-                {
-                  "key": "SHAREHOLDERS",
-                  "values": {
-                    "code": "SHAREHOLDERS",
-                    "title": "Shareholders",
-                    "title-fa": "سهامداران",
-                    "display-order": 50
-                  }
-                }
+                { "key": "SHAREHOLDERS", "values": { "code": "SHAREHOLDERS", "title": "Shareholders", "title-fa": "سهامداران", "display-order": 50 } }
               ]
             },
             {
@@ -1635,42 +1042,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "INFO",
-                  "values": {
-                    "code": "INFO",
-                    "title": "Information",
-                    "title-fa": "اطلاعات",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "COMM",
-                  "values": {
-                    "code": "COMM",
-                    "title": "Communication",
-                    "title-fa": "ارتباط",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "REQUIREMENT",
-                  "values": {
-                    "code": "REQUIREMENT",
-                    "title": "Requirement",
-                    "title-fa": "الزام",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "EXPECTATION",
-                  "values": {
-                    "code": "EXPECTATION",
-                    "title": "Expectation",
-                    "title-fa": "انتظار",
-                    "display-order": 40
-                  }
-                }
+                { "key": "INFO", "values": { "code": "INFO", "title": "Information", "title-fa": "اطلاعات", "display-order": 10 } },
+                { "key": "COMM", "values": { "code": "COMM", "title": "Communication", "title-fa": "ارتباط", "display-order": 20 } },
+                { "key": "REQUIREMENT", "values": { "code": "REQUIREMENT", "title": "Requirement", "title-fa": "الزام", "display-order": 30 } },
+                { "key": "EXPECTATION", "values": { "code": "EXPECTATION", "title": "Expectation", "title-fa": "انتظار", "display-order": 40 } }
               ]
             },
             {
@@ -1680,42 +1055,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "SO",
-                  "values": {
-                    "code": "SO",
-                    "title": "SO - strengths and opportunities",
-                    "title-fa": "SO - قوت و فرصت",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "WO",
-                  "values": {
-                    "code": "WO",
-                    "title": "WO - weaknesses and opportunities",
-                    "title-fa": "WO - ضعف و فرصت",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "ST",
-                  "values": {
-                    "code": "ST",
-                    "title": "ST - strengths and threats",
-                    "title-fa": "ST - قوت و تهدید",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "WT",
-                  "values": {
-                    "code": "WT",
-                    "title": "WT - weaknesses and threats",
-                    "title-fa": "WT - ضعف و تهدید",
-                    "display-order": 40
-                  }
-                }
+                { "key": "SO", "values": { "code": "SO", "title": "SO - strengths and opportunities", "title-fa": "SO - قوت و فرصت", "display-order": 10 } },
+                { "key": "WO", "values": { "code": "WO", "title": "WO - weaknesses and opportunities", "title-fa": "WO - ضعف و فرصت", "display-order": 20 } },
+                { "key": "ST", "values": { "code": "ST", "title": "ST - strengths and threats", "title-fa": "ST - قوت و تهدید", "display-order": 30 } },
+                { "key": "WT", "values": { "code": "WT", "title": "WT - weaknesses and threats", "title-fa": "WT - ضعف و تهدید", "display-order": 40 } }
               ]
             },
             {
@@ -1725,42 +1068,10 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "S",
-                  "values": {
-                    "code": "S",
-                    "title": "Strength",
-                    "title-fa": "قوت",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "W",
-                  "values": {
-                    "code": "W",
-                    "title": "Weakness",
-                    "title-fa": "ضعف",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "O",
-                  "values": {
-                    "code": "O",
-                    "title": "Opportunity",
-                    "title-fa": "فرصت",
-                    "display-order": 30
-                  }
-                },
-                {
-                  "key": "T",
-                  "values": {
-                    "code": "T",
-                    "title": "Threat",
-                    "title-fa": "تهدید",
-                    "display-order": 40
-                  }
-                }
+                { "key": "S", "values": { "code": "S", "title": "Strength", "title-fa": "قوت", "display-order": 10 } },
+                { "key": "W", "values": { "code": "W", "title": "Weakness", "title-fa": "ضعف", "display-order": 20 } },
+                { "key": "O", "values": { "code": "O", "title": "Opportunity", "title-fa": "فرصت", "display-order": 30 } },
+                { "key": "T", "values": { "code": "T", "title": "Threat", "title-fa": "تهدید", "display-order": 40 } }
               ]
             },
             {
@@ -1770,33 +1081,9 @@
               "keyField": "record-key",
               "owner": "platform",
               "rows": [
-                {
-                  "key": "IMPROVING",
-                  "values": {
-                    "code": "IMPROVING",
-                    "title": "Improving",
-                    "title-fa": "رو به بهبود",
-                    "display-order": 10
-                  }
-                },
-                {
-                  "key": "STABLE",
-                  "values": {
-                    "code": "STABLE",
-                    "title": "Stable",
-                    "title-fa": "پایدار",
-                    "display-order": 20
-                  }
-                },
-                {
-                  "key": "DECLINING",
-                  "values": {
-                    "code": "DECLINING",
-                    "title": "Declining",
-                    "title-fa": "رو به کاهش",
-                    "display-order": 30
-                  }
-                }
+                { "key": "IMPROVING", "values": { "code": "IMPROVING", "title": "Improving", "title-fa": "رو به بهبود", "display-order": 10 } },
+                { "key": "STABLE", "values": { "code": "STABLE", "title": "Stable", "title-fa": "پایدار", "display-order": 20 } },
+                { "key": "DECLINING", "values": { "code": "DECLINING", "title": "Declining", "title-fa": "رو به کاهش", "display-order": 30 } }
               ]
             }
           ]
@@ -1804,32 +1091,19 @@
       },
       "corp-strategy-help": {
         "version": 1,
-        "title": {
-          "fa": "راهنمای مدیریت استراتژیک",
-          "en": "Help articles: Strategic management"
-        },
+        "title": { "fa": "راهنمای مدیریت استراتژیک", "en": "Help articles: Strategic management" },
         "payload": {
           "list": "corp-strategy-help",
           "owner": "platform",
           "recordType": "help.article",
           "keyField": "code",
-          "retire": {
-            "field": "is-published",
-            "value": "false"
-          },
-          "defaults": {
-            "is-published": "true"
-          },
+          "retire": { "field": "is-published", "value": "false" },
+          "defaults": { "is-published": "true" },
           "ensure": [
             {
               "recordType": "help.category",
               "key": "corp-strategy",
-              "values": {
-                "name": "Strategic management",
-                "name-fa": "مدیریت استراتژیک",
-                "icon": "bi-compass",
-                "display-order": 900
-              }
+              "values": { "name": "Strategic management", "name-fa": "مدیریت استراتژیک", "icon": "bi-compass", "display-order": 900 }
             }
           ],
           "legacy": {
@@ -1849,9 +1123,7 @@
               "keywords": "keywords.en",
               "keywords-fa": "keywords.fa"
             },
-            "keys": [
-              "category"
-            ]
+            "keys": ["category"]
           },
           "rows": [
             {
@@ -1870,15 +1142,7 @@
                 "keywords": "strategy, SWOT, balanced scorecard, BSC, strategy map, procedure",
                 "keywords-fa": "استراتژی، SWOT، کارت امتیازی متوازن، BSC، نقشه استراتژی، روش اجرایی"
               },
-              "links": {
-                "related": [
-                  "ST-WI-01",
-                  "ST-WI-02",
-                  "ST-WI-03",
-                  "ST-ROLE-01",
-                  "ST-CONCEPT-01"
-                ]
-              }
+              "links": { "related": ["ST-WI-01", "ST-WI-02", "ST-WI-03", "ST-ROLE-01", "ST-CONCEPT-01"] }
             },
             {
               "key": "ST-WI-01",
@@ -1896,12 +1160,7 @@
                 "keywords": "SWOT, IFE, EFE, IE matrix, stakeholders, strategy map, weights, targets",
                 "keywords-fa": "SWOT، IFE، EFE، ماتریس IE، ذی‌نفعان، نقشه استراتژی، وزن، هدف"
               },
-              "links": {
-                "related": [
-                  "ST-PROC-01",
-                  "ST-ROLE-01"
-                ]
-              }
+              "links": { "related": ["ST-PROC-01", "ST-ROLE-01"] }
             },
             {
               "key": "ST-WI-02",
@@ -1919,12 +1178,7 @@
                 "keywords": "functional strategy, micro objective, action, action profile, programme, risk notice",
                 "keywords-fa": "استراتژی وظیفه‌ای، هدف خرد، اقدام، شناسنامه اقدام، برنامه، اعلام به ریسک"
               },
-              "links": {
-                "related": [
-                  "ST-PROC-01",
-                  "ST-WI-03"
-                ]
-              }
+              "links": { "related": ["ST-PROC-01", "ST-WI-03"] }
             },
             {
               "key": "ST-WI-03",
@@ -1942,12 +1196,7 @@
                 "keywords": "monitoring, scorecard, achievement, deviation, corrective action, review",
                 "keywords-fa": "پایش، کارت امتیازی، درصد تحقق، انحراف، اقدام اصلاحی، بازنگری"
               },
-              "links": {
-                "related": [
-                  "ST-PROC-01",
-                  "ST-CONCEPT-01"
-                ]
-              }
+              "links": { "related": ["ST-PROC-01", "ST-CONCEPT-01"] }
             },
             {
               "key": "ST-ROLE-01",
@@ -1965,11 +1214,7 @@
                 "keywords": "strategy council, executive committee, governance, roles, meetings",
                 "keywords-fa": "شورای راهبردی، کمیته اجرایی، حاکمیت، نقش‌ها، جلسات"
               },
-              "links": {
-                "related": [
-                  "ST-PROC-01"
-                ]
-              }
+              "links": { "related": ["ST-PROC-01"] }
             },
             {
               "key": "ST-CONCEPT-01",
@@ -1987,12 +1232,7 @@
                 "keywords": "maturity, assessment, gap analysis, improvement",
                 "keywords-fa": "بلوغ، ارزیابی، تحلیل شکاف، بهبود"
               },
-              "links": {
-                "related": [
-                  "ST-PROC-01",
-                  "ST-WI-03"
-                ]
-              }
+              "links": { "related": ["ST-PROC-01", "ST-WI-03"] }
             }
           ]
         }
@@ -2000,23 +1240,12 @@
     },
     "sources": {
       "corp-strategy-department-options": {
-        "version": 1,
-        "title": {
-          "fa": "واحدهای سازمانی",
-          "en": "Organisation units"
-        },
-        "description": {
-          "fa": "گزینه‌های انتخاب واحد سازمانی",
-          "en": "Organisation unit choices"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": {
-            "recordType": "organization.department",
-            "label": "name"
-          }
-        }
+        "title": { "fa": "واحدهای سازمانی", "en": "Organisation units" },
+        "description": { "fa": "گزینه‌های انتخاب واحد سازمانی", "en": "Organisation unit choices" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.department",
+        "label": "name"
       }
     }
   }

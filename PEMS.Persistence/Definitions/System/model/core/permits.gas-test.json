@@ -3,34 +3,21 @@
   "key": "permits.gas-test",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "تست گاز",
-    "en": "Gas test"
-  },
-  "description": {
-    "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.",
-    "en": "A gas test of a permit with its readings, result and validity."
-  },
+  "title": { "fa": "تست گاز", "en": "Gas test" },
+  "description": { "fa": "تست گاز یک مجوز با قرائت‌ها، نتیجه و مدت اعتبار.", "en": "A gas test of a permit with its readings, result and validity." },
   "payload": {
     "model": { "module": "permits", "slug": "gas-test", "titleField": "location", "workflow": "gas-test" },
     "storage": {
       "adopt": {
         "entity": "GasTest",
         "table": { "name": "GasTests", "key": "GasTestId" },
-        "write": true,
+        "same": ["permit", "equipment", "functional-location", "location", "tested-at", "instrument-tag", "valid-until", "invalidation-reason"],
         "columns": {
-          "permit": "PermitId",
-          "equipment": "EquipmentId",
-          "functional-location": "FunctionalLocationId",
-          "location": "Location",
-          "tested-at": "TestedAt",
           "tester": "TesterEmployeeId",
-          "instrument-tag": "InstrumentTag",
           "instrument-calibration-due": "InstrumentCalibrationDueDate",
-          "state": { "column": "Status", "values": { "recorded": "Recorded", "passed": "Passed", "failed": "Failed", "invalidated": "Invalidated" } },
-          "valid-until": "ValidUntil",
-          "invalidation-reason": "InvalidationReason"
+          "state": { "column": "Status", "values": { "recorded": "Recorded", "passed": "Passed", "failed": "Failed", "invalidated": "Invalidated" } }
         },
+        "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
@@ -211,30 +198,9 @@
             {
               "as": "made",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-test",
-                "gate": "create",
-                "map": {
-                  "permitId": "permit",
-                  "equipmentId": "equipment",
-                  "functionalLocationId": "functional-location",
-                  "location": "location",
-                  "testedAt": "tested-at",
-                  "instrumentTag": "instrument-tag",
-                  "calibrationDue": "instrument-calibration-due",
-                  "validUntil": "valid-until"
-                }
-              },
-              "values": {
-                "permitId": "field:permitId",
-                "equipmentId": "field:equipmentId",
-                "functionalLocationId": "field:functionalLocationId",
-                "location": "step:given.location",
-                "testedAt": "field:testedAt",
-                "instrumentTag": "field:instrumentTag",
-                "calibrationDue": "field:instrumentCalibrationDueDate",
-                "validUntil": "step:valid.until"
-              }
+              "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"],
+              "parameters": { "gate": "create", "map": { "location": "location", "calibrationDue": "instrument-calibration-due", "validUntil": "valid-until" } },
+              "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
             },
             {
               "as": "o2Reading",
@@ -308,19 +274,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
-          { "name": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
-          { "name": "testedAt", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "maxLength": 20, "required": true },
-          { "name": "instrumentTag", "label": { "en": "Instrument tag", "fa": "تگ ابزار" }, "maxLength": 100 },
-          { "name": "instrumentCalibrationDueDate", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" }, "kind": "date" },
-          { "name": "o2", "label": { "en": "O2", "fa": "O2" }, "kind": "number", "required": true },
-          { "name": "lel", "label": { "en": "LEL", "fa": "LEL" }, "kind": "number", "required": true },
-          { "name": "h2s", "label": { "en": "H2S", "fa": "H2S" }, "kind": "number", "required": true },
-          { "name": "co", "label": { "en": "CO", "fa": "CO" }, "kind": "number", "required": true },
-          { "name": "otherValue", "label": { "en": "Other reading", "fa": "قرائت دیگر" }, "kind": "number" },
-          { "name": "otherUnit", "label": { "en": "Unit of the other reading", "fa": "واحد قرائت دیگر" }, "maxLength": 20 }
-        ],
         "reads": {
           "gas-reading-result": {
             "title": { "fa": "نتیجه‌ی یک قرائت گاز", "en": "The result of a gas reading" },
@@ -351,7 +304,20 @@
               "permission": "GasTest.Create"
             }
           }
-        }
+        },
+        "fields": [
+          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
+          { "field": "location", "label": { "en": "Location", "fa": "مکان" }, "maxLength": 300 },
+          { "field": "tested-at", "kind": "text", "label": { "en": "Tested at (yyyy-MM-dd HH:mm)", "fa": "زمان تست (yyyy-MM-dd HH:mm)" }, "maxLength": 20 },
+          { "field": "instrument-tag", "label": { "en": "Instrument tag", "fa": "تگ ابزار" }, "maxLength": 100 },
+          { "name": "instrumentCalibrationDueDate", "kind": "date", "label": { "en": "Instrument calibration due", "fa": "سررسید کالیبراسیون ابزار" } },
+          { "name": "o2", "kind": "number", "label": { "en": "O2", "fa": "O2" }, "required": true },
+          { "name": "lel", "kind": "number", "label": { "en": "LEL", "fa": "LEL" }, "required": true },
+          { "name": "h2s", "kind": "number", "label": { "en": "H2S", "fa": "H2S" }, "required": true },
+          { "name": "co", "kind": "number", "label": { "en": "CO", "fa": "CO" }, "required": true },
+          { "name": "otherValue", "kind": "number", "label": { "en": "Other reading", "fa": "قرائت دیگر" } },
+          { "name": "otherUnit", "label": { "en": "Unit of the other reading", "fa": "واحد قرائت دیگر" }, "maxLength": 20 }
+        ]
       },
       "gas-test-invalidate": {
         "title": { "en": "Invalidate the gas test", "fa": "ابطال تست گاز" },
@@ -380,12 +346,7 @@
             {
               "as": "test",
               "handler": "record.read",
-              "parameters": {
-                "recordType": "permits.gas-test",
-                "match": { "id": "rowId" },
-                "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." },
-                "permission": "GasTest.Invalidate"
-              },
+              "parameters": { "match": { "id": "rowId" }, "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." }, "permission": "GasTest.Invalidate" },
               "values": { "rowId": "field:id" }
             },
             {
@@ -410,82 +371,73 @@
             }
           ]
         },
+        "columns": 1,
         "fields": [
-          { "name": "id", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "kind": "number", "required": true },
-          { "name": "permitId", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "required": true },
+          { "name": "id", "kind": "number", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "required": true },
+          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true }
-        ],
-        "columns": 1
+        ]
       }
     },
     "sources": {
       "permit-gas-tests": {
-        "version": 1,
         "title": { "fa": "تست‌های گاز مجوز", "en": "Gas tests of a permit" },
-        "description": { "fa": "تست‌های گاز مجوز", "en": "Gas tests of a permit" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Permit.View",
-          "parameters": {
-            "recordType": "permits.gas-test",
-            "fields": [
-              "id",
-              "permit",
-              "location",
-              "tested-at",
-              "instrument-tag",
-              "valid-until",
-              "invalidation-reason",
-              { "name": "state", "hidden": true },
-              { "name": "tester", "hidden": true },
-              { "name": "instrument-calibration-due", "hidden": true }
-            ],
-            "where": { "permit": "param:id", "is-active": true },
-            "sort": ["-tested-at", "-id"],
-            "lookups": [{ "name": "testerName", "field": "tester", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
-            "counts": [
-              {
-                "name": "readings",
-                "recordType": "permits.gas-reading",
-                "parent": "gas-test",
-                "measure": "list",
-                "text": "{parameter} {value} {unit} ({result})",
-                "separator": "; ",
-                "order": "id",
-                "where": { "is-active": true }
-              }
-            ],
-            "computed": [
-              { "name": "statusWord", "expression": "row.state", "texts": "permits.gas-test.state.stored" },
-              { "name": "statusText", "expression": "row.state", "texts": "permits.gas-test.state" },
-              {
-                "name": "calibrationStatus",
-                "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24) ? 'DueSoon' : 'OK'"
-              },
-              {
-                "name": "calibrationText",
-                "expression": "row.calibrationStatus",
-                "texts": {
-                  "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
-                  "Overdue": { "fa": "سررسید گذشته", "en": "Overdue" },
-                  "DueSoon": { "fa": "نزدیک سررسید", "en": "Due soon" },
-                  "OK": { "fa": "معتبر", "en": "OK" }
-                }
-              },
-              { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()" },
-              { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
-            ],
-            "as": {
-              "permitId": "permit",
-              "testedAt": "tested-at",
-              "tester": "testerName",
-              "instrument": "instrument-tag",
-              "status": "statusWord",
-              "validUntil": "valid-until",
-              "invalidationReason": "invalidation-reason"
-            }
+        "permission": "Permit.View",
+        "fields": [
+          "id",
+          "permit",
+          "location",
+          "tested-at",
+          "instrument-tag",
+          "valid-until",
+          "invalidation-reason",
+          { "name": "state", "hidden": true },
+          { "name": "tester", "hidden": true },
+          { "name": "instrument-calibration-due", "hidden": true }
+        ],
+        "where": { "permit": "param:id", "is-active": true },
+        "sort": ["-tested-at", "-id"],
+        "lookups": [{ "name": "testerName", "field": "tester", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+        "counts": [
+          {
+            "name": "readings",
+            "recordType": "permits.gas-reading",
+            "parent": "gas-test",
+            "measure": "list",
+            "text": "{parameter} {value} {unit} ({result})",
+            "separator": "; ",
+            "order": "id",
+            "where": { "is-active": true }
           }
+        ],
+        "computed": [
+          { "name": "statusWord", "expression": "row.state", "texts": "permits.gas-test.state.stored" },
+          { "name": "statusText", "expression": "row.state", "texts": "permits.gas-test.state" },
+          {
+            "name": "calibrationStatus",
+            "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24) ? 'DueSoon' : 'OK'"
+          },
+          {
+            "name": "calibrationText",
+            "expression": "row.calibrationStatus",
+            "texts": {
+              "Unknown": { "fa": "نامعلوم", "en": "Unknown" },
+              "Overdue": { "fa": "سررسید گذشته", "en": "Overdue" },
+              "DueSoon": { "fa": "نزدیک سررسید", "en": "Due soon" },
+              "OK": { "fa": "معتبر", "en": "OK" }
+            }
+          },
+          { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()" },
+          { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
+        ],
+        "as": {
+          "permitId": "permit",
+          "testedAt": "tested-at",
+          "tester": "testerName",
+          "instrument": "instrument-tag",
+          "status": "statusWord",
+          "validUntil": "valid-until",
+          "invalidationReason": "invalidation-reason"
         }
       }
     }

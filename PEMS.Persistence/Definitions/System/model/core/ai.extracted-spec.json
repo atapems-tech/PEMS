@@ -3,10 +3,7 @@
   "key": "ai.extracted-spec",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Extracted specification",
-    "fa": "مشخصه‌ی استخراج‌شده"
-  },
+  "title": { "en": "Extracted specification", "fa": "مشخصه‌ی استخراج‌شده" },
   "description": {
     "en": "A specification the AI found in a file, waiting for a person to approve or reject it (table AIExtractedSpecifications).",
     "fa": "مشخصه‌ای که هوش مصنوعی در یک فایل یافته و منتظر تأیید یا رد انسان است (جدول AIExtractedSpecifications)."
@@ -16,18 +13,8 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
-        "columns": {
-          "file": "AttachmentId",
-          "related-tag": "RelatedTagNumber",
-          "field-name": "FieldName",
-          "field-value": "FieldValue",
-          "unit": "Unit",
-          "confidence": "Confidence",
-          "review-status": "ReviewStatus",
-          "review-comment": "ReviewComment",
-          "reviewed-by": "ReviewedById",
-          "reviewed-at": "ReviewedDate"
-        },
+        "same": ["field-name", "field-value", "unit", "confidence", "review-status", "review-comment", "reviewed-by"],
+        "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }

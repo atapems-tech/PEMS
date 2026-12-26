@@ -3,14 +3,8 @@
   "key": "services.sport-activity-plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه و گزارش فعالیت ورزشی",
-    "en": "Sport activity plan and log"
-  },
-  "description": {
-    "en": "Sport activity plan and log.",
-    "fa": "برنامه و گزارش فعالیت ورزشی."
-  },
+  "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
+  "description": { "en": "Sport activity plan and log.", "fa": "برنامه و گزارش فعالیت ورزشی." },
   "payload": {
     "model": {
       "module": "services",
@@ -235,81 +229,51 @@
     },
     "sources": {
       "services.sport-activity-plan.sport-by-activity": {
-        "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک نوع", "en": "Sport activities by type" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.sport-activity-plan",
-            "groupBy": "activity",
-            "measures": [
-              { "name": "activities", "fn": "count" },
-              { "name": "participants", "fn": "sum", "field": "participants" },
-              { "name": "cost", "fn": "sum", "field": "cost" }
-            ],
-            "filterable": ["activity-date"]
-          },
-          "permission": "services.sport-activity-plan.read"
-        }
+        "description": null,
+        "permission": "services.sport-activity-plan.read",
+        "provider": "record-aggregate",
+        "groupBy": "activity",
+        "measures": [{ "name": "activities", "fn": "count" }, { "name": "participants", "fn": "sum", "field": "participants" }, { "name": "cost", "fn": "sum", "field": "cost" }],
+        "filterable": ["activity-date"]
       },
       "services.sport-activity-plan.sport-by-status": {
-        "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک وضعیت", "en": "Sport activities by status" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "services.sport-activity-plan", "groupBy": "status", "measures": [{ "name": "activities", "fn": "count" }] },
-          "permission": "services.sport-activity-plan.read"
-        }
+        "description": null,
+        "permission": "services.sport-activity-plan.read",
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "activities", "fn": "count" }]
       },
       "services.sport-activity-plan.sport-by-venue": {
-        "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی به تفکیک مکان", "en": "Sport activities by venue" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.sport-activity-plan",
-            "groupBy": "venue",
-            "measures": [{ "name": "activities", "fn": "count" }, { "name": "cost", "fn": "sum", "field": "cost" }]
-          },
-          "permission": "services.sport-activity-plan.read"
-        }
+        "description": null,
+        "permission": "services.sport-activity-plan.read",
+        "provider": "record-aggregate",
+        "groupBy": "venue",
+        "measures": [{ "name": "activities", "fn": "count" }, { "name": "cost", "fn": "sum", "field": "cost" }]
       },
       "services.sport-activity-plan.total-sport": {
-        "version": 1,
         "title": { "fa": "فعالیت‌های ورزشی (کل)", "en": "Sport activities (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.sport-activity-plan",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }, { "name": "participants", "fn": "sum", "field": "participants" }, { "name": "cost", "fn": "sum", "field": "cost" }],
-            "where": { "is-active": true },
-            "filterable": ["activity-date"]
-          },
-          "permission": "services.sport-activity-plan.read"
-        }
+        "description": null,
+        "permission": "services.sport-activity-plan.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }, { "name": "participants", "fn": "sum", "field": "participants" }, { "name": "cost", "fn": "sum", "field": "cost" }],
+        "where": { "is-active": true },
+        "filterable": ["activity-date"]
       }
     },
     "actions": {
       "services.sport-activity-plan.log": {
-        "version": 1,
         "title": { "fa": "ثبت شرکت‌کننده و هزینه", "en": "Record participants and cost" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update",
-          "permission": "services.sport-activity-plan.done",
-          "parameters": {
-            "recordType": "services.sport-activity-plan",
-            "map": { "participants": "participants", "cost": "cost", "note": "note" },
-            "required": ["participants", "cost"]
-          },
-          "success": { "fa": "ذخیره شد. فعالیت را از کارتابل «انجام شد» ببندید.", "en": "Saved. Close the activity as done from the cartable." },
-          "redirect": "/services/sport-activity-plan"
-        }
+        "description": null,
+        "permission": "services.sport-activity-plan.done",
+        "success": { "fa": "ذخیره شد. فعالیت را از کارتابل «انجام شد» ببندید.", "en": "Saved. Close the activity as done from the cartable." },
+        "redirect": "/services/sport-activity-plan",
+        "handler": "record.update",
+        "map": ["participants", "cost", "note"],
+        "required": ["participants", "cost"]
       }
     }
   }

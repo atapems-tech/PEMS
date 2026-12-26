@@ -3,10 +3,7 @@
   "key": "correspondence.tag",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برچسب نامه",
-    "en": "Letter tag"
-  },
+  "title": { "fa": "برچسب نامه", "en": "Letter tag" },
   "description": {
     "fa": "درخت برچسب‌های مکاتبات (جدول Tags): برچسب بدون صاحب سازمانی است و همه آن را می‌بینند؛ برچسب دارای صاحب شخصی است و فقط صاحبش آن را می‌بیند.",
     "en": "The tag tree of the correspondence (the Tags table): a tag without an owner is organizational and everyone sees it; a tag with an owner is personal and only the owner sees it."
@@ -17,7 +14,8 @@
       "adopt": {
         "entity": "Tag",
         "table": { "name": "Tags", "key": "TagId" },
-        "columns": { "name": "Name", "color": "Color", "parent": "ParentTagId", "owner": "OwnerUserId", "sort-order": "SortOrder", "creator": "CreatedById" },
+        "same": ["name", "color", "sort-order"],
+        "columns": { "parent": "ParentTagId", "owner": "OwnerUserId", "creator": "CreatedById" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -166,11 +164,7 @@
             }
           ],
           "content": [
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
             {
               "id": "tags",
               "component": "data-grid",
@@ -259,51 +253,31 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": {
-                "recordType": "correspondence.tag",
-                "map": { "name": "name", "color": "color", "parentTagId": "parent" },
-                "defaults": { "owner": "$userId", "creator": "$userId" }
-              }
+              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": { "name": "name", "color": "color", "parentTagId": "parent" } }
             },
             {
               "as": "shared",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal != 'true'",
               "parameters": {
-                "recordType": "correspondence.tag",
-                "map": { "name": "name", "color": "color", "parentTagId": "parent" },
                 "defaults": { "creator": "$userId" },
                 "deny": [
                   {
                     "when": "!hasPermission('Correspondence.Approve')",
                     "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
                   }
-                ]
+                ],
+                "map": { "name": "name", "color": "color", "parentTagId": "parent" }
               }
             },
             {
               "as": "changed",
               "handler": "record.update",
               "when": "!isEmpty(values.id)",
-              "parameters": { "recordType": "correspondence.tag", "gate": "edit", "map": { "name": "name", "color": "color", "parentTagId": "parent", "sortOrder": "sort-order" } }
+              "parameters": { "gate": "edit", "map": { "name": "name", "color": "color", "parentTagId": "parent", "sortOrder": "sort-order" } }
             }
           ]
         },
-        "fields": [
-          "name",
-          { "name": "parentTagId", "label": { "en": "Parent tag", "fa": "برچسب والد" }, "kind": "select", "optionsFrom": "cartable-tag-options" },
-          { "name": "color", "required": true, "default": "secondary" },
-          { "name": "sortOrder", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "default": "0" },
-          {
-            "name": "personal",
-            "label": {
-              "en": "Personal tag (only for me); off: organizational, needs the approve permission",
-              "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
-            },
-            "kind": "switch",
-            "default": "true"
-          }
-        ],
         "reads": {
           "cartable-tag-row": {
             "title": { "fa": "یک برچسب", "en": "One tag" },
@@ -315,7 +289,22 @@
             "computed": [{ "name": "personal", "expression": "row.owner != null" }],
             "as": { "parentTagId": "parent", "sortOrder": "sort-order" }
           }
-        }
+        },
+        "fields": [
+          "name",
+          { "field": "parent", "name": "parentTagId", "optionsFrom": "cartable-tag-options" },
+          { "field": "color", "required": true, "default": "secondary" },
+          { "field": "sort-order", "default": "0", "min": null, "max": null },
+          {
+            "name": "personal",
+            "kind": "switch",
+            "label": {
+              "en": "Personal tag (only for me); off: organizational, needs the approve permission",
+              "fa": "برچسب شخصی (فقط برای من)؛ خاموش: سازمانی، نیازمند مجوز تأیید"
+            },
+            "default": "true"
+          }
+        ]
       },
       "tag-create": {
         "title": { "en": "New tag", "fa": "برچسب جدید" },
@@ -333,58 +322,47 @@
           "map": ["name", "color"],
           "defaults": { "creator": "$userId" }
         },
-        "fields": [
-          { "name": "name", "label": { "en": "Name", "fa": "نام" }, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
-          { "name": "color", "optionsFrom": "correspondence.tag.color.options" }
-        ],
-        "columns": 1
+        "columns": 1,
+        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
+        "fields": [{ "field": "name", "label": { "en": "Name", "fa": "نام" } }, "color"]
       }
     },
     "sources": {
       "cartable-tag-list": {
-        "version": 1,
         "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
         "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "correspondence.tag",
-            "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
-            "where": { "is-active": true },
-            "sort": ["owner", "sort-order", "name"],
-            "tree": { "parent": "parent", "label": "name" },
-            "counts": [
-              {
-                "name": "letterCount",
-                "recordType": "correspondence.letter-tag",
-                "parent": "tag",
-                "field": "letter",
-                "distinct": true,
-                "tree": "parent",
-                "where": { "letter.is-active": true }
-              }
-            ],
-            "computed": [
-              { "name": "isPersonal", "expression": "row.owner != null" },
-              { "name": "canEdit", "gate": "edit" },
-              { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
-            ],
-            "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
-          },
-          "permission": "Correspondence.View"
-        }
+        "permission": "Correspondence.View",
+        "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+        "where": { "is-active": true },
+        "sort": ["owner", "sort-order", "name"],
+        "tree": { "parent": "parent", "label": "name" },
+        "counts": [
+          {
+            "name": "letterCount",
+            "recordType": "correspondence.letter-tag",
+            "parent": "tag",
+            "field": "letter",
+            "distinct": true,
+            "tree": "parent",
+            "where": { "letter.is-active": true }
+          }
+        ],
+        "computed": [
+          { "name": "isPersonal", "expression": "row.owner != null" },
+          { "name": "canEdit", "gate": "edit" },
+          { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
+        ],
+        "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
       },
       "cartable-tag-options": {
-        "version": 1,
         "title": { "en": "Parent tag options", "fa": "گزینه‌های برچسب والد" },
         "description": { "en": "Tags the user can see, as options for a parent tag (SCRUM-845)", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "correspondence.tag", "value": "id", "label": "name", "order": "owner" },
-          "permission": "Correspondence.View"
-        }
+        "permission": "Correspondence.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "name",
+        "order": "owner"
       }
     }
   }

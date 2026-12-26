@@ -3,10 +3,7 @@
   "key": "ai.classification",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "AI classification",
-    "fa": "طبقه‌بندی هوش مصنوعی"
-  },
+  "title": { "en": "AI classification", "fa": "طبقه‌بندی هوش مصنوعی" },
   "description": {
     "en": "What the AI suggests for a file: category, target module and the values of its title block (table AIDocumentClassifications).",
     "fa": "پیشنهاد هوش مصنوعی برای یک فایل: دسته، ماژول مقصد و مقدارهای جدول عنوان (جدول AIDocumentClassifications)."
@@ -16,6 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "AIDocumentClassifications", "key": "AIDocumentClassificationId" },
+        "same": ["confidence-level", "review-status"],
         "columns": {
           "file": "AttachmentId",
           "document": "DocumentId",
@@ -33,9 +31,7 @@
           "mr-number": "PredictedMRNumber",
           "equipment-tag": "PredictedEquipmentTagNumber",
           "confidence": "ConfidenceScore",
-          "confidence-level": "ConfidenceLevel",
           "target-module": "SuggestedTargetModule",
-          "review-status": "ReviewStatus",
           "reviewed-by": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },

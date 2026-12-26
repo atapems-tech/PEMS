@@ -3,14 +3,8 @@
   "key": "services.travel-cost-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ردیف هزینه‌ی ایاب‌وذهاب",
-    "en": "Travel cost row"
-  },
-  "description": {
-    "en": "Travel cost row.",
-    "fa": "ردیف هزینه‌ی ایاب‌وذهاب."
-  },
+  "title": { "fa": "ردیف هزینه‌ی ایاب‌وذهاب", "en": "Travel cost row" },
+  "description": { "en": "Travel cost row.", "fa": "ردیف هزینه‌ی ایاب‌وذهاب." },
   "payload": {
     "model": {
       "module": "services",
@@ -63,59 +57,42 @@
     },
     "sources": {
       "services.travel-cost-line.total-travel-cost": {
-        "version": 1,
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب (کل)", "en": "Travel cost (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.travel-cost-line",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
-            "where": { "is-active": true },
-            "filterable": ["trip-date"]
-          },
-          "permission": "services.travel-cost-line.read"
-        }
+        "description": null,
+        "permission": "services.travel-cost-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
+        "where": { "is-active": true },
+        "filterable": ["trip-date"]
       },
       "services.travel-cost-line.travel-cost-by-kind": {
-        "version": 1,
         "title": { "fa": "هزینه‌ی سفر به تفکیک ماهیت", "en": "Travel cost by nature" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.travel-cost-line",
-            "groupBy": "nature",
-            "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }]
-          },
-          "permission": "services.travel-cost-line.read"
-        }
+        "description": null,
+        "permission": "services.travel-cost-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "nature",
+        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }]
       },
       "services.travel-cost-line.travel-cost-claim-total": {
-        "version": 1,
         "title": { "fa": "جمع هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim total" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.travel-cost-line",
-            "groupBy": "claim",
-            "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
-            "filterable": ["claim"]
-          },
-          "permission": "services.travel-cost-line.read"
-        }
+        "description": null,
+        "permission": "services.travel-cost-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "claim",
+        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
+        "filterable": ["claim"]
       }
     },
     "actions": {
-      "services.travel-cost-line.create": { "version": 1, "title": { "fa": "افزودن ردیف هزینه", "en": "Add a travel cost row" }, "payload": { "kind": "convention", "redirectBack": true } },
+      "services.travel-cost-line.create": { "title": { "fa": "افزودن ردیف هزینه", "en": "Add a travel cost row" }, "description": null, "redirectBack": true },
       "services.travel-cost-line.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف هزینه", "en": "Delete a travel cost row" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
-      "services.travel-cost-line.edit": { "version": 1, "title": { "fa": "ویرایش ردیف هزینه", "en": "Edit a travel cost row" }, "payload": { "kind": "convention", "redirectBack": true } }
+      "services.travel-cost-line.edit": { "title": { "fa": "ویرایش ردیف هزینه", "en": "Edit a travel cost row" }, "description": null, "redirectBack": true }
     }
   }
 }

@@ -3,14 +3,8 @@
   "key": "erm.audit",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ممیزی‌های ریسک",
-    "en": "Risk audits"
-  },
-  "description": {
-    "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.",
-    "en": "Internal and external audits of the risk process with score and result."
-  },
+  "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
+  "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
   "payload": {
     "model": {
       "module": "erm",
@@ -156,7 +150,8 @@
                 "handler": "record.create",
                 "as": "row",
                 "parameters": {
-                  "recordType": "erm.audit",
+                  "required": ["audit-kind"],
+                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
                   "map": {
                     "code": "code",
                     "audit-kind": "audit-kind",
@@ -170,9 +165,7 @@
                     "weaknesses": "weaknesses",
                     "recommendations": "recommendations",
                     "reportFileKey": "report-file"
-                  },
-                  "required": ["audit-kind"],
-                  "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
+                  }
                 },
                 "values": { "reportFileKey": "step:reportFile.key" }
               },
@@ -204,15 +197,15 @@
           "code",
           "audit-kind",
           "unit",
-          { "name": "auditor", "optionsFrom": "erm-user-options" },
+          { "field": "auditor", "optionsFrom": "erm-user-options" },
           "audited-on",
           "criteria",
           "score",
-          { "name": "summary", "kind": "textArea" },
-          { "name": "strengths", "kind": "textArea" },
-          { "name": "weaknesses", "kind": "textArea" },
-          { "name": "recommendations", "kind": "textArea" },
-          { "name": "report-file", "kind": "file", "span": 2 }
+          { "field": "summary", "kind": "textArea" },
+          { "field": "strengths", "kind": "textArea" },
+          { "field": "weaknesses", "kind": "textArea" },
+          { "field": "recommendations", "kind": "textArea" },
+          { "field": "report-file", "name": "report-file", "kind": "file", "span": 2 }
         ]
       }
     },
@@ -250,14 +243,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/erm-audit/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/erm-audit/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "audit-check",
@@ -278,17 +267,13 @@
             },
             {
               "id": "audit-check-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "audit-check-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/erm-audit-check?auditId={{params.id|url}}",
-                    "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/erm-audit-check?auditId={{params.id|url}}",
+                  "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" }
+                }
+              ]
             },
             {
               "id": "finding",
@@ -308,11 +293,7 @@
             },
             {
               "id": "finding-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "finding-new",
-                "blocks": [{ "type": "link", "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
-              }
+              "blocks": [{ "type": "link", "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
             }
           ]
         }

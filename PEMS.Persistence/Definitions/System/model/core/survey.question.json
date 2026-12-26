@@ -3,14 +3,8 @@
   "key": "survey.question",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پرسش‌ها",
-    "en": "Questions"
-  },
-  "description": {
-    "en": "Questions.",
-    "fa": "پرسش‌ها."
-  },
+  "title": { "fa": "پرسش‌ها", "en": "Questions" },
+  "description": { "en": "Questions.", "fa": "پرسش‌ها." },
   "payload": {
     "model": {
       "module": "survey",
@@ -69,30 +63,14 @@
     },
     "actions": {
       "survey.question.save-back": {
-        "version": 1,
         "title": { "fa": "ثبت پرسش", "en": "Save a question" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.save",
-          "permission": "survey.question.write",
-          "parameters": {
-            "recordType": "survey.question",
-            "map": {
-              "questionnaire": "questionnaire",
-              "item-order": "item-order",
-              "kind": "kind",
-              "text": "text",
-              "text-fa": "text-fa",
-              "group-name": "group-name",
-              "group-name-fa": "group-name-fa",
-              "scale-max": "scale-max",
-              "weight": "weight"
-            }
-          },
-          "success": { "fa": "پرسش ثبت شد.", "en": "Question saved." },
-          "redirect": "/survey/question",
-          "redirectBack": true
-        }
+        "description": null,
+        "permission": "survey.question.write",
+        "success": { "fa": "پرسش ثبت شد.", "en": "Question saved." },
+        "redirect": "/survey/question",
+        "redirectBack": true,
+        "handler": "record.save",
+        "map": ["questionnaire", "item-order", "kind", "text", "text-fa", "group-name", "group-name-fa", "scale-max", "weight"]
       }
     }
   }

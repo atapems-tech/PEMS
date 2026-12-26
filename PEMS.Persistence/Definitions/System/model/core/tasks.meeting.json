@@ -3,10 +3,7 @@
   "key": "tasks.meeting",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "جلسه",
-    "en": "Meeting"
-  },
+  "title": { "fa": "جلسه", "en": "Meeting" },
   "description": {
     "fa": "جلسه‌ها روی جدول Meetings: دستور جلسه، صورت‌جلسه، حاضران و اقدام‌های پیگیری (وظیفه‌هایی که به جلسه مربوط‌اند).",
     "en": "Meetings on the Meetings table: the agenda, the minutes, the attendees and the follow-up action items (tasks related to the meeting)."
@@ -25,19 +22,8 @@
       "adopt": {
         "entity": "Meeting",
         "table": { "name": "Meetings", "key": "MeetingId" },
-        "columns": {
-          "title": "Title",
-          "meeting-date": "MeetingDate",
-          "location": "Location",
-          "organizer-name": "OrganizerName",
-          "project": "ProjectId",
-          "meeting-type": "MeetingType",
-          "contract": "ContractId",
-          "package": "ProcurementPackageId",
-          "agenda": "Agenda",
-          "minutes-notes": "MinutesNotes",
-          "status": "Status"
-        },
+        "same": ["title", "meeting-date", "location", "organizer-name", "project", "meeting-type", "contract", "agenda", "minutes-notes", "status"],
+        "columns": { "package": "ProcurementPackageId" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
@@ -105,11 +91,7 @@
         "layout": "detail-page",
         "parts": {
           "content": [
-            {
-              "id": "new",
-              "component": "content-blocks",
-              "inputs": { "id": "new", "blocks": [{ "type": "link", "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] }
-            },
+            { "id": "new", "blocks": [{ "type": "link", "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
             {
               "id": "meetings",
               "component": "data-grid",
@@ -169,22 +151,21 @@
           "map": { "title": "title", "meetingDate": "meeting-date", "location": "location", "organizerName": "organizer-name", "projectId": "project", "agenda": "agenda" },
           "required": ["title", "meeting-date"]
         },
+        "columns": 1,
         "fields": [
-          { "name": "title", "maxLength": 200 },
+          { "field": "title", "maxLength": 200 },
           {
-            "name": "meetingDate",
-            "label": { "en": "Date and time", "fa": "تاریخ و ساعت" },
-            "required": true,
+            "field": "meeting-date",
+            "kind": "text",
             "messages": { "pattern": { "en": "Type the date and the time as YYYY-MM-DD HH:mm.", "fa": "تاریخ و ساعت را به شکل YYYY-MM-DD HH:mm بنویسید." } },
             "placeholder": { "en": "YYYY-MM-DD HH:mm", "fa": "YYYY-MM-DD HH:mm" },
             "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?"
           },
           "location",
-          { "name": "organizerName", "label": { "en": "Organizer", "fa": "برگزارکننده" }, "maxLength": 200 },
-          { "name": "projectId", "label": { "en": "Project id", "fa": "شناسه‌ی پروژه" }, "kind": "number" },
-          { "name": "agenda", "kind": "text", "maxLength": 2000, "span": null }
-        ],
-        "columns": 1
+          { "field": "organizer-name" },
+          { "field": "project", "kind": "number", "label": { "en": "Project id", "fa": "شناسه‌ی پروژه" } },
+          { "field": "agenda", "kind": "text", "maxLength": 2000, "span": null }
+        ]
       },
       "meeting-add-attendee": {
         "title": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" },
@@ -243,12 +224,12 @@
           "map": { "minutesNotes": "minutes-notes", "status": "status" },
           "required": ["minutes-notes", "status"]
         },
+        "columns": 1,
         "fields": [
-          { "name": "meetingId", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "kind": "number", "required": true },
-          { "name": "status", "kind": "select", "required": true, "maxLength": null, "optionsFrom": "tasks.meeting.status.options" },
-          { "name": "minutesNotes", "label": { "en": "Minutes", "fa": "صورت‌جلسه" }, "required": true, "maxLength": 8000 }
-        ],
-        "columns": 1
+          { "name": "meetingId", "kind": "number", "label": { "en": "Meeting id", "fa": "شناسه‌ی جلسه" }, "required": true },
+          { "field": "status", "required": true, "maxLength": null },
+          { "field": "minutes-notes", "kind": "text", "required": true, "maxLength": 8000, "span": null }
+        ]
       }
     },
     "detail": {
@@ -277,20 +258,16 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
-                    "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" }
-                  },
-                  { "type": "link", "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" } },
-                  { "type": "link", "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
-                  { "type": "link", "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
+                  "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" }
+                },
+                { "type": "link", "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" } },
+                { "type": "link", "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
+                { "type": "link", "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
             },
             {
               "id": "attendees",

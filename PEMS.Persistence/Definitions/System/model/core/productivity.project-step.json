@@ -3,14 +3,8 @@
   "key": "productivity.project-step",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "فعالیت پروژه",
-    "en": "Project activity"
-  },
-  "description": {
-    "en": "Stages and schedule of a project.",
-    "fa": "مراحل و زمان‌بندی پروژه."
-  },
+  "title": { "fa": "فعالیت پروژه", "en": "Project activity" },
+  "description": { "en": "Stages and schedule of a project.", "fa": "مراحل و زمان‌بندی پروژه." },
   "payload": {
     "model": {
       "module": "productivity",

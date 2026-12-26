@@ -3,14 +3,8 @@
   "key": "corp-strategy.risk-notice",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اعلام برنامه به ریسک",
-    "en": "Programme risk notice"
-  },
-  "description": {
-    "fa": "جدول اعلام برنامه به ریسک",
-    "en": "Table of programme risk notice records"
-  },
+  "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
+  "description": { "fa": "جدول اعلام برنامه به ریسک", "en": "Table of programme risk notice records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -116,29 +110,19 @@
     },
     "sources": {
       "corp-strategy-notice-matrix": {
-        "version": 1,
         "title": { "fa": "ماتریس وابستگی بیرونی و پیامد شکست", "en": "External dependency by consequence of failure" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "corp-strategy.risk-notice",
-            "measures": [{ "name": "count", "fn": "count" }],
-            "where": { "is-active": true },
-            "groupBy": ["factor6", "factor7"]
-          }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "count", "fn": "count" }],
+        "where": { "is-active": true },
+        "groupBy": ["factor6", "factor7"]
       },
       "corp-strategy-total-mandatory-notices": {
-        "version": 1,
         "title": { "fa": "تعداد اعلام‌های الزامی", "en": "Mandatory notices count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "corp-strategy.risk-notice", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true, "mandatory": true } }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true, "mandatory": true }
       }
     }
   }

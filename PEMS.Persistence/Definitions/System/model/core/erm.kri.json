@@ -3,14 +3,8 @@
   "key": "erm.kri",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "شاخص‌های کلیدی ریسک",
-    "en": "Key risk indicators"
-  },
-  "description": {
-    "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.",
-    "en": "KRIs of high risks with target and limits."
-  },
+  "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
+  "description": { "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.", "en": "KRIs of high risks with target and limits." },
   "payload": {
     "model": {
       "module": "erm",
@@ -150,14 +144,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/erm-kri/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/erm-kri/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "kri-value",
@@ -177,11 +167,7 @@
             },
             {
               "id": "kri-value-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "kri-value-new",
-                "blocks": [{ "type": "link", "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
-              }
+              "blocks": [{ "type": "link", "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
             }
           ]
         }

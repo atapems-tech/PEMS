@@ -3,14 +3,8 @@
   "key": "km.bank-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "قلم بانک دانش",
-    "en": "Knowledge bank item"
-  },
-  "description": {
-    "fa": "قلم بانک دانش (مدیریت دانش، SCRUM-963).",
-    "en": "Knowledge bank item (knowledge management, SCRUM-963)."
-  },
+  "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
+  "description": { "fa": "قلم بانک دانش (مدیریت دانش، SCRUM-963).", "en": "Knowledge bank item (knowledge management, SCRUM-963)." },
   "payload": {
     "model": {
       "module": "km",
@@ -276,14 +270,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-bank-item/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/km-bank", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-bank-item/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/km-bank", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             }
           ]
         }
@@ -299,20 +289,13 @@
     },
     "sources": {
       "km-total-bank": {
-        "version": 1,
         "title": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" },
         "description": { "fa": "اقلام بانک دانش (داشبورد).", "en": "Knowledge bank items (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.bank-item",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }],
-            "where": { "is-active": true },
-            "as": { "isActive": "is-active" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true },
+        "as": { "isActive": "is-active" }
       }
     }
   }

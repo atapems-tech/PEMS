@@ -3,14 +3,8 @@
   "key": "km.category",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دسته‌های دانش",
-    "en": "Knowledge categories"
-  },
-  "description": {
-    "fa": "فهرست مقادیر ماژول مدیریت دانش: دسته‌های دانش.",
-    "en": "Value list of the knowledge management module: knowledge categories."
-  },
+  "title": { "fa": "دسته‌های دانش", "en": "Knowledge categories" },
+  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: دسته‌های دانش.", "en": "Value list of the knowledge management module: knowledge categories." },
   "payload": {
     "model": {
       "module": "km",

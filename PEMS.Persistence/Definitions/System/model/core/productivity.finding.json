@@ -3,14 +3,8 @@
   "key": "productivity.finding",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "قوت یا فرصت بهبود",
-    "en": "Strength or opportunity"
-  },
-  "description": {
-    "en": "A finding of a self-assessment and the route that turns it into an action.",
-    "fa": "یافته‌ی خودارزیابی و مسیری که آن را به اقدام تبدیل می‌کند."
-  },
+  "title": { "fa": "قوت یا فرصت بهبود", "en": "Strength or opportunity" },
+  "description": { "en": "A finding of a self-assessment and the route that turns it into an action.", "fa": "یافته‌ی خودارزیابی و مسیری که آن را به اقدام تبدیل می‌کند." },
   "payload": {
     "model": {
       "module": "productivity",

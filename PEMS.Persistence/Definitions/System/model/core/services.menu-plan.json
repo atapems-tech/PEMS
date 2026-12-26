@@ -3,14 +3,8 @@
   "key": "services.menu-plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی غذایی",
-    "en": "Menu plan"
-  },
-  "description": {
-    "en": "Menu plan.",
-    "fa": "برنامه‌ی غذایی."
-  },
+  "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
+  "description": { "en": "Menu plan.", "fa": "برنامه‌ی غذایی." },
   "payload": {
     "model": {
       "module": "services",
@@ -87,16 +81,14 @@
     },
     "actions": {
       "services.menu-plan.approve": {
-        "version": 1,
         "title": { "fa": "تأیید ردیف منو", "en": "Approve a menu row" },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update",
-          "permission": "services.settings.write",
-          "parameters": { "recordType": "services.menu-plan", "map": { "approval": "approval", "note": "note" }, "required": ["approval"] },
-          "success": { "fa": "ذخیره شد.", "en": "Saved." },
-          "redirect": "/services/menu-plan"
-        }
+        "description": null,
+        "permission": "services.settings.write",
+        "success": { "fa": "ذخیره شد.", "en": "Saved." },
+        "redirect": "/services/menu-plan",
+        "handler": "record.update",
+        "map": ["approval", "note"],
+        "required": ["approval"]
       }
     }
   }

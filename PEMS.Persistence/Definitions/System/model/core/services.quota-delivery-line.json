@@ -3,14 +3,8 @@
   "key": "services.quota-delivery-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "قلم سهمیه‌ی تحویلی",
-    "en": "Quota item delivered"
-  },
-  "description": {
-    "en": "Quota item delivered.",
-    "fa": "قلم سهمیه‌ی تحویلی."
-  },
+  "title": { "fa": "قلم سهمیه‌ی تحویلی", "en": "Quota item delivered" },
+  "description": { "en": "Quota item delivered.", "fa": "قلم سهمیه‌ی تحویلی." },
   "payload": {
     "model": {
       "module": "services",
@@ -71,51 +65,32 @@
     },
     "sources": {
       "services.quota-delivery-line.quota-by-item": {
-        "version": 1,
         "title": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.quota-delivery-line",
-            "groupBy": "item",
-            "measures": [{ "name": "deliveries", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }]
-          },
-          "permission": "services.quota-delivery-line.read"
-        }
+        "description": null,
+        "permission": "services.quota-delivery-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "item",
+        "measures": [{ "name": "deliveries", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }]
       },
       "services.quota-delivery-line.quota-delivery-totals": {
-        "version": 1,
         "title": { "fa": "جمع تحویل سهمیه", "en": "Quota delivery totals" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.quota-delivery-line",
-            "groupBy": "confirmed",
-            "measures": [{ "name": "items", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }, { "name": "share", "fn": "share", "of": "items" }],
-            "filterable": ["delivery"]
-          },
-          "permission": "services.quota-delivery-line.read"
-        }
+        "description": null,
+        "permission": "services.quota-delivery-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "confirmed",
+        "measures": [{ "name": "items", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }, { "name": "share", "fn": "share", "of": "items" }],
+        "filterable": ["delivery"]
       }
     },
     "actions": {
-      "services.quota-delivery-line.create": {
-        "version": 1,
-        "title": { "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی", "en": "Add a row: Quota item delivered" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      },
+      "services.quota-delivery-line.create": { "title": { "fa": "افزودن ردیف: قلم سهمیه‌ی تحویلی", "en": "Add a row: Quota item delivered" }, "description": null, "redirectBack": true },
       "services.quota-delivery-line.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف: قلم سهمیه‌ی تحویلی", "en": "Delete a row: Quota item delivered" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
-      "services.quota-delivery-line.edit": {
-        "version": 1,
-        "title": { "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی", "en": "Edit a row: Quota item delivered" },
-        "payload": { "kind": "convention", "redirectBack": true }
-      }
+      "services.quota-delivery-line.edit": { "title": { "fa": "ویرایش ردیف: قلم سهمیه‌ی تحویلی", "en": "Edit a row: Quota item delivered" }, "description": null, "redirectBack": true }
     }
   }
 }

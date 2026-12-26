@@ -3,10 +3,7 @@
   "key": "indicators.indicator",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Indicator",
-    "fa": "شاخص"
-  },
+  "title": { "en": "Indicator", "fa": "شاخص" },
   "description": {
     "en": "One indicator with the common columns every process uses, so a dashboard reads every process the same way.",
     "fa": "یک شاخص با ستون‌های مشترکی که همه‌ی فرآیندها به‌کار می‌برند تا داشبورد همه را یکسان بخواند."
@@ -207,24 +204,22 @@
     },
     "sources": {
       "indicators.indicator.by-process": {
-        "version": 1,
         "title": { "en": "Indicators by process", "fa": "شاخص‌ها به تفکیک فرآیند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "indicators.indicator.read",
-          "parameters": { "recordType": "indicators.indicator", "groupBy": "process", "measures": [{ "name": "indicators", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "description": null,
+        "permission": "indicators.indicator.read",
+        "provider": "record-aggregate",
+        "groupBy": "process",
+        "measures": [{ "name": "indicators", "fn": "count" }],
+        "where": { "is-active": true }
       },
       "indicators.indicator.total": {
-        "version": 1,
         "title": { "en": "Indicator count", "fa": "تعداد شاخص‌ها" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "indicators.indicator.read",
-          "parameters": { "recordType": "indicators.indicator", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "description": null,
+        "permission": "indicators.indicator.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       }
     }
   }

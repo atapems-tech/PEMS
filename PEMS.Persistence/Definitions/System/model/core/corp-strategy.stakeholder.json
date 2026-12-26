@@ -3,14 +3,8 @@
   "key": "corp-strategy.stakeholder",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ذی‌نفع",
-    "en": "Stakeholder"
-  },
-  "description": {
-    "fa": "جدول ذی‌نفع",
-    "en": "Table of stakeholder records"
-  },
+  "title": { "fa": "ذی‌نفع", "en": "Stakeholder" },
+  "description": { "fa": "جدول ذی‌نفع", "en": "Table of stakeholder records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -99,14 +93,10 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/corp-strategy-stakeholder/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/p/corp-strategy-stakeholder", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/corp-strategy-stakeholder/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/p/corp-strategy-stakeholder", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "stakeholder-item",
@@ -127,17 +117,13 @@
             },
             {
               "id": "stakeholder-item-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "stakeholder-item-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-stakeholder-item?stakeholderId={{params.id|url}}",
-                    "text": { "fa": "جدید: مورد ذی‌نفع", "en": "New: Stakeholder item" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-stakeholder-item?stakeholderId={{params.id|url}}",
+                  "text": { "fa": "جدید: مورد ذی‌نفع", "en": "New: Stakeholder item" }
+                }
+              ]
             },
             {
               "id": "stakeholder-review",
@@ -158,17 +144,13 @@
             },
             {
               "id": "stakeholder-review-new",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "stakeholder-review-new",
-                "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/corp-strategy-stakeholder-review?stakeholderId={{params.id|url}}",
-                    "text": { "fa": "جدید: پایش ذی‌نفع", "en": "New: Stakeholder review" }
-                  }
-                ]
-              }
+              "blocks": [
+                {
+                  "type": "link",
+                  "href": "/f/corp-strategy-stakeholder-review?stakeholderId={{params.id|url}}",
+                  "text": { "fa": "جدید: پایش ذی‌نفع", "en": "New: Stakeholder review" }
+                }
+              ]
             }
           ]
         }

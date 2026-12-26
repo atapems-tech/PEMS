@@ -3,14 +3,8 @@
   "key": "productivity.program",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی تحول",
-    "en": "Transformation program"
-  },
-  "description": {
-    "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).",
-    "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)."
-  },
+  "title": { "fa": "برنامه‌ی تحول", "en": "Transformation program" },
+  "description": { "en": "Charter and portfolio of transformation programs with Kotter's steps (form F19).", "fa": "منشور و سبد برنامه‌های تحول با گام‌های کاتر (فرم F19)." },
   "payload": {
     "model": {
       "module": "productivity",
@@ -181,21 +175,14 @@
     },
     "sources": {
       "productivity.program.by-status": {
-        "version": 1,
         "title": { "en": "Transformation programs by status", "fa": "برنامه‌های تحول به تفکیک وضعیت" },
         "description": { "en": "Transformation programs by status (dashboard).", "fa": "برنامه‌های تحول به تفکیک وضعیت (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.program.read",
-          "parameters": {
-            "recordType": "productivity.program",
-            "groupBy": "status",
-            "measures": [{ "name": "programs", "fn": "count" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "statusName", "field": "status" }]
-          }
-        }
+        "permission": "productivity.program.read",
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "programs", "fn": "count" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "statusName", "field": "status" }]
       }
     }
   }

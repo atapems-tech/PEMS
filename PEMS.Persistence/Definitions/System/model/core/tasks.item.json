@@ -3,10 +3,7 @@
   "key": "tasks.item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "وظیفه",
-    "en": "Task"
-  },
+  "title": { "fa": "وظیفه", "en": "Task" },
   "description": {
     "fa": "وظایف روی جدول TaskItems: وظیفه‌ی یک فضا (با کلید، نوع، وضعیت، اسپرینت و رتبه) یا وظیفه‌ی شخصی؛ اعضای فضا، افراد درگیر و ناظران آن را می‌بینند.",
     "en": "The tasks on the TaskItems table: a task of a space (with key, type, status, sprint and rank) or a personal task; seen by the members of its space, by who is involved in it and by its watchers."
@@ -26,29 +23,31 @@
       "adopt": {
         "entity": "TaskItem",
         "table": { "name": "TaskItems", "key": "TaskItemId" },
+        "same": [
+          "title",
+          "description",
+          "assigned-by-name",
+          "due-date",
+          "priority",
+          "related-type",
+          "related-id",
+          "completed-date",
+          "completion-note",
+          "work-space",
+          "item-key",
+          "work-item-status",
+          "start-date",
+          "sprint",
+          "rank",
+          "story-points"
+        ],
         "columns": {
-          "title": "Title",
-          "description": "Description",
           "assigned-to": "AssignedToEmployeeId",
           "assigned-by-user": "AssignedByApplicationUserId",
-          "assigned-by-name": "AssignedByName",
-          "due-date": "DueDate",
-          "priority": "Priority",
           "status": { "column": "Status", "values": { "open": "Open", "in-progress": "InProgress", "completed": "Completed", "cancelled": "Cancelled" } },
-          "related-type": "RelatedType",
-          "related-id": "RelatedId",
-          "completed-date": "CompletedDate",
-          "completion-note": "CompletionNote",
-          "work-space": "WorkSpaceId",
-          "item-key": "ItemKey",
           "type": "WorkItemTypeId",
-          "work-item-status": "WorkItemStatusId",
           "reporter": "ReporterEmployeeId",
-          "start-date": "StartDate",
-          "parent": "ParentTaskItemId",
-          "sprint": "SprintId",
-          "rank": "Rank",
-          "story-points": "StoryPoints"
+          "parent": "ParentTaskItemId"
         },
         "system": {
           "is-active": "IsActive",
@@ -683,9 +682,9 @@
           ]
         },
         "fields": [
-          { "name": "taskItemId", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "name": "taskItemId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
           {
-            "name": "status",
+            "field": "status",
             "kind": "select",
             "options": [
               { "value": "to-open", "label": { "en": "Open", "fa": "باز" } },
@@ -695,7 +694,7 @@
             ],
             "required": true
           },
-          { "name": "completionNote", "label": { "en": "Completion note", "fa": "یادداشت پایان" }, "kind": "textarea", "maxLength": 2000, "span": 2 }
+          { "field": "completion-note", "kind": "textarea", "label": { "en": "Completion note", "fa": "یادداشت پایان" }, "span": 2 }
         ]
       },
       "tm-create-item": {
@@ -710,21 +709,7 @@
               "as": "item",
               "handler": "record.create",
               "parameters": {
-                "recordType": "tasks.item",
                 "gate": "create",
-                "map": {
-                  "workSpaceId": "work-space",
-                  "title": "title",
-                  "description": "description",
-                  "typeId": "type",
-                  "priority": "priority",
-                  "assigneeEmployeeId": "assigned-to",
-                  "dueDate": "due-date",
-                  "startDate": "start-date",
-                  "parentId": "parent",
-                  "sprintId": "sprint",
-                  "storyPoints": "story-points"
-                },
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
                 "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "after": [
@@ -737,7 +722,20 @@
                     "text": { "fa": "{title}", "en": "{title}" },
                     "link": "/Task/Details/{id}"
                   }
-                ]
+                ],
+                "map": {
+                  "workSpaceId": "work-space",
+                  "title": "title",
+                  "description": "description",
+                  "typeId": "type",
+                  "priority": "priority",
+                  "assigneeEmployeeId": "assigned-to",
+                  "dueDate": "due-date",
+                  "startDate": "start-date",
+                  "parentId": "parent",
+                  "sprintId": "sprint",
+                  "storyPoints": "story-points"
+                }
               },
               "values": { "id": "literal:" }
             },
@@ -760,41 +758,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "required": true },
-          { "name": "title", "span": 2 },
-          {
-            "name": "typeId",
-            "label": { "en": "Type", "fa": "نوع" },
-            "kind": "select",
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "Task.Create",
-              "parameters": { "recordType": "tasks.type", "value": "id", "label": "{name}", "order": "sort-order", "where": { "work-space": "param:id", "is-active": true } }
-            },
-            "optionsArgs": { "id": "workSpaceId" }
-          },
-          { "name": "priority", "kind": "select", "default": "Normal", "maxLength": null, "optionsFrom": "tasks.item.priority.options" },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
-          {
-            "name": "assigneeEmployeeId",
-            "label": { "en": "Assignee", "fa": "مسئول" },
-            "kind": "select",
-            "optionsFrom": "tm-assignee-options-opts",
-            "optionsArgs": { "id": "workSpaceId" }
-          },
-          {
-            "name": "sprintId",
-            "label": { "en": "Sprint", "fa": "اسپرینت" },
-            "kind": "select",
-            "optionsFrom": "tm-sprint-options-opts",
-            "optionsArgs": { "id": "workSpaceId" }
-          },
-          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date" },
-          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" },
-          { "name": "storyPoints", "label": { "en": "Story points", "fa": "امتیاز" }, "kind": "number", "min": 0, "max": 1000, "step": "0.5" }
-        ],
         "reads": {
           "tm-assignee-options-opts": {
             "title": { "en": "Assignees of a space", "fa": "مسئول‌های فضا" },
@@ -822,7 +785,29 @@
             },
             "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
           }
-        }
+        },
+        "fields": [
+          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true, "optionsFrom": null },
+          { "field": "title", "span": 2 },
+          {
+            "field": "type",
+            "optionsSource": {
+              "kind": "provider",
+              "provider": "record-options",
+              "permission": "Task.Create",
+              "parameters": { "recordType": "tasks.type", "value": "id", "label": "{name}", "order": "sort-order", "where": { "work-space": "param:id", "is-active": true } }
+            },
+            "optionsArgs": { "id": "workSpaceId" },
+            "optionsFrom": null
+          },
+          { "field": "priority", "default": "Normal", "maxLength": null },
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
+          { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-assignee-options-opts", "optionsArgs": { "id": "workSpaceId" } },
+          { "field": "sprint", "optionsFrom": "tm-sprint-options-opts", "optionsArgs": { "id": "workSpaceId" } },
+          { "field": "start-date" },
+          { "field": "due-date" },
+          { "field": "story-points", "label": { "en": "Story points", "fa": "امتیاز" }, "step": "0.5" }
+        ]
       },
       "tm-transition-item": {
         "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
@@ -943,13 +928,7 @@
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
-          {
-            "name": "value",
-            "label": { "en": "Assignee", "fa": "مسئول" },
-            "kind": "select",
-            "optionsFrom": "tm-assignee-key-options-opts",
-            "optionsArgs": { "key": "spaceKey" }
-          }
+          { "field": "assigned-to", "name": "value", "optionsFrom": "tm-assignee-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
       "tm-all-bulk-sprint": {
@@ -982,14 +961,7 @@
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
-          {
-            "name": "value",
-            "label": { "en": "Sprint", "fa": "اسپرینت" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "tm-sprint-key-options-opts",
-            "optionsArgs": { "key": "spaceKey" }
-          }
+          { "field": "sprint", "name": "value", "required": true, "optionsFrom": "tm-sprint-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
       "tm-all-bulk-status": {
@@ -1022,14 +994,7 @@
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
-          {
-            "name": "value",
-            "label": { "en": "Status", "fa": "وضعیت" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "tm-status-options-opts",
-            "optionsArgs": { "key": "spaceKey" }
-          }
+          { "field": "work-item-status", "name": "value", "required": true, "optionsFrom": "tm-status-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
       },
       "task-create": {
@@ -1043,17 +1008,7 @@
               "as": "item",
               "handler": "record.create",
               "parameters": {
-                "recordType": "tasks.item",
                 "gate": "create-personal",
-                "map": {
-                  "title": "title",
-                  "description": "description",
-                  "assignedToEmployeeId": "assigned-to",
-                  "dueDate": "due-date",
-                  "priority": "priority",
-                  "relatedType": "related-type",
-                  "relatedId": "related-id"
-                },
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
                 "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "after": [
@@ -1066,7 +1021,16 @@
                     "text": { "fa": "{title}", "en": "{title}" },
                     "link": "/Task/Details/{id}"
                   }
-                ]
+                ],
+                "map": {
+                  "title": "title",
+                  "description": "description",
+                  "assignedToEmployeeId": "assigned-to",
+                  "dueDate": "due-date",
+                  "priority": "priority",
+                  "relatedType": "related-type",
+                  "relatedId": "related-id"
+                }
               },
               "values": { "id": "literal:" }
             },
@@ -1083,19 +1047,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "title", "span": 2 },
-          {
-            "name": "assignedToEmployeeId",
-            "label": { "en": "Assigned to", "fa": "ارجاع به" },
-            "kind": "select",
-            "optionsFrom": "task-assignee-options-opts",
-            "searched": true
-          },
-          { "name": "dueDate", "label": { "en": "Due", "fa": "سررسید" }, "kind": "date" },
-          { "name": "priority", "kind": "select", "default": "Normal", "required": true, "maxLength": null, "optionsFrom": "tasks.item.priority.options" },
-          { "name": "description", "label": { "en": "Description (optional)", "fa": "توضیح (اختیاری)" }, "maxLength": 8000 }
-        ],
         "reads": {
           "task-assignee-options-opts": {
             "title": { "en": "Assignees of a new task", "fa": "گیرندگان وظیفه‌ی جدید" },
@@ -1108,7 +1059,20 @@
             "field": "assigned-to",
             "order": ["first-name", "last-name"]
           }
-        }
+        },
+        "fields": [
+          { "field": "title", "span": 2 },
+          {
+            "name": "assignedToEmployeeId",
+            "kind": "select",
+            "label": { "en": "Assigned to", "fa": "ارجاع به" },
+            "optionsFrom": "task-assignee-options-opts",
+            "searched": true
+          },
+          { "field": "due-date", "label": { "en": "Due", "fa": "سررسید" } },
+          { "field": "priority", "default": "Normal", "required": true, "maxLength": null },
+          { "field": "description", "label": { "en": "Description (optional)", "fa": "توضیح (اختیاری)" }, "maxLength": 8000 }
+        ]
       },
       "tm-archive": {
         "title": { "en": "Archive or restore the task", "fa": "بایگانی یا بازگردانی وظیفه" },
@@ -1137,10 +1101,9 @@
             {
               "as": "item",
               "handler": "record.update",
+              "writes": ["assigned-to"],
               "parameters": {
-                "recordType": "tasks.item",
                 "gate": "assign",
-                "map": { "assigneeEmployeeId": "assigned-to" },
                 "version": "rowVersion",
                 "stale": {
                   "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
@@ -1158,7 +1121,7 @@
                   }
                 ]
               },
-              "values": { "id": "field:id", "assigneeEmployeeId": "field:assigneeEmployeeId" }
+              "values": { "id": "field:id" }
             },
             {
               "handler": "record.save",
@@ -1168,18 +1131,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
-          { "name": "workSpaceId", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number" },
-          {
-            "name": "assigneeEmployeeId",
-            "label": { "en": "Assignee", "fa": "مسئول" },
-            "kind": "select",
-            "optionsFrom": "tm-item-assignee-options-opts",
-            "optionsArgs": { "id": "workSpaceId", "taskId": "id" }
-          }
-        ],
         "reads": {
           "tm-item-assignee-options-opts": {
             "title": { "en": "Assignees of a task", "fa": "مسئول‌های وظیفه" },
@@ -1208,7 +1159,13 @@
             "keepCurrent": { "id": "param:taskId", "model": "tasks.item", "field": "assigned-to", "suffix": { "fa": "غیرمجاز", "en": "not eligible" } },
             "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
           }
-        }
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
+          { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-item-assignee-options-opts", "optionsArgs": { "id": "workSpaceId", "taskId": "id" } }
+        ]
       },
       "tm-create-subtask": {
         "title": { "en": "New subtask", "fa": "زیروظیفه‌ی جدید" },
@@ -1291,8 +1248,13 @@
             {
               "handler": "record.update",
               "parameters": {
-                "recordType": "tasks.item",
                 "gate": "edit",
+                "version": "rowVersion",
+                "stale": {
+                  "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
+                  "en": "Someone else changed this task. Reload and try again."
+                },
+                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "map": {
                   "title": "title",
                   "description": "description",
@@ -1302,30 +1264,12 @@
                   "startDate": "start-date",
                   "parentId": "parent",
                   "storyPoints": "story-points"
-                },
-                "version": "rowVersion",
-                "stale": {
-                  "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                  "en": "Someone else changed this task. Reload and try again."
-                },
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }]
+                }
               },
               "values": { "id": "field:id" }
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
-          { "name": "parentId", "label": { "en": "Parent id", "fa": "شناسه والد" }, "kind": "number" },
-          { "name": "title", "span": 2 },
-          { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
-          { "name": "typeId", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "id" } },
-          { "name": "priority", "kind": "select", "maxLength": null, "optionsFrom": "tasks.item.priority.options" },
-          { "name": "storyPoints", "label": { "en": "Story points", "fa": "امتیاز" }, "kind": "number", "min": 0, "max": 1000, "step": "0.5" },
-          { "name": "startDate", "label": { "en": "Start date", "fa": "تاریخ شروع" }, "kind": "date" },
-          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" }
-        ],
         "reads": {
           "tm-item-type-options-opts": {
             "title": { "en": "Types of a task", "fa": "انواع وظیفه" },
@@ -1338,7 +1282,19 @@
             "order": "sort-order",
             "where": { "is-active": true, "exists": { "model": "tasks.item", "match": { "work-space": "work-space" }, "where": { "id": "param:id" } } }
           }
-        }
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
+          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "field": "parent", "kind": "number", "label": { "en": "Parent id", "fa": "شناسه والد" }, "optionsFrom": null },
+          { "field": "title", "span": 2 },
+          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
+          { "field": "type", "optionsFrom": "tm-item-type-options-opts", "optionsArgs": { "id": "id" } },
+          { "field": "priority", "maxLength": null },
+          { "field": "story-points", "label": { "en": "Story points", "fa": "امتیاز" }, "step": "0.5" },
+          { "field": "start-date" },
+          { "field": "due-date" }
+        ]
       }
     },
     "detail": {
@@ -1456,9 +1412,8 @@
             },
             {
               "id": "h-subtasks",
-              "component": "content-blocks",
-              "inputs": { "id": "h-subtasks", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }] },
-              "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" }, "variant": "minimal" }
+              "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" }, "variant": "minimal" },
+              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }]
             },
             {
               "id": "task-subtasks",
@@ -1491,9 +1446,8 @@
             },
             {
               "id": "h-links",
-              "component": "content-blocks",
-              "inputs": { "id": "h-links", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Links", "fa": "پیوندها" } }] },
-              "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } }
+              "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } },
+              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Links", "fa": "پیوندها" } }]
             },
             {
               "id": "task-links",
@@ -1525,9 +1479,8 @@
             },
             {
               "id": "h-comments",
-              "component": "content-blocks",
-              "inputs": { "id": "h-comments", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comments", "fa": "نظرها" } }] },
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } }
+              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } },
+              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comments", "fa": "نظرها" } }]
             },
             {
               "id": "task-comments",
@@ -1563,9 +1516,8 @@
             },
             {
               "id": "h-history",
-              "component": "content-blocks",
-              "inputs": { "id": "h-history", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "History", "fa": "تاریخچه" } }] },
-              "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } }
+              "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } },
+              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "History", "fa": "تاریخچه" } }]
             },
             {
               "id": "task-history",
@@ -1833,112 +1785,83 @@
     },
     "sources": {
       "tm-assignee-key-options-opts": {
-        "version": 1,
         "title": { "en": "Assignees of a space", "fa": "مسئول‌های فضا" },
-        "description": { "en": "Assignees of a space", "fa": "مسئول‌های فضا" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.View",
-          "parameters": {
-            "recordType": "organization.employee",
-            "label": "{first-name} {last-name}",
-            "model": "tasks.item",
-            "field": "assigned-to",
-            "order": ["first-name", "last-name"],
-            "where": {
-              "$when": [
-                {
-                  "param": "key",
-                  "given": true,
-                  "where": {
-                    "$or": [
-                      { "id": { "inRows": { "model": "tasks.member", "take": "employee", "where": { "work-space.key": "param:key", "is-active": true } } } },
-                      { "department": { "inRows": { "model": "tasks.work-space", "take": "owner-department", "where": { "key": "param:key" } } } }
-                    ]
-                  }
-                }
-              ]
-            },
-            "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
-          }
-        }
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "organization.employee",
+        "label": "{first-name} {last-name}",
+        "model": "tasks.item",
+        "field": "assigned-to",
+        "order": ["first-name", "last-name"],
+        "where": {
+          "$when": [
+            {
+              "param": "key",
+              "given": true,
+              "where": {
+                "$or": [
+                  { "id": { "inRows": { "model": "tasks.member", "take": "employee", "where": { "work-space.key": "param:key", "is-active": true } } } },
+                  { "department": { "inRows": { "model": "tasks.work-space", "take": "owner-department", "where": { "key": "param:key" } } } }
+                ]
+              }
+            }
+          ]
+        },
+        "first": [{ "value": "", "label": { "fa": "بدون مسئول", "en": "Unassigned" } }]
       },
       "tm-status-options-opts": {
-        "version": 1,
         "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
-        "description": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.View",
-          "parameters": { "recordType": "tasks.status", "value": "id", "label": "{name}", "order": "sort-order", "where": { "work-space.key": "param:key", "is-active": true } }
-        }
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "tasks.status",
+        "value": "id",
+        "label": "{name}",
+        "order": "sort-order",
+        "where": { "work-space.key": "param:key", "is-active": true }
       },
       "task-open-count": {
-        "version": 1,
         "title": { "fa": "وظایف باز اقدام", "en": "Open tasks assigned to me" },
-        "description": { "fa": "وظایف باز اقدام", "en": "Open tasks assigned to me" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "tasks.item",
-            "measures": [{ "name": "count", "fn": "count" }],
-            "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-            "allRows": true
-          }
-        }
+        "provider": "record-aggregate",
+        "measures": [{ "name": "count", "fn": "count" }],
+        "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+        "allRows": true
       }
     },
     "actions": {
       "tm-bulk-move": {
-        "version": 1,
         "title": { "fa": "انتقال وظیفه", "en": "Move a task" },
-        "description": { "fa": "انتقال وظیفه", "en": "Move a task" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": { "steps": [{ "handler": "workflow.transition", "parameters": { "recordType": "tasks.item" }, "values": { "id": "field:id", "to": "field:to" } }] },
-          "success": { "fa": "تغییر ذخیره شد.", "en": "The change was saved." }
-        }
+        "success": { "fa": "تغییر ذخیره شد.", "en": "The change was saved." },
+        "steps": [{ "handler": "workflow.transition", "parameters": { "recordType": "tasks.item" }, "values": { "id": "field:id", "to": "field:to" } }]
       },
       "task-add-meeting-item": {
-        "version": 1,
         "title": { "en": "Add an action item to a meeting", "fa": "افزودن اقدام به جلسه" },
-        "description": { "en": "Add an action item to a meeting", "fa": "افزودن اقدام به جلسه" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "item",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "tasks.item",
-                  "map": { "title": "title", "description": "description", "assignedToEmployeeId": "assigned-to", "dueDate": "due-date", "relatedId": "related-id" },
-                  "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user", "related-type": "Meeting" },
-                  "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
-                  "after": [
-                    {
-                      "kind": "notify",
-                      "to": [{ "employee": "assigned-to" }],
-                      "exceptActor": true,
-                      "when": "values['assigned-to'] != null",
-                      "title": { "fa": "وظیفه‌ی جدید به شما محول شد", "en": "A task was assigned to you" },
-                      "text": { "fa": "{title}", "en": "{title}" },
-                      "link": "/Task/Details/{id}"
-                    }
-                  ]
-                },
-                "values": { "id": "literal:" }
-              }
-            ]
-          },
-          "success": { "en": "The action item was added.", "fa": "اقدام افزوده شد." },
-          "redirect": "/p/meeting-details?id={relatedId}"
-        }
+        "success": { "en": "The action item was added.", "fa": "اقدام افزوده شد." },
+        "redirect": "/p/meeting-details?id={relatedId}",
+        "steps": [
+          {
+            "as": "item",
+            "handler": "record.create",
+            "parameters": {
+              "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user", "related-type": "Meeting" },
+              "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
+              "after": [
+                {
+                  "kind": "notify",
+                  "to": [{ "employee": "assigned-to" }],
+                  "exceptActor": true,
+                  "when": "values['assigned-to'] != null",
+                  "title": { "fa": "وظیفه‌ی جدید به شما محول شد", "en": "A task was assigned to you" },
+                  "text": { "fa": "{title}", "en": "{title}" },
+                  "link": "/Task/Details/{id}"
+                }
+              ],
+              "map": { "title": "title", "description": "description", "assignedToEmployeeId": "assigned-to", "dueDate": "due-date", "relatedId": "related-id" }
+            },
+            "values": { "id": "literal:" }
+          }
+        ]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "productivity.assessment-service",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "سرویس ارزیابی",
-    "en": "Assessment service"
-  },
-  "description": {
-    "en": "Assessment services that feed an integrated assessment.",
-    "fa": "سرویس‌های ارزیابی که ارزیابی یکپارچه را تغذیه می‌کنند."
-  },
+  "title": { "fa": "سرویس ارزیابی", "en": "Assessment service" },
+  "description": { "en": "Assessment services that feed an integrated assessment.", "fa": "سرویس‌های ارزیابی که ارزیابی یکپارچه را تغذیه می‌کنند." },
   "payload": {
     "model": {
       "module": "productivity",

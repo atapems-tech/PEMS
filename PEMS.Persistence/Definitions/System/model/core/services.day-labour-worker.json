@@ -3,14 +3,8 @@
   "key": "services.day-labour-worker",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "کارگر روزمزد",
-    "en": "Day labourer"
-  },
-  "description": {
-    "en": "Day labourer.",
-    "fa": "کارگر روزمزد."
-  },
+  "title": { "fa": "کارگر روزمزد", "en": "Day labourer" },
+  "description": { "en": "Day labourer.", "fa": "کارگر روزمزد." },
   "payload": {
     "model": {
       "module": "services",
@@ -92,44 +86,33 @@
     },
     "sources": {
       "services.day-labour-worker.day-labour-request-totals": {
-        "version": 1,
         "title": { "fa": "جمع درخواست نیروی روزمزد", "en": "Day-labour request totals" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.day-labour-worker",
-            "groupBy": "request",
-            "measures": [{ "name": "workers", "fn": "count" }, { "name": "daysWorked", "fn": "sum", "field": "days-worked" }, { "name": "amount", "fn": "sum", "field": "amount" }],
-            "filterable": ["request"]
-          },
-          "permission": "services.day-labour-worker.read"
-        }
+        "description": null,
+        "permission": "services.day-labour-worker.read",
+        "provider": "record-aggregate",
+        "groupBy": "request",
+        "measures": [{ "name": "workers", "fn": "count" }, { "name": "daysWorked", "fn": "sum", "field": "days-worked" }, { "name": "amount", "fn": "sum", "field": "amount" }],
+        "filterable": ["request"]
       },
       "services.day-labour-worker.total-day-labour-amount": {
-        "version": 1,
         "title": { "fa": "مبلغ روزمزد (کل)", "en": "Day-labour amount (total)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.day-labour-worker",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
-            "where": { "is-active": true }
-          },
-          "permission": "services.day-labour-worker.read"
-        }
+        "description": null,
+        "permission": "services.day-labour-worker.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
+        "where": { "is-active": true }
       }
     },
     "actions": {
-      "services.day-labour-worker.create": { "version": 1, "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" }, "payload": { "kind": "convention", "redirectBack": true } },
+      "services.day-labour-worker.create": { "title": { "fa": "افزودن ردیف: کارگر روزمزد", "en": "Add a row: Day labourer" }, "description": null, "redirectBack": true },
       "services.day-labour-worker.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف: کارگر روزمزد", "en": "Delete a row: Day labourer" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
-      "services.day-labour-worker.edit": { "version": 1, "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" }, "payload": { "kind": "convention", "redirectBack": true } }
+      "services.day-labour-worker.edit": { "title": { "fa": "ویرایش ردیف: کارگر روزمزد", "en": "Edit a row: Day labourer" }, "description": null, "redirectBack": true }
     }
   }
 }

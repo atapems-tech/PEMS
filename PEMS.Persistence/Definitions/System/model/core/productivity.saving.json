@@ -3,10 +3,7 @@
   "key": "productivity.saving",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برآورد صرفه",
-    "en": "Saving estimate"
-  },
+  "title": { "fa": "برآورد صرفه", "en": "Saving estimate" },
   "description": {
     "en": "Saving estimate and finance approval, one model for improvement projects and staff suggestions (form F15).",
     "fa": "برآورد صرفه و تأیید مالی، یک مدل برای پروژه‌های بهبود و پیشنهادهای کارکنان (فرم F15)."
@@ -309,37 +306,23 @@
     },
     "sources": {
       "productivity.saving.by-status": {
-        "version": 1,
         "title": { "en": "Savings by status", "fa": "صرفه‌ها به تفکیک وضعیت" },
         "description": { "en": "Savings by status (dashboard).", "fa": "صرفه‌ها به تفکیک وضعیت (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.saving.read",
-          "parameters": {
-            "recordType": "productivity.saving",
-            "groupBy": "status",
-            "measures": [{ "name": "savings", "fn": "count" }, { "name": "adjusted", "fn": "sum", "field": "adjusted" }],
-            "where": { "is-active": true },
-            "lookups": [{ "name": "statusName", "field": "status" }]
-          }
-        }
+        "permission": "productivity.saving.read",
+        "provider": "record-aggregate",
+        "groupBy": "status",
+        "measures": [{ "name": "savings", "fn": "count" }, { "name": "adjusted", "fn": "sum", "field": "adjusted" }],
+        "where": { "is-active": true },
+        "lookups": [{ "name": "statusName", "field": "status" }]
       },
       "productivity.saving.total": {
-        "version": 1,
         "title": { "en": "Saving totals", "fa": "جمع صرفه‌ها" },
         "description": { "en": "Saving totals (dashboard).", "fa": "جمع صرفه‌ها (داشبورد)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "productivity.saving.read",
-          "parameters": {
-            "recordType": "productivity.saving",
-            "groupBy": "is-active",
-            "measures": [{ "name": "adjusted", "fn": "sum", "field": "adjusted" }, { "name": "confirmed", "fn": "sum", "field": "confirmed-amount" }],
-            "where": { "is-active": true }
-          }
-        }
+        "permission": "productivity.saving.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "adjusted", "fn": "sum", "field": "adjusted" }, { "name": "confirmed", "fn": "sum", "field": "confirmed-amount" }],
+        "where": { "is-active": true }
       }
     }
   }

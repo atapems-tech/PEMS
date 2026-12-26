@@ -3,14 +3,8 @@
   "key": "services.accommodation-inspection-line",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "مورد بازرسی اسکان",
-    "en": "Accommodation inspection item"
-  },
-  "description": {
-    "en": "Accommodation inspection item.",
-    "fa": "مورد بازرسی اسکان."
-  },
+  "title": { "fa": "مورد بازرسی اسکان", "en": "Accommodation inspection item" },
+  "description": { "en": "Accommodation inspection item.", "fa": "مورد بازرسی اسکان." },
   "payload": {
     "model": {
       "module": "services",
@@ -63,50 +57,41 @@
     },
     "sources": {
       "services.accommodation-inspection-line.accommodation-conformity": {
-        "version": 1,
         "title": { "fa": "انطباق اسکان (همه‌ی بازرسی‌ها)", "en": "Accommodation conformity (all inspections)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.accommodation-inspection-line",
-            "groupBy": "result",
-            "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }]
-          },
-          "permission": "services.accommodation-inspection-line.read"
-        }
+        "description": null,
+        "permission": "services.accommodation-inspection-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "result",
+        "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }]
       },
       "services.accommodation-inspection-line.accommodation-inspection-results": {
-        "version": 1,
         "title": { "fa": "نتایج بازرسی اسکان", "en": "Accommodation inspection results" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "services.accommodation-inspection-line",
-            "groupBy": "result",
-            "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }],
-            "filterable": ["inspection"]
-          },
-          "permission": "services.accommodation-inspection-line.read"
-        }
+        "description": null,
+        "permission": "services.accommodation-inspection-line.read",
+        "provider": "record-aggregate",
+        "groupBy": "result",
+        "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }],
+        "filterable": ["inspection"]
       }
     },
     "actions": {
       "services.accommodation-inspection-line.create": {
-        "version": 1,
         "title": { "fa": "افزودن ردیف: مورد بازرسی اسکان", "en": "Add a row: Accommodation inspection item" },
-        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["result"] } }
+        "description": null,
+        "redirectBack": true,
+        "required": ["result"]
       },
       "services.accommodation-inspection-line.delete": {
-        "version": 1,
         "title": { "fa": "حذف ردیف: مورد بازرسی اسکان", "en": "Delete a row: Accommodation inspection item" },
-        "payload": { "kind": "convention", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }, "redirectBack": true }
+        "description": null,
+        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" },
+        "redirectBack": true
       },
       "services.accommodation-inspection-line.edit": {
-        "version": 1,
         "title": { "fa": "ویرایش ردیف: مورد بازرسی اسکان", "en": "Edit a row: Accommodation inspection item" },
-        "payload": { "kind": "convention", "redirectBack": true, "parameters": { "required": ["result"] } }
+        "description": null,
+        "redirectBack": true,
+        "required": ["result"]
       }
     }
   }

@@ -3,14 +3,8 @@
   "key": "km.transfer-plan",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "برنامه‌ی انتقال دانش",
-    "en": "Knowledge transfer plan"
-  },
-  "description": {
-    "fa": "برنامه‌ی انتقال دانش (مدیریت دانش، SCRUM-959).",
-    "en": "Knowledge transfer plan (knowledge management, SCRUM-959)."
-  },
+  "title": { "fa": "برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan" },
+  "description": { "fa": "برنامه‌ی انتقال دانش (مدیریت دانش، SCRUM-959).", "en": "Knowledge transfer plan (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -128,15 +122,11 @@
             },
             {
               "id": "actions",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "actions",
-                "blocks": [
-                  { "type": "link", "href": "/f/km-transfer-plan/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                  { "type": "link", "href": "/f/km-transfer-step", "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" } },
-                  { "type": "link", "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
-                ]
-              }
+              "blocks": [
+                { "type": "link", "href": "/f/km-transfer-plan/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "type": "link", "href": "/f/km-transfer-step", "text": { "fa": "افزودن گام انتقال", "en": "Add a transfer step" } },
+                { "type": "link", "href": "/p/km-transfer-plans", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+              ]
             },
             {
               "id": "km-transfer-step",

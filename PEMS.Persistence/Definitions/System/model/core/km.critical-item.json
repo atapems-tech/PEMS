@@ -3,14 +3,8 @@
   "key": "km.critical-item",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "دانش حیاتی",
-    "en": "Critical knowledge item"
-  },
-  "description": {
-    "fa": "دانش حیاتی (مدیریت دانش، SCRUM-958).",
-    "en": "Critical knowledge item (knowledge management, SCRUM-958)."
-  },
+  "title": { "fa": "دانش حیاتی", "en": "Critical knowledge item" },
+  "description": { "fa": "دانش حیاتی (مدیریت دانش، SCRUM-958).", "en": "Critical knowledge item (knowledge management, SCRUM-958)." },
   "payload": {
     "model": {
       "module": "km",
@@ -200,45 +194,29 @@
     },
     "sources": {
       "km-critical-by-priority": {
-        "version": 1,
         "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
         "description": { "fa": "دانش حیاتی به تفکیک اولویت (داشبورد).", "en": "Critical knowledge by priority (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "km.critical-item", "groupBy": "priority", "measures": [{ "name": "items", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "priority",
+        "measures": [{ "name": "items", "fn": "count" }],
+        "where": { "is-active": true }
       },
       "km-critical-by-unit": {
-        "version": 1,
         "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
         "description": { "fa": "دانش حیاتی به تفکیک واحد (داشبورد).", "en": "Critical knowledge by unit (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.critical-item",
-            "groupBy": "unit",
-            "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
-            "where": { "is-active": true }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "unit",
+        "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
+        "where": { "is-active": true }
       },
       "km-total-critical": {
-        "version": 1,
         "title": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" },
         "description": { "fa": "اقلام دانش حیاتی (داشبورد).", "en": "Critical knowledge items (dashboard)." },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "km.critical-item",
-            "groupBy": "is-active",
-            "measures": [{ "name": "value", "fn": "count" }],
-            "where": { "is-active": true },
-            "as": { "isActive": "is-active" }
-          }
-        }
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true },
+        "as": { "isActive": "is-active" }
       }
     }
   }

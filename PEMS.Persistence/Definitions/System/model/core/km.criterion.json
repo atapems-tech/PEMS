@@ -3,14 +3,8 @@
   "key": "km.criterion",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "معیارهای امتیازدهی پیشنهاد",
-    "en": "Suggestion scoring criteria"
-  },
-  "description": {
-    "fa": "فهرست مقادیر ماژول مدیریت دانش: معیارهای امتیازدهی پیشنهاد.",
-    "en": "Value list of the knowledge management module: suggestion scoring criteria."
-  },
+  "title": { "fa": "معیارهای امتیازدهی پیشنهاد", "en": "Suggestion scoring criteria" },
+  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: معیارهای امتیازدهی پیشنهاد.", "en": "Value list of the knowledge management module: suggestion scoring criteria." },
   "payload": {
     "model": {
       "module": "km",

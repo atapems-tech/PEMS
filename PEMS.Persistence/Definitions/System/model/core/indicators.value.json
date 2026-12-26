@@ -3,14 +3,8 @@
   "key": "indicators.value",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Indicator value",
-    "fa": "مقدار شاخص"
-  },
-  "description": {
-    "en": "The value of an indicator in one period.",
-    "fa": "مقدار یک شاخص در یک دوره."
-  },
+  "title": { "en": "Indicator value", "fa": "مقدار شاخص" },
+  "description": { "en": "The value of an indicator in one period.", "fa": "مقدار یک شاخص در یک دوره." },
   "payload": {
     "model": {
       "module": "indicators",
@@ -61,40 +55,32 @@
     },
     "sources": {
       "indicators.value.by-period": {
-        "version": 1,
         "title": { "en": "Indicator values by period", "fa": "مقادیر شاخص به تفکیک دوره" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "indicators.value.read",
-          "parameters": { "recordType": "indicators.value", "groupBy": "period", "measures": [{ "name": "values", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "description": null,
+        "permission": "indicators.value.read",
+        "provider": "record-aggregate",
+        "groupBy": "period",
+        "measures": [{ "name": "values", "fn": "count" }],
+        "where": { "is-active": true }
       },
       "indicators.value.total": {
-        "version": 1,
         "title": { "en": "Indicator value count", "fa": "تعداد مقادیر شاخص" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "indicators.value.read",
-          "parameters": { "recordType": "indicators.value", "groupBy": "is-active", "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
-        }
+        "description": null,
+        "permission": "indicators.value.read",
+        "provider": "record-aggregate",
+        "groupBy": "is-active",
+        "measures": [{ "name": "value", "fn": "count" }],
+        "where": { "is-active": true }
       },
       "indicators.value.trend": {
-        "version": 1,
         "title": { "en": "Values of one indicator by period", "fa": "مقادیر یک شاخص به تفکیک دوره" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "permission": "indicators.value.read",
-          "parameters": {
-            "recordType": "indicators.value",
-            "groupBy": "period",
-            "measures": [{ "name": "value", "fn": "avg", "field": "value" }, { "name": "entries", "fn": "count" }],
-            "where": { "is-active": true },
-            "filterable": ["indicator"]
-          }
-        }
+        "description": null,
+        "permission": "indicators.value.read",
+        "provider": "record-aggregate",
+        "groupBy": "period",
+        "measures": [{ "name": "value", "fn": "avg", "field": "value" }, { "name": "entries", "fn": "count" }],
+        "where": { "is-active": true },
+        "filterable": ["indicator"]
       }
     }
   }

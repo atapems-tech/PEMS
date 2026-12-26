@@ -3,10 +3,7 @@
   "key": "tasks.sprint",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "اسپرینت",
-    "en": "Sprint"
-  },
+  "title": { "fa": "اسپرینت", "en": "Sprint" },
   "description": {
     "fa": "اسپرینت‌های یک فضا روی جدول Sprints: برنامه‌ریزی‌شده، فعال و سپس بسته؛ سرپرست فضا آن‌ها را برنامه‌ریزی، شروع و تکمیل می‌کند.",
     "en": "The sprints of a space on the Sprints table: planned, active, then closed; the lead of the space plans, starts and completes them."
@@ -17,15 +14,8 @@
       "adopt": {
         "entity": "Sprint",
         "table": { "name": "Sprints", "key": "SprintId" },
-        "columns": {
-          "work-space": "WorkSpaceId",
-          "name": "Name",
-          "goal": "Goal",
-          "start-date": "StartDate",
-          "end-date": "EndDate",
-          "status": { "column": "State", "values": { "future": "Future", "active": "Active", "closed": "Closed" } },
-          "completed-date": "CompletedDate"
-        },
+        "same": ["work-space", "name", "goal", "start-date", "end-date", "completed-date"],
+        "columns": { "status": { "column": "State", "values": { "future": "Future", "active": "Active", "closed": "Closed" } } },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -111,12 +101,12 @@
           ]
         },
         "fields": [
-          { "name": "workSpaceId", "label": { "fa": "شناسه فضا", "en": "Space id" }, "kind": "number", "required": true },
+          { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
           { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
           "name",
-          { "name": "goal", "span": 2 },
-          { "name": "startDate", "label": { "fa": "تاریخ شروع", "en": "Start date" }, "kind": "date" },
-          { "name": "endDate", "label": { "fa": "تاریخ پایان", "en": "End date" }, "kind": "date" }
+          { "field": "goal", "span": 2 },
+          { "field": "start-date" },
+          { "field": "end-date" }
         ]
       },
       "tm-update-sprint": {
@@ -132,10 +122,9 @@
             {
               "as": "sprint",
               "handler": "record.update",
+              "writes": ["name", "goal", "start-date", "end-date"],
               "parameters": {
-                "recordType": "tasks.sprint",
                 "gate": "manage",
-                "map": { "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" },
                 "deny": [
                   { "when": "row.status == 'closed'", "message": { "fa": "اسپرینت بسته شده است.", "en": "The sprint is closed." } },
                   {
@@ -149,18 +138,10 @@
                   }
                 ]
               },
-              "values": { "id": "field:sprintId", "name": "field:name", "goal": "field:goal", "startDate": "field:startDate", "endDate": "field:endDate" }
+              "values": { "id": "field:sprintId" }
             }
           ]
         },
-        "fields": [
-          { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-          "name",
-          { "name": "goal", "span": 2 },
-          { "name": "startDate", "label": { "fa": "تاریخ شروع", "en": "Start date" }, "kind": "date" },
-          { "name": "endDate", "label": { "fa": "تاریخ پایان", "en": "End date" }, "kind": "date" }
-        ],
         "reads": {
           "task-sprint-head": {
             "title": { "fa": "اسپرینت", "en": "Sprint" },
@@ -170,7 +151,15 @@
             "asStored": true,
             "as": { "key": "work-space", "startDate": "start-date", "endDate": "end-date" }
           }
-        }
+        },
+        "fields": [
+          { "name": "sprintId", "kind": "number", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "required": true },
+          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+          "name",
+          { "field": "goal", "span": 2 },
+          { "field": "start-date" },
+          { "field": "end-date" }
+        ]
       },
       "tm-start-sprint": {
         "title": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
@@ -238,73 +227,50 @@
     },
     "sources": {
       "task-backlog-sprints": {
-        "version": 1,
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "description": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Task.View",
-          "parameters": {
-            "recordType": "tasks.sprint",
-            "fields": ["name", "goal", "start-date", "end-date", "status"],
-            "where": { "work-space.key": "param:key", "status": { "ne": "closed" } },
-            "sort": ["status", "start-date"],
-            "counts": [
-              { "name": "toDoCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
-              { "name": "inProgressCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
-              { "name": "doneCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
-            ],
-            "computed": [
-              { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
-              {
-                "name": "period",
-                "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
-              },
-              { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
-              { "name": "canStart", "gate": "start" },
-              { "name": "canComplete", "gate": "complete" },
-              { "name": "canManage", "gate": "manage" }
-            ],
-            "as": { "stateCode": "status", "state": "stateLabel" }
-          }
-        }
+        "permission": "Task.View",
+        "fields": ["name", "goal", "start-date", "end-date", "status"],
+        "where": { "work-space.key": "param:key", "status": { "ne": "closed" } },
+        "sort": ["status", "start-date"],
+        "counts": [
+          { "name": "toDoCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
+          { "name": "inProgressCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
+          { "name": "doneCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
+        ],
+        "computed": [
+          { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
+          {
+            "name": "period",
+            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
+          },
+          { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
+          { "name": "canStart", "gate": "start" },
+          { "name": "canComplete", "gate": "complete" },
+          { "name": "canManage", "gate": "manage" }
+        ],
+        "as": { "stateCode": "status", "state": "stateLabel" }
       },
       "tm-sprint-options-opts": {
-        "version": 1,
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "description": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.Create",
-          "parameters": {
-            "recordType": "tasks.sprint",
-            "value": "id",
-            "label": "{name}",
-            "order": "start-date",
-            "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
-            "where": { "work-space": "param:id", "status": { "ne": "closed" } }
-          }
-        }
+        "permission": "Task.Create",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "{name}",
+        "order": "start-date",
+        "first": [{ "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
+        "where": { "work-space": "param:id", "status": { "ne": "closed" } }
       },
       "tm-sprint-key-options-opts": {
-        "version": 1,
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "description": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "permission": "Task.View",
-          "parameters": {
-            "recordType": "tasks.sprint",
-            "value": "id",
-            "label": "{name}",
-            "order": "start-date",
-            "first": [{ "value": "0", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
-            "where": { "work-space.key": "param:key", "status": { "ne": "closed" } }
-          }
-        }
+        "permission": "Task.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "value": "id",
+        "label": "{name}",
+        "order": "start-date",
+        "first": [{ "value": "0", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
+        "where": { "work-space.key": "param:key", "status": { "ne": "closed" } }
       }
     }
   }

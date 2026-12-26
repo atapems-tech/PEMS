@@ -3,64 +3,26 @@
   "key": "imports",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "en": "Imports",
-    "fa": "ورود اطلاعات"
-  },
+  "title": { "en": "Imports", "fa": "ورود اطلاعات" },
   "description": {
     "en": "The definitions of imports, moved from the shared definitions of the platform by their old keys.",
     "fa": "تعریف‌های ورود اطلاعات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "imports"
-    },
+    "module": { "slug": "imports" },
     "permissions": {
       "imports-defaults": {
         "version": 1,
-        "title": {
-          "en": "Default access of imports",
-          "fa": "دسترسی پیش‌فرض ورود داده"
-        },
+        "title": { "en": "Default access of imports", "fa": "دسترسی پیش‌فرض ورود داده" },
         "payload": {
           "module": "Imports",
           "matrix": [
-            {
-              "role": "MaintenanceEngineer",
-              "module": "MrsImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "MrsImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "MrsImport"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "MaintenanceHistoryImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "MaintenanceHistoryImport",
-              "create": true,
-              "delete": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "MaintenanceHistoryImport"
-            }
+            { "role": "MaintenanceEngineer", "module": "MrsImport", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "MrsImport", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "MrsImport" },
+            { "role": "MaintenanceEngineer", "module": "MaintenanceHistoryImport", "create": true, "delete": true, "approve": true },
+            { "role": "EngineeringManager", "module": "MaintenanceHistoryImport", "create": true, "delete": true, "approve": true },
+            { "role": "Viewer", "module": "MaintenanceHistoryImport" }
           ]
         }
       }

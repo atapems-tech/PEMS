@@ -3,29 +3,16 @@
   "key": "correspondence.letter-attachment",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "پیوست نامه",
-    "en": "Letter attachment"
-  },
-  "description": {
-    "fa": "پیوست نامه",
-    "en": "Letter attachment"
-  },
+  "title": { "fa": "پیوست نامه", "en": "Letter attachment" },
+  "description": { "fa": "پیوست نامه", "en": "Letter attachment" },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-attachment" },
     "storage": {
       "adopt": {
         "entity": "DocumentAttachment",
         "table": { "name": "DocumentAttachments", "key": "AttachmentId" },
-        "columns": {
-          "letter": "LetterId",
-          "file-name": "FileName",
-          "file-path": "FilePath",
-          "file-extension": "FileExtension",
-          "file-size": "FileSize",
-          "mime-type": "MimeType",
-          "ai-status": "AIStatus"
-        },
+        "same": ["letter", "file-name", "file-path", "file-extension", "file-size", "mime-type"],
+        "columns": { "ai-status": "AIStatus" },
         "system": { "is-active": "IsActive", "created-at": "UploadDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
@@ -52,23 +39,14 @@
     },
     "sources": {
       "letter-attachments": {
-        "version": 1,
         "title": { "fa": "پیوست‌های نامه", "en": "Letter attachments" },
-        "description": { "fa": "پیوست‌های نامه", "en": "Letter attachments" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "correspondence.letter-attachment",
-            "fields": ["id", "letter", "file-name"],
-            "where": { "letter": "param:id", "is-active": true },
-            "sort": ["id"],
-            "lookups": [{ "name": "letterStatus", "field": "letter", "label": "status" }, { "name": "author", "field": "letter", "label": "registered-by" }],
-            "computed": [{ "name": "canRemove", "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')" }],
-            "as": { "file": "file-name", "letterId": "letter" }
-          },
-          "permission": "Correspondence.View"
-        }
+        "permission": "Correspondence.View",
+        "fields": ["id", "letter", "file-name"],
+        "where": { "letter": "param:id", "is-active": true },
+        "sort": ["id"],
+        "lookups": { "letterStatus": "letter.status", "author": "letter.registered-by" },
+        "computed": [{ "name": "canRemove", "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')" }],
+        "as": { "file": "file-name", "letterId": "letter" }
       }
     }
   }

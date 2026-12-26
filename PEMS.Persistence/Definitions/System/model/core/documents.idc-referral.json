@@ -3,10 +3,7 @@
   "key": "documents.idc-referral",
   "appKey": "core",
   "version": 1,
-  "title": {
-    "fa": "ارجاع IDC مدرک",
-    "en": "IDC referral of a document"
-  },
+  "title": { "fa": "ارجاع IDC مدرک", "en": "IDC referral of a document" },
   "description": {
     "fa": "یک دیسیپلین که بازبینی مدرک از آن خواسته شده و پاسخ آن، روی جدول DocumentIdcReferrals.",
     "en": "One discipline asked to review a document, and its answer, on the table DocumentIdcReferrals."
@@ -17,15 +14,8 @@
       "adopt": {
         "entity": "DocumentIdcReferral",
         "table": { "name": "DocumentIdcReferrals", "key": "DocumentIdcReferralId" },
+        "same": ["document", "discipline", "status", "comment", "responded-by", "responded-date"],
         "write": true,
-        "columns": {
-          "document": "DocumentId",
-          "discipline": "DisciplineId",
-          "status": "Status",
-          "comment": "Comment",
-          "responded-by": "RespondedById",
-          "responded-date": "RespondedDate"
-        },
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
@@ -59,47 +49,40 @@
     },
     "sources": {
       "eng-doc-idc": {
-        "version": 1,
         "title": { "fa": "پاسخ دیسیپلین‌ها (IDC)", "en": "The answers of the disciplines (IDC)" },
-        "description": { "fa": "پاسخ دیسیپلین‌ها (IDC)", "en": "The answers of the disciplines (IDC)" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "permission": "EngineeringDocuments.View",
+        "parameters": {
           "permission": "EngineeringDocuments.View",
-          "parameters": {
-            "recordType": "documents.idc-referral",
-            "permission": "EngineeringDocuments.View",
-            "fields": [
-              "id",
-              "status",
-              "comment",
-              { "name": "discipline", "hidden": true },
-              { "name": "responded-by", "hidden": true },
-              { "name": "responded-date", "hidden": true }
-            ],
-            "where": {
-              "document": "param:id",
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
-                    ]
-                  }
+          "fields": [
+            "id",
+            "status",
+            "comment",
+            { "name": "discipline", "hidden": true },
+            { "name": "responded-by", "hidden": true },
+            { "name": "responded-date", "hidden": true }
+          ],
+          "where": {
+            "document": "param:id",
+            "document.is-active": true,
+            "$when": [
+              {
+                "without": "EngineeringDocuments.ViewAllDisciplines",
+                "where": {
+                  "$or": [
+                    { "document.discipline": "$userDisciplines" },
+                    { "document.discipline": null },
+                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                  ]
                 }
-              ]
-            },
-            "sort": ["id"],
-            "lookups": [
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "respondedBy", "field": "responded-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-            ],
-            "as": { "responded": "responded-date" }
-          }
+              }
+            ]
+          },
+          "sort": ["id"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "respondedBy", "field": "responded-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+          ],
+          "as": { "responded": "responded-date" }
         }
       }
     }
