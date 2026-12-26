@@ -83,11 +83,12 @@ public static class RecordValues
 
 /// <summary>
 /// SCRUM-35: computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and (SCRUM-1027)
-/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty.
+/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty. SCRUM-1425:
+/// <c>choices</c>, the title of the choice each field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model.
 /// </summary>
 public static class RecordComputed
 {
-    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings"];
+    public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "choices"];
 
     /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into <paramref name="row"/>; the name of the first field whose result does not fit, else null.
     /// <paramref name="settings"/> holds the settings rows by record type key (<see cref="RecordRules.SettingsAsync"/>).</summary>
@@ -102,7 +103,7 @@ public static class RecordComputed
             {
                 var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value, StringComparer.Ordinal);
                 result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?>
-                    { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow) }, now));
+                    { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row) }, now));
             }
             catch (ExpressionException) { return field.Name; }
             var text = result switch
@@ -119,6 +120,15 @@ public static class RecordComputed
         }
         return null;
     }
+
+    /// <summary>SCRUM-1425: by field, the titles (<c>en</c>, <c>fa</c>) of the choice the row holds; empty for a word that is none of the choices.</summary>
+    private static Dictionary<string, object?> Chosen(RecordType type, IReadOnlyDictionary<string, object?> row)
+        => type.Fields.Where(f => f.Choices is { Count: > 0 }).ToDictionary(f => f.Name, f =>
+        {
+            var value = row.GetValueOrDefault(f.Name);
+            var held = f.Choices!.FirstOrDefault(c => c.Value == EntityJson.Show(value) || value is decimal d && decimal.TryParse(c.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n == d);   // 0.80 is 0.8
+            return (object?)new Dictionary<string, object?> { ["en"] = held?.En, ["fa"] = held?.Fa };
+        }, StringComparer.Ordinal);
 }
 
 /// <summary>

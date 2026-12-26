@@ -858,12 +858,13 @@
       "scale": { "type": "integer", "description": { "en": "The digits after the decimal point.", "fa": "رقم‌های پس از ممیز." } },
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
-      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices forms and filters offer (m.x.f.options): a choice field takes no other value, a text field does.", "fa": "گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی می‌پذیرد." } },
+      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices forms and filters offer (m.x.f.options): a choice field takes no other value, a text or number field does.", "fa": "گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی یا عددی می‌پذیرد." } },
+      "list": { "type": "string", "description": { "en": "The value list a choice field takes its choices from: the key of a list whose rows an administrator edits. Not beside choices.", "fa": "فهرست مقداری که فیلد انتخابی گزینه‌هایش را از آن می‌گیرد: کلید فهرستی که مدیر سیستم ردیف‌هایش را ویرایش می‌کند. همراه choices نمی‌آید." } },
       "target": { "of": "models", "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
       "min": { "type": "number", "description": { "en": "The smallest value allowed.", "fa": "کمترین مقدار مجاز." } },
       "max": { "type": "number", "description": { "en": "The largest value or count allowed.", "fa": "بیشترین مقدار یا تعداد مجاز." } },
-      "formula": { "type": "string", "description": { "en": "An expression over the record's fields that gives the value.", "fa": "عبارتی روی فیلدهای رکورد که مقدار را می‌دهد." } },
+      "formula": { "type": "string", "description": { "en": "An expression over values (the record's fields), settings and choices (the titles of the choice a field holds: choices.kind.fa) that gives the value.", "fa": "عبارتی روی values (فیلدهای رکورد)، settings و choices (عنوان گزینه‌ای که فیلد دارد: choices.kind.fa) که مقدار را می‌دهد." } },
       "settings": { "description": { "en": "The row a computed field reads as settings: the key of a model, or { recordType, upTo, of } for the step of a table a value falls in.", "fa": "ردیفی که فیلد محاسبه‌ای به نام settings می‌خواند: کلید یک مدل، یا { recordType, upTo, of } برای پله‌ای از یک جدول که مقدار در آن است." } },
       "read": { "description": { "en": "Who, or which permission, may read.", "fa": "چه کسی یا کدام مجوز می‌تواند بخواند." } },
       "write": { "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } },
@@ -901,7 +902,7 @@
     } },
     "model.field.choice": { "type": "object", "description": { "en": "The inputs of model.field.choice.", "fa": "ورودی‌های model.field.choice." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
-      "value": { "type": "string", "description": { "en": "The word the table keeps for the choice, when it is not the slug.", "fa": "واژه‌ای که جدول برای این گزینه نگه می‌دارد، وقتی همان نامک نیست." } },
+      "value": { "type": "string", "description": { "en": "The word the table keeps for the choice, when it is not the slug; for a number field the number.", "fa": "واژه‌ای که جدول برای این گزینه نگه می‌دارد، وقتی همان نامک نیست؛ برای فیلد عددی، عدد آن." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
     } },
     "file-analysis.ask": { "type": "object", "description": { "en": "What the AI is asked about the text of a file.", "fa": "آنچه درباره متن یک فایل از هوش مصنوعی پرسیده می‌شود." }, "properties": {

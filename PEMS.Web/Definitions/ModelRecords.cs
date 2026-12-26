@@ -125,7 +125,7 @@ public static class ModelRecords
         var numbering = text ? EntityJson.Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
+            On(f["required"]), On(f["unique"]), lookup ? EntityJson.Str(f["target"]) : null, type == "choice" ? EntityJson.Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => Slug.IsValid(EntityJson.Str(c["slug"])))
                 .Select(c => new RecordChoice(EntityJson.Str(c["slug"])!, EntityJson.Str((c["title"] as JsonObject)?["en"]), EntityJson.Str((c["title"] as JsonObject)?["fa"])) { Value = EntityJson.Str(c["value"]) ?? EntityJson.Str(c["slug"])! }).ToList(),

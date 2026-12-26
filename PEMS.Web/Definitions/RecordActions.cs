@@ -589,6 +589,15 @@ public sealed class RecordToggleAction(IServiceScopeFactory scopes) : RecordWrit
 /// <summary>The current values of one record for an edit form: the form's action names the record type and maps form fields to record fields (SCRUM-34).</summary>
 public sealed class RecordFormLoader(IServiceScopeFactory scopes, IHttpContextAccessor? http = null)
 {
+    /// <summary>SCRUM-1425: the fields of a form whose record field had another name before its model was converted (<see cref="RecordType.OldNames"/>), each with that name: an address written with it still fills the field.</summary>
+    public async Task<IReadOnlyDictionary<string, string>> OldNamesAsync(JsonObject? source, CancellationToken ct)
+    {
+        if (source?["map"] is not JsonObject map) return new Dictionary<string, string>();
+        using var scope = ActionScope.Open(scopes);
+        var old = (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(source["recordType"]), ct))?.OldNames;
+        return map.Where(m => old?.ContainsKey(EntityJson.Str(m.Value) ?? "") == true).ToDictionary(m => m.Key, m => old![EntityJson.Str(m.Value)!], StringComparer.Ordinal);
+    }
+
     public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject source, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (source["map"] is not JsonObject map || !int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var rowId)) return null;

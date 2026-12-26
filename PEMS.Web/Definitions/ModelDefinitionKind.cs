@@ -128,10 +128,14 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
             RecordTypeKind.ValidateUniqueField(f, at, errors);
             RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors, tokens: true);   // SCRUM-1302 (A9): a model's pattern may hold lookup tokens
             if (type == "text" && maxLength is null && f["multiline"] is JsonValue ml && ml.TryGetValue<bool>(out var multi) && multi && slug is not null) unindexable.Add(slug);
+            // SCRUM-1425: a choice field may take its choices from a value list whose rows an administrator edits, as a record type's
+            if (f["list"] is { } rows && (type != "choice" || f["choices"] is not null || KindChecks.Str(rows) is not { Length: > 0 and <= 80 }))
+                errors.Add(new(at + "/list", "wrong-type", "Def_Err_Type", Both("list is the key of a value list, for a choice field without its own choices.", "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش.")));
             if (f["choices"] is { } choices)
             {
                 // SCRUM-1420: the choices of a text field are offered, not enforced
-                if (type is not (null or "choice" or "text")) errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", Both("choices is for a choice or a text field.", "choices برای فیلد انتخابی یا متنی است.")));
+                // SCRUM-1425: and those of a number (a level from 1 to 5), each with the number the row holds as its value
+                if (type is not (null or "choice" or "text" or "number" or "decimal")) errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", Both("choices is for a choice, a text or a number field.", "choices برای فیلد انتخابی، متنی یا عددی است.")));
                 if (choices is not JsonArray list) { errors.Add(new(at + "/choices", "wrong-type", "Def_Err_Type", "choices is a list.")); continue; }
                 var (seen, held) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
                 for (var c = 0; c < list.Count; c++)
@@ -146,6 +150,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
                     if (choice["value"] is { } word && (KindChecks.Str(word) is not { Length: <= 100 } || (((root["adopt"] as JsonObject)?["columns"] as JsonObject)?[slug ?? ""] as JsonObject)?["values"] is not null))
                         errors.Add(new(cat + "/value", "wrong-type", "Def_Err_Type",
                             Both("value is the text the table keeps, at most 100 characters, on a field without a map of values.", "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values.")));
+                    else if (type is "number" or "decimal" && !decimal.TryParse(KindChecks.Str(choice["value"]), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out _))
+                        errors.Add(new(cat + "/value", "wrong-type", "Def_Err_Type", Both("A choice of a number field has the number as its value.", "گزینهٔ یک فیلد عددی، عدد را در value دارد.")));
                     else if ((KindChecks.Str(choice["value"]) ?? cs) is { } kept && !held.Add(kept)) errors.Add(new(cat + "/value", "duplicate", "Def_Err_Type", Both($"Two choices hold '{kept}'.", $"دو گزینه مقدار '{kept}' دارند.")));
                     if (!KindChecks.IsText(choice["title"])) errors.Add(new(cat + "/title", "required", "Def_Err_Required", "title is a text in fa and en."));
                 }
@@ -260,14 +266,16 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     /// <summary>SCRUM-1302: a definition message in en and then fa (every user-visible text is in both), as the record type kind writes them.</summary>
     private static string Both(string en, string fa) => en + " | " + fa;
 
-    /// <summary>The models the lookups point to (SCRUM-1302: a platform entity, entity:{Name}, is no definition).</summary>
+    /// <summary>The models the lookups point to (SCRUM-1302: a platform entity, entity:{Name}, is no definition) and the value lists of the choice fields (SCRUM-1425).</summary>
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         return (root["fields"] as JsonArray ?? []).OfType<JsonObject>()
             .SelectMany(f => KindChecks.Str(f["type"]) == "lookup" ? new[] { KindChecks.Str(f["target"]) } : (IEnumerable<string?>)(ModelReferences.TargetsOf(f) ?? Array.Empty<string>()))   // SCRUM-1302 (A8): and the models a reference points to
             .Where(target => target is not null && RecordEntityLookups.EntityName(target) is null)
-            .Select(target => new DefinitionRef(Kind, target!, "lookup")).Distinct().ToList();
+            .Select(target => new DefinitionRef(Kind, target!, "lookup"))
+            .Concat((root["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(f => KindChecks.Str(f["list"])).OfType<string>().Select(list => new DefinitionRef("reference-data", list, "choice")))
+            .Distinct().ToList();
     }
 }
 

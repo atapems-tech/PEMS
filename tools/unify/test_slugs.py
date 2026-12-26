@@ -51,8 +51,10 @@ class SlugsTests(unittest.TestCase):
         self.assertEqual((rows["sort"], rows["as"]), (["-unit-price"], {"unitPrice": "unit-price", "isActive": "is-active"}))   # the pages and the saved views still ask unitPrice
 
     def test_what_the_script_does_not_know_is_refused_with_its_place(self):
-        with self.assertRaisesRegex(slugs.Unknown, "reminders"):
-            slugs.convert(names(), model(reminders={}), {})
+        with self.assertRaisesRegex(slugs.Unknown, "indexes"):
+            slugs.convert(names(), model(indexes=[]), {})
+        with self.assertRaisesRegex(slugs.Unknown, "where"):
+            names().where({"$or": []}, "shop-order-line")
         with self.assertRaisesRegex(slugs.Unknown, "'gone' is not a field"):
             names().field("shop-order-line", "gone")
 
@@ -66,6 +68,50 @@ class SlugsTests(unittest.TestCase):
             {"slug": "kind", "type": "text", "title": T("Kind", "نوع"), "choices": [{"slug": "a", "title": T("A", "الف")}]}]}})
         line = m.form_field("kind")
         self.assertEqual((line["kind"], line["optionsFrom"]), ("select", "shop.order-line.kind.options"))
+
+    def test_rules_search_reminders_and_the_access_to_rows_name_slugs(self):
+        text = T("A text", "یک متن")
+        given = model(rules={"unique": [{"fields": ["code", "partId"], "message": text}],
+                             "validation": [{"when": "values.unitPrice > 0 && lookups.of.recordKey != 'A'", "field": "unitPrice", "lookups": {"of": "partId"}, "message": text}]},
+                      search={"fields": ["code"], "label": "code", "subLabel": "partId", "where": {"unitPrice": 1}, "url": "/p/x?id={id}", "title": text},
+                      reminders=[{"name": "late", "when": "values.unitPrice > 1", "to": ["partId"], "title": T("{unitPrice}", "{unitPrice}"), "message": text, "url": "/p/x?id={partId}"}],
+                      access={"permissions": {}, "rowAccess": {"default": "all", "rules": [{"roles": ["A"], "where": {"partId": "$userDepartment"}}]}})
+        part = {"key": "shop.part", "payload": {"model": {"origin": {"key": "shop-part"}}, "fields": [{"name": "code", "type": "text"}]}}
+        tax = {"key": "shop.tax", "payload": {"model": {"origin": {"key": "shop-tax"}}, "fields": [{"name": "taxRate", "type": "decimal"}]}}
+        p = slugs.convert(slugs.Names([given, part, tax]), given, {})["payload"]
+        self.assertEqual(p["rules"]["unique"][0]["fields"], ["code", "part"])
+        rule = p["rules"]["validation"][0]
+        self.assertEqual((rule["when"], rule["field"], rule["lookups"]), ("values['unit-price'] > 0 && lookups.of['record-key'] != 'A'", "unit-price", {"of": "part"}))
+        self.assertEqual((p["search"]["subLabel"], p["search"]["where"]), ("part", {"unit-price": 1}))
+        self.assertEqual((p["reminders"][0]["to"], p["reminders"][0]["title"]["en"], p["reminders"][0]["url"]), (["part"], "{unit-price}", "/p/x?id={part}"))
+        self.assertEqual(p["access"]["rowAccess"]["rules"][0]["where"], {"part": "$userDepartment"})
+
+    def test_a_total_keeps_the_names_a_page_shows(self):
+        asked = slugs.asked(names(), "shop-order-line", {"groupBy": ["partId", "code"], "filterable": ["partId"], "where": {"isActive": True},
+                            "measures": [{"name": "tax", "fn": "expr", "expr": "settings.taxRate * measures.sum", "settings": "shop-tax"}]}, "here")
+        self.assertEqual((asked["groupBy"], asked["filterable"], asked["as"]), (["part", "code"], ["part"], {"partId": "part"}))
+        self.assertEqual(asked["measures"][0], {"name": "tax", "fn": "expr", "expr": "settings['tax-rate'] * measures.sum", "settings": "shop.tax"})
+
+    def test_a_create_that_says_more_than_its_convention_stays_written_out(self):
+        create = {"handler": "record.create", "as": "row", "parameters": {"recordType": "shop-order-line", "map": {"code": "code", "partId": "partId"}, "unique": []}}
+        page, title = "/p/shop-lines", T("Line", "ردیف")
+        self.assertEqual(slugs.saved(names(), "shop-order-line", {"steps": [create], "redirect": page}, page, title, "here"), {})
+        rows = {"handler": "record.createFrom", "as": "rows", "values": {"parentId": "step:row.id"}, "parameters": {"recordType": "shop-order-line", "map": {"taxRate": "unitPrice"}, "parent": "partId", "limit": 5,
+                "source": {"recordType": "shop-tax", "where": {"isActive": True}, "order": "taxRate"}}}
+        create["parameters"]["required"] = []
+        kept = slugs.saved(names(), "shop-order-line", {"steps": [create, rows]}, page, title, "here")["steps"]
+        self.assertEqual(kept[0]["parameters"]["map"], {"code": "code", "part": "part"})
+        self.assertEqual(kept[1]["parameters"], {"recordType": "shop.order-line", "map": {"tax-rate": "unit-price"}, "parent": "part", "limit": 5, "source": {"recordType": "shop.tax", "where": {"is-active": True}, "order": "tax-rate"}})
+        with self.assertRaisesRegex(slugs.Unknown, "a unique rule"):
+            slugs.saved(names(), "shop-order-line", {"steps": [{**create, "parameters": {**create["parameters"], "unique": [{"fields": ["code"]}]}}]}, page, title, "here")
+
+    def test_a_choice_keeps_its_value_list_and_a_line_the_choices_that_are_written_out(self):
+        levels = {"key": "shop.level", "payload": {"model": {"origin": {"key": "shop-level"}}, "fields": [{"name": "code", "type": "text"}], "sources": {"shop-level-options": {}}}}
+        line = model(fields=[{"name": "code", "type": "text"}, {"name": "levelId", "type": "lookup", "target": "shop-level"}, {"name": "state", "type": "choice", "list": "shop-state"}], defaults={}, list={},
+                     form={"shop-line": {"fields": ["code", "levelId", {"name": "state", "visible": "values.levelId > 0"}]}})
+        p = slugs.convert(slugs.Names([line, levels]), line, {})["payload"]
+        self.assertEqual(p["fields"][2], {"slug": "state", "type": "choice", "list": "shop-state"})
+        self.assertEqual(p["form"]["shop-line"]["fields"], ["code", {"name": "level", "optionsFrom": "shop-level-options"}, {"name": "state", "visible": "values.level > 0"}])
 
 
 if __name__ == "__main__":
