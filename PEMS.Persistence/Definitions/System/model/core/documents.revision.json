@@ -228,6 +228,160 @@
         }
       }
     },
+    "form": {
+      "eng-doc-create-revision": {
+        "title": { "en": "New revision", "fa": "ویرایش جدید" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "New revision", "fa": "ویرایش جدید" },
+        "save": {
+          "title": { "en": "Create a new revision", "fa": "ایجاد رویژن جدید" },
+          "success": { "en": "The new revision was created.", "fa": "رویژن جدید ایجاد شد." },
+          "redirect": "/p/eng-doc-details?id={id}",
+          "steps": [
+            {
+              "as": "d",
+              "handler": "record.read",
+              "parameters": { "recordType": "documents.item", "gate": "create", "match": { "id": "id" }, "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
+              "values": { "id": "field:id" }
+            },
+            {
+              "as": "last",
+              "handler": "record.read",
+              "parameters": { "recordType": "documents.revision", "match": { "document": "document" }, "order": "id", "desc": true, "optional": true },
+              "values": { "document": "field:id" }
+            },
+            {
+              "as": "high",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "documents.revision",
+                "match": { "document": "document" },
+                "desc": true,
+                "optional": true,
+                "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)"
+              },
+              "values": { "document": "field:id" }
+            },
+            {
+              "as": "n",
+              "handler": "values.compute",
+              "parameters": {
+                "values": {
+                  "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
+                  "comment": "isEmpty(trim(values.vendorComment)) ? 'New Revision Created' : values.vendorComment"
+                },
+                "refuse": [
+                  {
+                    "when": "values.frozen == 'true'",
+                    "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
+                  }
+                ]
+              },
+              "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }
+            },
+            {
+              "as": "r",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "documents.revision",
+                "gate": "create",
+                "map": {
+                  "document": "document",
+                  "revisionNo": "revision-no",
+                  "comment": "comment",
+                  "reason": "reason",
+                  "changeDescription": "change-description",
+                  "vendorComment": "vendor-comment",
+                  "last": "superseded-revision",
+                  "by": "created-by-employee"
+                },
+                "defaults": { "status": "Draft", "revision-date": "$now" },
+                "unique": [
+                  {
+                    "fields": ["document", "revision-no"],
+                    "message": {
+                      "en": "This revision number was just created by someone else. Please try again.",
+                      "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
+                    }
+                  }
+                ]
+              },
+              "values": {
+                "id": "literal:",
+                "document": "field:id",
+                "revisionNo": "step:n.next",
+                "comment": "step:n.comment",
+                "reason": "field:reason",
+                "changeDescription": "field:changeDescription",
+                "vendorComment": "field:vendorComment",
+                "last": "step:last.id",
+                "by": "context:employeeId"
+              }
+            },
+            {
+              "handler": "record.update",
+              "when": "!isEmpty(steps.last.id)",
+              "parameters": { "recordType": "documents.revision", "map": { "status": "status" } },
+              "values": { "id": "step:last.id", "status": "literal:Superseded" }
+            },
+            {
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "documents.item",
+                "gate": "create",
+                "map": {
+                  "revisionNo": "revision-no",
+                  "status": "status",
+                  "clientStatus": "client-status",
+                  "clientComment": "client-comment",
+                  "clientDate": "client-response-date"
+                }
+              },
+              "values": {
+                "id": "field:id",
+                "revisionNo": "step:n.next",
+                "status": "literal:Draft",
+                "clientStatus": "literal:",
+                "clientComment": "literal:",
+                "clientDate": "literal:"
+              }
+            },
+            {
+              "handler": "record.update-where",
+              "when": "!isEmpty(values.commentId)",
+              "parameters": { "recordType": "vdr.comment", "where": { "id": "param:commentId", "vdr-item": "param:document" }, "set": { "triggered-revision": "values.revision" } },
+              "values": { "commentId": "field:triggeringCommentId", "document": "field:id", "revision": "step:r.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "reason", "required": true },
+          { "name": "changeDescription", "kind": "textArea", "label": { "en": "What changed in this revision?", "fa": "چه چیزی تغییر کرد؟" } },
+          { "name": "vendorComment", "kind": "textArea", "label": { "en": "Vendor comment (if applicable)", "fa": "نظر فروشنده (در صورت وجود)" } },
+          {
+            "name": "triggeringCommentId",
+            "kind": "select",
+            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند ویرایش (اختیاری)" },
+            "optionsFrom": "eng-doc-open-comments-opts",
+            "optionsArgs": { "id": "id" }
+          }
+        ],
+        "columns": 1,
+        "reads": {
+          "eng-doc-open-comments-opts": {
+            "title": { "en": "Comments marked for revision", "fa": "نظرات نیازمند ویرایش" },
+            "permission": "EngineeringDocuments.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "vdr.comment",
+            "value": "id",
+            "label": "{comment-no} - {comment-text}",
+            "where": { "vdr-item": "param:id", "marks-revision-required": true, "triggered-revision": { "null": true } }
+          }
+        }
+      }
+    },
     "search": {
       "type": "DocumentRevision",
       "title": { "en": "Document revisions", "fa": "بازنگری‌های مدرک" },
@@ -329,137 +483,6 @@
             "where": { "document": "param:documentId" },
             "order": "-id"
           }
-        }
-      }
-    },
-    "actions": {
-      "eng-doc-create-revision": {
-        "version": 1,
-        "title": { "en": "Create a new revision", "fa": "ایجاد رویژن جدید" },
-        "description": { "en": "Create a new revision", "fa": "ایجاد رویژن جدید" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "d",
-                "handler": "record.read",
-                "parameters": { "recordType": "documents.item", "gate": "create", "match": { "id": "id" }, "missing": { "en": "Document not found.", "fa": "مدرک یافت نشد." } },
-                "values": { "id": "field:id" }
-              },
-              {
-                "as": "last",
-                "handler": "record.read",
-                "parameters": { "recordType": "documents.revision", "match": { "document": "document" }, "order": "id", "desc": true, "optional": true },
-                "values": { "document": "field:id" }
-              },
-              {
-                "as": "high",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "documents.revision",
-                  "match": { "document": "document" },
-                  "desc": true,
-                  "optional": true,
-                  "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)"
-                },
-                "values": { "document": "field:id" }
-              },
-              {
-                "as": "n",
-                "handler": "values.compute",
-                "parameters": {
-                  "values": {
-                    "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
-                    "comment": "isEmpty(trim(values.vendorComment)) ? 'New Revision Created' : values.vendorComment"
-                  },
-                  "refuse": [
-                    {
-                      "when": "values.frozen == 'true'",
-                      "message": { "en": "The document {number} is frozen and cannot get a new revision.", "fa": "مدرک {number} منجمد (Frozen) است و رویژن جدید نمی‌تواند بگیرد." }
-                    }
-                  ]
-                },
-                "values": { "high": "step:high.revision-no", "frozen": "step:d.frozen", "vendorComment": "field:vendorComment", "number": "step:d.document-no" }
-              },
-              {
-                "as": "r",
-                "handler": "record.create",
-                "parameters": {
-                  "recordType": "documents.revision",
-                  "gate": "create",
-                  "map": {
-                    "document": "document",
-                    "revisionNo": "revision-no",
-                    "comment": "comment",
-                    "reason": "reason",
-                    "changeDescription": "change-description",
-                    "vendorComment": "vendor-comment",
-                    "last": "superseded-revision",
-                    "by": "created-by-employee"
-                  },
-                  "defaults": { "status": "Draft", "revision-date": "$now" },
-                  "unique": [
-                    {
-                      "fields": ["document", "revision-no"],
-                      "message": {
-                        "en": "This revision number was just created by someone else. Please try again.",
-                        "fa": "این شماره رویژن همین حالا توسط شخص دیگری ساخته شد. دوباره تلاش کنید."
-                      }
-                    }
-                  ]
-                },
-                "values": {
-                  "id": "literal:",
-                  "document": "field:id",
-                  "revisionNo": "step:n.next",
-                  "comment": "step:n.comment",
-                  "reason": "field:reason",
-                  "changeDescription": "field:changeDescription",
-                  "vendorComment": "field:vendorComment",
-                  "last": "step:last.id",
-                  "by": "context:employeeId"
-                }
-              },
-              {
-                "handler": "record.update",
-                "when": "!isEmpty(steps.last.id)",
-                "parameters": { "recordType": "documents.revision", "map": { "status": "status" } },
-                "values": { "id": "step:last.id", "status": "literal:Superseded" }
-              },
-              {
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "documents.item",
-                  "gate": "create",
-                  "map": {
-                    "revisionNo": "revision-no",
-                    "status": "status",
-                    "clientStatus": "client-status",
-                    "clientComment": "client-comment",
-                    "clientDate": "client-response-date"
-                  }
-                },
-                "values": {
-                  "id": "field:id",
-                  "revisionNo": "step:n.next",
-                  "status": "literal:Draft",
-                  "clientStatus": "literal:",
-                  "clientComment": "literal:",
-                  "clientDate": "literal:"
-                }
-              },
-              {
-                "handler": "record.update-where",
-                "when": "!isEmpty(values.commentId)",
-                "parameters": { "recordType": "vdr.comment", "where": { "id": "param:commentId", "vdr-item": "param:document" }, "set": { "triggered-revision": "values.revision" } },
-                "values": { "commentId": "field:triggeringCommentId", "document": "field:id", "revision": "step:r.id" }
-              }
-            ]
-          },
-          "success": { "en": "The new revision was created.", "fa": "رویژن جدید ایجاد شد." },
-          "redirect": "/p/eng-doc-details?id={id}"
         }
       }
     }

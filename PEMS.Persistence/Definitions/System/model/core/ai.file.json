@@ -483,6 +483,39 @@
             "messages": { "required": { "en": "Choose the equipment.", "fa": "تجهیز را انتخاب کنید." } }
           }
         ]
+      },
+      "eng-doc-delete-attachment": {
+        "title": { "en": "Delete the attachment", "fa": "حذف پیوست" },
+        "submitLabel": { "en": "Delete the attachment", "fa": "حذف پیوست" },
+        "save": {
+          "title": { "en": "Delete an attachment", "fa": "حذف پیوست" },
+          "permission": "EngineeringDocuments.Edit",
+          "success": { "en": "The file was deleted.", "fa": "فایل حذف شد." },
+          "redirect": "/p/eng-doc-details?id={documentId}",
+          "steps": [
+            {
+              "as": "f",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "ai.file",
+                "permission": "EngineeringDocuments.Edit",
+                "match": { "id": "id", "document": "document" },
+                "where": { "is-active": true },
+                "missing": { "en": "The file was not found.", "fa": "فایل یافت نشد." }
+              },
+              "values": { "id": "field:attachmentId", "document": "field:documentId" }
+            },
+            {
+              "handler": "record.update-where",
+              "parameters": { "recordType": "ai.file", "permission": "EngineeringDocuments.Edit", "where": { "id": "param:id" }, "set": { "is-active": "false" } },
+              "values": { "id": "step:f.id" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "attachmentId", "kind": "number", "label": { "en": "Attachment", "fa": "پیوست" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true }
+        ]
       }
     },
     "detail": {
@@ -1375,41 +1408,6 @@
             "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
             "as": { "title": "file-name" }
           }
-        }
-      }
-    },
-    "actions": {
-      "eng-doc-delete-attachment": {
-        "version": 1,
-        "title": { "en": "Delete an attachment", "fa": "حذف پیوست" },
-        "description": { "en": "Delete an attachment", "fa": "حذف پیوست" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "permission": "EngineeringDocuments.Edit",
-          "parameters": {
-            "steps": [
-              {
-                "as": "f",
-                "handler": "record.read",
-                "parameters": {
-                  "recordType": "ai.file",
-                  "permission": "EngineeringDocuments.Edit",
-                  "match": { "id": "id", "document": "document" },
-                  "where": { "is-active": true },
-                  "missing": { "en": "The file was not found.", "fa": "فایل یافت نشد." }
-                },
-                "values": { "id": "field:attachmentId", "document": "field:documentId" }
-              },
-              {
-                "handler": "record.update-where",
-                "parameters": { "recordType": "ai.file", "permission": "EngineeringDocuments.Edit", "where": { "id": "param:id" }, "set": { "is-active": "false" } },
-                "values": { "id": "step:f.id" }
-              }
-            ]
-          },
-          "success": { "en": "The file was deleted.", "fa": "فایل حذف شد." },
-          "redirect": "/p/eng-doc-details?id={documentId}"
         }
       }
     }

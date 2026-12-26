@@ -1253,45 +1253,6 @@
         ],
         "columns": 1
       },
-      "eng-doc-create-revision": {
-        "title": { "en": "New revision", "fa": "ویرایش جدید" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "New revision", "fa": "ویرایش جدید" },
-        "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "select", "required": true, "optionsFrom": "documents.revision.reason.options" },
-          { "name": "changeDescription", "label": { "en": "What changed in this revision?", "fa": "چه چیزی تغییر کرد؟" }, "kind": "textArea" },
-          { "name": "vendorComment", "label": { "en": "Vendor comment (if applicable)", "fa": "نظر فروشنده (در صورت وجود)" }, "kind": "textArea" },
-          {
-            "name": "triggeringCommentId",
-            "label": { "en": "Closes a comment marked for revision (optional)", "fa": "بستن نظر نیازمند ویرایش (اختیاری)" },
-            "kind": "select",
-            "optionsFrom": "eng-doc-open-comments-opts",
-            "optionsArgs": { "id": "id" }
-          }
-        ],
-        "columns": 1,
-        "reads": {
-          "eng-doc-open-comments-opts": {
-            "title": { "en": "Comments marked for revision", "fa": "نظرات نیازمند ویرایش" },
-            "permission": "EngineeringDocuments.View",
-            "kind": "provider",
-            "provider": "record-options",
-            "recordType": "vdr.comment",
-            "value": "id",
-            "label": "{comment-no} - {comment-text}",
-            "where": { "vdr-item": "param:id", "marks-revision-required": true, "triggered-revision": { "null": true } }
-          }
-        }
-      },
-      "eng-doc-delete-attachment": {
-        "title": { "en": "Delete the attachment", "fa": "حذف پیوست" },
-        "submitLabel": { "en": "Delete the attachment", "fa": "حذف پیوست" },
-        "fields": [
-          { "name": "attachmentId", "label": { "en": "Attachment", "fa": "پیوست" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "documentId", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true }
-        ]
-      },
       "eng-doc-freeze": {
         "title": { "en": "Freeze the document", "fa": "انجماد مدرک" },
         "openIn": "dialog",

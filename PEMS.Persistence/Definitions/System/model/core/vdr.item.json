@@ -568,74 +568,6 @@
           { "name": "typologyCode", "label": { "en": "Typology code", "fa": "کد تایپولوژی" }, "maxLength": 20, "kind": null }
         ]
       },
-      "vdr-comment-action": {
-        "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
-        "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "commentId", "label": { "en": "Comment", "fa": "نظر" }, "kind": "number", "required": true, "hidden": true },
-          {
-            "name": "actionStatus",
-            "label": { "en": "Action status", "fa": "وضعیت اقدام" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "vdr.comment.action-status.options"
-          }
-        ]
-      },
-      "vdr-comment-add": {
-        "title": { "en": "Add a comment", "fa": "افزودن نظر" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "pageNumber", "label": { "en": "Page", "fa": "صفحه" }, "kind": "number", "hidden": true },
-          { "name": "pinX", "label": { "en": "Pin x", "fa": "x" }, "hidden": true },
-          { "name": "pinY", "label": { "en": "Pin y", "fa": "y" }, "hidden": true },
-          {
-            "name": "vdrSubmissionId",
-            "label": { "en": "Revision", "fa": "ویرایش" },
-            "kind": "select",
-            "optionsFrom": "vdr-submission-options-opts",
-            "optionsArgs": { "id": "vdrItemId" }
-          },
-          { "name": "raisedByName", "label": { "en": "Raised by", "fa": "ثبت‌کننده" } },
-          { "name": "category", "label": { "en": "Category", "fa": "دسته" }, "kind": "select", "optionsFrom": "vdr.comment.comment-category.options" },
-          { "name": "severity", "label": { "en": "Severity", "fa": "شدت" }, "kind": "select", "optionsFrom": "vdr.comment.comment-severity.options" },
-          { "name": "sheet", "label": { "en": "Sheet", "fa": "برگه" } },
-          { "name": "zone", "label": { "en": "Zone", "fa": "ناحیه" } },
-          { "name": "reference", "label": { "en": "Reference", "fa": "مرجع" } },
-          { "name": "commentText", "label": { "en": "Comment", "fa": "نظر" }, "kind": "textArea", "required": true, "span": 2 },
-          { "name": "requiredAction", "label": { "en": "Required action", "fa": "اقدام لازم" } },
-          { "name": "dueDate", "label": { "en": "Due date", "fa": "سررسید" }, "kind": "date" },
-          { "name": "attachment", "label": { "en": "Attachment (optional)", "fa": "پیوست (اختیاری)" }, "kind": "file", "span": 2 }
-        ]
-      },
-      "vdr-comment-reply": {
-        "title": { "en": "Reply to the comment", "fa": "پاسخ به نظر" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Reply to the comment", "fa": "پاسخ به نظر" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "commentId", "label": { "en": "Comment", "fa": "نظر" }, "kind": "number", "required": true, "hidden": true },
-          {
-            "name": "responseText",
-            "label": { "en": "Vendor reply (optional if a file is attached)", "fa": "پاسخ فروشنده (اختیاری اگر فایل پیوست شود)" },
-            "kind": "textArea",
-            "span": 2
-          },
-          { "name": "replyAttachment", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "kind": "file", "span": 2 }
-        ]
-      },
-      "vdr-comment-sheet": {
-        "title": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
-        "submitLabel": { "en": "Upload the comment sheet", "fa": "بارگذاری برگه نظر" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
-        ]
-      },
       "vdr-create": {
         "title": { "en": "New VDR item", "fa": "مدرک VDR جدید" },
         "permission": "VDR.Create",
@@ -1081,15 +1013,6 @@
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }
         ]
       },
-      "vdr-reply-sheet": {
-        "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
-        "submitLabel": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
-        ]
-      },
       "vdr-return-to-vendor": {
         "title": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
         "submitLabel": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
@@ -1137,33 +1060,6 @@
           { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
           { "name": "replySheetNo", "label": { "en": "Reply sheet no.", "fa": "شماره برگه پاسخ" } },
           { "name": "clientTransmittalNo", "label": { "en": "Client transmittal no.", "fa": "شماره ترنسمیتال کارفرما" } }
-        ]
-      },
-      "vdr-submission-file": {
-        "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
-        "submitLabel": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          {
-            "name": "submissionId",
-            "label": { "en": "Revision", "fa": "ویرایش" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "vdr-submission-options-opts",
-            "optionsArgs": { "id": "vdrItemId" }
-          },
-          {
-            "name": "kind",
-            "label": { "en": "File kind", "fa": "نوع فایل" },
-            "kind": "select",
-            "required": true,
-            "options": [
-              { "value": "Main", "label": { "en": "Main file", "fa": "فایل اصلی" } },
-              { "value": "CommentSheet", "label": { "en": "Comment sheet", "fa": "برگه نظر" } },
-              { "value": "ReplySheet", "label": { "en": "Reply sheet", "fa": "برگه پاسخ" } }
-            ]
-          },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true }
         ]
       },
       "vdr-submit-review": {
@@ -1294,22 +1190,6 @@
           { "name": "disciplineCodeRaw", "label": { "en": "Discipline code", "fa": "کد دیسیپلین" } },
           { "name": "vendorFormatDocumentNumber", "label": { "en": "Vendor format document no.", "fa": "شماره مدرک با قالب فروشنده" }, "span": 2 }
         ]
-      },
-      "vdr-upload-ftp": {
-        "title": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
-        "submitLabel": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" },
-        "fields": [
-          { "name": "vdrItemId", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "submissionId", "label": { "en": "Submission", "fa": "ارسال" }, "kind": "number", "required": true, "hidden": true },
-          {
-            "name": "file",
-            "label": { "en": "File", "fa": "فایل" },
-            "kind": "file",
-            "required": true,
-            "helpText": { "en": "The file is sent to the FTP server; PEMS keeps no copy.", "fa": "فایل روی سرور FTP فرستاده می‌شود و نسخه‌ای در PEMS نگه داشته نمی‌شود." }
-          }
-        ],
-        "columns": 1
       }
     },
     "detail": {
