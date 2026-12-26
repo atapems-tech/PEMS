@@ -162,18 +162,7 @@ public static class RecordRules
             RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);   // SCRUM-1250 (ERP round 1)
             // SCRUM-1027: lookups, name to a lookup field of this record type that points to a record type
             if (r["lookups"] is { } lookupsNode)
-            {
-                if (lookupsNode is not JsonObject lookups || lookups.Count == 0 || lookups.Count > MaxCounts)
-                    errors.WrongType($"{at}/lookups", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this record type.");
-                else
-                    foreach (var (name, value) in lookups)
-                    {
-                        if (!CountName.IsMatch(name)) errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
-                        // SCRUM-1260: a lookup of a model points to a model
-                        if (RecordFields.Of(type, EntityJson.Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))
-                            errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this record type that points to a record type.");
-                    }
-            }
+                ValidateLookups(lookupsNode, type, at, errors);
             else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal))
                 errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
             if (r["counts"] is null)
@@ -190,48 +179,67 @@ public static class RecordRules
             {
                 var cat = $"{at}/counts/{name}";
                 if (!CountName.IsMatch(name)) errors.InvalidName(cat, "A count name starts with a small letter and has letters and digits only.");
-                if (value is not JsonObject c) { errors.WrongType(cat, "A count is { recordType, parent, match, where }."); continue; }
-                errors.ExpectKnown(c, CountProperties, cat, "a property of a count");
-                if (c["subordinate"] is { } below)   // SCRUM-1080
-                {
-                    if (c.Count != 1) errors.WrongType(cat, "A count of subordinates has only subordinate, a field of this record that holds an employee.");
-                    if (RecordFields.Of(type, EntityJson.Str(below)) is null)
-                        errors.UnknownField($"{cat}/subordinate", "subordinate names a field of this record that holds an employee.");
-                    continue;
-                }
-                if (c["holder"] is { } holder)   // SCRUM-1080
-                {
-                    var held = holder as JsonObject;
-                    var isRight = EntityJson.Str(held?["permission"])?.Split('.') is [{ Length: > 0 }, { Length: > 0 }];
-                    if (c.Count != 1 || held?.Count != 2 || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || !isRight)
-                        errors.WrongType($"{cat}/holder", "holder is { user: a field of this record that holds a user id, permission }, alone in its count.");
-                    continue;
-                }
-                if (c["measure"] is not null || c["of"] is not null)   // SCRUM-1080
-                {
-                    if (EntityJson.Str(c["measure"]) is not ("min" or "max" or "list") || !RecordSql.IsName(EntityJson.Str(c["of"])) || c["entity"] is not null)
-                        errors.WrongType($"{cat}/measure", "measure is min, max or list, with of (a field of the counted record type).");
-                }
-                if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
-                {
-                    if (c["recordType"] is not null || c["parent"] is not null)
-                        errors.WrongType(cat, "A count of an entity names the entity and match / where: no recordType and no parent.");
-                    if (!EntityName.IsMatch(EntityJson.Str(c["entity"]) ?? ""))
-                        errors.InvalidName($"{cat}/entity", "entity is the class name of a mapped entity.");
-                }
-                else if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"])))   // SCRUM-1260
-                    errors.Required($"{cat}/recordType", "A count names the record type (or the model, module.model) it counts.");
-                if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent)))
-                    errors.InvalidName($"{cat}/parent", "parent is the counted record type's lookup to this record.");
-                foreach (var o in new[] { "match", "where" })
-                    if (c[o] is { } obj && obj is not JsonObject)
-                        errors.WrongType($"{cat}/{o}", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}.");
-                if (c["match"] is JsonObject match)
-                    foreach (var (countField, own) in match)
-                        if (RecordFields.Of(type, EntityJson.Str(own)) is null)
-                            errors.UnknownField($"{cat}/match/{countField}", "A match names a field of this record.");
+                ValidateCount(value, type, cat, errors);
             }
         }
+    }
+
+    private static void ValidateLookups(JsonNode lookupsNode, RecordType type, string at, List<DefinitionFieldError> errors)
+    {
+        if (lookupsNode is not JsonObject lookups || lookups.Count == 0 || lookups.Count > MaxCounts)
+            errors.WrongType($"{at}/lookups", $"lookups is an object of 1 to {MaxCounts} names, each naming a lookup field of this record type.");
+        else
+            foreach (var (name, value) in lookups)
+            {
+                if (!CountName.IsMatch(name)) errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
+                // SCRUM-1260: a lookup of a model points to a model
+                if (RecordFields.Of(type, EntityJson.Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))
+                    errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this record type that points to a record type.");
+            }
+    }
+
+    private static void ValidateCount(JsonNode? value, RecordType type, string cat, List<DefinitionFieldError> errors)
+    {
+        if (value is not JsonObject c) { errors.WrongType(cat, "A count is { recordType, parent, match, where }."); return; }
+        errors.ExpectKnown(c, CountProperties, cat, "a property of a count");
+        if (c["subordinate"] is { } below)   // SCRUM-1080
+        {
+            if (c.Count != 1) errors.WrongType(cat, "A count of subordinates has only subordinate, a field of this record that holds an employee.");
+            if (RecordFields.Of(type, EntityJson.Str(below)) is null)
+                errors.UnknownField($"{cat}/subordinate", "subordinate names a field of this record that holds an employee.");
+            return;
+        }
+        if (c["holder"] is { } holder)   // SCRUM-1080
+        {
+            var held = holder as JsonObject;
+            var isRight = EntityJson.Str(held?["permission"])?.Split('.') is [{ Length: > 0 }, { Length: > 0 }];
+            if (c.Count != 1 || held?.Count != 2 || RecordFields.Of(type, EntityJson.Str(held["user"])) is null || !isRight)
+                errors.WrongType($"{cat}/holder", "holder is { user: a field of this record that holds a user id, permission }, alone in its count.");
+            return;
+        }
+        if (c["measure"] is not null || c["of"] is not null)   // SCRUM-1080
+        {
+            if (EntityJson.Str(c["measure"]) is not ("min" or "max" or "list") || !RecordSql.IsName(EntityJson.Str(c["of"])) || c["entity"] is not null)
+                errors.WrongType($"{cat}/measure", "measure is min, max or list, with of (a field of the counted record type).");
+        }
+        if (c["entity"] is not null)   // SCRUM-1250 (wave 2d): a mapped entity's table instead of a record type; the names are its property names
+        {
+            if (c["recordType"] is not null || c["parent"] is not null)
+                errors.WrongType(cat, "A count of an entity names the entity and match / where: no recordType and no parent.");
+            if (!EntityName.IsMatch(EntityJson.Str(c["entity"]) ?? ""))
+                errors.InvalidName($"{cat}/entity", "entity is the class name of a mapped entity.");
+        }
+        else if (!RecordSql.IsTypeKey(EntityJson.Str(c["recordType"])))   // SCRUM-1260
+            errors.Required($"{cat}/recordType", "A count names the record type (or the model, module.model) it counts.");
+        if (c["parent"] is { } parent && !RecordSql.IsName(EntityJson.Str(parent)))
+            errors.InvalidName($"{cat}/parent", "parent is the counted record type's lookup to this record.");
+        foreach (var o in new[] { "match", "where" })
+            if (c[o] is { } obj && obj is not JsonObject)
+                errors.WrongType($"{cat}/{o}", $"{o} is an object: field to {(o == "match" ? "a field of this record" : "value")}.");
+        if (c["match"] is JsonObject match)
+            foreach (var (countField, own) in match)
+                if (RecordFields.Of(type, EntityJson.Str(own)) is null)
+                    errors.UnknownField($"{cat}/match/{countField}", "A match names a field of this record.");
     }
 
     /// <summary>The start check: the settings and counted record types exist and have the names the rules use.</summary>
