@@ -1916,6 +1916,7 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **The names of choices and statuses in the rows of a source or an action** are `"texts": "m.x.f"` where a map of value to text may stand (a `computed` column, `rows-pipeline` `texts`; SCRUM-1426): the titles of
   the choices by the word they are kept as, or of the statuses of the flow by slug and stored word, retired ones too, in the reader's language (`m.x.f.stored`: the word the table keeps for a status). A badge over such a column takes its colour from the raw one: `"toneField": "status"`.
 - **Whether a value is one of the choices** an expression of a source or an action asks with `values.kind in choices['m.x.f']`, not with a list of its own, so a choice added to the model is accepted too.
+  A rule of a model asks it the same way, for the fields of its own model (SCRUM-1427, `ParameterSettings.WithChoices`).
 - **A text an effect of a flow stores** (a subject, a note) stands in both languages in `texts` of the `create-record` or `update-records` effect and is read as `step.texts.name`, in the language of the user who
   takes the step: `"texts": { "subject": { "fa": "رد {{number}}", "en": "Rejected {{number}}" } }`, `"subject": "fillTokens(step.texts.subject, 'number', record['number'])"` (`EffectTexts`).
   A name may stand for the choices of a field: `"result": { "texts": "shop.order.result" }`, then `step.texts.result[record.result]` is the title of the value the record holds.

@@ -12,159 +12,47 @@
     "fa": "تعریف‌های قابلیت اطمینان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": {
-      "slug": "reliability",
-      "enabled": true
-    },
+    "module": { "slug": "reliability", "enabled": true },
     "permissions": {
       "reliability-defaults": {
         "version": 1,
-        "title": {
-          "en": "Default access of reliability",
-          "fa": "دسترسی پیش‌فرض قابلیت اطمینان"
-        },
+        "title": { "en": "Default access of reliability", "fa": "دسترسی پیش‌فرض قابلیت اطمینان" },
         "payload": {
           "module": "Reliability",
           "matrix": [
-            {
-              "role": "MaintenanceEngineer",
-              "module": "EquipmentCriticality",
-              "create": true
-            },
-            {
-              "role": "QAManager",
-              "module": "EquipmentCriticality",
-              "create": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "EquipmentCriticality",
-              "create": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "EquipmentCriticality",
-              "create": true
-            },
-            {
-              "role": "Viewer",
-              "module": "EquipmentCriticality"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "CriticalityAssessment",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "CriticalityAssessment",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "CriticalityAssessment",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "CriticalityAssessment"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "RCMFMEA",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "RCMFMEA",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "RCMFMEA",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "RCMFMEA"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "Reliability",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "Reliability",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "Reliability",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "Reliability"
-            },
-            {
-              "role": "MaintenanceEngineer",
-              "module": "MaintenanceStrategy",
-              "create": true,
-              "edit": true
-            },
-            {
-              "role": "EngineeringSupervisor",
-              "module": "MaintenanceStrategy",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "EngineeringManager",
-              "module": "MaintenanceStrategy",
-              "create": true,
-              "edit": true,
-              "approve": true
-            },
-            {
-              "role": "Viewer",
-              "module": "MaintenanceStrategy"
-            }
+            { "role": "MaintenanceEngineer", "module": "EquipmentCriticality", "create": true },
+            { "role": "QAManager", "module": "EquipmentCriticality", "create": true },
+            { "role": "EngineeringSupervisor", "module": "EquipmentCriticality", "create": true },
+            { "role": "EngineeringManager", "module": "EquipmentCriticality", "create": true },
+            { "role": "Viewer", "module": "EquipmentCriticality" },
+            { "role": "MaintenanceEngineer", "module": "CriticalityAssessment", "create": true, "edit": true },
+            { "role": "EngineeringSupervisor", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
+            { "role": "EngineeringManager", "module": "CriticalityAssessment", "create": true, "edit": true, "approve": true },
+            { "role": "Viewer", "module": "CriticalityAssessment" },
+            { "role": "MaintenanceEngineer", "module": "RCMFMEA", "create": true, "edit": true },
+            { "role": "EngineeringSupervisor", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
+            { "role": "EngineeringManager", "module": "RCMFMEA", "create": true, "edit": true, "approve": true },
+            { "role": "Viewer", "module": "RCMFMEA" },
+            { "role": "MaintenanceEngineer", "module": "Reliability", "create": true, "edit": true },
+            { "role": "EngineeringSupervisor", "module": "Reliability", "create": true, "edit": true, "approve": true },
+            { "role": "EngineeringManager", "module": "Reliability", "create": true, "edit": true, "approve": true },
+            { "role": "Viewer", "module": "Reliability" },
+            { "role": "MaintenanceEngineer", "module": "MaintenanceStrategy", "create": true, "edit": true },
+            { "role": "EngineeringSupervisor", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
+            { "role": "EngineeringManager", "module": "MaintenanceStrategy", "create": true, "edit": true, "approve": true },
+            { "role": "Viewer", "module": "MaintenanceStrategy" }
           ]
         }
       },
       "reliability-entities": {
         "version": 1,
-        "title": {
-          "en": "Entities of the module: who reads and writes which fields",
-          "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد"
-        },
+        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
         "payload": {
           "module": "Reliability",
           "entities": {
             "Finding": {
               "key": "FindingId",
-              "permissions": {
-                "read": "CMFinding.View",
-                "create": "CMFinding.Create",
-                "edit": "CMFinding.Create"
-              },
+              "permissions": { "read": "CMFinding.View", "create": "CMFinding.Create", "edit": "CMFinding.Create" },
               "fields": {
                 "EquipmentId": "read",
                 "ConditionReadingId": "read-write",
@@ -180,80 +68,30 @@
                 "IsActive": "read",
                 "CreatedDate": "read"
               },
-              "grants": [
-                {
-                  "permission": "Equipment.View",
-                  "fields": [
-                    "EquipmentId",
-                    "Status",
-                    "IsActive"
-                  ]
-                }
-              ]
+              "grants": [{ "permission": "Equipment.View", "fields": ["EquipmentId", "Status", "IsActive"] }]
             },
             "FailureCause": {
               "key": "FailureCauseId",
-              "permissions": {
-                "read": "CMFinding.View"
-              },
-              "fields": {
-                "Code": "read",
-                "Name": "read",
-                "NameFa": "read",
-                "IsActive": "read",
-                "DisplayOrder": "read"
-              },
+              "permissions": { "read": "CMFinding.View" },
+              "fields": { "Code": "read", "Name": "read", "NameFa": "read", "IsActive": "read", "DisplayOrder": "read" },
               "grants": [
-                {
-                  "permission": "MaintenanceMasterData.View",
-                  "fields": [
-                    "Name",
-                    "NameFa",
-                    "IsActive"
-                  ]
-                },
-                {
-                  "permission": "WorkOrder.View",
-                  "fields": [
-                    "Code",
-                    "Name",
-                    "DisplayOrder",
-                    "IsActive"
-                  ]
-                }
+                { "permission": "MaintenanceMasterData.View", "fields": ["Name", "NameFa", "IsActive"] },
+                { "permission": "WorkOrder.View", "fields": ["Code", "Name", "DisplayOrder", "IsActive"] }
               ]
             },
             "ConditionReading": {
               "key": "ConditionReadingId",
-              "permissions": {
-                "read": "CMFinding.Create"
-              },
-              "fields": {
-                "ConditionMonitoringPointId": "read",
-                "ReadingDate": "read",
-                "EvaluationStatus": "read"
-              }
+              "permissions": { "read": "CMFinding.Create" },
+              "fields": { "ConditionMonitoringPointId": "read", "ReadingDate": "read", "EvaluationStatus": "read" }
             },
             "ConditionMonitoringPoint": {
               "key": "ConditionMonitoringPointId",
-              "permissions": {
-                "read": "CMFinding.Create"
-              },
-              "fields": {
-                "EquipmentId": "read",
-                "Tag": "read",
-                "IsActive": "read",
-                "AlarmThresholdLow": "read",
-                "AlarmThresholdHigh": "read",
-                "EvaluationProfileId": "read"
-              }
+              "permissions": { "read": "CMFinding.Create" },
+              "fields": { "EquipmentId": "read", "Tag": "read", "IsActive": "read", "AlarmThresholdLow": "read", "AlarmThresholdHigh": "read", "EvaluationProfileId": "read" }
             },
             "FunctionalRequirement": {
               "key": "FunctionalRequirementId",
-              "permissions": {
-                "read": "RCMFMEA.View",
-                "create": "RCMFMEA.Edit"
-              },
+              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
               "fields": {
                 "EquipmentClassId": "read-write",
                 "Code": "read-write",
@@ -266,10 +104,7 @@
             },
             "FunctionalFailure": {
               "key": "FunctionalFailureId",
-              "permissions": {
-                "read": "RCMFMEA.View",
-                "create": "RCMFMEA.Edit"
-              },
+              "permissions": { "read": "RCMFMEA.View", "create": "RCMFMEA.Edit" },
               "fields": {
                 "FunctionalRequirementId": "read-write",
                 "Code": "read-write",
@@ -304,98 +139,27 @@
         "reliability.rcm-decision",
         "reliability.rcm-recommendation"
       ],
-      "flows": [
-        "reliability.criticality-assessment",
-        "reliability.fmea-analysis",
-        "reliability.rcm-analysis",
-        "reliability.rcm-decision"
-      ],
-      "screens": [
-        "core.findings",
-        "core.rcm-fmea",
-        "core.rcm-fmea-class",
-        "core.reliability-dashboard"
-      ]
+      "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
+      "screens": ["core.findings", "core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
     },
     "forms": {
       "finding-create-from-inspection": {
         "version": 1,
-        "title": {
-          "en": "Raise a finding from an inspection",
-          "fa": "ثبت یافته از بازرسی"
-        },
-        "description": {
-          "en": "Raise a finding from an inspection",
-          "fa": "ثبت یافته از بازرسی"
-        },
+        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
+        "description": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
         "payload": {
           "id": "finding-create-from-inspection",
-          "title": {
-            "en": "Raise a finding from an inspection",
-            "fa": "ثبت یافته از بازرسی"
-          },
-          "submitLabel": {
-            "en": "Record",
-            "fa": "ثبت"
-          },
+          "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
+          "submitLabel": { "en": "Record", "fa": "ثبت" },
           "actionKey": "finding-create-from-inspection",
           "columns": 1,
           "fields": [
-            {
-              "name": "inspectionRecordId",
-              "label": {
-                "en": "Inspection record id",
-                "fa": "شناسه‌ی بازرسی"
-              },
-              "kind": "number",
-              "required": true
-            },
-            {
-              "name": "equipmentId",
-              "label": {
-                "en": "Equipment id",
-                "fa": "شناسه‌ی تجهیز"
-              },
-              "kind": "number"
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیح"
-              },
-              "kind": "text",
-              "required": true,
-              "maxLength": 2000
-            },
-            {
-              "name": "recommendedAction",
-              "label": {
-                "en": "Recommended action",
-                "fa": "اقدام پیشنهادی"
-              },
-              "kind": "text",
-              "maxLength": 2000
-            },
-            {
-              "name": "failureModeId",
-              "label": {
-                "en": "Failure mode",
-                "fa": "حالت خرابی"
-              },
-              "kind": "select",
-              "optionsFrom": "finding-failure-modes",
-              "searched": true
-            },
-            {
-              "name": "failureCauseId",
-              "label": {
-                "en": "Failure cause",
-                "fa": "علت خرابی"
-              },
-              "kind": "select",
-              "optionsFrom": "finding-failure-causes"
-            }
+            { "name": "inspectionRecordId", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true },
+            { "name": "equipmentId", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number" },
+            { "name": "description", "label": { "en": "Description", "fa": "توضیح" }, "kind": "text", "required": true, "maxLength": 2000 },
+            { "name": "recommendedAction", "label": { "en": "Recommended action", "fa": "اقدام پیشنهادی" }, "kind": "text", "maxLength": 2000 },
+            { "name": "failureModeId", "label": { "en": "Failure mode", "fa": "حالت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-modes", "searched": true },
+            { "name": "failureCauseId", "label": { "en": "Failure cause", "fa": "علت خرابی" }, "kind": "select", "optionsFrom": "finding-failure-causes" }
           ]
         }
       }
@@ -403,14 +167,8 @@
     "actions": {
       "finding-create-from-inspection": {
         "version": 1,
-        "title": {
-          "en": "Raise a finding from an inspection",
-          "fa": "ثبت یافته از بازرسی"
-        },
-        "description": {
-          "en": "Raise a finding from an inspection",
-          "fa": "ثبت یافته از بازرسی"
-        },
+        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
+        "description": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
         "payload": {
           "kind": "handler",
           "handler": "action.steps",
@@ -429,9 +187,7 @@
               {
                 "as": "found",
                 "handler": "values.compute",
-                "parameters": {
-                  "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" }
-                },
+                "parameters": { "values": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" } },
                 "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
               },
               {
@@ -465,81 +221,26 @@
               }
             ]
           },
-          "success": {
-            "en": "The finding was recorded.",
-            "fa": "یافته ثبت شد."
-          },
+          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
           "redirect": "/p/findings?f.equipmentId={equipmentId}"
         }
       },
       "inspection-raise-work-request": {
         "version": 1,
-        "title": {
-          "en": "Raise a work request",
-          "fa": "ایجاد درخواست کار"
-        },
-        "description": {
-          "en": "Raise a work request",
-          "fa": "ایجاد درخواست کار"
-        },
+        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+        "description": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
         "payload": {
           "kind": "handler",
           "handler": "record.create",
           "permission": "WorkRequest.Create",
           "parameters": {
             "recordType": "work.work-request",
-            "map": {
-              "title": "title",
-              "description": "description",
-              "equipmentId": "equipment",
-              "reportedCondition": "reported-condition"
-            },
-            "required": [
-              "title"
-            ],
-            "defaults": {
-              "requested-priority": "High"
-            }
+            "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
+            "required": ["title"],
+            "defaults": { "requested-priority": "High" }
           },
-          "success": {
-            "en": "The work request was created.",
-            "fa": "Work Request ساخته شد."
-          },
+          "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
           "redirect": "/p/equipments"
-        }
-      },
-      "meeting-add-attendee": {
-        "version": 1,
-        "title": {
-          "en": "Add meeting attendee",
-          "fa": "افزودن شرکت‌کننده"
-        },
-        "description": {
-          "en": "Add meeting attendee",
-          "fa": "افزودن شرکت‌کننده"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "tasks.attendee",
-            "map": {
-              "meeting": "meeting",
-              "employee": "employee",
-              "external-name": "external-name"
-            },
-            "required": [
-              "meeting"
-            ],
-            "defaults": {
-              "is-required": true
-            }
-          },
-          "success": {
-            "en": "The attendee was added.",
-            "fa": "شرکت‌کننده افزوده شد."
-          },
-          "redirect": "/Meeting/Details/{meeting}"
         }
       }
     }

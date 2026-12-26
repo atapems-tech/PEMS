@@ -610,3 +610,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NC23 | Improvement | The colours on the top of a transmittal and of a vendor document followed the English word, so a Persian page had no colour | The colour follows the stored status in both languages | Transmittals, vendor documents |
 | NC24 | Improvement | The priority, confidentiality and party type choices of the incoming letter form of the document control centre and the action status of the document intelligence review were English on the Persian form | They are Persian there | Document control centre, document intelligence review |
 | NC25 | Improvement | The 28 days of a data book index, the weights of the health score and the limits of the quality list stood inside the queries | They stand in "Engineering document settings" with the same values | Data books, engineering dashboard |
+
+## Changes, tasks, meetings, AI and reliability edited in the model (SCRUM-1427)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| ND1 | Improvement | The status filter of the change requests offered 4 of the 9 statuses, and the risk filter had English words on the Persian page | It offers every status of the flow, and the risk levels of the model in the language of the reader | Management of change |
+| ND2 | Improvement | Priority of a task, role of a member, type of a link, category of a status and status of a meeting stood in every form, list and check | They are choices of the models; one added there is offered and accepted everywhere | Tasks, meetings |
+| ND3 | Improvement | The status of a meeting, and the priority and status of its action items, were English code words ("Scheduled", "in-progress") on both interfaces; "Related" of a task said "Meeting #3" or "Letter #3" on the Persian page | They are shown in the language of the reader; the words in the database stay as they are | Meetings, meeting details, my tasks, follow-up, task details |

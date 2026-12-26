@@ -24,7 +24,18 @@
     },
     "fields": [
       { "slug": "source", "type": "lookup", "title": { "fa": "وظیفه‌ی مبدأ", "en": "Source task" }, "target": "tasks.item", "required": true },
-      { "slug": "link-type", "type": "text", "title": { "fa": "نوع پیوند", "en": "Link type" }, "maxLength": 20, "required": true },
+      {
+        "slug": "link-type",
+        "type": "text",
+        "title": { "fa": "نوع پیوند", "en": "Link type" },
+        "maxLength": 20,
+        "required": true,
+        "choices": [
+          { "slug": "blocks", "value": "Blocks", "title": { "fa": "مانع است برای", "en": "blocks" } },
+          { "slug": "relates-to", "value": "RelatesTo", "title": { "fa": "مرتبط با", "en": "relates to" } },
+          { "slug": "duplicates", "value": "Duplicates", "title": { "fa": "تکرار", "en": "duplicates" } }
+        ]
+      },
       { "slug": "target", "type": "lookup", "title": { "fa": "وظیفه‌ی مقصد", "en": "Target task" }, "target": "tasks.item", "required": true }
     ],
     "access": {
@@ -66,10 +77,7 @@
                 "gate": "add",
                 "map": { "sourceId": "source", "linkType": "link-type", "targetId": "target" },
                 "deny": [
-                  {
-                    "when": "values.linkType != 'Blocks' and values.linkType != 'RelatesTo' and values.linkType != 'Duplicates'",
-                    "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." }
-                  },
+                  { "when": "not (values.linkType in choices['tasks.link.link-type'])", "message": { "fa": "نوع پیوند نامعتبر است.", "en": "Invalid link type." } },
                   {
                     "when": "values.sourceId == values.targetId",
                     "message": { "fa": "وظیفه نمی‌تواند به خودش پیوند داشته باشد.", "en": "A task cannot link to itself." }
@@ -83,17 +91,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          {
-            "name": "linkType",
-            "label": { "en": "Link type", "fa": "نوع پیوند" },
-            "kind": "select",
-            "required": true,
-            "options": [
-              { "value": "Blocks", "label": { "en": "blocks", "fa": "مانع است برای" } },
-              { "value": "RelatesTo", "label": { "en": "relates to", "fa": "مرتبط با" } },
-              { "value": "Duplicates", "label": { "en": "duplicates", "fa": "تکرار" } }
-            ]
-          },
+          { "name": "linkType", "label": { "en": "Link type", "fa": "نوع پیوند" }, "kind": "select", "required": true, "optionsFrom": "tasks.link.link-type.options" },
           { "name": "target", "label": { "en": "Target (key or #id)", "fa": "مقصد (کلید یا #شناسه)" }, "kind": "text", "maxLength": 30, "optionsFrom": null }
         ]
       },

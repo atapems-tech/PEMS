@@ -50,6 +50,29 @@ public sealed partial class ParameterTextsTests
     }
 
     [Fact]
+    public void A_rule_of_a_model_asks_whether_a_value_is_one_of_its_choices()
+    {
+        const string Model = """
+            { "fields": [ { "slug": "kind", "type": "text", "maxLength": 20, "title": { "fa": "نوع", "en": "Kind" }, "choices": [ { "slug": "cold-work", "value": "Cold Work", "title": { "fa": "کار سرد", "en": "Cold work" } } ] },
+                          { "slug": "note", "type": "text", "maxLength": 20, "title": { "fa": "یادداشت", "en": "Note" } } ],
+              "rules": [ { "when": "not isEmpty(values.kind) and not (values.kind in choices['shop.order.kind'])", "field": "kind", "message": { "fa": "نوع نامعتبر است.", "en": "Invalid kind." } } ] }
+            """;
+        var rules = ModelRecords.Parse("shop", "order", (JsonObject)JsonNode.Parse(Model)!).Rules!;
+        RecordRule? Broken(string? kind) => RecordRules.Broken(rules, new Dictionary<string, object?> { ["kind"] = kind }, new Dictionary<string, IReadOnlyDictionary<string, object?>>(),
+            new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>(), new DateTime(2027, 1, 1));
+        Assert.NotNull(Broken("Hot Work"));
+        Assert.Null(Broken("Cold Work"));
+        Assert.Null(Broken(null));
+        Assert.Empty(new ModelDefinitionKind().Validate(Model, new DefinitionLimits()));
+        Assert.Contains(new ModelDefinitionKind().Validate(Model.Replace("order.kind", "order.note"), new DefinitionLimits()), e => e.Pointer == "/rules/0/when");   // a field without choices
+    }
+
+    [Fact]
+    public void Every_list_a_shipped_rule_names_is_one_of_its_own_model()
+        => Assert.Empty(ShippedDefinitions.All("model").Where(d => (d.Envelope["payload"]!["rules"]?.ToJsonString() ?? "").Contains("choices["))
+            .Where(d => ModelRecords.Parse(d.Key.Split('.')[0], d.Key.Split('.')[1], (JsonObject)JsonNode.Parse(d.PayloadJson)!).Rules!.Any(r => r.When.Contains("choices["))).Select(d => d.Key));
+
+    [Fact]
     public void Every_list_a_shipped_source_or_action_names_has_texts_in_both_languages()
     {
         var asked = ShippedDefinitions.All("data-source").Concat(ShippedDefinitions.All("action"))
