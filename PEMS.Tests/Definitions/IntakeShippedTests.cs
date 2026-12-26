@@ -25,9 +25,8 @@ public sealed class IntakeShippedTests
         Assert.Equal("work.work-request", (string?)parameters["recordType"]);
         Assert.Equal("High", (string?)parameters["defaults"]!["requested-priority"]);
         Assert.Equal("reported-condition", (string?)parameters["map"]!["reportedCondition"]);
-        foreach (var (kind, key) in new[] { ("model", "assets.inspection"), ("screen", "core.equipment-passport") })
+        foreach (var text in new[] { ShippedDefinitions.ContainerText("model", "assets.inspection"), ShippedDefinitions.Text("page", "equipment-passport") })
         {
-            var text = ShippedDefinitions.ContainerText(kind, key);
             Assert.Contains("Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}", text);
             Assert.Contains("\"reportedCondition\": \"Inspection {raw.inspectionType} on", text);   // the reported condition is the same text as the description
         }

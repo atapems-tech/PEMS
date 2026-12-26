@@ -44,7 +44,8 @@ public sealed class QualityRightsShippedTests
 
     private static IEnumerable<(string Key, string? Right)> Rights(string section) => Models.Select(m => ShippedDefinitions.Members("model", "quality." + m))
         .Concat(Screens.Select(s => ShippedDefinitions.ContainerPayload("screen", s)))
-        .SelectMany(p => p[section] as JsonObject ?? []).Select(d => (d.Key, d.Value!["payload"]!["permission"]?.GetValue<string>()));
+        .SelectMany(p => p[section] as JsonObject ?? []).Where(d => d.Key != "contract-itps")   // the page of a contract shows it, under the right of contracts
+        .Select(d => (d.Key, d.Value!["payload"]!["permission"]?.GetValue<string>()));
 
     private static async Task<string[]> OpenAsync(string section, string role)
     {

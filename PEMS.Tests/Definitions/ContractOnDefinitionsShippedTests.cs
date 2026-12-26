@@ -290,7 +290,7 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal("core.purchase-order", head["counts"]![0]!["recordType"]!.GetValue<string>());
         Assert.All(head["counts"]!.AsArray().Skip(1), t => Assert.Equal(("core.tender", "contract"), (t!["recordType"]!.GetValue<string>(), t["parent"]!.GetValue<string>())));
         // a contract document: the contract is read, the document row is written, the editor event is kept
-        var add = details["actions"]!["contract-add-document"]!["payload"]!["parameters"]!["steps"]!.AsArray();
+        var add = ShippedDefinitions.Payload("action", "contract-add-document")["parameters"]!["steps"]!.AsArray();
         Assert.Equal(new[] { "record.read", "record.create", "access.record" }, add.Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         Assert.Equal("Contract", add[1]!["parameters"]!["defaults"]!["document-kind"]!.GetValue<string>());
         // the reviews and the revisions are lists of their models

@@ -75,7 +75,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
             {
                 var served = await e.Store.GetPublishedAsync(expected.Kind, expected.Key);
                 definitions++;
-                if (DefinitionMembers.SameJson(expected.PayloadJson, served?.PayloadJson)) continue;
+                if (served is not null && JsonNode.DeepEquals(InOneOrder(expected.PayloadJson), InOneOrder(served.PayloadJson))) continue;
                 var (asked, given) = (expected.PayloadJson, served?.PayloadJson ?? "");
                 var at = asked.Zip(given).TakeWhile(pair => pair.First == pair.Second).Count();
                 problems.Add($"{name}, {expected.Kind} {expected.Key}: the users do not get the change: {Around(asked, at)} <> {Around(given, at)}");
@@ -83,5 +83,14 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
         }
         Assert.True(problems.Count == 0, $"{containers} containers, {definitions} definitions, {texts} texts; {problems.Count} not editable:\n{string.Join('\n', problems.Take(60))}");
         Assert.True(containers > 200 && texts > 3000, $"{containers} containers, {definitions} definitions, {texts} texts");   // it tried what it says
+    }
+
+    /// <summary>The lookups by name: a model writes them as an object, and the store keeps the names of an object in its own order.</summary>
+    private static JsonNode InOneOrder(string payload)
+    {
+        var node = JsonNode.Parse(payload)!;
+        if (node["parameters"]?["lookups"] is JsonArray lookups)
+            node["parameters"]!["lookups"] = new JsonArray(lookups.OrderBy(l => (string?)l?["name"], StringComparer.Ordinal).Select(l => l?.DeepClone()).ToArray());
+        return node;
     }
 }
