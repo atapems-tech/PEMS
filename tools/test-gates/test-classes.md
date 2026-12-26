@@ -4,8 +4,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 360 | 2599 |
-| source-scan | 98 | 734 |
+| free | 359 | 2585 |
+| source-scan | 99 | 749 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
 | sql | 39 | 188 |
@@ -184,7 +184,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelReferenceFieldSqlTests.cs | ModelReferenceFieldSqlTests | 1 |
 | free | Definitions/ModelReferenceFieldTests.cs | ModelReferenceFieldTests | 6 |
 | free | Definitions/ModelRightsTests.cs | ModelRightsTests | 5 |
-| free | Definitions/ModelSchemaTests.cs | ModelSchemaTests | 14 |
 | free | Definitions/ModelSingletonTests.cs | ModelSingletonTests | 3 |
 | free | Definitions/ModelSystemTablesTests.cs | ModelSystemTablesTests | 3 |
 | free | Definitions/ModelToggleTests.cs | ModelToggleTests | 3 |
@@ -526,6 +525,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/MocDefinitionTests.cs | MocDefinitionTests | 3 |
 | source-scan | Definitions/ModelArrangementsTests.cs | ModelArrangementsTests | 7 |
 | source-scan | Definitions/ModelBasisTests.cs | ModelBasisTests | 10 |
+| source-scan | Definitions/ModelSchemaTests.cs | ModelSchemaTests | 15 |
 | source-scan | Definitions/ModelSectionsTests.cs | ModelSectionsTests | 13 |
 | source-scan | Definitions/ModuleContentsShippedTests.cs | ModuleContentsShippedTests | 3 |
 | source-scan | Definitions/PartCatalogueAccessShippedTests.cs | PartCatalogueAccessShippedTests | 6 |
