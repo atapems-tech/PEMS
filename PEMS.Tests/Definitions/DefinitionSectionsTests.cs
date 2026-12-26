@@ -74,11 +74,11 @@ public sealed class DefinitionSectionsTests : IDisposable
     public void A_model_head_gives_back_the_old_model_by_its_origin()
     {
         var payload = O("""
-            { "model": { "module": "shop", "slug": "order", "titleField": "name", "workflow": "approval", "legacy": { "entity": "Order" },
+            { "model": { "module": "shop", "slug": "order", "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order" },
                          "origin": { "kind": "model", "key": "shop.order", "props": [ "fields", "titleField", "legacy", "workflow", "indexes", "rules", "unique", "rights", "rowAccess" ] } },
-              "storage": { "indexes": [ { "fields": [ "name" ] } ] },
-              "fields": [ { "slug": "name", "type": "text" } ],
-              "rules": { "validation": [ { "when": "x" } ], "unique": [ [ "name" ] ] },
+              "storage": { "indexes": [ { "fields": [ "badge" ] } ] },
+              "fields": [ { "slug": "badge", "type": "text" } ],
+              "rules": { "validation": [ { "when": "x" } ], "unique": [ [ "badge" ] ] },
               "access": { "rights": { "create": [ "Shop.Clerk" ] }, "rowAccess": [ { "roles": [ "Shop.Clerk" ] } ] },
               "pages": {} }
             """);
@@ -87,8 +87,8 @@ public sealed class DefinitionSectionsTests : IDisposable
 
         Assert.Equal(("model", "shop.order", true), (own!.Kind, own.Key, own.Own));
         Same("""
-            { "titleField": "name", "workflow": "approval", "legacy": { "entity": "Order" }, "indexes": [ { "fields": [ "name" ] } ], "fields": [ { "slug": "name", "type": "text" } ],
-              "rules": [ { "when": "x" } ], "unique": [ [ "name" ] ], "rights": { "create": [ "Shop.Clerk" ] }, "rowAccess": [ { "roles": [ "Shop.Clerk" ] } ] }
+            { "titleField": "badge", "workflow": "approval", "legacy": { "entity": "Order" }, "indexes": [ { "fields": [ "badge" ] } ], "fields": [ { "slug": "badge", "type": "text" } ],
+              "rules": [ { "when": "x" } ], "unique": [ [ "badge" ] ], "rights": { "create": [ "Shop.Clerk" ] }, "rowAccess": [ { "roles": [ "Shop.Clerk" ] } ] }
             """, own.PayloadJson);
     }
 
@@ -614,19 +614,19 @@ public sealed class DefinitionSectionsTests : IDisposable
     [Fact]
     public void SCRUM_1316_a_customized_head_and_a_removed_member_stay_and_a_change_the_product_now_ships_is_not_kept()
     {
-        var (kind, key, before) = SpecSections.Pack("model", "m.x", O("""{"titleField":"name","fields":[{"name":"name"}]}"""));
+        var (kind, key, before) = SpecSections.Pack("model", "m.x", O("""{"titleField":"badge","fields":[{"name":"badge"}]}"""));
         foreach (var (name, value) in Pages(("p", """{"v":1}"""), ("q", """{"v":1}"""), ("r", """{"v":1}"""))) before[name] = value!.DeepClone();
         var published = (JsonObject)before.DeepClone();
         Assert.Null(DefinitionSections.Edit(kind, key, published, "model", key, head => { head["titleField"] = "code"; return null; }));
         ((JsonObject)published["pages"]!).Remove("q");
         published["pages"]!["r"]!["payload"] = O("""{"v":2}""");
         var now = (JsonObject)before.DeepClone();
-        now["fields"] = JsonNode.Parse("""[{"name":"name"},{"name":"extra"}]""");
+        now["fields"] = JsonNode.Parse("""[{"name":"badge"},{"name":"extra"}]""");
         foreach (var page in new[] { "p", "q", "r" }) now["pages"]![page]!["payload"] = O("""{"v":2}""");
 
         var up = DefinitionMembers.Upgrade(kind, key, before, published, now)!;
         var result = O(up.PayloadJson);
-        Same("""{"titleField":"code","fields":[{"name":"name"},{"name":"extra"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);   // the customer's head, with what the product adds
+        Same("""{"titleField":"code","fields":[{"name":"badge"},{"name":"extra"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);   // the customer's head, with what the product adds
         Same("""{"v":2}""", result["pages"]!["p"]!["payload"]!.ToJsonString());
         Assert.Null(result["pages"]!["q"]);                                                               // removed by the customer: stays removed
         Same("""{"v":2}""", result["pages"]!["r"]!["payload"]!.ToJsonString());
@@ -683,13 +683,13 @@ public sealed class DefinitionSectionsTests : IDisposable
     [Fact]
     public void SCRUM_1316_a_flat_same_key_row_goes_into_the_head_of_its_container_and_an_unchanged_one_takes_the_container()
     {
-        var flatShipped = O("""{"titleField":"name","fields":[{"name":"name"}]}""");
-        var (kind, key, now) = SpecSections.Pack("model", "m.x", O("""{"titleField":"name","fields":[{"name":"name"},{"name":"extra"}]}"""));
+        var flatShipped = O("""{"titleField":"badge","fields":[{"name":"badge"}]}""");
+        var (kind, key, now) = SpecSections.Pack("model", "m.x", O("""{"titleField":"badge","fields":[{"name":"badge"},{"name":"extra"}]}"""));
         foreach (var (name, value) in Pages(("p", """{"v":2}"""))) now[name] = value!.DeepClone();
 
-        var customized = DefinitionMembers.Upgrade(kind, key, flatShipped, O("""{"titleField":"code","fields":[{"name":"name"}]}"""), now)!;
+        var customized = DefinitionMembers.Upgrade(kind, key, flatShipped, O("""{"titleField":"code","fields":[{"name":"badge"}]}"""), now)!;
         var result = O(customized.PayloadJson);
-        Same("""{"titleField":"code","fields":[{"name":"name"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);
+        Same("""{"titleField":"code","fields":[{"name":"badge"}]}""", DefinitionSections.Head(kind, key, result)!.PayloadJson);
         Same("""{"v":2}""", result["pages"]!["p"]!["payload"]!.ToJsonString());   // the members come from the container
         Assert.Equal(new[] { "model m.x" }, customized.Kept);
 

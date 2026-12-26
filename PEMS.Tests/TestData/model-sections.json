@@ -419,7 +419,7 @@
                   "parameters": { "gate": "create", "map": { "due": "due-on" } },
                   "values": { "due": "now", "remark": "trim(field:remark)" }
                 },
-                { "handler": "record.read", "parameters": { "recordType": "shop.supplier", "id": "field:supplierId" } },
+                { "handler": "record.read", "parameters": { "recordType": "shop.supplier" }, "values": { "id": "field:supplierId" } },
                 { "handler": "audit.write", "parameters": { "action": "Add" } }
               ]
             }
@@ -484,7 +484,7 @@
                   "parameters": { "recordType": "shop.item", "gate": "create", "map": { "itemCode": "item-code", "supplierId": "supplier", "remark": "note", "due": "due-on" } },
                   "values": { "itemCode": "field:itemCode", "supplierId": "field:supplierId", "remark": "trim(field:remark)", "due": "now" }
                 },
-                { "handler": "record.read", "parameters": { "recordType": "shop.supplier", "id": "field:supplierId" } },
+                { "handler": "record.read", "parameters": { "recordType": "shop.supplier" }, "values": { "id": "field:supplierId" } },
                 { "handler": "audit.write", "parameters": { "action": "Add" } }
               ]
             }
@@ -536,7 +536,7 @@
             "fields": [{ "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "required": true }],
             "save": {
               "permission": "Shop.Edit",
-              "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item", "id": "param:id" }, "values": { "closed": "true" } }]
+              "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }]
             }
           }
         },
@@ -621,7 +621,7 @@
             "permission": "Shop.Edit",
             "kind": "handler",
             "handler": "action.steps",
-            "parameters": { "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item", "id": "param:id" }, "values": { "closed": "true" } }] }
+            "parameters": { "steps": [{ "handler": "record.update", "parameters": { "recordType": "shop.item" }, "values": { "id": "param:id", "closed": "true" } }] }
           },
           "description": { "en": "Close the item", "fa": "بستن کالا" },
           "at": "/forms/item-close"
