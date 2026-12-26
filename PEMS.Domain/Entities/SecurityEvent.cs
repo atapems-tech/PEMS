@@ -1,14 +1,8 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// رویداد امنیتی بازیابی حساب مدیر (SCRUM-357 / ۳۵۳.۴). برای هر تلاش بازیابی - موفق یا ناموفق - و از هر سه مسیر
-/// (ریست توسط ادمین دوم، کد بازیابی یکبارمصرف، break-glass روی سرور) یک ردیف ثبت می‌شود.
-/// فقط‌افزودنی (append-only): ردیف هرگز ویرایش یا حذف نمی‌شود؛ تنها استثنا <see cref="ForwardedToSiemAt"/> است که
-/// ارسال‌کننده‌ی SIEM (SCRUM-212) پس از تحویل رویداد پر می‌کند (null = هنوز ارسال نشده).
-/// AuditLog عمومی جایگزین این جدول نیست: فقط از تغییر موجودیت‌ها ساخته می‌شود، IP و نتیجه ندارد و تلاش ناموفق
-/// یا مسیرهای بدون کاربر وارد‌شده (کد بازیابی، break-glass) را اصلاً ثبت نمی‌کند.
-/// هیچ رمز، کد بازیابی، توکن یا هشی در این جدول نوشته نمی‌شود.
-/// </summary>
+/// <summary>SCRUM-357: a security event of the recovery of an administrator account. Every attempt, successful or not, over any of the three ways (reset by a second administrator, one-time recovery code,
+/// break-glass on the server) adds a row. Rows are never edited or deleted, except ForwardedToSiemAt, set after the delivery to the SIEM (SCRUM-212; null = not sent yet).
+/// AuditLog does not replace it: it has no address and no result, and misses failed attempts and ways without a signed-in user. No password, code, token or hash is ever written here.</summary>
 public class SecurityEvent
 {
     public int SecurityEventId { get; set; }

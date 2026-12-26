@@ -1,16 +1,7 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Operations &amp; Production Architecture Spec v1» بخش AD: این‌جا واقعیتِ دامنه‌ی
-/// تولید است (چه چیزی مصرف شد) - جدا از InventoryTransaction (رویداد دامنه‌ی موجودی). این دو
-/// مسئولیت را در یک جدول ادغام نمی‌کنیم. Append-only مثل InventoryTransaction (کلاس ساده، بدون
-/// BaseEntity/IsActive) - هیچ مسیر ویرایش/حذفی برای این Entity در سرویس‌ها وجود ندارد.
-///
-/// InventoryTransactionId فقط وقتی پر می‌شود که کاربر صریحاً اکشن جداگانه‌ی «ثبت در موجودی» را
-/// اجرا کند (طبق تصمیم معماری AD-Phase1-01: ثبت عملیاتی تولید و ارسال به موجودی دو گام مجزا و
-/// عمدی‌اند - طبق دستور صریح «Do not automatically post inventory transactions»). تا وقتی Null
-/// است یعنی این مصرف هنوز به موجودی منعکس نشده.
-/// </summary>
+/// <summary>What production consumed, apart from InventoryTransaction, the event of the stock. Rows are only added, never edited or deleted.
+/// Production is not posted to the stock by itself: InventoryTransactionId stays null until the user posts it in a separate step.</summary>
 public class ProductionInput
 {
     public int ProductionInputId { get; set; }

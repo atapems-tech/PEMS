@@ -2,19 +2,8 @@
 
 namespace PEMS.Shared.Search;
 
-/// <summary>
-/// ==============================================================================
-/// منطق مشترک امتیازدهی (Ranking by Relevance) و Highlight برای موتور جستجوی سراسری.
-/// عمداً در PEMS.Shared قرار گرفته (نه Application/Persistence) چون این یک Utility کاملاً
-/// مستقل از دیتابیس است و باید بدون وابستگی چرخه‌ای در همه‌جا (حتی احتمالاً Frontend/API
-/// جداگانه در آینده) قابل‌استفاده باشد.
-///
-/// طبق تصمیم معماری: Fuzzy Search واقعی (تحمل خطای تایپی در سطح موتور دیتابیس) به فاز C
-/// (SQL Full-Text Search) موکول شده. این‌جا فقط یک Fuzzy سبک و در-حافظه (Levenshtein روی
-/// نتایج از‌قبل‌بازیابی‌شده با LIKE) پیاده‌سازی شده - برای تحمل ۱-۲ حرف اشتباه کافی است،
-/// ولی جایگزین یک موتور جستجوی واقعی نیست.
-/// ==============================================================================
-/// </summary>
+/// <summary>Ranking and highlighting for the global search, free of any database, so every layer can use it. The tolerance of typing errors is a light one, in memory, over the rows the database already found
+/// (Levenshtein, 1 or 2 letters); it does not replace a real search engine.</summary>
 public static class SearchScoring
 {
     public const int ScoreExactMatch = 100;

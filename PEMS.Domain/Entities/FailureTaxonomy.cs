@@ -2,17 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy» بند ۱۱-۱۷: تاکسونومی
-/// مرجع خرابی طبق مفاهیم ISO 14224 (Failure Mode/Cause/Mechanism/Effect/Consequence) - جدا از
-/// FailureRecord.FailureMode/FailureCause (رشته‌ی آزاد امروز، دست‌نخورده برای Backward
-/// Compatibility) و WorkOrder.FailureModeCode/FailureCauseCode (همچنین دست‌نخورده). این پنج
-/// Entity فقط زیرساخت مرجع/AI-Ready هستند؛ رکوردهای تاریخی همچنان معتبرند.
-/// طبق بند ۱۲: رابطه‌ی Mode↔Cause و Cause↔Mechanism واقعاً چند-به-چند است (یک علت می‌تواند
-/// چند حالت خرابی ایجاد کند و برعکس) - Join Table های پایین‌تر همین را مدل می‌کنند؛ Mode→Effect
-/// و Mode→Consequence برای سادگی (طبق بند ۴۴: پرهیز از Over-engineering) تک-مقداری نگه داشته
-/// شدند - قابل گسترش به چند-به-چند در آینده اگر داده‌ی واقعی نیاز آن را ثابت کند.
-/// </summary>
+/// <summary>The reference taxonomy of failures after ISO 14224: mode, cause, mechanism, effect, consequence. The free texts of FailureRecord and the codes of WorkOrder stay as they are; old records remain valid.
+/// Mode to cause and cause to mechanism are many-to-many (the join tables below); mode to effect and mode to consequence are single for simplicity.</summary>
 public class FailureMode : BaseEntity
 {
     public int FailureModeId { get; set; }

@@ -2,16 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture بخش ۱۱-۱۳: تخصیص یک Role به یک کاربر مشخص،
-/// همراه با Scope و بازه‌ی زمانی - این‌جا نگه‌داری می‌شود، نه در AspNetUserRoles استاندارد.
-/// دلیل عمدی: AspNetUserRoles در لحظه‌ی ورود در Cookie (۸ ساعت Sliding) پخته می‌شود و هیچ
-/// اعتبارسنجی زنده‌ای در هر Request ندارد - اگر Scope/انقضا روی همون جدول اضافه می‌شد، هر
-/// چک قدیمی ([Authorize(Roles=)]، آرایه‌های نقش دستی، MenuAccess) بی‌صدا آن محدودیت را نادیده
-/// می‌گرفت. AccessControlService این جدول را زنده/به‌ازای هر Request می‌خواند، نه از Cookie.
-/// در فاز ۱، هر ردیف AspNetUserRoles موجود یک RoleAssignment(ScopeType=Global, بدون انقضا)
-/// معادل می‌گیرد (AccessControlSeeder) - یعنی سیستم جدید از روز اول همون دسترسی واقعی امروز را می‌بیند.
-/// </summary>
+/// <summary>A role given to one user, with a scope and a period. It is not kept in AspNetUserRoles, because that table is baked into the cookie at login and is not read again per request:
+/// the older role checks would silently ignore a scope or an expiry. AccessControlService reads this table live. AccessControlSeeder gives every existing AspNetUserRoles row a global, unlimited assignment.</summary>
 public class RoleAssignment : BaseEntity
 {
     public int RoleAssignmentId { get; set; }

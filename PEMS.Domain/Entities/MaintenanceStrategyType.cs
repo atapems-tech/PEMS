@@ -2,15 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Maintenance Master Data &amp; Standards Implementation» بند ۹: جدول
-/// مرجع سیاست RCM («چرا این استراتژی انتخاب شد» - PM/PDM/CBM/CM/EM/RTF/RCM/...) - عمداً از
-/// MaintenanceStrategy (که یک رکورد تراکنشی به‌ازای هر Equipment+FailureMode است، نه یک Master
-/// Data) جدا نگه داشته شده تا نامش با آن اشتباه گرفته نشود. MaintenanceStrategy.StrategyType
-/// (رشته‌ی آزاد امروز) دست‌نخورده می‌ماند - MaintenanceStrategy.MaintenanceStrategyTypeId
-/// (Nullable، پایین‌تر در MaintenanceStrategy.cs) فقط یک ارتباط افزودنی/اختیاری به این جدول
-/// مرجع است، نه جایگزین آن.
-/// </summary>
+/// <summary>The reference table of the maintenance policies (PM, PDM, CBM, CM, EM, RTF, RCM, …). Not MaintenanceStrategy, which is a record per equipment and failure mode:
+/// its free text StrategyType stays, and MaintenanceStrategyTypeId is an optional link to this table.</summary>
 public class MaintenanceStrategyType : BaseEntity
 {
     public int MaintenanceStrategyTypeId { get; set; }

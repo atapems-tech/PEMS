@@ -2,17 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management»: پیکربندی یک مقصد ذخیره‌سازی فیزیکی
-/// (Local/NetworkShare/Ftp/Sftp)، قابل مدیریت توسط مدیر سیستم بدون نیاز به تغییر کد یا
-/// appsettings.json. این جدول کاملاً افزودنی است - IFileStorageService/LocalFileStorageProvider
-/// موجود (که ~۸ کنترلر واقعی از آن استفاده می‌کنند) دست‌نخورده باقی می‌مانند؛ این زیرساخت جدید
-/// برای مسیرهای آپلود آینده/تازه‌پیکربندی‌شده است، نه جایگزین فوری آن‌ها.
-///
-/// EncryptedPassword هرگز متن‌خام نیست - با ICredentialProtector (بر پایه‌ی
-/// Microsoft.AspNetCore.DataProtection) رمزنگاری می‌شود؛ در هیچ DTO/View/Log/AuditLog رمزگشایی‌شده
-/// نمایش داده نمی‌شود.
-/// </summary>
+/// <summary>A place where files are stored (Local, NetworkShare, Ftp, Sftp), set by the system administrator without a change of code or appsettings.json. It stands beside IFileStorageService, which stays as it is.
+/// EncryptedPassword is protected by ICredentialProtector and is never shown decrypted in a DTO, view or log.</summary>
 public class StorageProvider : BaseEntity
 {
     public int StorageProviderId { get; set; }

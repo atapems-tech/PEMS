@@ -2,22 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Phase 7.6 — Engineering Criticality Assessment & Controlled Maintenance
-/// Activation»: ممیزی این فاز نشان داد EquipmentCriticality موجود (از فاز ۶B) هیچ گردش‌کار
-/// (DRAFT/UNDER_REVIEW/APPROVED)، شواهد ساختاریافته، نسخه‌ی روش‌شناسی، یا تایید انسانی مستقل
-/// از سازنده ندارد - فقط یک رکورد تک-فیلدی است که هربار Assess زده می‌شود، غیرفعال+جایگزین
-/// می‌شود. طبق بند ۱۰: به‌جای بازتفسیر/شکستن آن Entity ساده (که خودِ WorkOrderReleaseGateService/
-/// گزارش آمادگی تجهیزات هنوز به آن وابسته‌اند)، این Entity جدید و مستقل فقط لایه‌ی
-/// «گردش‌کار مهندسی + شواهد + نسخه‌ی روش‌شناسی» را اضافه می‌کند؛ EquipmentCriticality همچنان
-/// «مقدار فعلیِ معتبر» باقی می‌ماند و فقط در لحظه‌ی Approve این‌جا (نه خودکار در جای دیگر)
-/// به‌روزرسانی می‌شود - دقیقاً همان الگوی RcmOperationalBridgeService فاز ۶.۱ (توصیه‌ی
-/// تاییدشده → انتشار در جدول عملیاتی موجود، نه بازسازی آن).
-///
-/// ساختار گردش‌کار عیناً از FMEAAnalysis (فاز ۴) کپی شده - همان پنج‌حالتی که از قبل در این
-/// پروژه تثبیت و تست شده (DRAFT→UNDER_REVIEW→APPROVED→SUPERSEDED، با PreparedBy/ReviewedBy/
-/// ApprovedBy/ApprovedAt و SupersededByAssessmentId خودارجاع) - نه یک گردش‌کار جدید اختراعی.
-/// </summary>
+/// <summary>The engineering assessment behind a criticality: its workflow, evidence, method version and approval by someone other than its author.
+/// EquipmentCriticality stays the valid current value (the work order release gate and the readiness report read it) and is updated only at the approval here.
+/// The workflow is that of FMEAAnalysis: DRAFT, UNDER_REVIEW, APPROVED, SUPERSEDED, with SupersededByAssessmentId pointing to the next one.</summary>
 public class CriticalityAssessment : BaseEntity
 {
     public int CriticalityAssessmentId { get; set; }

@@ -2,16 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Letter Details — Controlled Lifecycle» بند ۱۲-۱۳: تصمیم بازبین (Approve/Return/
-/// Reject) یک مفهوم کاملاً جدا از LetterReferral است - Referral یعنی «این را برای اطلاع/اقدام
-/// بفرست»، Review یعنی «آیا این نامه می‌تواند در چرخه‌ی تایید جلو برود». دقیقاً همان الگوی
-/// LetterReferral خودش استفاده شده: هر تصمیم یک ردیف مستقل جدید است، پس تاریخچه‌ی کامل
-/// چند-دوره‌ای خودکار از همین جدول به‌دست می‌آید - نیازی به جدول Audit جدا نیست.
-///
-/// Snapshot فقط برای Decision=ReturnedForRevision پر می‌شود (بند ۱۱: حفظ نسخه‌ای که بازبین
-/// دیده و برگردانده، پیش از این‌که نویسنده‌ی اصلی آن را ویرایش کند).
-/// </summary>
+/// <summary>The decision of a reviewer (approve, return, reject): may the letter go on? LetterReferral is another thing: sent for information or action.
+/// Every decision is a new row, so the table is its own history. Snapshot is filled only for a return: the text the reviewer saw, before the author edits it.</summary>
 public class LetterReview : BaseEntity
 {
     public int LetterReviewId { get; set; }

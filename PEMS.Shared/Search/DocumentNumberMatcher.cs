@@ -2,22 +2,9 @@
 
 namespace PEMS.Shared.Search;
 
-/// <summary>
-/// ==============================================================================
-/// تطبیق هوشمند شماره‌ی مدرک - طبق مشکل واقعی گزارش‌شده: شماره‌ی P&amp;ID ثبت‌شده روی تجهیز
-/// گاهی پسوند اضافه دارد (مثلاً شماره‌ی رویژن در انتها: "PID-1005-Rev2" یا "PID-1005-02")
-/// در حالی که DocumentNo واقعی مدرک بدون آن پسوند است ("PID-1005") - چون رویژن‌ها جدا در
-/// DocumentRevision نگه‌داری می‌شوند، نه در خود شماره‌ی مدرک. تطبیق کامل (==) این موارد را
-/// از دست می‌داد.
-///
-/// استراتژی سه‌لایه (از دقیق‌ترین به محتاط‌ترین):
-///   ۱. تطبیق کامل
-///   ۲. تطبیق بعد از حذف پسوند صریح رویژن (فقط وقتی کلمه‌ی Rev/Revision واقعاً وجود دارد -
-///      برای جلوگیری از خرابکاری روی شماره‌مدرک‌هایی که خودشان طبیعتاً به عدد/حرف ختم می‌شوند)
-///   ۳. تطبیق ابتدایی دوطرفه (یکی پیشوند دیگری) با اولویت بیشترین شباهت - برای پسوندهای
-///      غیراستاندارد (بدون کلمه‌ی Rev)
-/// ==============================================================================
-/// </summary>
+/// <summary>Matches a document number that carries a revision ("PID-1005-Rev2", "PID-1005-02") with the DocumentNo without it ("PID-1005"); revisions are kept in DocumentRevision.
+/// Three steps, the most exact first: equal; equal after an explicit Rev or Revision suffix is removed (only when the word is there, as a number may end in digits by itself);
+/// one the beginning of the other, the most similar first.</summary>
 public static class DocumentNumberMatcher
 {
     private static readonly Regex RevisionKeywordSuffix = new(

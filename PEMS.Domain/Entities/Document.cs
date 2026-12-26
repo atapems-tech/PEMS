@@ -2,17 +2,8 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// Enterprise Document Core: منبع واحد هویت برای هر نوع مدرکی در سازمان (طبق PEMS Development
-/// Specification, بخش ۲ - "ONE central document entity"). EngineeringDocument و VDRItem (Vendor
-/// Document) هر دو از این کلاس ارث می‌برند (EF Core Table-Per-Type) و PK مشترک دارند، پس یک
-/// جستجو/گزارش روی جدول Documents می‌تواند هر دو نوع مدرک را با هم ببیند.
-///
-/// طراحی عمدی: فیلدهای کاملاً مشترک و قابل جستجو (شماره مدرک، عنوان، نوع، پروژه، دیسیپلین،
-/// Area, Revision, Status, Comment Status, Freeze, تاریخ‌ها) این‌جا هستند. فیلدهای تخصصی هر نوع
-/// (مثل IssuePurpose برای مدارک مهندسی، یا Vendor/PO برای مدارک Vendor) روی همان کلاس خودشان
-/// می‌مانند تا کد و View های موجود بدون تغییر کار کنند.
-/// </summary>
+/// <summary>The one identity of every kind of document. EngineeringDocument and VDRItem (vendor document) inherit from it (table per type, shared key), so a search or report over Documents sees both.
+/// The shared, searchable fields stand here; the fields of one kind (IssuePurpose, vendor, purchase order) stay on its own class.</summary>
 public class Document : BaseEntity
 {
     public int DocumentId { get; set; }

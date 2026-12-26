@@ -2,17 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Maintenance Master Data &amp; Standards Implementation» بند ۷: کاتالوگ
-/// استاندارد فعالیت‌های تعمیراتی (مثلاً "Vibration Measurement"، "Bearing Replacement") - زیر
-/// یک MaintenanceGroup (مثلاً MECH-ROT) و یک MaintenanceType اصلی (مثلاً PREDICTIVE) دسته‌بندی
-/// می‌شود. کاربردپذیری واقعی (کدام Equipment Class / کدام Strategy / کدام Standard) از طریق
-/// جدول‌های الحاقی MaintenanceActivityEquipmentClass/StrategyType/StandardReference (پایین‌تر
-/// در همین فایل) داده‌محور تعریف می‌شود - نه Hard-Code در Controller (طبق بند ۸ صریح سند).
-/// جدا از JobPlan/MaintenanceTask (که قالب اجرای قابل‌استفاده‌ی مجدد برای یک WorkOrder خاص
-/// هستند، نه یک تاکسونومی مرجع) - MaintenanceTask می‌تواند بعداً (فاز آینده، اختیاری) به یک
-/// MaintenanceActivity ارجاع بدهد، اما این دو Entity عمداً مستقل نگه داشته شدند.
-/// </summary>
+/// <summary>The catalogue of maintenance activities (for example "Vibration Measurement"), under a maintenance group and one main maintenance type.
+/// Which equipment class, strategy or standard an activity fits is data, in the join tables below. Not a JobPlan or MaintenanceTask, which are templates to carry out a work order.</summary>
 public class MaintenanceActivity : BaseEntity
 {
     public int MaintenanceActivityId { get; set; }

@@ -5,15 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Seed;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): داده‌ی امروزِ RolePermission/
-/// RoleModuleAction/AspNetUserRoles را به مدل عمومی جدید (Permission/RolePermissionGrant/
-/// RoleAssignment) کپی می‌کند - جدول‌های منبع دست‌نخورده باقی می‌مانند (فقط خوانده می‌شوند).
-/// سه گام مستقل، هرکدام Idempotent به‌ازای خودش - دقیقاً همون درسی که در PermissionService
-/// (بند WorkOrder/StoreRequisition/...) و RoleModuleActionService (SeedModuleAsync) قبلاً اعمال
-/// شده: یک گارد سراسری «اگه هر ردیفی هست کلاً رد شو» باعث می‌شود داده‌ی بعداً اضافه‌شده به منبع
-/// (مثلاً یک ماژول جدید در RolePermission) هیچ‌وقت به این‌جا هم‌گام نشود.
-/// </summary>
+/// <summary>Copies RolePermission, RoleModuleAction and AspNetUserRoles into Permission, RolePermissionGrant and RoleAssignment; the source tables are only read.
+/// Each of the three steps can run again by itself: one guard for all ("skip when any row exists") would miss what is added to a source later.</summary>
 public static class AccessControlSeeder
 {
     // طبق بند ۷ سند: این اکشن‌ها همیشه باید صریح باشند - علامت‌گذاری IsDestructive برای
@@ -39,15 +32,8 @@ public static class AccessControlSeeder
     // SCRUM-1150: phase 3 (the EngineeringDocuments.ViewAllDisciplines / ApproveAllDisciplines and Document.RecordClientResponse grants) and phase 5 (the default
     // separation-of-duties policies) are permission-set definitions now (permission-set/core/*-governance.json, document-client-response-access.json), written by PermissionSetApplier.
 
-    /// <summary>
-    /// طبق «PEMS Authorization Architecture Completion» فاز ۴ بند ۱۳: هم‌گام‌سازی فوریِ یک نقش
-    /// (نه هر ۲۰ نقش) بلافاصله بعد از این‌که PermissionService.SetPermissionsAsync ردیف‌های
-    /// RolePermission را ذخیره کرد - از همان تابع SyncGrantAsync که SeedFromLegacyAsync در
-    /// Startup مصرف می‌کند (نه یک مسیر نوشتن یا یک مکانیزم هم‌گام‌سازیِ تازه). این‌طوری تغییر
-    /// مجوز از طریق Admin/PermissionMatrix همان درخواست بعدی زمان اجرا را می‌بیند - شکاف «یک
-    /// چرخه‌ی Restart» که ممیزی قبلی مستند کرده بود، برای این مسیر خاص بسته می‌شود؛ Restart
-    /// برای بقیه‌ی منابع (RoleModuleAction, Phase3 Permissions) هنوز idempotent/بی‌خطر است.
-    /// </summary>
+    /// <summary>Brings one role up to date right after PermissionService.SetPermissionsAsync saved its RolePermission rows, with the same SyncGrantAsync as at the start of the program.
+    /// So a change in the permission matrix counts from the next request, without a restart.</summary>
     public static async Task SyncRoleFromRolePermissionsAsync(PEMSDbContext db, string roleName)
     {
         var cache = new Dictionary<string, Permission>(StringComparer.Ordinal);

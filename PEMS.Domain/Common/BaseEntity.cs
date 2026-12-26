@@ -2,19 +2,8 @@
 
 namespace PEMS.Domain.Common;
 
-/// <summary>
-/// طبق PEMS Architecture &amp; Development Bible (Volume V - Database Design):
-/// فیلدهای مشترک واقعاً جدید که تا الان نداشتیم - CreatedBy/ModifiedBy (چه کسی، نه فقط چه زمانی)،
-/// RowVersion (Concurrency واقعی، جلوگیری از رونویسی هم‌زمان دو کاربر روی یک رکورد)، و TenantId
-/// (آماده‌سازی برای چندشرکتی/چندسازمانی آینده - فعلاً استفاده نمی‌شود، Null می‌ماند).
-///
-/// عمداً شامل CreatedDate/ModifiedDate/IsActive نشده: این فیلدها از قبل با نام‌ها و معناهای
-/// کمی متفاوت (IsActive vs. Archive, نه Soft-Delete) در ده‌ها Entity/Query موجود پخش شده‌اند؛
-/// یکپارچه‌سازی زودهنگام آن‌ها ریسک شکستن کد فعلی را داشت بدون سود عملی فوری.
-/// نسخه‌ی اول این استاندارد روی هسته‌ی مرکزی (Document, Vendor, Contract, ProcurementPackage,
-/// PurchaseOrder, MaterialRequisition, Equipment) اعمال شده؛ باقی Entity های قدیمی‌تر (که هنوز UI
-/// ندارند) در فاز بعدی که واقعاً روی آن‌ها کار می‌شود به این استاندارد مهاجرت می‌کنند.
-/// </summary>
+/// <summary>The shared fields: who created and changed a row, RowVersion (two users cannot overwrite each other) and TenantId (kept for several companies; not used yet, null).
+/// CreatedDate, ModifiedDate and IsActive are left out on purpose: many entities already have them with slightly different names and meanings.</summary>
 public abstract class BaseEntity
 {
     public string? CreatedBy { get; set; }
