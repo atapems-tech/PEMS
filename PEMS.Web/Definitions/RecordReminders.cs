@@ -66,8 +66,12 @@ public static class RecordReminders
                 || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
             list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)
             {
-                Show = MessageValues.Parse(o[MessageValues.Property]), Time = ReminderSchedule.Time(EntityJson.Str(o["time"])), At = EntityJson.Str(o["at"]), Stamp = EntityJson.Str(o["stamp"]),
-                DailySetting = EntityJson.Str(o["daily"]), Daily = !(o["daily"] is JsonValue daily && daily.TryGetValue<bool>(out var everyDay) && !everyDay),
+                Show = MessageValues.Parse(o[MessageValues.Property]),
+                Time = ReminderSchedule.Time(EntityJson.Str(o["time"])),
+                At = EntityJson.Str(o["at"]),
+                Stamp = EntityJson.Str(o["stamp"]),
+                DailySetting = EntityJson.Str(o["daily"]),
+                Daily = !IsYesNo(o["daily"]) || On(o["daily"]),
             });
         }
         return list.Count == 0 ? null : list;
@@ -176,8 +180,15 @@ public static class RecordReminders
     private static ExpressionContext Context(IReadOnlyDictionary<string, object?> row, DateTime now)
         => new(new Dictionary<string, object?>
         {
-            ["values"] = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value is DBNull ? null : r.Value, StringComparer.Ordinal),
+            ["values"] = row.ToDictionary(r => r.Key, r => Value(r.Value), StringComparer.Ordinal),
         }, now);
+
+    private static object? Value(object? stored) => stored switch
+    {
+        DateTime d => d.ToString("s", CultureInfo.InvariantCulture),
+        DBNull => null,
+        _ => stored,
+    };
 
     /// <summary>SCRUM-1080: the row with the named values of the reminder's texts beside its fields. Pure.</summary>
     public static IReadOnlyDictionary<string, object?> WithShown(RecordReminder reminder, IReadOnlyDictionary<string, object?> row, DateTime now)
@@ -206,14 +217,16 @@ public static class RecordReminders
     public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        return [.. (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
+        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
+        return [.. types.SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
     }
 
     /// <summary>One run: the reminders with <c>at</c> (SCRUM-1080, <paramref name="timed"/>), or the daily ones <paramref name="wanted"/> keeps; the number of notifications sent.</summary>
     public static Task<int> RunAsync(IServiceProvider services, DateTime now, CultureInfo culture, bool timed, Func<RecordReminder, bool> wanted, CancellationToken ct)
     {
         var settings = services.GetService<IConfiguration>();
-        return RunAsync(services, now, culture, timed, (_, r) => wanted(r) && (timed || r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on)), ct);
+        bool RunsDaily(RecordReminder r) => r.Daily && (r.DailySetting is null || bool.TryParse(settings?[r.DailySetting], out var on) && on);
+        return RunAsync(services, now, culture, timed, (_, r) => wanted(r) && (timed || RunsDaily(r)), ct);
     }
 
     /// <summary>SCRUM-1080: the same run for the reminders <paramref name="wanted"/> keeps.</summary>

@@ -42,9 +42,13 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// <summary>The pattern of this field for <paramref name="row"/>.</summary>
     public string? NumberingOf(IReadOnlyDictionary<string, object?> row)
     {
+        bool Holds(KeyValuePair<string, string> test)
+        {
+            var held = EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(test.Key)));
+            return test.Value == "*" ? held.Trim().Length > 0 : string.Equals(held, test.Value, StringComparison.OrdinalIgnoreCase);
+        }
         foreach (var (when, pattern) in NumberingCases ?? [])
-            if (when.All(w => EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(w.Key))) is var held && (w.Value == "*" ? held.Trim().Length > 0 : string.Equals(held, w.Value, StringComparison.OrdinalIgnoreCase))))
-                return pattern;
+            if (when.All(Holds)) return pattern;
         return Numbering;
     }
 
@@ -430,17 +434,30 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// <summary>The record type of a valid payload.</summary>
     public static RecordType Parse(string key, string payloadJson) => Parse(key, JsonNode.Parse(payloadJson) as JsonObject ?? []);
 
+    /// <summary>A field of the payload; null without a name or a type.</summary>
+    private static RecordField? FieldOf(JsonObject f)
+    {
+        if (EntityJson.Str(f["name"]) is not { } name || EntityJson.Str(f["type"]) is not { } type) return null;
+        return new RecordField(name, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2, On(f["required"]), On(f["unique"]),
+            EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
+        {
+            Compute = EntityJson.Str(f["compute"]),
+            ComputeSettings = ComputedSettings.Parse(f["settings"]),
+            Numbering = EntityJson.Str(f["numbering"]),
+            Rollup = RecordRollups.Parse(f["rollup"]),
+            Searchable = On(f["searchable"]),
+            Sortable = EntityJson.Str(f["sortable"]),
+        };
+    }
+
     private static RecordType Parse(string key, JsonObject root)
     {
-        var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => EntityJson.Str(f["name"]) is not null && EntityJson.Str(f["type"]) is not null).Select(f => new RecordField(
-            EntityJson.Str(f["name"])!, EntityJson.Str(f["type"])!, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(),
-            Number(f["min"]), Number(f["max"])) { Compute = EntityJson.Str(f["compute"]), ComputeSettings = ComputedSettings.Parse(f["settings"]), Numbering = EntityJson.Str(f["numbering"]), Rollup = RecordRollups.Parse(f["rollup"]),
-            Searchable = On(f["searchable"]), Sortable = EntityJson.Str(f["sortable"]) }).ToList();
+        var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().Select(FieldOf).OfType<RecordField>().ToList();
         var perms = root["permissions"] as JsonObject;
         var roles = root["roles"] as JsonObject;
         IReadOnlyCollection<string>? Roles(string k) => roles?[k] is JsonArray a ? a.Select(EntityJson.Str).OfType<string>().ToList() : null;
-        return new RecordType(key, fields, EntityJson.Str(root["titleField"]), EntityJson.Str(perms?["read"]), EntityJson.Str(perms?["create"]), EntityJson.Str(perms?["edit"]), EntityJson.Str(perms?["delete"]), Roles("read"), Roles("write"))
+        string? Permission(string k) => EntityJson.Str(perms?[k]);
+        return new RecordType(key, fields, EntityJson.Str(root["titleField"]), Permission("read"), Permission("create"), Permission("edit"), Permission("delete"), Roles("read"), Roles("write"))
         {
             RowAccess = RecordRowAccess.Parse(root["rowAccess"]),
             RowAccessDefaultAll = RecordRowAccess.DefaultAll(root["rowAccess"]),
@@ -515,7 +532,9 @@ public sealed class RecordTypeKind : IDefinitionKind
     {
         if (field["numbering"] is not { } numbering) return;
         // SCRUM-1250 (wave 2, P11): a model's pattern may also be a composed one (NumberTokens: {counter:..}, {tail:..}, {code:..}, {field:x:int}), checked against the fields by the model kind
-        if (type != "text" || EntityJson.Str(numbering) is not { } pattern || !((tokens ? RecordNumbering.ModelPattern : RecordNumbering.Pattern).IsMatch(pattern) || tokens && RecordNumbers.IsComposed(pattern)))
+        var pattern = EntityJson.Str(numbering);
+        var fits = pattern is not null && (tokens ? RecordNumbering.ModelPattern.IsMatch(pattern) || RecordNumbers.IsComposed(pattern) : RecordNumbering.Pattern.IsMatch(pattern));
+        if (type != "text" || !fits)
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern", Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).", "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null) errors.Add(new($"{at}/numbering", "overlap", "Def_Err_Overlap", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو.")));
     }
@@ -536,7 +555,9 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
         if (RecordSql.IsModelKey(key, out var module, out var model))
         {
             var definition = await store.GetPublishedAsync(SlugKinds.Model, key!, "core", ct);
-            return definition is null ? null : ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = definition.TitleJson is { } title ? JsonSerializer.Deserialize<TranslatableText>(title, PemsJson.Options) : null };
+            if (definition is null) return null;
+            var title = definition.TitleJson is { } json ? JsonSerializer.Deserialize<TranslatableText>(json, PemsJson.Options) : null;
+            return ModelRecords.Parse(module, model, definition.PayloadJson) with { Title = title };
         }
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);

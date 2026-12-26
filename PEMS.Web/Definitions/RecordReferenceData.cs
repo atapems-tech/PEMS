@@ -74,8 +74,12 @@ public static class RecordReferenceDataApplier
             {
                 foreach (var ensure in options.Ensure) await EnsureAsync(db, registry, ensure, problems, definition.Key, ct);
                 var shipped = new List<ShippedRow>();
-                foreach (var r in rows) shipped.Add(r with { Values = Clean(type, sanitizer, await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct)), Fill = await CanonicalFillAsync(db, registry, type, r.Fill, r.Key, problems, definition.Key, ct) });
-                var defaults = options.Defaults.Count == 0 ? new Dictionary<string, string?>() : (await CanonicalAsync(db, registry, type, new ShippedRow("defaults", DataOwners.Platform, options.Defaults), problems, definition.Key, ct)).ToDictionary(v => v.Key, v => v.Value);
+                foreach (var r in rows)
+                {
+                    var values = Clean(type, sanitizer, await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct));
+                    shipped.Add(r with { Values = values, Fill = await CanonicalFillAsync(db, registry, type, r.Fill, r.Key, problems, definition.Key, ct) });
+                }
+                var defaults = (await CanonicalFillAsync(db, registry, type, options.Defaults, "defaults", problems, definition.Key, ct)).ToDictionary(v => v.Key, v => v.Value);
                 if (options.AddMissing is { } identity)
                 {
                     added += await AddMissingAsync(db, type, identity, shipped, defaults, ct);
@@ -119,8 +123,10 @@ public static class RecordReferenceDataApplier
         if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
             return $"'{notLinks}' is not a link-list field of {type.Key}.";
         // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
-        if (rows.SelectMany(r => r.Values.Where(v => !string.IsNullOrWhiteSpace(v.Value) && type.Twin(v.Key) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name))).Select(v => $"row {r.Key}: '{v.Key}' has no Persian '{v.Key}Fa'")).FirstOrDefault() is { } untranslated)
-            return $"{untranslated} (fa and en are both required).";
+        foreach (var r in rows)
+            foreach (var (name, value) in r.Values)
+                if (!string.IsNullOrWhiteSpace(value) && type.Twin(name) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name)))
+                    return $"row {r.Key}: '{name}' has no Persian '{name}Fa' (fa and en are both required).";
         return null;
     }
 
@@ -216,7 +222,8 @@ public static class RecordReferenceDataApplier
     private static async Task RebaseAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string list, SeedLegacy legacy, IReadOnlyList<string> names, List<Dictionary<string, object?>> rows, string keyName,
         IReadOnlySet<string> shippedKeys, Dictionary<string, ReferenceDataRowState> states, CancellationToken ct)
     {
-        var old = (await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct)).Where(s => !states.ContainsKey(s.RowKey)).ToList();
+        var held = await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct);
+        var old = held.Where(s => !states.ContainsKey(s.RowKey)).ToList();
         if (old.Count == 0) return;
         var keyOf = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal);
         foreach (var lookup in legacy.Keys)
@@ -234,7 +241,14 @@ public static class RecordReferenceDataApplier
             var shape = LegacyShape(legacy, slug => Canon(row[slug]), keyOf);
             var unedited = ReferenceDataSync.Fingerprint(shape) == o.ShippedHash;
             var now = names.ToDictionary(n => n, n => Canon(row[n]), StringComparer.Ordinal);
-            var moved = new ReferenceDataRowState { ListKey = list, RowKey = o.RowKey, Owner = o.Owner, ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash, UpdatedAtUtc = DateTime.UtcNow };
+            var moved = new ReferenceDataRowState
+            {
+                ListKey = list,
+                RowKey = o.RowKey,
+                Owner = o.Owner,
+                ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash,
+                UpdatedAtUtc = DateTime.UtcNow,
+            };
             db.ReferenceDataRowStates.Add(moved);
             db.ReferenceDataRowStates.Remove(o);
             states[o.RowKey] = moved;
@@ -397,7 +411,8 @@ public static class RecordReferenceDataApplier
     {
         if (!type.IsModel) return "recordKey";
         if (keyField == RecordSql.SystemName(type, "recordKey")) return keyField;
-        var unique = type.Fields.Where(f => f.Unique || (type.UniqueRules ?? []).Any(r => r["fields"] is JsonArray { Count: 1 } one && (string?)one[0] == f.Name)).Select(f => f.Name).ToList();
+        var alone = (type.UniqueRules ?? []).Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
+        var unique = type.Fields.Where(f => f.Unique || alone.Contains(f.Name)).Select(f => f.Name).ToList();
         if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;
         return unique.Count == 1 ? unique[0] : null;
     }
