@@ -340,7 +340,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
         var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.storage-providers");
         var asking = (JsonObject)JsonNode.Parse(screen.PayloadJson)!;
-        asking["forms"]!["storage-providers"]!["payload"]!["actionKey"] = action;
+        asking["forms"]!["storage-providers"]!["payload"]!["modes"]!["create"]!["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
         var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
