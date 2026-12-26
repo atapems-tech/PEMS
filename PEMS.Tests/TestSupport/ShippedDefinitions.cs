@@ -74,8 +74,9 @@ public static class ShippedDefinitions
         return File.Exists(path) ? File.ReadAllText(path, System.Text.Encoding.UTF8) : throw new FileNotFoundException($"The {kind} container '{key}' is not shipped.", path);
     }
 
-    /// <summary>The payload (the sections) of a sectioned container file, with its short members and the columns of its adoption written out (SCRUM-1429).</summary>
-    public static JsonObject ContainerPayload(string kind, string key, string? folder = null) => Lengthened(kind, key, (JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!);
+    /// <summary>The payload (the sections) of a sectioned container file, with its short members, its short steps and the columns of its adoption written out (SCRUM-1429, SCRUM-1444).</summary>
+    public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
+        => Lengthened(kind, key, StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!));
 
     /// <summary>SCRUM-1429: the sections with every short page, form, source and action as the document it gives, and every column of an adopted table by its name.</summary>
     public static JsonObject Lengthened(string kind, string key, JsonObject payload)

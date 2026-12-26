@@ -29,6 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import model_sections
+import step_shapes
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System"
@@ -672,6 +673,7 @@ def convert(docs, menus=None, placements=None, areas=None) -> Converter:
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
+    container = step_shapes.whole(container)
     kind, payload = container["kind"], model_sections.whole_storage(container["payload"])
     head = payload.get(HEAD[kind], {})
     origin = head.get("origin") if isinstance(head, dict) else None
