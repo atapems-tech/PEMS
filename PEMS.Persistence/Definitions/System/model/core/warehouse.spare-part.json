@@ -12,18 +12,20 @@
     "fa": "یک قطعه‌ی یدکی، روی جدول SpareParts."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "spare-part",
-      "titleField": "part-number"
+    "model": { "module": "warehouse", "slug": "spare-part", "titleField": "part-number" },
+    "menu": {
+      "in": "sec.cmms",
+      "order": 80,
+      "key": "cmms.sparepart",
+      "title": { "en": "Spare Parts", "fa": "قطعات یدکی" },
+      "icon": "bi-tools",
+      "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+      "page": "spare-parts"
     },
     "storage": {
       "adopt": {
         "entity": "SparePart",
-        "table": {
-          "name": "SpareParts",
-          "key": "SparePartId"
-        },
+        "table": { "name": "SpareParts", "key": "SparePartId" },
         "columns": {
           "part-number": "PartNumber",
           "part-name": "PartName",
@@ -36,13 +38,7 @@
           "model": "Model",
           "unit": "Unit"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
@@ -58,55 +54,225 @@
       { "slug": "model", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "multiline": true },
       { "slug": "unit", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "multiline": true }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "delete"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    "access": { "everyone": ["read", "create", "edit", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "spare-parts-low-stock": {
+        "title": { "en": "Spare parts at or below the reorder point", "fa": "قطعات در نقطه‌ی سفارش یا کمتر" },
+        "description": { "en": "Spare parts list (page definition)", "fa": "فهرست قطعات یدکی (تعریف صفحه)" },
+        "columns": [
+          { "key": "partNumber", "header": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
+          { "key": "partName", "width": 240 },
+          "manufacturer",
+          { "key": "model", "width": 140 },
+          { "key": "unit", "width": 90, "header": null },
+          { "key": "quantityOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110 },
+          { "key": "minStockLevel", "header": { "en": "Minimum", "fa": "حداقل" }, "width": 100 },
+          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "width": 120 },
+          { "key": "storageLocation", "header": { "en": "Location", "fa": "محل نگهداری" } }
+        ],
+        "width": 160,
+        "buttons": [
+          { "key": "edit", "url": "/f/spare-parts/{id}" },
+          {
+            "key": "delete",
+            "label": { "en": "Deactivate", "fa": "غیرفعال کردن" },
+            "url": "/a/spare-parts-delete",
+            "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال کردن شود؟" }
+          }
+        ],
+        "buttonsWidth": 280,
+        "args": { "idField": "sparePartId", "viewsKey": "spare-parts", "newUrl": "/f/spare-parts", "newLabel": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" } },
+        "rows": {
+          "title": { "en": "Spare parts at or below the reorder point rows", "fa": "ردیف‌های قطعات در نقطه‌ی سفارش یا کمتر" },
+          "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
+          "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
+          "as": {
+            "partNumber": "part-number",
+            "partName": "part-name",
+            "quantityOnHand": "quantity-on-hand",
+            "minStockLevel": "min-stock-level",
+            "reorderPoint": "reorder-point",
+            "storageLocation": "storage-location",
+            "sparePartId": "id"
+          },
+          "search": ["part-number", "part-name", "manufacturer", "storage-location"],
+          "where": { "is-active": true, "$expr": "row['quantity-on-hand'] <= row['reorder-point']" }
+        },
+        "actions": {
+          "spare-parts-delete": {
+            "title": { "en": "Deactivate", "fa": "غیرفعال کردن" },
+            "success": { "en": "Spare part deactivated.", "fa": "قطعه‌ی یدکی غیرفعال شد." },
+            "redirect": "/p/spare-parts",
+            "handler": "record.delete",
+            "deactivate": true
+          }
+        }
+      },
+      "spare-parts": {
+        "title": { "en": "Spare parts", "fa": "قطعات یدکی" },
+        "description": { "en": "Spare parts list (page definition)", "fa": "فهرست قطعات یدکی (تعریف صفحه)" },
+        "columns": [
+          { "key": "partNumber", "header": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
+          { "key": "partName", "width": 240 },
+          "manufacturer",
+          { "key": "model", "width": 140 },
+          { "key": "unit", "width": 90, "header": null },
+          { "key": "quantityOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110 },
+          { "key": "minStockLevel", "header": { "en": "Minimum", "fa": "حداقل" }, "width": 100 },
+          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "width": 120 },
+          { "key": "storageLocation", "header": { "en": "Location", "fa": "محل نگهداری" } }
+        ],
+        "width": 160,
+        "buttons": [
+          "edit",
+          { "key": "delete", "label": { "en": "Deactivate", "fa": "غیرفعال کردن" }, "confirm": { "en": "Deactivate this record?", "fa": "این رکورد غیرفعال کردن شود؟" } }
+        ],
+        "buttonsWidth": 280,
+        "new": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" },
+        "args": { "idField": "sparePartId" },
+        "parts": {
+          "toolbar": [
+            {
+              "id": "low-stock",
+              "component": "button",
+              "settings": { "tone": "neutral" },
+              "inputs": { "label": { "en": "Low stock parts", "fa": "قطعات کم‌موجودی" }, "href": "/p/spare-parts-low-stock" }
+            }
+          ]
+        },
+        "rows": {
+          "title": { "en": "Spare parts rows", "fa": "ردیف‌های قطعات یدکی" },
+          "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
+          "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
+          "as": {
+            "partNumber": "part-number",
+            "partName": "part-name",
+            "quantityOnHand": "quantity-on-hand",
+            "minStockLevel": "min-stock-level",
+            "reorderPoint": "reorder-point",
+            "storageLocation": "storage-location",
+            "sparePartId": "id"
+          },
+          "search": ["part-number", "part-name", "manufacturer", "storage-location"],
+          "where": { "is-active": true }
+        }
+      }
+    },
+    "form": {
+      "spare-parts": {
+        "name": { "en": "Create spare part", "fa": "ایجاد قطعه‌ی یدکی" },
+        "description": { "en": "Create spare part / Edit spare part (one form, create and edit modes)", "fa": "ایجاد قطعه‌ی یدکی / ویرایش قطعه‌ی یدکی (یک فرم، حالت ایجاد و ویرایش)" },
+        "openIn": "dialog",
+        "warnOnLeave": true,
+        "create": {
+          "title": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create spare part", "fa": "ایجاد قطعه‌ی یدکی" },
+          "save": {
+            "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." },
+            "redirect": "/p/spare-parts",
+            "handler": "record.create",
+            "map": {
+              "partNumber": "part-number",
+              "partName": "part-name",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "unit": "unit",
+              "storageLocation": "storage-location",
+              "quantityOnHand": "quantity-on-hand",
+              "minStockLevel": "min-stock-level",
+              "reorderPoint": "reorder-point",
+              "description": "description"
+            },
+            "required": ["part-number", "part-name"]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit spare part", "fa": "ویرایش قطعه‌ی یدکی" },
+          "save": {
+            "title": { "en": "Edit spare part", "fa": "ویرایش قطعه‌ی یدکی" },
+            "success": { "en": "Spare part saved.", "fa": "قطعه‌ی یدکی ذخیره شد." },
+            "redirect": "/p/spare-parts",
+            "handler": "record.update",
+            "map": {
+              "partNumber": "part-number",
+              "partName": "part-name",
+              "manufacturer": "manufacturer",
+              "model": "model",
+              "unit": "unit",
+              "storageLocation": "storage-location",
+              "quantityOnHand": "quantity-on-hand",
+              "minStockLevel": "min-stock-level",
+              "reorderPoint": "reorder-point",
+              "description": "description"
+            },
+            "required": ["part-number", "part-name"]
+          }
+        },
+        "fields": [
+          {
+            "name": "partNumber",
+            "label": { "en": "Part number", "fa": "شماره‌ی قطعه" },
+            "maxLength": 100,
+            "required": true,
+            "messages": { "required": { "en": "Part number is required.", "fa": "شماره‌ی قطعه الزامی است." } }
+          },
+          {
+            "name": "partName",
+            "label": { "en": "Name", "fa": "نام" },
+            "maxLength": 200,
+            "required": true,
+            "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } }
+          },
+          { "name": "manufacturer", "kind": "text", "maxLength": 200, "span": null },
+          { "name": "model", "kind": "text", "maxLength": 200, "span": null },
+          { "name": "unit", "kind": "text", "maxLength": 30, "span": null },
+          { "name": "storageLocation", "label": { "en": "Storage location", "fa": "محل نگهداری" }, "maxLength": 200 },
+          { "name": "quantityOnHand", "label": { "en": "Quantity on hand", "fa": "موجودی" }, "kind": "number", "min": 0 },
+          { "name": "minStockLevel", "label": { "en": "Minimum stock level", "fa": "حداقل موجودی" }, "kind": "number", "min": 0 },
+          { "name": "reorderPoint", "label": { "en": "Reorder point", "fa": "نقطه‌ی سفارش مجدد" }, "kind": "number", "min": 0 },
+          { "name": "description", "kind": "textArea", "maxLength": 1000 }
+        ]
+      }
+    },
+    "detail": {
+      "spare-parts-details": {
+        "title": { "en": "Spare parts details", "fa": "جزئیات قطعات یدکی" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "spare-parts-record",
+          "url": "/d/spare-parts-grid",
+          "idField": "sparePartId",
+          "fields": [
+            { "key": "partNumber", "label": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
+            { "key": "partName", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "manufacturer", "label": { "en": "Manufacturer", "fa": "سازنده" } },
+            { "key": "model", "label": { "en": "Model", "fa": "مدل" } },
+            { "key": "unit", "label": { "en": "Unit", "fa": "واحد" } },
+            { "key": "quantityOnHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
+            { "key": "minStockLevel", "label": { "en": "Minimum", "fa": "حداقل" }, "type": "number" },
+            { "key": "reorderPoint", "label": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "type": "number" },
+            { "key": "storageLocation", "label": { "en": "Location", "fa": "محل نگهداری" } }
+          ],
+          "backUrl": "/p/spare-parts",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/spare-parts",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
     },
     "search": {
       "type": "SparePart",
-      "title": {
-        "en": "Spare parts",
-        "fa": "قطعات یدکی"
-      },
+      "title": { "en": "Spare parts", "fa": "قطعات یدکی" },
       "icon": "bi-nut",
-      "fields": [
-        "part-number",
-        "part-name",
-        "manufacturer"
-      ],
-      "weights": [
-        1,
-        0.8,
-        0.5
-      ],
+      "fields": ["part-number", "part-name", "manufacturer"],
+      "weights": [1, 0.8, 0.5],
       "label": "part-number",
-      "subLabel": [
-        "part-name",
-        "storage-location"
-      ],
-      "url": [
-        "/SparePart/Index"
-      ],
-      "mark": {
-        "when": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']",
-        "text": {
-          "en": "Low stock",
-          "fa": "کمبود موجودی"
-        }
-      }
+      "subLabel": ["part-name", "storage-location"],
+      "url": ["/SparePart/Index"],
+      "mark": { "when": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']", "text": { "en": "Low stock", "fa": "کمبود موجودی" } }
     }
   }
 }

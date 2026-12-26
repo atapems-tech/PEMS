@@ -12,116 +12,103 @@
     "en": "The notes of a part catalogue request, on the table PartCatalogueRequestNotes."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "request-note",
-      "titleField": "text"
-    },
+    "model": { "module": "part-catalogue", "slug": "request-note", "titleField": "text" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueRequestNote",
-        "table": {
-          "name": "PartCatalogueRequestNotes",
-          "key": "RequestNoteId"
-        },
-        "columns": {
-          "request": "PartCatalogueRequestId",
-          "text": "Text",
-          "author": "AuthorEmployeeId",
-          "step-key": "StepKey"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": "CreatedDate",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "table": { "name": "PartCatalogueRequestNotes", "key": "RequestNoteId" },
+        "columns": { "request": "PartCatalogueRequestId", "text": "Text", "author": "AuthorEmployeeId", "step-key": "StepKey" },
+        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "request",
-        "type": "lookup",
-        "title": {
-          "fa": "درخواست",
-          "en": "Request"
-        },
-        "target": "part-catalogue.request",
-        "required": true
-      },
-      {
-        "slug": "text",
-        "type": "text",
-        "title": {
-          "fa": "متن",
-          "en": "Text"
-        },
-        "maxLength": 2000,
-        "required": true,
-        "multiline": true,
-        "normalize": [
-          "trim"
-        ]
-      },
+      { "slug": "request", "type": "lookup", "title": { "fa": "درخواست", "en": "Request" }, "target": "part-catalogue.request", "required": true },
+      { "slug": "text", "type": "text", "title": { "fa": "متن", "en": "Text" }, "maxLength": 2000, "required": true, "multiline": true, "normalize": ["trim"] },
       {
         "slug": "author",
         "type": "lookup",
-        "title": {
-          "fa": "نویسنده",
-          "en": "Author"
-        },
+        "title": { "fa": "نویسنده", "en": "Author" },
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "required": true
       },
-      {
-        "slug": "step-key",
-        "type": "text",
-        "title": {
-          "fa": "گام",
-          "en": "Step"
-        },
-        "maxLength": 50
-      }
+      { "slug": "step-key", "type": "text", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "everyone": true,
-            "from": "request"
-          }
-        ]
-      },
+      "everyone": ["read", "create"],
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
       "gates": {
-        "create": {
-          "anyOf": [
-            {
-              "on": "request",
-              "gate": "note"
-            }
-          ],
-          "message": {
-            "fa": "برای این اقدام مجوز ندارید.",
-            "en": "You are not authorized for this action."
-          }
+        "create": { "anyOf": [{ "on": "request", "gate": "note" }], "message": { "fa": "برای این اقدام مجوز ندارید.", "en": "You are not authorized for this action." } }
+      }
+    },
+    "list": {
+      "pc-request-notes": {
+        "title": { "en": "Part Catalogue request: Notes", "fa": "درخواست کاتالوگ قطعه: Notes" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 150, "type": "date" },
+          { "key": "author", "header": { "en": "Person", "fa": "فرد" }, "width": 180 },
+          { "key": "stepKey", "header": { "en": "Stage", "fa": "مرحله" }, "width": 140 },
+          { "key": "text", "width": 420 }
+        ],
+        "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },
+        "rows": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "fields": ["created-at", "step-key", "text", { "name": "author", "hidden": true }],
+          "where": { "request": "param:id" },
+          "sort": ["created-at", "id"],
+          "lookups": { "authorName": "author.{FirstName} {LastName}" },
+          "as": { "createdDate": "created-at", "stepKey": "step-key", "author": "authorName" }
         }
+      }
+    },
+    "form": {
+      "pc-request-add-note": {
+        "title": { "en": "Add a note", "fa": "افزودن یادداشت" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "openIn": "dialog",
+        "save": {
+          "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
+          "success": { "en": "The note was added.", "fa": "یادداشت افزوده شد." },
+          "redirect": "/p/pc-request-details?id={id}",
+          "steps": [
+            { "as": "req", "handler": "record.read", "parameters": { "recordType": "part-catalogue.request" }, "values": { "id": "field:id" } },
+            {
+              "as": "v",
+              "handler": "values.compute",
+              "parameters": {
+                "refuse": [
+                  {
+                    "when": "isEmpty(values.employee)",
+                    "message": { "en": "Your user account is not linked to an employee record.", "fa": "حساب کاربری شما به پرونده کارمند متصل نیست." }
+                  },
+                  { "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "en": "This field is required.", "fa": "این فیلد الزامی است." } }
+                ],
+                "values": { "text": "trim(values.text)" }
+              },
+              "values": { "employee": "context:employeeId" }
+            },
+            {
+              "as": "note",
+              "handler": "record.create",
+              "parameters": { "recordType": "part-catalogue.request-note", "gate": "create", "map": { "request": "request", "text": "text", "author": "author", "step": "step-key" } },
+              "values": { "id": "literal:", "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
+          {
+            "name": "text",
+            "label": { "en": "Note", "fa": "یادداشت" },
+            "kind": "text",
+            "placeholder": { "en": "Write a note or reply...", "fa": "یادداشت یا پاسخ بنویسید..." },
+            "span": null
+          }
+        ],
+        "columns": 1
       }
     }
   }

@@ -78,6 +78,28 @@
       "gates": { "admin": { "permission": "PartCatalogue.Admin" } },
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
     },
+    "list": {
+      "pc-admin-settings": {
+        "title": { "en": "Part Catalogue admin: Settings", "fa": "مدیریت کاتالوگ قطعه: Settings" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 160 },
+        "columns": [
+          { "key": "partNoGenerationMethod", "header": { "en": "Method", "fa": "روش" } },
+          { "key": "partNoFormat", "width": 200 },
+          { "key": "modifiedDate", "header": { "en": "Last changed", "fa": "آخرین تغییر" }, "type": "date" },
+          { "key": "modifiedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
+          { "key": "isPersisted", "header": { "en": "Saved", "fa": "ذخیره‌شده" }, "width": 100, "type": "bool" }
+        ],
+        "width": 140,
+        "args": { "id": "settings", "idField": "partNoGenerationMethod" },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": ["part-no-generation-method", "part-no-format", "updated-at", "updated-by"],
+          "as": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format", "modifiedDate": "updated-at", "modifiedBy": "updated-by" },
+          "computed": [{ "name": "isPersisted", "expression": "1 == 1" }]
+        }
+      }
+    },
     "form": {
       "pc-admin-save-settings": {
         "title": { "en": "Part number generation", "fa": "تولید شماره‌ی قطعه" },
@@ -115,24 +137,6 @@
           }
         ],
         "columns": 1
-      }
-    },
-    "sources": {
-      "pc-admin-settings": {
-        "version": 1,
-        "title": { "en": "Part Catalogue admin: Settings", "fa": "مدیریت کاتالوگ قطعه: Settings" },
-        "description": { "en": "Part Catalogue admin: Settings", "fa": "مدیریت کاتالوگ قطعه: Settings" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "PartCatalogue.Admin",
-          "parameters": {
-            "recordType": "part-catalogue.settings",
-            "fields": ["part-no-generation-method", "part-no-format", "updated-at", "updated-by"],
-            "as": { "partNoGenerationMethod": "part-no-generation-method", "partNoFormat": "part-no-format", "modifiedDate": "updated-at", "modifiedBy": "updated-by" },
-            "computed": [{ "name": "isPersisted", "expression": "1 == 1" }]
-          }
-        }
       }
     }
   }

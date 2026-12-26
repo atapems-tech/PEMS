@@ -216,96 +216,16 @@
               },
               {
                 "id": "work-orders",
-                "component": "def:related-table",
+                "component": "def:asset-work-orders",
                 "inputs": {
-                  "id": "work-orders",
-                  "title": {
-                    "en": "Work orders",
-                    "fa": "دستورهای کار"
-                  },
-                  "url": "/d/asset-work-orders?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "workOrderNo",
-                      "header": {
-                        "en": "Work order",
-                        "fa": "دستور کار"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "description",
-                      "header": {
-                        "en": "Description",
-                        "fa": "شرح"
-                      },
-                      "width": 300
-                    },
-                    {
-                      "key": "status",
-                      "width": 110
-                    },
-                    {
-                      "key": "createdDate",
-                      "header": {
-                        "en": "Created",
-                        "fa": "ایجاد"
-                      },
-                      "width": 110,
-                      "type": "date"
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {
                 "id": "inspections",
-                "component": "def:related-table",
+                "component": "def:asset-inspections",
                 "inputs": {
-                  "id": "inspections",
-                  "title": {
-                    "en": "Inspections",
-                    "fa": "بازرسی‌ها"
-                  },
-                  "url": "/d/asset-inspections?f.id={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "inspectionType",
-                      "header": {
-                        "en": "Type",
-                        "fa": "نوع"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "inspectionDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 110,
-                      "type": "date"
-                    },
-                    {
-                      "key": "inspector",
-                      "header": {
-                        "en": "Inspector",
-                        "fa": "بازرس"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "result",
-                      "header": {
-                        "en": "Result",
-                        "fa": "نتیجه"
-                      },
-                      "width": 120
-                    }
-                  ],
-                  "density": "compact"
+                  "asked": "?f.id={{params.id|url}}"
                 }
               },
               {

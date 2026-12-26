@@ -62,10 +62,11 @@ public sealed partial class DefinitionCatalogInputsTests
 
         // a declared key is asked by an engine, or is included by one that is, or is the parameters of a handler or provider the engines register (its key is in the sources),
         // or is a union of two shapes a stored container may hold (no line of its own)
+        var named = Regex.Matches(DefinitionCatalog.Root.ToJsonString(), "#/inputs/([A-Za-z0-9.:-]+)").Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);   // the shape of an input of another part
         var included = Entries.SelectMany(e => (e.Value?["include"] as JsonArray)?.Select(i => i!.ToString()) ?? []).ToHashSet(StringComparer.Ordinal);
         var registered = sources.SelectMany(s => Regex.Matches(s, @"""([a-z][A-Za-z0-9.-]*)""").Select(m => m.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
         var catalog = JsonNode.Parse(File.ReadAllText(Path.Combine(Repo, "PEMS.Application", "Definitions", "definition-catalog.json")))!["inputs"]!;   // as written, before the includes are added
-        var orphans = DefinitionCatalog.InputKeys.Where(key => !asked.Contains(key) && !included.Contains(key)
+        var orphans = DefinitionCatalog.InputKeys.Where(key => !asked.Contains(key) && !included.Contains(key) && !named.Contains(key)
             && !((key.StartsWith("action:", StringComparison.Ordinal) || key.StartsWith("source:", StringComparison.Ordinal)) && registered.Contains(key[7..]))
             && !(catalog[key] is JsonObject union && union["include"] is JsonArray && union["properties"] is null)).ToList();
         Assert.True(orphans.Count == 0, "The catalog declares inputs of a part no engine has: " + string.Join(", ", orphans));

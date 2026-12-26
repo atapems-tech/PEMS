@@ -12,11 +12,7 @@
     "fa": "جاهایی که تولید در آن‌ها انجام می‌شود، روی جدول ProductionWorkCenters."
   },
   "payload": {
-    "model": {
-      "module": "production",
-      "slug": "work-center",
-      "titleField": "name"
-    },
+    "model": { "module": "production", "slug": "work-center", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionWorkCenters", "key": "ProductionWorkCenterId" },
@@ -26,8 +22,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)"}, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)"}, "maxLength": 150, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)" }, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)" }, "maxLength": 150, "required": true },
       {
         "slug": "functional-location",
         "type": "lookup",
@@ -35,14 +31,133 @@
         "target": "assets.functional-location",
         "required": true
       },
-      { "slug": "equipment", "type": "lookup", "title": {"en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)"}, "target": "assets.equipment" },
-      { "slug": "description", "type": "text", "title": {"en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت"}, "multiline": true }
+      { "slug": "equipment", "type": "lookup", "title": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" }, "target": "assets.equipment" },
+      { "slug": "description", "type": "text", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
-      "gates": { "create": {"permission": "Production.Create"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
+      "gates": { "create": { "permission": "Production.Create" } }
+    },
+    "list": {
+      "production-work-centers": {
+        "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید (Work Centers)" },
+        "description": { "en": "Manage production lines, process units, and workstations (page definition)", "fa": "مدیریت خطوط تولید، واحدهای فرآیندی و ایستگاه‌های کاری (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Production.View",
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "header": { "en": "Work center", "fa": "نام مرکز کار" } },
+          { "key": "functionalLocation", "header": { "en": "Functional location", "fa": "موقعیت عملیاتی" } },
+          { "key": "equipment", "header": { "en": "Equipment", "fa": "تجهیز اصلی" }, "width": 180 },
+          { "key": "description", "width": 240, "header": null },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "تاریخ ایجاد" }, "width": 120, "type": "date" }
+        ],
+        "width": 220,
+        "args": { "url": "/d/production-work-centers-list?q={{params.search|url}}", "idField": "productionWorkCenterId" },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "production-work-center-filters",
+                "resetUrl": "/p/production-work-centers",
+                "fields": [{ "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }]
+              }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
+                  { "type": "link", "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
+                  { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+                ]
+              }
+            },
+            { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "production-work-centers-list",
+          "title": { "en": "Production work centers", "fa": "مراکز کار تولید" },
+          "description": { "en": "List of production work centers (lines / process units)", "fa": "فهرست مراکز کار تولید (خطوط تولید / واحدهای فرآیندی)" },
+          "fields": ["code", "name", "functional-location", "equipment", "description", "is-active", "created-at"],
+          "as": {
+            "equipment": "equipmentText",
+            "functionalLocationId": "functional-location",
+            "equipmentId": "equipment",
+            "isActive": "is-active",
+            "createdDate": "created-at",
+            "productionWorkCenterId": "id"
+          },
+          "search": ["code", "name", "description"],
+          "sort": ["code"],
+          "lookups": [
+            { "name": "functionalLocation", "field": "functional-location", "label": "{code} - {name}", "byGrant": true },
+            { "name": "equipmentText", "field": "equipment", "label": "{tag-number} - {name}", "byGrant": true }
+          ]
+        }
+      }
+    },
+    "form": {
+      "production-work-center-create": {
+        "title": { "en": "New production work center", "fa": "مرکز کار تولیدی جدید" },
+        "description": {
+          "en": "Define a production line, process unit, or workstation linked to a Functional Location",
+          "fa": "تعریف خط تولید، واحد فرآیندی یا ایستگاه کاری متصل به موقعیت عملیاتی"
+        },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
+          "title": { "en": "New work center", "fa": "مرکز کار جدید" },
+          "description": { "en": "Create a new production work center", "fa": "تعریف مرکز کار تولیدی جدید" },
+          "success": { "en": "The work center was created.", "fa": "مرکز کار با موفقیت ایجاد شد." },
+          "redirect": "/p/production-work-centers",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "name": "name", "functionalLocationId": "functional-location", "equipmentId": "equipment", "description": "description" },
+          "required": ["code", "name", "functional-location"],
+          "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }]
+        },
+        "fields": [
+          "code",
+          "name",
+          {
+            "name": "functionalLocationId",
+            "label": { "en": "Functional location (plant / unit)", "fa": "موقعیت عملیاتی (واحد / سالن)" },
+            "kind": "select",
+            "required": true,
+            "optionsFrom": "production-functional-locations",
+            "searched": true
+          },
+          {
+            "name": "equipmentId",
+            "label": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" },
+            "kind": "select",
+            "optionsFrom": "production-equipment",
+            "searched": true
+          },
+          { "name": "description", "kind": "text", "maxLength": 1000, "span": null }
+        ],
+        "reads": {
+          "production-functional-locations": {
+            "title": { "en": "Functional locations", "fa": "موقعیت‌های عملیاتی (FL)" },
+            "description": { "en": "Dropdown choices of functional locations for work center assignment", "fa": "لیست انتخاب موقعیت‌های عملیاتی برای اتصال به مرکز کار" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "assets.functional-location",
+            "byGrant": true,
+            "label": "{code} - {name}",
+            "activeOnly": false,
+            "order": "code"
+          }
+        }
+      }
     }
   }
 }

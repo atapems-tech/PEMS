@@ -88,7 +88,7 @@ public sealed class TenderInvitationOutboxTests
             Steps().Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         // the action lives in the model, the screen keeps the form at its old address
         Assert.NotNull(Container()["actions"]![Action]);
-        var screen = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tender-details.json"));
+        var screen = ShippedDefinitions.Text("page", "tender-details");
         Assert.Contains("/f/tender-send-invitations?tenderId={{id}}", screen);
         Assert.Contains("/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={vendorId}", screen);
         Assert.DoesNotContain("function.call", screen);

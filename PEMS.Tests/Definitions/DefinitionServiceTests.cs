@@ -721,8 +721,8 @@ public class DefinitionServiceTests
     private static string FormWith(params string[] fields)
         => DefinitionTestWorld.Form.Replace("""[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]""", "[" + string.Join(",", fields) + "]", StringComparison.Ordinal);
 
-    private static string FieldOf(string name, string kind, bool platform)
-        => $$"""{"name":"{{name}}","label":{"en":"{{name}}","fa":"{{name}}"},"kind":"{{kind}}"{{(platform ? ",\"owner\":\"platform\"" : "")}}}""";
+    private static string FieldOf(string name, string kind)
+        => $$"""{"name":"{{name}}","label":{"en":"{{name}}","fa":"{{name}}"},"kind":"{{kind}}"}""";
 
     private static ShippedDefinition ItemsPackage(string newForm, string editForm) => new("screen", "items.screen", "core", ScreenTitle, null, TwoForms(newForm, editForm));
 
@@ -766,36 +766,6 @@ public class DefinitionServiceTests
         Assert.Null(await WithScreens(w).Store.GetPublishedAsync("form", "items.edit"));
     }
 
-    [Fact]
-    public async Task SCRUM_767_an_old_key_draft_cannot_change_the_platform_fields_of_the_form_its_container_ships()
-    {
-        var w = new DefinitionTestWorld();
-        var code = FieldOf("code", "text", platform: true);
-        var note = FieldOf("note", "text", platform: false);
-        var (s, _, db) = w.NewService();
-        Assert.True((await s.CreateAsync(DefinitionTestWorld.CreateForm("items.new", FormWith(code, note)), User)).Success);   // a customer's own row of the key, published before the move
-        var row = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "form")).DefinitionId;
-        Assert.True((await s.PublishAsync(row, (await s.GetDraftAsync(row)).Value!.Info.Revision, User)).Success);
-        Assert.True((await WithScreens(w).Service.ShipAsync([Screen("items.screen", OneForm("items.new", FormWith(code, note)))], "system")).Ok);
-
-        async Task<DefinitionOutcome<DefinitionDetail>> PublishAsync(string form)
-        {
-            var (editor, _, _) = WithScreens(w);
-            if (!(await editor.GetDraftAsync(row)).Success) Assert.True((await editor.CreateDraftAsync(row, null, (await editor.GetAsync(row)).Value!.Summary.Revision, User)).Success);
-            var saved = await editor.SaveDraftAsync(row, form, "edit", (await editor.GetDraftAsync(row)).Value!.Info.Revision, User);
-            Assert.True(saved.Success, saved.Code);
-            var check = await editor.CheckDraftAsync(row);
-            var done = await editor.PublishAsync(row, saved.Value!.Info.Revision, User);
-            Assert.Equal(done.Success, check.Success);
-            if (!done.Success) Assert.Equal(done.Errors!, check.Errors!);
-            return done;
-        }
-
-        var refused = await PublishAsync(FormWith(note));
-        Assert.Contains(refused.Errors!, e => e.Code == "platform-field-removed");
-        Assert.True((await PublishAsync(FormWith(code, note.Replace("\"en\":\"note\"", "\"en\":\"My note\"", StringComparison.Ordinal)))).Success);
-    }
-
     private sealed class FirstFieldCheck : IDefinitionKeyedCheck
     {
         public string Kind => "form";
@@ -817,7 +787,7 @@ public class DefinitionServiceTests
         Assert.Empty(Problems("flow", """{"flow":{"module":"m","slug":"s","name":"N"}}"""));   // a flow has no kind of its own: what it holds is checked by its old kind
 
         // a member that is not valid is found at its place, the same finding the store answers on validate
-        var broken = TwoForms(FormTitled("New"), FormWith(FieldOf("tag", "text", platform: false), FieldOf("tag", "text", platform: false)));   // one name twice
+        var broken = TwoForms(FormTitled("New"), FormWith(FieldOf("tag", "text"), FieldOf("tag", "text")));   // one name twice
         var found = Problems("screen", broken);
         Assert.Contains(found, p => p.Pointer == "/forms/items.edit/payload/fields/1/name" && p.Code == "duplicate");
         var id = (await db.Definitions.AsNoTracking().SingleAsync(d => d.Kind == "screen" && d.Key == "items.screen")).DefinitionId;
@@ -863,34 +833,5 @@ public class DefinitionServiceTests
         Assert.True((await WithScreens(w).Service.ShipAsync([ItemsPackage(FormTitled("New v3"), FormTitled("Edit v2"))], "system")).Ok);
         row = Assert.Single(await Rows("items.new"));
         Assert.Equal(("\"New mine\"", "\"New v3\"", true), ((string)row["published"]!, (string)row["shipped"]!, (bool)row["upstreamChanged"]!));
-    }
-
-    [Fact]
-    public async Task SCRUM_1317_a_platform_field_conflict_in_a_customized_form_member_stops_the_ship_before_anything_changes()
-    {
-        var code = FieldOf("code", "text", platform: true);
-        var v1 = ItemsPackage(FormWith(code), FormWith(code));
-        var w = new DefinitionTestWorld();
-        Assert.True((await WithScreens(w).Service.ShipAsync([v1], "system")).Ok);
-        await CustomizeItemsAsync(w, TwoForms(FormWith(code, FieldOf("status", "text", platform: false)), FormWith(code)));   // the customer's own "status" in items.new
-        Assert.Empty(await WithScreens(w).Service.CheckOwnershipAsync([v1]));                                                 // the product ships nothing new
-        var before = await w.NewContext().DefinitionVersions.CountAsync();
-
-        // the update: a platform field "status" in items.new, and another type of "code" in items.edit, which the customer did not change (the product's form: no conflict)
-        var v2 = ItemsPackage(FormWith(code, FieldOf("status", "number", platform: true)), FormWith(FieldOf("code", "number", platform: true)));
-        var problem = Assert.Single(await WithScreens(w).Service.CheckOwnershipAsync([v2]));
-        Assert.Equal(("form", "core", "items.new", "status", "name-taken"), (problem.Kind, problem.AppKey, problem.Key, problem.Field, problem.Code));
-        var result = await WithScreens(w).Service.ShipAsync([v2], "system");
-        Assert.False(result.Ok);
-        Assert.Contains("form/core/items.new", Assert.Single(result.Problems));
-        Assert.Equal(before, await w.NewContext().DefinitionVersions.CountAsync());   // nothing written
-
-        // an update without a conflict reaches the customized member through its platform fields, as before
-        var v3 = ItemsPackage(FormWith(code, FieldOf("grade", "number", platform: true)), FormWith(code));
-        Assert.Empty(await WithScreens(w).Service.CheckOwnershipAsync([v3]));
-        Assert.True((await WithScreens(w).Service.ShipAsync([v3], "system")).Ok);
-        var merged = (await WithScreens(w).Store.GetPublishedAsync("form", "items.new"))!.PayloadJson;
-        Assert.Contains("\"status\"", merged);
-        Assert.Contains("\"grade\"", merged);
     }
 }

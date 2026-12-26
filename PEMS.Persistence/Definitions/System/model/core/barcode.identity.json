@@ -13,6 +13,7 @@
   },
   "payload": {
     "model": { "module": "barcode", "slug": "identity", "titleField": "code" },
+    "menu": { "in": "sec.cmms", "order": 240, "key": "cmms.barcode", "icon": "bi-upc-scan", "page": "barcodes" },
     "storage": {
       "adopt": {
         "table": { "name": "BarcodeIdentities", "key": "BarcodeIdentityId" },
@@ -44,7 +45,10 @@
         "slug": "symbology",
         "type": "choice",
         "title": { "en": "Symbology", "fa": "نوع بارکد" },
-        "choices": [{ "slug": "code128", "value": "Code128", "title": { "fa": "Code 128", "en": "Code 128" } }, { "slug": "qr", "value": "QR", "title": { "fa": "QR", "en": "QR" } }],
+        "choices": [
+          { "slug": "code128", "value": "Code128", "title": { "fa": "Code 128", "en": "Code 128" } },
+          { "slug": "qr", "value": "QR", "title": { "fa": "QR", "en": "QR" } }
+        ],
         "required": true,
         "default": "Code128"
       },
@@ -91,6 +95,56 @@
       "rowAccess": {
         "default": "none",
         "rules": [{ "permission": "Barcode.View" }, { "permission": "Barcode.Create" }, { "permission": "Barcode.Approve" }, { "permission": "Barcode.Delete" }]
+      }
+    },
+    "list": {
+      "barcodes": {
+        "title": { "en": "Barcode", "fa": "بارکد" },
+        "description": { "en": "Recent barcodes, scan and verify, bulk generation (page definition)", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Barcode.View",
+        "columns": [
+          { "key": "code", "width": 200, "header": null },
+          { "key": "symbology", "header": { "en": "Symbology", "fa": "نوع" } },
+          { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
+          { "key": "targetId", "header": { "en": "Target id", "fa": "شناسه" }, "width": 90 },
+          { "key": "status", "header": null },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 140, "type": "date" },
+          { "key": "printCount", "header": { "en": "Prints", "fa": "چاپ" }, "width": 80 }
+        ],
+        "width": 110,
+        "buttons": [
+          { "key": "label", "label": { "en": "Label (PDF)", "fa": "برچسب (PDF)" }, "url": "/x/barcode-label-pdf?id={id}" },
+          { "key": "print", "label": { "en": "Print and record", "fa": "چاپ و ثبت" }, "url": "/f/barcode-print?id={id}" }
+        ],
+        "buttonsWidth": 220,
+        "args": { "idField": "barcodeIdentityId" },
+        "parts": {
+          "content": [
+            {
+              "id": "go",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "go",
+                "blocks": [
+                  { "type": "link", "href": "/p/barcode-scan", "text": { "en": "Scan or resolve a code", "fa": "اسکن یا شناسایی یک کد" } },
+                  { "type": "link", "href": "/p/barcode-verify", "text": { "en": "Verify a code against an expected record", "fa": "تطبیق کد با رکورد مورد انتظار" } },
+                  { "type": "link", "href": "/p/barcode-bulk", "text": { "en": "Generate equipment barcodes in bulk", "fa": "ساخت گروهی بارکد تجهیزات" } }
+                ]
+              }
+            },
+            { "id": "recent", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "barcode-recent",
+          "title": { "en": "Recent barcodes", "fa": "بارکدهای اخیر" },
+          "permission": "Barcode.View",
+          "fields": ["id", "code", "symbology", "target-type", "target-id", "status", "created-at", "print-count"],
+          "sort": ["-created-at"],
+          "limit": 50,
+          "as": { "barcodeIdentityId": "id", "targetType": "target-type", "targetId": "target-id", "createdDate": "created-at", "printCount": "print-count" }
+        }
       }
     },
     "detail": {

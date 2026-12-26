@@ -79,6 +79,23 @@
             "isActive": "is-active"
           }
         }
+      },
+      "supply-demand-line-grid": {
+        "title": { "fa": "فهرست نیاز سالانه‌ی واحد", "en": "Unit annual demand list" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 360 },
+        "columns": [
+          { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
+          "item",
+          "quantity",
+          { "key": "unitOfMeasure", "header": { "fa": "واحد سنجش", "en": "Unit of measure" } },
+          { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
+          { "key": "estimatedValue", "header": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "type": "number" },
+          "priority",
+          { "key": "packageIdName", "header": { "fa": "بسته‌ی برنامه", "en": "Plan package" } }
+        ],
+        "width": 160,
+        "args": { "id": "supply-demand", "idField": "id" }
       }
     },
     "form": {

@@ -102,6 +102,64 @@
         "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
+    "list": {
+      "production-recent-batches": {
+        "title": { "en": "Recent production batches", "fa": "بچ‌های اخیر" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 320 },
+        "columns": [
+          { "key": "batchNumber", "header": { "en": "Batch", "fa": "بچ" }, "width": 140 },
+          { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" } },
+          { "key": "runNumber", "header": { "en": "Run", "fa": "اجرا" }, "width": 120 },
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 240 },
+          { "key": "quantity", "width": 100 },
+          { "key": "qualityStatus", "header": { "en": "Quality", "fa": "کیفیت" }, "width": 120 },
+          { "key": "producedDate", "header": { "en": "Produced", "fa": "تولید" }, "type": "date" }
+        ],
+        "width": 130,
+        "buttons": [{ "key": "open", "url": "/p/production-batch-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "id": "batches", "idField": "productionBatchId" },
+        "rows": {
+          "parameters": {
+            "fields": ["batch-number", "order", "run", "material", "quantity", "uom", "produced-date", "quality-status"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "batchNumber": "batch-number",
+              "productionOrderId": "order",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "uomId": "uom",
+              "producedDate": "produced-date",
+              "productionBatchId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [
+              { "name": "orderNumber", "field": "order", "label": "order-number", "permission": "Production.View" },
+              { "name": "runNumber", "field": "run", "label": "run-number", "permission": "Production.View" },
+              { "name": "materialText", "field": "material", "label": "{MaterialCode} {Description}" },
+              { "name": "uomText", "field": "uom", "label": "Code" }
+            ],
+            "computed": [
+              {
+                "name": "qualityStatus",
+                "expression": "row['quality-status']",
+                "texts": {
+                  "produced": { "en": "Produced", "fa": "Produced" },
+                  "awaiting-qc": { "en": "AwaitingQC", "fa": "AwaitingQC" },
+                  "released": { "en": "Released", "fa": "Released" },
+                  "blocked": { "en": "Blocked", "fa": "Blocked" },
+                  "rejected": { "en": "Rejected", "fa": "Rejected" }
+                }
+              }
+            ],
+            "limit": 10,
+            "permission": "Production.View"
+          }
+        }
+      }
+    },
     "form": {
       "production-batch-submit-qc": {
         "title": { "en": "Submit the batch for QC", "fa": "ارسال بچ برای کنترل کیفیت" },

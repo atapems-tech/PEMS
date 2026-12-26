@@ -9,8 +9,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-767: a definition has one container. A draft that brings in a definition another container holds is refused, unless the same change set takes it out there; a form the product ships keeps
-/// its platform fields wherever it is put; and a container without a document of its own never loses what it holds to a flat one. Synthetic definitions only.
+/// SCRUM-767: a definition has one container. A draft that brings in a definition another container holds is refused, unless the same change set takes it out there; and a container without a document of its own never loses what it holds to a flat one. Synthetic definitions only.
 /// </summary>
 public sealed class OneOwnerPerDefinitionTests
 {
@@ -108,27 +107,6 @@ public sealed class OneOwnerPerDefinitionTests
         using var scope = DefinitionPublishScope.Begin(7);
         scope.Undoing = true;   // what an undo puts back was published before; the other container gives it up in the same transaction
         Assert.True((await r.Definitions.CheckDraftAsync(module)).Success);
-    }
-
-    [Fact]
-    public async Task A_shipped_form_keeps_its_platform_fields_in_the_container_it_moves_to()
-    {
-        var world = await HeldMemberWorld.ShippedAsync();
-        var form = (JsonObject)JsonNode.Parse(HeldMemberWorld.Form("Loose"))!;
-        form["fields"]![0]!["owner"] = "platform";
-        Assert.True((await world.New().Definitions.ShipAsync([new("form", "loose", "core", """{"en":"Loose","fa":"آزاد"}""", null, form.ToJsonString())], "system")).Ok);
-        static JsonObject Field(JsonObject c) => (JsonObject)Forms(c)["loose"]!["payload"]!["fields"]![0]!;
-        var r = world.New();
-
-        var id = await DraftAsync(r, "module", "desk", c => { Forms(c)["loose"] = HeldMemberWorld.Member(form.ToJsonString()); Field(c).Remove("owner"); });
-        Assert.Equal("/forms/loose/payload/fields/0", Assert.Single((await r.Definitions.CheckDraftAsync(id)).Errors!, e => e.Code == "platform-field-changed").Pointer);
-        await DraftAsync(r, "module", "desk", c => Field(c)["owner"] = "platform");
-        var published = await PublishAsync(r, id);
-        Assert.True(published.Success, published.Errors?.FirstOrDefault()?.Message);
-
-        // and later: the container that holds it now does not ship it, the field is still the product's
-        await DraftAsync(r, "module", "desk", c => Field(c)["label"] = new JsonObject { ["en"] = "Mine", ["fa"] = "من" });
-        Assert.Contains((await r.Definitions.CheckDraftAsync(id)).Errors!, e => e.Code == "platform-field-changed");
     }
 
     [Fact]

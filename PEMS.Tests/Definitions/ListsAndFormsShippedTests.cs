@@ -31,7 +31,7 @@ public sealed class ListsAndFormsShippedTests
     {
         var form = At("module", "work", "forms/work-order-complete/payload");
         Assert.Equal("work-order-head", (string)form["load"]!["source"]!);
-        Assert.Equal("work-order-type", (string)At("screen", "core.work-order-details", "sources/work-order-head/payload/parameters/as")["typeCode"]!);
+        Assert.Equal("work-order-type", (string)ShippedDefinitions.Payload("data-source", "work-order-head")["parameters"]!["as"]!["typeCode"]!);
         foreach (var name in new[] { "failureModeCode", "failureCauseCode", "rootCause", "downtimeHours", "failureEffect", "correctiveAction" })
         {
             var visible = (string)Named(form["fields"], name)["visible"]!;

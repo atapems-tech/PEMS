@@ -119,6 +119,25 @@
             "isActive": "is-active"
           }
         }
+      },
+      "supply-stats-routes-by-level": {
+        "title": { "fa": "درخواست‌ها به تفکیک سطح معامله", "en": "Requests by deal level" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [
+          "dealLevel",
+          { "key": "count", "header": { "fa": "تعداد", "en": "Requests" }, "type": "number" },
+          { "key": "value", "header": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "type": "number" }
+        ],
+        "width": 160,
+        "args": { "id": "supply-by-level", "idField": "dealLevel" },
+        "rows": {
+          "description": null,
+          "provider": "record-aggregate",
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }],
+          "groupBy": "deal-level",
+          "as": { "dealLevel": "deal-level" }
+        }
       }
     },
     "form": {
@@ -146,20 +165,6 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": { "recordType": "supply.purchase-route", "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] }
-        }
-      },
-      "supply-stats-routes-by-level": {
-        "version": 1,
-        "title": { "fa": "درخواست‌ها به تفکیک سطح معامله", "en": "Requests by deal level" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": {
-            "recordType": "supply.purchase-route",
-            "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }],
-            "groupBy": "deal-level",
-            "as": { "dealLevel": "deal-level" }
-          }
         }
       }
     }

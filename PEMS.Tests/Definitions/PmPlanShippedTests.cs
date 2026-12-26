@@ -60,8 +60,7 @@ public sealed class PmPlanShippedTests
         foreach (var key in new[] { "counts", "computed" })
             foreach (var c in ((JsonArray)list[key]!).OfType<JsonObject>()) names.Add((string)c["name"]!);
 
-        var page = System.IO.File.ReadAllText(System.IO.Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.maintenance-plans.json"));   // the screen file itself (a sectioned screen is shipped as its page, sources and actions)
-        var grid = JsonNode.Parse(page)!["payload"]!["pages"]!["maintenance-plans"]!["payload"]!["regions"]!["content"]!.AsArray().OfType<JsonObject>().Single(r => (string?)r["id"] == "plans")["inputs"]!;
+        var grid = ShippedDefinitions.Payload("page", "maintenance-plans")["regions"]!["content"]!.AsArray().OfType<JsonObject>().Single(r => (string?)r["id"] == "plans")["inputs"]!;
         Assert.Equal("/d/maintenance-plan-list", (string?)grid["url"]);
         Assert.Contains((string)grid["idField"]!, names);
         foreach (var column in grid["columns"]!.AsArray().OfType<JsonObject>().Select(c => (string)c["key"]!).Where(k => !k.StartsWith('_')))

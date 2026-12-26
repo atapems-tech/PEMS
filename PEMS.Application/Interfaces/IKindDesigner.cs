@@ -25,9 +25,6 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "ModelOptions", "Definitions.View")]
     Task<List<SlugOption>> ModelOptionsAsync(string? culture = null);
 
-    /// <summary>Retires the item of a designer row (a published field is retired, never removed: its column stays), or brings a retired one back.</summary>
-    [PEMS.Application.Common.PemsOperation("Designer", "RetireRow", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> RetireRowAsync(string rowId, string actor);
 
     /// <summary>
     /// Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>. The slug is made from the English name when it is empty and is unique among the model's

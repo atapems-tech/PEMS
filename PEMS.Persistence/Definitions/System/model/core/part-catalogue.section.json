@@ -12,18 +12,11 @@
     "en": "The requesting sections of the part catalogue and whether they need a spare parts review, on the table PartCatalogueSections."
   },
   "payload": {
-    "model": {
-      "module": "part-catalogue",
-      "slug": "section",
-      "titleField": "code"
-    },
+    "model": { "module": "part-catalogue", "slug": "section", "titleField": "code" },
     "storage": {
       "adopt": {
         "entity": "PartCatalogueSection",
-        "table": {
-          "name": "PartCatalogueSections",
-          "key": "SectionId"
-        },
+        "table": { "name": "PartCatalogueSections", "key": "SectionId" },
         "columns": {
           "code": "Code",
           "name-fa": "NameFa",
@@ -31,79 +24,80 @@
           "requires-spare-parts-review": "RequiresSparePartsReview",
           "routing-needs-confirmation": "RoutingNeedsConfirmation"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": null,
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy"
-        },
+        "system": { "is-active": "IsActive", "created-at": null, "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "code",
-        "type": "text",
-        "title": {
-          "fa": "کد",
-          "en": "Code"
-        },
-        "maxLength": 60,
-        "required": true,
-        "unique": true
-      },
-      {
-        "slug": "name-fa",
-        "type": "text",
-        "title": {
-          "fa": "نام فارسی",
-          "en": "Persian name"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "sort-order",
-        "type": "number",
-        "title": {
-          "fa": "ترتیب",
-          "en": "Sort order"
-        },
-        "default": 0
-      },
-      {
-        "slug": "requires-spare-parts-review",
-        "type": "bool",
-        "title": {
-          "fa": "نیازمند بررسی قطعات یدکی",
-          "en": "Requires spare parts review"
-        },
-        "default": true
-      },
-      {
-        "slug": "routing-needs-confirmation",
-        "type": "bool",
-        "title": {
-          "fa": "مسیر نیازمند تایید",
-          "en": "Routing needs confirmation"
-        },
-        "default": false
-      }
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 60, "required": true, "unique": true },
+      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 100 },
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
+      { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
+      { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "edit"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    "access": { "everyone": ["read", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "pc-admin-sections": {
+        "title": { "en": "Part Catalogue admin: Sections", "fa": "مدیریت کاتالوگ قطعه: Sections" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "code", "header": null },
+          { "key": "nameFa", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
+          { "key": "requiresSparePartsReview", "header": { "en": "Spare parts review", "fa": "بررسی قطعات یدکی" } },
+          { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "set",
+            "label": { "en": "Edit", "fa": "ویرایش" },
+            "url": "/f/pc-admin-set-section?id={id}&requiresSparePartsReview={raw.requiresSparePartsReview}&isActive={raw.isActive}"
+          }
+        ],
+        "buttonsWidth": 120,
+        "args": { "id": "sections", "idField": "sectionId" },
+        "rows": {
+          "permission": "PartCatalogue.Admin",
+          "fields": ["code", "name-fa", "requires-spare-parts-review", "routing-needs-confirmation", "is-active", "sort-order"],
+          "sort": ["sort-order"],
+          "as": {
+            "sectionId": "id",
+            "nameFa": "name-fa",
+            "requiresSparePartsReview": "requires-spare-parts-review",
+            "routingNeedsConfirmation": "routing-needs-confirmation",
+            "isActive": "is-active"
+          }
+        }
+      }
+    },
+    "form": {
+      "pc-admin-set-section": {
+        "title": { "en": "Set a section", "fa": "تنظیم بخش" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "permission": "PartCatalogue.Admin",
+          "success": { "en": "Saved.", "fa": "ذخیره شد." },
+          "redirect": "/p/pc-admin",
+          "steps": [
+            {
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "part-catalogue.section",
+                "map": { "requiresSparePartsReview": "requires-spare-parts-review", "isActive": "is-active", "confirm": "routing-needs-confirmation" }
+              },
+              "values": { "id": "field:id", "requiresSparePartsReview": "field:requiresSparePartsReview", "isActive": "field:isActive", "confirm": "literal:false" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "id", "label": { "en": "Section", "fa": "بخش" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "requiresSparePartsReview", "label": { "en": "Requires spare parts review", "fa": "نیازمند بررسی قطعات یدکی" }, "kind": "checkbox" },
+          { "name": "isActive", "label": { "en": "Active", "fa": "فعال" }, "kind": "checkbox" }
+        ],
+        "columns": 1
+      }
     }
   }
 }

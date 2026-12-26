@@ -27,8 +27,6 @@ public sealed partial class DefinitionService
         if (package.Items.Count == 0) errors.Add(Err("/items", "empty", "Def_Err_Empty", "The package has no items."));
         var items = package.Items.Select((item, i) => item with { PayloadJson = ImportedPayload(package.Items, i, errors) ?? "" }).ToList();
         if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
-        if (shipped && await CheckOwnershipAsync(items.Select(Shipped).ToList(), ct) is { Count: > 0 } conflicts)
-            return DefinitionOutcome<DefinitionImportResult>.Invalid(conflicts.Select(c => Err("/items", c.Code, "Def_Err_PlatformField", c.Line)).ToList());
 
         var kinds = items.Select(i => i.Kind).Distinct().ToList();
         var keys = items.Select(i => i.Key).Distinct().ToList();

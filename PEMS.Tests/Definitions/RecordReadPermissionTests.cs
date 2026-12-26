@@ -315,7 +315,7 @@ public sealed class RecordReadPermissionTests
         Assert.Contains(p["fields"]!.AsArray(), f => f is JsonValue && (string)f! == "requisition");   // sent, not hidden: the second name replaces its value
         // the page showed these texts to every reader of the queue, whatever other rights they had
         Assert.All(p["lookups"]!.AsArray(), l => Assert.Equal("PreProcurement.View", (string)l!["permission"]!));
-        var page = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.pre-procurement.json"));
+        var page = ShippedDefinitions.Text("page", "pre-procurement");
         Assert.Contains("\"key\": \"requisition\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("requisitionNumber", page, StringComparison.Ordinal);   // a saved view of the queue names the columns by these keys
     }

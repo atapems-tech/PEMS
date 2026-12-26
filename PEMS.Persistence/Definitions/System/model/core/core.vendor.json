@@ -112,94 +112,50 @@
         "title": { "en": "Vendors", "fa": "فروشندگان" },
         "description": { "en": "Vendors with risk, contracts and VDR load (page definition)", "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)" },
         "permission": "Vendors.View",
-        "parts": {
-          "content": [
+        "columns": [
+          { "key": "name", "width": 240, "header": null },
+          { "key": "vendorCode", "header": { "en": "Code", "fa": "کد" } },
+          { "key": "country", "width": 120 },
+          { "key": "contactName", "header": { "en": "Contact", "fa": "رابط" }, "width": 160 },
+          { "key": "riskLevel", "width": 100, "type": "badge", "tones": { "Low": "success", "Medium": "warning", "High": "danger" } },
+          "riskScore",
+          { "key": "contracts", "header": { "en": "Contracts", "fa": "قراردادها" }, "type": "number" },
+          { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "type": "number" },
+          { "key": "overdueVdrItems", "header": { "en": "Overdue VDR", "fa": "VDR معوق" }, "type": "number" },
+          { "key": "isActive", "width": 90 }
+        ],
+        "width": 110,
+        "buttons": [
+          { "key": "details", "url": "/p/vendor-details?id={id}" },
+          { "key": "edit", "url": "/f/vendor/{id}" },
+          { "key": "toggle", "url": "/a/vendor-toggle", "confirm": { "en": "Change the status of this vendor?", "fa": "وضعیت این فروشنده تغییر کند؟" } }
+        ],
+        "buttonsWidth": 330,
+        "args": { "idField": "vendorId", "pageSize": 25, "height": 560, "newUrl": "/f/vendor", "newLabel": { "en": "New vendor", "fa": "فروشنده‌ی جدید" } },
+        "parts": { "content": [{ "id": "vendors", "list": "def:entity-list" }] },
+        "rows": {
+          "version": 2,
+          "permission": "Vendors.View",
+          "fields": ["name", "vendor-code", "country", "contact-name", "risk-level", "risk-score", "is-active"],
+          "as": { "vendorCode": "vendor-code", "contactName": "contact-name", "riskLevel": "risk-level", "riskScore": "risk-score", "isActive": "is-active", "vendorId": "id" },
+          "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
+          "sort": ["name"],
+          "counts": [
+            { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
+            { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
             {
-              "id": "vendors",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "vendors",
-                "url": "/d/vendors-grid",
-                "idField": "vendorId",
-                "columns": [
-                  { "key": "name", "width": 240 },
-                  { "key": "vendorCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
-                  { "key": "country", "header": { "en": "Country", "fa": "کشور" }, "width": 120 },
-                  { "key": "contactName", "header": { "en": "Contact", "fa": "رابط" }, "width": 160 },
-                  {
-                    "key": "riskLevel",
-                    "header": { "en": "Risk level", "fa": "سطح ریسک" },
-                    "width": 100,
-                    "type": "badge",
-                    "tones": { "Low": "success", "Medium": "warning", "High": "danger" }
-                  },
-                  { "key": "riskScore", "header": { "en": "Risk score", "fa": "امتیاز ریسک" }, "width": 110, "type": "number" },
-                  { "key": "contracts", "header": { "en": "Contracts", "fa": "قراردادها" }, "width": 110, "type": "number" },
-                  { "key": "vdrItems", "header": { "en": "VDR items", "fa": "اقلام VDR" }, "width": 110, "type": "number" },
-                  { "key": "overdueVdrItems", "header": { "en": "Overdue VDR", "fa": "VDR معوق" }, "width": 110, "type": "number" },
-                  { "key": "isActive", "width": 90, "type": "bool" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 330,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "details", "url": "/p/vendor-details?id={id}", "method": "get" },
-                      { "key": "edit", "url": "/f/vendor/{id}", "method": "get" },
-                      {
-                        "key": "toggle",
-                        "url": "/a/vendor-toggle",
-                        "method": "post",
-                        "confirm": { "en": "Change the status of this vendor?", "fa": "وضعیت این فروشنده تغییر کند؟" }
-                      }
-                    ]
-                  }
-                ],
-                "pageSize": 25,
-                "height": 560,
-                "viewsKey": "vendors",
-                "newUrl": "/f/vendor",
-                "newLabel": { "en": "New vendor", "fa": "فروشنده‌ی جدید" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+              "name": "overdueVdrItems",
+              "recordType": "vdr.item",
+              "parent": "vendor",
+              "on": "id",
+              "everyRow": true,
+              "where": {
+                "workflow-status": { "ne": "Closed" },
+                "planned-first-issue-date": { "lt": "$now" },
+                "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
               }
             }
           ]
-        },
-        "reads": {
-          "vendors-grid": {
-            "version": 2,
-            "permission": "Vendors.View",
-            "fields": ["name", "vendor-code", "country", "contact-name", "risk-level", "risk-score", "is-active"],
-            "as": {
-              "vendorCode": "vendor-code",
-              "contactName": "contact-name",
-              "riskLevel": "risk-level",
-              "riskScore": "risk-score",
-              "isActive": "is-active",
-              "vendorId": "id"
-            },
-            "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
-            "sort": ["name"],
-            "counts": [
-              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
-              {
-                "name": "overdueVdrItems",
-                "recordType": "vdr.item",
-                "parent": "vendor",
-                "on": "id",
-                "everyRow": true,
-                "where": {
-                  "workflow-status": { "ne": "Closed" },
-                  "planned-first-issue-date": { "lt": "$now" },
-                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-                }
-              }
-            ]
-          }
         },
         "actions": {
           "vendor-toggle": {
@@ -210,6 +166,142 @@
             "parameters": { "permission": "Vendors.Edit" }
           }
         }
+      }
+    },
+    "form": {
+      "vendor": {
+        "description": { "en": "New vendor / Vendor (one form, create and edit modes)", "fa": "فروشنده‌ی جدید / فروشنده (یک فرم، حالت ایجاد و ویرایش)" },
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New vendor", "fa": "فروشنده‌ی جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "save": {
+            "success": { "en": "The vendor was created.", "fa": "فروشنده ساخته شد." },
+            "redirect": "/p/vendors",
+            "handler": "record.create",
+            "gate": "create",
+            "map": {
+              "name": "name",
+              "vendorCode": "vendor-code",
+              "country": "country",
+              "contactName": "contact-name",
+              "contactEmail": "contact-email",
+              "contactPhone": "contact-phone"
+            },
+            "required": ["name"],
+            "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Vendor", "fa": "فروشنده" },
+          "save": {
+            "title": { "en": "Edit a vendor", "fa": "ویرایش فروشنده" },
+            "success": { "en": "The vendor was updated.", "fa": "فروشنده به‌روز شد." },
+            "redirect": "/p/vendors",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "Vendors.Edit",
+              "map": {
+                "name": "name",
+                "vendorCode": "vendor-code",
+                "country": "country",
+                "contactName": "contact-name",
+                "contactEmail": "contact-email",
+                "contactPhone": "contact-phone"
+              },
+              "required": ["name"],
+              "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
+            }
+          }
+        },
+        "fields": [
+          { "name": "name", "kind": "text", "maxLength": 200 },
+          { "name": "vendorCode", "label": { "en": "Vendor code", "fa": "کد فروشنده" }, "maxLength": 50 },
+          { "name": "country", "kind": "text", "maxLength": 100, "span": null },
+          { "name": "contactName", "label": { "en": "Contact name", "fa": "نام رابط" }, "maxLength": 200 },
+          { "name": "contactEmail", "label": { "en": "Contact email", "fa": "ایمیل رابط" }, "maxLength": 200 },
+          { "name": "contactPhone", "label": { "en": "Contact phone", "fa": "تلفن رابط" }, "maxLength": 50 }
+        ]
+      },
+      "vendor-recalculate-risk": {
+        "title": { "en": "Recalculate the risk", "fa": "محاسبه‌ی مجدد ریسک" },
+        "submitLabel": { "en": "Recalculate", "fa": "محاسبه" },
+        "save": {
+          "success": { "en": "The risk score was recalculated.", "fa": "امتیاز ریسک دوباره محاسبه شد." },
+          "redirect": "/p/vendor-details?id={id}",
+          "steps": [
+            {
+              "as": "m",
+              "handler": "record.measure",
+              "values": { "vendorId": "field:id" },
+              "parameters": {
+                "measures": [
+                  { "name": "items", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true } },
+                  {
+                    "name": "overdue",
+                    "recordType": "vdr.item",
+                    "where": {
+                      "vendor": "param:vendorId",
+                      "is-active": true,
+                      "workflow-status": { "ne": "Closed" },
+                      "planned-first-issue-date": { "lt": "$now" },
+                      "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+                    }
+                  },
+                  { "name": "closed", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
+                  {
+                    "name": "reviewed",
+                    "recordType": "vdr.submission",
+                    "where": {
+                      "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
+                      "review-category": { "null": false, "ne": "" }
+                    }
+                  },
+                  {
+                    "name": "resub",
+                    "recordType": "vdr.submission",
+                    "where": {
+                      "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
+                      "review-category": { "in": ["CO", "RE"] }
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "as": "score",
+              "handler": "values.compute",
+              "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" },
+              "parameters": {
+                "values": {
+                  "value": "if(number(values.items) == 0, null, round(min(1, max(0, settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / max(number(values.items), 1) + settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1) + settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
+                }
+              }
+            },
+            {
+              "as": "level",
+              "handler": "values.compute",
+              "values": { "score": "step:score.value" },
+              "parameters": {
+                "values": {
+                  "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < settings['core.vendor-risk-settings']['medium-from'], \"Low\", if(number(values.score) < settings['core.vendor-risk-settings']['high-from'], \"Medium\", \"High\")))"
+                }
+              }
+            },
+            {
+              "as": "risk",
+              "handler": "record.update",
+              "values": { "id": "field:id", "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" },
+              "parameters": {
+                "recordType": "core.vendor",
+                "permission": "Vendors.Edit",
+                "map": { "riskScore": "risk-score", "riskLevel": "risk-level", "riskAssessedDate": "risk-assessed-date" }
+              }
+            }
+          ]
+        },
+        "fields": [{ "name": "id", "label": { "en": "Vendor id", "fa": "شناسه‌ی فروشنده" }, "kind": "number", "required": true }],
+        "columns": 1
       }
     },
     "search": {

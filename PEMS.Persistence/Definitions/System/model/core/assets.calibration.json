@@ -76,41 +76,50 @@
       { "slug": "remarks", "type": "text", "title": { "fa": "ملاحظات", "en": "Remarks" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
-    "sources": {
+    "list": {
       "instrument-calibrations": {
-        "version": 1,
-        "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
-        "description": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.calibration",
-            "fields": [
-              "id",
-              "calibration-date",
-              "calibration-type",
-              "standard-reference",
-              "as-found",
-              "as-left",
-              "result",
-              "technician-employee",
-              "certificate-no",
-              "next-due",
-              "remarks"
-            ],
-            "where": { "instrument": "param:id" },
-            "sort": ["-calibration-date"],
-            "lookups": [{ "name": "technician", "field": "technician-employee", "label": "{FirstName} {LastName}" }],
-            "as": {
-              "calibrationDate": "calibration-date",
-              "calibrationType": "calibration-type",
-              "standardReference": "standard-reference",
-              "asFound": "as-found",
-              "asLeft": "as-left",
-              "certificateNo": "certificate-no",
-              "nextDue": "next-due"
-            }
+        "title": { "en": "Calibration history", "fa": "تاریخچه کالیبراسیون" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "calibrationDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
+          { "key": "calibrationType", "width": 120 },
+          { "key": "standardReference", "header": { "en": "Standard", "fa": "استاندارد" }, "width": 140 },
+          "asFound",
+          "asLeft",
+          { "key": "result", "width": 90 },
+          { "key": "technician", "width": 150 },
+          { "key": "certificateNo", "header": { "en": "Certificate", "fa": "گواهی" }, "width": 120 },
+          { "key": "nextDue", "width": 110, "type": "date" },
+          { "key": "remarks", "width": 200 }
+        ],
+        "width": 100,
+        "args": { "id": "calibrations", "idField": "id" },
+        "rows": {
+          "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
+          "fields": [
+            "id",
+            "calibration-date",
+            "calibration-type",
+            "standard-reference",
+            "as-found",
+            "as-left",
+            "result",
+            "technician-employee",
+            "certificate-no",
+            "next-due",
+            "remarks"
+          ],
+          "where": { "instrument": "param:id" },
+          "sort": ["-calibration-date"],
+          "lookups": { "technician": "technician-employee.{FirstName} {LastName}" },
+          "as": {
+            "calibrationDate": "calibration-date",
+            "calibrationType": "calibration-type",
+            "standardReference": "standard-reference",
+            "asFound": "as-found",
+            "asLeft": "as-left",
+            "certificateNo": "certificate-no",
+            "nextDue": "next-due"
           }
         }
       }

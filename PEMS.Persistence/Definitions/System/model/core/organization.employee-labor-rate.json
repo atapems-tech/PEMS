@@ -54,6 +54,32 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
     },
+    "list": {
+      "employee-labor-rates": {
+        "title": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [
+          "rateType",
+          { "key": "rate", "width": 140, "type": null },
+          { "key": "currency", "header": { "en": "Currency", "fa": "واحد پول" }, "width": 100 },
+          { "key": "effectiveFrom", "header": { "en": "From", "fa": "از" } },
+          { "key": "effectiveTo", "header": { "en": "To", "fa": "تا" } }
+        ],
+        "width": 120,
+        "args": { "id": "rates", "idField": "effectiveFrom" },
+        "rows": {
+          "fields": ["rate-type", "rate", "currency", "effective-from", "effective-to"],
+          "where": { "employee": "param:id" },
+          "sort": ["-effective-from"],
+          "computed": [
+            { "name": "effectiveFrom", "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)" },
+            { "name": "effectiveTo", "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)" }
+          ],
+          "as": { "rateType": "rate-type" }
+        }
+      }
+    },
     "form": {
       "employee-labor-rate": {
         "title": { "en": "Labor rate", "fa": "نرخ دستمزد" },
@@ -128,28 +154,6 @@
             "messages": { "required": { "en": "Effective from is required.", "fa": "از تاریخ الزامی است." } }
           }
         ]
-      }
-    },
-    "sources": {
-      "employee-labor-rates": {
-        "version": 1,
-        "title": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },
-        "description": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.employee-labor-rate",
-            "fields": ["rate-type", "rate", "currency", "effective-from", "effective-to"],
-            "where": { "employee": "param:id" },
-            "sort": ["-effective-from"],
-            "computed": [
-              { "name": "effectiveFrom", "expression": "row['effective-from'] == null ? '' : left(text(row['effective-from']), 10)" },
-              { "name": "effectiveTo", "expression": "row['effective-to'] == null ? '' : left(text(row['effective-to']), 10)" }
-            ],
-            "as": { "rateType": "rate-type" }
-          }
-        }
       }
     }
   }

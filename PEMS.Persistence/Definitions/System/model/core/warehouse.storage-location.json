@@ -12,11 +12,7 @@
     "fa": "جاهای درون یک انبار، روی جدول StorageLocations."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "storage-location",
-      "titleField": "name"
-    },
+    "model": { "module": "warehouse", "slug": "storage-location", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "StorageLocations", "key": "StorageLocationId" },
@@ -26,15 +22,154 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
-      { "slug": "warehouse", "type": "lookup", "title": {"en": "Warehouse", "fa": "انبار"}, "target": "warehouse.warehouse", "required": true },
-      { "slug": "parent-location", "type": "lookup", "title": {"en": "Parent location", "fa": "محل والد"}, "target": "warehouse.storage-location" }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "warehouse", "type": "lookup", "title": { "en": "Warehouse", "fa": "انبار" }, "target": "warehouse.warehouse", "required": true },
+      { "slug": "parent-location", "type": "lookup", "title": { "en": "Parent location", "fa": "محل والد" }, "target": "warehouse.storage-location" }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
+    },
+    "list": {
+      "storage-locations": {
+        "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
+        "description": { "en": "Storage locations list (page definition)", "fa": "فهرست محل‌های نگهداری (تعریف صفحه)" },
+        "columns": [{ "key": "code", "width": 140, "header": null }, { "key": "name", "width": 240, "header": null }, "warehouse", "parent", { "key": "isActive", "width": 100 }],
+        "width": 180,
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New storage location", "fa": "محل نگهداری جدید" },
+        "args": { "idField": "storageLocationId" },
+        "rows": {
+          "title": { "en": "Storage locations rows", "fa": "ردیف‌های محل‌های نگهداری" },
+          "description": { "en": "The rows of the storage locations grid", "fa": "ردیف‌های جدول محل‌های نگهداری" },
+          "fields": ["code", "name", "is-active", "warehouse", "parent-location"],
+          "as": { "warehouse": "warehouseText", "isActive": "is-active", "warehouseId": "warehouse", "parentLocationId": "parent-location", "storageLocationId": "id" },
+          "search": ["code", "name"],
+          "lookups": { "warehouseText": "warehouse.name", "parent": "parent-location.name" }
+        },
+        "actions": {
+          "storage-locations-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/storage-locations",
+            "handler": "record.toggle",
+            "parameters": { "permission": "InventoryMasterData.Edit" }
+          }
+        }
+      }
+    },
+    "form": {
+      "storage-locations": {
+        "name": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
+        "description": {
+          "en": "Create storage location / Edit storage location (one form, create and edit modes)",
+          "fa": "ایجاد محل نگهداری / ویرایش محل نگهداری (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "warnOnLeave": true,
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New storage location", "fa": "محل نگهداری جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
+          "save": {
+            "success": { "en": "Storage location created.", "fa": "محل نگهداری ایجاد شد." },
+            "redirect": "/p/storage-locations",
+            "handler": "record.create",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "warehouseId": "warehouse", "parentLocationId": "parent-location" },
+            "required": ["code", "name", "warehouse"],
+            "unique": [
+              {
+                "fields": ["warehouse", "code"],
+                "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
+              }
+            ]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit storage location", "fa": "ویرایش محل نگهداری" },
+          "fields": { "code": { "readOnly": true }, "warehouseId": { "readOnly": true } },
+          "save": {
+            "title": { "en": "Edit storage location", "fa": "ویرایش محل نگهداری" },
+            "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
+            "redirect": "/p/storage-locations",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "InventoryMasterData.Edit",
+              "map": { "name": "name", "parentLocationId": "parent-location" },
+              "required": ["name"],
+              "unique": [
+                {
+                  "fields": ["warehouse", "code"],
+                  "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
+                }
+              ]
+            }
+          }
+        },
+        "fields": [
+          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
+          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          {
+            "name": "warehouseId",
+            "label": { "en": "Warehouse", "fa": "انبار" },
+            "kind": "select",
+            "required": true,
+            "messages": { "required": { "en": "Warehouse is required.", "fa": "انبار الزامی است." } },
+            "optionsFrom": "storage-locations-warehouse-id-options"
+          },
+          {
+            "name": "parentLocationId",
+            "label": { "en": "Parent location", "fa": "محل والد" },
+            "kind": "select",
+            "optionsFrom": "storage-locations-parent-location-id-options"
+          }
+        ],
+        "reads": {
+          "storage-locations-parent-location-id-options": {
+            "title": { "en": "Parent location options", "fa": "گزینه‌های محل والد" },
+            "description": { "en": "Choices for parent location", "fa": "گزینه‌ها برای محل والد" },
+            "kind": "provider",
+            "provider": "record-options",
+            "label": "name"
+          },
+          "storage-locations-warehouse-id-options": {
+            "title": { "en": "Warehouse options", "fa": "گزینه‌های انبار" },
+            "description": { "en": "Choices for warehouse", "fa": "گزینه‌ها برای انبار" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.warehouse",
+            "label": "name"
+          }
+        }
+      }
+    },
+    "detail": {
+      "storage-locations-details": {
+        "title": { "en": "Storage locations details", "fa": "جزئیات محل‌های نگهداری" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "storage-locations-record",
+          "url": "/d/storage-locations-grid",
+          "idField": "storageLocationId",
+          "fields": [
+            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "warehouse", "label": { "en": "Warehouse", "fa": "انبار" } },
+            { "key": "parent", "label": { "en": "Parent location", "fa": "محل والد" } },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/storage-locations",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/storage-locations",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
     }
   }
 }

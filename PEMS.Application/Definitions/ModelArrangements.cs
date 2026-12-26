@@ -57,7 +57,7 @@ public static class ModelArrangements
         => ModelSections.Pages(kind, payload).Where(p => kind != DefinitionSections.Model || !Is(KeyOf(payload), ModelSections.List, p)).ToList();
 
     /// <summary>The kind of what an entry gives: a screen, else what its section holds.</summary>
-    public static string KindOf(JsonObject payload, string section, string key) => Is(KeyOf(payload), section, key) ? DefinitionSections.Screen : ModelSections.KindOf(section);
+    public static string KindOf(JsonObject payload, string section, string key, JsonNode? entry) => Is(KeyOf(payload), section, key) ? DefinitionSections.Screen : ModelSections.KindOf(section, entry);
 
     /// <summary>
     /// Before an edit by the key of the definition <paramref name="held"/>: writes its entry with the whole document of the screen, and the actions it gave as members. Answers the entry when the

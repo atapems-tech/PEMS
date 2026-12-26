@@ -12,18 +12,11 @@
     "fa": "ابلاغ شروع کار قراردادِ امضاشده یا اثربخش؛ هر قرارداد یک ابلاغ فعال دارد."
   },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "contract-ntp",
-      "titleField": "ntp-number"
-    },
+    "model": { "module": "supply", "slug": "contract-ntp", "titleField": "ntp-number" },
     "storage": {
       "adopt": {
         "entity": "ContractNTP",
-        "table": {
-          "name": "ContractNTPs",
-          "key": "ContractNTPId"
-        },
+        "table": { "name": "ContractNTPs", "key": "ContractNTPId" },
         "write": true,
         "columns": {
           "contract": "ContractId",
@@ -35,148 +28,60 @@
           "reference": "Reference",
           "attachment-id": "AttachmentId"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-by": "CreatedBy",
-          "updated-at": null,
-          "updated-by": "ModifiedBy",
-          "created-at": null
-        }
+        "system": { "is-active": "IsActive", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "created-at": null }
       },
       "attachments": { "fields": ["attachment-id"] }
     },
     "fields": [
-      {
-        "slug": "contract",
-        "type": "lookup",
-        "title": {
-          "en": "Contract",
-          "fa": "قرارداد"
-        },
-        "target": "supply.contract",
-        "required": true
-      },
-      {
-        "slug": "ntp-number",
-        "type": "text",
-        "title": {
-          "en": "NTP",
-          "fa": "NTP"
-        },
-        "maxLength": 100,
-        "numbering": "NTP-{yyyy}-{counter:NTP:{yyyy}:4}"
-      },
+      { "slug": "contract", "type": "lookup", "title": { "en": "Contract", "fa": "قرارداد" }, "target": "supply.contract", "required": true },
+      { "slug": "ntp-number", "type": "text", "title": { "en": "NTP", "fa": "NTP" }, "maxLength": 100, "numbering": "NTP-{yyyy}-{counter:NTP:{yyyy}:4}" },
       {
         "slug": "issued-by",
-        "title": {
-          "en": "Issued by",
-          "fa": "صادرکننده"
-        },
+        "title": { "en": "Issued by", "fa": "صادرکننده" },
         "type": "lookup",
         "target": "entity:Employee",
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "issued-date",
-        "type": "datetime",
-        "title": {
-          "en": "Issued",
-          "fa": "تاریخ صدور"
-        }
-      },
-      {
-        "slug": "effective-start-date",
-        "type": "datetime",
-        "title": {
-          "en": "Effective from",
-          "fa": "شروع اثر"
-        }
-      },
-      {
-        "slug": "status",
-        "type": "text",
-        "title": {
-          "en": "Status",
-          "fa": "وضعیت"
-        },
-        "maxLength": 30,
-        "default": "Issued"
-      },
-      {
-        "slug": "reference",
-        "type": "text",
-        "title": {
-          "en": "Reference",
-          "fa": "مرجع"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "attachment-id",
-        "type": "number",
-        "title": {
-          "en": "Attachment record",
-          "fa": "رکورد پیوست"
-        }
-      }
+      { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
+      { "slug": "effective-start-date", "type": "datetime", "title": { "en": "Effective from", "fa": "شروع اثر" } },
+      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 30, "default": "Issued" },
+      { "slug": "reference", "type": "text", "title": { "en": "Reference", "fa": "مرجع" }, "maxLength": 200 },
+      { "slug": "attachment-id", "type": "number", "title": { "en": "Attachment record", "fa": "رکورد پیوست" } }
     ],
     "rules": {
       "validation": [
         {
           "when": "counts.live > 0",
-          "message": {
-            "en": "This contract already has a live NTP.",
-            "fa": "برای این قرارداد قبلاً یک NTP فعال صادر شده است."
-          },
-          "counts": {
-            "live": {
-              "recordType": "supply.contract-ntp",
-              "match": {
-                "contract": "contract"
-              },
-              "where": {
-                "status": {
-                  "notIn": [
-                    "Revoked"
-                  ]
-                }
-              }
-            }
-          }
+          "message": { "en": "This contract already has a live NTP.", "fa": "برای این قرارداد قبلاً یک NTP فعال صادر شده است." },
+          "counts": { "live": { "recordType": "supply.contract-ntp", "match": { "contract": "contract" }, "where": { "status": { "notIn": ["Revoked"] } } } }
         }
       ]
     },
     "access": {
-      "everyone": [
-        "read",
-        "create",
-        "edit",
-        "steps"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "Contracts.View"
-          }
-        ]
-      },
-      "gates": {
-        "issue": {
-          "permission": "Contracts.Approve",
-          "message": {
-            "en": "You are not allowed to do this.",
-            "fa": "شما مجاز به انجام این کار نیستید."
-          }
+      "everyone": ["read", "create", "edit", "steps"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
+      "gates": { "issue": { "permission": "Contracts.Approve", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } } }
+    },
+    "list": {
+      "contract-ntps": {
+        "title": { "en": "NTPs", "fa": "NTPها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "nTPNumber", "width": 140 },
+          { "key": "issuedDate", "header": { "en": "Issued", "fa": "صدور" }, "width": 120, "type": "date" },
+          { "key": "effectiveStartDate", "header": { "en": "Effective from", "fa": "شروع مؤثر" }, "width": 130, "type": "date" },
+          { "key": "status", "width": 100, "header": null }
+        ],
+        "args": { "id": "ntps", "idField": "contractNTPId" },
+        "rows": {
+          "title": { "en": "Contract: NTPs", "fa": "قرارداد: NTPها" },
+          "version": 2,
+          "permission": "Contracts.View",
+          "fields": ["contract", "ntp-number", "issued-date", "effective-start-date", "status"],
+          "as": { "contractId": "contract", "nTPNumber": "ntp-number", "issuedDate": "issued-date", "effectiveStartDate": "effective-start-date", "contractNTPId": "id" },
+          "sort": ["-issued-date"]
         }
       }
     }

@@ -63,6 +63,48 @@
       { "slug": "action", "type": "text", "title": { "fa": "اقدام", "en": "Action" }, "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "list": {
+      "instrument-alarms": {
+        "title": { "en": "Alarms", "fa": "آلارم‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "alarmId", "header": { "en": "Alarm id", "fa": "شناسه آلارم" }, "width": 90, "type": "number" },
+          { "key": "alarmTag", "width": 130 },
+          "alarmType",
+          { "key": "priority", "header": null },
+          { "key": "setPoint", "type": null },
+          { "key": "unit", "width": 80, "header": null },
+          { "key": "action", "width": 160 },
+          { "key": "description", "width": 240, "header": null }
+        ],
+        "width": 100,
+        "buttons": [{ "key": "cause-effect", "url": "/f/instrument-add-cause-effect?alarmId={alarmId}", "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" } }],
+        "buttonsWidth": 160,
+        "args": { "id": "alarms", "idField": "alarmId" },
+        "rows": {
+          "title": { "en": "Instrument alarms", "fa": "آلارم‌های ابزار" },
+          "as": { "instrumentId": "instrument", "alarmTag": "alarm-tag", "alarmType": "alarm-type", "setPoint": "set-point", "isActive": "is-active", "alarmId": "id" },
+          "search": ["alarm-tag", "alarm-type", "priority", "description"],
+          "sort": ["alarm-type"],
+          "where": { "is-active": true }
+        }
+      }
+    },
+    "form": {
+      "instrument-add-cause-effect": {
+        "title": { "en": "Add a cause and effect", "fa": "ثبت علت و معلول" },
+        "submitLabel": { "en": "Add", "fa": "افزودن" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "alarmId", "label": { "en": "Alarm id (shown in the alarms table)", "fa": "شناسه آلارم (در جدول آلارم‌ها)" }, "kind": "number", "required": true },
+          { "name": "cause", "label": { "en": "Cause", "fa": "علت" }, "required": true, "maxLength": 500 },
+          { "name": "effect", "label": { "en": "Effect", "fa": "معلول" }, "required": true, "maxLength": 500 },
+          { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "kind": "select", "optionsFrom": "assets.cause-effect.action-type.options" },
+          { "name": "tripSignal", "label": { "en": "Trip signal", "fa": "سیگنال تریپ" }, "maxLength": 200 },
+          { "name": "description", "kind": "textArea", "span": null }
+        ]
+      }
+    },
     "actions": {
       "instrument-add-alarm": {
         "version": 1,

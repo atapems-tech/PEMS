@@ -58,6 +58,62 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
     },
+    "list": {
+      "employee-qualifications": {
+        "title": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": [
+          { "key": "qualification", "width": 240 },
+          { "key": "issuer", "width": 180 },
+          { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
+          { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
+          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+        ],
+        "width": 120,
+        "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
+        "buttonsWidth": 110,
+        "args": { "id": "qualifications", "idField": "id" },
+        "rows": {
+          "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
+          "where": { "employee": "param:id", "is-active": true },
+          "sort": ["-issue-date"],
+          "lookups": { "qualificationName": "qualification.Name" },
+          "computed": [
+            { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
+            { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
+            {
+              "name": "expiry",
+              "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
+            }
+          ],
+          "as": { "qualification": "qualificationName" }
+        },
+        "actions": {
+          "employee-qualification-remove": {
+            "title": { "en": "Remove a qualification", "fa": "حذف صلاحیت" },
+            "success": { "fa": "صلاحیت حذف شد.", "en": "Qualification removed." },
+            "steps": [
+              {
+                "as": "row",
+                "handler": "record.update",
+                "parameters": {
+                  "recordType": "organization.employee-qualification",
+                  "map": { "isActive": "is-active" },
+                  "deny": [
+                    {
+                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
+                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
+                    }
+                  ]
+                },
+                "values": { "id": "field:id", "isActive": "literal:false" }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "employee-qualification-add": {
         "title": { "en": "Qualification", "fa": "صلاحیت" },
@@ -121,61 +177,11 @@
       }
     },
     "sources": {
-      "employee-qualifications": {
+      "employee-qualification-choices": {
         "version": 1,
-        "title": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
-        "description": { "en": "Employee qualifications", "fa": "صلاحیت‌های کارمند" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "organization.employee-qualification",
-            "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
-            "where": { "employee": "param:id", "is-active": true },
-            "sort": ["-issue-date"],
-            "lookups": [{ "name": "qualificationName", "field": "qualification", "label": "Name" }],
-            "computed": [
-              { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
-              { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
-              {
-                "name": "expiry",
-                "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
-              }
-            ],
-            "as": { "qualification": "qualificationName" }
-          }
-        }
-      }
-    },
-    "actions": {
-      "employee-qualification-remove": {
-        "version": 1,
-        "title": { "en": "Remove a qualification", "fa": "حذف صلاحیت" },
-        "description": { "en": "Remove a qualification", "fa": "حذف صلاحیت" },
-        "payload": {
-          "kind": "handler",
-          "handler": "action.steps",
-          "parameters": {
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "parameters": {
-                  "recordType": "organization.employee-qualification",
-                  "map": { "isActive": "is-active" },
-                  "deny": [
-                    {
-                      "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                      "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                    }
-                  ]
-                },
-                "values": { "id": "field:id", "isActive": "literal:false" }
-              }
-            ]
-          },
-          "success": { "fa": "صلاحیت حذف شد.", "en": "Qualification removed." }
-        }
+        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
+        "description": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "maintenance.qualification", "label": "name" } }
       }
     }
   }

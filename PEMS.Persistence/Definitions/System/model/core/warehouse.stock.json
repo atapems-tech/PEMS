@@ -74,6 +74,87 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
     },
+    "list": {
+      "inventory-low-stock": {
+        "title": { "en": "Low stock lines", "fa": "اقلام کم‌موجودی" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 320 },
+        "columns": [
+          { "key": "warehouse", "width": 140 },
+          { "key": "onHandQuantity", "header": { "en": "On hand", "fa": "موجودی" } },
+          { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
+          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 140 }
+        ],
+        "width": 120,
+        "args": { "id": "low-stock", "idField": "materialStockId" },
+        "rows": {
+          "fields": ["warehouse", "on-hand-quantity", "reserved-quantity", "reorder-point"],
+          "as": {
+            "warehouse": "warehouseText",
+            "warehouseId": "warehouse",
+            "onHandQuantity": "on-hand-quantity",
+            "reservedQuantity": "reserved-quantity",
+            "reorderPoint": "reorder-point",
+            "materialStockId": "id"
+          },
+          "orderBy": [{ "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
+          "where": { "is-active": true, "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" },
+          "lookups": { "warehouseText": "warehouse.Code" },
+          "computed": [{ "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
+          "limit": 10
+        }
+      },
+      "material-item-stocks": {
+        "title": { "en": "Stock by warehouse", "fa": "موجودی به تفکیک انبار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "warehouseCode", "width": 120 },
+          { "key": "locationCode", "header": { "en": "Location", "fa": "محل" }, "width": 120 },
+          { "key": "onHand", "header": { "en": "On hand", "fa": "موجودی" } },
+          { "key": "reserved", "header": { "en": "Reserved", "fa": "رزرو" } },
+          { "key": "available", "header": { "en": "Available", "fa": "در دسترس" }, "type": "number" },
+          { "key": "minimum", "width": 100 },
+          { "key": "maximum", "width": 100 },
+          { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه سفارش" }, "width": 120 },
+          "status"
+        ],
+        "width": 110,
+        "args": { "id": "stocks", "idField": "materialStockId" },
+        "rows": {
+          "title": { "en": "Stock of a material", "fa": "موجودی یک ماده" },
+          "permission": "MaterialItem.View",
+          "fields": [
+            "id",
+            "on-hand-quantity",
+            "reserved-quantity",
+            "minimum-quantity",
+            "maximum-quantity",
+            "reorder-point",
+            { "name": "warehouse", "hidden": true },
+            { "name": "storage-location", "hidden": true }
+          ],
+          "where": { "material-item": "param:materialItemId", "is-active": true },
+          "sort": ["id"],
+          "lookups": { "warehouseCode": "warehouse.Code", "locationCode": "storage-location.Code" },
+          "computed": [
+            { "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" },
+            {
+              "name": "status",
+              "expression": "row['on-hand-quantity'] <= 0 ? 'out' : (row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point'] ? 'low' : 'ok')",
+              "texts": { "out": { "fa": "Out of stock", "en": "Out of stock" }, "low": { "fa": "Low", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
+            }
+          ],
+          "as": {
+            "materialStockId": "id",
+            "onHand": "on-hand-quantity",
+            "reserved": "reserved-quantity",
+            "minimum": "minimum-quantity",
+            "maximum": "maximum-quantity",
+            "reorderPoint": "reorder-point"
+          }
+        }
+      }
+    },
     "form": {
       "material-stock-receive": {
         "title": { "en": "Receive stock", "fa": "دریافت کالا" },
@@ -275,50 +356,6 @@
           { "name": "quantity", "label": { "en": "Quantity", "fa": "مقدار" }, "kind": "number", "required": true },
           { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
         ]
-      }
-    },
-    "sources": {
-      "material-item-stocks": {
-        "version": 1,
-        "title": { "en": "Stock of a material", "fa": "موجودی یک ماده" },
-        "description": { "en": "Stock of a material", "fa": "موجودی یک ماده" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "MaterialItem.View",
-          "parameters": {
-            "recordType": "warehouse.stock",
-            "fields": [
-              "id",
-              "on-hand-quantity",
-              "reserved-quantity",
-              "minimum-quantity",
-              "maximum-quantity",
-              "reorder-point",
-              { "name": "warehouse", "hidden": true },
-              { "name": "storage-location", "hidden": true }
-            ],
-            "where": { "material-item": "param:materialItemId", "is-active": true },
-            "sort": ["id"],
-            "lookups": [{ "name": "warehouseCode", "field": "warehouse", "label": "Code" }, { "name": "locationCode", "field": "storage-location", "label": "Code" }],
-            "computed": [
-              { "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" },
-              {
-                "name": "status",
-                "expression": "row['on-hand-quantity'] <= 0 ? 'out' : (row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point'] ? 'low' : 'ok')",
-                "texts": { "out": { "fa": "Out of stock", "en": "Out of stock" }, "low": { "fa": "Low", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
-              }
-            ],
-            "as": {
-              "materialStockId": "id",
-              "onHand": "on-hand-quantity",
-              "reserved": "reserved-quantity",
-              "minimum": "minimum-quantity",
-              "maximum": "maximum-quantity",
-              "reorderPoint": "reorder-point"
-            }
-          }
-        }
       }
     }
   }

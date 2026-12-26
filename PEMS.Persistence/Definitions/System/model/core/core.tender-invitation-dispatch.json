@@ -63,36 +63,51 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
       "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
     },
-    "sources": {
+    "list": {
       "tender-invitation-log": {
-        "version": 1,
-        "title": { "fa": "ایمیل‌های دعوت", "en": "Invitation emails" },
-        "description": { "fa": "ایمیل‌های دعوت", "en": "Invitation emails" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Invitation emails", "fa": "ایمیل‌های دعوت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "vendorName", "width": 200, "sortable": false, "filterable": false },
+          { "key": "toAddress", "width": 220, "sortable": false, "filterable": false },
+          { "key": "status", "width": 110, "sortable": false, "filterable": false, "header": null },
+          { "key": "attempts", "width": 90, "sortable": false, "filterable": false },
+          { "key": "queuedBy", "width": 140, "sortable": false, "filterable": false },
+          { "key": "queuedAt", "sortable": false, "filterable": false },
+          { "key": "sentAt", "sortable": false, "filterable": false },
+          { "key": "lastError", "width": 220, "sortable": false, "filterable": false }
+        ],
+        "width": 170,
+        "buttons": [
+          {
+            "key": "resend",
+            "label": { "en": "Resend", "fa": "ارسال مجدد" },
+            "url": "/f/tender-send-invitations?tenderId={{params.id}}&vendorIds={vendorId}",
+            "showWhen": "row.canResend == true"
+          }
+        ],
+        "buttonsWidth": 360,
+        "args": { "id": "invitation-log", "idField": "id" },
+        "rows": {
           "permission": "Tender.View",
-          "parameters": {
-            "recordType": "core.tender-invitation-dispatch",
-            "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
-            "where": { "tender": "param:id" },
-            "sort": ["-queued-at", "-id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }, { "name": "tenderStatus", "field": "tender", "label": "tender-status" }],
-            "computed": [
-              {
-                "name": "canResend",
-                "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
-              }
-            ],
-            "as": {
-              "toAddress": "to-address",
-              "status": "dispatch-status",
-              "queuedBy": "queued-by",
-              "queuedAt": "queued-at",
-              "sentAt": "sent-at",
-              "lastError": "last-error",
-              "vendorId": "vendor"
+          "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
+          "where": { "tender": "param:id" },
+          "sort": ["-queued-at", "-id"],
+          "lookups": { "vendorName": "vendor.Name", "tenderStatus": "tender.tender-status" },
+          "computed": [
+            {
+              "name": "canResend",
+              "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
             }
+          ],
+          "as": {
+            "toAddress": "to-address",
+            "status": "dispatch-status",
+            "queuedBy": "queued-by",
+            "queuedAt": "queued-at",
+            "sentAt": "sent-at",
+            "lastError": "last-error",
+            "vendorId": "vendor"
           }
         }
       }

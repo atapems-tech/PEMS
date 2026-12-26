@@ -7,108 +7,51 @@
     "fa": "مورد تحویل شیفت",
     "en": "Item of a shift handover"
   },
-  "description": { "en": "The items of a shift handover: what each one points to.", "fa": "اقلام یک تحویل شیفت: هرکدام به چه چیزی اشاره دارد." },
+  "description": {
+    "en": "The items of a shift handover: what each one points to.",
+    "fa": "اقلام یک تحویل شیفت: هرکدام به چه چیزی اشاره دارد."
+  },
   "payload": {
-    "model": {
-      "module": "work",
-      "slug": "shift-handover-item",
-      "titleField": "description"
-    },
+    "model": { "module": "work", "slug": "shift-handover-item", "titleField": "description" },
     "storage": {
       "adopt": {
         "entity": "ShiftHandoverItem",
-        "table": {
-          "name": "ShiftHandoverItems",
-          "key": "ShiftHandoverItemId"
-        },
+        "table": { "name": "ShiftHandoverItems", "key": "ShiftHandoverItemId" },
         "write": true,
-        "columns": {
-          "handover": "ShiftHandoverId",
-          "item-type": "ItemType",
-          "reference-type": "ReferenceType",
-          "reference": "ReferenceId",
-          "description": "Description"
-        },
-        "system": {
-          "is-active": null,
-          "created-at": null,
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "columns": { "handover": "ShiftHandoverId", "item-type": "ItemType", "reference-type": "ReferenceType", "reference": "ReferenceId", "description": "Description" },
+        "system": { "is-active": null, "created-at": null, "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "handover",
-        "type": "lookup",
-        "title": {
-          "fa": "تحویل شیفت",
-          "en": "Handover"
-        },
-        "target": "work.shift-handover",
-        "required": true
-      },
-      {
-        "slug": "item-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع",
-          "en": "Type"
-        },
-        "multiline": true,
-        "required": true
-      },
-      {
-        "slug": "reference-type",
-        "type": "text",
-        "title": {
-          "fa": "نوع مرجع",
-          "en": "Reference type"
-        },
-        "multiline": true
-      },
-      {
-        "slug": "reference",
-        "type": "number",
-        "title": {
-          "fa": "مرجع",
-          "en": "Reference"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "fa": "شرح",
-          "en": "Description"
-        },
-        "multiline": true,
-        "required": true
-      }
+      { "slug": "handover", "type": "lookup", "title": { "fa": "تحویل شیفت", "en": "Handover" }, "target": "work.shift-handover", "required": true },
+      { "slug": "item-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "multiline": true, "required": true },
+      { "slug": "reference-type", "type": "text", "title": { "fa": "نوع مرجع", "en": "Reference type" }, "multiline": true },
+      { "slug": "reference", "type": "number", "title": { "fa": "مرجع", "en": "Reference" } },
+      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "required": true }
     ],
     "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ],
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          {
-            "permission": "ShiftHandover.View"
-          }
-        ]
-      },
+      "everyone": ["read", "create"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "ShiftHandover.View" }] },
       "gates": { "create": { "permission": "ShiftHandover.Prepare" } }
+    },
+    "list": {
+      "shift-handover-items": {
+        "title": { "en": "Carried items", "fa": "اقلام منتقل‌شده" },
+        "table": "def:related-table",
+        "columns": [
+          "itemType",
+          { "key": "referenceType", "header": { "en": "Reference", "fa": "مرجع" } },
+          { "key": "referenceId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80 },
+          { "key": "description", "width": 400 }
+        ],
+        "width": 120,
+        "args": { "id": "items", "idField": "shiftHandoverItemId" },
+        "rows": {
+          "fields": ["handover", "item-type", "reference-type", "reference", "description"],
+          "as": { "shiftHandoverId": "handover", "itemType": "item-type", "referenceType": "reference-type", "referenceId": "reference", "shiftHandoverItemId": "id" }
+        }
+      }
     }
   }
 }

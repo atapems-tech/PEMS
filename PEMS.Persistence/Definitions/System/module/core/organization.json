@@ -35,14 +35,10 @@
         "organization.team-member"
       ],
       "screens": [
-        "core.departments",
-        "core.disciplines",
         "core.employee-details",
         "core.employees",
-        "core.organization-chart",
         "core.organization-import",
-        "core.organization-issues",
-        "core.organization-positions"
+        "core.organization-issues"
       ]
     },
     "seed": {

@@ -69,7 +69,7 @@ public sealed class EveryModelEditedTests
             var fields = before["fields"]!.AsArray().OfType<JsonObject>().ToList();
             await SavedAsTheyAreAsync(fields);
             await TryAsync("new field", () => _designer.SaveModelFieldAsync(Reference, null, "trial-word", "Trial word", "واژه آزمایشی", "text", "50", null, null, null, null, null, null, null, null, null, null, User));
-            if ((before["list"] as JsonObject)?.FirstOrDefault(l => (l.Value as JsonObject)?["columns"] is JsonArray) is { Key: { } list })
+            foreach (var (list, _) in (before["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray))
             {
                 var (added, error) = await _studio.AddLineAsync(_stored, $"/list/{list}/columns", "trial-word", User);
                 if (error?.Contains("in a way of its own", StringComparison.Ordinal) != true) await TryAsync("column", () => Task.FromResult((added, error)));   // a report over several models
@@ -120,6 +120,20 @@ public sealed class EveryModelEditedTests
                 }
         }
 
+        /// <summary>A list shows the new column under its title, and its rows give the value.</summary>
+        public async Task ShownByTheListsAsync()
+        {
+            var stored = await StoredAsync();
+            var made = DefinitionSections.Expand(kind, key, stored).Definitions.ToLookup(d => d.Pointer);
+            foreach (var (list, entry) in (stored["list"] as JsonObject ?? []).Where(l => (l.Value as JsonObject)?["columns"] is JsonArray columns && columns.Any(c => DefinitionStudio.NameOf(c) == "trial-word")))
+            {
+                var given = made[$"/list/{list}"].ToList();
+                var page = given.Single(d => d.Kind is "page" or "component").PayloadJson;
+                var rows = (entry!["rows"] as JsonObject)?["fields"] is JsonArray ? given.Where(d => d.Kind == "data-source").Any(d => d.PayloadJson.Contains("\"trial-word\"", StringComparison.Ordinal)) : true;
+                if (rows && Regex.IsMatch(page, "\"key\":\"trial-word\",\"header\":\\{[^}]*\"Trial word\"")) Done.Add("list shows"); else Refused.Add($"{kind} {key}, list {list} does not show the new column: {page}");
+            }
+        }
+
         /// <summary>A plain field that nothing else in the model needs in its type.</summary>
         private static bool IsFree(JsonObject model, JsonObject field)
         {
@@ -151,7 +165,7 @@ public sealed class EveryModelEditedTests
             await change(editor);
             await editor.PublishAsync("published");
             if (!(await editor.StoredAsync()).ToJsonString().Contains($"\"{added}\"", StringComparison.Ordinal)) refused.Add($"{kind} {key}: '{added}' is not there after the publish.");
-            if (kind == "model") await editor.SavedByTheFormsAsync();
+            if (kind == "model") { await editor.SavedByTheFormsAsync(); await editor.ShownByTheListsAsync(); }
             refused.AddRange(editor.Refused);
             foreach (var what in editor.Done) done[what] = done.GetValueOrDefault(what) + 1;
         }
@@ -164,7 +178,7 @@ public sealed class EveryModelEditedTests
         var done = new Dictionary<string, int>();
         var refused = await EditAsync("model", e => e.ModelAsync(), "trial-word", done);
         Assert.True(refused.Count == 0, $"{string.Join(", ", done)}\n{refused.Count} refused\n{string.Join('\n', refused)}");
-        Assert.True(done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 20 && done["form saves"] > 100, string.Join(", ", done));   // it tried what it says
+        Assert.True(done["published"] > 390 && done["field as it is"] > 3500 && done["type"] > 100 && done["option"] > 90 && done["column"] > 70 && done["list shows"] == done["column"] && done["form saves"] > 140, string.Join(", ", done));   // it tried what it says
     }
 
     [Fact]

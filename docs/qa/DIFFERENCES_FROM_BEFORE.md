@@ -545,8 +545,12 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
 | GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
 | GE8 | Improvement | With drafts of two models open, neither could be published alone | One is published alone and the others stay drafts. When it needs another draft, the message says so | Every designer page |
-| GE9 | Limitation | - | The list of about 30 pages (contracts, work orders, equipment, store requisitions) stands on a page of its own, and the tab List does not change it yet | Model designer, List |
-| GE10 | Limitation | - | A new field cannot be shown in a form that writes a record of another model (11 forms, for example the notice to proceed of a contract) or saves with an action of its own; the designer says so | Model designer, Form |
+| GE9 | Improvement | The lists and forms of about 45 ERP pages (contracts, work orders, equipment, store requisitions and others) stood on pages of their own, and the designer did not change them | They stand in their model: the tabs List and Form change them, also beside a filter or tiles. Address, look and rights are the same | Model designer, List and Form |
+| GE10 | Limitation | - | A new field cannot be added in the tab Form to a form that does not save by itself what it shows: it writes a record of another model, or it runs steps of its own (110 of the 233 ERP forms, mostly decisions such as approve, issue or select the winner). The designer says so; the general editor changes the form and its steps | Model designer, Form |
+| GE11 | Improvement | The tab List did not say which page the users see | A link opens the page of the chosen list | Model designer, List |
+| GE12 | Improvement | These ERP pages belonged to no module, so they stayed in the menu when their module was switched off | They go with their module. As delivered, the menu is the same | Modules, side menu |
+| GE13 | Improvement | The code field of the forms of departments, disciplines, maintenance groups, material categories, storage locations, units and warehouses could not be changed in the designer, and an update stopped when a form had a field of the same name | It is changed like every other field, and an update never stops for it. The list of such conflicts on Database Update is gone | Model designer, Form; Database Update |
+| GE14 | Improvement | The columns and buttons of a table inside a page (for example the tasks of a work order) were changed only in the page, in the general editor | They are changed in the tab List of the model whose rows the table shows, for 168 tables. The pages look the same | Model designer, List; the pages with several lists |
 
 ## Lists and limits edited in the model (SCRUM-1420)
 

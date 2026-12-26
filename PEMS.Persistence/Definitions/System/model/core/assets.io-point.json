@@ -12,24 +12,14 @@
     "fa": "یک نقطه‌ی ورودی یا خروجی ابزار دقیق (جدول IOPoints)."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "io-point",
-      "titleField": "tag-number"
-    },
+    "model": { "module": "assets", "slug": "io-point", "titleField": "tag-number" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "IOPoints",
-          "key": "IOPointId"
-        },
+        "table": { "name": "IOPoints", "key": "IOPointId" },
         "columns": {
           "instrument": "InstrumentId",
           "tag-number": "TagNumber",
-          "io-type": {
-            "column": "IOType",
-            "empty": ""
-          },
+          "io-type": { "column": "IOType", "empty": "" },
           "channel": "Channel",
           "address": "Address",
           "description": "Description",
@@ -38,87 +28,56 @@
           "signal-type": "SignalType",
           "slot": "Slot"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        },
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
         "write": true
       }
     },
     "fields": [
-      {
-        "slug": "instrument",
-        "type": "lookup",
-        "title": {
-          "en": "Instrument",
-          "fa": "ابزار دقیق"
-        },
-        "target": "assets.instrument",
-        "required": true
-      },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "en": "Tag",
-          "fa": "تگ"
-        },
-        "required": true
-      },
-      {
-        "slug": "io-type",
-        "type": "text",
-        "title": {
-          "en": "IO type",
-          "fa": "نوع IO"
-        }
-      },
-      {
-        "slug": "channel",
-        "type": "text",
-        "title": {
-          "en": "Channel",
-          "fa": "کانال"
-        }
-      },
-      {
-        "slug": "address",
-        "type": "text",
-        "title": {
-          "en": "Address",
-          "fa": "آدرس"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        }
-      },
+      { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument", "required": true },
+      { "slug": "tag-number", "type": "text", "title": { "en": "Tag", "fa": "تگ" }, "required": true },
+      { "slug": "io-type", "type": "text", "title": { "en": "IO type", "fa": "نوع IO" } },
+      { "slug": "channel", "type": "text", "title": { "en": "Channel", "fa": "کانال" } },
+      { "slug": "address", "type": "text", "title": { "en": "Address", "fa": "آدرس" } },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "plc-name", "type": "text", "title": { "en": "PLC", "fa": "PLC" }, "multiline": true },
       { "slug": "rack", "type": "text", "title": { "en": "Rack", "fa": "رک" }, "multiline": true },
       { "slug": "signal-type", "type": "text", "title": { "en": "Signal type", "fa": "نوع سیگنال" }, "multiline": true },
       { "slug": "slot", "type": "text", "title": { "en": "Slot", "fa": "اسلات" }, "multiline": true }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "list": {
+      "instrument-io-points": {
+        "title": { "en": "IO points", "fa": "نقاط IO" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "tagNumber", "width": 130, "header": null },
+          "iOType",
+          { "key": "signalType", "header": { "en": "Signal", "fa": "سیگنال" } },
+          { "key": "pLCName", "width": 110 },
+          { "key": "rack", "width": 70 },
+          { "key": "slot", "width": 70 },
+          { "key": "channel", "width": 80 },
+          { "key": "address", "width": 110 },
+          { "key": "description", "width": 220, "header": null }
+        ],
+        "width": 100,
+        "args": { "id": "io-points", "idField": "iOPointId" },
+        "rows": {
+          "title": { "en": "Instrument IO points", "fa": "نقاط IO ابزار" },
+          "fields": ["instrument", "tag-number", "io-type", "signal-type", "plc-name", "rack", "slot", "channel", "address", "description", "is-active"],
+          "as": {
+            "instrumentId": "instrument",
+            "tagNumber": "tag-number",
+            "iOType": "io-type",
+            "signalType": "signal-type",
+            "pLCName": "plc-name",
+            "isActive": "is-active",
+            "iOPointId": "id"
+          },
+          "search": ["tag-number", "plc-name", "address", "description"],
+          "where": { "is-active": true }
+        }
+      }
     }
   }
 }

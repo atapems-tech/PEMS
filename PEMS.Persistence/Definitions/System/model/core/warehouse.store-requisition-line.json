@@ -84,26 +84,67 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
     },
-    "sources": {
+    "list": {
       "store-requisition-lines": {
-        "version": 1,
-        "title": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
-        "description": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "warehouse.store-requisition-line",
-            "fields": ["id", "requested-quantity", "approved-quantity", "issued-quantity", { "name": "material-item", "hidden": true }],
-            "where": { "store-requisition": "param:id", "is-active": true },
-            "sort": ["id"],
-            "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}" }],
-            "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
-            "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
+        "title": { "en": "Lines", "fa": "اقلام" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 320 },
+          { "key": "requested", "header": { "en": "Requested", "fa": "درخواستی" } },
+          { "key": "approved", "header": { "en": "Approved", "fa": "تأییدشده" } },
+          { "key": "issued", "header": { "en": "Issued", "fa": "تحویل‌شده" } },
+          { "key": "remaining", "header": { "en": "Remaining", "fa": "باقی‌مانده" }, "type": "number" }
+        ],
+        "width": 110,
+        "buttons": [
+          {
+            "key": "approve",
+            "label": { "en": "Set approved quantity", "fa": "تعیین مقدار تأییدشده" },
+            "url": "/f/store-requisition-set-approved?id={{params.id}}&lineId={id}&approved={raw.requested}"
           },
-          "permission": "StoreRequisition.View"
+          {
+            "key": "issue",
+            "label": { "en": "Issue this line", "fa": "تحویل این قلم" },
+            "url": "/f/store-requisition-issue-line?id={{params.id}}&lineId={id}&quantity={raw.remaining}"
+          }
+        ],
+        "buttonsWidth": 320,
+        "args": { "id": "lines", "idField": "id" },
+        "rows": {
+          "title": { "fa": "ردیف‌های درخواست کالا", "en": "Store requisition lines" },
+          "permission": "StoreRequisition.View",
+          "fields": ["id", "requested-quantity", "approved-quantity", "issued-quantity", { "name": "material-item", "hidden": true }],
+          "where": { "store-requisition": "param:id", "is-active": true },
+          "sort": ["id"],
+          "lookups": { "material": "material-item.{MaterialCode} - {Description}" },
+          "computed": [{ "name": "remaining", "expression": "max(0, coalesce(row['approved-quantity'], row['requested-quantity']) - row['issued-quantity'])" }],
+          "as": { "requested": "requested-quantity", "approved": "approved-quantity", "issued": "issued-quantity" }
         }
+      }
+    },
+    "form": {
+      "store-requisition-issue-line": {
+        "title": { "en": "Issue a line", "fa": "تحویل یک قلم" },
+        "submitLabel": { "en": "Issue", "fa": "تحویل" },
+        "fields": [
+          { "name": "id", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
+          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
+          { "name": "quantity", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "kind": "number", "required": true },
+          { "name": "reason", "label": { "en": "Reason", "fa": "دلیل" }, "maxLength": 500 }
+        ],
+        "columns": 1
       },
+      "store-requisition-set-approved": {
+        "title": { "en": "Set the approved quantity of a line", "fa": "تعیین مقدار تأییدشده‌ی یک قلم" },
+        "fields": [
+          { "name": "id", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "kind": "number", "required": true },
+          { "name": "lineId", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "kind": "number", "required": true },
+          { "name": "approved", "label": { "en": "Approved quantity", "fa": "مقدار تأییدشده" }, "kind": "number", "required": true }
+        ],
+        "columns": 1
+      }
+    },
+    "sources": {
       "store-requisition-materials": {
         "version": 1,
         "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
@@ -111,12 +152,7 @@
         "payload": {
           "kind": "provider",
           "provider": "record-options",
-          "parameters": {
-            "recordType": "warehouse.material-item",
-            "label": "{material-code} - {description}",
-            "order": "material-code",
-            "where": { "is-stock-item": true }
-          },
+          "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} - {description}", "order": "material-code", "where": { "is-stock-item": true } },
           "permission": "StoreRequisition.View"
         }
       }

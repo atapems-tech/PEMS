@@ -63,8 +63,7 @@
         "barcode.identity"
       ],
       "screens": [
-        "core.barcode-bulk",
-        "core.barcodes"
+        "core.barcode-bulk"
       ]
     },
     "forms": {

@@ -132,6 +132,61 @@
         "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
+    "list": {
+      "production-run-outputs": {
+        "title": { "en": "Outputs", "fa": "خروجی‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "material", "header": { "en": "Material", "fa": "ماده" } },
+          "batchNumber",
+          { "key": "quantity", "width": 100 },
+          { "key": "uom", "width": 70 },
+          { "key": "outputClassification", "header": { "en": "Class", "fa": "طبقه‌بندی" }, "width": 120 },
+          { "key": "postedToInventory", "header": { "en": "Posted", "fa": "ارسال‌شده" }, "width": 90, "type": "bool" },
+          { "key": "employee", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "transactionDate", "width": 130, "type": "date" }
+        ],
+        "width": 140,
+        "buttons": [
+          {
+            "key": "post",
+            "label": { "en": "Post to inventory", "fa": "ارسال به موجودی" },
+            "url": "/f/production-run-post-output?productionOutputId={id}&productionRunId={{params.id}}"
+          },
+          { "key": "batch", "label": { "en": "Batch", "fa": "بچ" }, "url": "/p/production-batch-details?id={raw.productionBatchId}" }
+        ],
+        "args": { "id": "outputs", "idField": "productionOutputId" },
+        "rows": {
+          "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
+          "parameters": {
+            "fields": ["run", "material", "batch", "quantity", "uom", "classification", "inventory-transaction", "employee", "transaction-date", "notes"],
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "productionBatchId": "batch",
+              "uomId": "uom",
+              "outputClassification": "classification",
+              "inventoryTransactionId": "inventory-transaction",
+              "employeeId": "employee",
+              "transactionDate": "transaction-date",
+              "productionOutputId": "id"
+            },
+            "sort": ["-id"],
+            "lookups": [
+              { "name": "materialText", "field": "material", "label": "MaterialCode" },
+              { "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" },
+              { "name": "uomText", "field": "uom", "label": "Code" },
+              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
+            ],
+            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+            "permission": "Production.View"
+          }
+        }
+      }
+    },
     "form": {
       "production-run-record-output": {
         "title": { "en": "Record an output", "fa": "ثبت خروجی" },

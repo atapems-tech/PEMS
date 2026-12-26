@@ -12,21 +12,11 @@
     "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
   },
   "payload": {
-    "screen": {
-      "module": "core",
-      "slug": "production-run-details",
-      "origin": {
-        "kind": "page",
-        "key": "production-run-details"
-      }
-    },
+    "screen": { "module": "core", "slug": "production-run-details", "origin": { "kind": "page", "key": "production-run-details" } },
     "pages": {
       "production-run-details": {
         "version": 1,
-        "title": {
-          "en": "Production run",
-          "fa": "اجرای تولید"
-        },
+        "title": { "en": "Production run", "fa": "اجرای تولید" },
         "description": {
           "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
           "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
@@ -42,130 +32,25 @@
                 "inputs": {
                   "id": "production-run-record",
                   "fields": [
-                    {
-                      "key": "runNumber",
-                      "label": {
-                        "en": "Run",
-                        "fa": "اجرا"
-                      }
-                    },
-                    {
-                      "key": "orderNumber",
-                      "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}",
-                      "label": {
-                        "en": "Order",
-                        "fa": "سفارش"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "label": {
-                        "en": "Status",
-                        "fa": "وضعیت"
-                      }
-                    },
-                    {
-                      "key": "startDate",
-                      "label": {
-                        "en": "Start",
-                        "fa": "شروع"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "endDate",
-                      "label": {
-                        "en": "End",
-                        "fa": "پایان"
-                      },
-                      "type": "date"
-                    },
-                    {
-                      "key": "workCenter",
-                      "label": {
-                        "en": "Work center",
-                        "fa": "مرکز کار"
-                      }
-                    },
-                    {
-                      "key": "equipment",
-                      "label": {
-                        "en": "Equipment",
-                        "fa": "تجهیز"
-                      }
-                    },
-                    {
-                      "key": "operator",
-                      "label": {
-                        "en": "Operator",
-                        "fa": "اپراتور"
-                      }
-                    },
-                    {
-                      "key": "shift",
-                      "label": {
-                        "en": "Shift",
-                        "fa": "شیفت"
-                      }
-                    },
-                    {
-                      "key": "holdReason",
-                      "label": {
-                        "en": "Hold reason",
-                        "fa": "دلیل تعلیق"
-                      }
-                    },
-                    {
-                      "key": "notes",
-                      "label": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      }
-                    },
-                    {
-                      "key": "reconciliationNote",
-                      "label": {
-                        "en": "Reconciliation",
-                        "fa": "تطبیق"
-                      }
-                    },
-                    {
-                      "key": "totalInput",
-                      "label": {
-                        "en": "Total input",
-                        "fa": "جمع ورودی"
-                      }
-                    },
-                    {
-                      "key": "totalOutput",
-                      "label": {
-                        "en": "Total output",
-                        "fa": "جمع خروجی"
-                      }
-                    },
-                    {
-                      "key": "totalLoss",
-                      "label": {
-                        "en": "Total loss",
-                        "fa": "جمع افت"
-                      }
-                    },
-                    {
-                      "key": "difference",
-                      "label": {
-                        "en": "Difference",
-                        "fa": "اختلاف"
-                      }
-                    }
+                    { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
+                    { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
+                    { "key": "status", "label": { "en": "Status", "fa": "وضعیت" } },
+                    { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
+                    { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                    { "key": "workCenter", "label": { "en": "Work center", "fa": "مرکز کار" } },
+                    { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" } },
+                    { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
+                    { "key": "shift", "label": { "en": "Shift", "fa": "شیفت" } },
+                    { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                    { "key": "notes", "label": { "en": "Notes", "fa": "یادداشت" } },
+                    { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
+                    { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
+                    { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
+                    { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
+                    { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
                   ]
                 },
-                "bindings": {
-                  "record": {
-                    "source": "/d/production-run-head",
-                    "idField": "id",
-                    "id": "{{params.id}}"
-                  }
-                }
+                "bindings": { "record": { "source": "/d/production-run-head", "idField": "id", "id": "{{params.id}}" } }
               },
               {
                 "id": "actions",
@@ -173,497 +58,31 @@
                 "inputs": {
                   "id": "actions",
                   "blocks": [
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-start?id={{params.id}}",
-                      "text": {
-                        "en": "Start",
-                        "fa": "شروع"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-pause?id={{params.id}}",
-                      "text": {
-                        "en": "Pause",
-                        "fa": "توقف موقت"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-resume?id={{params.id}}",
-                      "text": {
-                        "en": "Resume",
-                        "fa": "ازسرگیری"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-hold?id={{params.id}}",
-                      "text": {
-                        "en": "Hold",
-                        "fa": "تعلیق"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-complete?id={{params.id}}",
-                      "text": {
-                        "en": "Complete",
-                        "fa": "تکمیل"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-cancel?id={{params.id}}",
-                      "text": {
-                        "en": "Cancel",
-                        "fa": "لغو"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-record-input?productionRunId={{params.id}}",
-                      "text": {
-                        "en": "Record an input",
-                        "fa": "ثبت ورودی"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-record-output?productionRunId={{params.id}}",
-                      "text": {
-                        "en": "Record an output",
-                        "fa": "ثبت خروجی"
-                      }
-                    },
-                    {
-                      "type": "link",
-                      "href": "/f/production-run-record-loss?productionRunId={{params.id}}",
-                      "text": {
-                        "en": "Record a loss",
-                        "fa": "ثبت افت"
-                      }
-                    }
+                    { "type": "link", "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" } },
+                    { "type": "link", "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" } },
+                    { "type": "link", "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
+                    { "type": "link", "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
+                    { "type": "link", "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
+                    { "type": "link", "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                    { "type": "link", "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
+                    { "type": "link", "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
+                    { "type": "link", "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
                   ]
                 }
               },
-              {
-                "id": "inputs",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "inputs",
-                  "title": {
-                    "en": "Inputs",
-                    "fa": "ورودی‌ها"
-                  },
-                  "url": "/d/production-run-inputs?f.productionRunId=eq:{{params.id|url}}",
-                  "idField": "productionInputId",
-                  "columns": [
-                    {
-                      "key": "material",
-                      "header": {
-                        "en": "Material",
-                        "fa": "ماده"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "en": "Quantity",
-                        "fa": "مقدار"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "uom",
-                      "header": {
-                        "en": "Unit",
-                        "fa": "واحد"
-                      },
-                      "width": 70
-                    },
-                    {
-                      "key": "sourceBatch",
-                      "header": {
-                        "en": "Source batch",
-                        "fa": "بچ مبدأ"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "postedToInventory",
-                      "header": {
-                        "en": "Posted",
-                        "fa": "ارسال‌شده"
-                      },
-                      "width": 90,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "employee",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "transactionDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 130,
-                      "type": "date"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "post",
-                          "label": {
-                            "en": "Post to inventory",
-                            "fa": "ارسال به موجودی"
-                          },
-                          "url": "/f/production-run-post-input?productionInputId={id}&productionRunId={{params.id}}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "outputs",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "outputs",
-                  "title": {
-                    "en": "Outputs",
-                    "fa": "خروجی‌ها"
-                  },
-                  "url": "/d/production-run-outputs?f.productionRunId=eq:{{params.id|url}}",
-                  "idField": "productionOutputId",
-                  "columns": [
-                    {
-                      "key": "material",
-                      "header": {
-                        "en": "Material",
-                        "fa": "ماده"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "batchNumber",
-                      "header": {
-                        "en": "Batch",
-                        "fa": "بچ"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "en": "Quantity",
-                        "fa": "مقدار"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "uom",
-                      "header": {
-                        "en": "Unit",
-                        "fa": "واحد"
-                      },
-                      "width": 70
-                    },
-                    {
-                      "key": "outputClassification",
-                      "header": {
-                        "en": "Class",
-                        "fa": "طبقه‌بندی"
-                      },
-                      "width": 120
-                    },
-                    {
-                      "key": "postedToInventory",
-                      "header": {
-                        "en": "Posted",
-                        "fa": "ارسال‌شده"
-                      },
-                      "width": 90,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "employee",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "transactionDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 130,
-                      "type": "date"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 260,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "post",
-                          "label": {
-                            "en": "Post to inventory",
-                            "fa": "ارسال به موجودی"
-                          },
-                          "url": "/f/production-run-post-output?productionOutputId={id}&productionRunId={{params.id}}",
-                          "method": "get"
-                        },
-                        {
-                          "key": "batch",
-                          "label": {
-                            "en": "Batch",
-                            "fa": "بچ"
-                          },
-                          "url": "/p/production-batch-details?id={raw.productionBatchId}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "losses",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "losses",
-                  "title": {
-                    "en": "Losses",
-                    "fa": "افت‌ها"
-                  },
-                  "url": "/d/production-run-losses?f.productionRunId=eq:{{params.id|url}}",
-                  "idField": "productionLossId",
-                  "columns": [
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "en": "Quantity",
-                        "fa": "مقدار"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "uom",
-                      "header": {
-                        "en": "Unit",
-                        "fa": "واحد"
-                      },
-                      "width": 70
-                    },
-                    {
-                      "key": "lossCategory",
-                      "header": {
-                        "en": "Category",
-                        "fa": "دسته"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "employee",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "transactionDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 130,
-                      "type": "date"
-                    },
-                    {
-                      "key": "notes",
-                      "header": {
-                        "en": "Notes",
-                        "fa": "یادداشت"
-                      },
-                      "width": 240
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
-              {
-                "id": "events",
-                "component": "def:related-table",
-                "inputs": {
-                  "id": "events",
-                  "title": {
-                    "en": "Events",
-                    "fa": "رویدادها"
-                  },
-                  "url": "/d/production-run-events?f.productionRunId=eq:{{params.id|url}}",
-                  "idField": "productionEventId",
-                  "columns": [
-                    {
-                      "key": "eventDate",
-                      "header": {
-                        "en": "Date",
-                        "fa": "تاریخ"
-                      },
-                      "width": 140,
-                      "type": "date"
-                    },
-                    {
-                      "key": "eventType",
-                      "header": {
-                        "en": "Event",
-                        "fa": "رویداد"
-                      },
-                      "width": 140
-                    },
-                    {
-                      "key": "employee",
-                      "header": {
-                        "en": "By",
-                        "fa": "توسط"
-                      },
-                      "width": 150
-                    },
-                    {
-                      "key": "details",
-                      "header": {
-                        "en": "Details",
-                        "fa": "جزئیات"
-                      },
-                      "width": 320
-                    }
-                  ],
-                  "density": "compact"
-                }
-              },
+              { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+              { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+              { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+              { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
               {
                 "id": "h-variance",
                 "component": "content-blocks",
                 "inputs": {
                   "id": "h-variance",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "text": {
-                        "en": "Planned vs. actual variance",
-                        "fa": "واریانس مصرف برنامه در برابر واقعی"
-                      },
-                      "level": 3
-                    }
-                  ]
+                  "blocks": [{ "type": "heading", "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }]
                 }
               },
-              {
-                "id": "variance",
-                "component": "data-grid",
-                "inputs": {
-                  "id": "variance",
-                  "url": "/d/production-run-variance?f.id={{params.id|url}}",
-                  "idField": "materialCode",
-                  "columns": [
-                    {
-                      "key": "materialCode",
-                      "header": {
-                        "en": "Material",
-                        "fa": "کد ماده"
-                      },
-                      "width": 130
-                    },
-                    {
-                      "key": "materialName",
-                      "header": {
-                        "en": "Name",
-                        "fa": "نام ماده"
-                      },
-                      "width": 200
-                    },
-                    {
-                      "key": "unit",
-                      "width": 70
-                    },
-                    {
-                      "key": "plannedGrossQuantity",
-                      "header": {
-                        "en": "Planned",
-                        "fa": "برنامه‌ریزی‌شده"
-                      },
-                      "width": 120,
-                      "type": "number"
-                    },
-                    {
-                      "key": "actualInputQuantity",
-                      "header": {
-                        "en": "Actual",
-                        "fa": "واقعی"
-                      },
-                      "width": 120,
-                      "type": "number"
-                    },
-                    {
-                      "key": "varianceQuantity",
-                      "header": {
-                        "en": "Variance",
-                        "fa": "اختلاف"
-                      },
-                      "width": 110,
-                      "type": "number"
-                    },
-                    {
-                      "key": "variancePercent",
-                      "header": {
-                        "en": "Var %",
-                        "fa": "درصد اختلاف"
-                      },
-                      "width": 100,
-                      "type": "number"
-                    },
-                    {
-                      "key": "status",
-                      "width": 110,
-                      "labels": {
-                        "UnitMismatch": {
-                          "en": "Units differ",
-                          "fa": "واحد متفاوت"
-                        }
-                      }
-                    }
-                  ]
-                },
-                "settings": {
-                  "variant": "embedded",
-                  "density": "compact"
-                }
-              }
+              { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
             ]
           },
           "permission": "Production.View"
@@ -673,196 +92,25 @@
     "sources": {
       "production-materials": {
         "version": 1,
-        "title": {
-          "en": "Materials",
-          "fa": "مواد"
-        },
-        "description": {
-          "en": "Materials",
-          "fa": "مواد"
-        },
+        "title": { "en": "Materials", "fa": "مواد" },
+        "description": { "en": "Materials", "fa": "مواد" },
         "payload": {
           "kind": "provider",
           "provider": "record-options",
           "parameters": { "recordType": "warehouse.material-item", "label": "{material-code} {description}", "order": "material-code" }
         }
       },
-      "production-run-events": {
-        "version": 1,
-        "title": {
-          "en": "Production: Run events",
-          "fa": "تولید: Run events"
-        },
-        "description": {
-          "en": "Production: Run events",
-          "fa": "تولید: Run events"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "production.event",
-            "fields": ["run", "event-type", "event-date", "employee", "details"],
-            "as": {
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "eventType": "event-type",
-              "eventDate": "event-date",
-              "employeeId": "employee",
-              "productionEventId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": [{ "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }],
-            "permission": "Production.View"
-          }
-        }
-      },
-      "production-run-inputs": {
-        "version": 1,
-        "title": {
-          "en": "Production: Run inputs",
-          "fa": "تولید: Run inputs"
-        },
-        "description": {
-          "en": "Production: Run inputs",
-          "fa": "تولید: Run inputs"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "production.input",
-            "fields": ["run", "material", "quantity", "uom", "source-batch", "inventory-transaction", "employee", "transaction-date", "notes"],
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "uomId": "uom",
-              "sourceProductionBatchId": "source-batch",
-              "inventoryTransactionId": "inventory-transaction",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionInputId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": [
-              { "name": "materialText", "field": "material", "label": "MaterialCode" },
-              { "name": "uomText", "field": "uom", "label": "Code" },
-              { "name": "sourceBatch", "field": "source-batch", "label": "batch-number", "permission": "Production.View" },
-              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
-            ],
-            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View"
-          }
-        }
-      },
-      "production-run-losses": {
-        "version": 1,
-        "title": {
-          "en": "Production: Run losses",
-          "fa": "تولید: Run losses"
-        },
-        "description": {
-          "en": "Production: Run losses",
-          "fa": "تولید: Run losses"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "production.loss",
-            "fields": ["run", "quantity", "uom", "category", "employee", "transaction-date", "notes"],
-            "as": {
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "uomId": "uom",
-              "lossCategory": "category",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionLossId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": [{ "name": "uomText", "field": "uom", "label": "Code" }, { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }],
-            "permission": "Production.View"
-          }
-        }
-      },
-      "production-run-outputs": {
-        "version": 1,
-        "title": {
-          "en": "Production: Run outputs",
-          "fa": "تولید: Run outputs"
-        },
-        "description": {
-          "en": "Production: Run outputs",
-          "fa": "تولید: Run outputs"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "production.output",
-            "fields": ["run", "material", "batch", "quantity", "uom", "classification", "inventory-transaction", "employee", "transaction-date", "notes"],
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "productionBatchId": "batch",
-              "uomId": "uom",
-              "outputClassification": "classification",
-              "inventoryTransactionId": "inventory-transaction",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionOutputId": "id"
-            },
-            "sort": ["-id"],
-            "lookups": [
-              { "name": "materialText", "field": "material", "label": "MaterialCode" },
-              { "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" },
-              { "name": "uomText", "field": "uom", "label": "Code" },
-              { "name": "employeeText", "field": "employee", "label": "{FirstName} {LastName}" }
-            ],
-            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View"
-          }
-        }
-      },
       "production-uoms": {
         "version": 1,
-        "title": {
-          "en": "Units",
-          "fa": "Units"
-        },
-        "description": {
-          "en": "Units",
-          "fa": "Units"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.unit", "label": "code" }
-        }
+        "title": { "en": "Units", "fa": "Units" },
+        "description": { "en": "Units", "fa": "Units" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "warehouse.unit", "label": "code" } }
       },
       "production-warehouses": {
         "version": 1,
-        "title": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "description": {
-          "en": "Warehouses",
-          "fa": "انبارها"
-        },
-        "payload": {
-          "kind": "provider",
-          "provider": "record-options",
-          "parameters": { "recordType": "warehouse.warehouse", "label": "{code} {name}", "order": "code" }
-        }
+        "title": { "en": "Warehouses", "fa": "انبارها" },
+        "description": { "en": "Warehouses", "fa": "انبارها" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "warehouse.warehouse", "label": "{code} {name}", "order": "code" } }
       }
     }
   }

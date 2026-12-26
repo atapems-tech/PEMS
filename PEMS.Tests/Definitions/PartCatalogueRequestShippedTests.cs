@@ -166,10 +166,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void The_menu_shows_each_page_to_who_may_open_it_and_the_rights_come_from_the_module()
     {
-        static string? Right(string page) => (string?)(ShippedDefinitions.ContainerPayload("screen", "core." + page)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
-        Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("pc-requests"));
+        static string? Right(string kind, string key, string page) => (string?)(ShippedDefinitions.ContainerPayload(kind, key)["menu"]!["permission"] ?? ShippedDefinitions.Payload("page", page)["permission"]);
+        Assert.Equal("PartCatalogue.Create|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin", Right("model", "part-catalogue.request", "pc-requests"));
         Assert.All(ShippedDefinitions.ContainerPayload("screen", "core.pc-admin")["sources"]!.AsObject(), s => Assert.Equal("PartCatalogue.Admin", (string?)s.Value!["payload"]!["permission"]));   // the page follows what it shows
-        Assert.StartsWith("PartCatalogue.View|", Right("pc-report"));
+        Assert.StartsWith("PartCatalogue.View|", Right("screen", "core.pc-report", "pc-report"));
         var set = Module["permissions"]!["part-catalogue-access"]!["payload"]!;
         Assert.Equal(["Admin", "Approve", "Create", "Review", "View"], set["permissions"]!.AsArray().Select(p => p!["name"]!.GetValue<string>()["PartCatalogue.".Length..]).Order());
         List<string> Roles(string permission) => set["grants"]!.AsArray().Single(g => g!["permission"]!.GetValue<string>() == "PartCatalogue." + permission)!["roles"]!.AsArray().Select(r => r!.GetValue<string>()).ToList();

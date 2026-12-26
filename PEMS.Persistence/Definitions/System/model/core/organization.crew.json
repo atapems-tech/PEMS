@@ -40,6 +40,74 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] }
     },
+    "list": {
+      "crew-list": {
+        "title": { "en": "Crews", "fa": "گروه‌های کاری" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 420 },
+        "columns": [
+          { "key": "code", "width": 120, "header": null },
+          { "key": "name", "width": 220, "header": null },
+          { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" }, "width": 140 },
+          { "key": "memberCount", "header": { "en": "Members", "fa": "اعضا" }, "width": 90, "type": "number" },
+          { "key": "members", "header": { "en": "Active members", "fa": "اعضای فعال" }, "width": 420 }
+        ],
+        "buttons": [{ "key": "add", "label": { "en": "Add a member", "fa": "افزودن عضو" }, "url": "/f/crew-add-member?crewId={id}" }],
+        "buttonsWidth": 160,
+        "args": { "id": "crews", "idField": "id" },
+        "rows": {
+          "permission": "Crew.View",
+          "fields": ["code", "name", "work-order"],
+          "where": { "is-active": true },
+          "sort": ["name"],
+          "lookups": { "workOrderNumber": "work-order.WorkOrderNumber" },
+          "counts": [
+            { "name": "memberCount", "recordType": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
+            {
+              "name": "members",
+              "recordType": "organization.crew-member",
+              "parent": "crew",
+              "measure": "list",
+              "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+              "separator": ", ",
+              "where": { "is-active": true }
+            }
+          ],
+          "as": { "workOrder": "workOrderNumber" }
+        }
+      },
+      "work-order-crews": {
+        "title": { "en": "Work order crews", "fa": "خدمه‌ی دستورکار" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code", "width": 120, "header": null },
+          { "key": "name", "width": 220, "header": null },
+          { "key": "members", "width": 400, "header": { "en": "Members", "fa": "اعضا" } }
+        ],
+        "args": { "id": "crews", "idField": "id", "title": null },
+        "rows": {
+          "permission": "WorkOrder.View",
+          "parameters": {
+            "permission": "WorkOrder.View",
+            "fields": ["code", "name"],
+            "where": { "is-active": true, "work-order": "param:id" },
+            "sort": ["id"],
+            "counts": [
+              {
+                "name": "members",
+                "recordType": "organization.crew-member",
+                "permission": "WorkOrder.View",
+                "parent": "crew",
+                "measure": "list",
+                "text": "{employee.FirstName} {employee.LastName}",
+                "separator": ", ",
+                "where": { "is-active": true }
+              }
+            ]
+          }
+        }
+      }
+    },
     "form": {
       "crew-create": {
         "title": { "en": "New crew", "fa": "گروه جدید" },
@@ -97,38 +165,6 @@
             "label": "work-order-number",
             "order": "-created-at",
             "where": { "status": { "notIn": ["Closed"] } }
-          }
-        }
-      }
-    },
-    "sources": {
-      "crew-list": {
-        "version": 1,
-        "title": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "description": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "Crew.View",
-          "parameters": {
-            "recordType": "organization.crew",
-            "fields": ["code", "name", "work-order"],
-            "where": { "is-active": true },
-            "sort": ["name"],
-            "lookups": [{ "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber" }],
-            "counts": [
-              { "name": "memberCount", "recordType": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
-              {
-                "name": "members",
-                "recordType": "organization.crew-member",
-                "parent": "crew",
-                "measure": "list",
-                "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
-                "separator": ", ",
-                "where": { "is-active": true }
-              }
-            ],
-            "as": { "workOrder": "workOrderNumber" }
           }
         }
       }

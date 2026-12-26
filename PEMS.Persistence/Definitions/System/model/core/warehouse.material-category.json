@@ -12,11 +12,7 @@
     "fa": "درخت گروه‌های کالا، روی جدول MaterialCategories."
   },
   "payload": {
-    "model": {
-      "module": "warehouse",
-      "slug": "material-category",
-      "titleField": "name"
-    },
+    "model": { "module": "warehouse", "slug": "material-category", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "MaterialCategories", "key": "MaterialCategoryId" },
@@ -26,15 +22,154 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Code", "fa": "کد"}, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "توضیحات"}, "multiline": true },
-      { "slug": "parent-category", "type": "lookup", "title": {"en": "Parent category", "fa": "دسته‌ی والد"}, "target": "warehouse.material-category" }
+      { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "maxLength": 30, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true },
+      { "slug": "parent-category", "type": "lookup", "title": { "en": "Parent category", "fa": "دسته‌ی والد" }, "target": "warehouse.material-category" }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "gates": { "create": {"permission": "InventoryMasterData.Create"}, "edit": {"permission": "InventoryMasterData.Edit"} }
+      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
+    },
+    "list": {
+      "material-categories": {
+        "title": { "en": "Material categories", "fa": "دسته‌بندی‌های مواد" },
+        "description": { "en": "Material categories list (page definition)", "fa": "فهرست دسته‌بندی‌های مواد (تعریف صفحه)" },
+        "columns": [
+          { "key": "code", "width": 140, "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+          "isActive"
+        ],
+        "width": 100,
+        "buttons": ["edit", "toggle"],
+        "buttonsWidth": 280,
+        "new": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" },
+        "args": { "idField": "materialCategoryId" },
+        "rows": {
+          "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
+          "description": { "en": "The rows of the material categories grid", "fa": "ردیف‌های جدول دسته‌بندی‌های مواد" },
+          "as": { "parentCategoryId": "parent-category", "isActive": "is-active", "materialCategoryId": "id" },
+          "search": ["code", "name", "description"]
+        }
+      },
+      "material-categories-grid": {
+        "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 420 },
+        "columns": [
+          { "key": "code", "width": 140, "header": null },
+          { "key": "name", "width": 240, "header": null },
+          { "key": "description", "width": 300, "header": null },
+          { "key": "parentCategoryId", "header": { "en": "Parent", "fa": "والد" }, "type": "number" },
+          "isActive"
+        ],
+        "width": 100,
+        "buttons": [{ "key": "edit", "url": "/f/material-categories/{id}" }, { "key": "toggle", "url": "/a/material-categories-toggle" }],
+        "buttonsWidth": 280,
+        "args": { "id": "imd-categories", "idField": "materialCategoryId" }
+      }
+    },
+    "form": {
+      "material-categories": {
+        "name": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
+        "description": {
+          "en": "Create material category / Edit material category (one form, create and edit modes)",
+          "fa": "ایجاد دسته‌بندی مواد / ویرایش دسته‌بندی مواد (یک فرم، حالت ایجاد و ویرایش)"
+        },
+        "warnOnLeave": true,
+        "create": {
+          "openIn": "dialog",
+          "title": { "en": "New material category", "fa": "دسته‌بندی مواد جدید" },
+          "submitLabel": { "en": "Create", "fa": "ایجاد" },
+          "pageTitle": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
+          "save": {
+            "success": { "en": "Material category created.", "fa": "دسته‌بندی مواد ایجاد شد." },
+            "redirect": "/p/material-categories",
+            "handler": "record.create",
+            "gate": "create",
+            "map": { "code": "code", "name": "name", "parentCategoryId": "parent-category", "description": "description" },
+            "required": ["code", "name"],
+            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+          }
+        },
+        "edit": {
+          "title": { "en": "Edit material category", "fa": "ویرایش دسته‌بندی مواد" },
+          "fields": { "code": { "readOnly": true } },
+          "save": {
+            "title": { "en": "Edit material category", "fa": "ویرایش دسته‌بندی مواد" },
+            "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." },
+            "redirect": "/p/material-categories",
+            "handler": "record.update",
+            "parameters": {
+              "permission": "InventoryMasterData.Edit",
+              "map": { "name": "name", "parentCategoryId": "parent-category", "description": "description" },
+              "required": ["name"],
+              "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+            }
+          }
+        },
+        "fields": [
+          { "name": "code", "messages": { "required": { "en": "Code is required.", "fa": "کد الزامی است." } } },
+          { "name": "name", "maxLength": 100, "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
+          {
+            "name": "parentCategoryId",
+            "label": { "en": "Parent category", "fa": "دسته‌ی والد" },
+            "kind": "select",
+            "optionsFrom": "material-categories-parent-category-id-options"
+          },
+          { "name": "description", "kind": "textArea", "maxLength": 500 }
+        ],
+        "reads": {
+          "material-categories-parent-category-id-options": {
+            "title": { "en": "Parent category options", "fa": "گزینه‌های دسته‌ی والد" },
+            "description": { "en": "Choices for parent category", "fa": "گزینه‌ها برای دسته‌ی والد" },
+            "kind": "provider",
+            "provider": "record-options",
+            "label": "name"
+          }
+        }
+      }
+    },
+    "detail": {
+      "material-categories-details": {
+        "title": { "en": "Material categories details", "fa": "جزئیات دسته‌بندی‌های مواد" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "material-categories-record",
+          "url": "/d/material-categories-grid",
+          "idField": "materialCategoryId",
+          "fields": [
+            { "key": "code", "label": { "en": "Code", "fa": "کد" } },
+            { "key": "name", "label": { "en": "Name", "fa": "نام" } },
+            { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+            { "key": "parentCategoryId", "label": { "en": "Parent", "fa": "والد" }, "type": "number" },
+            { "key": "isActive", "label": { "en": "Active", "fa": "فعال" }, "type": "bool" }
+          ],
+          "backUrl": "/p/material-categories",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+          "editUrl": "/f/material-categories",
+          "editLabel": { "en": "Edit", "fa": "ویرایش" }
+        }
+      }
+    },
+    "actions": {
+      "material-categories-toggle": {
+        "version": 1,
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "description": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "payload": {
+          "kind": "handler",
+          "handler": "record.toggle",
+          "parameters": { "recordType": "warehouse.material-category", "permission": "InventoryMasterData.Edit" },
+          "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+          "redirect": "/p/material-categories"
+        }
+      }
     }
   }
 }

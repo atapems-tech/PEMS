@@ -146,58 +146,7 @@
               },
               {
                 "id": "counts",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 1,
-                  "height": 90,
-                  "variant": "collapsible"
-                },
-                "inputs": {
-                  "id": "work-orders-mine-counts",
-                  "url": "/d/work-order-counts",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "open",
-                      "width": 110,
-                      "type": "number",
-                      "href": "/p/work-orders-mine?status=Open",
-                      "header": {
-                        "en": "Open",
-                        "fa": "باز"
-                      }
-                    },
-                    {
-                      "key": "inProgress",
-                      "width": 130,
-                      "type": "number",
-                      "href": "/p/work-orders-mine?status=InProgress",
-                      "header": {
-                        "en": "In progress",
-                        "fa": "در حال انجام"
-                      }
-                    },
-                    {
-                      "key": "completed",
-                      "width": 130,
-                      "type": "number",
-                      "href": "/p/work-orders-mine?status=Completed",
-                      "header": {
-                        "en": "Completed",
-                        "fa": "تکمیل‌شده"
-                      }
-                    },
-                    {
-                      "key": "criticalOpen",
-                      "width": 140,
-                      "type": "number",
-                      "header": {
-                        "en": "Critical open",
-                        "fa": "بحرانی باز"
-                      }
-                    }
-                  ]
-                }
+                "component": "def:work-orders-mine-counts"
               },
               {
                 "id": "links",
@@ -226,101 +175,9 @@
               },
               {
                 "id": "list",
-                "component": "def:entity-list",
+                "component": "def:work-order-mine",
                 "inputs": {
-                  "id": "work-orders-mine",
-                  "url": "/d/work-order-mine?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}",
-                  "idField": "id",
-                  "viewsKey": "work-orders-mine",
-                  "columns": [
-                    {
-                      "key": "workOrderNumber",
-                      "width": 150,
-                      "header": {
-                        "en": "Work order number",
-                        "fa": "شماره دستور کار"
-                      }
-                    },
-                    {
-                      "key": "equipmentTag",
-                      "width": 150,
-                      "header": {
-                        "en": "Equipment Tag",
-                        "fa": "تگ تجهیز"
-                      }
-                    },
-                    {
-                      "key": "workOrderType",
-                      "width": 120,
-                      "header": {
-                        "en": "Work order type",
-                        "fa": "نوع دستور کار"
-                      }
-                    },
-                    {
-                      "key": "priority",
-                      "width": 100
-                    },
-                    {
-                      "key": "team",
-                      "width": 150,
-                      "header": {
-                        "en": "Team",
-                        "fa": "تیم"
-                      }
-                    },
-                    {
-                      "key": "employee",
-                      "width": 160,
-                      "header": {
-                        "en": "Employee",
-                        "fa": "کارمند"
-                      }
-                    },
-                    {
-                      "key": "assignedTo",
-                      "width": 140,
-                      "header": {
-                        "en": "Assigned To",
-                        "fa": "تخصیص‌یافته به"
-                      }
-                    },
-                    {
-                      "key": "status",
-                      "width": 120
-                    },
-                    {
-                      "key": "createdDate",
-                      "width": 140,
-                      "type": "date",
-                      "header": {
-                        "en": "Created Date",
-                        "fa": "تاریخ ایجاد"
-                      }
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "open",
-                          "url": "/WorkOrder/Details/{id}",
-                          "method": "get"
-                        }
-                      ]
-                    }
-                  ],
-                  "newUrl": "/f/work-order-create",
-                  "newLabel": {
-                    "en": "New work order",
-                    "fa": "دستورکار جدید"
-                  },
-                  "variant": "minimal",
-                  "fit": "viewport",
-                  "density": "compact"
+                  "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}"
                 }
               }
             ]
@@ -329,85 +186,6 @@
       }
     },
     "sources": {
-      "work-order-mine": {
-        "version": 1,
-        "title": {
-          "en": "My work orders",
-          "fa": "دستورکارهای من"
-        },
-        "description": {
-          "en": "My work orders",
-          "fa": "دستورکارهای من"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "permission": "WorkOrder.View",
-          "parameters": {
-            "recordType": "work.work-order",
-            "fields": [
-              "work-order-number",
-              "work-order-type",
-              "priority",
-              "status",
-              "assigned-to",
-              "created-at",
-              {
-                "name": "equipment",
-                "hidden": true
-              },
-              {
-                "name": "assigned-team",
-                "hidden": true
-              },
-              {
-                "name": "assigned-employee",
-                "hidden": true
-              }
-            ],
-            "where": {
-              "is-active": true,
-              "status": "param:status?",
-              "equipment": "param:equipmentId?",
-              "assigned-employee": "$userEmployee"
-            },
-            "sort": [
-              "-created-at"
-            ],
-            "search": [
-              "work-order-number",
-              "assigned-to",
-              "equipment.TagNumber"
-            ],
-            "lookups": [
-              {
-                "name": "equipmentTag",
-                "field": "equipment",
-                "label": "TagNumber",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "team",
-                "field": "assigned-team",
-                "label": "Name",
-                "labelAccess": "grid"
-              },
-              {
-                "name": "employee",
-                "field": "assigned-employee",
-                "label": "{FirstName} {LastName}",
-                "labelAccess": "grid"
-              }
-            ],
-            "as": {
-              "workOrderNumber": "work-order-number",
-              "workOrderType": "work-order-type",
-              "assignedTo": "assigned-to",
-              "createdDate": "created-at"
-            }
-          }
-        }
-      },
       "work-orders-mine-account": {
         "version": 1,
         "title": {

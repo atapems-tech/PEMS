@@ -12,11 +12,7 @@
     "fa": "گواهینامه‌هایی که یک کار می‌تواند از نفر بخواهد، روی جدول Certifications."
   },
   "payload": {
-    "model": {
-      "module": "maintenance",
-      "slug": "certification",
-      "titleField": "name"
-    },
+    "model": { "module": "maintenance", "slug": "certification", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "Certifications", "key": "CertificationId" },
@@ -26,16 +22,81 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": {"en": "Name", "fa": "نام"}, "maxLength": 150, "required": true },
-      { "slug": "discipline", "type": "lookup", "title": {"en": "Discipline", "fa": "دیسیپلین"}, "target": "organization.discipline" },
-      { "slug": "description", "type": "text", "title": {"en": "Description", "fa": "شرح"}, "multiline": true }
+      { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 150, "required": true },
+      { "slug": "discipline", "type": "lookup", "title": { "en": "Discipline", "fa": "دیسیپلین" }, "target": "organization.discipline" },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "MaintenanceMasterData.View"}] },
-      "gates": { "create": {"permission": "MaintenanceMasterData.Create"}, "edit": {"permission": "MaintenanceMasterData.Edit"} },
+      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
+    },
+    "list": {
+      "mmd-certifications": {
+        "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
+        "table": "data-grid",
+        "settings": { "pageSize": 15, "height": 360 },
+        "columns": [
+          { "key": "name", "width": 260, "header": null },
+          { "key": "detail", "header": { "en": "Details", "fa": "جزئیات" }, "width": 300 },
+          { "key": "isActive", "width": 80 }
+        ],
+        "buttons": [
+          {
+            "key": "toggle",
+            "label": { "en": "Toggle active", "fa": "تغییر فعال بودن" },
+            "url": "/f/mmd-toggle-certification-active?id={certificationId}",
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "g-certifications", "idField": "certificationId" },
+        "rows": {
+          "fields": ["name", "discipline", "is-active"],
+          "as": { "disciplineId": "discipline", "isActive": "is-active", "certificationId": "id" },
+          "search": ["name"],
+          "sort": ["name"],
+          "where": { "is-active": true },
+          "lookups": { "detail": "discipline.name" }
+        }
+      }
+    },
+    "form": {
+      "mmd-create-certification": {
+        "title": { "en": "Create certification", "fa": "ایجاد گواهینامه" },
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Certification created.", "fa": "گواهینامه ساخته شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+          "required": ["name"],
+          "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }]
+        },
+        "fields": [
+          { "name": "name", "maxLength": 500 },
+          { "name": "disciplineId", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "optionsFrom": "mmd-disciplines-choices" },
+          { "name": "description", "kind": "text", "maxLength": 500, "span": null }
+        ],
+        "columns": 1
+      },
+      "mmd-toggle-certification-active": {
+        "title": { "en": "Activate or deactivate certification", "fa": "فعال یا غیرفعال کردن گواهینامه" },
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": {
+          "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." },
+          "redirect": "/p/maintenance-master-data",
+          "handler": "record.toggle",
+          "parameters": { "permission": "MaintenanceMasterData.Edit" }
+        },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
+      }
     }
   }
 }

@@ -86,6 +86,137 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "WorkOrder.View" }] },
       "gates": { "add": { "permission": "WorkOrder.Edit" } }
     },
+    "form": {
+      "work-order-add-required-material": {
+        "title": { "en": "Add a required material", "fa": "افزودن متریال موردنیاز" },
+        "submitLabel": { "en": "Add a required material", "fa": "افزودن متریال موردنیاز" },
+        "save": {
+          "title": { "en": "Add required material", "fa": "افزودن متریال موردنیاز" },
+          "permission": "WorkOrder.Edit",
+          "success": { "en": "The required material was added.", "fa": "متریال موردنیاز اضافه شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "transaction": false,
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Add" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
+            },
+            {
+              "as": "item",
+              "handler": "record.read",
+              "parameters": {
+                "permission": "WorkOrder.Edit",
+                "match": { "id": "materialItemId" },
+                "where": { "is-active": true },
+                "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
+                "recordType": "warehouse.material-item"
+              },
+              "values": { "materialItemId": "field:materialItemId" }
+            },
+            {
+              "as": "material",
+              "handler": "record.create",
+              "parameters": {
+                "recordType": "work.work-order-material",
+                "gate": "add",
+                "map": { "workOrderId": "work-order", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },
+                "unique": [
+                  {
+                    "fields": ["work-order", "material-item"],
+                    "message": { "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.", "en": "This material is already a required material of this work order." }
+                  }
+                ]
+              },
+              "values": { "workOrderId": "field:workOrderId", "materialItemId": "field:materialItemId", "requiredQuantity": "field:requiredQuantity" }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": {
+                "recordType": "work.work-order",
+                "part": "RequiredMaterials",
+                "action": "Add",
+                "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}"
+              },
+              "values": {
+                "recordId": "field:workOrderId",
+                "recordRef": "field:materialItemId",
+                "materialItemId": "field:materialItemId",
+                "requiredQuantity": "field:requiredQuantity"
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          {
+            "name": "materialItemId",
+            "label": { "en": "Material", "fa": "متریال" },
+            "kind": "select",
+            "optionsFrom": "work-order-material-item-options-opts",
+            "searched": true,
+            "optionsArgs": { "id": "workOrderId" },
+            "required": true
+          },
+          { "name": "requiredQuantity", "label": { "en": "Quantity", "fa": "تعداد" }, "kind": "number", "required": true, "step": "0.001" }
+        ]
+      },
+      "work-order-set-supply-code": {
+        "title": { "en": "Supply code", "fa": "کد تامین" },
+        "submitLabel": { "en": "Supply code", "fa": "کد تامین" },
+        "save": {
+          "title": { "en": "Set the supply code of a material", "fa": "کد تأمین متریال" },
+          "permission": "WorkOrder.Edit",
+          "success": { "en": "The supply code was saved.", "fa": "کد تأمین ذخیره شد." },
+          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "transaction": false,
+          "steps": [
+            {
+              "handler": "phase.check",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Edit" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId" }
+            },
+            {
+              "as": "was",
+              "handler": "record.read",
+              "parameters": { "recordType": "work.work-order-material", "permission": "WorkOrder.Edit" },
+              "values": { "id": "field:workOrderMaterialId" }
+            },
+            {
+              "handler": "record.update",
+              "parameters": {
+                "recordType": "work.work-order-material",
+                "permission": "WorkOrder.Edit",
+                "map": { "supplyCode": "supply-code" },
+                "deny": [
+                  {
+                    "when": "row['work-order'] != number(values.workOrderId)",
+                    "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
+                  }
+                ]
+              },
+              "values": { "id": "field:workOrderMaterialId", "supplyCode": "field:supplyCode", "workOrderId": "field:workOrderId" }
+            },
+            {
+              "handler": "phase.record",
+              "parameters": { "recordType": "work.work-order", "part": "RequiredMaterials", "action": "Edit", "before": "SupplyCode={was}", "audit": "SupplyCode={supplyCode}" },
+              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code", "supplyCode": "field:supplyCode" }
+            }
+          ]
+        },
+        "fields": [
+          { "name": "workOrderId", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "required": true },
+          { "name": "workOrderMaterialId", "label": { "en": "Required material id", "fa": "شناسه متریال موردنیاز" }, "kind": "number", "required": true },
+          {
+            "name": "supplyCode",
+            "label": { "en": "Supply code", "fa": "کد تامین" },
+            "kind": "select",
+            "optionsFrom": "work.work-order-material.supply-code.options",
+            "required": true
+          }
+        ]
+      }
+    },
     "sources": {
       "work-order-intake-lines": {
         "version": 1,
@@ -149,7 +280,13 @@
               "intake": {
                 "model": "admin.workflow-task",
                 "fields": { "id": "id", "status": "status" },
-                "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+                "where": {
+                  "module": "warehouse",
+                  "model": "warehouse-intake",
+                  "record": "param:id",
+                  "status": { "notIn": ["completed", "cancelled"] },
+                  "closed-at": { "null": true }
+                },
                 "limit": 1
               },
               "lines": {

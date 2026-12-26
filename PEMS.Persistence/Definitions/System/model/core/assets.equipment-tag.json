@@ -12,145 +12,134 @@
     "fa": "شماره‌تگ یک تجهیز، همان‌گونه که نقشه‌ها و مدارک نامش را می‌برند."
   },
   "payload": {
-    "model": {
-      "module": "assets",
-      "slug": "equipment-tag",
-      "titleField": "tag-number"
-    },
+    "model": { "module": "assets", "slug": "equipment-tag", "titleField": "tag-number" },
     "storage": {
       "adopt": {
-        "table": {
-          "name": "EquipmentTags",
-          "key": "TagId"
-        },
+        "table": { "name": "EquipmentTags", "key": "TagId" },
         "write": true,
         "columns": {
           "equipment": "EquipmentId",
           "tag-number": "TagNumber",
-          "tag-type": {
-            "column": "TagType",
-            "empty": ""
-          },
+          "tag-type": { "column": "TagType", "empty": "" },
           "area": "Area",
           "service": "Service",
           "loop-number": "LoopNumber",
           "description": "Description"
         },
-        "system": {
-          "is-active": "IsActive",
-          "created-at": "CreatedDate",
-          "created-by": null,
-          "updated-at": null,
-          "updated-by": null
-        }
+        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
     "fields": [
-      {
-        "slug": "equipment",
-        "type": "lookup",
-        "title": {
-          "en": "Equipment",
-          "fa": "تجهیز"
-        },
-        "target": "assets.equipment"
-      },
-      {
-        "slug": "tag-number",
-        "type": "text",
-        "title": {
-          "en": "Tag",
-          "fa": "تگ"
-        },
-        "maxLength": 200
-      },
-      {
-        "slug": "tag-type",
-        "type": "text",
-        "title": {
-          "en": "Type",
-          "fa": "نوع"
-        },
-        "maxLength": 100
-      },
-      {
-        "slug": "area",
-        "type": "text",
-        "title": {
-          "en": "Area",
-          "fa": "ناحیه"
-        }
-      },
-      {
-        "slug": "service",
-        "type": "text",
-        "title": {
-          "en": "Service",
-          "fa": "سرویس"
-        }
-      },
-      {
-        "slug": "loop-number",
-        "type": "text",
-        "title": {
-          "en": "Loop number",
-          "fa": "شماره لوپ"
-        }
-      },
-      {
-        "slug": "description",
-        "type": "text",
-        "title": {
-          "en": "Description",
-          "fa": "شرح"
-        }
-      }
+      { "slug": "equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
+      { "slug": "tag-number", "type": "text", "title": { "en": "Tag", "fa": "تگ" }, "maxLength": 200 },
+      { "slug": "tag-type", "type": "text", "title": { "en": "Type", "fa": "نوع" }, "maxLength": 100 },
+      { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" } },
+      { "slug": "service", "type": "text", "title": { "en": "Service", "fa": "سرویس" } },
+      { "slug": "loop-number", "type": "text", "title": { "en": "Loop number", "fa": "شماره لوپ" } },
+      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } }
     ],
-    "access": {
-      "everyone": [
-        "read",
-        "create"
-      ],
-      "derivedOff": [
-        "read",
-        "create",
-        "edit",
-        "delete",
-        "export",
-        "toggle",
-        "transition"
-      ]
+    "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "form": {
+      "ai-tag-approve": {
+        "title": { "en": "Approve tag", "fa": "تأیید تگ" },
+        "name": { "en": "Approve an extracted tag", "fa": "تأیید تگ استخراج‌شده" },
+        "description": { "en": "Link an AI extracted tag to an equipment and approve it", "fa": "وصل کردن تگ استخراج‌شده به تجهیز و تأیید آن" },
+        "submitLabel": { "en": "Approve", "fa": "تأیید" },
+        "save": {
+          "permission": "AIExtraction.Approve",
+          "success": { "en": "Tag approved and linked to equipment.", "fa": "تگ تأیید و به تجهیز وصل شد." },
+          "redirect": "/p/ai-extraction-review?id={attachmentId}",
+          "steps": [
+            {
+              "as": "t",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "ai.extracted-tag",
+                "permission": "AIExtraction.Approve",
+                "match": { "id": "id" },
+                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+              },
+              "values": { "id": "field:extractedTagId" }
+            },
+            {
+              "as": "e",
+              "handler": "record.read",
+              "parameters": {
+                "recordType": "assets.equipment",
+                "permission": "AIExtraction.Approve",
+                "match": { "id": "id" },
+                "missing": { "en": "The selected equipment was not found.", "fa": "تجهیز انتخاب‌شده پیدا نشد." }
+              },
+              "values": { "id": "field:equipmentId" }
+            },
+            {
+              "as": "tag",
+              "handler": "record.save",
+              "parameters": {
+                "recordType": "assets.equipment-tag",
+                "key": ["tag-number"],
+                "keyWhere": { "is-active": true },
+                "onExisting": "keep",
+                "map": { "tagNumber": "tag-number", "equipment": "equipment", "tagType": "tag-type", "area": "area", "service": "service", "description": "description" }
+              },
+              "values": {
+                "tagNumber": "step:t.tag-number",
+                "equipment": "field:equipmentId",
+                "tagType": "step:t.tag-type",
+                "area": "step:t.area",
+                "service": "step:t.service",
+                "description": "step:t.description"
+              }
+            },
+            {
+              "handler": "record.update-where",
+              "parameters": {
+                "recordType": "ai.extracted-tag",
+                "permission": "AIExtraction.Approve",
+                "where": { "id": "param:id" },
+                "set": { "review-status": "'Approved'", "equipment": "values.equipment", "created-tag": "values.tag", "reviewed-by": "values.actor", "reviewed-at": "now()" }
+              },
+              "values": { "id": "field:extractedTagId", "equipment": "field:equipmentId", "tag": "step:tag.id", "actor": "context:employeeId" }
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "extractedTagId",
+            "label": { "en": "Extracted tag id", "fa": "شناسه تگ استخراج‌شده" },
+            "kind": "number",
+            "required": true,
+            "messages": { "required": { "en": "The tag is required.", "fa": "تگ الزامی است." } }
+          },
+          {
+            "name": "attachmentId",
+            "label": { "en": "File id", "fa": "شناسه فایل" },
+            "kind": "number",
+            "required": true,
+            "messages": { "required": { "en": "The file is required.", "fa": "فایل الزامی است." } }
+          },
+          {
+            "name": "equipmentId",
+            "label": { "en": "Equipment", "fa": "تجهیز" },
+            "kind": "select",
+            "required": true,
+            "span": 2,
+            "optionsFrom": "equipment-options",
+            "searched": true,
+            "messages": { "required": { "en": "Choose the equipment.", "fa": "تجهیز را انتخاب کنید." } }
+          }
+        ]
+      }
     },
     "search": {
       "type": "EquipmentTag",
-      "title": {
-        "en": "Equipment tags",
-        "fa": "تگ‌های تجهیز"
-      },
+      "title": { "en": "Equipment tags", "fa": "تگ‌های تجهیز" },
       "icon": "bi-tag",
-      "fields": [
-        "tag-number",
-        "tag-type",
-        "loop-number",
-        "service",
-        "area"
-      ],
-      "weights": [
-        1,
-        0.8,
-        0.7,
-        0.6,
-        0.5
-      ],
+      "fields": ["tag-number", "tag-type", "loop-number", "service", "area"],
+      "weights": [1, 0.8, 0.7, 0.6, 0.5],
       "label": "tag-number",
-      "subLabel": [
-        "tag-type",
-        "service",
-        "equipment.TagNumber"
-      ],
-      "url": [
-        "/Equipment/Details/{equipment}"
-      ],
+      "subLabel": ["tag-type", "service", "equipment.TagNumber"],
+      "url": ["/Equipment/Details/{equipment}"],
       "near": true
     }
   }

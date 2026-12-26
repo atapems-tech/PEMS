@@ -122,53 +122,9 @@
               },
               {
                 "id": "findings",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "component": "def:supply-audit-finding-grid",
                 "inputs": {
-                  "id": "supply-findings",
-                  "url": "/d/supply-audit-finding-grid?f.auditId={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "severityIdName",
-                      "header": {
-                        "fa": "شدت",
-                        "en": "Severity"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "actionOwner",
-                      "header": {
-                        "fa": "مسئول اقدام",
-                        "en": "Action owner"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "dueDate",
-                      "header": {
-                        "fa": "مهلت",
-                        "en": "Due date"
-                      },
-                      "width": 160,
-                      "type": "date"
-                    },
-                    {
-                      "key": "closed",
-                      "header": {
-                        "fa": "بسته‌شده",
-                        "en": "Closed"
-                      },
-                      "width": 160,
-                      "type": "bool"
-                    }
-                  ]
+                  "asked": "?f.auditId={{params.id|url}}"
                 }
               },
               {

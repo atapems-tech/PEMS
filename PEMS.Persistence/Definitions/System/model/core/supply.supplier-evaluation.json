@@ -205,6 +205,15 @@
             "isActive": "is-active"
           }
         }
+      },
+      "supply-stats-evaluations-by-level": {
+        "title": { "fa": "ارزیابی‌ها به تفکیک سطح", "en": "Evaluations by level" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 260 },
+        "columns": ["band", { "key": "count", "header": { "fa": "تعداد", "en": "Evaluations" }, "type": "number" }],
+        "width": 160,
+        "args": { "id": "supply-by-band", "idField": "band" },
+        "rows": { "description": null, "provider": "record-aggregate", "measures": [{ "name": "count", "fn": "count" }], "groupBy": "band" }
       }
     },
     "form": {
@@ -242,15 +251,6 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": { "recordType": "supply.supplier-evaluation", "measures": [{ "name": "count", "fn": "count" }, { "name": "average", "fn": "avg", "field": "total-score" }] }
-        }
-      },
-      "supply-stats-evaluations-by-level": {
-        "version": 1,
-        "title": { "fa": "ارزیابی‌ها به تفکیک سطح", "en": "Evaluations by level" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record-aggregate",
-          "parameters": { "recordType": "supply.supplier-evaluation", "measures": [{ "name": "count", "fn": "count" }], "groupBy": "band" }
         }
       }
     }

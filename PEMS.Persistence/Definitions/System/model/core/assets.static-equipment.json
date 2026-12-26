@@ -62,6 +62,30 @@
       ]
     },
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "list": {
+      "mechanical-equipment-static": {
+        "title": { "en": "Static equipment", "fa": "تجهیز ثابت" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "equipmentType", "width": 140 },
+          { "key": "volume", "width": 100, "type": null },
+          { "key": "designPressure", "type": null },
+          { "key": "designTemperature", "width": 130, "type": null },
+          "material",
+          { "key": "orientation", "width": 110 },
+          { "key": "codeStandard", "width": 150 },
+          { "key": "description", "width": 220, "header": null }
+        ],
+        "width": 120,
+        "args": { "id": "static", "idField": "id" },
+        "rows": {
+          "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
+          "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
+          "where": { "mechanical-equipment": "param:id", "is-active": true },
+          "as": { "equipmentType": "equipment-type", "designPressure": "design-pressure", "designTemperature": "design-temperature", "codeStandard": "code-standard" }
+        }
+      }
+    },
     "form": {
       "mechanical-equipment-classify-static": {
         "title": { "en": "Classify as static equipment", "fa": "ثبت زیررده Static" },
@@ -97,23 +121,6 @@
           { "name": "codeStandard", "label": { "en": "Code / standard", "fa": "کد / استاندارد" }, "maxLength": 200 },
           { "name": "description", "kind": "textArea", "span": null }
         ]
-      }
-    },
-    "sources": {
-      "mechanical-equipment-static": {
-        "version": 1,
-        "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
-        "description": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "assets.static-equipment",
-            "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
-            "where": { "mechanical-equipment": "param:id", "is-active": true },
-            "as": { "equipmentType": "equipment-type", "designPressure": "design-pressure", "designTemperature": "design-temperature", "codeStandard": "code-standard" }
-          }
-        }
       }
     }
   }

@@ -12,11 +12,7 @@
     "fa": "چگونگی ساخت یک محصول، روی جدول ProductionRecipes."
   },
   "payload": {
-    "model": {
-      "module": "production",
-      "slug": "recipe",
-      "titleField": "name"
-    },
+    "model": { "module": "production", "slug": "recipe", "titleField": "name" },
     "storage": {
       "adopt": {
         "table": { "name": "ProductionRecipes", "key": "ProductionRecipeId" },
@@ -37,8 +33,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": {"en": "Recipe code", "fa": "کد فرمول"}, "maxLength": 64, "required": true },
-      { "slug": "name", "type": "text", "title": {"en": "Recipe name", "fa": "نام فرمول"}, "maxLength": 200, "required": true },
+      { "slug": "code", "type": "text", "title": { "en": "Recipe code", "fa": "کد فرمول" }, "maxLength": 64, "required": true },
+      { "slug": "name", "type": "text", "title": { "en": "Recipe name", "fa": "نام فرمول" }, "maxLength": 200, "required": true },
       {
         "slug": "production-product",
         "type": "lookup",
@@ -46,8 +42,8 @@
         "target": "production.product",
         "requireActive": true
       },
-      { "slug": "product-code", "type": "text", "title": {"en": "Product code", "fa": "کد محصول"}, "maxLength": 64 },
-      { "slug": "product-name", "type": "text", "title": {"en": "Product name", "fa": "نام محصول"}, "maxLength": 200 },
+      { "slug": "product-code", "type": "text", "title": { "en": "Product code", "fa": "کد محصول" }, "maxLength": 64 },
+      { "slug": "product-name", "type": "text", "title": { "en": "Product name", "fa": "نام محصول" }, "maxLength": 200 },
       { "slug": "version-number", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1, "min": 1, "defaultInsteadOfRefuse": true },
       {
         "slug": "manufacturing-mode",
@@ -60,15 +56,165 @@
         ],
         "default": "Hybrid"
       },
-      { "slug": "base-output-quantity", "type": "decimal", "title": {"en": "Base output quantity", "fa": "مقدار پایه خروجی"}, "precision": 18, "scale": 4, "default": 1 },
-      { "slug": "base-output-unit", "type": "text", "title": {"en": "Base unit", "fa": "واحد پایه"}, "maxLength": 32, "default": "EA" },
-      { "slug": "notes", "type": "text", "title": {"en": "Notes", "fa": "یادداشت"}, "maxLength": 1000 }
+      {
+        "slug": "base-output-quantity",
+        "type": "decimal",
+        "title": { "en": "Base output quantity", "fa": "مقدار پایه خروجی" },
+        "precision": 18,
+        "scale": 4,
+        "default": 1
+      },
+      { "slug": "base-output-unit", "type": "text", "title": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 32, "default": "EA" },
+      { "slug": "notes", "type": "text", "title": { "en": "Notes", "fa": "یادداشت" }, "maxLength": 1000 }
     ],
     "access": {
       "everyone": ["read", "create"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{"permission": "Production.View"}] },
-      "gates": { "create": {"permission": "Production.Create"} }
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
+      "gates": { "create": { "permission": "Production.Create" } }
+    },
+    "list": {
+      "production-recipes": {
+        "title": { "en": "Production Recipes & BOM", "fa": "فرمول‌ها و BOM تولید" },
+        "description": { "en": "Production recipes and bill of materials (page definition)", "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)" },
+        "layout": "detail-page",
+        "permission": "Production.View",
+        "columns": [
+          { "key": "code", "width": 130, "header": null },
+          { "key": "name", "width": 220, "header": null },
+          { "key": "productCode", "header": { "en": "Product", "fa": "محصول" }, "width": 130 },
+          { "key": "versionNumber", "header": { "en": "Ver.", "fa": "نسخه" }, "width": 70 },
+          { "key": "manufacturingMode", "header": { "en": "Mode", "fa": "حالت" } },
+          { "key": "baseOutputQuantity", "header": { "en": "Base qty", "fa": "مقدار پایه" } },
+          { "key": "baseOutputUnit", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
+          { "key": "itemCount", "header": { "en": "Items", "fa": "اقلام" }, "width": 80, "type": "number" },
+          "status"
+        ],
+        "width": 100,
+        "buttons": [{ "key": "open", "url": "/p/production-recipe-details?id={id}" }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/production-recipes?f.mode={{params.mode|url}}&q={{params.search|url}}", "idField": "productionRecipeId" },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "component": "page-filters",
+              "inputs": {
+                "id": "production-recipe-filters",
+                "resetUrl": "/p/production-recipes",
+                "fields": [
+                  { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "kind": "select", "value": "{{params.mode}}" },
+                  { "name": "search", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.search}}" }
+                ]
+              },
+              "bindings": { "filterOptions": [{ "field": "mode", "source": "/d/production.recipe.manufacturing-mode.options", "valueField": "value" }] }
+            },
+            {
+              "id": "actions",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "actions",
+                "blocks": [
+                  { "type": "link", "href": "/f/production-recipe-create", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
+                  { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                  { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+                ]
+              }
+            },
+            { "id": "recipes", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+          ]
+        },
+        "rows": {
+          "key": "production-recipes",
+          "title": { "en": "Production recipes", "fa": "فرمول‌ها و BOM تولید" },
+          "description": { "en": "Production recipes and BOMs", "fa": "فرمول‌ها و لیست مواد تولید" },
+          "fields": ["code", "name", "product-code", "product-name", "version-number", "manufacturing-mode", "base-output-quantity", "base-output-unit", "is-active"],
+          "as": {
+            "productCode": "product-code",
+            "productName": "product-name",
+            "versionNumber": "version-number",
+            "manufacturingMode": "manufacturing-mode",
+            "baseOutputQuantity": "base-output-quantity",
+            "baseOutputUnit": "base-output-unit",
+            "isActive": "is-active",
+            "productionRecipeId": "id"
+          },
+          "search": ["code", "name", "product-code", "product-name"],
+          "sort": ["code", "-version-number"],
+          "where": { "manufacturing-mode": "param:mode?" },
+          "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }],
+          "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }]
+        }
+      }
+    },
+    "form": {
+      "production-recipe-create": {
+        "title": { "en": "New production recipe", "fa": "فرمول تولید جدید" },
+        "description": { "en": "Create a new production recipe or bill of materials", "fa": "ایجاد فرمول تولید یا لیست مواد (BOM) جدید" },
+        "submitLabel": { "en": "Create", "fa": "ایجاد" },
+        "save": {
+          "description": { "en": "Create a new production recipe / BOM", "fa": "ایجاد فرمول تولید / BOM جدید" },
+          "success": { "en": "The production recipe was created.", "fa": "فرمول تولید ایجاد شد." },
+          "redirect": "/p/production-recipes",
+          "handler": "record.create",
+          "gate": "create",
+          "map": {
+            "code": "code",
+            "name": "name",
+            "productionProductId": "production-product",
+            "productCode": "product-code",
+            "productName": "product-name",
+            "versionNumber": "version-number",
+            "manufacturingMode": "manufacturing-mode",
+            "baseOutputQuantity": "base-output-quantity",
+            "baseOutputUnit": "base-output-unit",
+            "notes": "notes"
+          },
+          "required": ["code", "name", "base-output-quantity"],
+          "unique": [
+            {
+              "fields": ["code", "version-number"],
+              "message": { "en": "A production recipe with this code and version already exists.", "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد." }
+            }
+          ],
+          "deny": [
+            {
+              "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",
+              "message": { "en": "Base output quantity must be greater than zero.", "fa": "مقدار پایه خروجی باید بیشتر از صفر باشد." }
+            }
+          ]
+        },
+        "fields": [
+          "code",
+          "name",
+          {
+            "name": "productionProductId",
+            "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" },
+            "kind": "select",
+            "optionsFrom": "production-product-choices"
+          },
+          { "name": "productCode", "label": { "en": "Product code", "fa": "کد محصول" }, "maxLength": 64 },
+          { "name": "productName", "label": { "en": "Product name", "fa": "نام محصول" }, "maxLength": 200 },
+          { "name": "versionNumber", "label": { "en": "Version", "fa": "نسخه" }, "kind": "number" },
+          {
+            "name": "manufacturingMode",
+            "label": { "en": "Manufacturing mode", "fa": "حالت تولید" },
+            "kind": "select",
+            "optionsFrom": "production.recipe.manufacturing-mode.options"
+          },
+          { "name": "baseOutputQuantity", "label": { "en": "Base output quantity", "fa": "مقدار پایه خروجی" }, "kind": "number", "required": true },
+          { "name": "baseOutputUnit", "label": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 24 },
+          "notes"
+        ]
+      }
+    },
+    "sources": {
+      "production-product-choices": {
+        "version": 1,
+        "title": { "en": "Production product choices", "fa": "انتخاب محصول تولیدی" },
+        "description": { "en": "Dropdown choices of active operations-owned production products", "fa": "لیست انتخاب محصولات تولیدی فعال بهره‌برداری" },
+        "payload": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "production.product", "label": "{code} - {name}", "order": "code" } }
+      }
     }
   }
 }

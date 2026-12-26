@@ -141,6 +141,66 @@
           ],
           "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
         }
+      },
+      "contract-itps": {
+        "title": { "en": "Linked ITPs", "fa": "ITPهای مرتبط" },
+        "table": "def:related-table",
+        "columns": [{ "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" }, "width": 160 }, { "key": "status", "width": 110, "header": null }],
+        "args": { "id": "itps", "idField": "id" },
+        "rows": {
+          "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
+          "version": 2,
+          "permission": "Contracts.View",
+          "fields": ["itp-number", "status"],
+          "where": { "contract": "param:id" },
+          "as": { "itpNumber": "itp-number" }
+        }
+      },
+      "qc-active-itp-count": {
+        "title": { "fa": "ITP های فعال", "en": "Active ITPs" },
+        "table": "data-grid",
+        "settings": { "pageSize": 5, "height": 120 },
+        "columns": [{ "key": "activeItpCount", "header": { "en": "Active ITPs", "fa": "ITP فعال" }, "width": 140, "type": "number" }],
+        "args": { "id": "itp-counts", "idField": "activeItpCount" },
+        "rows": {
+          "description": { "fa": "شمار برنامه‌های فعال با وضعیت Active.", "en": "The number of active plans in the Active status." },
+          "permission": "Inspection.View",
+          "provider": "record-aggregate",
+          "where": { "is-active": true, "status": "active" },
+          "measures": [{ "name": "activeItpCount", "fn": "count" }]
+        }
+      },
+      "qc-recent-itps": {
+        "title": { "fa": "تازه‌ترین ITP ها", "en": "Newest ITPs" },
+        "table": "data-grid",
+        "settings": { "pageSize": 10, "height": 320 },
+        "columns": [
+          { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
+          { "key": "title", "width": 280, "header": null },
+          { "key": "discipline", "width": 160, "header": null },
+          { "key": "equipment", "header": null },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
+          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
+        ],
+        "width": 150,
+        "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
+        "buttonsWidth": 100,
+        "args": { "id": "recent-itps", "idField": "id" },
+        "rows": {
+          "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
+          "permission": "Inspection.View",
+          "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+          "where": { "is-active": true },
+          "sort": ["-created-at"],
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+            { "name": "statusName", "field": "status" }
+          ],
+          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
+          "limit": 10
+        }
       }
     },
     "form": {

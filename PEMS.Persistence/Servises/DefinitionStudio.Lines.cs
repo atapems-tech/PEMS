@@ -16,7 +16,8 @@ public sealed partial class DefinitionStudio
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner) return Gone;
             if (BySlug(root["fields"] as JsonArray ?? [], field) is null) return $"The model has no field '{field}'.";
             if (lines.Any(l => NameOf(l) == field)) return $"'{field}' is already shown.";
-            if (!Reads(owner, field) || !Saves(owner, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal))) return Own;
+            var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
+            if (!(section == "form" ? Saves(owner, entry, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)) : Reads(owner, field))) return Own;
             var last = lines.Count > 0 && lines[^1] is JsonObject buttons && Str(buttons["type"]) == "actions" ? 1 : 0;   // the buttons of a row stay at its end
             lines.Insert(lines.Count - last, field);
             return null;
@@ -32,7 +33,7 @@ public sealed partial class DefinitionStudio
             var name = NameOf(lines[row.Index]);
             lines.RemoveAt(row.Index);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is JsonObject owner)
-                foreach (var map in Ways(owner).SelectMany(Writes).Select(write => (JsonObject)write["map"]!))
+                foreach (var map in Ways(owner, JsonPointer.Segments(row.Pointer)[1]).SelectMany(way => Writes(way.Block)).Select(write => (JsonObject)write["map"]!))
                     foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);   // what the form no longer asks is not saved as empty
             return null;
         });
@@ -76,12 +77,14 @@ public sealed partial class DefinitionStudio
     /// <summary>The name a line of a list or a form shows.</summary>
     public static string? NameOf(JsonNode? line) => line is JsonObject o ? Str(o["key"]) ?? Str(o["name"]) : Str(line);
 
-    /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it.</summary>
+    /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it, or gives it when it only read it.</summary>
     private static bool Reads(JsonObject owner, string field)
     {
         if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
         if (Str(rows["provider"]) is not (null or "record")) return false;
-        if (rows["fields"] is JsonArray read && read.All(f => Str(f) != field)) read.Add(field);
+        if (rows["fields"] is not JsonArray read) return true;
+        if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);
+        else (there as JsonObject)?.Remove("hidden");
         return true;
     }
 
@@ -89,10 +92,10 @@ public sealed partial class DefinitionStudio
     /// Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own name; without a map it saves what it shows. Not when
     /// what it writes is a record of another model, which does not have the field.
     /// </summary>
-    private static bool Saves(JsonObject owner, string field, string model)
+    private static bool Saves(JsonObject owner, string key, string field, string model)
     {
-        var ways = Ways(owner).Select(w => (Way: w, Writes: Writes(w).ToList())).ToList();
-        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way))) return false;
+        var ways = Ways(owner, key).Select(w => (Way: w, Writes: Writes(w.Block).ToList())).ToList();
+        if (ways.Any(w => w.Writes.Count > 1 || w.Writes.Count == 0 && !SavesWhatItShows(w.Way.Block, w.Way.Action))) return false;
         var writes = ways.SelectMany(w => w.Writes).ToList();
         if (writes.Any(w => Str(w["recordType"]) is { } written && written != model && written != model.Replace('.', '-'))) return false;   // a converted model may still be named as before: shop-order
         foreach (var write in writes) write["map"]![field] = field;
@@ -102,14 +105,14 @@ public sealed partial class DefinitionStudio
     private static readonly string[] Conventional = ["-create", "-edit", "-update"];
 
     /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own.</summary>
-    private static bool SavesWhatItShows(JsonObject way)
-        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Str(way["actionKey"]) is not { } action || Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
+    private static bool SavesWhatItShows(JsonObject way, string action)
+        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
 
-    /// <summary>The ways a form saves: its modes, else the form itself; a list has none.</summary>
-    private static IEnumerable<JsonObject> Ways(JsonObject owner)
+    /// <summary>The ways a form saves, each with its action (its own name when it gives none, as <see cref="ModelSections"/> writes it): its modes, else the form itself.</summary>
+    private static IEnumerable<(JsonObject Block, string Action)> Ways(JsonObject owner, string key)
     {
-        var modes = new[] { owner["create"], owner["edit"] }.OfType<JsonObject>().ToList();
-        return modes.Count > 0 ? modes : [owner];
+        var ways = new[] { "create", "edit" }.Where(mode => owner[mode] is JsonObject).Select(mode => (Block: (JsonObject)owner[mode]!, Name: $"{key}-{mode}")).ToList();
+        return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? way.Name));
     }
 
     /// <summary>What a way writes, each with its map (field by field): its action, or the steps of its action.</summary>

@@ -122,87 +122,9 @@
               },
               {
                 "id": "packages",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "component": "def:supply-plan-package-grid",
                 "inputs": {
-                  "id": "supply-packages",
-                  "url": "/d/supply-plan-package-grid?f.planId={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "title",
-                      "header": {
-                        "fa": "بسته",
-                        "en": "Package"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "titleFa",
-                      "header": {
-                        "fa": "بسته (فارسی)",
-                        "en": "Package (fa)"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "purchaseModelIdName",
-                      "header": {
-                        "fa": "مدل خرید",
-                        "en": "Purchase model"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "dealLevelIdName",
-                      "header": {
-                        "fa": "سطح معامله",
-                        "en": "Deal level"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "estimatedValue",
-                      "header": {
-                        "fa": "مبلغ برآوردی",
-                        "en": "Estimated value"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    },
-                    {
-                      "key": "needDate",
-                      "header": {
-                        "fa": "تاریخ نیاز",
-                        "en": "Need date"
-                      },
-                      "width": 160,
-                      "type": "date"
-                    },
-                    {
-                      "key": "leadTimeDays",
-                      "header": {
-                        "fa": "زمان تدارک (روز)",
-                        "en": "Lead time (days)"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    },
-                    {
-                      "key": "safetyMarginDays",
-                      "header": {
-                        "fa": "حاشیه‌ی اطمینان (روز)",
-                        "en": "Safety margin (days)"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    }
-                  ]
+                  "asked": "?f.planId={{params.id|url}}"
                 }
               },
               {
@@ -238,87 +160,9 @@
               },
               {
                 "id": "demand",
-                "component": "data-grid",
-                "settings": {
-                  "pageSize": 25,
-                  "height": 360,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "component": "def:supply-demand-line-grid",
                 "inputs": {
-                  "id": "supply-demand",
-                  "url": "/d/supply-demand-line-grid?f.planId={{params.id|url}}",
-                  "idField": "id",
-                  "columns": [
-                    {
-                      "key": "unitName",
-                      "header": {
-                        "fa": "واحد",
-                        "en": "Unit"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "item",
-                      "header": {
-                        "fa": "کالا یا خدمت",
-                        "en": "Item or service"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "quantity",
-                      "header": {
-                        "fa": "مقدار",
-                        "en": "Quantity"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    },
-                    {
-                      "key": "unitOfMeasure",
-                      "header": {
-                        "fa": "واحد سنجش",
-                        "en": "Unit of measure"
-                      },
-                      "width": 160
-                    },
-                    {
-                      "key": "needDate",
-                      "header": {
-                        "fa": "تاریخ نیاز",
-                        "en": "Need date"
-                      },
-                      "width": 160,
-                      "type": "date"
-                    },
-                    {
-                      "key": "estimatedValue",
-                      "header": {
-                        "fa": "مبلغ برآوردی",
-                        "en": "Estimated value"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    },
-                    {
-                      "key": "priority",
-                      "header": {
-                        "fa": "اولویت (۱ بالا - ۳ پایین)",
-                        "en": "Priority (1 high - 3 low)"
-                      },
-                      "width": 160,
-                      "type": "number"
-                    },
-                    {
-                      "key": "packageIdName",
-                      "header": {
-                        "fa": "بسته‌ی برنامه",
-                        "en": "Plan package"
-                      },
-                      "width": 160
-                    }
-                  ]
+                  "asked": "?f.planId={{params.id|url}}"
                 }
               },
               {

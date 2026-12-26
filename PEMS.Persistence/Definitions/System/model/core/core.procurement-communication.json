@@ -72,58 +72,89 @@
         "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
       }
     },
-    "sources": {
+    "list": {
       "procurement-package-communications": {
-        "version": 1,
-        "title": { "fa": "شفاف‌سازی‌ها و مکاتبات بسته", "en": "Package clarifications" },
-        "description": { "fa": "شفاف‌سازی‌ها و مکاتبات بسته", "en": "Package clarifications" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Clarifications and communications", "fa": "شفاف‌سازی‌ها و مکاتبات" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "type", "header": null },
+          { "key": "subject", "width": 220 },
+          { "key": "body", "width": 300 },
+          { "key": "vendorName", "width": 160 },
+          "raisedBy",
+          { "key": "raisedDate", "header": { "en": "Raised", "fa": "تاریخ" }, "width": 130, "type": "date" },
+          { "key": "actionStatus", "width": 110 },
+          { "key": "response", "width": 260 }
+        ],
+        "width": 140,
+        "buttons": [
+          { "key": "respond", "label": { "en": "Respond", "fa": "پاسخ" }, "url": "/f/procurement-package-respond?packageId={{params.id}}&communicationId={id}" },
+          {
+            "key": "status",
+            "label": { "en": "Set the status", "fa": "تعیین وضعیت" },
+            "url": "/f/procurement-package-communication-status?packageId={{params.id}}&communicationId={id}"
+          }
+        ],
+        "buttonsWidth": 220,
+        "args": { "id": "pkgComms", "idField": "id" },
+        "rows": {
+          "title": { "fa": "شفاف‌سازی‌ها و مکاتبات بسته", "en": "Package clarifications" },
           "permission": "ProcurementPackage.View",
-          "parameters": {
-            "recordType": "core.procurement-communication",
-            "fields": [
-              "id",
-              "type",
-              "subject",
-              "body",
-              "raised-by-name",
-              "raised-date",
-              "action-status",
-              "response-text",
-              "responded-by-name",
-              "response-date",
-              { "name": "vendor", "hidden": true }
-            ],
-            "where": { "package": "param:id" },
-            "sort": ["-raised-date", "-id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }],
-            "as": {
-              "raisedBy": "raised-by-name",
-              "raisedDate": "raised-date",
-              "actionStatus": "action-status",
-              "response": "response-text",
-              "respondedBy": "responded-by-name",
-              "responseDate": "response-date"
-            }
+          "fields": [
+            "id",
+            "type",
+            "subject",
+            "body",
+            "raised-by-name",
+            "raised-date",
+            "action-status",
+            "response-text",
+            "responded-by-name",
+            "response-date",
+            { "name": "vendor", "hidden": true }
+          ],
+          "where": { "package": "param:id" },
+          "sort": ["-raised-date", "-id"],
+          "lookups": { "vendorName": "vendor.Name" },
+          "as": {
+            "raisedBy": "raised-by-name",
+            "raisedDate": "raised-date",
+            "actionStatus": "action-status",
+            "response": "response-text",
+            "respondedBy": "responded-by-name",
+            "responseDate": "response-date"
           }
         }
       },
       "tender-clarifications": {
-        "version": 1,
-        "title": { "fa": "شفاف‌سازی‌های مناقصه", "en": "Tender clarifications" },
-        "description": { "fa": "شفاف‌سازی‌های مناقصه", "en": "Tender clarifications" },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
+        "title": { "en": "Clarifications", "fa": "شفاف‌سازی‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "type", "width": 190, "sortable": false, "filterable": false, "header": null },
+          { "key": "subject", "width": 220, "sortable": false, "filterable": false },
+          { "key": "vendorName", "width": 160, "sortable": false, "filterable": false },
+          { "key": "body", "header": { "en": "Question", "fa": "پرسش" }, "width": 320, "sortable": false, "filterable": false },
+          { "key": "status", "width": 100, "sortable": false, "filterable": false, "header": null },
+          { "key": "responses", "header": { "en": "Responses", "fa": "پاسخ‌ها" }, "width": 360, "sortable": false, "filterable": false }
+        ],
+        "buttons": [
+          {
+            "key": "respond",
+            "label": { "en": "Respond", "fa": "پاسخ" },
+            "url": "/f/tender-respond-clarification?communicationId={id}&tenderId={{params.id}}",
+            "showWhen": "row.canRespond == true"
+          }
+        ],
+        "buttonsWidth": 360,
+        "args": { "id": "clarifications", "idField": "id" },
+        "rows": {
+          "title": { "fa": "شفاف‌سازی‌های مناقصه", "en": "Tender clarifications" },
           "permission": "Tender.View",
           "parameters": {
-            "recordType": "core.procurement-communication",
             "fields": ["id", "type", "subject", "body", "action-status", { "name": "vendor", "hidden": true }, { "name": "raised-date", "hidden": true }],
             "where": { "tender": "param:id" },
             "sort": ["-raised-date", "-id"],
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }],
+            "lookups": { "vendorName": "vendor.Name" },
             "counts": [
               {
                 "name": "responses",
@@ -141,6 +172,38 @@
             "permission": "Tender.View"
           }
         }
+      }
+    },
+    "form": {
+      "procurement-package-communication-status": {
+        "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
+        "fields": [
+          { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
+          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
+          { "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }
+        ],
+        "columns": 1
+      },
+      "procurement-package-respond": {
+        "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
+        "submitLabel": { "en": "Respond", "fa": "پاسخ" },
+        "fields": [
+          { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
+          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
+          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "kind": "textArea", "required": true, "maxLength": 2000 }
+        ],
+        "columns": 1
+      },
+      "tender-respond-clarification": {
+        "title": { "en": "Respond to a clarification", "fa": "پاسخ به شفاف‌سازی" },
+        "submitLabel": { "en": "Respond", "fa": "پاسخ" },
+        "warnOnLeave": true,
+        "fields": [
+          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
+          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "kind": "textArea", "maxLength": 4000, "required": true }
+        ],
+        "columns": 1
       }
     }
   }

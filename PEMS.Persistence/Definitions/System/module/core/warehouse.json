@@ -45,20 +45,11 @@
       ],
       "screens": [
         "core.inventory",
-        "core.inventory-ledger",
         "core.inventory-master-data",
         "core.irn-details",
         "core.irn-osd",
-        "core.irn-receipts",
-        "core.material-categories",
         "core.material-item-details",
-        "core.material-items",
-        "core.spare-parts",
-        "core.spare-parts-low-stock",
-        "core.store-requisition-details",
-        "core.store-requisitions",
-        "core.uoms",
-        "core.warehouses"
+        "core.store-requisition-details"
       ]
     },
     "seed": {
@@ -696,97 +687,6 @@
       }
     },
     "forms": {
-      "warehouses": {
-        "version": 1,
-        "title": {
-          "en": "Create warehouse",
-          "fa": "ایجاد انبار"
-        },
-        "description": {
-          "en": "Create warehouse / Edit warehouse (one form, create and edit modes)",
-          "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)"
-        },
-        "payload": {
-          "id": "warehouses",
-          "columns": 2,
-          "warnOnLeave": true,
-          "fields": [
-            {
-              "name": "code",
-              "owner": "platform",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              },
-              "kind": "text",
-              "maxLength": 30,
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Code is required.",
-                  "fa": "کد الزامی است."
-                }
-              }
-            },
-            {
-              "name": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              },
-              "kind": "text",
-              "maxLength": 100,
-              "required": true,
-              "messages": {
-                "required": {
-                  "en": "Name is required.",
-                  "fa": "نام الزامی است."
-                }
-              }
-            },
-            {
-              "name": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "kind": "textArea",
-              "maxLength": 500,
-              "span": 2
-            }
-          ],
-          "modes": {
-            "create": {
-              "openIn": "dialog",
-              "title": {
-                "en": "New warehouse",
-                "fa": "انبار جدید"
-              },
-              "submitLabel": {
-                "en": "Create",
-                "fa": "ایجاد"
-              },
-              "actionKey": "warehouses-create",
-              "pageTitle": {
-                "en": "Create warehouse",
-                "fa": "ایجاد انبار"
-              }
-            },
-            "edit": {
-              "title": {
-                "en": "Edit warehouse",
-                "fa": "ویرایش انبار"
-              },
-              "actionKey": "warehouses-edit",
-              "fields": {
-                "code": {
-                  "readOnly": true
-                }
-              }
-            }
-          }
-        }
-      },
       "warehouses-create-with-location": {
         "version": 1,
         "title": {
@@ -813,7 +713,6 @@
           "fields": [
             {
               "name": "code",
-              "owner": "platform",
               "label": {
                 "en": "Code",
                 "fa": "کد"
@@ -907,109 +806,9 @@
           "permission": "IRN.Create",
           "parameters": { "recordType": "core.vendor", "label": "name" }
         }
-      },
-      "mrs-import-batch": {
-        "version": 1,
-        "title": {
-          "en": "MRS import batch",
-          "fa": "دسته‌ی ورود MRS"
-        },
-        "description": {
-          "en": "MRS import batch",
-          "fa": "دسته‌ی ورود MRS"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "warehouse.import-batch",
-            "fields": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
-            "as": {
-              "sourceFileName": "source-file-name",
-              "sourceSheet": "source-sheet",
-              "totalRows": "total-rows",
-              "importDate": "import-date",
-              "mrsImportBatchId": "id"
-            },
-            "sort": ["-import-date"],
-            "counts": [
-              { "name": "newCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "New" }, "permission": "MrsImport.View" },
-              {
-                "name": "matchedCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "match-status": "MatchedExisting" },
-                "permission": "MrsImport.View"
-              },
-              {
-                "name": "duplicateCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "match-status": "DuplicateInBatch" },
-                "permission": "MrsImport.View"
-              },
-              { "name": "invalidCount", "recordType": "warehouse.import-row", "parent": "batch", "on": "id", "where": { "match-status": "Invalid" }, "permission": "MrsImport.View" },
-              {
-                "name": "approvedCount",
-                "recordType": "warehouse.import-row",
-                "parent": "batch", "on": "id",
-                "where": { "review-status": "Approved" },
-                "permission": "MrsImport.View"
-              }
-            ]
-          }
-        }
-      },
-      "warehouses-grid": {
-        "version": 1,
-        "title": {
-          "en": "Warehouses rows",
-          "fa": "ردیف‌های انبارها"
-        },
-        "description": {
-          "en": "The rows of the warehouses grid",
-          "fa": "ردیف‌های جدول انبارها"
-        },
-        "payload": {
-          "kind": "grid",
-          "provider": "record",
-          "parameters": {
-            "recordType": "warehouse.warehouse",
-            "fields": ["code", "name", "description", "is-active"],
-            "as": { "isActive": "is-active", "warehouseId": "id" },
-            "search": ["code", "name", "description"]
-          }
-        }
       }
     },
     "actions": {
-      "warehouses-create": {
-        "version": 1,
-        "title": {
-          "en": "Create warehouse",
-          "fa": "ایجاد انبار"
-        },
-        "description": {
-          "en": "Create warehouse",
-          "fa": "ایجاد انبار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.create",
-          "parameters": {
-            "recordType": "warehouse.warehouse",
-            "gate": "create",
-            "map": { "code": "code", "name": "name", "description": "description" },
-            "required": ["code", "name"],
-            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
-          },
-          "success": {
-            "en": "Warehouse created.",
-            "fa": "انبار ایجاد شد."
-          },
-          "redirect": "/p/warehouses"
-        }
-      },
       "warehouses-create-with-location": {
         "version": 1,
         "title": {
@@ -1055,54 +854,6 @@
           "success": {
             "en": "Warehouse and its first location created.",
             "fa": "انبار و نخستین محل نگهداری ایجاد شد."
-          },
-          "redirect": "/p/warehouses"
-        }
-      },
-      "warehouses-edit": {
-        "version": 1,
-        "title": {
-          "en": "Edit warehouse",
-          "fa": "ویرایش انبار"
-        },
-        "description": {
-          "en": "Edit warehouse",
-          "fa": "ویرایش انبار"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.update",
-          "parameters": {
-            "recordType": "warehouse.warehouse",
-            "permission": "InventoryMasterData.Edit",
-            "map": { "name": "name", "description": "description" },
-            "required": ["name"],
-            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
-          },
-          "success": {
-            "en": "Warehouse saved.",
-            "fa": "انبار ذخیره شد."
-          },
-          "redirect": "/p/warehouses"
-        }
-      },
-      "warehouses-toggle": {
-        "version": 1,
-        "title": {
-          "en": "Activate or deactivate",
-          "fa": "فعال یا غیرفعال کردن"
-        },
-        "description": {
-          "en": "Activate or deactivate",
-          "fa": "فعال یا غیرفعال کردن"
-        },
-        "payload": {
-          "kind": "handler",
-          "handler": "record.toggle",
-          "parameters": { "recordType": "warehouse.warehouse", "permission": "InventoryMasterData.Edit" },
-          "success": {
-            "en": "Status updated.",
-            "fa": "وضعیت به‌روز شد."
           },
           "redirect": "/p/warehouses"
         }

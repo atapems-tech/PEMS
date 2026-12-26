@@ -46,6 +46,16 @@ public sealed class ComponentDefinitionTests : IDisposable
     // ---- validation
 
     [Fact]
+    public void A_table_of_a_model_asks_what_its_page_says_and_names_its_source()   // SCRUM-1428
+    {
+        const string table = """{ "parameters": { "asked": { "type": "string" } }, "instances": [ { "id": "table", "component": "data-grid", "inputs": { "id": "lines", "url": "/d/shop-lines${asked}", "columns": [] } } ] }""";
+        Assert.Contains(new DefinitionRef("data-source", "shop-lines", "reads"), _kind.References(table));
+        string? Address(JsonObject? asked) => (string?)ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(table)!, asked, "lines")[0]!["inputs"]!["url"];
+        Assert.Equal("/d/shop-lines", Address(null));
+        Assert.Equal("/d/shop-lines?f.order=eq:{{params.id|url}}", Address(new JsonObject { ["asked"] = "?f.order=eq:{{params.id|url}}" }));
+    }
+
+    [Fact]
     public void A_component_definition_with_declared_parameters_is_valid_and_lists_what_it_renders()
     {
         var payload = "{\"parameters\":{\"title\":{\"type\":\"string\",\"required\":true}},\"instances\":[" + Alert + "]}";
