@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Definitions;
 using PEMS.Persistence.Seed;
+using PEMS.UI.Abstractions;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.TestSupport;
 
@@ -25,8 +27,27 @@ public static class ShippedDefinitions
         return dir is null ? Copy : Path.Combine(dir.FullName, "PEMS.Persistence", "Definitions", "System");
     }
 
-    /// <summary>The definition, or null when the package has none.</summary>
-    public static ShippedFileDefinition? Find(string kind, string key, string? folder = null) => ShippedDefinitionFiles.Find(folder ?? Folder, kind, key);
+    /// <summary>The definition, or null when the package has none; a page as its users see it, with the tables of the models it shows (<see cref="Drawn"/>).</summary>
+    public static ShippedFileDefinition? Find(string kind, string key, string? folder = null)
+        => ShippedDefinitionFiles.Find(folder ?? Folder, kind, key) is { } found ? Drawn(found, folder ?? Folder) : null;
+
+    /// <summary>SCRUM-1428: a page with every table of a model it names (<c>def:&lt;key&gt;</c>) in its place, filled in by the engine; any other definition as it is.</summary>
+    private static ShippedFileDefinition Drawn(ShippedFileDefinition page, string folder)
+    {
+        if (page.Kind != "page" || page.Envelope["payload"] is not JsonObject payload) return page;
+        var copy = (JsonObject)page.Envelope.DeepClone();
+        var changed = false;
+        foreach (var regions in new[] { copy["payload"]!["regions"], copy["payload"]!["details"]?["payload"]?["regions"] }.OfType<JsonObject>())
+            foreach (var part in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
+                if ((string?)part["component"] is { } name && ComponentTemplate.IsDefinitionRef(name) && ShippedDefinitionFiles.Find(folder, "component", ComponentTemplate.KeyOf(name)) is { } table)
+                {
+                    var shown = (JsonObject)ComponentTemplate.ExpandInstances((JsonObject)table.Envelope["payload"]!, ComponentSettings.Options(part), "table").Single()!;
+                    foreach (var property in new[] { "component", "settings", "inputs" })
+                        if (shown[property] is { } value) part[property] = value.DeepClone(); else part.Remove(property);
+                    changed = true;
+                }
+        return changed ? page with { Envelope = copy } : page;
+    }
 
     /// <summary>True when the package ships the definition (as its own file or in a container).</summary>
     public static bool Exists(string kind, string key, string? folder = null) => Find(kind, key, folder) is not null;
@@ -77,7 +98,7 @@ public static class ShippedDefinitions
 
     /// <summary>Every shipped definition of the kind, in key order.</summary>
     public static IReadOnlyList<ShippedFileDefinition> All(string kind, string? folder = null)
-        => ShippedDefinitionFiles.OfKind(folder ?? Folder, kind).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
+        => ShippedDefinitionFiles.OfKind(folder ?? Folder, kind).Select(d => Drawn(d, folder ?? Folder)).OrderBy(d => d.Key, StringComparer.Ordinal).ToList();
 
     /// <summary>The kinds the package ships (the old kind folders and the kinds the containers hold or flatten to).</summary>
     public static IReadOnlyList<string> Kinds(string? folder = null)
