@@ -129,12 +129,19 @@ public static class ModelFlowActors
     /// </summary>
     public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false, string? member = null)
     {
-        if (userName is null || !perRole && slots.Any(s => s.Decision != "Pending" && string.Equals(s.Who, userName, StringComparison.OrdinalIgnoreCase))) return null;
-        return slots.FirstOrDefault(s => s.Decision == "Pending" && (
-            s.Participant.StartsWith("role:", StringComparison.Ordinal) && roles.Contains(s.Participant[5..], StringComparer.OrdinalIgnoreCase)
-            || s.Participant.StartsWith("user:", StringComparison.Ordinal) && string.Equals(s.Participant[5..], userName, StringComparison.OrdinalIgnoreCase)
-            || employee is { } e && s.Participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)
-            || member is not null && string.Equals(s.Participant, FlowVoteEach.Prefix + member, StringComparison.OrdinalIgnoreCase)));   // SCRUM-1250 (G1): the group of the employee's value
+        if (userName is null) return null;
+        if (!perRole && slots.Any(s => s.Decision != "Pending" && IsUser(s.Who))) return null;
+        return slots.FirstOrDefault(s => s.Decision == "Pending" && IsMine(s.Participant));
+
+        bool IsUser(string? name) => string.Equals(name, userName, StringComparison.OrdinalIgnoreCase);
+
+        bool IsMine(string participant)
+        {
+            if (participant.StartsWith("role:", StringComparison.Ordinal)) return roles.Contains(participant[5..], StringComparer.OrdinalIgnoreCase);
+            if (participant.StartsWith("user:", StringComparison.Ordinal)) return IsUser(participant[5..]);
+            if (employee is { } e && participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)) return true;
+            return member is not null && string.Equals(participant, FlowVoteEach.Prefix + member, StringComparison.OrdinalIgnoreCase);   // SCRUM-1250 (G1): the group of the employee's value
+        }
     }
 
     /// <summary>
@@ -177,11 +184,15 @@ public static class ModelFlowActors
             WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3
               AND t.[id] = (SELECT MAX(t2.[id]) FROM [admin].[workflow-task] t2 WHERE t2.[module] = @p0 AND t2.[model] = @p1 AND t2.[record] = @p2 AND t2.[status] = @p3) ORDER BY v.[id];
             """, [module, model, id, status.Slug], ["participant", "decision", "who", "when"], ct);
-        var values = lines.Select(l => (Participant: l["participant"] as string ?? "", Line: l)).Select(l => (l.Participant, Value: l.Participant[(l.Participant.IndexOf(':') + 1)..], l.Line)).ToList();
-        var titles = await TitlesAsync(db, status.Vote!.Each, values.Where(v => v.Participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal)).Select(v => v.Value), ct);
-        return values.Select(v => (object)new Dictionary<string, object?>
+        var shown = lines.Select(line =>
         {
-            ["value"] = v.Value, ["title"] = v.Participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal) ? titles.GetValueOrDefault(v.Value, v.Value) : v.Value,
+            var participant = line["participant"] as string ?? "";
+            return (Value: participant[(participant.IndexOf(':') + 1)..], IsGroup: participant.StartsWith(FlowVoteEach.Prefix, StringComparison.Ordinal), Line: line);
+        }).ToList();
+        var titles = await TitlesAsync(db, status.Vote!.Each, shown.Where(v => v.IsGroup).Select(v => v.Value), ct);
+        return shown.Select(v => (object)new Dictionary<string, object?>
+        {
+            ["value"] = v.Value, ["title"] = v.IsGroup ? titles.GetValueOrDefault(v.Value, v.Value) : v.Value,
             ["status"] = v.Line["decision"], ["by"] = v.Line["who"], ["at"] = v.Line["when"],
         }).ToList();
     }
@@ -189,9 +200,12 @@ public static class ModelFlowActors
     /// <summary>The labels of the voter groups in their title entity, by the value of the group; without the ones that have none.</summary>
     private static async Task<Dictionary<string, string>> TitlesAsync(PEMSDbContext db, FlowVoteEach? each, IEnumerable<string> values, CancellationToken ct)
     {
-        var keys = values.Where(v => int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out _)).Distinct(StringComparer.Ordinal).Select(v => (object?)int.Parse(v, CultureInfo.InvariantCulture)).ToList();
-        if (keys.Count == 0 || each is not { TitleEntity: { } entity, TitleLabel: { } label } || RecordWhere.EntityKeyTable(entity) is not { } table || !table.Columns.TryGetValue(label, out var title)) return new();
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {table.Key}, {title} FROM {table.Table} WHERE {table.Key} IN ({string.Join(", ", keys.Select((_, i) => $"@p{i.ToString(CultureInfo.InvariantCulture)}"))});", keys, ["key", "title"], ct);
+        var keys = values.Where(v => int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out _)).Distinct(StringComparer.Ordinal)
+            .Select(v => (object?)int.Parse(v, CultureInfo.InvariantCulture)).ToList();
+        if (keys.Count == 0 || each is not { TitleEntity: { } entity, TitleLabel: { } label }) return [];
+        if (RecordWhere.EntityKeyTable(entity) is not { } table || !table.Columns.TryGetValue(label, out var title)) return [];
+        var places = string.Join(", ", keys.Select((_, i) => "@p" + i.ToString(CultureInfo.InvariantCulture)));
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {table.Key}, {title} FROM {table.Table} WHERE {table.Key} IN ({places});", keys, ["key", "title"], ct);
         return rows.Where(r => r["title"] is string { Length: > 0 }).ToDictionary(r => Convert.ToString(r["key"], CultureInfo.InvariantCulture)!, r => (string)r["title"]!, StringComparer.Ordinal);
     }
 
@@ -199,9 +213,8 @@ public static class ModelFlowActors
     public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
-        return (await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct))
-            .Select(r => new VoteSlot(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["participant"] as string ?? "", r["decision"] as string ?? "Pending", r["who"] as string, r["when"] as DateTime?))
-            .ToList();
+        var rows = await RecordDb.RowsAsync(db, VoteSelect, [module, model, id, status], ["id", "participant", "decision", "who", "when"], ct);
+        return rows.Select(r => new VoteSlot(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r["participant"] as string ?? "", r["decision"] as string ?? "Pending", r["who"] as string, r["when"] as DateTime?)).ToList();
     }
 
     /// <summary>
@@ -385,10 +398,13 @@ public static class ModelFlowActors
     }
 
     /// <summary>The resolver's answer as a flow keeps it: not applicable takes the skip step, an answer nobody can act on fails, the rest are the candidates.</summary>
-    public static FlowResolution From(ActorResolutionResult result, string? skip) => result.State == ActorResolutionStates.NotApplicable
-        ? new(FlowResolutionKind.Skipped, result.State, [], result.SkipReason, result.ToJson(), skip)
-        : !result.IsUsable ? new(FlowResolutionKind.Failed, result.State, [], null, result.ToJson(), skip)
-        : new(FlowResolutionKind.Resolved, result.State, result.Candidates.Select(c => new FlowCandidate(c.EmployeeId, result.SelectedEmployeeIds.Contains(c.EmployeeId), c.Reason)).ToList(), null, result.ToJson(), skip);
+    public static FlowResolution From(ActorResolutionResult result, string? skip)
+    {
+        if (result.State == ActorResolutionStates.NotApplicable) return new(FlowResolutionKind.Skipped, result.State, [], result.SkipReason, result.ToJson(), skip);
+        if (!result.IsUsable) return new(FlowResolutionKind.Failed, result.State, [], null, result.ToJson(), skip);
+        var candidates = result.Candidates.Select(c => new FlowCandidate(c.EmployeeId, result.SelectedEmployeeIds.Contains(c.EmployeeId), c.Reason)).ToList();
+        return new(FlowResolutionKind.Resolved, result.State, candidates, null, result.ToJson(), skip);
+    }
 
     /// <summary>The facts the resolver reads: <c>record.&lt;slug&gt;</c> of each field of the row, as the record facts provider gives them (RecordWorkflowFacts).</summary>
     public static Dictionary<string, string?> Facts(RecordType type, IReadOnlyDictionary<string, object?> row)

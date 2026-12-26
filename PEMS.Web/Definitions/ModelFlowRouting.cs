@@ -175,9 +175,7 @@ public static class ModelFlowRouting
         if (route.Reason is { } name && type.Field(name) is { } field)
         {
             var text = field.MaxLength is { } most && reason.Length > most ? reason[..most] : reason;
-            var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = text };
-            if (await RecordWrites.UpdateAsync(services, db, type, id, new Dictionary<string, object?>(row, StringComparer.Ordinal), changes, invocation.UserName, ct) is { } refused) return (otherwise, refused);
-            foreach (var (changed, value) in changes) row[changed] = value;
+            if (await ModelFlows.WriteAsync(services, db, type, id, row, field.Name, text, invocation.UserName, ct) is { } refused) return (otherwise, refused);
         }
         return (otherwise, null);
     }
@@ -193,8 +191,6 @@ public static class ModelFlowRouting
             { [Candidate] = selected.Count == 1 ? selected[0].ToString(System.Globalization.CultureInfo.InvariantCulture) : null };
         var settled = invocation with { Values = values };
         var step = by ?? new FlowTransition("enter", null, null, [], status.Slug, [], null, [], false);
-        foreach (var effect in status.Enter)
-            if (await ModelFlows.RunEffectAsync(services, db, type, id, row, statusField, step, left, effect, settled, ct) is { } refused) return refused;
-        return null;
+        return await ModelFlows.RunEffectsAsync(new FlowRecord(services, db, type, id, row, statusField, settled), step, left, status.Enter, ct);
     }
 }
