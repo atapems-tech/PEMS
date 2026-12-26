@@ -17,9 +17,9 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "type": "text", "maxLength": 60 },
-      { "slug": "name-fa", "type": "text", "maxLength": 60 },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "name", "maxLength": 60 },
+      { "slug": "name-fa", "maxLength": 60 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],
     "access": { "everyone": ["read"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }

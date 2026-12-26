@@ -32,7 +32,6 @@
       },
       {
         "slug": "role",
-        "type": "text",
         "maxLength": 20,
         "choices": [
           { "slug": "member", "value": "Member", "title": { "fa": "عضو", "en": "Member" } },

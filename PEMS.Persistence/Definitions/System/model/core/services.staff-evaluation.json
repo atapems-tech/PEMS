@@ -16,14 +16,13 @@
         "columns": { "staffName": "staff-name" },
         "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
         "views": [{ "key": "services-staff-evaluation" }]
-      },
-      "origin": { "kind": "model", "key": "services.staff-evaluation", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "SE-{jyyyy}-{seq:4}" },
-      { "slug": "period", "type": "text", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
-      { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی خدماتی", "en": "Staff member" }, "maxLength": 100, "required": true },
+      { "slug": "number", "maxLength": 30, "numbering": "SE-{jyyyy}-{seq:4}" },
+      { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
+      { "slug": "staff-name", "title": { "fa": "نیروی خدماتی", "en": "Staff member" }, "maxLength": 100, "required": true },
       {
         "slug": "position",
         "type": "choice",
@@ -31,7 +30,7 @@
         "choices": [{ "slug": "cleaner", "title": { "fa": "نظافت", "en": "Cleaner" } }, { "slug": "pantry", "title": { "fa": "آبدارخانه", "en": "Pantry" } }]
       },
       { "slug": "evaluator", "type": "user", "title": { "fa": "ارزیاب", "en": "Evaluator" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -39,7 +38,6 @@
         "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
         "new": { "fa": "ارزیابی جدید", "en": "New staff evaluation" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "width": 140,
         "columns": [
           { "key": "number", "width": 130 },
           { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
@@ -102,8 +100,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/staff-evaluation-line/new?evaluation={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/staff-evaluation", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/staff-evaluation-line/new?evaluation={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/staff-evaluation", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -114,7 +112,7 @@
               "idField": "evaluation",
               "columns": [
                 { "key": "criteria", "header": { "fa": "معیارها", "en": "Criteria" }, "width": 90, "type": "number" },
-                { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "width": 140, "type": "number" }
+                { "key": "total", "header": { "fa": "جمع (از ۱۰۰)", "en": "Total (out of 100)" }, "type": "number" }
               ]
             },
             {

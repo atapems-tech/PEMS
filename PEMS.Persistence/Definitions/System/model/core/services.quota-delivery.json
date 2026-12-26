@@ -15,19 +15,18 @@
         "recordType": "services-quota-delivery",
         "columns": { "deliveryDate": "delivery-date", "receiverName": "receiver-name" },
         "views": [{ "key": "services-quota-delivery" }]
-      },
-      "origin": { "kind": "model", "key": "services.quota-delivery", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },
-      { "slug": "period", "type": "text", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
+      { "slug": "number", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },
+      { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
       { "slug": "delivery-date", "type": "date", "title": { "fa": "تاریخ تحویل", "en": "Delivery date" }, "required": true, "default": "$now" },
-      { "slug": "location", "type": "text", "title": { "fa": "محل", "en": "Location" }, "maxLength": 150, "required": true },
-      { "slug": "receiver-name", "type": "text", "title": { "fa": "تحویل‌گیرنده", "en": "Receiver" }, "maxLength": 100, "required": true },
+      { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "maxLength": 150, "required": true },
+      { "slug": "receiver-name", "title": { "fa": "تحویل‌گیرنده", "en": "Receiver" }, "maxLength": 100, "required": true },
       { "slug": "receiver", "type": "user", "title": { "fa": "کاربر تحویل‌گیرنده", "en": "Receiver user" } },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول اسکان", "en": "Accommodation officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -35,7 +34,6 @@
         "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
         "new": { "fa": "تحویل سهمیه‌ی جدید", "en": "New quota delivery" },
         "buttons": [{ "key": "details", "label": { "fa": "ردیف‌ها و جمع", "en": "Rows and totals" } }, "edit"],
-        "width": 140,
         "columns": [
           "number",
           { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
@@ -107,8 +105,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/quota-delivery-line/new?delivery={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/quota-delivery", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
@@ -119,7 +117,7 @@
               "idField": "confirmed",
               "columns": [
                 { "key": "confirmed", "header": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "width": 180, "type": "bool" },
-                { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                { "key": "items", "width": 90, "type": "number" },
                 { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 100, "type": "number" },
                 { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
               ]

@@ -18,16 +18,16 @@
       }
     },
     "fields": [
-      { "slug": "project-code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
-      { "slug": "project-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
-      { "slug": "client-name", "type": "text", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
-      { "slug": "status", "type": "text", "multiline": true, "default": "Planning" },
+      { "slug": "project-code", "title": { "en": "Code", "fa": "کد" }, "multiline": true, "required": true },
+      { "slug": "project-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "client-name", "title": { "en": "Client", "fa": "کارفرما" }, "multiline": true },
+      { "slug": "status", "multiline": true, "default": "Planning" },
       { "slug": "end-date", "type": "datetime" },
-      { "slug": "job-number", "type": "text", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
-      { "slug": "location", "type": "text", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
-      { "slug": "plant-code", "type": "text", "title": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "multiline": true },
+      { "slug": "job-number", "title": { "en": "Job number (e.g. 3863)", "fa": "شماره‌ی کار" }, "multiline": true },
+      { "slug": "location", "title": { "en": "Location", "fa": "محل" }, "multiline": true },
+      { "slug": "plant-code", "title": { "en": "Plant code (e.g. J)", "fa": "کد واحد" }, "multiline": true },
       { "slug": "start-date", "type": "datetime" },
-      { "slug": "unit-code", "type": "text", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
+      { "slug": "unit-code", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
     "list": {
@@ -41,7 +41,7 @@
           { "key": "location", "width": 180 },
           { "key": "startDate", "type": "date" },
           { "key": "endDate", "type": "date" },
-          { "key": "status", "width": 120, "header": null },
+          { "key": "status", "width": 120 },
           { "key": "isActive", "width": 100 },
           { "key": "documentsCount", "header": { "en": "Documents", "fa": "اسناد" }, "width": 110, "type": "number" }
         ],

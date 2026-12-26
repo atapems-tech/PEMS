@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 60, "required": true, "unique": true },
-      { "slug": "name-fa", "type": "text", "maxLength": 100 },
+      { "slug": "code", "maxLength": 60, "required": true, "unique": true },
+      { "slug": "name-fa", "maxLength": 100 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
       { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
       { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }
@@ -33,13 +33,12 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           { "key": "nameFa", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
           { "key": "requiresSparePartsReview", "header": { "en": "Spare parts review", "fa": "بررسی قطعات یدکی" } },
           { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "set",

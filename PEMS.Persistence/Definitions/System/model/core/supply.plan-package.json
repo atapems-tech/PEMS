@@ -24,17 +24,16 @@
           "unitName": "unit-name",
           "stateId": "state"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.plan-package", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 14 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "بسته", "en": "Package" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "بسته (فارسی)", "en": "Package (fa)" }, "maxLength": 200 },
+      { "slug": "title", "title": { "fa": "بسته", "en": "Package" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "بسته (فارسی)", "en": "Package (fa)" }, "maxLength": 200 },
       { "slug": "purchase-model", "type": "lookup", "title": { "fa": "مدل خرید", "en": "Purchase model" }, "target": "supply.purchase-model" },
       { "slug": "deal-level", "type": "lookup", "title": { "fa": "سطح معامله", "en": "Deal level" }, "target": "supply.deal-level" },
-      { "slug": "estimated-value", "type": "decimal", "precision": 18, "scale": 2, "min": 0 },
+      { "slug": "estimated-value", "type": "decimal", "min": 0 },
       { "slug": "need-date", "type": "date", "title": { "fa": "تاریخ نیاز", "en": "Need date" }, "required": true },
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک (روز)", "en": "Lead time (days)" }, "required": true, "min": 0 },
       { "slug": "safety-margin-days", "type": "number", "title": { "fa": "حاشیه‌ی اطمینان (روز)", "en": "Safety margin (days)" }, "default": 14, "min": 0 },
@@ -45,7 +44,7 @@
         "formula": "addDays(values['need-date'], 0 - values['lead-time-days'] - coalesce(values['safety-margin-days'], 0))"
       },
       { "slug": "owner", "type": "user", "default": "$user" },
-      { "slug": "unit-name", "type": "text", "title": { "fa": "واحد درخواست‌کننده", "en": "Requesting unit" }, "maxLength": 150 },
+      { "slug": "unit-name", "title": { "fa": "واحد درخواست‌کننده", "en": "Requesting unit" }, "maxLength": 150 },
       { "slug": "state", "type": "lookup", "title": { "fa": "وضعیت", "en": "State" }, "target": "supply.code" }
     ],
     "access": {
@@ -109,13 +108,13 @@
           { "key": "titleFa", "header": { "fa": "بسته (فارسی)", "en": "Package (fa)" } },
           { "key": "purchaseModelIdName", "header": { "fa": "مدل خرید", "en": "Purchase model" } },
           { "key": "dealLevelIdName", "header": { "fa": "سطح معامله", "en": "Deal level" } },
-          { "key": "estimatedValue", "header": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "type": "number" },
+          { "key": "estimatedValue", "type": "number" },
           { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
           { "key": "leadTimeDays", "header": { "fa": "زمان تدارک (روز)", "en": "Lead time (days)" }, "type": "number" },
           { "key": "safetyMarginDays", "header": { "fa": "حاشیه‌ی اطمینان (روز)", "en": "Safety margin (days)" }, "type": "number" }
         ],
         "width": 160,
-        "args": { "id": "supply-packages", "idField": "id" }
+        "args": { "id": "supply-packages" }
       }
     },
     "form": {

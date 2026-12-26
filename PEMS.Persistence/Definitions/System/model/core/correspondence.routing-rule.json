@@ -32,29 +32,17 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام قانون", "en": "Rule name" }, "required": true, "maxLength": 120, "normalize": ["trim", { "cut": 120 }] },
+      { "slug": "name", "title": { "fa": "نام قانون", "en": "Rule name" }, "required": true, "maxLength": 120, "normalize": ["trim", { "cut": 120 }] },
       { "slug": "owner", "type": "number", "title": { "fa": "مالک (کاربر)", "en": "Owner (user)" }, "required": true },
       { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["owner"] } } },
       { "slug": "active", "type": "bool", "title": { "fa": "فعال", "en": "Active" }, "default": true },
-      { "slug": "letter-type", "type": "text", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20 },
-      { "slug": "priority", "type": "text", "maxLength": 20 },
-      { "slug": "category", "type": "text", "maxLength": 60 },
+      { "slug": "letter-type", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20 },
+      { "slug": "priority", "maxLength": 20 },
+      { "slug": "category", "maxLength": 60 },
       { "slug": "project", "type": "number" },
       { "slug": "discipline", "type": "number" },
-      {
-        "slug": "sender-contains",
-        "type": "text",
-        "title": { "fa": "فرستنده شامل", "en": "Sender contains" },
-        "maxLength": 120,
-        "normalize": ["trim", "emptyNull", { "cut": 120 }]
-      },
-      {
-        "slug": "subject-contains",
-        "type": "text",
-        "title": { "fa": "موضوع شامل", "en": "Subject contains" },
-        "maxLength": 120,
-        "normalize": ["trim", "emptyNull", { "cut": 120 }]
-      },
+      { "slug": "sender-contains", "title": { "fa": "فرستنده شامل", "en": "Sender contains" }, "maxLength": 120, "normalize": ["trim", "emptyNull", { "cut": 120 }] },
+      { "slug": "subject-contains", "title": { "fa": "موضوع شامل", "en": "Subject contains" }, "maxLength": 120, "normalize": ["trim", "emptyNull", { "cut": 120 }] },
       { "slug": "apply-tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag" },
       { "slug": "star", "type": "bool", "title": { "fa": "ستاره", "en": "Star" }, "default": false },
       {
@@ -65,13 +53,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      {
-        "slug": "instruction",
-        "type": "text",
-        "title": { "fa": "دستور ارجاع", "en": "Referral instruction" },
-        "maxLength": 300,
-        "normalize": ["trim", "emptyNull", { "cut": 300 }]
-      },
+      { "slug": "instruction", "title": { "fa": "دستور ارجاع", "en": "Referral instruction" }, "maxLength": 300, "normalize": ["trim", "emptyNull", { "cut": 300 }] },
       { "slug": "match-count", "type": "number", "title": { "fa": "تعداد تطبیق", "en": "Matches" }, "default": 0 },
       { "slug": "last-matched", "type": "datetime", "title": { "fa": "آخرین تطبیق", "en": "Last match" } }
     ],
@@ -293,11 +275,11 @@
             }
           ],
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/cartable-rule-edit", "text": { "en": "New rule", "fa": "قانون جدید" } }] },
             {
               "id": "rules",
               "grid": "/d/cartable-rule-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520, "density": null },
+              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
               "idField": "letterRoutingRuleId",
               "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
               "columns": [
@@ -313,39 +295,44 @@
                 { "field": "sortOrder", "width": 75 },
                 { "key": "matchLetterTypeText", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
                 { "key": "matchPriorityText", "width": 90, "header": { "en": "Priority", "fa": "اولویت" } },
-                { "field": "matchSenderContains", "width": 140 },
-                { "field": "matchSubjectContains", "width": 140 },
+                "matchSenderContains",
+                "matchSubjectContains",
                 { "field": "applyTagName", "width": 110 },
                 { "field": "starLetter", "width": 60 },
-                { "field": "referToName", "width": 140 },
+                "referToName",
                 { "field": "matchCount", "width": 80, "header": { "en": "Matches", "fa": "تطبیق" } },
-                { "field": "lastMatchedDate", "width": 140 }
-              ],
-              "buttons": [
-                { "key": "edit", "url": "/f/cartable-rule-edit/{id}", "icon": "bi-pencil" },
+                "lastMatchedDate",
                 {
-                  "key": "enable",
-                  "url": "/a/cartable-rule-enable",
-                  "icon": "bi-toggle-off",
-                  "label": { "en": "Switch on", "fa": "فعال کن" },
-                  "showWhen": "row.isActive == false"
-                },
-                {
-                  "key": "disable",
-                  "url": "/a/cartable-rule-disable",
-                  "icon": "bi-toggle-on",
-                  "label": { "en": "Switch off", "fa": "غیرفعال کن" },
-                  "showWhen": "row.isActive == true"
-                },
-                {
-                  "key": "delete",
-                  "url": "/a/cartable-rule-delete",
-                  "icon": "bi-trash",
-                  "tone": "danger",
-                  "confirm": { "en": "Delete this rule?", "fa": "این قانون حذف شود؟" }
+                  "width": 200,
+                  "actions": [
+                    { "key": "edit", "url": "/f/cartable-rule-edit/{id}", "icon": "bi-pencil" },
+                    {
+                      "key": "enable",
+                      "url": "/a/cartable-rule-enable",
+                      "icon": "bi-toggle-off",
+                      "label": { "en": "Switch on", "fa": "فعال کن" },
+                      "showWhen": "row.isActive == false",
+                      "method": "post"
+                    },
+                    {
+                      "key": "disable",
+                      "url": "/a/cartable-rule-disable",
+                      "icon": "bi-toggle-on",
+                      "label": { "en": "Switch off", "fa": "غیرفعال کن" },
+                      "showWhen": "row.isActive == true",
+                      "method": "post"
+                    },
+                    {
+                      "key": "delete",
+                      "url": "/a/cartable-rule-delete",
+                      "icon": "bi-trash",
+                      "tone": "danger",
+                      "confirm": { "en": "Delete this rule?", "fa": "این قانون حذف شود؟" },
+                      "method": "post"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 200
+              ]
             }
           ]
         },

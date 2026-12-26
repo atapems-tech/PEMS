@@ -25,10 +25,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
-      { "slug": "name", "type": "text", "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "name-fa", "type": "text", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      { "slug": "description", "type": "text", "multiline": true, "maxLength": 2000 },
+      { "slug": "code", "maxLength": 50, "normalize": ["trim", "upper", { "replace": [" ", "_"] }] },
+      { "slug": "name", "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "name-fa", "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "description", "multiline": true, "maxLength": 2000 },
       {
         "slug": "equipment-class",
         "type": "lookup",
@@ -37,7 +37,7 @@
         "labelWith": "model",
         "mustExist": { "message": { "en": "The equipment class was not found or is inactive.", "fa": "کلاس تجهیز یافت نشد یا غیرفعال است." } }
       },
-      { "slug": "causes", "type": "text", "title": { "en": "Failure causes", "fa": "علل خرابی" }, "maxLength": 2000 },
+      { "slug": "causes", "title": { "en": "Failure causes", "fa": "علل خرابی" }, "maxLength": 2000 },
       { "slug": "system-default", "type": "bool", "title": { "en": "System default", "fa": "پیش‌فرض سیستم" }, "default": false },
       { "slug": "display-order", "type": "number", "title": { "en": "Display order", "fa": "ترتیب نمایش" }, "default": 0 },
       { "slug": "effect", "type": "lookup", "title": { "en": "Failure effect", "fa": "اثر خرابی" }, "target": "maintenance.failure-effect" },
@@ -62,7 +62,7 @@
         "title": { "en": "Failure mode catalogue", "fa": "کاتالوگ حالت‌های خرابی" },
         "permission": "MaintenanceMasterData.View",
         "columns": [
-          { "key": "code", "width": 120, "header": null },
+          { "key": "code", "width": 120 },
           { "key": "name", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 240 },
           { "key": "nameFa", "header": { "en": "Name (fa)", "fa": "نام (فارسی)" }, "width": 200 },
           { "key": "equipmentClassName", "width": 180 },
@@ -91,7 +91,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Controlled ISO 14224 catalogue (failure mode → causes) per equipment class. The same list feeds strategies and work order completion.",
                     "fa": "کاتالوگ کنترل‌شده‌ی ISO 14224 (حالت خرابی ← علل) به‌ازای کلاس تجهیز. همین فهرست برای استراتژی‌ها و تکمیل دستور کار استفاده می‌شود."
@@ -101,17 +100,20 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "failure-mode-filters",
-                "resetUrl": "/p/failure-mode-catalog",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.classId}}" }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "classId", "source": "/d/failure-mode-class-filter", "valueField": "equipmentClassId", "labelField": "label" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                {
+                  "name": "classId",
+                  "label": { "en": "Equipment class", "fa": "کلاس تجهیز" },
+                  "kind": "select",
+                  "source": "/d/failure-mode-class-filter",
+                  "valueField": "equipmentClassId",
+                  "labelField": "label"
+                }
+              ],
+              "inputId": "failure-mode-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/failure-mode-catalog"
             },
             { "id": "catalog", "list": "def:entity-list" }
           ]
@@ -167,14 +169,13 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
         "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "code", "width": 130 },
+          { "key": "name", "width": 260 },
           "equipmentClass",
           "failureEffect",
           { "key": "failureConsequence", "header": { "en": "Consequence", "fa": "پیامد" } },
           { "key": "isActive", "width": 80 }
         ],
-        "width": 140,
         "buttons": [
           {
             "key": "toggle",

@@ -190,7 +190,6 @@
         "rows": {
           "key": "organization-readiness-rows",
           "roles": ["SystemAdmin"],
-          "provider": "rows-pipeline",
           "parameters": {
             "source": "organization-readiness-positions-rows",
             "stages": [
@@ -812,7 +811,6 @@
       "organization-readiness-positions-rows": {
         "title": { "en": "Organization readiness: positions", "fa": "آمادگی سازمان: سمت‌ها" },
         "roles": ["SystemAdmin"],
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [
           { "name": "activePositions", "fn": "count" },
@@ -850,12 +848,8 @@
       },
       "organization-issue-cycle": {
         "title": { "en": "Organization check: cycle", "fa": "Organization check: cycle" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": { "parent-position": { "endless": true }, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HIERARCHY_CYCLE'" },
@@ -865,12 +859,8 @@
       },
       "organization-issue-parent-inactive": {
         "title": { "en": "Organization check: parent-inactive", "fa": "Organization check: parent-inactive" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": { "is-active": true, "parent-position.is-active": false, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'PARENT_POSITION_INACTIVE'" },
@@ -880,8 +870,7 @@
       },
       "organization-issue-parent-vacant": {
         "title": { "en": "Organization check: parent-vacant", "fa": "Organization check: parent-vacant" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": {
           "is-active": true,
           "parent-position.is-active": true,
@@ -893,9 +882,6 @@
             "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
           }
         },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'PARENT_POSITION_VACANT'" },
@@ -905,12 +891,8 @@
       },
       "organization-issue-no-department": {
         "title": { "en": "Organization check: no-department", "fa": "Organization check: no-department" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": { "is-active": true, "department": null, "team": null },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'POSITION_WITHOUT_DEPARTMENT'" },
@@ -920,16 +902,12 @@
       },
       "organization-issue-department-inactive": {
         "title": { "en": "Organization check: department-inactive", "fa": "Organization check: department-inactive" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": {
           "is-active": true,
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
           "exists": { "entity": "Department", "match": { "DepartmentId": "department" }, "where": { "IsActive": false } }
         },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'POSITION_DEPARTMENT_INACTIVE'" },
@@ -939,8 +917,7 @@
       },
       "organization-issue-root": {
         "title": { "en": "Organization check: root", "fa": "Organization check: root" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "title", "position-code", "parent-position", "is-active"],
+        "like": "organization-issue-self-parent",
         "where": {
           "is-active": true,
           "parent-position": null,
@@ -951,9 +928,6 @@
             "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
           }
         },
-        "sort": ["id"],
-        "lookups": { "parentName": "parent-position.{title} ({position-code})" },
-        "as": { "positionId": "id" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ROOT_POSITION_NO_PARENT'" },

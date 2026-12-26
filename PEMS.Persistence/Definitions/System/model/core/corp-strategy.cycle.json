@@ -25,22 +25,20 @@
           "ieCell": "ie-cell",
           "zoneFa": "zone-fa"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.cycle", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
       { "slug": "start-year", "type": "number", "title": { "fa": "سال شروع", "en": "Start year" }, "required": true },
       { "slug": "end-year", "type": "number", "title": { "fa": "سال پایان", "en": "End year" }, "required": true },
       {
+        "scale": 4,
         "slug": "internal-score",
         "type": "decimal",
         "title": { "fa": "جمع امتیاز وزنی داخلی", "en": "Internal weighted sum" },
-        "precision": 18,
-        "scale": 4,
         "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "INTERNAL", "is-active": true } }
       },
       {
@@ -50,11 +48,10 @@
         "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "INTERNAL", "is-active": true } }
       },
       {
+        "scale": 4,
         "slug": "external-score",
         "type": "decimal",
         "title": { "fa": "جمع امتیاز وزنی خارجی", "en": "External weighted sum" },
-        "precision": 18,
-        "scale": 4,
         "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "weighted-base", "where": { "side": "EXTERNAL", "is-active": true } }
       },
       {
@@ -64,19 +61,17 @@
         "rollup": { "recordType": "corp-strategy.factor", "parent": "cycle", "measure": "sum", "field": "confirmations", "where": { "side": "EXTERNAL", "is-active": true } }
       },
       {
+        "precision": 5,
         "slug": "ife",
         "type": "decimal",
         "title": { "fa": "امتیاز IFE", "en": "IFE score" },
-        "precision": 5,
-        "scale": 2,
         "formula": "coalesce(values['internal-confirmations'], 0) > 0 ? round(values['internal-score'] / values['internal-confirmations'], 2) : null"
       },
       {
+        "precision": 5,
         "slug": "efe",
         "type": "decimal",
         "title": { "fa": "امتیاز EFE", "en": "EFE score" },
-        "precision": 5,
-        "scale": 2,
         "formula": "coalesce(values['external-confirmations'], 0) > 0 ? round(values['external-score'] / values['external-confirmations'], 2) : null"
       },
       {
@@ -101,7 +96,6 @@
       },
       {
         "slug": "zone",
-        "type": "text",
         "title": { "fa": "راهبرد خانه (انگلیسی)", "en": "Cell strategy (English)" },
         "maxLength": 60,
         "formula": "values['ie-cell'] == null ? null : ((values['ie-cell'] == 1 or values['ie-cell'] == 2 or values['ie-cell'] == 4) ? 'Grow and build' : ((values['ie-cell'] == 3 or values['ie-cell'] == 5 or values['ie-cell'] == 7) ? 'Hold and maintain' : 'Harvest or divest'))",
@@ -112,7 +106,7 @@
           { "slug": "harvest-or-divest", "value": "Harvest or divest", "title": { "fa": "برداشت یا واگذاری", "en": "Harvest or divest" } }
         ]
       },
-      { "slug": "zone-fa", "type": "text", "title": { "fa": "راهبرد خانه (فارسی)", "en": "Cell strategy (Persian)" }, "maxLength": 60, "formula": "choices.zone.fa" }
+      { "slug": "zone-fa", "title": { "fa": "راهبرد خانه (فارسی)", "en": "Cell strategy (Persian)" }, "maxLength": 60, "formula": "choices.zone.fa" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
@@ -121,19 +115,8 @@
     },
     "list": {
       "corp-strategy-cycle": {
-        "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
         "description": { "fa": "فهرست دوره‌ی برنامه‌ریزی (تعریف صفحه)", "en": "Planning cycle list (page definition)" },
-        "columns": [
-          { "key": "code", "header": null },
-          "title",
-          { "key": "titleFa", "header": null },
-          "startYear",
-          "endYear",
-          "ife",
-          "efe",
-          "ieCell",
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code" }, "title", { "key": "titleFa" }, "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" },
@@ -204,8 +187,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/corp-strategy-cycle/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/corp-strategy-cycle/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -217,7 +200,7 @@
                 { "key": "code", "width": 160 },
                 { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
                 { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                { "key": "perspectiveName", "header": { "fa": "منظر", "en": "Perspective" }, "width": 160 },
+                { "field": "perspectiveName", "width": 160 },
                 { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
                 { "key": "titleFa", "width": 160 },
                 { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
@@ -226,7 +209,7 @@
             },
             {
               "id": "factor-new",
-              "blocks": [{ "type": "link", "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
+              "blocks": [{ "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]
             }
           ]
         }

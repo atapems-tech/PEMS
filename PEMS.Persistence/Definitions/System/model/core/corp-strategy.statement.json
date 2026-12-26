@@ -21,22 +21,21 @@
           "valuesFa": "values-fa",
           "policyFa": "policy-fa"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.statement", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
-      { "slug": "unit-code", "type": "text", "maxLength": 30 },
+      { "slug": "unit-code", "maxLength": 30 },
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
-      { "slug": "kpi-prefix", "type": "text", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
-      { "slug": "vision", "type": "text", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
-      { "slug": "vision-fa", "type": "text", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "mission", "type": "text", "title": { "fa": "مأموریت (انگلیسی)", "en": "Mission (English)" }, "multiline": true, "maxLength": 2000, "twin": "mission-fa" },
-      { "slug": "mission-fa", "type": "text", "title": { "fa": "مأموریت (فارسی)", "en": "Mission (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "values", "type": "text", "title": { "fa": "ارزش‌ها (انگلیسی)", "en": "Values (English)" }, "multiline": true, "maxLength": 2000, "twin": "values-fa" },
-      { "slug": "values-fa", "type": "text", "title": { "fa": "ارزش‌ها (فارسی)", "en": "Values (Persian)" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "policy", "type": "text", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000, "twin": "policy-fa" },
-      { "slug": "policy-fa", "type": "text", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "kpi-prefix", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
+      { "slug": "vision", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
+      { "slug": "vision-fa", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "mission", "title": { "fa": "مأموریت (انگلیسی)", "en": "Mission (English)" }, "multiline": true, "maxLength": 2000, "twin": "mission-fa" },
+      { "slug": "mission-fa", "title": { "fa": "مأموریت (فارسی)", "en": "Mission (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "values", "title": { "fa": "ارزش‌ها (انگلیسی)", "en": "Values (English)" }, "multiline": true, "maxLength": 2000, "twin": "values-fa" },
+      { "slug": "values-fa", "title": { "fa": "ارزش‌ها (فارسی)", "en": "Values (Persian)" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "policy", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000, "twin": "policy-fa" },
+      { "slug": "policy-fa", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

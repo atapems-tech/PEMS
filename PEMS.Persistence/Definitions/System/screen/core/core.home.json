@@ -121,18 +121,15 @@
             { "id": "h-attention", "blocks": [{ "level": 6, "text": { "en": "What requires your attention", "fa": "موارد نیازمند توجه شما" } }] },
             {
               "id": "attention",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 280, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "home-attention",
-                "url": "/d/home-attention",
-                "idField": "name",
-                "columns": [
-                  { "key": "name", "header": { "en": "Item", "fa": "مورد" }, "width": 420 },
-                  { "key": "count", "width": 120 },
-                  { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
-                ]
-              }
+              "grid": "/d/home-attention",
+              "inputId": "home-attention",
+              "settings": { "pageSize": 10, "height": 280 },
+              "idField": "name",
+              "columns": [
+                { "key": "name", "header": { "en": "Item", "fa": "مورد" }, "width": 420 },
+                { "key": "count", "width": 120 },
+                { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+              ]
             }
           ],
           "middle": [
@@ -154,36 +151,30 @@
             { "id": "h-disciplines", "blocks": [{ "level": 6, "text": { "en": "Discipline Performance", "fa": "عملکرد دیسیپلین‌ها" } }] },
             {
               "id": "disciplines",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 360, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "home-disciplines",
-                "url": "/d/home-disciplines",
-                "idField": "name",
-                "columns": [
-                  { "key": "name", "width": 240, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
-                  { "key": "total", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
-                  { "key": "approved", "header": { "en": "Approved", "fa": "تأییدشده" }, "width": 110, "type": "number" },
-                  { "key": "pending", "header": { "en": "Pending Approval", "fa": "در انتظار تأیید" }, "type": "number" },
-                  { "key": "approvedPercent", "header": { "en": "Approved %", "fa": "درصد تأیید" }, "width": 120, "type": "number" }
-                ]
-              }
+              "grid": "/d/home-disciplines",
+              "inputId": "home-disciplines",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "name",
+              "columns": [
+                { "key": "name", "width": 240, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
+                { "key": "total", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
+                { "key": "approved", "header": { "en": "Approved", "fa": "تأییدشده" }, "width": 110, "type": "number" },
+                { "key": "pending", "header": { "en": "Pending Approval", "fa": "در انتظار تأیید" }, "type": "number" },
+                { "key": "approvedPercent", "header": { "en": "Approved %", "fa": "درصد تأیید" }, "width": 120, "type": "number" }
+              ]
             },
             { "id": "h-widgets", "blocks": [{ "level": 6, "text": { "en": "My Dashboard", "fa": "داشبورد من" } }] },
             { "id": "customize", "blocks": [{ "href": "/p/dashboard-settings", "text": { "en": "Customize", "fa": "شخصی‌سازی" } }] },
             {
               "id": "widgets",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 320, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "home-widgets",
-                "url": "/d/home-widgets",
-                "idField": "title",
-                "columns": [
-                  { "key": "title", "header": { "en": "Widget", "fa": "ویجت" }, "width": 260 },
-                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 520 }
-                ]
-              }
+              "grid": "/d/home-widgets",
+              "inputId": "home-widgets",
+              "settings": { "pageSize": 10, "height": 320 },
+              "idField": "title",
+              "columns": [
+                { "key": "title", "header": { "en": "Widget", "fa": "ویجت" }, "width": 260 },
+                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 520 }
+              ]
             }
           ]
         },
@@ -194,7 +185,6 @@
       "home-documents": {
         "title": { "en": "Counts of engineering documents", "fa": "شمار مدارک مهندسی" },
         "description": { "en": "All, waiting, rejected and returned engineering documents", "fa": "همه، منتظر، ردشده و برگشتی" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "measures": [
           { "name": "documents", "fn": "count" },
@@ -208,7 +198,6 @@
       "home-revisions": {
         "title": { "en": "Open document revisions", "fa": "ویرایش‌های باز مدارک" },
         "description": { "en": "Active revisions that are not approved", "fa": "ویرایش‌های فعال تأییدنشده" },
-        "provider": "record-aggregate",
         "recordType": "documents.revision",
         "where": { "is-active": true, "status": { "ne": "Approved" } },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -217,7 +206,6 @@
       "home-requisitions": {
         "title": { "en": "Open material requisitions", "fa": "درخواست‌های مواد باز" },
         "description": { "en": "Active requisitions that are not closed or cancelled", "fa": "درخواست‌های فعال که بسته یا لغو نشده‌اند" },
-        "provider": "record-aggregate",
         "recordType": "supply.material-requisition",
         "where": { "is-active": true, "state": { "notIn": ["closed", "cancelled"] } },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -226,7 +214,6 @@
       "home-contracts": {
         "title": { "en": "Contracts in force", "fa": "قراردادهای جاری" },
         "description": { "en": "Contracts that are effective or active", "fa": "قراردادهای نافذ یا فعال" },
-        "provider": "record-aggregate",
         "recordType": "supply.contract",
         "where": { "state": { "in": ["effective", "active"] } },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -235,7 +222,6 @@
       "home-work-orders": {
         "title": { "en": "Open work orders", "fa": "دستورکارهای باز" },
         "description": { "en": "Active work orders that are not closed or completed", "fa": "دستورکارهای فعال که بسته یا تکمیل نشده‌اند" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "where": { "is-active": true, "status": { "notIn": ["Closed", "Completed"] } },
         "measures": [{ "name": "number", "fn": "count" }, { "name": "mine", "fn": "count", "where": { "assigned-employee": "$userEmployee" } }],
@@ -244,7 +230,6 @@
       "home-attachments": {
         "title": { "en": "AI state of attachments", "fa": "وضعیت هوش مصنوعی پیوست‌ها" },
         "description": { "en": "AI state of attachments (counts only)", "fa": "وضعیت هوش مصنوعی پیوست‌ها (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "ai.file",
         "openCounts": true,
         "measures": [
@@ -255,7 +240,6 @@
       "home-equipment": {
         "title": { "en": "Equipment", "fa": "تجهیزات" },
         "description": { "en": "Equipment (counts only)", "fa": "تجهیزات (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "assets.equipment",
         "openCounts": true,
         "measures": [{ "name": "number", "fn": "count" }]
@@ -263,7 +247,6 @@
       "home-projects": {
         "title": { "en": "Active projects", "fa": "پروژه‌های فعال" },
         "description": { "en": "Active projects (counts only)", "fa": "پروژه‌های فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "core.project",
         "openCounts": true,
         "where": { "is-active": true },
@@ -271,7 +254,6 @@
       },
       "home-transmittals": {
         "title": { "en": "Active transmittals", "fa": "ترنسمیتال‌های فعال" },
-        "provider": "record-aggregate",
         "recordType": "documents.transmittal",
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -280,7 +262,6 @@
       "home-reviews": {
         "title": { "en": "Documents waiting for my discipline", "fa": "مدارک منتظر دیسیپلین من" },
         "description": { "en": "Active documents in the discipline review of the user's discipline or of none", "fa": "مدارک فعال در بازبینی دیسیپلین کاربر یا بدون دیسیپلین" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": { "is-active": true, "status": "IDC Review", "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] },
         "measures": [{ "name": "number", "fn": "count" }],
@@ -289,7 +270,6 @@
       "home-referrals": {
         "title": { "en": "Open referrals", "fa": "ارجاعات باز" },
         "description": { "en": "Referrals that are not completed: mine, and the overdue ones of everyone", "fa": "ارجاعات تکمیل‌نشده: مال من و همه سررسیدگذشته‌ها" },
-        "provider": "record-aggregate",
         "recordType": "correspondence.letter-referral",
         "where": { "status": { "ne": "Completed" } },
         "measures": [{ "name": "mine", "fn": "count", "where": { "employee": "$userEmployee" } }, { "name": "overdue", "fn": "count", "where": { "due-date": { "lt": "$now" } } }],
@@ -298,7 +278,6 @@
       "home-newest-documents": {
         "title": { "en": "Newest documents", "fa": "جدیدترین مدارک" },
         "description": { "en": "The five newest active documents the user may read", "fa": "پنج مدرک فعال جدید که کاربر حق دیدنشان را دارد" },
-        "provider": "rows-pipeline",
         "source": "home-documents-newest",
         "stages": [{ "compute": { "text": "row['document-no'] + ' - ' + row.title" } }, { "limit": 5 }]
       },
@@ -351,7 +330,6 @@
       "home-documents-by-state": {
         "title": { "en": "Documents of each state", "fa": "مدارک هر وضعیت" },
         "description": { "en": "The number of documents of each state", "fa": "شمار مدارک هر وضعیت" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "groupBy": "status",
         "sort": ["-number"],
@@ -361,7 +339,6 @@
       "home-documents-by-status": {
         "title": { "en": "Documents by status", "fa": "مدارک بر اساس وضعیت" },
         "description": { "en": "The number of documents of each state, with the name of the state", "fa": "شمار مدارک هر وضعیت با نام آن" },
-        "provider": "rows-pipeline",
         "source": "home-documents-by-state",
         "stages": [
           { "join": { "source": "home-status-names", "match": { "status": "status" }, "columns": { "label": "name" } } },
@@ -372,7 +349,6 @@
       "home-disciplines": {
         "title": { "en": "Discipline performance", "fa": "عملکرد دیسیپلین‌ها" },
         "description": { "en": "The eight disciplines with the most documents: all, approved, waiting", "fa": "هشت دیسیپلین با بیشترین مدرک: همه، تأییدشده، منتظر" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": { "discipline": { "null": false } },
         "groupBy": "discipline",
@@ -476,7 +452,6 @@
       "home-widgets": {
         "title": { "en": "My dashboard", "fa": "داشبورد من" },
         "description": { "en": "The widgets the signed-in user shows, in their order, with their values", "fa": "ابزارک‌های نمایان کاربر به ترتیب او، با مقدارشان" },
-        "provider": "rows-pipeline",
         "source": "dashboard-layout-grid",
         "stages": [
           { "where": "row.isVisible" },

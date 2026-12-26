@@ -35,10 +35,10 @@
         "width": 100,
         "columns": [
           { "key": "key", "width": 240 },
-          { "key": "kind", "width": 130, "header": { "en": "Kind", "fa": "نوع" } },
+          { "key": "kind", "width": 130 },
           { "key": "appKey", "width": 90, "header": { "en": "App", "fa": "برنامه" } },
           { "key": "title", "width": 220 },
-          { "key": "origin", "header": { "en": "Origin", "fa": "منشأ" } },
+          "origin",
           { "key": "publishedVersion", "header": { "en": "Published", "fa": "منتشرشده" }, "type": "number" },
           { "key": "hasDraft", "width": 90, "header": { "en": "Draft", "fa": "پیش‌نویس" }, "type": "bool" },
           { "key": "isCustomized", "header": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }

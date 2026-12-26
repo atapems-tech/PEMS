@@ -63,26 +63,23 @@
             { "id": "pm-title", "blocks": [{ "level": 6, "text": { "en": "PM compliance", "fa": "تطابق PM" } }] },
             {
               "id": "pm",
-              "component": "record-view",
-              "inputs": {
-                "id": "pm",
-                "fields": [
-                  "dataStatus",
-                  { "key": "compliancePercent", "label": { "en": "Compliance", "fa": "تطابق" } },
-                  { "key": "compliantCount", "label": { "en": "Compliant", "fa": "منطبق" }, "type": "number" },
-                  { "key": "completedLateCount", "label": { "en": "Completed late", "fa": "با تأخیر انجام‌شده" }, "type": "number" },
-                  { "key": "overdueCount", "label": { "en": "Overdue", "fa": "معوق" }, "type": "number" },
-                  { "key": "notYetDueCount", "label": { "en": "Not yet due", "fa": "هنوز سررسید نشده" }, "type": "number" }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/cmms-ops-pm", "first": true } }
+              "record": "/d/cmms-ops-pm",
+              "bindings": { "record": { "source": "/d/cmms-ops-pm", "first": true } },
+              "fields": [
+                "dataStatus",
+                { "key": "compliancePercent", "label": { "en": "Compliance", "fa": "تطابق" } },
+                { "key": "compliantCount", "label": { "en": "Compliant", "fa": "منطبق" }, "type": "number" },
+                { "key": "completedLateCount", "label": { "en": "Completed late", "fa": "با تأخیر انجام‌شده" }, "type": "number" },
+                { "key": "overdueCount", "label": { "en": "Overdue", "fa": "معوق" }, "type": "number" },
+                { "key": "notYetDueCount", "label": { "en": "Not yet due", "fa": "هنوز سررسید نشده" }, "type": "number" }
+              ]
             },
             { "id": "types-title", "blocks": [{ "level": 6, "text": { "en": "Maintenance type breakdown", "fa": "تفکیک نوع تعمیرات" } }] },
             {
               "id": "type-summary",
-              "component": "record-view",
-              "inputs": { "id": "type-summary", "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }] },
-              "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } }
+              "record": "/d/cmms-ops-type-summary",
+              "bindings": { "record": { "source": "/d/cmms-ops-type-summary", "first": true } },
+              "fields": ["dataStatus", { "key": "emergencyWorkRatio", "label": { "en": "Emergency work ratio", "fa": "نسبت کار اضطراری" } }]
             },
             { "id": "types", "component": "def:cmms-ops-types" }
           ]
@@ -94,7 +91,6 @@
     "sources": {
       "cmms-ops-pm": {
         "title": { "en": "PM compliance", "fa": "تطابق PM" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "where": { "maintenance-plan": { "null": false } },
         "measures": [
@@ -128,7 +124,6 @@
       },
       "cmms-ops-type-summary": {
         "title": { "en": "Maintenance type summary", "fa": "خلاصه‌ی نوع تعمیرات" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "measures": [
           { "name": "total", "fn": "count" },
@@ -145,7 +140,6 @@
       },
       "cmms-ops-wo-totals": {
         "title": { "en": "Work order totals", "fa": "جمع‌های دستورکارها" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "where": { "is-active": true },
         "measures": [
@@ -156,7 +150,6 @@
       },
       "cmms-ops-wr-totals": {
         "title": { "en": "Work request totals", "fa": "جمع‌های درخواست‌های کار" },
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.work-request",
           "where": { "is-active": true },

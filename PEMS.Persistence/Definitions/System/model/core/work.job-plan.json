@@ -23,16 +23,15 @@
     "fields": [
       {
         "slug": "job-plan-number",
-        "type": "text",
         "title": { "fa": "شماره طرح کار", "en": "Job plan number" },
         "maxLength": 50,
         "numbering": "JP-{counter:JobPlan:GLOBAL:4}",
         "numberingScheme": { "type": "JobPlan" }
       },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "scope", "type": "text", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" }, "precision": 9, "scale": 2 },
-      { "slug": "safety-requirements", "type": "text", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
+      { "slug": "title", "required": true, "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "scope", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
+      { "precision": 9, "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" } },
+      { "slug": "safety-requirements", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
       { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "permit-required", "type": "bool", "title": { "fa": "نیازمند مجوز کار", "en": "Permit required" }, "default": false },
       { "slug": "loto-required", "type": "bool", "title": { "fa": "نیازمند LOTO", "en": "LOTO required" }, "default": false }
@@ -56,7 +55,7 @@
         "permission": "JobPlan.View",
         "columns": [
           { "key": "jobPlanNumber", "header": { "en": "Number", "fa": "شماره" }, "width": 130 },
-          { "key": "title", "width": 300, "header": null },
+          { "key": "title", "width": 300 },
           { "key": "equipmentClass", "width": 160 },
           { "key": "estimatedDurationHours", "header": { "en": "Hours", "fa": "ساعت" } },
           { "key": "taskCount", "header": { "en": "Tasks", "fa": "مراحل" }, "type": "number" },
@@ -71,7 +70,7 @@
         "args": { "idField": "jobPlanId" },
         "parts": {
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/job-plan", "text": { "en": "New job plan", "fa": "طرح کار جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/job-plan", "text": { "en": "New job plan", "fa": "طرح کار جدید" } }] },
             { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
           ]
         },

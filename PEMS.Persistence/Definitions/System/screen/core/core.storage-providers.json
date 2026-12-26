@@ -52,8 +52,8 @@
           { "key": "providerType", "header": { "en": "Type", "fa": "نوع" } },
           { "key": "rootPath", "width": 260, "header": { "en": "Root path", "fa": "مسیر ریشه" } },
           { "key": "activeRouteCount", "width": 90, "header": { "en": "Routes", "fa": "مسیرها" }, "type": "number" },
-          { "key": "isEnabled", "width": 100, "header": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
-          { "key": "isDefault", "width": 100, "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+          { "key": "isEnabled", "width": 100, "type": "bool" },
+          { "key": "isDefault", "width": 100, "type": "bool" },
           { "key": "lastHealthStatus", "header": { "en": "Health", "fa": "وضعیت سلامت" } },
           { "key": "lastHealthCheckAt", "width": 170, "header": { "en": "Checked", "fa": "آخرین بررسی" }, "type": "datetime" }
         ],

@@ -222,7 +222,7 @@
           { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
           { "key": "title", "width": 240 },
-          { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
+          { "key": "version", "width": 80, "sortable": false, "filterable": false },
           { "key": "outOfSync", "width": 110, "type": "bool", "header": { "en": "Out Of Sync", "fa": "ناهمگام" }, "sortable": false, "filterable": false }
         ],
         "args": { "id": "strategy-plans", "title": null },

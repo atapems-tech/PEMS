@@ -39,36 +39,32 @@
             },
             {
               "id": "nodes",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 260, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "nodes",
-                "url": "/d/team-sub-nodes?f.teamId={{params.teamId|url}}",
-                "idField": "teamId",
-                "columns": [
-                  { "key": "code", "width": 110 },
-                  { "key": "name", "width": 200 },
-                  { "field": "kind", "width": 100 },
-                  { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
-                  { "field": "members", "width": 90, "type": "number" },
-                  { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
-                  { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
-                  {
-                    "width": 340,
-                    "actions": [
-                      { "key": "open", "url": "/p/team-details?teamId={id}" },
-                      { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-node-move?teamId={id}" },
-                      {
-                        "key": "deactivate",
-                        "label": { "en": "Deactivate", "fa": "غیرفعال" },
-                        "url": "/a/team-node-deactivate",
-                        "method": "post",
-                        "confirm": { "en": "Deactivate this node?", "fa": "این گره غیرفعال شود؟" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/team-sub-nodes?f.teamId={{params.teamId|url}}",
+              "settings": { "pageSize": 10, "height": 260 },
+              "idField": "teamId",
+              "columns": [
+                { "key": "code", "width": 110 },
+                { "key": "name", "width": 200 },
+                { "field": "kind", "width": 100 },
+                { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
+                { "field": "members", "width": 90, "type": "number" },
+                { "key": "positions", "header": { "en": "Positions", "fa": "سمت‌ها" }, "width": 100, "type": "number" },
+                { "key": "vacantPositions", "header": { "en": "Vacant", "fa": "خالی" }, "width": 90, "type": "number" },
+                {
+                  "width": 340,
+                  "actions": [
+                    { "key": "open", "url": "/p/team-details?teamId={id}" },
+                    { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-node-move?teamId={id}" },
+                    {
+                      "key": "deactivate",
+                      "label": { "en": "Deactivate", "fa": "غیرفعال" },
+                      "url": "/a/team-node-deactivate",
+                      "method": "post",
+                      "confirm": { "en": "Deactivate this node?", "fa": "این گره غیرفعال شود؟" }
+                    }
+                  ]
+                }
+              ]
             },
             { "id": "h-positions", "blocks": [{ "level": 6, "text": { "en": "Positions", "fa": "سمت‌ها" } }] },
             {
@@ -77,66 +73,58 @@
             },
             {
               "id": "positions",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 320, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "positions",
-                "url": "/d/team-positions?f.teamId={{params.teamId|url}}",
-                "idField": "positionId",
-                "columns": [
-                  { "key": "title", "header": { "en": "Position", "fa": "سمت" }, "width": 220 },
-                  { "key": "description", "width": 220 },
-                  { "key": "sortOrder", "width": 80, "type": "number" },
-                  { "key": "occupant", "header": { "en": "Occupant", "fa": "متصدی" }, "width": 180 },
-                  { "key": "status", "width": 100 },
-                  { "key": "since", "header": { "en": "Since", "fa": "از" }, "width": 110 },
-                  {
-                    "width": 520,
-                    "actions": [
-                      { "key": "assign", "label": { "en": "Assign", "fa": "تخصیص" }, "url": "/f/team-position-assign?positionId={id}&returnTeamId={{params.teamId|url}}" },
-                      {
-                        "key": "vacate",
-                        "label": { "en": "Vacate", "fa": "خالی" },
-                        "url": "/a/team-position-vacate",
-                        "method": "post",
-                        "confirm": { "en": "Make this position vacant?", "fa": "این سمت خالی شود؟" }
-                      },
-                      {
-                        "key": "move-employee",
-                        "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
-                        "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}"
-                      },
-                      { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}" },
-                      { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}" },
-                      {
-                        "key": "deactivate",
-                        "label": { "en": "Deactivate", "fa": "غیرفعال" },
-                        "url": "/a/team-position-deactivate",
-                        "method": "post",
-                        "confirm": { "en": "Deactivate this position?", "fa": "این سمت غیرفعال شود؟" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/team-positions?f.teamId={{params.teamId|url}}",
+              "settings": { "pageSize": 10, "height": 320 },
+              "idField": "positionId",
+              "columns": [
+                { "key": "title", "header": { "en": "Position", "fa": "سمت" }, "width": 220 },
+                { "key": "description", "width": 220 },
+                { "key": "sortOrder", "width": 80, "type": "number" },
+                { "key": "occupant", "header": { "en": "Occupant", "fa": "متصدی" }, "width": 180 },
+                { "key": "status", "width": 100 },
+                { "key": "since", "header": { "en": "Since", "fa": "از" }, "width": 110 },
+                {
+                  "width": 520,
+                  "actions": [
+                    { "key": "assign", "label": { "en": "Assign", "fa": "تخصیص" }, "url": "/f/team-position-assign?positionId={id}&returnTeamId={{params.teamId|url}}" },
+                    {
+                      "key": "vacate",
+                      "label": { "en": "Vacate", "fa": "خالی" },
+                      "url": "/a/team-position-vacate",
+                      "method": "post",
+                      "confirm": { "en": "Make this position vacant?", "fa": "این سمت خالی شود؟" }
+                    },
+                    {
+                      "key": "move-employee",
+                      "label": { "en": "Move employee", "fa": "جابه‌جایی کارمند" },
+                      "url": "/f/team-position-move-employee?fromPositionId={id}&returnTeamId={{params.teamId|url}}"
+                    },
+                    { "key": "edit", "url": "/f/team-position-update?positionId={id}&returnTeamId={{params.teamId|url}}&title={raw.title}&sortOrder={raw.sortOrder}" },
+                    { "key": "move", "label": { "en": "Move", "fa": "جابه‌جایی" }, "url": "/f/team-position-move?positionId={id}&returnTeamId={{params.teamId|url}}" },
+                    {
+                      "key": "deactivate",
+                      "label": { "en": "Deactivate", "fa": "غیرفعال" },
+                      "url": "/a/team-position-deactivate",
+                      "method": "post",
+                      "confirm": { "en": "Deactivate this position?", "fa": "این سمت غیرفعال شود؟" }
+                    }
+                  ]
+                }
+              ]
             },
             { "id": "h-history", "blocks": [{ "level": 6, "text": { "en": "Assignment history", "fa": "تاریخچه تخصیص" } }] },
             {
               "id": "history",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 260, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "history",
-                "url": "/d/team-assignment-history?f.teamId={{params.teamId|url}}",
-                "idField": "started",
-                "columns": [
-                  { "field": "position", "width": 200 },
-                  { "field": "employee", "width": 200 },
-                  { "key": "started", "header": { "en": "From", "fa": "از" }, "width": 120 },
-                  { "key": "ended", "header": { "en": "To", "fa": "تا" }, "width": 120 },
-                  { "field": "notes", "width": 280 }
-                ]
-              }
+              "grid": "/d/team-assignment-history?f.teamId={{params.teamId|url}}",
+              "settings": { "pageSize": 10, "height": 260 },
+              "idField": "started",
+              "columns": [
+                { "field": "position", "width": 200 },
+                { "field": "employee", "width": 200 },
+                { "key": "started", "header": { "en": "From", "fa": "از" }, "width": 120 },
+                { "key": "ended", "header": { "en": "To", "fa": "تا" }, "width": 120 },
+                { "field": "notes", "width": 280 }
+              ]
             }
           ]
         },

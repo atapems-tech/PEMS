@@ -13,12 +13,12 @@
         "buttonsWidth": 280,
         "width": 100,
         "columns": [
-          { "key": "module", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
+          { "key": "module", "width": 180 },
           { "key": "documentType", "width": 160, "header": { "en": "Document type", "fa": "نوع سند" } },
           { "key": "provider", "width": 200, "header": { "en": "Storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی" } },
           { "key": "relativeRootPath", "width": 200, "header": { "en": "Relative root", "fa": "مسیر نسبی" } },
-          { "key": "isEnabled", "header": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
-          { "key": "isDefault", "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+          { "key": "isEnabled", "type": "bool" },
+          { "key": "isDefault", "type": "bool" },
           { "key": "priority", "type": "number" }
         ],
         "new": { "en": "New storage route", "fa": "قانون مسیریابی ذخیره‌سازی جدید" },

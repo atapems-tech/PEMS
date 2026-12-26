@@ -9,15 +9,14 @@
       "module": "supply",
       "slug": "audit-finding",
       "titleField": "finding",
-      "legacy": { "recordType": "supply-audit-finding", "columns": { "auditId": "audit", "severityId": "severity", "actionOwner": "action-owner", "dueDate": "due-date" } },
-      "origin": { "kind": "model", "key": "supply.audit-finding", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-audit-finding", "columns": { "auditId": "audit", "severityId": "severity", "actionOwner": "action-owner", "dueDate": "due-date" } }
     },
     "menu": { "in": "sourcing", "order": 12 },
     "fields": [
       { "slug": "audit", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply.supplier-audit", "required": true },
-      { "slug": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
+      { "slug": "finding", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
       { "slug": "severity", "type": "lookup", "target": "supply.code", "required": true },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
+      { "slug": "action", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
       { "slug": "action-owner", "type": "user", "title": { "fa": "مسئول اقدام", "en": "Action owner" } },
       { "slug": "due-date", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },
       { "slug": "closed", "type": "bool", "title": { "fa": "بسته‌شده", "en": "Closed" }, "default": false }
@@ -57,7 +56,7 @@
           "closed"
         ],
         "width": 160,
-        "args": { "id": "supply-findings", "idField": "id" }
+        "args": { "id": "supply-findings" }
       }
     },
     "form": {

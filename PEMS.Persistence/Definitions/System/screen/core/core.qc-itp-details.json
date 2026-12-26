@@ -13,24 +13,21 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "itp-record",
-                "fields": [
-                  { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
-                  "title",
-                  "status",
-                  "revision",
-                  "discipline",
-                  "equipment",
-                  { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
-                  { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
-                  { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
-                  { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
-                  { "key": "description", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/qc-itp-head",
+              "inputId": "itp-record",
+              "fields": [
+                { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
+                "title",
+                "status",
+                "revision",
+                "discipline",
+                "equipment",
+                { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
+                { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
+                { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
+                { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "description", "wide": true }
+              ]
             },
             {
               "id": "actions",

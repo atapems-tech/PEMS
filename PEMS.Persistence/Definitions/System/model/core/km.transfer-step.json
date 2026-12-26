@@ -20,15 +20,13 @@
           "learningCheckFa": "learning-check-fa",
           "evidenceNote": "evidence-note"
         }
-      },
-      "origin": { "kind": "model", "key": "km.transfer-step", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" }, "required": true, "target": "km.transfer-plan" },
-      { "slug": "topic", "type": "text", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },
+      { "slug": "topic", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },
       {
         "slug": "method",
-        "type": "text",
         "required": true,
         "maxLength": 40,
         "twin": "method-fa",
@@ -41,11 +39,10 @@
           { "slug": "after-action-review", "value": "AfterActionReview", "title": { "fa": "بازبینی پس از اقدام", "en": "After-action review" } }
         ]
       },
-      { "slug": "method-fa", "type": "text", "maxLength": 60, "title": { "fa": "روش (فارسی)", "en": "Method (Persian)" }, "formula": "choices.method.fa" },
+      { "slug": "method-fa", "maxLength": 60, "title": { "fa": "روش (فارسی)", "en": "Method (Persian)" }, "formula": "choices.method.fa" },
       { "slug": "due-date", "type": "date", "required": true },
       {
         "slug": "learning-check",
-        "type": "text",
         "title": { "fa": "سنجش یادگیری", "en": "Learning check" },
         "maxLength": 40,
         "twin": "learning-check-fa",
@@ -57,13 +54,12 @@
       },
       {
         "slug": "learning-check-fa",
-        "type": "text",
         "maxLength": 60,
         "title": { "fa": "سنجش یادگیری (فارسی)", "en": "Learning check (Persian)" },
         "formula": "choices['learning-check'].fa"
       },
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "default": 0, "min": 0, "max": 100 },
-      { "slug": "evidence-note", "type": "text", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
+      { "slug": "evidence-note", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
     ],
     "access": {
       "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },

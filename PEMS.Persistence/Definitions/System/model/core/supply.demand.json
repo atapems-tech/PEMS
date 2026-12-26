@@ -33,16 +33,15 @@
       }
     },
     "fields": [
-      { "slug": "source-type", "type": "text", "title": { "en": "Source", "fa": "منبع" } },
+      { "slug": "source-type", "title": { "en": "Source", "fa": "منبع" } },
       { "slug": "source-requisition", "type": "lookup", "title": { "en": "Source MR", "fa": "MR منبع" }, "target": "supply.material-requisition" },
       { "slug": "source-row", "type": "number", "title": { "en": "Source row", "fa": "ردیف منبع" } },
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
-      { "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" }, "precision": 18, "scale": 4 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
+      { "scale": 4, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" } },
       { "slug": "project", "type": "number" },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "open", "value": "Open", "title": { "fa": "در انتظار کارشناس خرید", "en": "Open" } },
           { "slug": "converted", "value": "Converted", "title": { "fa": "افزوده به MR", "en": "Converted" } },
@@ -52,15 +51,15 @@
       },
       { "slug": "raised-at", "type": "datetime", "title": { "en": "Raised at", "fa": "زمان ثبت" } },
       { "slug": "raised-by-employee", "type": "number", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" } },
-      { "slug": "raised-by-user", "type": "text", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
+      { "slug": "raised-by-user", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
       { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "entity:MaterialItem", "targetLabel": "MaterialCode" },
       { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Name" },
       { "slug": "warehouse-id", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code" },
       { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber" },
-      { "slug": "decision-reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
+      { "slug": "decision-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
       { "slug": "decided-at", "type": "datetime", "title": { "en": "Decided at", "fa": "زمان تصمیم" } },
       { "slug": "decided-by-employee", "type": "number", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" } },
-      { "slug": "decided-by-user", "type": "text", "title": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } }
+      { "slug": "decided-by-user", "title": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -81,9 +80,9 @@
           { "key": "sourceNumber", "header": { "en": "Source no", "fa": "شماره منبع" }, "width": 140 },
           { "key": "item", "header": { "en": "Item", "fa": "قلم" }, "width": 320 },
           { "key": "quantity", "header": { "en": "Quantity", "fa": "مقدار" }, "width": 100 },
-          { "key": "unit", "width": 80, "header": null },
+          { "key": "unit", "width": 80 },
           { "key": "warehouse", "width": 110 },
-          { "key": "status", "type": "badge", "tones": { "Open": "info" }, "header": null },
+          { "key": "status", "type": "badge", "tones": { "Open": "info" } },
           { "key": "raisedAt", "header": { "en": "Raised", "fa": "ثبت" }, "width": 160 },
           { "key": "raisedBy", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
           "requisition"
@@ -102,27 +101,22 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "ppr-filters",
-                "resetUrl": "/p/pre-procurement",
-                "fields": [
-                  { "name": "status", "kind": "select", "value": "{{params.status}}", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" } },
-                  {
-                    "name": "source",
-                    "kind": "select",
-                    "value": "{{params.source}}",
-                    "options": [
-                      { "value": "Replenishment", "label": { "en": "Stock shortage", "fa": "کمبود انبار" } },
-                      { "value": "WorkOrderDirectPurchase", "label": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
-                      { "value": "MaterialRequisition", "label": { "en": "Engineering MR", "fa": "MR مهندسی" } }
-                    ],
-                    "allText": { "en": "All sources", "fa": "همه‌ی منابع" }
-                  }
-                ]
-              },
+              "filters": [
+                { "name": "status", "kind": "select", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }, "source": "/d/supply.demand.status.options" },
+                {
+                  "name": "source",
+                  "kind": "select",
+                  "options": [
+                    { "value": "Replenishment", "label": { "en": "Stock shortage", "fa": "کمبود انبار" } },
+                    { "value": "WorkOrderDirectPurchase", "label": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
+                    { "value": "MaterialRequisition", "label": { "en": "Engineering MR", "fa": "MR مهندسی" } }
+                  ],
+                  "allText": { "en": "All sources", "fa": "همه‌ی منابع" }
+                }
+              ],
+              "inputId": "ppr-filters",
               "settings": { "variant": "minimal" },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/supply.demand.status.options", "valueField": "value" }] }
+              "resetUrl": "/p/pre-procurement"
             },
             { "id": "queue", "list": "def:entity-list" }
           ]
@@ -597,72 +591,70 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "ppr-record",
-                "fields": [
-                  "source",
-                  { "key": "sourceNumber", "label": { "en": "Source number", "fa": "شماره منبع" }, "mono": true, "hrefTemplate": "{{sourceHref}}" },
-                  { "key": "item", "label": { "en": "Item", "fa": "قلم" }, "wide": true },
-                  "quantity",
-                  "unit",
-                  "warehouse",
-                  { "key": "status", "type": "badge" },
-                  { "key": "raisedAt", "label": { "en": "Raised", "fa": "ثبت" } },
-                  "raisedBy",
-                  { "key": "requisition", "label": { "en": "Requisition", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
-                  { "key": "inCatalogue", "label": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "type": "bool" },
-                  { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" }, "type": "datetime" },
-                  { "key": "decidedBy", "label": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } },
-                  { "key": "decisionReason", "label": { "en": "Reason", "fa": "دلیل" }, "wide": true }
-                ],
-                "hero": {
-                  "titleKey": "item",
-                  "subtitleKey": "source",
-                  "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
-                  "badges": [{ "key": "status", "tone": "success", "tones": { "Open": "warning", "Dismissed": "neutral" } }],
-                  "actions": [
-                    {
-                      "label": { "en": "Accept into procurement", "fa": "پذیرش در تدارکات" },
-                      "href": "/f/pre-procurement-accept?id={{procurementDemandId}}",
-                      "icon": "bi-check2",
-                      "primary": true,
-                      "modal": true,
-                      "when": "canAccept"
-                    },
-                    {
-                      "label": { "en": "New MR", "fa": "MR جدید" },
-                      "href": "/f/pre-procurement-convert-new?id={{procurementDemandId}}",
-                      "icon": "bi-file-earmark-plus",
-                      "primary": true,
-                      "modal": true,
-                      "when": "canConvert"
-                    },
-                    {
-                      "label": { "en": "Add to MR", "fa": "افزودن به MR" },
-                      "href": "/f/pre-procurement-convert-existing?id={{procurementDemandId}}",
-                      "icon": "bi-file-earmark-arrow-down",
-                      "modal": true,
-                      "when": "canConvert"
-                    },
-                    {
-                      "label": { "en": "Dismiss / return", "fa": "رد / برگشت" },
-                      "href": "/f/pre-procurement-dismiss?id={{procurementDemandId}}",
-                      "icon": "bi-x-circle",
-                      "modal": true,
-                      "when": "canDismiss"
-                    }
-                  ]
-                }
-              },
-              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId", "id": "{{params.id}}" } }
+              "record": "/d/pre-procurement-detail",
+              "inputId": "ppr-record",
+              "bindings": { "record": { "source": "/d/pre-procurement-detail", "idField": "procurementDemandId", "id": "{{params.id}}" } },
+              "fields": [
+                "source",
+                { "key": "sourceNumber", "label": { "en": "Source number", "fa": "شماره منبع" }, "mono": true, "hrefTemplate": "{{sourceHref}}" },
+                { "key": "item", "label": { "en": "Item", "fa": "قلم" }, "wide": true },
+                "quantity",
+                "unit",
+                "warehouse",
+                { "key": "status", "type": "badge" },
+                { "key": "raisedAt", "label": { "en": "Raised", "fa": "ثبت" } },
+                "raisedBy",
+                { "key": "requisition", "label": { "en": "Requisition", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
+                { "key": "inCatalogue", "label": { "en": "Catalogued", "fa": "ثبت در کاتالوگ" }, "type": "bool" },
+                { "key": "decidedAt", "label": { "en": "Decided", "fa": "تصمیم" }, "type": "datetime" },
+                { "key": "decidedBy", "label": { "en": "Decided by", "fa": "تصمیم‌گیرنده" } },
+                { "key": "decisionReason", "label": { "en": "Reason", "fa": "دلیل" }, "wide": true }
+              ],
+              "hero": {
+                "titleKey": "item",
+                "subtitleKey": "source",
+                "metaTemplate": "#{{procurementDemandId}} · {{sourceNumber}} · {{raisedBy}}",
+                "badges": [{ "key": "status", "tone": "success", "tones": { "Open": "warning", "Dismissed": "neutral" } }],
+                "actions": [
+                  {
+                    "label": { "en": "Accept into procurement", "fa": "پذیرش در تدارکات" },
+                    "href": "/f/pre-procurement-accept?id={{procurementDemandId}}",
+                    "icon": "bi-check2",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canAccept"
+                  },
+                  {
+                    "label": { "en": "New MR", "fa": "MR جدید" },
+                    "href": "/f/pre-procurement-convert-new?id={{procurementDemandId}}",
+                    "icon": "bi-file-earmark-plus",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canConvert"
+                  },
+                  {
+                    "label": { "en": "Add to MR", "fa": "افزودن به MR" },
+                    "href": "/f/pre-procurement-convert-existing?id={{procurementDemandId}}",
+                    "icon": "bi-file-earmark-arrow-down",
+                    "modal": true,
+                    "when": "canConvert"
+                  },
+                  {
+                    "label": { "en": "Dismiss / return", "fa": "رد / برگشت" },
+                    "href": "/f/pre-procurement-dismiss?id={{procurementDemandId}}",
+                    "icon": "bi-x-circle",
+                    "modal": true,
+                    "when": "canDismiss"
+                  }
+                ]
+              }
             }
           ]
         },
         "reads": {
           "pre-procurement-detail": {
             "title": { "en": "Procurement demand", "fa": "مورد کارتابل تدارکات" },
-            "permission": "PreProcurement.View",
+            "like": "pre-procurement-queue",
             "fields": [
               "id",
               "source-type",
@@ -682,13 +674,6 @@
               { "name": "work-order", "hidden": true }
             ],
             "where": { "id": "param:id" },
-            "lookups": [
-              { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
-              { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
-              { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
-              { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
-            ],
             "computed": [
               { "name": "item", "expression": "isEmpty(row.materialCode) ? row.description : row.materialCode + ' - ' + row.description" },
               {
@@ -716,7 +701,9 @@
               "decidedAt": "decided-at",
               "decidedBy": "decided-by-user",
               "requisition": "requisitionNumber"
-            }
+            },
+            "orderBy": null,
+            "sort": null
           }
         }
       }

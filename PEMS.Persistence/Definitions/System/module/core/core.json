@@ -175,9 +175,8 @@
             { "name": "Avl.Viewer", "title": { "fa": "مشاهده‌گر AVL", "en": "AVL viewer" } }
           ],
           "grants": [
-            { "permission": "Avl.View", "roles": ["Avl.Manager", "Avl.Specialist", "Avl.Viewer", "SystemAdmin"] },
-            { "permission": "Avl.Manage", "roles": ["Avl.Manager", "Avl.Specialist", "SystemAdmin"] },
-            { "permission": "Avl.Import", "roles": ["Avl.Manager", "Avl.Specialist", "SystemAdmin"] }
+            { "roles": ["Avl.Manager", "Avl.Specialist", "SystemAdmin"], "permissions": ["Avl.Import", "Avl.Manage"] },
+            { "permission": "Avl.View", "roles": ["Avl.Manager", "Avl.Specialist", "Avl.Viewer", "SystemAdmin"] }
           ]
         }
       },
@@ -249,12 +248,12 @@
             }
           ],
           "grants": [
+            { "permission": "EngineeringDocuments.ApproveAllDisciplines", "roles": ["EngineeringManager"], "keepActive": true },
             {
               "permission": "EngineeringDocuments.ViewAllDisciplines",
               "roles": ["EngineeringManager", "EngineeringSupervisor", "DocumentController"],
               "keepActive": true
-            },
-            { "permission": "EngineeringDocuments.ApproveAllDisciplines", "roles": ["EngineeringManager"], "keepActive": true }
+            }
           ]
         }
       },

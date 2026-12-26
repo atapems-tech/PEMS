@@ -23,13 +23,13 @@
     "fields": [
       { "slug": "replenishment", "type": "lookup", "title": { "fa": "توصیه", "en": "Recommendation" }, "target": "warehouse.replenishment", "required": true },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" } },
-      { "slug": "action", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از", "en": "From" }, "maxLength": 20 },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 20, "required": true },
-      { "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" }, "precision": 18, "scale": 3 },
-      { "slug": "usable-quantity", "type": "decimal", "title": { "fa": "قابل استفاده", "en": "Usable" }, "precision": 18, "scale": 3 },
-      { "slug": "unreserved-demand", "type": "decimal", "title": { "fa": "تقاضای رزروشده‌نشده", "en": "Unreserved demand" }, "precision": 18, "scale": 3 },
-      { "slug": "input-fingerprint", "type": "text", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64 },
+      { "slug": "action", "maxLength": 30, "required": true },
+      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 20 },
+      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 20, "required": true },
+      { "scale": 3, "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" } },
+      { "scale": 3, "slug": "usable-quantity", "type": "decimal", "title": { "fa": "قابل استفاده", "en": "Usable" } },
+      { "scale": 3, "slug": "unreserved-demand", "type": "decimal", "title": { "fa": "تقاضای رزروشده‌نشده", "en": "Unreserved demand" } },
+      { "slug": "input-fingerprint", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64 },
       { "slug": "run", "type": "number", "title": { "fa": "اجرا", "en": "Run" } },
       {
         "slug": "actor",
@@ -39,7 +39,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 500 },
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 500 },
       { "slug": "occurred-at", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } }
     ],
     "access": {

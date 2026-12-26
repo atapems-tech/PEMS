@@ -22,18 +22,17 @@
           "checkAverage": "check-average",
           "reportFile": "report-file"
         }
-      },
-      "origin": { "kind": "model", "key": "erm.audit", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
+      { "slug": "code", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },
       { "slug": "audit-kind", "type": "choice", "list": "erm-audit-kind", "title": { "fa": "نوع", "en": "Kind" }, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد ممیزی‌شونده", "en": "Auditee unit" } },
       { "slug": "auditor", "type": "user", "title": { "fa": "ممیز", "en": "Auditor" } },
       { "slug": "audited-on", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" } },
-      { "slug": "criteria", "type": "text", "maxLength": 200, "title": { "fa": "معیار", "en": "Criteria" } },
-      { "slug": "score", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "امتیاز (۰ تا ۱۰۰)", "en": "Score (0-100)" }, "min": 0, "max": 100 },
+      { "slug": "criteria", "maxLength": 200, "title": { "fa": "معیار", "en": "Criteria" } },
+      { "slug": "score", "type": "decimal", "title": { "fa": "امتیاز (۰ تا ۱۰۰)", "en": "Score (0-100)" }, "min": 0, "max": 100 },
       {
         "slug": "result",
         "type": "choice",
@@ -56,15 +55,13 @@
       {
         "slug": "check-average",
         "type": "decimal",
-        "precision": 18,
-        "scale": 2,
         "title": { "fa": "میانگین چک‌لیست (۰ تا ۴)", "en": "Checklist average (0-4)" },
         "rollup": { "recordType": "erm.audit-check", "parent": "audit", "measure": "avg", "field": "score", "where": { "is-active": true } }
       },
-      { "slug": "summary", "type": "text", "multiline": true },
-      { "slug": "strengths", "type": "text", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
-      { "slug": "weaknesses", "type": "text", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
-      { "slug": "recommendations", "type": "text", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
+      { "slug": "summary", "multiline": true },
+      { "slug": "strengths", "multiline": true, "title": { "fa": "نقاط قوت", "en": "Strengths" } },
+      { "slug": "weaknesses", "multiline": true, "title": { "fa": "نقاط ضعف", "en": "Weaknesses" } },
+      { "slug": "recommendations", "multiline": true, "title": { "fa": "توصیه‌ها", "en": "Recommendations" } },
       { "slug": "report-file", "type": "file", "title": { "fa": "گزارش", "en": "Report" } },
       { "slug": "status", "type": "status" }
     ],
@@ -76,7 +73,7 @@
     "list": {
       "erm-audit": {
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           "auditKind",
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "auditedOn",
@@ -84,9 +81,8 @@
           "result",
           "criticalFindings",
           "immediateAction",
-          { "key": "status", "header": null }
+          { "key": "status" }
         ],
-        "width": 140,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
         "rows": {
@@ -238,8 +234,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/erm-audit/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/erm-audit/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -248,21 +244,15 @@
               "inputId": "erm-audit-audit-check",
               "title": { "fa": "ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows" },
               "columns": [
-                { "key": "sortOrder", "width": 140, "type": "number" },
+                { "key": "sortOrder", "type": "number" },
                 { "key": "area", "header": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "width": 280 },
-                { "key": "question", "header": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "width": 140 },
-                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "width": 140, "type": "number" }
+                { "key": "question", "header": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" } },
+                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "type": "number" }
               ]
             },
             {
               "id": "audit-check-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/erm-audit-check?auditId={{params.id|url}}",
-                  "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" }
-                }
-              ]
+              "blocks": [{ "href": "/f/erm-audit-check?auditId={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
             },
             {
               "id": "finding",
@@ -270,14 +260,14 @@
               "inputId": "erm-audit-finding",
               "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
               "columns": [
-                { "key": "findingClass", "header": { "fa": "طبقه", "en": "Class" }, "width": 140 },
+                { "key": "findingClass", "header": { "fa": "طبقه", "en": "Class" } },
                 { "key": "text", "header": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "width": 280 },
-                { "key": "dueOn", "header": { "fa": "مهلت", "en": "Deadline" }, "width": 140, "type": "date" }
+                { "key": "dueOn", "header": { "fa": "مهلت", "en": "Deadline" }, "type": "date" }
               ]
             },
             {
               "id": "finding-new",
-              "blocks": [{ "type": "link", "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
+              "blocks": [{ "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]
             }
           ]
         }

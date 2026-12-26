@@ -6,7 +6,7 @@
   "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "description": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea-class", "origin": { "kind": "page", "key": "rcm-fmea-class" } },
+    "screen": { "module": "core", "slug": "rcm-fmea-class" },
     "pages": {
       "rcm-fmea-class": {
         "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
@@ -33,7 +33,7 @@
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": { "id": "rcm-links", "blocks": [{ "type": "link", "href": "/p/rcm-fmea", "text": { "en": "Back to the coverage matrix", "fa": "بازگشت به ماتریس پوشش" } }] }
+              "inputs": { "id": "rcm-links", "blocks": [{ "href": "/p/rcm-fmea", "text": { "en": "Back to the coverage matrix", "fa": "بازگشت به ماتریس پوشش" } }] }
             },
             {
               "id": "functional-actions",
@@ -42,23 +42,21 @@
                 "id": "rcm-functional-actions",
                 "blocks": [
                   {
-                    "type": "link",
                     "href": "/f/rcm-functional-requirement-create?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" }
                   },
                   {
-                    "type": "link",
                     "href": "/f/rcm-functional-failure-create?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" }
                   }
                 ]
               },
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false }
+              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
             },
             {
               "id": "fr",
               "table": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false },
+              "tab": { "key": "functional" },
               "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
               "idField": "functionalRequirementId",
               "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }]
@@ -66,7 +64,7 @@
             {
               "id": "ff",
               "table": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}",
-              "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye", "showCount": false },
+              "tab": { "key": "functional" },
               "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
               "idField": "functionalFailureId",
               "columns": [
@@ -82,27 +80,23 @@
               "inputs": {
                 "id": "rcm-fmea-actions",
                 "blocks": [
-                  {
-                    "type": "link",
-                    "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}",
-                    "text": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" }
-                  },
-                  { "type": "link", "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}", "text": { "en": "Add an FMEA item", "fa": "افزودن مورد FMEA" } }
+                  { "href": "/f/rcm-fmea-create-draft?equipmentClassId={{params.id|url}}", "text": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" } },
+                  { "href": "/f/rcm-fmea-add-item?equipmentClassId={{params.id|url}}", "text": { "en": "Add an FMEA item", "fa": "افزودن مورد FMEA" } }
                 ]
               },
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false }
+              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check" }
             },
             {
               "id": "fmea",
               "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false },
+              "tab": { "key": "fmea" },
               "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
               "idField": "fmeaAnalysisId",
               "columns": [
                 { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
                 { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                 { "field": "statusText", "width": 120 },
-                { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                { "key": "preparedBy", "width": 130 },
                 { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                 { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
               ],
@@ -126,7 +120,7 @@
             {
               "id": "items",
               "table": "/d/rcm-fmea-items?f.id={{params.id|url}}",
-              "tab": { "key": "fmea", "label": { "en": "FMEA", "fa": "FMEA" }, "icon": "bi-list-check", "showCount": false },
+              "tab": { "key": "fmea" },
               "title": { "en": "FMEA items", "fa": "موارد FMEA" },
               "idField": "fmeaItemId",
               "columns": [
@@ -149,26 +143,25 @@
                 "id": "rcm-rcm-actions",
                 "blocks": [
                   {
-                    "type": "link",
                     "href": "/f/rcm-create-draft?equipmentClassId={{params.id|url}}",
                     "text": { "en": "New RCM draft (from an approved FMEA)", "fa": "پیش‌نویس RCM جدید (از FMEA تاییدشده)" }
                   },
-                  { "type": "link", "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}", "text": { "en": "Add an RCM decision", "fa": "افزودن تصمیم RCM" } }
+                  { "href": "/f/rcm-add-decision?equipmentClassId={{params.id|url}}", "text": { "en": "Add an RCM decision", "fa": "افزودن تصمیم RCM" } }
                 ]
               },
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false }
+              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3" }
             },
             {
               "id": "rcm",
               "table": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false },
+              "tab": { "key": "rcm" },
               "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
               "idField": "rcmAnalysisId",
               "columns": [
                 { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
                 { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                 { "field": "statusText", "width": 120 },
-                { "key": "preparedBy", "header": { "en": "Prepared by", "fa": "تهیه‌کننده" }, "width": 130 },
+                { "key": "preparedBy", "width": 130 },
                 { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
                 { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
               ],
@@ -192,7 +185,7 @@
             {
               "id": "decisions",
               "table": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
-              "tab": { "key": "rcm", "label": { "en": "RCM", "fa": "RCM" }, "icon": "bi-diagram-3", "showCount": false },
+              "tab": { "key": "rcm" },
               "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
               "idField": "rcmDecisionId",
               "columns": [

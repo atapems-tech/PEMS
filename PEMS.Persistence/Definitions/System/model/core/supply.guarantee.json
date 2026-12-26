@@ -21,24 +21,23 @@
           "expiryDate": "expiry-date",
           "stateId": "state"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.guarantee", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 6 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
       { "slug": "type", "type": "lookup", "title": { "fa": "نوع ضمانت‌نامه", "en": "Guarantee type" }, "target": "supply.code", "required": true },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
       { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
       { "slug": "route", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply.purchase-route" },
-      { "slug": "issuer", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "guarantee-number", "type": "text", "title": { "fa": "شماره‌ی ضمانت‌نامه", "en": "Guarantee number" }, "maxLength": 60, "required": true },
-      { "slug": "amount", "type": "decimal", "precision": 18, "scale": 2, "required": true, "min": 0 },
+      { "slug": "issuer", "maxLength": 150, "required": true },
+      { "slug": "guarantee-number", "title": { "fa": "شماره‌ی ضمانت‌نامه", "en": "Guarantee number" }, "maxLength": 60, "required": true },
+      { "slug": "amount", "type": "decimal", "required": true, "min": 0 },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" } },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ سررسید", "en": "Expiry date" }, "required": true },
       { "slug": "state", "type": "lookup", "title": { "fa": "وضعیت ضمانت‌نامه", "en": "State" }, "target": "supply.code", "required": true },
       { "slug": "document", "type": "file", "title": { "fa": "تصویر ضمانت‌نامه", "en": "Scanned copy" } },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Guarantee", "edit": "Supply.Guarantee", "delete": "Supply.Guarantee" },
@@ -116,7 +115,6 @@
       "supply-stats-guarantees": {
         "title": { "fa": "ضمانت‌نامه‌های موجود", "en": "Guarantees held" },
         "description": null,
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "amount", "fn": "sum", "field": "amount" }]
       }
     }

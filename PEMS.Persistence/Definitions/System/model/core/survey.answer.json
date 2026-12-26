@@ -25,8 +25,7 @@
           "answeredWeight": "answered-weight"
         },
         "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
-      },
-      "origin": { "kind": "model", "key": "survey.answer", "props": ["titleField", "fields", "rules", "rowAccess", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "response", "type": "lookup", "required": true, "target": "survey.response" },
@@ -34,40 +33,38 @@
       { "slug": "questionnaire", "type": "lookup", "title": { "fa": "پرسشنامه", "en": "Questionnaire" }, "target": "survey.questionnaire" },
       { "slug": "question", "type": "lookup", "target": "survey.campaign-question" },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } },
-      { "slug": "group-name", "type": "text", "maxLength": 100 },
-      { "slug": "group-name-fa", "type": "text", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
+      { "slug": "group-name", "maxLength": 100 },
+      { "slug": "group-name-fa", "title": { "fa": "گروه فارسی", "en": "Persian group" }, "maxLength": 100 },
       {
         "slug": "kind",
         "type": "choice",
         "choices": [{ "slug": "rating", "title": { "fa": "امتیاز روی مقیاس", "en": "Rating on a scale" } }, { "slug": "text", "title": { "fa": "متن آزاد", "en": "Free text" } }]
       },
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" } },
-      { "slug": "weight", "type": "decimal", "precision": 6, "scale": 2 },
+      { "precision": 6, "slug": "weight", "type": "decimal" },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
       { "slug": "rating", "type": "number", "title": { "fa": "امتیاز", "en": "Score" }, "min": 1, "max": 10 },
-      { "slug": "comment", "type": "text", "title": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "maxLength": 2000, "multiline": true },
+      { "slug": "comment", "title": { "fa": "پاسخ یا توضیح", "en": "Answer or comment" }, "maxLength": 2000, "multiline": true },
       {
+        "precision": 5,
+        "scale": 1,
         "slug": "pct",
         "type": "decimal",
         "title": { "fa": "درصد از بیشترین امتیاز", "en": "Percent of the highest score" },
-        "precision": 5,
-        "scale": 1,
         "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1))"
       },
       {
+        "precision": 12,
         "slug": "weighted-score",
         "type": "decimal",
         "title": { "fa": "درصد وزنی", "en": "Weighted percent" },
-        "precision": 12,
-        "scale": 2,
         "formula": "if(values.rating == null, null, round(values.rating * 100 / coalesce(values['scale-max'], 5), 1) * coalesce(values.weight, 1))"
       },
       {
+        "precision": 6,
         "slug": "answered-weight",
         "type": "decimal",
         "title": { "fa": "وزن پرسش پاسخ‌داده", "en": "Weight of an answered question" },
-        "precision": 6,
-        "scale": 2,
         "formula": "if(values.rating == null, null, coalesce(values.weight, 1))"
       }
     ],

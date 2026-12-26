@@ -55,11 +55,11 @@
                 "url": "/d/indicators.indicator",
                 "columns": [
                   { "key": "code", "width": 110, "href": "/indicators/indicator/{id}" },
-                  { "key": "process", "header": { "en": "Process", "fa": "فرآیند" } },
+                  { "key": "process" },
                   { "key": "name", "header": { "en": "Indicator", "fa": "شاخص" }, "width": 220 },
                   { "key": "uom", "header": { "en": "Unit", "fa": "واحد" }, "width": 90 },
                   { "key": "period-choice_label", "header": { "en": "Period", "fa": "دوره" }, "width": 110 },
-                  { "key": "target", "header": { "en": "Target", "fa": "هدف" }, "width": 100, "type": "number" }
+                  { "key": "target", "width": 100, "type": "number" }
                 ],
                 "density": "compact"
               }

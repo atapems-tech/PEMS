@@ -71,21 +71,17 @@
             { "id": "h-team", "blocks": [{ "level": 6, "text": { "en": "Team history", "fa": "تاریخچه تیم" } }] },
             {
               "id": "team-history",
-              "component": "data-grid",
-              "settings": { "pageSize": 10, "height": 260, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "team-history",
-                "url": "/d/employee-team-history?f.id={{params.id|url}}",
-                "idField": "joinedDate",
-                "columns": [
-                  { "field": "team", "width": 200 },
-                  { "field": "role", "width": 160 },
-                  { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
-                  { "key": "joinedDate", "header": { "en": "Joined", "fa": "عضویت" }, "width": 120 },
-                  { "key": "leftDate", "header": { "en": "Left", "fa": "خروج" }, "width": 120 },
-                  { "key": "status", "width": 100 }
-                ]
-              }
+              "grid": "/d/employee-team-history?f.id={{params.id|url}}",
+              "settings": { "pageSize": 10, "height": 260 },
+              "idField": "joinedDate",
+              "columns": [
+                { "field": "team", "width": 200 },
+                { "field": "role", "width": 160 },
+                { "key": "supervisor", "header": { "en": "Supervisor", "fa": "سرپرست" }, "width": 180 },
+                { "key": "joinedDate", "header": { "en": "Joined", "fa": "عضویت" }, "width": 120 },
+                { "key": "leftDate", "header": { "en": "Left", "fa": "خروج" }, "width": 120 },
+                { "key": "status", "width": 100 }
+              ]
             }
           ]
         },

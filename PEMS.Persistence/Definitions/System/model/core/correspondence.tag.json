@@ -164,11 +164,11 @@
             }
           ],
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
             {
               "id": "tags",
               "grid": "/d/cartable-tag-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520, "density": null },
+              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
               "idField": "tagId",
               "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
               "columns": [

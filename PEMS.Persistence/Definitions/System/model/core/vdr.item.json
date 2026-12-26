@@ -222,10 +222,10 @@
               "id": "nav",
               "settings": { "variant": "toolbar-strip" },
               "blocks": [
-                { "type": "link", "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-                { "type": "link", "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-                { "type": "link", "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-                { "type": "link", "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
+                { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+                { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
+                { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
+                { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
               ]
             },
             {
@@ -257,7 +257,7 @@
               "idField": "id",
               "columns": [
                 { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
-                { "key": "overdue", "width": 110, "type": "number", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                { "key": "overdue", "width": 110, "type": "number" },
                 { "key": "slaOverdue", "width": 130, "type": "number", "header": { "en": "SLA overdue", "fa": "عقب‌افتاده از SLA" } },
                 { "key": "onTimePercent", "width": 120, "type": "number", "header": { "en": "On time %", "fa": "درصد به‌موقع" } }
               ]
@@ -277,14 +277,13 @@
                 }
               }
             },
-            { "id": "actions", "blocks": [{ "type": "link", "href": "/p/vdr-import", "text": { "en": "Import", "fa": "ورود از فایل" } }] },
+            { "id": "actions", "blocks": [{ "href": "/p/vdr-import", "text": { "en": "Import", "fa": "ورود از فایل" } }] },
             {
               "id": "list",
               "component": "def:entity-list",
               "inputs": {
                 "id": "vdr",
                 "url": "/d/vdr-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}&f.status={{params.status|url}}&search={{params.search|url}}",
-                "idField": "id",
                 "viewsKey": "vdr",
                 "rowToneField": "overdue",
                 "newUrl": "/f/vdr-create",
@@ -308,7 +307,7 @@
                     "width": 100,
                     "sortable": false,
                     "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/vdr-details?id={id}", "method": "get", "label": { "en": "View", "fa": "مشاهده" } }]
+                    "actions": [{ "key": "open", "url": "/p/vdr-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } }]
                   }
                 ],
                 "variant": "minimal",
@@ -1105,7 +1104,7 @@
             {
               "id": "head",
               "record": "/d/vdr-head",
-              "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "showCount": false, "variant": "minimal" },
+              "tab": { "key": "summary", "label": { "en": "Overview", "fa": "نمای کلی" }, "icon": "bi-info-circle", "variant": "minimal" },
               "inputId": "vdr-head",
               "settings": { "variant": "minimal" },
               "fields": [
@@ -1126,7 +1125,7 @@
               "inputId": "vdr-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
               "idField": "id",
-              "columns": [{ "key": "stage", "width": 160, "sortable": false, "filterable": false, "header": { "en": "Stage", "fa": "مرحله" } }],
+              "columns": [{ "key": "stage", "width": 160, "sortable": false, "filterable": false }],
               "buttons": [
                 {
                   "key": "start",
@@ -1220,31 +1219,31 @@
             },
             {
               "id": "h-review",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "default": true, "showCount": false },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Parallel discipline review", "fa": "بازبینی موازی دیسیپلین‌ها" } }]
+              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "default": true },
+              "blocks": [{ "level": 6, "text": { "en": "Parallel discipline review", "fa": "بازبینی موازی دیسیپلین‌ها" } }]
             },
             {
               "id": "review",
               "table": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=votes",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false },
+              "tab": { "key": "workflow" },
               "columns": [
                 { "key": "title", "width": 240, "header": { "fa": "دیسیپلین", "en": "Discipline" } },
                 { "field": "status", "width": 120 },
-                { "key": "by", "width": 180, "header": { "fa": "توسط", "en": "By" } },
+                { "key": "by", "width": 180 },
                 { "key": "at", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } }
               ]
             },
             {
               "id": "h-sub",
               "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Submission history", "fa": "تاریخچه ارسال‌ها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Submission history", "fa": "تاریخچه ارسال‌ها" } }]
             },
             {
               "id": "submissions",
               "table": "/d/vdr-submissions?f.id={{params.id|url}}",
-              "tab": { "key": "submissions", "label": { "en": "Submissions", "fa": "ارسال‌ها" }, "icon": "bi-clock-history" },
+              "tab": { "key": "submissions" },
               "columns": [
-                { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
+                { "key": "revision", "width": 70, "type": "number" },
                 { "key": "vendorTransmittal", "width": 150, "header": { "en": "Vendor Transmittal", "fa": "ترنسمیتال فروشنده" } },
                 {
                   "key": "clientTransmittal",
@@ -1253,12 +1252,12 @@
                   "href": "/p/transmittal-details?id={raw.clientTransmittalId}"
                 },
                 { "key": "vendorIssued", "width": 120, "type": "date", "header": { "en": "Vendor Issued", "fa": "صادرشده‌ی فروشنده" } },
-                { "key": "purpose", "width": 90, "header": { "en": "Purpose", "fa": "هدف" } },
-                { "key": "due", "width": 220, "header": { "en": "Due", "fa": "سررسید" } },
+                { "key": "purpose", "width": 90 },
+                { "key": "due", "width": 220 },
                 { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
                 { "key": "commentSheetNo", "width": 120, "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
                 { "key": "commentDate", "width": 120, "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
-                { "key": "category", "width": 90, "header": { "en": "Category", "fa": "دسته" } },
+                { "key": "category", "width": 90 },
                 { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } }
               ],
               "buttons": [
@@ -1303,17 +1302,17 @@
             {
               "id": "h-files",
               "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Files", "fa": "فایل‌ها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Files", "fa": "فایل‌ها" } }]
             },
             {
               "id": "files",
               "table": "/d/vdr-files?f.id={{params.id|url}}",
-              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" },
+              "tab": { "key": "files" },
               "idField": "value",
               "columns": [
                 { "key": "fileName", "width": 300, "header": { "en": "File Name", "fa": "نام فایل" } },
-                { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
-                { "key": "kind", "width": 150, "header": { "en": "Kind", "fa": "نوع" } }
+                { "key": "revision", "width": 70, "type": "number" },
+                { "key": "kind", "width": 150 }
               ],
               "buttons": [
                 {
@@ -1339,29 +1338,29 @@
                 "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
                 "saveUrl": "/a/vdr-comment-pin"
               },
-              "tab": { "key": "files", "label": { "en": "Files", "fa": "فایل‌ها" }, "icon": "bi-paperclip" }
+              "tab": { "key": "files" }
             },
             {
               "id": "h-comments",
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text", "showCount": false },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }]
+              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text" },
+              "blocks": [{ "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }]
             },
             {
               "id": "comments",
               "table": "/d/vdr-comments?f.id={{params.id|url}}",
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "کامنت‌ها" }, "icon": "bi-chat-square-text", "showCount": false },
+              "tab": { "key": "comments" },
               "columns": [
                 { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
-                { "key": "revision", "width": 70, "type": "number", "header": { "en": "Revision", "fa": "ویرایش" } },
-                { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
-                { "key": "severity", "width": 100, "header": { "en": "Severity", "fa": "شدت" } },
-                { "key": "location", "width": 140, "header": { "en": "Location", "fa": "مکان" } },
-                { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
+                { "key": "revision", "width": 70, "type": "number" },
+                { "key": "category", "width": 120 },
+                { "key": "severity", "width": 100 },
+                { "key": "location" },
+                { "key": "comment", "width": 320 },
                 { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
-                { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+                { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
                 { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
                 { "key": "status", "width": 160 },
-                { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } }
+                { "key": "response", "width": 260 }
               ],
               "buttons": [
                 {
@@ -1394,43 +1393,39 @@
               ],
               "buttonsWidth": 150
             },
-            {
-              "id": "h-history",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }]
-            },
+            { "id": "h-history", "tab": { "key": "workflow" }, "blocks": [{ "level": 6, "text": { "en": "Workflow history", "fa": "تاریخچه گردش‌کار" } }] },
             {
               "id": "workflow-timeline",
               "component": "workflow-history",
               "inputs": { "id": "vdr-workflow-timeline", "empty": { "en": "No workflow history recorded yet.", "fa": "هنوز سابقه‌ای در گردش کار ثبت نشده است." } },
               "bindings": { "workflowHistory": { "source": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history" } },
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false }
+              "tab": { "key": "workflow" }
             },
             {
               "id": "history",
               "table": "/d/vdr.item.workflow?f.id={{params.id|url}}&f.part=history",
-              "tab": { "key": "workflow", "label": { "en": "Workflow", "fa": "گردش کار" }, "icon": "bi-signpost-split", "showCount": false },
+              "tab": { "key": "workflow" },
               "columns": [
                 { "key": "when", "width": 160, "type": "datetime", "header": { "fa": "زمان", "en": "When" } },
                 { "key": "title", "width": 180, "header": { "fa": "اقدام", "en": "Action" } },
-                { "key": "detail", "width": 240, "header": { "fa": "جزئیات", "en": "Detail" } },
+                { "key": "detail", "width": 240 },
                 { "key": "actor", "width": 160, "header": { "fa": "توسط", "en": "By" } },
-                { "key": "comment", "width": 300, "header": { "fa": "نظر", "en": "Comment" } }
+                { "key": "comment", "width": 300 }
               ]
             },
             {
               "id": "h-letters",
               "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper", "showCount": true },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" } }]
             },
             {
               "id": "letters",
               "table": "/d/vdr-letters?f.id={{params.id|url}}",
-              "tab": { "key": "letters", "label": { "en": "Correspondence", "fa": "مکاتبات" }, "icon": "bi-envelope-paper" },
+              "tab": { "key": "letters" },
               "columns": [
                 { "field": "typeText", "width": 100 },
                 { "key": "letter-number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
-                { "key": "subject", "width": 320, "header": { "en": "Subject", "fa": "موضوع" } },
+                { "key": "subject", "width": 320 },
                 { "key": "letter-date", "width": 110, "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 { "field": "statusText", "width": 110 }
               ],
@@ -1566,13 +1561,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -1641,7 +1636,6 @@
                 "url": "/d/report-vdr-chart-submissions-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
                 "labelField": "vendor-issued-date",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Submissions by month", "fa": "ارسال‌ها به تفکیک ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                 "monthly": true

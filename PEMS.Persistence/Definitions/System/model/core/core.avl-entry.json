@@ -147,26 +147,27 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "avl-filters",
-                "resetUrl": "/p/avl",
-                "fields": [
-                  { "name": "listVersionId", "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" }, "kind": "select", "value": "{{params.listVersionId}}" },
-                  { "name": "discipline", "kind": "select", "value": "{{params.discipline}}" },
-                  { "name": "approvalStatus", "label": { "fa": "وضعیت تأیید", "en": "Approval status" }, "kind": "select", "value": "{{params.approvalStatus}}" },
-                  { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "value": "{{params.matchStatus}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "listVersionId", "source": "/d/avl-versions-grid", "valueField": "id", "labelField": "edition" },
-                  { "field": "discipline", "source": "/d/core.avl-entry.discipline.options", "valueField": "value" },
-                  { "field": "approvalStatus", "source": "/d/core.avl-entry.approval-status.options", "valueField": "value" },
-                  { "field": "matchStatus", "source": "/d/core.avl-entry.match-status.options", "valueField": "value" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                {
+                  "name": "listVersionId",
+                  "label": { "fa": "نسخه‌ی AVL", "en": "AVL version" },
+                  "kind": "select",
+                  "source": "/d/avl-versions-grid",
+                  "valueField": "id",
+                  "labelField": "edition"
+                },
+                { "name": "discipline", "kind": "select", "source": "/d/core.avl-entry.discipline.options" },
+                {
+                  "name": "approvalStatus",
+                  "label": { "fa": "وضعیت تأیید", "en": "Approval status" },
+                  "kind": "select",
+                  "source": "/d/core.avl-entry.approval-status.options"
+                },
+                { "name": "matchStatus", "label": { "fa": "تطبیق فروشنده", "en": "Vendor match" }, "kind": "select", "source": "/d/core.avl-entry.match-status.options" }
+              ],
+              "inputId": "avl-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/avl"
             },
             { "id": "entries", "list": "data-grid", "settings": { "pageSize": 50, "height": 580, "variant": "minimal", "fit": "viewport", "density": "compact" } }
           ]

@@ -130,13 +130,10 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "tender-filters",
-                "resetUrl": "/p/tenders",
-                "fields": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text", "value": "{{params.procurementPackageId}}" }]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [{ "name": "procurementPackageId", "label": { "en": "Package id", "fa": "شناسه‌ی پکیج" }, "kind": "text" }],
+              "inputId": "tender-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/tenders"
             },
             { "id": "tenders", "list": "def:entity-list" }
           ]

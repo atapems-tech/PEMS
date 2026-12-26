@@ -27,11 +27,11 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "certificate-number", "type": "text", "title": { "fa": "شماره گواهینامه", "en": "Certificate number" } },
-      { "slug": "issuer", "type": "text" },
+      { "slug": "certificate-number", "title": { "fa": "شماره گواهینامه", "en": "Certificate number" } },
+      { "slug": "issuer" },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" }, "required": true },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
-      { "slug": "evidence-document-path", "type": "text", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
+      { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -54,7 +54,7 @@
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-certification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
         "buttonsWidth": 110,
-        "args": { "id": "certifications", "idField": "id" },
+        "args": { "id": "certifications" },
         "rows": {
           "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },

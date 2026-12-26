@@ -29,13 +29,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "batch-number",
-        "type": "text",
-        "title": { "fa": "شماره بچ", "en": "Batch number" },
-        "maxLength": 50,
-        "numbering": "PB-{yyyy}-{counter:ProductionBatch:{yyyy}:5}"
-      },
+      { "slug": "batch-number", "title": { "fa": "شماره بچ", "en": "Batch number" }, "maxLength": 50, "numbering": "PB-{yyyy}-{counter:ProductionBatch:{yyyy}:5}" },
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order", "required": true },
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
       {
@@ -51,7 +45,7 @@
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },
-      { "slug": "quality-status-reason", "type": "text", "title": { "fa": "دلیل وضعیت کیفیت", "en": "Quality status reason" }, "maxLength": 1000 },
+      { "slug": "quality-status-reason", "title": { "fa": "دلیل وضعیت کیفیت", "en": "Quality status reason" }, "maxLength": 1000 },
       { "slug": "quality-status-changed-date", "type": "datetime", "title": { "fa": "تاریخ تغییر وضعیت کیفیت", "en": "Quality status changed" } },
       {
         "slug": "quality-status-changed-by",
@@ -61,7 +55,7 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true }
+      { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -251,34 +245,31 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "production-batch-record",
-                "fields": [
-                  { "key": "batchNumber", "label": { "en": "Batch", "fa": "بچ" } },
-                  { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" }, "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}" },
-                  { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" }, "hrefTemplate": "/p/production-run-details?id={{productionRunId}}" },
-                  { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
-                  { "key": "quantity", "type": null },
-                  "uom",
-                  { "key": "producedDate", "label": { "en": "Produced", "fa": "تولید" }, "type": "date" },
-                  { "key": "qualityStatus", "label": { "en": "Quality status", "fa": "وضعیت کیفیت" } },
-                  { "key": "qualityStatusReason", "label": { "en": "Reason", "fa": "دلیل" } },
-                  { "key": "qualityStatusChangedBy", "label": { "en": "Changed by", "fa": "تغییر توسط" } },
-                  { "key": "qualityStatusChangedDate", "label": { "en": "Changed", "fa": "تاریخ تغییر" }, "type": "date" },
-                  { "key": "notes", "wide": null }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/production-batch-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/production-batch-head",
+              "inputId": "production-batch-record",
+              "fields": [
+                { "key": "batchNumber", "label": { "en": "Batch", "fa": "بچ" } },
+                { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" }, "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}" },
+                { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" }, "hrefTemplate": "/p/production-run-details?id={{productionRunId}}" },
+                { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
+                { "key": "quantity", "type": null },
+                "uom",
+                { "key": "producedDate", "label": { "en": "Produced", "fa": "تولید" }, "type": "date" },
+                { "key": "qualityStatus", "label": { "en": "Quality status", "fa": "وضعیت کیفیت" } },
+                { "key": "qualityStatusReason", "label": { "en": "Reason", "fa": "دلیل" } },
+                { "key": "qualityStatusChangedBy", "label": { "en": "Changed by", "fa": "تغییر توسط" } },
+                { "key": "qualityStatusChangedDate", "label": { "en": "Changed", "fa": "تاریخ تغییر" }, "type": "date" },
+                { "key": "notes", "wide": null }
+              ]
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
-                { "type": "link", "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
-                { "type": "link", "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
-                { "type": "link", "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
-                { "type": "link", "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }
+                { "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
+                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
+                { "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
+                { "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }
               ]
             }
           ]

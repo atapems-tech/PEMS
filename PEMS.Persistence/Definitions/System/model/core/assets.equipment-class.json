@@ -18,10 +18,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "name-fa", "type": "text", "maxLength": 150 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "code", "maxLength": 30, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name-fa", "maxLength": 150 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "parent", "type": "lookup", "title": { "en": "Parent class", "fa": "کلاس والد" }, "target": "assets.equipment-class", "tree": true, "maxDepth": 20 },
       { "slug": "display-order", "type": "number", "default": 0 },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
@@ -42,12 +42,7 @@
         "title": { "en": "Equipment classes", "fa": "کلاس‌های تجهیز" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
-          { "key": "nameFa", "width": 300 },
-          { "key": "isActive", "width": 80 }
-        ],
+        "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
         "buttons": [
           {
             "key": "toggle",
@@ -113,54 +108,46 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } }
+                { "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/classification-review-queue", "text": { "en": "Review queue", "fa": "صف بازبینی" } }
               ]
             },
             {
               "id": "summary",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 120, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "summary",
-                "url": "/d/classification-coverage-summary",
-                "idField": "classesWithEquipment",
-                "columns": [
-                  { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 170, "type": "number" },
-                  { "key": "classesWithActivities", "header": { "en": "With activities", "fa": "دارای فعالیت" }, "width": 130, "type": "number" },
-                  { "key": "classesWithPmTemplates", "header": { "en": "With PM templates", "fa": "دارای PM" }, "width": 140, "type": "number" },
-                  { "key": "classesWithFailureModes", "header": { "en": "With failure modes", "fa": "دارای حالت خرابی" }, "width": 150, "type": "number" },
-                  { "key": "classesWithStandards", "header": { "en": "With standards", "fa": "دارای استاندارد" }, "width": 140, "type": "number" },
-                  { "key": "classesWithJobPlans", "header": { "en": "With job plans", "fa": "دارای Job Plan" }, "width": 140, "type": "number" },
-                  { "key": "activityCoveragePercent", "header": { "en": "Activities (%)", "fa": "فعالیت (٪)" }, "width": 110, "type": "number" },
-                  { "key": "pmTemplateCoveragePercent", "header": { "en": "PM templates (%)", "fa": "PM (٪)" }, "width": 120, "type": "number" },
-                  { "key": "failureModeCoveragePercent", "header": { "en": "Failure modes (%)", "fa": "حالت خرابی (٪)" }, "width": 130, "type": "number" },
-                  { "key": "standardsCoveragePercent", "header": { "en": "Standards (%)", "fa": "استاندارد (٪)" }, "width": 120, "type": "number" }
-                ]
-              }
+              "grid": "/d/classification-coverage-summary",
+              "settings": { "pageSize": 5, "height": 120 },
+              "idField": "classesWithEquipment",
+              "columns": [
+                { "key": "classesWithEquipment", "header": { "en": "Classes with equipment", "fa": "کلاس‌های دارای تجهیز" }, "width": 170, "type": "number" },
+                { "key": "classesWithActivities", "header": { "en": "With activities", "fa": "دارای فعالیت" }, "width": 130, "type": "number" },
+                { "key": "classesWithPmTemplates", "header": { "en": "With PM templates", "fa": "دارای PM" }, "type": "number" },
+                { "key": "classesWithFailureModes", "header": { "en": "With failure modes", "fa": "دارای حالت خرابی" }, "width": 150, "type": "number" },
+                { "key": "classesWithStandards", "header": { "en": "With standards", "fa": "دارای استاندارد" }, "type": "number" },
+                { "key": "classesWithJobPlans", "header": { "en": "With job plans", "fa": "دارای Job Plan" }, "type": "number" },
+                { "key": "activityCoveragePercent", "header": { "en": "Activities (%)", "fa": "فعالیت (٪)" }, "width": 110, "type": "number" },
+                { "key": "pmTemplateCoveragePercent", "header": { "en": "PM templates (%)", "fa": "PM (٪)" }, "width": 120, "type": "number" },
+                { "key": "failureModeCoveragePercent", "header": { "en": "Failure modes (%)", "fa": "حالت خرابی (٪)" }, "width": 130, "type": "number" },
+                { "key": "standardsCoveragePercent", "header": { "en": "Standards (%)", "fa": "استاندارد (٪)" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "classes",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "classes",
-                "url": "/d/classification-coverage-classes",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 110 },
-                  { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
-                  { "key": "parentClass", "header": { "en": "Parent", "fa": "والد" }, "width": 160 },
-                  { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
-                  { "key": "activities", "header": { "en": "Activities", "fa": "فعالیت" }, "width": 90, "type": "number" },
-                  { "key": "pmTemplates", "header": { "en": "PM templates", "fa": "PM" }, "width": 90, "type": "number" },
-                  { "key": "jobPlans", "header": { "en": "Job plans", "fa": "Job Plan" }, "width": 90, "type": "number" },
-                  { "key": "failureModes", "header": { "en": "Failure modes", "fa": "حالت خرابی" }, "width": 110, "type": "number" },
-                  { "key": "standardReferences", "header": { "en": "Standards", "fa": "استاندارد" }, "width": 100, "type": "number" },
-                  { "key": "strategyTypes", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 120, "type": "number" },
-                  { "key": "gaps", "header": { "en": "Gaps", "fa": "خلأها" }, "width": 360 }
-                ]
-              }
+              "grid": "/d/classification-coverage-classes",
+              "settings": { "pageSize": 50, "height": 560 },
+              "idField": "id",
+              "columns": [
+                { "key": "code", "width": 110 },
+                { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
+                { "key": "parentClass", "header": { "en": "Parent", "fa": "والد" }, "width": 160 },
+                { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 90, "type": "number" },
+                { "key": "activities", "header": { "en": "Activities", "fa": "فعالیت" }, "width": 90, "type": "number" },
+                { "key": "pmTemplates", "header": { "en": "PM templates", "fa": "PM" }, "width": 90, "type": "number" },
+                { "key": "jobPlans", "header": { "en": "Job plans", "fa": "Job Plan" }, "width": 90, "type": "number" },
+                { "key": "failureModes", "header": { "en": "Failure modes", "fa": "حالت خرابی" }, "width": 110, "type": "number" },
+                { "key": "standardReferences", "header": { "en": "Standards", "fa": "استاندارد" }, "width": 100, "type": "number" },
+                { "key": "strategyTypes", "header": { "en": "Strategy types", "fa": "انواع استراتژی" }, "width": 120, "type": "number" },
+                { "key": "gaps", "header": { "en": "Gaps", "fa": "خلأها" }, "width": 360 }
+              ]
             }
           ]
         },
@@ -168,7 +155,6 @@
           "classification-coverage-classes": {
             "title": { "en": "Coverage per class", "fa": "پوشش هر کلاس" },
             "permission": "MaintenanceMasterData.View",
-            "provider": "rows-pipeline",
             "source": "class-coverage",
             "maxRows": 50000,
             "stages": [{ "sort": ["-equipmentCount", "name"] }]
@@ -176,7 +162,6 @@
           "classification-coverage-summary": {
             "title": { "en": "Coverage of the classes", "fa": "پوشش کلاس‌ها" },
             "permission": "MaintenanceMasterData.View",
-            "provider": "rows-pipeline",
             "source": "class-coverage",
             "maxRows": 50000,
             "stages": [
@@ -220,14 +205,12 @@
       },
       "class-line": {
         "title": { "en": "Each class with itself and every class above it", "fa": "هر کلاس با خودش و همه‌ی کلاس‌های بالاتر" },
-        "provider": "rows-pipeline",
         "source": "class-all-rows",
         "maxRows": 50000,
         "stages": [{ "ancestors": { "id": "id", "parent": "parentId", "as": "overId", "level": "level" } }]
       },
       "class-activity-items": {
         "title": { "en": "Activities per class", "fa": "فعالیت‌های هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "rcm-activity-rows",
         "maxRows": 50000,
         "stages": [
@@ -239,7 +222,6 @@
       },
       "class-standard-items": {
         "title": { "en": "Standards of the activities per class", "fa": "استانداردهای فعالیت‌های هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "rcm-activity-rows",
         "maxRows": 50000,
         "stages": [
@@ -251,7 +233,6 @@
       },
       "class-strategy-type-items": {
         "title": { "en": "Strategy types of the activities per class", "fa": "نوع استراتژی فعالیت‌های هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "rcm-activity-rows",
         "maxRows": 50000,
         "stages": [
@@ -274,7 +255,6 @@
       },
       "class-pm-template-items": {
         "title": { "en": "PM templates per class", "fa": "قالب‌های PM هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "class-pm-template-rows",
         "maxRows": 50000,
         "stages": [{ "select": { "classId": "equipmentClassId", "itemId": "pMTemplateId" } }, { "compute": { "kind": "'pmTemplate'" } }]
@@ -291,21 +271,18 @@
       },
       "class-job-plan-items": {
         "title": { "en": "Job plans per class", "fa": "برنامه‌های کار هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "class-job-plan-rows",
         "maxRows": 50000,
         "stages": [{ "select": { "classId": "equipmentClassId", "itemId": "jobPlanId" } }, { "compute": { "kind": "'jobPlan'" } }]
       },
       "class-failure-mode-items": {
         "title": { "en": "Failure modes per class", "fa": "مدهای خرابی هر کلاس" },
-        "provider": "rows-pipeline",
         "source": "rcm-mode-rows",
         "maxRows": 50000,
         "stages": [{ "select": { "classId": "classId", "itemId": "id" } }, { "compute": { "kind": "'failureMode'" } }]
       },
       "class-item-totals": {
         "title": { "en": "What covers each class, its own or from a class above", "fa": "آنچه هر کلاس را می‌پوشاند، از خودش یا کلاس بالاتر" },
-        "provider": "rows-pipeline",
         "source": "class-activity-items",
         "maxRows": 50000,
         "stages": [
@@ -332,7 +309,6 @@
       },
       "class-coverage": {
         "title": { "en": "Master data that covers each equipment class", "fa": "داده‌ی پایه‌ای که هر کلاس تجهیز را می‌پوشاند" },
-        "provider": "rows-pipeline",
         "source": "class-rows",
         "maxRows": 50000,
         "stages": [
@@ -365,7 +341,6 @@
       },
       "equipment-class-line": {
         "title": { "en": "The class of an equipment and every class above it", "fa": "کلاس یک تجهیز و همه‌ی کلاس‌های بالاتر" },
-        "provider": "rows-pipeline",
         "source": "equipment-one",
         "args": { "id": "param:id" },
         "maxRows": 50000,
@@ -393,7 +368,6 @@
       "equipment-maintenance-intelligence": {
         "title": { "en": "Classification of one equipment", "fa": "طبقه‌بندی یک تجهیز" },
         "permission": "Equipment.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-one",
           "args": { "id": "param:id" },
@@ -408,7 +382,6 @@
       "equipment-intel-activities": {
         "title": { "en": "Activities the class of an equipment offers", "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد" },
         "permission": "Equipment.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-class-line",
           "args": { "id": "param:id" },
@@ -432,7 +405,6 @@
       "equipment-intel-pm-templates": {
         "title": { "en": "PM templates the class of an equipment offers", "fa": "قالب‌های PM که کلاس تجهیز پیشنهاد می‌دهد" },
         "permission": "Equipment.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-class-line",
           "args": { "id": "param:id" },
@@ -460,7 +432,6 @@
       "equipment-intel-failure-modes": {
         "title": { "en": "Failure modes the class of an equipment offers", "fa": "مدهای خرابی که کلاس تجهیز پیشنهاد می‌دهد" },
         "permission": "Equipment.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-class-line",
           "args": { "id": "param:id" },
@@ -480,7 +451,6 @@
       "equipment-intel-standard-refs": {
         "title": { "en": "Standards the class of an equipment offers", "fa": "استانداردهایی که کلاس تجهیز پیشنهاد می‌دهد" },
         "permission": "Equipment.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "equipment-class-line",
           "args": { "id": "param:id" },
@@ -500,7 +470,6 @@
       "cmms-readiness-classes": {
         "title": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" },
         "permission": "MaintenanceMasterData.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "class-coverage",
           "permission": "MaintenanceMasterData.View",

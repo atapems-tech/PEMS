@@ -15,12 +15,11 @@
         "columns": { "questionFa": "question-fa", "evidenceRef": "evidence-ref" },
         "choices": [{ "column": "evidenceState", "field": "evidence-state", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-evidence-questions", "columns": { "evidenceStateName": "evidence-state", "evidenceState": "evidence-state" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.evidence-question", "props": ["titleField", "fields", "unique", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 3, "key": "productivity-evidence", "title": { "en": "Evidence checklist", "fa": "چک‌لیست شواهد" } },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
       {
         "slug": "criterion",
         "type": "choice",
@@ -36,8 +35,8 @@
           { "slug": "c7", "title": { "en": "Strategic and operational performance", "fa": "عملکرد راهبردی و عملیاتی" } }
         ]
       },
-      { "slug": "question", "type": "text", "maxLength": 500, "required": true },
-      { "slug": "question-fa", "type": "text", "title": { "en": "Question (Persian)", "fa": "پرسش (فارسی)" }, "maxLength": 500 },
+      { "slug": "question", "maxLength": 500, "required": true },
+      { "slug": "question-fa", "title": { "en": "Question (Persian)", "fa": "پرسش (فارسی)" }, "maxLength": 500 },
       {
         "slug": "evidence-state",
         "type": "choice",
@@ -49,7 +48,7 @@
           { "slug": "none", "title": { "en": "No evidence", "fa": "بدون شاهد" } }
         ]
       },
-      { "slug": "evidence-ref", "type": "text", "title": { "en": "Evidence reference", "fa": "ارجاع شاهد" }, "maxLength": 300 }
+      { "slug": "evidence-ref", "title": { "en": "Evidence reference", "fa": "ارجاع شاهد" }, "maxLength": 300 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
     "list": {

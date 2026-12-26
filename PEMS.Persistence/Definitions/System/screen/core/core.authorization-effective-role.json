@@ -35,14 +35,10 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "effective-role-filters",
-                "resetUrl": "/p/authorization-effective-role",
-                "fields": [{ "name": "roleName", "kind": "select", "value": "{{params.roleName}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "roleName", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [{ "name": "roleName", "kind": "select", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }],
+              "inputId": "effective-role-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/authorization-effective-role"
             },
             {
               "id": "list",

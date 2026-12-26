@@ -92,10 +92,7 @@
                 "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
                 "url": "/d/services.flight-request.flights-by-result",
                 "idField": "result",
-                "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" } },
-                  { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 100, "type": "number" }
-                ],
+                "columns": [{ "key": "result" }, { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 100, "type": "number" }],
                 "density": "compact"
               }
             },

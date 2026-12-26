@@ -14,9 +14,9 @@
         "width": 160,
         "columns": [
           { "key": "name", "width": 260, "header": { "en": "Role", "fa": "نقش" } },
-          { "key": "displayName", "width": 240, "header": { "en": "Display name", "fa": "نام نمایشی" } },
+          { "key": "displayName", "width": 240 },
           { "key": "domain", "header": { "en": "Domain", "fa": "حوزه" } },
-          { "key": "category", "header": { "en": "Category", "fa": "دسته" } },
+          "category",
           {
             "key": "configuredModules",
             "header": { "en": "Configured modules", "fa": "ماژول‌های پیکربندی‌شده" },

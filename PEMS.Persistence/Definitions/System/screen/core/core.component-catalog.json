@@ -14,8 +14,8 @@
         "buttonsWidth": 160,
         "columns": [
           { "key": "key", "width": 200 },
-          { "key": "category", "header": { "en": "Category", "fa": "دسته" } },
-          { "key": "icon", "header": { "en": "Icon", "fa": "نماد" }, "width": 160 },
+          "category",
+          { "key": "icon", "width": 160 },
           { "key": "parameters", "header": { "en": "Parameters (* required)", "fa": "پارامترها (* الزامی)" }, "width": 320 }
         ],
         "args": { "idField": "key" },

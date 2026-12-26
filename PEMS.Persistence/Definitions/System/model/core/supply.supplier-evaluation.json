@@ -192,7 +192,7 @@
         "columns": ["band", { "key": "count", "header": { "fa": "تعداد", "en": "Evaluations" }, "type": "number" }],
         "width": 160,
         "args": { "id": "supply-by-band", "idField": "band" },
-        "rows": { "description": null, "provider": "record-aggregate", "measures": [{ "name": "count", "fn": "count" }], "groupBy": "band" }
+        "rows": { "description": null, "measures": [{ "name": "count", "fn": "count" }], "groupBy": "band" }
       }
     },
     "form": {
@@ -226,7 +226,6 @@
       "supply-stats-evaluations": {
         "title": { "fa": "میانگین ارزیابی", "en": "Evaluation average" },
         "description": null,
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "average", "fn": "avg", "field": "total-score" }]
       }
     }

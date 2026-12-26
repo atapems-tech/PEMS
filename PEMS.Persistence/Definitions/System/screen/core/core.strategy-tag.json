@@ -24,18 +24,15 @@
             },
             {
               "id": "strategy-tag-identity",
-              "component": "record-view",
-              "inputs": {
-                "id": "strategy-tag-identity",
-                "fields": [
-                  "tag",
-                  "name",
-                  { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
-                  { "key": "areaUnit", "label": { "en": "Area / unit", "fa": "ناحیه / واحد" } },
-                  { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/strategy-tag-identity", "idField": "equipmentId", "id": "{{params.equipmentId}}" } }
+              "record": "/d/strategy-tag-identity",
+              "bindings": { "record": { "source": "/d/strategy-tag-identity", "idField": "equipmentId", "id": "{{params.equipmentId}}" } },
+              "fields": [
+                "tag",
+                "name",
+                { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
+                { "key": "areaUnit", "label": { "en": "Area / unit", "fa": "ناحیه / واحد" } },
+                { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" } }
+              ]
             },
             { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
             { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
@@ -50,7 +47,6 @@
       "strategy-tag-identity": {
         "title": { "en": "Tag identity", "fa": "هویت تگ" },
         "permission": "MaintenanceStrategy.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "strategy-tag-equipment",
           "args": { "equipmentId": "param:equipmentId" },

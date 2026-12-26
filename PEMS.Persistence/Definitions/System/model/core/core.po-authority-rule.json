@@ -21,11 +21,11 @@
     },
     "fields": [
       { "slug": "level", "type": "number", "required": true },
-      { "slug": "currency", "type": "text", "maxLength": 10, "normalize": ["trim", "upper"] },
-      { "slug": "min-amount", "type": "decimal", "title": { "en": "From", "fa": "از مبلغ" }, "precision": 18, "scale": 2, "required": true },
-      { "slug": "max-amount", "type": "decimal", "title": { "en": "To", "fa": "تا مبلغ" }, "precision": 18, "scale": 2 },
-      { "slug": "approver-role", "type": "text", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "maxLength": 100, "normalize": ["trim"] },
-      { "slug": "description", "type": "text", "maxLength": 500, "normalize": ["trim", { "cut": 500 }, "emptyNull"] }
+      { "slug": "currency", "maxLength": 10, "normalize": ["trim", "upper"] },
+      { "slug": "min-amount", "type": "decimal", "title": { "en": "From", "fa": "از مبلغ" }, "required": true },
+      { "slug": "max-amount", "type": "decimal", "title": { "en": "To", "fa": "تا مبلغ" } },
+      { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" }, "maxLength": 100, "normalize": ["trim"] },
+      { "slug": "description", "maxLength": 500, "normalize": ["trim", { "cut": 500 }, "emptyNull"] }
     ],
     "rules": {
       "validation": [
@@ -85,7 +85,7 @@
           { "key": "minAmount", "width": 140 },
           { "key": "maxAmount", "width": 140 },
           { "key": "approverRole", "width": 180 },
-          { "key": "description", "width": 300, "header": null },
+          { "key": "description", "width": 300 },
           { "key": "isActive", "header": { "en": "Status", "fa": "وضعیت" } }
         ],
         "width": 100,

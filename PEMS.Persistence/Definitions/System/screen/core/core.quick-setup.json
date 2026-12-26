@@ -14,21 +14,18 @@
           "content": [
             {
               "id": "steps",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "quick-setup",
-                "url": "/d/quick-setup-grid",
-                "idField": "key",
-                "columns": [
-                  { "key": "title", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 },
-                  { "key": "description", "header": { "en": "What it is", "fa": "توضیح" }, "width": 420 },
-                  { "key": "status", "width": 200 },
-                  { "key": "missing", "header": { "en": "Missing", "fa": "کمبودها" }, "width": 300 },
-                  { "key": "actionLabel", "header": { "en": "Next", "fa": "اقدام" }, "width": 200 },
-                  { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
-                ]
-              }
+              "grid": "/d/quick-setup-grid",
+              "inputId": "quick-setup",
+              "settings": { "pageSize": 50, "height": 560 },
+              "idField": "key",
+              "columns": [
+                { "key": "title", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 },
+                { "key": "description", "header": { "en": "What it is", "fa": "توضیح" }, "width": 420 },
+                { "key": "status", "width": 200 },
+                { "key": "missing", "header": { "en": "Missing", "fa": "کمبودها" }, "width": 300 },
+                { "key": "actionLabel", "header": { "en": "Next", "fa": "اقدام" }, "width": 200 },
+                { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+              ]
             },
             { "id": "import", "blocks": [{ "href": "/p/import-center", "text": { "en": "Import Center", "fa": "مرکز ایمپورت" } }] }
           ]
@@ -41,7 +38,6 @@
       "setup-projects": {
         "title": { "en": "Active projects", "fa": "پروژه‌های فعال" },
         "description": { "en": "Active projects (counts only)", "fa": "پروژه‌های فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "core.project",
         "openCounts": true,
         "where": { "is-active": true },
@@ -50,7 +46,6 @@
       "setup-departments": {
         "title": { "en": "Active departments", "fa": "دپارتمان‌های فعال" },
         "description": { "en": "Active departments (counts only)", "fa": "دپارتمان‌های فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "organization.department",
         "openCounts": true,
         "where": { "is-active": true },
@@ -59,7 +54,6 @@
       "setup-disciplines": {
         "title": { "en": "Active disciplines", "fa": "دیسیپلین‌های فعال" },
         "description": { "en": "Active disciplines (counts only)", "fa": "دیسیپلین‌های فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "organization.discipline",
         "openCounts": true,
         "where": { "is-active": true },
@@ -68,7 +62,6 @@
       "setup-employees": {
         "title": { "en": "Active employees", "fa": "کارمندان فعال" },
         "description": { "en": "Active employees (counts only)", "fa": "کارمندان فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "organization.employee",
         "openCounts": true,
         "where": { "is-active": true },
@@ -77,7 +70,6 @@
       "setup-groups": {
         "title": { "en": "Active maintenance groups", "fa": "گروه‌های تعمیرات فعال" },
         "description": { "en": "Active maintenance groups (counts only)", "fa": "گروه‌های تعمیرات فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "organization.maintenance-group",
         "openCounts": true,
         "where": { "is-active": true },
@@ -86,7 +78,6 @@
       "setup-teams": {
         "title": { "en": "Active teams", "fa": "تیم‌های فعال" },
         "description": { "en": "Active teams (counts only)", "fa": "تیم‌های فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "organization.team",
         "openCounts": true,
         "where": { "is-active": true },
@@ -95,7 +86,6 @@
       "setup-equipment": {
         "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "description": { "en": "Active equipment (counts only)", "fa": "تجهیزات فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "assets.equipment",
         "openCounts": true,
         "where": { "is-active": true },
@@ -104,7 +94,6 @@
       "setup-categories": {
         "title": { "en": "Active material categories", "fa": "دسته‌های کالای فعال" },
         "description": { "en": "Active material categories (counts only)", "fa": "دسته‌های کالای فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "warehouse.material-category",
         "openCounts": true,
         "where": { "is-active": true },
@@ -113,7 +102,6 @@
       "setup-units": {
         "title": { "en": "Active units of measure", "fa": "واحدهای اندازه‌گیری فعال" },
         "description": { "en": "Active units of measure (counts only)", "fa": "واحدهای اندازه‌گیری فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "warehouse.unit",
         "openCounts": true,
         "where": { "is-active": true },
@@ -122,7 +110,6 @@
       "setup-items": {
         "title": { "en": "Active material items", "fa": "کالاهای فعال" },
         "description": { "en": "Active material items (counts only)", "fa": "کالاهای فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "warehouse.material-item",
         "openCounts": true,
         "where": { "is-active": true },
@@ -131,7 +118,6 @@
       "setup-grants": {
         "title": { "en": "Role permissions", "fa": "مجوزهای نقش‌ها" },
         "description": { "en": "Role permissions (counts only)", "fa": "مجوزهای نقش‌ها (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "core.role-permission",
         "byGrant": true,
         "measures": [{ "name": "number", "fn": "count" }]
@@ -139,7 +125,6 @@
       "setup-documents": {
         "title": { "en": "Active engineering documents", "fa": "مدارک مهندسی فعال" },
         "description": { "en": "Active engineering documents (counts only)", "fa": "مدارک مهندسی فعال (فقط شمار)" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }],

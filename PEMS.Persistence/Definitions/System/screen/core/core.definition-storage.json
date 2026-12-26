@@ -11,7 +11,7 @@
       "definition-storage": {
         "width": 110,
         "columns": [
-          { "key": "kind", "header": { "en": "Kind", "fa": "نوع" } },
+          "kind",
           { "key": "key", "width": 260 },
           { "key": "versions", "header": { "en": "Versions", "fa": "نسخه‌ها" }, "type": "number" },
           { "key": "totalBytes", "width": 170, "header": { "en": "All versions, bytes", "fa": "حجم همه نسخه‌ها" }, "type": "number" }
@@ -22,18 +22,15 @@
             { "id": "growth-title", "blocks": [{ "level": 6, "text": { "en": "Growth per month", "fa": "رشد در هر ماه" } }] },
             {
               "id": "growth",
-              "component": "data-grid",
-              "settings": { "pageSize": 24, "height": 260, "variant": "minimal", "fit": "viewport", "density": "compact" },
-              "inputs": {
-                "id": "definition-growth",
-                "url": "/d/definition-growth-grid",
-                "idField": "month",
-                "columns": [
-                  { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 120 },
-                  { "key": "versions", "header": { "en": "Versions created", "fa": "نسخه‌های ایجادشده" }, "width": 160, "type": "number" },
-                  { "key": "bytes", "header": { "en": "Payload bytes", "fa": "حجم داده" }, "width": 160, "type": "number" }
-                ]
-              }
+              "grid": "/d/definition-growth-grid",
+              "inputId": "definition-growth",
+              "settings": { "variant": "minimal", "pageSize": 24, "height": 260, "fit": "viewport" },
+              "idField": "month",
+              "columns": [
+                { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 120 },
+                { "key": "versions", "header": { "en": "Versions created", "fa": "نسخه‌های ایجادشده" }, "width": 160, "type": "number" },
+                { "key": "bytes", "header": { "en": "Payload bytes", "fa": "حجم داده" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "health-title",
@@ -41,18 +38,15 @@
             },
             {
               "id": "health",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 320, "variant": "minimal", "fit": "viewport", "density": "compact" },
-              "inputs": {
-                "id": "definition-health",
-                "url": "/d/definition-health-grid",
-                "idField": "metric",
-                "columns": [
-                  { "key": "metric", "header": { "en": "Measure", "fa": "شاخص" }, "width": 200 },
-                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
-                  { "key": "note", "width": 420 }
-                ]
-              }
+              "grid": "/d/definition-health-grid",
+              "inputId": "definition-health",
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320, "fit": "viewport" },
+              "idField": "metric",
+              "columns": [
+                { "key": "metric", "header": { "en": "Measure", "fa": "شاخص" }, "width": 200 },
+                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
+                { "key": "note", "width": 420 }
+              ]
             }
           ]
         },

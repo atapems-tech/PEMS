@@ -20,8 +20,8 @@
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "cycle", "type": "number", "title": { "en": "Cycle", "fa": "چرخه" }, "default": 1 },
-      { "slug": "decision", "type": "text", "required": true, "maxLength": 20 },
-      { "slug": "findings", "type": "text", "title": { "en": "Findings", "fa": "یافته‌ها" } },
+      { "slug": "decision", "required": true, "maxLength": 20 },
+      { "slug": "findings", "title": { "en": "Findings", "fa": "یافته‌ها" } },
       {
         "slug": "failure-mode-code",
         "type": "choice",
@@ -71,7 +71,7 @@
         "title": { "en": "Discipline findings", "fa": "یافته‌های دیسیپلین‌ها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "discipline", "width": 180, "header": null },
+          { "key": "discipline", "width": 180 },
           { "key": "cycleNumber", "width": 80 },
           { "key": "decision", "width": 120 },
           { "key": "findings", "width": 320 },
@@ -79,8 +79,7 @@
           { "key": "failureCauseCode", "header": { "en": "Failure Cause", "fa": "علت خرابی" } },
           { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
         ],
-        "width": 140,
-        "args": { "id": "findings", "idField": "id", "title": null },
+        "args": { "id": "findings", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
           "fields": ["cycle", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-date", { "name": "discipline", "hidden": true }],

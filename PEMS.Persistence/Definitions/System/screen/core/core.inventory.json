@@ -27,29 +27,28 @@
               ]
             },
             {
-              "id": "t-out",
-              "component": "kpi-tile",
+              "source": "/d/inventory-summary-stock",
               "settings": { "tone": "danger" },
-              "inputs": { "label": { "en": "Out of stock", "fa": "تمام‌شده" }, "icon": "bi-x-octagon" },
-              "bindings": { "record": { "source": "/d/inventory-summary-stock", "first": true, "map": { "value": "outOfStock" } } }
+              "tiles": [{ "id": "t-out", "value": "outOfStock", "label": { "en": "Out of stock", "fa": "تمام‌شده" }, "icon": "bi-x-octagon" }]
             },
             {
-              "id": "t-warehouses",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" },
-              "bindings": { "record": { "source": "/d/inventory-summary-warehouses", "first": true, "map": { "value": "warehouses" } } }
+              "source": "/d/inventory-summary-warehouses",
+              "tiles": [{ "id": "t-warehouses", "value": "warehouses", "label": { "en": "Warehouses", "fa": "انبارها" }, "icon": "bi-building" }]
             },
             {
-              "id": "t-reservations",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Active reservations", "fa": "رزروهای فعال" }, "icon": "bi-bookmark-check" },
-              "bindings": { "record": { "source": "/d/inventory-summary-reservations", "first": true, "map": { "value": "reservations" } } }
+              "source": "/d/inventory-summary-reservations",
+              "tiles": [{ "id": "t-reservations", "value": "reservations", "label": { "en": "Active reservations", "fa": "رزروهای فعال" }, "icon": "bi-bookmark-check" }]
             },
             {
-              "id": "t-pending-sr",
-              "component": "kpi-tile",
-              "inputs": { "label": { "en": "Open store requisitions", "fa": "درخواست‌های انبار باز" }, "icon": "bi-clipboard-check" },
-              "bindings": { "record": { "source": "/d/inventory-summary-requisitions", "first": true, "map": { "value": "pendingRequisitions" } } }
+              "source": "/d/inventory-summary-requisitions",
+              "tiles": [
+                {
+                  "id": "t-pending-sr",
+                  "value": "pendingRequisitions",
+                  "label": { "en": "Open store requisitions", "fa": "درخواست‌های انبار باز" },
+                  "icon": "bi-clipboard-check"
+                }
+              ]
             },
             {
               "id": "go",
@@ -74,7 +73,6 @@
       "inventory-summary-materials": {
         "title": { "fa": "جمع مواد", "en": "Material totals" },
         "permission": "MaterialItem.View",
-        "provider": "record-aggregate",
         "recordType": "warehouse.material-item",
         "where": { "is-active": true },
         "measures": [
@@ -86,7 +84,6 @@
       "inventory-summary-stock": {
         "title": { "fa": "ردیف‌های بدون موجودی", "en": "Stock rows out of stock" },
         "permission": "MaterialItem.View",
-        "provider": "record-aggregate",
         "recordType": "warehouse.stock",
         "where": { "is-active": true, "on-hand-quantity": { "lte": 0 } },
         "measures": [{ "name": "outOfStock", "fn": "count" }]
@@ -94,7 +91,6 @@
       "inventory-summary-reservations": {
         "title": { "fa": "رزروهای فعال", "en": "Active reservations" },
         "permission": "MaterialItem.View",
-        "provider": "record-aggregate",
         "recordType": "warehouse.reservation",
         "where": { "status": "Active" },
         "measures": [{ "name": "reservations", "fn": "count" }]
@@ -102,7 +98,6 @@
       "inventory-summary-requisitions": {
         "title": { "fa": "درخواست‌های باز انبار", "en": "Open store requisitions" },
         "permission": "MaterialItem.View",
-        "provider": "record-aggregate",
         "recordType": "warehouse.store-requisition",
         "where": { "is-active": true, "state": { "notIn": ["closed", "rejected", "cancelled"] } },
         "measures": [{ "name": "pendingRequisitions", "fn": "count" }]
@@ -110,7 +105,6 @@
       "inventory-summary-warehouses": {
         "title": { "fa": "انبارهای فعال", "en": "Active warehouses" },
         "permission": "MaterialItem.View",
-        "provider": "record-aggregate",
         "recordType": "warehouse.warehouse",
         "where": { "is-active": true },
         "measures": [{ "name": "warehouses", "fn": "count" }]

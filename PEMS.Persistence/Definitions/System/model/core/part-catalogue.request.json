@@ -99,7 +99,7 @@
       }
     },
     "fields": [
-      { "slug": "request-number", "type": "text", "title": { "fa": "شماره درخواست", "en": "Request number" }, "maxLength": 40 },
+      { "slug": "request-number", "title": { "fa": "شماره درخواست", "en": "Request number" }, "maxLength": 40 },
       {
         "slug": "request-type",
         "type": "choice",
@@ -113,7 +113,6 @@
       },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
           { "slug": "in-approval", "value": "InApproval", "title": { "fa": "در جریان تأیید", "en": "InApproval" } },
@@ -144,33 +143,25 @@
       { "slug": "manufacturer", "type": "lookup", "target": "part-catalogue.manufacturer", "requireActive": true },
       {
         "slug": "new-manufacturer-name",
-        "type": "text",
         "title": { "fa": "نام سازنده‌ی جدید", "en": "New manufacturer name" },
         "maxLength": 200,
         "normalize": ["trim", "collapse", "upper", "emptyNull"]
       },
       {
         "slug": "manufacturer-part-number",
-        "type": "text",
         "title": { "fa": "شماره قطعه سازنده", "en": "Manufacturer part number" },
         "maxLength": 100,
         "normalize": ["trim", "emptyNull"]
       },
-      {
-        "slug": "supplier-part-number",
-        "type": "text",
-        "title": { "fa": "شماره قطعه تأمین‌کننده", "en": "Supplier part number" },
-        "maxLength": 100,
-        "normalize": ["trim", "emptyNull"]
-      },
-      { "slug": "old-manufacturer-part-number", "type": "text", "title": { "fa": "شماره قطعه‌ی قبلی سازنده", "en": "Old manufacturer part number" }, "maxLength": 100 },
-      { "slug": "assigned-part-number", "type": "text", "title": { "fa": "شماره قطعه‌ی ثبت‌شده", "en": "Assigned part number" }, "maxLength": 50 },
+      { "slug": "supplier-part-number", "title": { "fa": "شماره قطعه تأمین‌کننده", "en": "Supplier part number" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "old-manufacturer-part-number", "title": { "fa": "شماره قطعه‌ی قبلی سازنده", "en": "Old manufacturer part number" }, "maxLength": 100 },
+      { "slug": "assigned-part-number", "title": { "fa": "شماره قطعه‌ی ثبت‌شده", "en": "Assigned part number" }, "maxLength": 50 },
       { "slug": "submitted-date", "type": "datetime", "title": { "fa": "تاریخ ارسال", "en": "Submitted date" } },
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "تاریخ تکمیل", "en": "Completed date" } },
-      { "slug": "free-format-text", "type": "text", "title": { "fa": "شرح آزاد", "en": "Free format text" }, "maxLength": 4000 },
+      { "slug": "free-format-text", "title": { "fa": "شرح آزاد", "en": "Free format text" }, "maxLength": 4000 },
       { "slug": "route-status", "type": "status", "title": { "fa": "وضعیت مسیر", "en": "Route status" } },
-      { "slug": "current-step-key", "type": "text", "title": { "fa": "گام جاری", "en": "Current step" }, "maxLength": 50 },
-      { "slug": "routing-block-reason", "type": "text", "title": { "fa": "دلیل توقف مسیر", "en": "Routing block reason" }, "maxLength": 100 },
+      { "slug": "current-step-key", "title": { "fa": "گام جاری", "en": "Current step" }, "maxLength": 50 },
+      { "slug": "routing-block-reason", "title": { "fa": "دلیل توقف مسیر", "en": "Routing block reason" }, "maxLength": 100 },
       { "slug": "urgent", "type": "bool", "title": { "fa": "فوری", "en": "Urgent" }, "default": false },
       { "slug": "section", "type": "lookup", "target": "part-catalogue.section", "requireActive": true },
       { "slug": "is-new-equipment", "type": "bool", "title": { "fa": "تجهیز جدید است", "en": "The equipment is new" }, "default": false },
@@ -209,7 +200,7 @@
       },
       { "slug": "is-new-manufacturer", "type": "bool", "title": { "fa": "سازنده جدید است", "en": "The manufacturer is new" }, "default": false },
       { "slug": "supplier", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "part-catalogue.supplier", "requireActive": true },
-      { "slug": "part-price", "type": "decimal", "title": { "fa": "قیمت قطعه", "en": "Part price" }, "precision": 18, "scale": 2 },
+      { "slug": "part-price", "type": "decimal", "title": { "fa": "قیمت قطعه", "en": "Part price" } },
       { "slug": "currency", "type": "lookup", "target": "part-catalogue.currency", "requireActive": true },
       {
         "slug": "type-designation",
@@ -220,33 +211,20 @@
       },
       { "slug": "is-critical", "type": "bool", "default": false },
       { "slug": "is-capital", "type": "bool", "title": { "fa": "سرمایه‌ای", "en": "Capital" }, "default": false },
-      {
-        "slug": "spare-part-serial-no",
-        "type": "text",
-        "title": { "fa": "شماره سریال قطعه یدکی", "en": "Spare part serial no." },
-        "maxLength": 100,
-        "normalize": ["trim", "emptyNull"]
-      },
-      {
-        "slug": "equipment-serial-no",
-        "type": "text",
-        "title": { "fa": "شماره سریال تجهیز", "en": "Equipment serial no." },
-        "maxLength": 100,
-        "normalize": ["trim", "emptyNull"]
-      },
+      { "slug": "spare-part-serial-no", "title": { "fa": "شماره سریال قطعه یدکی", "en": "Spare part serial no." }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "equipment-serial-no", "title": { "fa": "شماره سریال تجهیز", "en": "Equipment serial no." }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "manufacturer-drawing-no",
-        "type": "text",
         "title": { "fa": "شماره نقشه سازنده", "en": "Manufacturer drawing no." },
         "maxLength": 100,
         "normalize": ["trim", "emptyNull"]
       },
-      { "slug": "document-no", "type": "text", "title": { "fa": "شماره مدرک", "en": "Document no." }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "storage-volume", "type": "text", "title": { "fa": "حجم انبار", "en": "Storage volume" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "minimum-stock", "type": "decimal", "title": { "fa": "حداقل موجودی", "en": "Minimum stock" }, "precision": 18, "scale": 4 },
-      { "slug": "max-consumption-rate", "type": "decimal", "title": { "fa": "حداکثر نرخ مصرف", "en": "Maximum consumption rate" }, "precision": 18, "scale": 4 },
-      { "slug": "first-purchase-quantity", "type": "decimal", "title": { "fa": "مقدار خرید اول", "en": "First purchase quantity" }, "precision": 18, "scale": 4 },
-      { "slug": "issued-qty", "type": "decimal", "title": { "fa": "مقدار صادرشده", "en": "Issued quantity" }, "precision": 18, "scale": 4 },
+      { "slug": "document-no", "title": { "fa": "شماره مدرک", "en": "Document no." }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "storage-volume", "title": { "fa": "حجم انبار", "en": "Storage volume" }, "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "scale": 4, "slug": "minimum-stock", "type": "decimal", "title": { "fa": "حداقل موجودی", "en": "Minimum stock" } },
+      { "scale": 4, "slug": "max-consumption-rate", "type": "decimal", "title": { "fa": "حداکثر نرخ مصرف", "en": "Maximum consumption rate" } },
+      { "scale": 4, "slug": "first-purchase-quantity", "type": "decimal", "title": { "fa": "مقدار خرید اول", "en": "First purchase quantity" } },
+      { "scale": 4, "slug": "issued-qty", "type": "decimal", "title": { "fa": "مقدار صادرشده", "en": "Issued quantity" } },
       {
         "slug": "planning-method",
         "type": "lookup",
@@ -258,16 +236,10 @@
       { "slug": "stock-grade", "type": "lookup", "title": { "fa": "درجه موجودی", "en": "Stock grade" }, "target": "part-catalogue.stock-grade", "requireActive": true },
       { "slug": "wanted-receipt-date", "type": "date", "title": { "fa": "تاریخ دریافت مورد نیاز", "en": "Wanted receipt date" } },
       { "slug": "is-rd", "type": "bool", "title": { "fa": "تحقیق و توسعه", "en": "R&D" }, "default": false },
-      {
-        "slug": "existing-part-number",
-        "type": "text",
-        "title": { "fa": "شماره قطعه موجود", "en": "Existing part number" },
-        "maxLength": 50,
-        "normalize": ["trim", "emptyNull"]
-      },
+      { "slug": "existing-part-number", "title": { "fa": "شماره قطعه موجود", "en": "Existing part number" }, "maxLength": 50, "normalize": ["trim", "emptyNull"] },
       { "slug": "changes-match-inventory", "type": "bool", "title": { "fa": "تغییرات با موجودی مطابقت دارد", "en": "The changes match the inventory" } },
-      { "slug": "old-manufacturer-name", "type": "text", "title": { "fa": "نام قبلی سازنده", "en": "Old manufacturer name" }, "maxLength": 200 },
-      { "slug": "attributes", "type": "text", "title": { "fa": "ویژگی‌ها", "en": "Attributes" }, "multiline": true }
+      { "slug": "old-manufacturer-name", "title": { "fa": "نام قبلی سازنده", "en": "Old manufacturer name" }, "maxLength": 200 },
+      { "slug": "attributes", "title": { "fa": "ویژگی‌ها", "en": "Attributes" }, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -442,7 +414,7 @@
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
           { "key": "requestType", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "urgent", "width": 80 },
           { "key": "currentStep", "header": { "en": "Step", "fa": "گام" }, "width": 140 },
           { "key": "section", "width": 110 },
@@ -460,49 +432,44 @@
         ],
         "buttonsWidth": 200,
         "args": {
-          "url": "/d/pc-requests?f.search={{params.search|url}}&f.status={{params.status|url}}&f.requestType={{params.requestType|url}}&f.sectionId={{params.sectionId|url}}&f.view={{params.view|url}}&f.urgent={{params.urgent|url}}",
-          "idField": "id"
+          "url": "/d/pc-requests?f.search={{params.search|url}}&f.status={{params.status|url}}&f.requestType={{params.requestType|url}}&f.sectionId={{params.sectionId|url}}&f.view={{params.view|url}}&f.urgent={{params.urgent|url}}"
         },
         "parts": {
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "pc-request-filters",
-                "resetUrl": "/p/pc-requests",
-                "fields": [
-                  {
-                    "name": "view",
-                    "label": { "en": "View", "fa": "نما" },
-                    "kind": "select",
-                    "value": "{{params.view}}",
-                    "options": [
-                      { "value": "all", "label": { "en": "all", "fa": "همه" } },
-                      { "value": "mine", "label": { "en": "mine", "fa": "درخواست‌های من" } },
-                      { "value": "awaiting", "label": { "en": "awaiting", "fa": "در انتظار من" } }
-                    ]
-                  },
-                  { "name": "status", "kind": "select", "value": "{{params.status}}" },
-                  { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "value": "{{params.requestType}}" },
-                  { "name": "sectionId", "kind": "select", "value": "{{params.sectionId}}", "options": [] },
-                  { "name": "search", "kind": "text", "value": "{{params.search}}" },
-                  { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text", "value": "{{params.urgent}}" }
-                ]
-              },
+              "filters": [
+                {
+                  "name": "view",
+                  "label": { "en": "View", "fa": "نما" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "all", "label": { "en": "all", "fa": "همه" } },
+                    { "value": "mine", "label": { "en": "mine", "fa": "درخواست‌های من" } },
+                    { "value": "awaiting", "label": { "en": "awaiting", "fa": "در انتظار من" } }
+                  ]
+                },
+                { "name": "status", "kind": "select", "source": "/d/part-catalogue.request.status.options" },
+                { "name": "requestType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/part-catalogue.request.request-type.options" },
+                { "name": "sectionId", "kind": "select", "options": [], "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
+                { "name": "search", "kind": "text" },
+                { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text" }
+              ],
+              "inputId": "pc-request-filters",
               "bindings": {
                 "filterOptions": [
                   { "field": "sectionId", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
                   { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" },
                   { "field": "status", "source": "/d/part-catalogue.request.status.options", "valueField": "value" }
                 ]
-              }
+              },
+              "resetUrl": "/p/pc-requests"
             },
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/pc-request-new?requestType=Add", "text": { "en": "New request: add a part", "fa": "درخواست جدید: افزودن قطعه" } },
-                { "type": "link", "href": "/f/pc-request-new?requestType=Change", "text": { "en": "New request: change a part", "fa": "درخواست جدید: تغییر قطعه" } }
+                { "href": "/f/pc-request-new?requestType=Add", "text": { "en": "New request: add a part", "fa": "درخواست جدید: افزودن قطعه" } },
+                { "href": "/f/pc-request-new?requestType=Change", "text": { "en": "New request: change a part", "fa": "درخواست جدید: تغییر قطعه" } }
               ]
             },
             {
@@ -590,7 +557,6 @@
           "pc-request-summary": {
             "title": { "en": "Part Catalogue request counts", "fa": "شمارش درخواست‌های کاتالوگ قطعه" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -1023,12 +989,7 @@
           },
           "pc-form-group2": {
             "title": { "en": "Commodity groups 2", "fa": "گروه‌های کالا ۲" },
-            "recordType": "part-catalogue.commodity-group",
-            "fields": ["code", "description"],
-            "labels": [{ "name": "label", "template": "{description}-{code}" }],
-            "value": "id",
-            "label": "label",
-            "sort": ["description"],
+            "like": "pc-form-group1",
             "where": {
               "is-active": true,
               "$or": [

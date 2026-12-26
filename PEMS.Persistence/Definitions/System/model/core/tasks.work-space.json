@@ -90,15 +90,14 @@
                 "id": "task-manager-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Pick a space to open its backlog or board, or see your own work across all spaces.",
                       "fa": "یک فضا را برای دیدن بک‌لاگ یا بُرد باز کنید، یا کارهای خودتان را در همه‌ی فضاها ببینید."
                     }
                   },
-                  { "type": "link", "href": "/p/task-all-work?assignee=me&statusCategory=NotDone", "text": { "en": "My tasks", "fa": "کارهای من" } },
-                  { "type": "link", "href": "/p/task-followup", "text": { "en": "Tasks I assigned", "fa": "کارهای ارجاع‌شده توسط من" } },
-                  { "type": "link", "href": "/p/task-all-work?statusCategory=NotDone", "text": { "en": "All work", "fa": "همه‌ی کارها" } }
+                  { "href": "/p/task-all-work?assignee=me&statusCategory=NotDone", "text": { "en": "My tasks", "fa": "کارهای من" } },
+                  { "href": "/p/task-followup", "text": { "en": "Tasks I assigned", "fa": "کارهای ارجاع‌شده توسط من" } },
+                  { "href": "/p/task-all-work?statusCategory=NotDone", "text": { "en": "All work", "fa": "همه‌ی کارها" } }
                 ]
               }
             },
@@ -117,15 +116,14 @@
               "inputs": {
                 "id": "task-manager-spaces",
                 "url": "/d/task-manager-spaces",
-                "idField": "id",
                 "viewsKey": "task-manager-spaces",
                 "columns": [
                   { "key": "key", "width": 100 },
                   { "key": "name", "width": 260 },
                   { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
-                  { "key": "role", "width": 100, "header": { "en": "Role", "fa": "نقش" } },
+                  { "key": "role", "width": 100 },
                   { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
-                  { "key": "members", "width": 100, "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
+                  { "key": "members", "width": 100, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -133,8 +131,8 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "method": "get", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
-                      { "key": "board", "url": "/p/task-board?key={raw.key}", "method": "get", "label": { "en": "Board", "fa": "برد" } }
+                      { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
+                      { "key": "board", "url": "/p/task-board?key={raw.key}", "label": { "en": "Board", "fa": "برد" } }
                     ]
                   }
                 ],
@@ -194,10 +192,10 @@
         "title": { "en": "Task manager administration", "fa": "مدیریت فضاهای کاری" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key", "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "key" },
+          { "key": "name", "width": 260 },
           { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
-          { "key": "members", "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
+          { "key": "members", "type": "number" },
           { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
           { "key": "active", "width": 90 }
         ],
@@ -206,7 +204,6 @@
         "buttonsWidth": 160,
         "args": {
           "id": "task-admin-spaces",
-          "idField": "id",
           "viewsKey": "task-admin-spaces",
           "newUrl": "/f/tm-create-space",
           "newLabel": { "en": "New space", "fa": "فضای جدید" },
@@ -220,9 +217,8 @@
               "inputs": {
                 "id": "task-admin-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } },
+                  { "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } },
                   {
-                    "type": "text",
                     "text": {
                       "en": "Create spaces for organizational units, add members and leads, and configure statuses, transitions and types. Nothing is inferred: membership comes only from explicit members and the owner department.",
                       "fa": "برای واحدهای سازمانی فضا بسازید، عضو و سرپرست اضافه کنید و وضعیت‌ها، گذارها و انواع را پیکربندی کنید. هیچ چیزی حدس زده نمی‌شود: عضویت فقط از اعضای صریح و واحد مالک است."
@@ -613,9 +609,8 @@
             {
               "id": "h-members",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
+                { "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
                     "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
@@ -627,11 +622,7 @@
               "id": "members",
               "table": "/d/task-admin-members?f.id={{params.id|url}}",
               "inputId": "task-admin-members",
-              "columns": [
-                { "key": "name", "width": 240 },
-                { "key": "role", "width": 140, "header": { "en": "Role", "fa": "نقش" } },
-                { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
-              ],
+              "columns": [{ "key": "name", "width": 240 }, { "key": "role" }, { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }],
               "buttons": [
                 {
                   "key": "change",
@@ -641,14 +632,14 @@
               ],
               "buttonsWidth": 160
             },
-            { "id": "h-types", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
+            { "id": "h-types", "blocks": [{ "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
             {
               "id": "types",
               "table": "/d/task-admin-types?f.id={{params.id|url}}",
               "inputId": "task-admin-types",
               "columns": [
                 { "key": "name", "width": 240 },
-                { "key": "icon", "width": 160, "header": { "en": "Icon", "fa": "نماد" } },
+                { "key": "icon", "width": 160 },
                 { "key": "subtask", "width": 90, "type": "bool", "header": { "en": "Subtask", "fa": "زیروظیفه" } },
                 { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
               ],
@@ -664,9 +655,8 @@
             {
               "id": "h-statuses",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
+                { "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
                     "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
@@ -681,7 +671,7 @@
               "columns": [
                 { "key": "name", "width": 200 },
                 { "key": "nameFa", "width": 200, "header": { "en": "Name Persian", "fa": "نام فارسی" } },
-                { "key": "category", "width": 140, "header": { "en": "Category", "fa": "دسته" } },
+                { "key": "category" },
                 { "key": "sortOrder", "width": 90, "type": "number", "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },
                 { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
               ],
@@ -696,9 +686,8 @@
             {
               "id": "h-transitions",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
+                { "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Plain status changes only. Formal approvals use the workflow platform.",
                     "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."
@@ -785,7 +774,7 @@
               "columns": [
                 { "key": "name", "width": 200 },
                 { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
-                { "key": "period", "width": 200, "header": { "en": "Period", "fa": "دوره" } },
+                { "key": "period", "width": 200 },
                 { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
                 { "key": "goal", "width": 300, "header": { "en": "Goal", "fa": "هدف" } }
               ],
@@ -819,9 +808,9 @@
                 { "key": "type", "width": 110 },
                 { "key": "status", "width": 120 },
                 { "key": "priority", "width": 100 },
-                { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                { "key": "assignee", "width": 160 },
                 { "key": "dueDate", "width": 110, "type": "date", "header": { "en": "Due date", "fa": "مهلت" } },
-                { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                { "key": "overdue", "width": 90, "type": "bool" },
                 { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
                 { "key": "sprint", "width": 160, "header": { "en": "Sprint", "fa": "اسپرینت" } },
                 { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
@@ -984,7 +973,6 @@
               "id": "board-hint",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted.",
                     "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند."

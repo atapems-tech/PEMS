@@ -39,38 +39,33 @@
             },
             {
               "id": "choices",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "choices",
-                "url": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
-                "idField": "rowId",
-                "columns": [
-                  { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 180, "sortable": false, "filterable": false },
-                  { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 220, "sortable": false, "filterable": false },
-                  { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 220, "sortable": false, "filterable": false },
-                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                  {
-                    "width": 300,
-                    "actions": [
-                      { "key": "edit", "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit" },
-                      { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
-                      { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
-                      {
-                        "key": "remove",
-                        "url": "/a/designer-remove-row",
-                        "method": "post",
-                        "tone": "danger",
-                        "confirm": {
-                          "en": "Remove this choice from the draft? Records that hold it keep the value.",
-                          "fa": "این گزینه از پیش‌نویس حذف شود؟ رکوردهایی که آن را دارند مقدار را نگه می‌دارند."
-                        }
+              "grid": "/d/designer-slug-items?f.ref=eq:core:model:{{params.key|url}}&f.list=eq:choices&f.item=eq:{{params.field|url}}",
+              "idField": "rowId",
+              "columns": [
+                { "key": "slug", "header": { "en": "Slug", "fa": "شناسه" }, "width": 180, "sortable": false, "filterable": false },
+                { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 220, "sortable": false, "filterable": false },
+                { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 220, "sortable": false, "filterable": false },
+                { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                {
+                  "width": 300,
+                  "actions": [
+                    { "key": "edit", "url": "/f/designer-model-choice?ref=core:model:{{params.key|url}}&item={{params.field|url}}&slug={raw.slug}&formMode=edit" },
+                    { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
+                    { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
+                    {
+                      "key": "remove",
+                      "url": "/a/designer-remove-row",
+                      "method": "post",
+                      "tone": "danger",
+                      "confirm": {
+                        "en": "Remove this choice from the draft? Records that hold it keep the value.",
+                        "fa": "این گزینه از پیش‌نویس حذف شود؟ رکوردهایی که آن را دارند مقدار را نگه می‌دارند."
                       }
-                    ]
-                  }
-                ],
-                "texts": { "empty": { "en": "The field has no choices yet", "fa": "فیلد هنوز گزینه‌ای ندارد" } }
-              }
+                    }
+                  ]
+                }
+              ],
+              "texts": { "empty": { "en": "The field has no choices yet", "fa": "فیلد هنوز گزینه‌ای ندارد" } }
             }
           ]
         },

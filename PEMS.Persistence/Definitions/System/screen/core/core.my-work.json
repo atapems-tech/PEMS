@@ -15,7 +15,7 @@
         "width": 100,
         "columns": [
           { "key": "moduleLabel", "width": 180, "header": { "en": "Module", "fa": "ماژول" } },
-          { "key": "stage", "width": 240, "header": { "en": "Stage", "fa": "مرحله" } },
+          { "key": "stage", "width": 240 },
           { "key": "isPersonal", "width": 120, "header": { "en": "Assigned to me", "fa": "ارجاع شخصی" }, "type": "bool" },
           { "key": "recordId", "header": { "en": "Record", "fa": "رکورد" }, "type": "number" },
           { "key": "assignedDate", "width": 170, "header": { "en": "Assigned", "fa": "تاریخ ارجاع" }, "type": "datetime" },
@@ -104,18 +104,24 @@
               "bindings": { "record": { "source": "/d/my-work-summary", "first": true, "map": { "value": "overdue" }, "showWhen": "record.withSla > 0" } }
             },
             {
-              "id": "kpi-notifications",
-              "component": "kpi-tile",
+              "source": "/d/my-work-summary",
               "settings": { "iconClass": "bg-icon-amber", "compact": true },
-              "inputs": { "label": { "en": "Notifications", "fa": "اعلان‌ها" }, "icon": "bi-bell", "href": "/p/notifications" },
-              "bindings": { "record": { "source": "/d/my-work-summary", "first": true, "map": { "value": "unreadNotifications" } } }
+              "tiles": [
+                {
+                  "id": "kpi-notifications",
+                  "value": "unreadNotifications",
+                  "label": { "en": "Notifications", "fa": "اعلان‌ها" },
+                  "icon": "bi-bell",
+                  "href": "/p/notifications"
+                }
+              ]
             },
             {
-              "id": "kpi-action-items",
-              "component": "kpi-tile",
+              "source": "/d/task-open-count",
               "settings": { "iconClass": "bg-icon-green", "compact": true },
-              "inputs": { "label": { "en": "Action items", "fa": "اقدامات" }, "icon": "bi-check2-square", "href": "/p/task-actions" },
-              "bindings": { "record": { "source": "/d/task-open-count", "first": true, "map": { "value": "count" } } }
+              "tiles": [
+                { "id": "kpi-action-items", "value": "count", "label": { "en": "Action items", "fa": "اقدامات" }, "icon": "bi-check2-square", "href": "/p/task-actions" }
+              ]
             }
           ]
         },
@@ -146,7 +152,6 @@
       "my-work-counts": {
         "title": { "en": "Counts of my work", "fa": "شمار کارهای من" },
         "description": { "en": "The approvals waiting for the user, counted", "fa": "شمار تأییدهای منتظر کاربر" },
-        "provider": "rows-pipeline",
         "source": "my-work-grid",
         "stages": [
           {

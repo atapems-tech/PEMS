@@ -63,15 +63,7 @@
         "targetLabel": "{MaterialCode} - {Description}",
         "labelWith": "model"
       },
-      {
-        "slug": "warehouse",
-        "type": "lookup",
-        "title": { "fa": "انبار", "en": "Warehouse" },
-        "required": true,
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
-        "labelWith": "model"
-      },
+      { "slug": "warehouse", "type": "lookup", "required": true, "target": "entity:Warehouse", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "default": 1 },
       { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
@@ -139,7 +131,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 520 },
         "columns": [
-          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 320 },
+          { "key": "material", "width": 320 },
           "warehouse",
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
           { "key": "unreservedDemand", "header": { "en": "Unreserved demand", "fa": "تقاضای رزروشده‌نشده" }, "width": 150, "type": "number" },
@@ -177,11 +169,11 @@
         "columns": [
           { "key": "date", "width": 160, "type": "date" },
           { "key": "revision", "width": 100 },
-          { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 140 },
+          { "key": "action", "width": 140 },
           { "key": "status", "width": 180 },
           { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
-          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "by", "width": 150 },
           { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240 }
         ],
         "width": 110,
@@ -1388,7 +1380,6 @@
         }
       },
       "replenishment-details": {
-        "title": { "en": "Replenishment recommendation", "fa": "توصیه‌ی تأمین" },
         "description": {
           "en": "One recommendation: figures, freshness, sources and history, with dismiss, reopen and send to procurement (page definition)",
           "fa": "یک توصیه: ارقام، تازگی، منابع و تاریخچه، با رد، بازگشایی و ارسال به خرید (تعریف صفحه)"
@@ -1401,7 +1392,7 @@
               "record": "/d/replenishment-detail",
               "inputId": "replenishment-record",
               "fields": [
-                { "key": "material", "label": { "en": "Material", "fa": "ماده" }, "wide": true },
+                { "key": "material", "wide": true },
                 "warehouse",
                 { "key": "revision", "type": null },
                 "status",

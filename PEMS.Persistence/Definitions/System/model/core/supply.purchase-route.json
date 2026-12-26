@@ -21,19 +21,17 @@
           "splitSuspected": "split-suspected",
           "splitNote": "split-note"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.purchase-route", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "RT-{jyyyy}-{seq:4}" },
-      { "slug": "request-reference", "type": "text", "title": { "fa": "شماره‌ی درخواست", "en": "Request number" }, "maxLength": 60, "required": true },
-      { "slug": "subject", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "RT-{jyyyy}-{seq:4}" },
+      { "slug": "request-reference", "title": { "fa": "شماره‌ی درخواست", "en": "Request number" }, "maxLength": 60, "required": true },
+      { "slug": "subject", "maxLength": 200, "required": true },
       { "slug": "purchase-model", "type": "lookup", "title": { "fa": "مدل خرید", "en": "Purchase model" }, "target": "supply.purchase-model", "required": true },
-      { "slug": "estimated-value", "type": "decimal", "precision": 18, "scale": 2, "required": true, "min": 0 },
+      { "slug": "estimated-value", "type": "decimal", "required": true, "min": 0 },
       {
         "slug": "deal-level",
-        "type": "text",
         "title": { "fa": "سطح معامله", "en": "Deal level" },
         "maxLength": 20,
         "formula": "settings.code",
@@ -47,7 +45,7 @@
         "settings": { "recordType": "supply.deal-level", "upTo": "upper-limit", "of": "estimated-value" }
       },
       { "slug": "split-suspected", "type": "bool", "title": { "fa": "احتمال خرد کردن معامله", "en": "Possible split purchase" }, "default": false },
-      { "slug": "split-note", "type": "text", "title": { "fa": "توضیح بررسی خرد کردن", "en": "Split check note" }, "multiline": true },
+      { "slug": "split-note", "title": { "fa": "توضیح بررسی خرد کردن", "en": "Split check note" }, "multiline": true },
       { "slug": "buyer", "type": "user", "title": { "fa": "کارشناس خرید", "en": "Buyer" }, "default": "$user" },
       { "slug": "status", "type": "status" }
     ],
@@ -71,7 +69,7 @@
           { "key": "sealedOpening", "width": 160 },
           { "key": "splitSuspected", "width": 160 },
           "buyer",
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "isActive", "width": 90 }
         ],
         "width": 200,
@@ -122,7 +120,6 @@
         "args": { "id": "supply-by-level", "idField": "dealLevel" },
         "rows": {
           "description": null,
-          "provider": "record-aggregate",
           "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }],
           "groupBy": "deal-level",
           "as": { "dealLevel": "deal-level" }
@@ -150,7 +147,6 @@
       "supply-stats-routes": {
         "title": { "fa": "درخواست‌های مسیردهی‌شده", "en": "Routed requests" },
         "description": null,
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }]
       }
     }

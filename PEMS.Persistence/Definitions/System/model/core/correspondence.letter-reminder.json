@@ -134,11 +134,11 @@
             {
               "id": "reminders",
               "grid": "/d/cartable-reminder-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520, "density": null },
+              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
               "idField": "letterReminderId",
               "columns": [
                 { "field": "letterNumber", "width": 150 },
-                { "key": "subject", "width": 260, "header": { "en": "Subject", "fa": "موضوع" } },
+                { "key": "subject", "width": 260 },
                 { "field": "remindAt", "width": 150 },
                 { "field": "note", "width": 200 },
                 {

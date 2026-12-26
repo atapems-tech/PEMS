@@ -24,14 +24,13 @@
           "changeNeeded": "change-needed"
         },
         "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.project", "props": ["titleField", "fields", "workflow", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": { "en": "Improvement projects", "fa": "پروژه‌های بهبود" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BP-{seq:3}" },
-      { "slug": "project-title", "type": "text", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
-      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "BP-{seq:3}" },
+      { "slug": "project-title", "title": { "en": "Title", "fa": "عنوان" }, "maxLength": 300, "required": true },
+      { "slug": "unit", "maxLength": 100, "required": true },
       { "slug": "leader", "type": "user", "title": { "en": "Project leader", "fa": "رهبر پروژه" }, "default": "$user" },
       { "slug": "input", "type": "lookup", "title": { "en": "Source input", "fa": "ورودی منبع" }, "target": "productivity.input" },
       {
@@ -51,20 +50,20 @@
         "target": "productivity.stage",
         "filter": { "approach": "approach" }
       },
-      { "slug": "problem", "type": "text", "title": { "en": "Problem and goal", "fa": "مسئله و هدف" }, "multiline": true, "required": true },
-      { "slug": "scope", "type": "text", "title": { "en": "Scope", "fa": "دامنه" }, "multiline": true },
-      { "slug": "indicator-name", "type": "text", "title": { "en": "Target indicator", "fa": "شاخص هدف" }, "maxLength": 200, "required": true },
-      { "slug": "uom", "type": "text", "title": { "en": "Unit of measure", "fa": "واحد اندازه" }, "maxLength": 50 },
-      { "slug": "baseline", "type": "decimal", "title": { "en": "Baseline", "fa": "مقدار مبنا" }, "precision": 18, "scale": 2, "required": true },
-      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "مقدار هدف" }, "precision": 18, "scale": 2, "required": true },
+      { "slug": "problem", "title": { "en": "Problem and goal", "fa": "مسئله و هدف" }, "multiline": true, "required": true },
+      { "slug": "scope", "title": { "en": "Scope", "fa": "دامنه" }, "multiline": true },
+      { "slug": "indicator-name", "title": { "en": "Target indicator", "fa": "شاخص هدف" }, "maxLength": 200, "required": true },
+      { "slug": "uom", "title": { "en": "Unit of measure", "fa": "واحد اندازه" }, "maxLength": 50 },
+      { "slug": "baseline", "type": "decimal", "title": { "en": "Baseline", "fa": "مقدار مبنا" }, "required": true },
+      { "slug": "target", "type": "decimal", "title": { "en": "Target", "fa": "مقدار هدف" }, "required": true },
       { "slug": "target-date", "type": "date", "title": { "en": "Target date", "fa": "تاریخ هدف" } },
-      { "slug": "actual", "type": "decimal", "title": { "en": "Actual", "fa": "مقدار واقعی" }, "precision": 18, "scale": 2 },
+      { "slug": "actual", "type": "decimal", "title": { "en": "Actual", "fa": "مقدار واقعی" } },
       {
+        "precision": 7,
+        "scale": 1,
         "slug": "attainment",
         "type": "decimal",
         "title": { "en": "Target attainment (%)", "fa": "تحقق هدف (٪)" },
-        "precision": 7,
-        "scale": 1,
         "formula": "if(values.baseline == values.target, 0, round((values.baseline - coalesce(values.actual, values.baseline)) / (values.baseline - values.target) * 100, 1))"
       },
       {
@@ -74,7 +73,7 @@
         "formula": "values.attainment >= settings['success-pct']",
         "settings": "productivity.settings"
       },
-      { "slug": "risks", "type": "text", "title": { "en": "Risks", "fa": "ریسک‌ها" }, "multiline": true },
+      { "slug": "risks", "title": { "en": "Risks", "fa": "ریسک‌ها" }, "multiline": true },
       { "slug": "actual-end", "type": "date", "title": { "en": "Actual end", "fa": "تاریخ پایان واقعی" } },
       {
         "slug": "delay-days",
@@ -87,7 +86,7 @@
         "formula": "diffDays(values['actual-end'], values['target-date'])"
       },
       { "slug": "change-needed", "type": "bool", "title": { "en": "Organizational change needed", "fa": "نیاز به تغییر سازمانی" } },
-      { "slug": "lessons", "type": "text", "title": { "en": "Lessons learned", "fa": "درس‌آموخته‌ها" }, "multiline": true },
+      { "slug": "lessons", "title": { "en": "Lessons learned", "fa": "درس‌آموخته‌ها" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "list": {
@@ -169,20 +168,15 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/project/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/project/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/project", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": {
-                "id": "productivity-project-workflow",
-                "url": "/d/productivity.project.workflow?f.id={{params.id|url}}",
-                "action": "/a/productivity.project.transition",
-                "history": true
-              }
+              "inputs": { "id": "productivity-project-workflow", "url": "/d/productivity.project.workflow?f.id={{params.id|url}}", "action": "/a/productivity.project.transition" }
             },
             {
               "id": "productivity-project-member",
@@ -190,7 +184,7 @@
               "title": { "en": "Team", "fa": "تیم" },
               "columns": [
                 { "key": "member", "header": { "en": "Member", "fa": "عضو" }, "width": 160 },
-                { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 160 },
+                { "key": "role", "width": 160 },
                 { "key": "unit", "width": 160 },
                 { "key": "tool-choice_label", "header": { "en": "Tool or stage responsible", "fa": "ابزار یا مرحله‌ی مسئول" }, "width": 160 }
               ]
@@ -201,7 +195,7 @@
               "title": { "en": "Stages and schedule", "fa": "مراحل و زمان‌بندی" },
               "columns": [
                 { "key": "activity", "header": { "en": "Stage or activity", "fa": "مرحله یا فعالیت" }, "width": 160 },
-                { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                { "key": "owner", "width": 160 },
                 { "key": "start-date", "header": { "en": "Start", "fa": "شروع" }, "width": 160 },
                 { "key": "end-date", "header": { "en": "End", "fa": "پایان" }, "width": 160 },
                 { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
@@ -212,8 +206,8 @@
               "table": "/d/productivity.standardization?f.project={{params.id|url}}",
               "title": { "en": "Standardization", "fa": "استانداردسازی" },
               "columns": [
-                { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 160 },
-                { "key": "owner", "header": { "en": "Owner", "fa": "مسئول" }, "width": 160 },
+                { "key": "action", "width": 160 },
+                { "key": "owner", "width": 160 },
                 { "key": "due-date", "header": { "en": "Due date", "fa": "مهلت" }, "width": 160 },
                 { "key": "step-status_label", "header": { "en": "State", "fa": "وضعیت" }, "width": 160 }
               ]

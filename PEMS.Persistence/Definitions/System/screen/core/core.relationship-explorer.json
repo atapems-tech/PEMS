@@ -6,7 +6,7 @@
   "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "description": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "payload": {
-    "screen": { "module": "core", "slug": "relationship-explorer", "origin": { "kind": "page", "key": "relationship-explorer" } },
+    "screen": { "module": "core", "slug": "relationship-explorer" },
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
@@ -41,8 +41,8 @@
               "inputs": {
                 "id": "relationship-links",
                 "blocks": [
-                  { "type": "link", "href": "/f/relationship-bulk-confirm", "text": { "en": "Approve suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" } },
-                  { "type": "link", "href": "/p/relationship-gap-report", "text": { "en": "Incomplete equipment report", "fa": "گزارش تجهیزات ناقص" } }
+                  { "href": "/f/relationship-bulk-confirm", "text": { "en": "Approve suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" } },
+                  { "href": "/p/relationship-gap-report", "text": { "en": "Incomplete equipment report", "fa": "گزارش تجهیزات ناقص" } }
                 ]
               }
             },
@@ -102,7 +102,7 @@
                 { "key": "priority", "width": 90 },
                 { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "header": { "en": "Confirmed", "fa": "تأییدشده" }, "width": 100, "type": "bool" },
+                { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
               ],
               "buttons": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }],

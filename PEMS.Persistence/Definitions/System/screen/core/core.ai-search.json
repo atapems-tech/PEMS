@@ -6,7 +6,7 @@
   "title": { "en": "AI search", "fa": "جستجوی هوشمند" },
   "description": { "en": "Search the engineering documents with the help of the AI model (page definition)", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "ai-search", "origin": { "kind": "page", "key": "ai-search" } },
+    "screen": { "module": "core", "slug": "ai-search" },
     "menu": {
       "in": "sec.ai",
       "order": 30,
@@ -34,7 +34,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Type a search term, or use the filters, to search across document numbers, titles, descriptions and AI-extracted summaries and tags.",
@@ -47,7 +46,7 @@
               "id": "results",
               "grid": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}",
               "inputId": "ai-search",
-              "settings": { "pageSize": 20, "height": 480 },
+              "settings": { "pageSize": 20 },
               "idField": "documentId",
               "columns": [
                 { "key": "documentNumber", "header": { "en": "Document no.", "fa": "شماره مدرک" }, "width": 180 },

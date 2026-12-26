@@ -17,12 +17,12 @@
       }
     },
     "fields": [
-      { "slug": "entity-name", "type": "text", "multiline": true, "required": true },
-      { "slug": "entity-key-value", "type": "text", "title": { "en": "Record", "fa": "رکورد" }, "multiline": true, "required": true },
-      { "slug": "action", "type": "text", "multiline": true, "required": true },
-      { "slug": "changed-fields-summary", "type": "text", "title": { "en": "Changes", "fa": "تغییرات" }, "multiline": true },
+      { "slug": "entity-name", "multiline": true, "required": true },
+      { "slug": "entity-key-value", "title": { "en": "Record", "fa": "رکورد" }, "multiline": true, "required": true },
+      { "slug": "action", "multiline": true, "required": true },
+      { "slug": "changed-fields-summary", "title": { "en": "Changes", "fa": "تغییرات" }, "multiline": true },
       { "slug": "user-id", "type": "number", "title": { "en": "User number", "fa": "شماره کاربر" } },
-      { "slug": "user-name", "type": "text", "multiline": true },
+      { "slug": "user-name", "multiline": true },
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
       { "slug": "is-ai-assisted", "type": "bool", "title": { "en": "AI assisted", "fa": "با کمک هوش مصنوعی" } }
     ],

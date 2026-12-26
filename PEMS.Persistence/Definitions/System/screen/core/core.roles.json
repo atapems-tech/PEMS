@@ -15,9 +15,9 @@
         "width": 110,
         "columns": [
           { "key": "name", "width": 180 },
-          { "key": "displayName", "width": 200, "header": { "en": "Display name", "fa": "نام نمایشی" } },
+          { "key": "displayName", "width": 200 },
           { "key": "description", "width": 280 },
-          { "key": "category", "width": 120, "header": { "en": "Category", "fa": "دسته" } },
+          { "key": "category", "width": 120 },
           { "key": "domain", "width": 120, "header": { "en": "Domain", "fa": "حوزه" } },
           { "key": "isSystemRole", "header": { "en": "System role", "fa": "نقش سیستمی" }, "type": "bool" },
           { "key": "users", "width": 100, "header": { "en": "Users", "fa": "کاربران" }, "type": "number" },

@@ -23,13 +23,13 @@
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
       { "slug": "document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model", "required": true },
-      { "slug": "revision-no", "type": "text", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
-      { "slug": "remarks", "type": "text", "multiline": true },
+      { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
+      { "slug": "remarks", "multiline": true },
       { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد ویرایش", "en": "Revision record" } },
       { "slug": "attachment-id", "type": "number", "title": { "fa": "رکورد فایل رسمی", "en": "Official file record" } },
-      { "slug": "snapshot-file-name", "type": "text", "title": { "fa": "نام فایل هنگام ارسال", "en": "File name at sending" }, "maxLength": 500 },
-      { "slug": "snapshot-file-hash", "type": "text", "title": { "fa": "هش فایل هنگام ارسال", "en": "File hash at sending" }, "maxLength": 200 },
-      { "slug": "snapshot-file-size", "type": "decimal", "title": { "fa": "اندازه‌ی فایل هنگام ارسال", "en": "File size at sending" }, "precision": 18, "scale": 0 }
+      { "slug": "snapshot-file-name", "title": { "fa": "نام فایل هنگام ارسال", "en": "File name at sending" }, "maxLength": 500 },
+      { "slug": "snapshot-file-hash", "title": { "fa": "هش فایل هنگام ارسال", "en": "File hash at sending" }, "maxLength": 200 },
+      { "scale": 0, "slug": "snapshot-file-size", "type": "decimal", "title": { "fa": "اندازه‌ی فایل هنگام ارسال", "en": "File size at sending" } }
     ],
     "rules": {
       "unique": [{ "fields": ["transmittal", "document"], "message": { "fa": "این مدرک از قبل در ترنسمیتال هست.", "en": "This document is already in the transmittal." } }]

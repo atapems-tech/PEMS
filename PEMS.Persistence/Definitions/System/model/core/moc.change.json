@@ -73,10 +73,10 @@
       "attachments": { "link": "MOCId", "folder": "moc", "profile": "attachment", "maxFileMb": 20 }
     },
     "fields": [
-      { "slug": "moc-number", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 100, "numbering": "MOC-{field:project.id}-{seq:4}" },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 300 },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "required": true, "multiline": true, "maxLength": 4000 },
-      { "slug": "reason", "type": "text", "multiline": true, "maxLength": 2000 },
+      { "slug": "moc-number", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 100, "numbering": "MOC-{field:project.id}-{seq:4}" },
+      { "slug": "title", "required": true, "maxLength": 300 },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "required": true, "multiline": true, "maxLength": 4000 },
+      { "slug": "reason", "multiline": true, "maxLength": 2000 },
       {
         "slug": "change-type",
         "type": "choice",
@@ -87,7 +87,6 @@
       {
         "slug": "risk-level",
         "type": "choice",
-        "title": { "fa": "سطح ریسک", "en": "Risk level" },
         "required": true,
         "choices": [
           { "slug": "low", "title": { "fa": "کم", "en": "Low" } },
@@ -97,14 +96,7 @@
       },
       { "slug": "project", "type": "lookup", "required": true, "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
       { "slug": "discipline", "type": "lookup", "required": true, "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
-      {
-        "slug": "related-document",
-        "type": "lookup",
-        "title": { "fa": "سند مرتبط", "en": "Related document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model"
-      },
+      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
       {
         "slug": "related-equipment",
         "type": "lookup",
@@ -114,17 +106,9 @@
         "labelWith": "model"
       },
       { "slug": "temporary-expiry-date", "type": "date", "title": { "fa": "موقت تا", "en": "Temporary until" } },
-      {
-        "slug": "requested-by",
-        "type": "lookup",
-        "title": { "fa": "درخواست‌کننده", "en": "Requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "default": "$employee" },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "درخواست", "en": "Requested" }, "default": "$now" },
-      { "slug": "risk-assessment-text", "type": "text", "title": { "fa": "ارزیابی ریسک", "en": "Risk assessment" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "risk-assessment-text", "title": { "fa": "ارزیابی ریسک", "en": "Risk assessment" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "risk-assessed-by",
         "type": "lookup",
@@ -134,17 +118,10 @@
         "labelWith": "model"
       },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed" } },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تأیید", "en": "Approved" } },
-      { "slug": "rejection-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Rejection reason" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "implementation-plan", "type": "text", "title": { "fa": "اجرا", "en": "Implementation" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "rejection-reason", "multiline": true, "maxLength": 2000 },
+      { "slug": "implementation-plan", "title": { "fa": "اجرا", "en": "Implementation" }, "multiline": true, "maxLength": 4000 },
       {
         "slug": "implemented-by",
         "type": "lookup",
@@ -155,7 +132,7 @@
       },
       { "slug": "implemented-date", "type": "datetime", "title": { "fa": "تاریخ اجرا", "en": "Implemented" } },
       { "slug": "documents-updated", "type": "bool", "title": { "fa": "مدارک به‌روز", "en": "Documents updated" }, "required": true, "default": false },
-      { "slug": "updated-documents-note", "type": "text", "title": { "fa": "یادداشت مدارک", "en": "Documents note" }, "multiline": true, "maxLength": 1000 },
+      { "slug": "updated-documents-note", "title": { "fa": "یادداشت مدارک", "en": "Documents note" }, "multiline": true, "maxLength": 1000 },
       { "slug": "training-required", "type": "bool", "title": { "fa": "نیاز به آموزش", "en": "Training required" }, "required": true, "default": false },
       { "slug": "training-completed", "type": "bool", "title": { "fa": "آموزش تکمیل شد", "en": "Training completed" }, "required": true, "default": false },
       { "slug": "status", "type": "status" },
@@ -172,7 +149,6 @@
     "access": { "everyone": ["read", "create", "edit", "steps"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
       "moc.change": {
-        "title": { "en": "Management of Change (MOC)", "fa": "مدیریت تغییر (MOC)" },
         "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
         "layout": "detail-page",
         "route": null,
@@ -188,7 +164,7 @@
               "inputId": "moc-filters",
               "resetUrl": "/moc/change"
             },
-            { "id": "new", "blocks": [{ "type": "link", "href": "/moc/change/new", "text": { "en": "New MOC", "fa": "MOC جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/moc/change/new", "text": { "en": "New MOC", "fa": "MOC جدید" } }] },
             {
               "source": "/d/moc-counts?f.risk-level={{params.riskLevel|url}}&f.status={{params.status|url}}&f.project={{params.projectId|url}}",
               "tiles": [
@@ -209,15 +185,14 @@
               "settings": { "pageSize": 25, "height": 520 },
               "idField": "mocId",
               "columns": [
-                { "field": "mocNumber", "width": 140 },
+                "mocNumber",
                 { "key": "title", "width": 320 },
                 { "key": "discipline", "width": 160 },
                 { "key": "changeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
                 { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 90 },
-                { "field": "statusName", "width": 140 }
-              ],
-              "buttons": [{ "key": "open", "url": "/moc/change/{id}" }],
-              "buttonsWidth": 120
+                "statusName",
+                { "width": 120, "actions": [{ "key": "open", "url": "/moc/change/{id}" }] }
+              ]
             }
           ]
         },
@@ -408,12 +383,12 @@
           "file": "file",
           "nameField": "fileName"
         },
+        "columns": 1,
         "fields": [
-          { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
+          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
+          { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
-        ],
-        "columns": 1
+        ]
       },
       "moc.change": {
         "title": { "en": "New MOC", "fa": "MOC جدید" },
@@ -490,7 +465,7 @@
                 "reason",
                 "projectName",
                 "disciplineName",
-                { "key": "relatedDocumentName", "label": { "en": "Related document", "fa": "سند مرتبط" } },
+                "relatedDocumentName",
                 { "key": "relatedEquipmentName", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
                 { "key": "requested-date", "type": "date" },
                 "temporary-expiry-date",
@@ -510,29 +485,28 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/moc-assess-risk?mocId={{params.id}}", "text": { "en": "Assess the risk", "fa": "ارزیابی ریسک" } },
-                { "type": "link", "href": "/f/moc-approve?mocId={{params.id}}", "text": { "en": "Approve", "fa": "تأیید" } },
-                { "type": "link", "href": "/f/moc-reject?mocId={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
-                { "type": "link", "href": "/f/moc-record-implementation?mocId={{params.id}}", "text": { "en": "Record the implementation", "fa": "ثبت اجرا" } },
-                { "type": "link", "href": "/f/moc-mark-documents-updated?mocId={{params.id}}", "text": { "en": "Documents updated", "fa": "مدارک به‌روز شد" } },
-                { "type": "link", "href": "/f/moc-mark-training-completed?mocId={{params.id}}", "text": { "en": "Training completed", "fa": "آموزش تکمیل شد" } },
-                { "type": "link", "href": "/f/moc-close?mocId={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
-                { "type": "link", "href": "/f/moc-upload-attachment?mocId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
-                { "type": "link", "href": "/moc/change", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/moc-assess-risk?mocId={{params.id}}", "text": { "en": "Assess the risk", "fa": "ارزیابی ریسک" } },
+                { "href": "/f/moc-approve?mocId={{params.id}}", "text": { "en": "Approve", "fa": "تأیید" } },
+                { "href": "/f/moc-reject?mocId={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
+                { "href": "/f/moc-record-implementation?mocId={{params.id}}", "text": { "en": "Record the implementation", "fa": "ثبت اجرا" } },
+                { "href": "/f/moc-mark-documents-updated?mocId={{params.id}}", "text": { "en": "Documents updated", "fa": "مدارک به‌روز شد" } },
+                { "href": "/f/moc-mark-training-completed?mocId={{params.id}}", "text": { "en": "Training completed", "fa": "آموزش تکمیل شد" } },
+                { "href": "/f/moc-close?mocId={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
+                { "href": "/f/moc-upload-attachment?mocId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
+                { "href": "/moc/change", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             {
               "id": "attachments",
               "table": "/d/moc-attachments?f.id={{params.id|url}}",
-              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
               "idField": "attachmentId",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
               "columns": [
-                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                { "field": "fileName", "width": 320 },
                 { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" }
-              ],
-              "buttons": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }],
-              "buttonsWidth": 140
+                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
+                { "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }] }
+              ]
             }
           ]
         },

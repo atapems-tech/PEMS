@@ -138,7 +138,7 @@
                 "url": "/d/services.grounds-log.grounds-by-activity",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" } },
+                  { "key": "activity" },
                   { "key": "logs", "header": { "fa": "گزارش", "en": "Logs" }, "width": 80, "type": "number" },
                   { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80, "type": "number" }
                 ],

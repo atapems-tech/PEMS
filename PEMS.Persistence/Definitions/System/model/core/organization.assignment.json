@@ -402,12 +402,8 @@
       },
       "organization-issue-assignment-early": {
         "title": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
+        "like": "organization-issue-assignment-expired",
         "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
-        "as": { "positionId": "position" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
@@ -416,16 +412,12 @@
       },
       "organization-issue-holder-inactive": {
         "title": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
+        "like": "organization-issue-assignment-expired",
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
           "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": false } }
         },
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
-        "as": { "positionId": "position" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
@@ -434,17 +426,13 @@
       },
       "organization-issue-primary-inactive": {
         "title": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
+        "like": "organization-issue-assignment-expired",
         "where": {
           "is-active": true,
           "is-primary": true,
           "position.is-active": false,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
         },
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
-        "as": { "positionId": "position" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'PRIMARY_POSITION_INACTIVE'" },

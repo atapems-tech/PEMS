@@ -76,7 +76,7 @@
       "work-order-crews": {
         "title": { "en": "Work order crews", "fa": "خدمه‌ی دستورکار" },
         "table": "def:related-table",
-        "columns": [{ "key": "code", "width": 120 }, { "key": "name", "width": 220 }, { "key": "members", "width": 400, "header": { "en": "Members", "fa": "اعضا" } }],
+        "columns": [{ "key": "code", "width": 120 }, { "key": "name", "width": 220 }, { "key": "members", "width": 400 }],
         "args": { "id": "crews", "title": null },
         "rows": {
           "permission": "WorkOrder.View",

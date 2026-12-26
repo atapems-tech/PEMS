@@ -16,29 +16,26 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "production-run-record",
-                "fields": [
-                  { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
-                  { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
-                  "status",
-                  { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
-                  { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
-                  "workCenter",
-                  "equipment",
-                  { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
-                  "shift",
-                  { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
-                  "notes",
-                  { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
-                  { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
-                  { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
-                  { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
-                  { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/production-run-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/production-run-head",
+              "inputId": "production-run-record",
+              "fields": [
+                { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
+                { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
+                "status",
+                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
+                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                "workCenter",
+                "equipment",
+                { "key": "operator", "label": { "en": "Operator", "fa": "اپراتور" } },
+                "shift",
+                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                "notes",
+                { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
+                { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
+                { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
+                { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
+                { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
+              ]
             },
             {
               "id": "actions",

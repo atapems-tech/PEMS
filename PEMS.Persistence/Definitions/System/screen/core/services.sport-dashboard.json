@@ -55,10 +55,10 @@
                 "url": "/d/services.sport-activity-plan.sport-by-activity",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" } },
+                  { "key": "activity" },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
                   { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 100, "type": "number" },
-                  { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120, "type": "number" }
+                  { "key": "cost", "width": 120, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -76,7 +76,7 @@
                 "columns": [
                   { "key": "venue", "header": { "fa": "مکان", "en": "Venue" } },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 80, "type": "number" },
-                  { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 120, "type": "number" }
+                  { "key": "cost", "width": 120, "type": "number" }
                 ],
                 "density": "compact"
               }

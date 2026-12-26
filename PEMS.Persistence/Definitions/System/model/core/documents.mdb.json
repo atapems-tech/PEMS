@@ -74,16 +74,15 @@
               "inputs": {
                 "id": "mdb",
                 "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}",
-                "idField": "id",
                 "viewsKey": "mdb",
                 "newUrl": "/f/mdb-create",
                 "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" },
                 "columns": [
-                  { "key": "equipment", "width": 140, "href": "/p/mdb-details?id={id}" },
-                  { "key": "vendor", "width": 140 },
+                  { "key": "equipment", "href": "/p/mdb-details?id={id}" },
+                  { "key": "vendor" },
                   { "key": "po", "width": 110, "header": { "en": "PO", "fa": "سفارش خرید" } },
-                  { "key": "project", "width": 140 },
-                  { "field": "plannedIssue", "width": 140, "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
+                  { "key": "project" },
+                  { "field": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
                   { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
                   { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
                   { "key": "status", "width": 110 },
@@ -95,7 +94,7 @@
                     "width": 100,
                     "sortable": false,
                     "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/mdb-details?id={id}", "method": "get" }]
+                    "actions": [{ "key": "open", "url": "/p/mdb-details?id={id}" }]
                   }
                 ],
                 "variant": "minimal",
@@ -355,7 +354,7 @@
               ],
               "buttonsWidth": 900
             },
-            { "id": "h-a", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Part A - Engineering Dossier", "fa": "بخش A - پرونده مهندسی" } }] },
+            { "id": "h-a", "blocks": [{ "level": 6, "text": { "en": "Part A - Engineering Dossier", "fa": "بخش A - پرونده مهندسی" } }] },
             {
               "id": "part-a",
               "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
@@ -371,34 +370,18 @@
             },
             {
               "id": "add-a",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a",
-                  "text": { "en": "Add a document to part A", "fa": "افزودن مدرک به بخش A" }
-                }
-              ]
+              "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a", "text": { "en": "Add a document to part A", "fa": "افزودن مدرک به بخش A" } }]
             },
-            {
-              "id": "h-b",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Part B - Manufacturer's Inspection Data Book", "fa": "بخش B - کتاب بازرسی سازنده" } }]
-            },
+            { "id": "h-b", "blocks": [{ "level": 6, "text": { "en": "Part B - Manufacturer's Inspection Data Book", "fa": "بخش B - کتاب بازرسی سازنده" } }] },
             { "id": "part-b", "like": "part-a", "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b" },
             {
               "id": "add-b",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b",
-                  "text": { "en": "Add a document to part B", "fa": "افزودن مدرک به بخش B" }
-                }
-              ]
+              "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b", "text": { "en": "Add a document to part B", "fa": "افزودن مدرک به بخش B" } }]
             },
             {
               "id": "h-c",
               "blocks": [
                 {
-                  "type": "heading",
                   "level": 6,
                   "text": { "en": "Part C - Installation / Startup / Commissioning / O&M Manual", "fa": "بخش C - راهنمای نصب، راه‌اندازی، بهره‌برداری و نگهداری" }
                 }
@@ -407,13 +390,7 @@
             { "id": "part-c", "like": "part-a", "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c" },
             {
               "id": "add-c",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c",
-                  "text": { "en": "Add a document to part C", "fa": "افزودن مدرک به بخش C" }
-                }
-              ]
+              "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c", "text": { "en": "Add a document to part C", "fa": "افزودن مدرک به بخش C" } }]
             }
           ]
         },

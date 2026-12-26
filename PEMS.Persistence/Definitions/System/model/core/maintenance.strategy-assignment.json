@@ -91,9 +91,9 @@
         "columns": [
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" } },
           { "key": "strategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" } },
-          { "key": "failureMode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 240 },
+          { "key": "failureMode", "width": 240 },
           { "key": "strategyVersion", "header": { "en": "Version", "fa": "نسخه" }, "width": 90, "type": "number" },
-          { "key": "equipmentClass", "header": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "width": 200 }
+          { "key": "equipmentClass", "width": 200 }
         ],
         "width": 160,
         "buttons": [{ "key": "create", "label": { "en": "Create a plan", "fa": "ایجاد برنامه" }, "url": "/f/maintenance-plan-create/{id}" }],
@@ -600,7 +600,6 @@
           "fa": "یک ردیف برای هر تگ فعال: آیا همین استراتژی را دارد، استراتژی دیگری برای همان حالت خرابی دارد، یا بحرانی‌تر از آن است"
         },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "strategy-equipment",
           "pass": ["equipmentId"],
@@ -667,7 +666,6 @@
       "strategy-assign-plan": {
         "title": { "en": "What an assignment does with each chosen tag", "fa": "نتیجه‌ی تخصیص برای هر تگ انتخاب‌شده" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "strategy-target",
           "args": { "strategyId": "param:strategyId" },

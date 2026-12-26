@@ -13,12 +13,12 @@
         "columns": [
           { "key": "occurredAtUtc", "header": { "en": "When (UTC)", "fa": "زمان (UTC)" }, "type": "datetime" },
           { "key": "eventType", "header": { "en": "Event", "fa": "رویداد" } },
-          { "key": "method", "width": 150, "header": { "en": "Method", "fa": "روش" } },
-          { "key": "result", "width": 100, "header": { "en": "Result", "fa": "نتیجه" } },
+          { "key": "method", "width": 150 },
+          { "key": "result", "width": 100 },
           { "key": "failureReason", "width": 180, "header": { "en": "Failure reason", "fa": "دلیل شکست" } },
           { "key": "actorUserName", "width": 150, "header": { "en": "Actor", "fa": "انجام‌دهنده" } },
           { "key": "targetUserName", "width": 150, "header": { "en": "Target account", "fa": "حساب هدف" } },
-          { "key": "ipAddress", "width": 130, "header": { "en": "IP address", "fa": "نشانی IP" } },
+          { "key": "ipAddress", "width": 130 },
           { "key": "forwardedToSiemAt", "header": { "en": "Forwarded", "fa": "ارسال‌شده" }, "type": "datetime" }
         ],
         "args": {

@@ -22,7 +22,6 @@
       { "slug": "reviewer", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "{FullName}", "labelWith": "model" },
       {
         "slug": "decision",
-        "type": "text",
         "maxLength": 30,
         "choices": [
           { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
@@ -31,9 +30,9 @@
           { "slug": "resubmitted", "value": "Resubmitted", "title": { "fa": "ارسال مجدد", "en": "Resubmitted" } }
         ]
       },
-      { "slug": "comment", "type": "text" },
-      { "slug": "previous-subject", "type": "text", "title": { "fa": "موضوع پیشین", "en": "Previous subject" } },
-      { "slug": "previous-body", "type": "text", "title": { "fa": "متن پیشین", "en": "Previous body" } }
+      { "slug": "comment" },
+      { "slug": "previous-subject", "title": { "fa": "موضوع پیشین", "en": "Previous subject" } },
+      { "slug": "previous-body", "title": { "fa": "متن پیشین", "en": "Previous body" } }
     ],
     "access": {
       "everyone": ["read"],

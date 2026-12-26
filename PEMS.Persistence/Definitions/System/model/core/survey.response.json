@@ -14,15 +14,14 @@
         "recordType": "survey-response",
         "columns": { "campaignId": "campaign", "responseDate": "response-date" },
         "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }]
-      },
-      "origin": { "kind": "model", "key": "survey.response", "props": ["titleField", "fields", "rules", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },
       { "slug": "respondent", "type": "user", "title": { "fa": "پاسخ‌دهنده", "en": "Respondent" }, "default": "$user" },
       { "slug": "response-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "note", "type": "text", "maxLength": 1000, "multiline": true }
+      { "slug": "note", "maxLength": 1000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -101,7 +100,7 @@
             {
               "id": "actions",
               "component": "content-blocks",
-              "inputs": { "id": "actions", "blocks": [{ "type": "link", "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+              "inputs": { "id": "actions", "blocks": [{ "href": "/survey/response", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
             },
             {
               "id": "score",
@@ -109,7 +108,7 @@
               "title": { "fa": "امتیاز", "en": "Score" },
               "idField": "answers",
               "columns": [
-                { "key": "answers", "header": { "fa": "پاسخ‌ها", "en": "Answers" }, "width": 90, "type": "number" },
+                { "key": "answers", "width": 90, "type": "number" },
                 { "key": "avgPct", "header": { "fa": "میانگین ٪", "en": "Average %" }, "width": 110, "type": "number" },
                 { "key": "weightedPct", "header": { "fa": "درصد وزنی", "en": "Weighted %" }, "width": 110, "type": "number" }
               ]

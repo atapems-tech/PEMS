@@ -422,29 +422,21 @@
         "permission": "Barcode.View",
         "parts": {
           "content": [
-            {
-              "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "scan-filters", "resetUrl": "/p/barcode-scan", "fields": [{ "name": "code", "kind": "text", "value": "{{params.code}}" }] }
-            },
+            { "id": "filters", "filters": [{ "name": "code", "kind": "text" }], "inputId": "scan-filters", "resetUrl": "/p/barcode-scan" },
             {
               "id": "resolution",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 200, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "resolution",
-                "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
-                "idField": "targetType",
-                "columns": [
-                  { "key": "success", "header": { "en": "Resolved", "fa": "شناسایی" }, "width": 100, "type": "bool" },
-                  { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 260 },
-                  { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-                  { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
-                  { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 260 },
-                  { "key": "status", "width": 100 },
-                  { "key": "targetUrl", "header": { "en": "Open", "fa": "باز کردن" }, "width": 300 }
-                ]
-              }
+              "grid": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
+              "settings": { "pageSize": 5, "height": 200 },
+              "idField": "targetType",
+              "columns": [
+                { "key": "success", "header": { "en": "Resolved", "fa": "شناسایی" }, "width": 100, "type": "bool" },
+                { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 260 },
+                { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
+                { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
+                { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 260 },
+                { "key": "status", "width": 100 },
+                { "key": "targetUrl", "header": { "en": "Open", "fa": "باز کردن" }, "width": 300 }
+              ]
             }
           ]
         }
@@ -457,45 +449,28 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "verify-filters",
-                "resetUrl": "/p/barcode-verify",
-                "fields": [
-                  { "name": "code", "kind": "text", "value": "{{params.code}}" },
-                  {
-                    "name": "expectedTargetType",
-                    "label": { "en": "Expected target type", "fa": "نوع هدف مورد انتظار" },
-                    "kind": "text",
-                    "value": "{{params.expectedTargetType}}"
-                  },
-                  {
-                    "name": "expectedTargetId",
-                    "label": { "en": "Expected target id", "fa": "شناسه‌ی هدف مورد انتظار" },
-                    "kind": "text",
-                    "value": "{{params.expectedTargetId}}"
-                  }
-                ]
-              }
+              "filters": [
+                { "name": "code", "kind": "text" },
+                { "name": "expectedTargetType", "label": { "en": "Expected target type", "fa": "نوع هدف مورد انتظار" }, "kind": "text" },
+                { "name": "expectedTargetId", "label": { "en": "Expected target id", "fa": "شناسه‌ی هدف مورد انتظار" }, "kind": "text" }
+              ],
+              "inputId": "verify-filters",
+              "resetUrl": "/p/barcode-verify"
             },
             {
               "id": "resolution",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 200, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "resolution",
-                "url": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
-                "idField": "targetType",
-                "columns": [
-                  { "key": "success", "header": { "en": "Resolved", "fa": "شناسایی" }, "width": 100, "type": "bool" },
-                  { "key": "mismatch", "header": { "en": "Mismatch", "fa": "عدم تطابق" }, "width": 100, "type": "bool" },
-                  { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 240 },
-                  { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
-                  { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
-                  { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
-                  { "key": "status", "width": 100 }
-                ]
-              }
+              "grid": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
+              "settings": { "pageSize": 5, "height": 200 },
+              "idField": "targetType",
+              "columns": [
+                { "key": "success", "header": { "en": "Resolved", "fa": "شناسایی" }, "width": 100, "type": "bool" },
+                { "key": "mismatch", "header": { "en": "Mismatch", "fa": "عدم تطابق" }, "width": 100, "type": "bool" },
+                { "key": "errorMessage", "header": { "en": "Problem", "fa": "مشکل" }, "width": 240 },
+                { "key": "targetType", "header": { "en": "Target", "fa": "هدف" }, "width": 130 },
+                { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
+                { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
+                { "key": "status", "width": 100 }
+              ]
             }
           ]
         }
@@ -524,7 +499,6 @@
       "barcode-labelled": {
         "title": { "en": "Barcodes with a label", "fa": "بارکدها با برچسب" },
         "permission": "Barcode.View",
-        "provider": "rows-pipeline",
         "source": "barcode-rows",
         "args": { "ids": "param:ids?", "code": "param:code?", "targetType": "param:targetType?", "targetId": "param:targetId?", "status": "param:status?" },
         "stages": [
@@ -552,7 +526,6 @@
         "title": { "en": "Active barcode for a record", "fa": "بارکد فعال رکورد" },
         "description": { "en": "The active barcode for a target type and record id.", "fa": "بارکد فعال برای نوع هدف و شناسه رکورد." },
         "permission": "Barcode.View",
-        "provider": "rows-pipeline",
         "source": "barcode-labelled",
         "args": { "targetType": "param:targetType", "targetId": "param:targetId", "status": "literal:Active" },
         "stages": [{ "limit": 1 }]
@@ -560,7 +533,6 @@
       "barcode-labels": {
         "title": { "en": "Lines of the barcode labels", "fa": "سطرهای برچسب بارکد" },
         "permission": "Barcode.View",
-        "provider": "rows-pipeline",
         "source": "barcode-labelled",
         "args": { "ids": "param:ids" },
         "stages": [
@@ -610,7 +582,6 @@
         "title": { "en": "The record a barcode is asked for", "fa": "رکوردی که برایش بارکد خواسته شده" },
         "description": { "en": "One row when the record of that type and id exists.", "fa": "یک ردیف وقتی رکوردی با آن نوع و شناسه هست." },
         "permission": "Barcode.Create",
-        "provider": "rows-pipeline",
         "source": "barcode-target-equipment",
         "args": { "id": "param:targetId" },
         "stages": [
@@ -636,7 +607,6 @@
       "barcode-resolution": {
         "title": { "en": "Barcode resolution", "fa": "نتیجه‌ی شناسایی بارکد" },
         "permission": "Barcode.View",
-        "provider": "rows-pipeline",
         "source": "barcode-asked",
         "args": { "code": "param:code?" },
         "stages": [
@@ -739,26 +709,8 @@
       },
       "barcode-label-sheet": {
         "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "pdf",
-        "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } },
-        "layout": {
-          "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
-          "direction": "ltr",
-          "pagePerRecord": "labels",
-          "body": [
-            { "type": "text", "text": "PEMS", "size": 8, "bold": true, "paddingBottom": 4 },
-            { "type": "text", "text": "{{titleLine}}", "size": 13, "bold": true, "paddingBottom": 4, "showWhen": "titleLine" },
-            { "type": "text", "text": "{{subtitleLine}}", "size": 9, "paddingBottom": 4, "showWhen": "subtitleLine" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 100, "showWhen": "isQr" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55, "showWhen": "isLinear" },
-            { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
-            { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
-          ]
-        },
-        "fileName": "barcode-label",
-        "disposition": "attachment"
+        "like": "barcode-label-pdf",
+        "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
       }
     }
   }

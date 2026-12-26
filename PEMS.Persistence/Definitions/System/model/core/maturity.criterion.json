@@ -13,8 +13,7 @@
       "module": "maturity",
       "slug": "criterion",
       "titleField": "criterion",
-      "legacy": { "recordType": "maturity-criterion", "columns": { "subProcess": "sub-process", "criterionFa": "criterion-fa" }, "views": [{ "key": "maturity-criteria" }] },
-      "origin": { "kind": "model", "key": "maturity.criterion", "props": ["titleField", "fields", "legacy"] }
+      "legacy": { "recordType": "maturity-criterion", "columns": { "subProcess": "sub-process", "criterionFa": "criterion-fa" }, "views": [{ "key": "maturity-criteria" }] }
     },
     "menu": {
       "links": [
@@ -24,11 +23,11 @@
       ]
     },
     "fields": [
-      { "slug": "process", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "sub-process", "type": "text", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200 },
+      { "slug": "process", "maxLength": 100, "required": true },
+      { "slug": "sub-process", "title": { "en": "Sub-process", "fa": "زیرفرآیند" }, "maxLength": 200 },
       { "slug": "level", "type": "number", "title": { "en": "Level (1-5)", "fa": "سطح (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "criterion", "type": "text", "maxLength": 1000, "required": true },
-      { "slug": "criterion-fa", "type": "text", "title": { "en": "Criterion (Persian)", "fa": "معیار (فارسی)" }, "maxLength": 1000 }
+      { "slug": "criterion", "maxLength": 1000, "required": true },
+      { "slug": "criterion-fa", "title": { "en": "Criterion (Persian)", "fa": "معیار (فارسی)" }, "maxLength": 1000 }
     ],
     "list": {
       "maturity.criterion.list": {
@@ -38,7 +37,7 @@
         "buttonsWidth": 260,
         "width": 180,
         "columns": ["process", "sub-process", { "key": "level", "width": 120 }, "criterion", { "key": "is-active", "width": 90 }],
-        "args": { "id": "maturity.criterion", "idField": "id", "newPermission": "maturity.criterion.write" },
+        "args": { "id": "maturity.criterion", "newPermission": "maturity.criterion.write" },
         "page": { "permission": "maturity.criterion.read" }
       }
     },

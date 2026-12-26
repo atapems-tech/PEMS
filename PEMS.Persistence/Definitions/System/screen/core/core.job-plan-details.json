@@ -16,22 +16,20 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "job-plan-record",
-                "fields": [
-                  { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
-                  "title",
-                  { "key": "scope", "label": { "en": "Scope", "fa": "محدوده" }, "wide": true },
-                  { "key": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" } },
-                  { "key": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "wide": true },
-                  "equipmentClass",
-                  { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
-                  { "key": "lOTORequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" } },
-                  { "key": "isActive", "type": null }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId", "id": "{{params.id}}" } }
+              "record": "/d/job-plan-head",
+              "inputId": "job-plan-record",
+              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId", "id": "{{params.id}}" } },
+              "fields": [
+                { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
+                "title",
+                { "key": "scope", "label": { "en": "Scope", "fa": "محدوده" }, "wide": true },
+                { "key": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" } },
+                { "key": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "wide": true },
+                "equipmentClass",
+                { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
+                { "key": "lOTORequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" } },
+                { "key": "isActive", "type": null }
+              ]
             },
             {
               "id": "actions",

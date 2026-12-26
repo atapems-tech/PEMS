@@ -48,14 +48,12 @@
     "fields": [
       {
         "slug": "query-number",
-        "type": "text",
         "title": { "en": "Number", "fa": "شماره" },
         "maxLength": 100,
         "numbering": "{field:query-type}-{field:project}-{counter:TechnicalQuery:{field:query-type}:{field:project}:4}"
       },
       {
         "slug": "query-type",
-        "type": "text",
         "title": { "en": "Type", "fa": "نوع" },
         "maxLength": 10,
         "required": true,
@@ -63,13 +61,12 @@
       },
       { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "subject", "type": "text", "title": { "en": "Subject", "fa": "موضوع" }, "required": true },
+      { "slug": "subject", "required": true },
       { "slug": "related-equipment", "type": "lookup", "title": { "en": "Equipment", "fa": "تجهیز" }, "target": "assets.equipment" },
       { "slug": "raised-date", "type": "datetime", "title": { "en": "Raised on", "fa": "تاریخ ثبت" }, "default": "$now" },
       { "slug": "required-response-date", "type": "datetime", "title": { "en": "Answer due", "fa": "مهلت پاسخ" } },
       {
         "slug": "status",
-        "type": "text",
         "maxLength": 30,
         "required": true,
         "default": "Open",
@@ -82,7 +79,6 @@
       },
       {
         "slug": "priority",
-        "type": "text",
         "maxLength": 20,
         "required": true,
         "default": "Normal",
@@ -93,25 +89,10 @@
           { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
         ]
       },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      {
-        "slug": "related-document",
-        "type": "lookup",
-        "title": { "en": "Related document", "fa": "سند مرتبط" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model"
-      },
-      {
-        "slug": "raised-by",
-        "type": "lookup",
-        "title": { "en": "Raised by", "fa": "ثبت‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
-        "labelWith": "model",
-        "default": "$employee"
-      },
-      { "slug": "response-text", "type": "text", "title": { "en": "Response", "fa": "پاسخ" }, "multiline": true },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
+      { "slug": "raised-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "default": "$employee" },
+      { "slug": "response-text", "multiline": true },
       {
         "slug": "responded-by",
         "type": "lookup",
@@ -140,7 +121,7 @@
               "inputId": "tq-filters",
               "resetUrl": "/p/technical-queries"
             },
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/tq-raise", "text": { "en": "New TQ / TSR / RFI", "fa": "TQ / TSR / RFI جدید" } }] },
             {
               "source": "/d/tq-counts?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
               "tiles": [
@@ -155,17 +136,16 @@
               "settings": { "pageSize": 25, "height": 520 },
               "idField": "technicalQueryId",
               "columns": [
-                { "field": "queryNumber", "width": 140 },
+                "queryNumber",
                 { "field": "queryType", "width": 80 },
                 { "field": "subject", "width": 320 },
                 { "key": "discipline", "width": 160 },
                 { "field": "priorityText", "width": 100 },
                 { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
                 { "field": "statusText", "width": 130 },
-                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
-              ],
-              "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }],
-              "buttonsWidth": 120
+                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" },
+                { "width": 120, "actions": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }] }
+              ]
             }
           ]
         },
@@ -368,12 +348,12 @@
           "file": "file",
           "nameField": "fileName"
         },
+        "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "kind": "number", "required": true },
-          { "name": "file", "label": { "en": "File", "fa": "فایل" }, "kind": "file", "required": true },
+          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
+          { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {
@@ -395,38 +375,37 @@
                 "description",
                 "project",
                 "discipline",
-                { "key": "relatedDocument", "label": { "en": "Related document", "fa": "سند مرتبط" } },
+                "relatedDocument",
                 { "key": "relatedEquipment", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" } },
                 "priorityText",
                 { "key": "raisedDate", "label": { "en": "Raised", "fa": "ثبت" }, "type": "date" },
                 { "key": "requiredResponseDate", "label": { "en": "Required by", "fa": "مهلت" }, "type": "date" },
                 { "key": "isOverdue", "label": { "en": "Overdue", "fa": "دیرکرد" } },
-                { "key": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "wide": true },
+                { "key": "responseText", "wide": true },
                 { "key": "respondedDate", "label": { "en": "Responded", "fa": "تاریخ پاسخ" }, "type": "date" }
               ]
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/technical-query-respond?technicalQueryId={{params.id}}", "text": { "en": "Respond", "fa": "پاسخ" } },
-                { "type": "link", "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}", "text": { "en": "Confirm and close", "fa": "تأیید و بستن" } },
-                { "type": "link", "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
-                { "type": "link", "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
-                { "type": "link", "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/technical-query-respond?technicalQueryId={{params.id}}", "text": { "en": "Respond", "fa": "پاسخ" } },
+                { "href": "/f/technical-query-confirm?technicalQueryId={{params.id}}", "text": { "en": "Confirm and close", "fa": "تأیید و بستن" } },
+                { "href": "/f/technical-query-reopen?technicalQueryId={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
+                { "href": "/f/tq-upload-attachment?technicalQueryId={{params.id}}", "text": { "en": "Add an attachment", "fa": "افزودن پیوست" } },
+                { "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             {
               "id": "attachments",
               "table": "/d/tq-attachments?f.id={{params.id|url}}",
-              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
               "idField": "attachmentId",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
               "columns": [
-                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                { "field": "fileName", "width": 320 },
                 { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" }
-              ],
-              "buttons": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }],
-              "buttonsWidth": 140
+                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
+                { "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }] }
+              ]
             }
           ]
         },

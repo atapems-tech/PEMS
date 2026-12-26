@@ -36,9 +36,9 @@
       }
     },
     "fields": [
-      { "slug": "personnel-code", "type": "text", "title": { "en": "Personnel code", "fa": "کد پرسنلی" }, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "first-name", "type": "text", "title": { "en": "First name", "fa": "نام" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
-      { "slug": "last-name", "type": "text", "title": { "en": "Last name", "fa": "نام خانوادگی" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
+      { "slug": "personnel-code", "title": { "en": "Personnel code", "fa": "کد پرسنلی" }, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "first-name", "title": { "en": "First name", "fa": "نام" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
+      { "slug": "last-name", "title": { "en": "Last name", "fa": "نام خانوادگی" }, "required": true, "maxLength": 100, "normalize": ["trim"] },
       {
         "slug": "department",
         "type": "lookup",
@@ -65,16 +65,14 @@
       },
       {
         "slug": "job-title",
-        "type": "text",
         "title": { "en": "Title on file", "fa": "عنوان ثبت‌شده" },
         "maxLength": 200,
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "email", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
+      { "slug": "email", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "phone",
-        "type": "text",
         "title": { "en": "Phone", "fa": "تلفن" },
         "maxLength": 50,
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -112,18 +110,17 @@
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "location", "type": "text", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
-      { "slug": "shift", "type": "text", "maxLength": 100, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
+      { "slug": "location", "maxLength": 200, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
+      { "slug": "shift", "maxLength": 100, "read": ["SystemAdmin", "EngineeringManager"], "write": ["SystemAdmin", "EngineeringManager"] },
       {
         "slug": "home-address",
-        "type": "text",
         "title": { "en": "Home address", "fa": "نشانی منزل" },
         "maxLength": 500,
         "read": ["SystemAdmin", "EngineeringManager"],
         "write": ["SystemAdmin", "EngineeringManager"]
       },
-      { "slug": "signature", "type": "text", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
-      { "slug": "photo-path", "type": "text", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
+      { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
+      { "slug": "photo-path", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -167,7 +164,6 @@
           { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
           { "key": "status", "width": 160 }
         ],
-        "width": 140,
         "args": { "idField": "employeeId", "viewsKey": null },
         "rows": {
           "key": "organization-legacy-positions-rows",
@@ -573,7 +569,6 @@
       "organization-readiness-employees-rows": {
         "title": { "en": "Organization readiness: employees", "fa": "آمادگی سازمان: کارکنان" },
         "roles": ["SystemAdmin"],
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [
           { "name": "activeEmployees", "fn": "count" },
@@ -683,7 +678,6 @@
       "employee-profile": {
         "title": { "en": "Employee profile", "fa": "پروفایل کارمند" },
         "roles": ["SystemAdmin", "EngineeringManager"],
-        "provider": "rows-pipeline",
         "source": "employee-profile-base",
         "args": { "id": "param:id" },
         "stages": [

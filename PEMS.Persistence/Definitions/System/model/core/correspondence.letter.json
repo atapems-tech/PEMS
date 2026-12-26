@@ -191,7 +191,6 @@
     "fields": [
       {
         "slug": "letter-number",
-        "type": "text",
         "title": { "fa": "شماره نامه", "en": "Letter number" },
         "maxLength": 100,
         "numbering": "{user:department.Code@sender-department:GEN}-{yyyy}-{counter:Letter:{user:department.Code@sender-department:GEN}-{yyyy}:5}",
@@ -204,7 +203,6 @@
       },
       {
         "slug": "letter-type",
-        "type": "text",
         "title": { "fa": "نوع نامه", "en": "Letter type" },
         "maxLength": 50,
         "choices": [
@@ -214,13 +212,12 @@
         ]
       },
       { "slug": "letter-date", "type": "datetime", "title": { "fa": "تاریخ نامه", "en": "Letter date" } },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "maxLength": 500 },
-      { "slug": "body", "type": "text", "multiline": true, "sanitize": "rich-text", "title": { "fa": "متن", "en": "Body" } },
-      { "slug": "status", "type": "text", "maxLength": 50 },
+      { "slug": "subject", "maxLength": 500 },
+      { "slug": "body", "multiline": true, "sanitize": "rich-text" },
+      { "slug": "status", "maxLength": 50 },
       { "slug": "state", "type": "status", "title": { "fa": "مرحله", "en": "Stage" } },
       {
         "slug": "confidentiality",
-        "type": "text",
         "title": { "fa": "سطح محرمانگی", "en": "Confidentiality" },
         "maxLength": 50,
         "default": "Internal",
@@ -234,7 +231,6 @@
       },
       {
         "slug": "priority",
-        "type": "text",
         "maxLength": 50,
         "default": "Normal",
         "choices": [
@@ -244,8 +240,8 @@
           { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
         ]
       },
-      { "slug": "sender", "type": "text", "title": { "fa": "فرستنده", "en": "Sender" }, "maxLength": 200 },
-      { "slug": "receiver", "type": "text", "title": { "fa": "گیرنده", "en": "Receiver" }, "maxLength": 200 },
+      { "slug": "sender", "maxLength": 200 },
+      { "slug": "receiver", "title": { "fa": "گیرنده", "en": "Receiver" }, "maxLength": 200 },
       {
         "slug": "registered-by",
         "type": "lookup",
@@ -266,14 +262,7 @@
       { "slug": "parent-letter", "type": "lookup", "title": { "fa": "نامه‌ی مرجع", "en": "Parent letter" }, "target": "correspondence.letter" },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیاز به پاسخ", "en": "Response required" }, "default": false },
       { "slug": "response-due-date", "type": "datetime", "title": { "fa": "مهلت پاسخ", "en": "Response due date" } },
-      {
-        "slug": "related-document",
-        "type": "lookup",
-        "title": { "fa": "سند مرتبط", "en": "Related document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
-        "labelWith": "model"
-      },
+      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
       {
         "slug": "related-mr",
         "type": "lookup",
@@ -300,7 +289,6 @@
       },
       {
         "slug": "category",
-        "type": "text",
         "title": { "fa": "نوع محتوا", "en": "Category" },
         "maxLength": 30,
         "choices": [
@@ -313,17 +301,10 @@
           { "slug": "status-report", "value": "StatusReport", "title": { "fa": "گزارش وضعیت", "en": "Status report" } }
         ]
       },
-      { "slug": "reference-number", "type": "text", "title": { "fa": "شماره‌ی مرجع", "en": "Reference number" }, "maxLength": 100 },
-      { "slug": "signed-by", "type": "text", "title": { "fa": "امضاکننده", "en": "Signed by" }, "maxLength": 200 },
+      { "slug": "reference-number", "title": { "fa": "شماره‌ی مرجع", "en": "Reference number" }, "maxLength": 100 },
+      { "slug": "signed-by", "title": { "fa": "امضاکننده", "en": "Signed by" }, "maxLength": 200 },
       { "slug": "signed-date", "type": "datetime", "title": { "fa": "تاریخ امضا", "en": "Signed on" } },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Approved by" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "FullName",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
       {
         "slug": "returned-by",
@@ -334,7 +315,7 @@
         "labelWith": "model"
       },
       { "slug": "returned-date", "type": "datetime", "title": { "fa": "تاریخ برگشت", "en": "Returned on" } },
-      { "slug": "return-reason", "type": "text", "title": { "fa": "دلیل برگشت", "en": "Return reason" }, "multiline": true },
+      { "slug": "return-reason", "title": { "fa": "دلیل برگشت", "en": "Return reason" }, "multiline": true },
       {
         "slug": "rejected-by",
         "type": "lookup",
@@ -344,7 +325,7 @@
         "labelWith": "model"
       },
       { "slug": "rejected-date", "type": "datetime", "title": { "fa": "تاریخ رد", "en": "Rejected on" } },
-      { "slug": "reject-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Reject reason" }, "multiline": true },
+      { "slug": "reject-reason", "title": { "fa": "دلیل رد", "en": "Reject reason" }, "multiline": true },
       { "slug": "revision-count", "type": "number", "title": { "fa": "تعداد بازنگری", "en": "Revisions" }, "default": 0 },
       { "slug": "issued-date", "type": "datetime", "title": { "fa": "تاریخ صدور", "en": "Issued on" } },
       { "slug": "closed-date", "type": "datetime", "title": { "fa": "تاریخ بستن", "en": "Closed on" } },
@@ -357,7 +338,7 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "sender-title", "type": "text", "title": { "fa": "سمت فرستنده", "en": "Sender title" }, "maxLength": 150 },
+      { "slug": "sender-title", "title": { "fa": "سمت فرستنده", "en": "Sender title" }, "maxLength": 150 },
       {
         "slug": "sender-department",
         "type": "lookup",
@@ -375,27 +356,21 @@
         "labelWith": "model"
       },
       { "slug": "approval-required", "type": "bool", "title": { "fa": "نیاز به تأیید", "en": "Needs approval" }, "default": false },
-      { "slug": "sender-reference", "type": "text", "title": { "fa": "شماره‌ی نامه‌ی فرستنده", "en": "Sender reference" }, "maxLength": 100 },
+      { "slug": "sender-reference", "title": { "fa": "شماره‌ی نامه‌ی فرستنده", "en": "Sender reference" }, "maxLength": 100 },
       { "slug": "document-date", "type": "datetime", "title": { "fa": "تاریخ روی نامه", "en": "Date on the letter" } },
       { "slug": "received-date", "type": "datetime", "title": { "fa": "تاریخ دریافت", "en": "Received on" } },
-      { "slug": "receipt-channel", "type": "text", "title": { "fa": "راه دریافت", "en": "Receipt channel" }, "maxLength": 30 },
+      { "slug": "receipt-channel", "title": { "fa": "راه دریافت", "en": "Receipt channel" }, "maxLength": 30 },
       { "slug": "party", "type": "number", "title": { "fa": "طرف مکاتبه", "en": "Correspondent" } },
-      { "slug": "contract", "type": "number", "title": { "fa": "قرارداد", "en": "Contract" } },
+      { "slug": "contract", "type": "number" },
       { "slug": "is-referral", "type": "bool", "title": { "fa": "ارجاع است", "en": "Is a referral" }, "default": false },
-      { "slug": "to", "type": "text", "title": { "fa": "گیرندگان (به)", "en": "To" }, "maxLength": 4000 },
-      { "slug": "cc", "type": "text", "title": { "fa": "رونوشت", "en": "Cc" }, "maxLength": 4000 },
-      { "slug": "bcc", "type": "text", "title": { "fa": "رونوشت پنهان", "en": "Bcc" }, "maxLength": 4000, "derived": false },
-      { "slug": "approvers", "type": "text", "title": { "fa": "زنجیره‌ی تایید", "en": "Approval chain" }, "maxLength": 1000 },
-      { "slug": "linked-documents", "type": "text", "title": { "fa": "مدارک مهندسی مرتبط", "en": "Linked engineering documents" }, "maxLength": 400, "derived": false },
-      { "slug": "linked-vdr-items", "type": "text", "title": { "fa": "اقلام VDR مرتبط", "en": "Linked VDR items" }, "maxLength": 400, "derived": false },
-      {
-        "slug": "linked-requisitions",
-        "type": "text",
-        "title": { "fa": "درخواست‌های خرید مرتبط", "en": "Linked material requisitions" },
-        "maxLength": 400,
-        "derived": false
-      },
-      { "slug": "linked-transmittals", "type": "text", "title": { "fa": "ترنسمیتال‌های مرتبط", "en": "Linked transmittals" }, "maxLength": 400, "derived": false }
+      { "slug": "to", "title": { "fa": "گیرندگان (به)", "en": "To" }, "maxLength": 4000 },
+      { "slug": "cc", "title": { "fa": "رونوشت", "en": "Cc" }, "maxLength": 4000 },
+      { "slug": "bcc", "title": { "fa": "رونوشت پنهان", "en": "Bcc" }, "maxLength": 4000, "derived": false },
+      { "slug": "approvers", "title": { "fa": "زنجیره‌ی تایید", "en": "Approval chain" }, "maxLength": 1000 },
+      { "slug": "linked-documents", "title": { "fa": "مدارک مهندسی مرتبط", "en": "Linked engineering documents" }, "maxLength": 400, "derived": false },
+      { "slug": "linked-vdr-items", "title": { "fa": "اقلام VDR مرتبط", "en": "Linked VDR items" }, "maxLength": 400, "derived": false },
+      { "slug": "linked-requisitions", "title": { "fa": "درخواست‌های خرید مرتبط", "en": "Linked material requisitions" }, "maxLength": 400, "derived": false },
+      { "slug": "linked-transmittals", "title": { "fa": "ترنسمیتال‌های مرتبط", "en": "Linked transmittals" }, "maxLength": 400, "derived": false }
     ],
     "rules": {
       "validation": [
@@ -520,28 +495,8 @@
                 "variant": "minimal",
                 "fit": "viewport",
                 "url": "/d/letter-my-referrals",
-                "idField": "id",
                 "viewsKey": "letter-my-referrals",
-                "texts": {
-                  "search": { "en": "Search", "fa": "جستجو" },
-                  "columns": { "en": "Columns", "fa": "ستون‌ها" },
-                  "density": { "en": "Density", "fa": "تراکم" },
-                  "compact": { "en": "Compact", "fa": "فشرده" },
-                  "comfortable": { "en": "Comfortable", "fa": "راحت" },
-                  "export": { "en": "Export", "fa": "خروجی" },
-                  "views": { "en": "Views", "fa": "نماها" },
-                  "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-                  "viewName": { "en": "View name", "fa": "نام نما" },
-                  "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-                  "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" },
-                  "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-                  "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-                  "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-                  "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-                  "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-                  "filter": { "en": "Filter", "fa": "فیلتر" },
-                  "delete": { "en": "Delete", "fa": "حذف" }
-                },
+                "texts": { "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" } },
                 "columns": [
                   {
                     "field": "typeText",
@@ -552,13 +507,12 @@
                     "icons": { "Incoming": "bi-box-arrow-in-down", "Outgoing": "bi-send", "Internal": "bi-building" },
                     "formerKey": "type"
                   },
-                  { "key": "number", "width": 130, "header": { "en": "Number", "fa": "شماره" } },
+                  { "key": "number", "width": 130 },
                   { "field": "subject", "width": 360, "href": "/p/letter-details?id={id}" },
-                  { "key": "date", "width": 105, "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
+                  { "key": "date", "width": 105, "type": "date" },
                   {
                     "field": "statusText",
                     "type": "badge",
-                    "width": 140,
                     "toneField": "status",
                     "tones": {
                       "Draft": "neutral",
@@ -573,14 +527,7 @@
                     },
                     "formerKey": "status"
                   },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": "get" }]
-                  }
+                  { "width": 100, "actions": [{ "key": "open", "url": "/p/letter-details?id={id}" }] }
                 ]
               }
             }
@@ -758,7 +705,7 @@
                 ]
               }
             },
-            { "id": "actions", "blocks": [{ "type": "link", "href": "/p/letter-templates", "text": { "en": "Templates", "fa": "قالب‌ها" } }] },
+            { "id": "actions", "blocks": [{ "href": "/p/letter-templates", "text": { "en": "Templates", "fa": "قالب‌ها" } }] },
             {
               "id": "empty-trash",
               "component": "action-button",
@@ -781,25 +728,20 @@
                 { "name": "letterType", "label": { "en": "Type", "fa": "نوع" }, "kind": "select", "source": "/d/correspondence.letter.letter-type.options" },
                 { "name": "status", "kind": "select", "source": "/d/correspondence.letter.state.options" },
                 { "name": "priority", "kind": "select", "source": "/d/correspondence.letter.priority.options" },
-                {
-                  "name": "confidentiality",
-                  "label": { "en": "Confidentiality", "fa": "محرمانگی" },
-                  "kind": "select",
-                  "source": "/d/correspondence.letter.confidentiality.options"
-                },
+                { "name": "confidentiality", "kind": "select", "source": "/d/correspondence.letter.confidentiality.options" },
                 {
                   "name": "tagId",
                   "label": { "en": "Tag", "fa": "برچسب" },
                   "kind": "select",
-                  "source": "/d/cartable-tag-list",
                   "valueField": "tagId",
+                  "source": "/d/cartable-tag-list",
                   "labelField": "name"
                 },
-                { "name": "projectId", "kind": "select", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" },
-                { "name": "disciplineId", "kind": "select", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" },
+                { "name": "projectId", "kind": "select", "valueField": "projectId", "source": "/d/dw-projects", "labelField": "projectName" },
+                { "name": "disciplineId", "kind": "select", "valueField": "disciplineId", "source": "/d/dw-disciplines", "labelField": "name" },
                 { "name": "letterNumber", "label": { "en": "Letter no.", "fa": "شماره نامه" }, "kind": "text" },
-                { "name": "subject", "label": { "en": "Subject", "fa": "موضوع" }, "kind": "text" },
-                { "name": "sender", "label": { "en": "Sender", "fa": "فرستنده" }, "kind": "text" },
+                { "name": "subject", "kind": "text" },
+                { "name": "sender", "kind": "text" },
                 { "name": "receiver", "label": { "en": "Receiver", "fa": "گیرنده" }, "kind": "text" },
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
@@ -812,12 +754,10 @@
               "id": "exports",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/a/letter-export-xlsx?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
                   "text": { "en": "Export to Excel", "fa": "خروجی Excel" }
                 },
                 {
-                  "type": "link",
                   "href": "/a/letter-export-csv?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
                   "text": { "en": "Export to CSV", "fa": "خروجی CSV" }
                 }
@@ -834,7 +774,6 @@
                 "fit": "viewport",
                 "dockLinks": { "from": "actions,exports", "to": "toolbar", "icons": ["bi-file-earmark-richtext", "bi-file-earmark-spreadsheet", "bi-filetype-csv"] },
                 "url": "/d/letter-list?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
-                "idField": "id",
                 "emphasisField": "unread",
                 "rowToneField": "rowTone",
                 "keys": [
@@ -940,24 +879,7 @@
                 ],
                 "texts": {
                   "selectRows": { "en": "Select letters to act on them", "fa": "برای انجام عملیات، نامه‌ها را انتخاب کنید" },
-                  "search": { "en": "Search", "fa": "جستجو" },
-                  "columns": { "en": "Columns", "fa": "ستون‌ها" },
-                  "density": { "en": "Density", "fa": "تراکم" },
-                  "compact": { "en": "Compact", "fa": "فشرده" },
-                  "comfortable": { "en": "Comfortable", "fa": "راحت" },
-                  "export": { "en": "Export", "fa": "خروجی" },
-                  "views": { "en": "Views", "fa": "نماها" },
-                  "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-                  "viewName": { "en": "View name", "fa": "نام نما" },
-                  "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-                  "empty": { "en": "No letters in this folder", "fa": "نامه‌ای در این پوشه وجود ندارد" },
-                  "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-                  "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-                  "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-                  "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-                  "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-                  "filter": { "en": "Filter", "fa": "فیلتر" },
-                  "delete": { "en": "Delete", "fa": "حذف" }
+                  "empty": { "en": "No letters in this folder", "fa": "نامه‌ای در این پوشه وجود ندارد" }
                 },
                 "columns": [
                   {
@@ -1040,21 +962,17 @@
                     "hidden": true,
                     "header": { "en": "Attachments", "fa": "پیوست‌ها" }
                   },
-                  { "key": "discipline", "width": 130, "hidden": true, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
+                  { "key": "discipline", "width": 130, "hidden": true },
                   { "key": "lastActivity", "width": 130, "type": "datetime", "hidden": true, "header": { "en": "Last activity", "fa": "آخرین فعالیت" } },
                   { "key": "date", "width": 105, "type": "date" },
                   {
-                    "key": "_actions",
-                    "type": "actions",
                     "width": 152,
                     "inlineActions": 4,
                     "revealOnHover": true,
-                    "sortable": false,
-                    "filterable": false,
                     "actions": [
-                      { "key": "open", "url": "/p/letter-details?id={id}", "method": "get" },
-                      { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "method": "get", "icon": "bi-reply", "label": { "en": "Reply", "fa": "پاسخ" } },
-                      { "key": "refer", "url": "/f/letter-refer?letterId={id}", "method": "get", "icon": "bi-forward", "label": { "en": "Refer", "fa": "ارجاع" } },
+                      { "key": "open", "url": "/p/letter-details?id={id}" },
+                      { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "icon": "bi-reply", "label": { "en": "Reply", "fa": "پاسخ" } },
+                      { "key": "refer", "url": "/f/letter-refer?letterId={id}", "icon": "bi-forward", "label": { "en": "Refer", "fa": "ارجاع" } },
                       {
                         "key": "read",
                         "url": "/a/letter-row-read",
@@ -1064,13 +982,7 @@
                         "label": { "en": "Mark as read", "fa": "علامت خوانده‌شده" }
                       },
                       { "key": "star", "url": "/a/letter-row-star", "method": "post", "icon": "bi-star", "label": { "en": "Star", "fa": "ستاره" } },
-                      {
-                        "key": "remind",
-                        "url": "/f/cartable-reminder-add?letterId={id}",
-                        "method": "get",
-                        "icon": "bi-bell",
-                        "label": { "en": "Remind me", "fa": "یادآوری" }
-                      },
+                      { "key": "remind", "url": "/f/cartable-reminder-add?letterId={id}", "icon": "bi-bell", "label": { "en": "Remind me", "fa": "یادآوری" } },
                       {
                         "key": "archiveme",
                         "url": "/a/letter-row-archive-me",
@@ -2105,7 +2017,7 @@
           }
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           {
             "name": "returnReason",
@@ -2153,7 +2065,7 @@
           ]
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "recipientType",
             "kind": "select",
@@ -2162,8 +2074,8 @@
             "default": "To",
             "optionsFrom": "correspondence.letter-recipient.type.options"
           },
-          { "name": "employeeId", "kind": "select", "label": { "en": "Employee", "fa": "کارمند" }, "searchSource": "Employee" },
-          { "name": "departmentId", "kind": "select", "label": { "en": "Or a department", "fa": "یا واحد" }, "optionsFrom": "letter-departments-opts" },
+          { "name": "employeeId", "kind": "select", "searchSource": "Employee" },
+          { "name": "departmentId", "label": { "en": "Or a department", "fa": "یا واحد" }, "kind": "select", "optionsFrom": "letter-departments-opts" },
           { "name": "externalName", "label": { "en": "Or an external name", "fa": "یا نام بیرونی" } }
         ]
       },
@@ -2257,8 +2169,8 @@
           }
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
-          { "name": "tagId", "kind": "select", "label": { "en": "Existing tag", "fa": "برچسب موجود" }, "optionsFrom": "letter-tag-options-opts" },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
+          { "name": "tagId", "label": { "en": "Existing tag", "fa": "برچسب موجود" }, "kind": "select", "optionsFrom": "letter-tag-options-opts" },
           { "name": "newTagName", "label": { "en": "Or a new tag", "fa": "یا برچسب جدید" } },
           {
             "name": "newTagColor",
@@ -2316,7 +2228,7 @@
           ]
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "referralId", "kind": "number", "label": { "en": "Referral", "fa": "ارجاع" }, "required": true, "hidden": true },
           { "name": "responseNote", "kind": "textArea", "label": { "en": "Response note", "fa": "یادداشت پاسخ" } }
         ]
@@ -2348,8 +2260,8 @@
           ]
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
-          { "name": "tagId", "kind": "number", "label": { "en": "Tag", "fa": "برچسب" }, "required": true, "hidden": true }
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
+          { "name": "tagId", "label": { "en": "Tag", "fa": "برچسب" }, "kind": "number", "required": true, "hidden": true }
         ]
       },
       "letter-reassign-approver": {
@@ -2410,17 +2322,6 @@
             }
           ]
         },
-        "fields": [
-          { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "stepOrder", "label": { "en": "Step", "fa": "مرحله" }, "kind": "number", "required": true, "hidden": true },
-          {
-            "name": "newApproverUserId",
-            "label": { "en": "New approver", "fa": "تأییدکننده جدید" },
-            "kind": "select",
-            "required": true,
-            "optionsFrom": "letter-approvers-opts"
-          }
-        ],
         "reads": {
           "letter-approvers-opts": {
             "title": { "en": "Approvers (letter)", "fa": "تاییدکنندگان (نامه)" },
@@ -2432,7 +2333,18 @@
             "withEmployee": true,
             "firstWithPermission": "Correspondence.Approve"
           }
-        }
+        },
+        "fields": [
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
+          { "name": "stepOrder", "kind": "number", "label": { "en": "Step", "fa": "مرحله" }, "required": true, "hidden": true },
+          {
+            "name": "newApproverUserId",
+            "kind": "select",
+            "label": { "en": "New approver", "fa": "تأییدکننده جدید" },
+            "required": true,
+            "optionsFrom": "letter-approvers-opts"
+          }
+        ]
       },
       "letter-reject": {
         "title": { "en": "Reject the letter", "fa": "رد نامه" },
@@ -2445,7 +2357,7 @@
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:reject", "comment": "field:reason" } }]
         },
         "fields": [
-          { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }
         ]
       },
@@ -2509,7 +2421,7 @@
           ]
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "field": "response-required", "label": { "en": "A response is required", "fa": "نیاز به پاسخ" }, "kind": "switch" },
           { "field": "response-due-date", "label": { "en": "Response due date", "fa": "سررسید پاسخ" }, "kind": "date" }
         ]
@@ -2526,7 +2438,7 @@
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:return", "comment": "field:reason" } }]
         },
         "fields": [
-          { "name": "letterId", "label": { "en": "Letter", "fa": "نامه" }, "kind": "number", "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }
         ]
       },
@@ -2549,7 +2461,7 @@
           ]
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
+          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "signedByName", "label": { "en": "Type your full name to sign", "fa": "نام کامل خود را برای امضا بنویسید" }, "required": true }
         ]
       },
@@ -2598,15 +2510,11 @@
             }
           ]
         },
-        "fields": [
-          { "name": "letterId", "kind": "number", "label": { "en": "Letter", "fa": "نامه" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "label": { "en": "File", "fa": "فایل" }, "required": true }
-        ]
+        "fields": [{ "name": "letterId", "kind": "number", "required": true, "hidden": true }, { "name": "file", "kind": "file", "required": true }]
       }
     },
     "detail": {
       "letter-details": {
-        "title": { "en": "Letter", "fa": "نامه" },
         "description": { "en": "Letter details, body, approval workflow, referrals and activity timeline", "fa": "جزئیات نامه، متن، گردش تأیید، ارجاع‌ها و تاریخچه فعالیت" },
         "permission": "Correspondence.View",
         "parts": {
@@ -2623,94 +2531,104 @@
               "inputId": "letter-actions",
               "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
               "idField": "id",
-              "columns": [],
-              "buttons": [
-                { "key": "edit", "url": "/f/letter-compose/{id}", "showWhen": "row.canEdit == true" },
+              "columns": [
                 {
-                  "key": "resubmit",
-                  "url": "/f/letter-resubmit/{id}",
-                  "showWhen": "row.canResubmit == true",
-                  "label": { "en": "Edit & resubmit", "fa": "اصلاح و ارسال مجدد" }
-                },
-                {
-                  "key": "submit",
-                  "url": "/a/letter-submit-review",
-                  "showWhen": "row.canSubmit == true",
-                  "confirm": { "en": "Submit this letter for approval?", "fa": "این نامه برای تأیید ارسال شود؟" },
-                  "label": { "en": "Submit for approval", "fa": "ارسال برای تأیید" }
-                },
-                {
-                  "key": "discard",
-                  "url": "/a/letter-discard",
-                  "showWhen": "row.canSubmit == true",
-                  "tone": "danger",
-                  "values": { "letterId": "{id}" },
-                  "confirm": { "en": "Discard this draft?", "fa": "این پیش‌نویس حذف شود؟" },
-                  "label": { "en": "Discard", "fa": "حذف پیش‌نویس" }
-                },
-                {
-                  "key": "approve",
-                  "url": "/a/letter-approve",
-                  "showWhen": "row.canApprove == true",
-                  "confirm": { "en": "Approve this letter?", "fa": "این نامه تأیید شود؟" }
-                },
-                {
-                  "key": "return",
-                  "url": "/f/letter-return-revision?letterId={id}",
-                  "showWhen": "row.canApprove == true",
-                  "label": { "en": "Return", "fa": "بازگرداندن" }
-                },
-                { "key": "reject", "url": "/f/letter-reject?letterId={id}", "showWhen": "row.canApprove == true", "tone": "danger" },
-                {
-                  "key": "issue",
-                  "url": "/a/letter-issue",
-                  "showWhen": "row.canIssue == true",
-                  "confirm": { "en": "Issue this letter?", "fa": "این نامه صادر شود؟" },
-                  "label": { "en": "Issue", "fa": "صدور" }
-                },
-                {
-                  "key": "close",
-                  "url": "/a/letter-close",
-                  "showWhen": "row.canClose == true",
-                  "confirm": { "en": "Close this letter?", "fa": "این نامه بسته شود؟" },
-                  "label": { "en": "Close", "fa": "بستن" }
-                },
-                {
-                  "key": "send",
-                  "url": "/a/letter-send",
-                  "showWhen": "row.canSend == true",
-                  "confirm": { "en": "Send this letter?", "fa": "این نامه ارسال شود؟" },
-                  "label": { "en": "Send", "fa": "ارسال" }
-                },
-                {
-                  "key": "archive",
-                  "url": "/a/letter-archive",
-                  "showWhen": "row.canArchive == true",
-                  "confirm": { "en": "Archive this letter?", "fa": "این نامه بایگانی شود؟" },
-                  "label": { "en": "Archive", "fa": "بایگانی" }
-                },
-                { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "showWhen": "row.canReplyRefer == true", "label": { "en": "Reply", "fa": "پاسخ" } },
-                {
-                  "key": "refer-compose",
-                  "url": "/f/letter-compose?referTo={id}",
-                  "showWhen": "row.canReplyRefer == true",
-                  "label": { "en": "Refer in composer", "fa": "ارجاع با نگارش" }
-                },
-                { "key": "sign", "url": "/f/letter-sign?letterId={id}", "showWhen": "row.canSign == true", "label": { "en": "Sign", "fa": "امضا" } },
-                {
-                  "key": "response",
-                  "url": "/f/letter-response-due?letterId={id}&responseRequired={raw.responseRequired}&responseDueDate={raw.responseDue}",
-                  "showWhen": "row.canResponse == true",
-                  "label": { "en": "Response due", "fa": "مهلت پاسخ" }
-                },
-                { "key": "refer", "url": "/f/letter-refer?letterId={id}", "label": { "en": "Refer", "fa": "ارجاع" } },
-                { "key": "add-recipient", "url": "/f/letter-add-recipient?letterId={id}", "label": { "en": "Add recipient", "fa": "افزودن گیرنده" } },
-                { "key": "tag", "url": "/f/letter-attach-tag?letterId={id}", "label": { "en": "Add tag", "fa": "افزودن برچسب" } },
-                { "key": "upload", "url": "/f/letter-upload-attachment?letterId={id}", "label": { "en": "Upload file", "fa": "بارگذاری فایل" } },
-                { "key": "pdf", "url": "/x/letter-pdf?id={id}", "label": { "en": "PDF", "fa": "فایل PDF" } },
-                { "key": "history", "url": "/p/letter-history?id={id}", "showWhen": "row.canAudit == true", "label": { "en": "History", "fa": "تاریخچه" } }
-              ],
-              "buttonsWidth": 220
+                  "width": 220,
+                  "actions": [
+                    { "key": "edit", "url": "/f/letter-compose/{id}", "showWhen": "row.canEdit == true" },
+                    {
+                      "key": "resubmit",
+                      "url": "/f/letter-resubmit/{id}",
+                      "showWhen": "row.canResubmit == true",
+                      "label": { "en": "Edit & resubmit", "fa": "اصلاح و ارسال مجدد" }
+                    },
+                    {
+                      "key": "submit",
+                      "url": "/a/letter-submit-review",
+                      "showWhen": "row.canSubmit == true",
+                      "confirm": { "en": "Submit this letter for approval?", "fa": "این نامه برای تأیید ارسال شود؟" },
+                      "label": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "discard",
+                      "url": "/a/letter-discard",
+                      "showWhen": "row.canSubmit == true",
+                      "tone": "danger",
+                      "values": { "letterId": "{id}" },
+                      "confirm": { "en": "Discard this draft?", "fa": "این پیش‌نویس حذف شود؟" },
+                      "label": { "en": "Discard", "fa": "حذف پیش‌نویس" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "approve",
+                      "url": "/a/letter-approve",
+                      "showWhen": "row.canApprove == true",
+                      "confirm": { "en": "Approve this letter?", "fa": "این نامه تأیید شود؟" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "return",
+                      "url": "/f/letter-return-revision?letterId={id}",
+                      "showWhen": "row.canApprove == true",
+                      "label": { "en": "Return", "fa": "بازگرداندن" }
+                    },
+                    { "key": "reject", "url": "/f/letter-reject?letterId={id}", "showWhen": "row.canApprove == true", "tone": "danger" },
+                    {
+                      "key": "issue",
+                      "url": "/a/letter-issue",
+                      "showWhen": "row.canIssue == true",
+                      "confirm": { "en": "Issue this letter?", "fa": "این نامه صادر شود؟" },
+                      "label": { "en": "Issue", "fa": "صدور" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "close",
+                      "url": "/a/letter-close",
+                      "showWhen": "row.canClose == true",
+                      "confirm": { "en": "Close this letter?", "fa": "این نامه بسته شود؟" },
+                      "label": { "en": "Close", "fa": "بستن" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "send",
+                      "url": "/a/letter-send",
+                      "showWhen": "row.canSend == true",
+                      "confirm": { "en": "Send this letter?", "fa": "این نامه ارسال شود؟" },
+                      "label": { "en": "Send", "fa": "ارسال" },
+                      "method": "post"
+                    },
+                    {
+                      "key": "archive",
+                      "url": "/a/letter-archive",
+                      "showWhen": "row.canArchive == true",
+                      "confirm": { "en": "Archive this letter?", "fa": "این نامه بایگانی شود؟" },
+                      "label": { "en": "Archive", "fa": "بایگانی" },
+                      "method": "post"
+                    },
+                    { "key": "reply", "url": "/f/letter-compose?replyTo={id}", "showWhen": "row.canReplyRefer == true", "label": { "en": "Reply", "fa": "پاسخ" } },
+                    {
+                      "key": "refer-compose",
+                      "url": "/f/letter-compose?referTo={id}",
+                      "showWhen": "row.canReplyRefer == true",
+                      "label": { "en": "Refer in composer", "fa": "ارجاع با نگارش" }
+                    },
+                    { "key": "sign", "url": "/f/letter-sign?letterId={id}", "showWhen": "row.canSign == true", "label": { "en": "Sign", "fa": "امضا" } },
+                    {
+                      "key": "response",
+                      "url": "/f/letter-response-due?letterId={id}&responseRequired={raw.responseRequired}&responseDueDate={raw.responseDue}",
+                      "showWhen": "row.canResponse == true",
+                      "label": { "en": "Response due", "fa": "مهلت پاسخ" }
+                    },
+                    { "key": "refer", "url": "/f/letter-refer?letterId={id}", "label": { "en": "Refer", "fa": "ارجاع" } },
+                    { "key": "add-recipient", "url": "/f/letter-add-recipient?letterId={id}", "label": { "en": "Add recipient", "fa": "افزودن گیرنده" } },
+                    { "key": "tag", "url": "/f/letter-attach-tag?letterId={id}", "label": { "en": "Add tag", "fa": "افزودن برچسب" } },
+                    { "key": "upload", "url": "/f/letter-upload-attachment?letterId={id}", "label": { "en": "Upload file", "fa": "بارگذاری فایل" } },
+                    { "key": "pdf", "url": "/x/letter-pdf?id={id}", "label": { "en": "PDF", "fa": "فایل PDF" } },
+                    { "key": "history", "url": "/p/letter-history?id={id}", "showWhen": "row.canAudit == true", "label": { "en": "History", "fa": "تاریخچه" } }
+                  ]
+                }
+              ]
             }
           ],
           "summary": [
@@ -2910,19 +2828,22 @@
                   "tones": { "To": "primary", "Cc": "neutral", "Bcc": "neutral" }
                 },
                 { "key": "name", "width": 260, "showAvatar": true, "header": { "en": "Recipient", "fa": "گیرنده" } },
-                { "key": "read", "width": 150, "header": { "en": "Read", "fa": "خوانده‌شده" } }
-              ],
-              "buttons": [
+                { "key": "read", "width": 150, "header": { "en": "Read", "fa": "خوانده‌شده" } },
                 {
-                  "key": "mark-read",
-                  "url": "/a/letter-mark-recipient-read",
-                  "showWhen": "row.isRead == false",
-                  "values": { "letterId": "{raw.letterId}", "letterRecipientId": "{id}" },
-                  "icon": "bi-check2-all",
-                  "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" }
+                  "width": 120,
+                  "actions": [
+                    {
+                      "key": "mark-read",
+                      "url": "/a/letter-mark-recipient-read",
+                      "showWhen": "row.isRead == false",
+                      "values": { "letterId": "{raw.letterId}", "letterRecipientId": "{id}" },
+                      "icon": "bi-check2-all",
+                      "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" },
+                      "method": "post"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 120
+              ]
             },
             {
               "id": "referrals",
@@ -2931,7 +2852,7 @@
               "columns": [
                 { "key": "to", "width": 200, "showAvatar": true, "header": { "en": "To", "fa": "به" } },
                 { "key": "instructions", "width": 260, "header": { "en": "Instructions", "fa": "دستورالعمل" } },
-                { "key": "due", "width": 125, "type": "due-date", "overdueField": "overdue", "header": { "en": "Due", "fa": "سررسید" } },
+                { "field": "due", "width": 125, "type": "due-date", "overdueField": "overdue" },
                 { "field": "statusText", "type": "badge", "toneField": "status", "tones": { "Pending": "warning", "Completed": "success" }, "width": 115 },
                 { "key": "referredBy", "width": 160, "header": { "en": "Referred by", "fa": "ارجاع‌دهنده" } },
                 { "key": "referred", "width": 110, "type": "date", "header": { "en": "Referred", "fa": "تاریخ ارجاع" } },
@@ -2943,42 +2864,40 @@
                   "header": { "en": "Read", "fa": "خوانده‌شده" },
                   "tones": { "true": "success", "false": "neutral" },
                   "labels": { "true": { "en": "Read", "fa": "خوانده‌شده" }, "false": { "en": "Unread", "fa": "خوانده‌نشده" } }
-                }
-              ],
-              "buttons": [
-                {
-                  "key": "complete",
-                  "url": "/f/letter-complete-referral?letterId={{params.id}}&referralId={id}",
-                  "showWhen": "row.canComplete == true",
-                  "label": { "en": "Complete", "fa": "تکمیل" }
                 },
                 {
-                  "key": "mark-read",
-                  "url": "/a/letter-mark-referral-read",
-                  "showWhen": "row.isRead == false",
-                  "values": { "letterId": "{raw.letterId}", "referralId": "{id}" },
-                  "icon": "bi-check2-all",
-                  "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" }
+                  "actions": [
+                    {
+                      "key": "complete",
+                      "url": "/f/letter-complete-referral?letterId={{params.id}}&referralId={id}",
+                      "showWhen": "row.canComplete == true",
+                      "label": { "en": "Complete", "fa": "تکمیل" }
+                    },
+                    {
+                      "key": "mark-read",
+                      "url": "/a/letter-mark-referral-read",
+                      "showWhen": "row.isRead == false",
+                      "values": { "letterId": "{raw.letterId}", "referralId": "{id}" },
+                      "icon": "bi-check2-all",
+                      "label": { "en": "Mark read", "fa": "علامت خوانده‌شده" },
+                      "method": "post"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 140
+              ]
             },
             {
               "id": "attachments",
               "table": "/d/letter-attachments?f.id={{params.id|url}}",
               "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "showCount": true },
               "columns": [
-                { "key": "file", "width": 360, "header": { "en": "File", "fa": "فایل" } },
+                { "field": "file", "width": 360 },
                 {
-                  "key": "_actions",
-                  "type": "actions",
                   "width": 160,
                   "inlineActions": 2,
-                  "sortable": false,
-                  "filterable": false,
                   "actions": [
-                    { "key": "preview", "url": "/Files/Preview/{id}", "method": "get", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
-                    { "key": "download", "url": "/Files/Download/{id}", "method": "get", "label": { "en": "Download", "fa": "دانلود" } },
+                    { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
+                    { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" } },
                     {
                       "key": "remove",
                       "url": "/a/letter-remove-attachment",
@@ -3007,43 +2926,38 @@
                   "width": 115
                 },
                 { "key": "decided", "width": 115, "type": "date", "header": { "en": "Decided", "fa": "تصمیم‌گیری" } },
-                { "key": "comment", "width": 260, "header": { "en": "Comment", "fa": "نظر" } }
-              ],
-              "buttons": [
+                { "field": "comment", "width": 260 },
                 {
-                  "key": "reassign",
-                  "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
-                  "showWhen": "row.canReassign == true",
-                  "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
+                  "actions": [
+                    {
+                      "key": "reassign",
+                      "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
+                      "showWhen": "row.canReassign == true",
+                      "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 140
+              ]
             },
             {
               "id": "reviews",
               "table": "/d/letter-reviews?f.id={{params.id|url}}",
               "tab": { "key": "reviews", "label": { "en": "Reviews", "fa": "بازبینی‌ها" }, "icon": "bi-clipboard-check", "showCount": true, "hideWhenEmpty": true },
               "columns": [
-                { "key": "reviewer", "width": 200, "showAvatar": true, "header": { "en": "Reviewer", "fa": "بازبین" } },
-                {
-                  "key": "decisionText",
-                  "type": "badge",
-                  "toneField": "decision",
-                  "tones": { "Approved": "success", "Rejected": "danger" },
-                  "width": 120,
-                  "header": { "en": "Decision", "fa": "تصمیم" }
-                },
-                { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
-                { "key": "created", "width": 130, "type": "date", "header": { "en": "Created", "fa": "ایجاد" } }
+                { "field": "reviewer", "width": 200, "showAvatar": true },
+                { "field": "decisionText", "type": "badge", "toneField": "decision", "tones": { "Approved": "success", "Rejected": "danger" }, "width": 120 },
+                { "field": "comment", "width": 320 },
+                { "field": "created", "width": 130, "type": "date" }
               ]
             },
             {
               "id": "tags",
               "table": "/d/letter-tags?f.id={{params.id|url}}",
               "tab": { "key": "tags", "label": { "en": "Tags", "fa": "برچسب‌ها" }, "icon": "bi-tags", "showCount": true, "hideWhenEmpty": true },
-              "columns": [{ "key": "name", "width": 220, "header": { "en": "Tag", "fa": "برچسب" } }],
-              "buttons": [{ "key": "remove", "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}", "tone": "danger" }],
-              "buttonsWidth": 140
+              "columns": [
+                { "key": "name", "width": 220, "header": { "en": "Tag", "fa": "برچسب" } },
+                { "actions": [{ "key": "remove", "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}", "tone": "danger" }] }
+              ]
             },
             {
               "id": "timeline-filters",
@@ -3077,19 +2991,12 @@
             {
               "id": "timeline",
               "table": "/d/letter-timeline?f.id={{params.id|url}}&f.role={{params.historyRole|url}}&f.order={{params.historyOrder|url}}",
-              "tab": { "key": "timeline", "label": { "en": "Activity", "fa": "تاریخچه" }, "icon": "bi-clock-history", "showCount": true },
+              "tab": { "key": "timeline" },
               "columns": [
                 { "key": "when", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
-                {
-                  "key": "typeText",
-                  "type": "badge",
-                  "toneField": "type",
-                  "tones": { "Completed": "success" },
-                  "width": 140,
-                  "header": { "en": "Event", "fa": "رویداد" }
-                },
+                { "key": "typeText", "type": "badge", "toneField": "type", "tones": { "Completed": "success" }, "header": { "en": "Event", "fa": "رویداد" } },
                 { "key": "description", "width": 360, "header": { "en": "Description", "fa": "شرح" } },
-                { "key": "by", "width": 160, "showAvatar": true, "header": { "en": "By", "fa": "توسط" } }
+                { "field": "by", "width": 160, "showAvatar": true }
               ]
             }
           ]
@@ -3652,7 +3559,7 @@
             {
               "id": "csv",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Export CSV", "fa": "خروجی CSV" }, "href": "/a/letter-compliance-csv?f.id={{params.id|url}}" }
             },
             {
@@ -3666,7 +3573,7 @@
                 { "key": "confidentiality", "label": { "en": "Confidentiality", "fa": "محرمانگی" } }
               ]
             },
-            { "id": "h-viewed", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Who viewed the letter", "fa": "چه کسانی نامه را دیده‌اند" } }] },
+            { "id": "h-viewed", "blocks": [{ "level": 6, "text": { "en": "Who viewed the letter", "fa": "چه کسانی نامه را دیده‌اند" } }] },
             {
               "id": "viewed",
               "table": "/d/letter-history-viewed?f.id={{params.id|url}}",
@@ -3677,7 +3584,7 @@
                 { "key": "viewCount", "width": 100, "type": "number", "header": { "en": "View Count", "fa": "تعداد مشاهده" } }
               ]
             },
-            { "id": "h-versions", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Versions", "fa": "نسخه‌ها" } }] },
+            { "id": "h-versions", "blocks": [{ "level": 6, "text": { "en": "Versions", "fa": "نسخه‌ها" } }] },
             {
               "id": "versions",
               "table": "/d/letter-history-versions?f.id={{params.id|url}}",
@@ -3686,19 +3593,19 @@
                 { "key": "reason", "width": 160 },
                 { "key": "savedBy", "width": 180, "header": { "en": "Saved By", "fa": "ذخیره‌کننده" } },
                 { "key": "saved", "width": 160, "type": "datetime", "header": { "en": "Saved", "fa": "ذخیره‌شده" } },
-                { "key": "subject", "width": 360, "header": { "en": "Subject", "fa": "موضوع" } }
+                { "field": "subject", "width": 360 }
               ]
             },
-            { "id": "h-audit", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Audit trail", "fa": "ردپای حسابرسی" } }] },
+            { "id": "h-audit", "blocks": [{ "level": 6, "text": { "en": "Audit trail", "fa": "ردپای حسابرسی" } }] },
             {
               "id": "audit",
               "table": "/d/letter-history-audit?f.id={{params.id|url}}",
               "columns": [
                 { "key": "when", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
                 { "key": "actor", "width": 180, "header": { "en": "Actor", "fa": "عامل" } },
-                { "key": "category", "width": 140, "header": { "en": "Category", "fa": "دسته" } },
+                "category",
                 { "key": "event", "width": 200, "header": { "en": "Event", "fa": "رویداد" } },
-                { "key": "detail", "width": 360, "header": { "en": "Detail", "fa": "جزئیات" } }
+                { "field": "detail", "width": 360 }
               ]
             }
           ]
@@ -3754,9 +3661,8 @@
             {
               "id": "h-sla",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Response SLA", "fa": "SLA پاسخ" } },
+                { "level": 6, "text": { "en": "Response SLA", "fa": "SLA پاسخ" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Letters that asked for a response: answered on time, answered late, still open past the due date, still open within the deadline.",
                     "fa": "نامه‌هایی که پاسخ خواسته‌اند: پاسخ به‌موقع، پاسخ دیرهنگام، بی‌پاسخ و سررسیده‌گذشته، بی‌پاسخ ولی در مهلت."
@@ -3793,7 +3699,7 @@
             }
           ],
           "middle": [
-            { "id": "h-month", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" } }] },
+            { "id": "h-month", "blocks": [{ "level": 6, "text": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" } }] },
             {
               "id": "months",
               "component": "def:entity-chart",
@@ -3801,7 +3707,6 @@
                 "url": "/d/letter-report-months?f.from={{params.from|url}}&f.to={{params.to|url}}",
                 "labelField": "label",
                 "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
-                "kind": "bar",
                 "monthly": true,
                 "emptyText": { "en": "No received letters for this period", "fa": "برای این بازه نامه دریافتی وجود ندارد" },
                 "ariaLabel": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" }
@@ -3809,7 +3714,7 @@
             }
           ],
           "side": [
-            { "id": "h-disc", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" } }] },
+            { "id": "h-disc", "blocks": [{ "level": 6, "text": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" } }] },
             {
               "id": "disciplines",
               "component": "def:entity-chart",
@@ -3827,9 +3732,8 @@
             {
               "id": "h-sub",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Subordinates", "fa": "زیردستان" } },
+                { "level": 6, "text": { "en": "Subordinates", "fa": "زیردستان" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "From the organization chart (direct and indirect reports). Counts only; letters you may not see are not counted.",
                     "fa": "بر پایه‌ی چارت سازمانی (زیردستان مستقیم و غیرمستقیم). فقط شمارش است؛ نامه‌هایی که اجازه‌ی دیدنشان را ندارید شمرده نمی‌شوند."
@@ -3842,12 +3746,12 @@
               "table": "/d/letter-report-subordinates?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "columns": [
                 { "key": "name", "width": 240 },
-                { "key": "position", "width": 180, "header": { "en": "Position", "fa": "سمت" } },
+                { "field": "position", "width": 180 },
                 { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
                 { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
                 { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
                 { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
-                { "key": "completedReferrals", "width": 140, "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
+                { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
                 { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
               ]
             }
@@ -4258,7 +4162,7 @@
             }
           ],
           "main": [
-            { "id": "h-status", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By status", "fa": "بر اساس وضعیت" } }] },
+            { "id": "h-status", "blocks": [{ "level": 6, "text": { "en": "By status", "fa": "بر اساس وضعیت" } }] },
             {
               "id": "status-chart",
               "component": "def:entity-chart",
@@ -4274,7 +4178,7 @@
             }
           ],
           "middle": [
-            { "id": "h-type", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By type", "fa": "بر اساس نوع" } }] },
+            { "id": "h-type", "blocks": [{ "level": 6, "text": { "en": "By type", "fa": "بر اساس نوع" } }] },
             {
               "id": "type-chart",
               "component": "def:entity-chart",
@@ -4287,7 +4191,7 @@
                 "ariaLabel": { "en": "Letters by type", "fa": "نامه‌ها بر اساس نوع" }
               }
             },
-            { "id": "h-priority", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "By priority", "fa": "بر اساس اولویت" } }] },
+            { "id": "h-priority", "blocks": [{ "level": 6, "text": { "en": "By priority", "fa": "بر اساس اولویت" } }] },
             {
               "id": "priority-chart",
               "component": "def:entity-chart",
@@ -4302,7 +4206,7 @@
             }
           ],
           "side": [
-            { "id": "h-aging", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Open aging", "fa": "عمر نامه‌های باز" } }] },
+            { "id": "h-aging", "blocks": [{ "level": 6, "text": { "en": "Open aging", "fa": "عمر نامه‌های باز" } }] },
             {
               "id": "aging-chart",
               "component": "def:entity-chart",
@@ -4310,20 +4214,19 @@
                 "url": "/d/letter-dashboard-aging",
                 "labelField": "key",
                 "series": [{ "field": "count", "name": { "en": "Open", "fa": "باز" } }],
-                "kind": "bar",
                 "emptyText": { "en": "No open letters", "fa": "نامه بازی وجود ندارد" },
                 "ariaLabel": { "en": "Open letters aging", "fa": "عمر نامه‌های باز" }
               }
             }
           ],
           "footer": [
-            { "id": "h-attention", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Needs attention", "fa": "نیازمند توجه" } }] },
+            { "id": "h-attention", "blocks": [{ "level": 6, "text": { "en": "Needs attention", "fa": "نیازمند توجه" } }] },
             {
               "id": "attention",
               "table": "/d/letter-attention",
               "columns": [
-                { "key": "number", "width": 140, "href": "/p/letter-details?id={id}", "header": { "en": "Letter no.", "fa": "شماره نامه" } },
-                { "key": "subject", "width": 320, "href": "/p/letter-details?id={id}", "header": { "en": "Subject", "fa": "موضوع" } },
+                { "key": "number", "href": "/p/letter-details?id={id}", "header": { "en": "Letter no.", "fa": "شماره نامه" } },
+                { "field": "subject", "width": 320, "href": "/p/letter-details?id={id}" },
                 {
                   "key": "reason",
                   "width": 160,
@@ -4332,7 +4235,7 @@
                   "tones": { "OverdueReferral": "danger", "OverdueResponse": "danger" },
                   "header": { "en": "Reason", "fa": "علت" }
                 },
-                { "key": "due", "width": 130, "type": "due-date", "header": { "en": "Due", "fa": "سررسید" } },
+                { "field": "due", "width": 130, "type": "due-date" },
                 { "key": "daysOverdue", "width": 115, "type": "number", "header": { "en": "Days overdue", "fa": "روز عقب‌افتادگی" } }
               ]
             }
@@ -4554,13 +4457,13 @@
               "id": "report-nav",
               "settings": { "variant": "buttons" },
               "blocks": [
-                { "type": "link", "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "type": "link", "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "type": "link", "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
-                { "type": "link", "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "type": "link", "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "type": "link", "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "type": "link", "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
               ]
             },
             {
@@ -4672,7 +4575,6 @@
                 "url": "/d/report-correspondence-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Incoming", "fa": "ورودی" } }, { "field": "number2", "name": { "en": "Outgoing", "fa": "خروجی" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" },
                 "monthly": true

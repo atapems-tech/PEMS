@@ -54,23 +54,19 @@
             { "id": "classes-title", "blocks": [{ "level": 6, "text": { "en": "Class activation backlog", "fa": "بک‌لاگ فعال‌سازی کلاس‌ها" } }] },
             {
               "id": "classes",
-              "component": "data-grid",
-              "settings": { "pageSize": 20, "height": 420, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "classes",
-                "url": "/d/cmms-readiness-classes",
-                "idField": "equipmentClassId",
-                "columns": [
-                  { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 240 },
-                  { "key": "code", "width": 110 },
-                  { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 110, "type": "number" },
-                  { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 110, "type": "number" },
-                  { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 100, "type": "number" },
-                  { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 100, "type": "number" },
-                  { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "number" },
-                  { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 420 }
-                ]
-              }
+              "grid": "/d/cmms-readiness-classes",
+              "settings": { "pageSize": 20, "height": 420 },
+              "idField": "equipmentClassId",
+              "columns": [
+                { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 240 },
+                { "key": "code", "width": 110 },
+                { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیزات" }, "width": 110, "type": "number" },
+                { "key": "criticalityReadyCount", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 110, "type": "number" },
+                { "key": "strategyReadyCount", "header": { "en": "Strategy", "fa": "راهبرد" }, "width": 100, "type": "number" },
+                { "key": "pmPlanReadyCount", "header": { "en": "PM plan", "fa": "برنامه PM" }, "width": 100, "type": "number" },
+                { "key": "executionReadyCount", "header": { "en": "Execution ready", "fa": "آماده اجرا" }, "width": 130, "type": "number" },
+                { "key": "missing", "header": { "en": "Missing requirements", "fa": "نیازهای ناقص" }, "width": 420 }
+              ]
             }
           ]
         },

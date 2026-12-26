@@ -16,21 +16,18 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "irn-record",
-                "fields": [
-                  { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
-                  "status",
-                  "vendorName",
-                  { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                  { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
-                  { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
-                  { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
-                  { "key": "notes", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/irn-detail", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/irn-detail",
+              "inputId": "irn-record",
+              "fields": [
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
+                "status",
+                "vendorName",
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+                { "key": "notes", "wide": true }
+              ]
             },
             {
               "id": "actions",

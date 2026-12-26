@@ -296,13 +296,13 @@
         "title": { "en": "Follow-up of tasks", "fa": "پیگیری وظایف" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key", "header": null },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "key" },
+          { "key": "title", "width": 260 },
           { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
           { "key": "due", "width": 120, "header": { "en": "Due", "fa": "سررسید" } },
-          { "key": "priority", "header": null },
-          { "key": "status", "width": 130, "header": null },
-          { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+          { "key": "priority" },
+          { "key": "status", "width": 130 },
+          { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
           { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } }
         ],
@@ -312,7 +312,7 @@
           { "key": "move", "url": "/f/task-update-status?taskItemId={id}", "showWhen": "row.canMove == true", "label": { "en": "Move", "fa": "انتقال" } }
         ],
         "buttonsWidth": 300,
-        "args": { "idField": "id" },
+        "args": {},
         "parts": {
           "header": [
             {
@@ -321,8 +321,8 @@
               "inputs": {
                 "id": "task-followup-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/task-actions", "text": { "en": "Tasks to do", "fa": "اقدام وظایف" } },
-                  { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
+                  { "href": "/p/task-actions", "text": { "en": "Tasks to do", "fa": "اقدام وظایف" } },
+                  { "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
                 ]
               }
             }
@@ -384,7 +384,7 @@
             {
               "id": "links",
               "component": "content-blocks",
-              "inputs": { "id": "task-all-work-links", "blocks": [{ "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }] }
+              "inputs": { "id": "task-all-work-links", "blocks": [{ "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }] }
             },
             {
               "id": "filters",
@@ -426,9 +426,9 @@
                 { "key": "type", "width": 110 },
                 { "key": "status", "width": 120 },
                 { "key": "priority", "width": 100 },
-                { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                { "key": "assignee", "width": 160 },
                 { "field": "dueDate", "width": 110, "header": { "en": "Due date", "fa": "مهلت" } },
-                { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+                { "key": "overdue", "width": 90, "type": "bool" },
                 { "field": "points", "width": 80, "header": { "en": "Points", "fa": "امتیاز" } },
                 { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
               ],
@@ -544,13 +544,13 @@
         "title": { "en": "Tasks to do", "fa": "اقدام وظایف" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key", "header": null },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "key" },
+          { "key": "title", "width": 260 },
           { "key": "assignedTo", "width": 160, "header": { "en": "Assigned To", "fa": "تخصیص‌یافته به" } },
           { "key": "due", "width": 120, "header": { "en": "Due", "fa": "سررسید" } },
-          { "key": "priority", "header": null },
-          { "key": "status", "width": 130, "header": null },
-          { "key": "overdue", "width": 90, "type": "bool", "header": { "en": "Overdue", "fa": "عقب‌افتاده" } },
+          { "key": "priority" },
+          { "key": "status", "width": 130 },
+          { "key": "overdue", "width": 90, "type": "bool" },
           { "key": "related", "width": 140, "header": { "en": "Related", "fa": "مرتبط" } },
           { "key": "completionNote", "width": 200, "header": { "en": "Completion Note", "fa": "یادداشت تکمیل" } }
         ],
@@ -561,7 +561,6 @@
         ],
         "buttonsWidth": 300,
         "args": {
-          "idField": "id",
           "newUrl": "/f/task-create",
           "newLabel": { "en": "New personal task", "fa": "وظیفه‌ی شخصی جدید" },
           "texts": { "empty": { "en": "No tasks here.", "fa": "وظیفه‌ای وجود ندارد." } }
@@ -574,8 +573,8 @@
               "inputs": {
                 "id": "task-actions-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/task-followup", "text": { "en": "Follow-up of the tasks I assigned", "fa": "پیگیری وظایف" } },
-                  { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
+                  { "href": "/p/task-followup", "text": { "en": "Follow-up of the tasks I assigned", "fa": "پیگیری وظایف" } },
+                  { "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } }
                 ]
               }
             }
@@ -1284,19 +1283,19 @@
             {
               "id": "h-subtasks",
               "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" }, "variant": "minimal" },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } }]
             },
             {
               "id": "task-subtasks",
               "table": "/d/task-subtasks?f.id={{params.id|url}}",
-              "tab": { "key": "subtasks", "label": { "en": "Subtasks", "fa": "زیروظیفه‌ها" } },
+              "tab": { "key": "subtasks" },
               "columns": [
                 { "key": "key", "width": 110 },
                 { "key": "title", "width": 320 },
                 { "key": "type", "width": 110 },
                 { "key": "status", "width": 120 },
                 { "key": "priority", "width": 100 },
-                { "key": "assignee", "width": 160, "header": { "en": "Assignee", "fa": "مسئول" } },
+                { "key": "assignee", "width": 160 },
                 { "field": "dueDate", "width": 110, "header": { "en": "Due date", "fa": "مهلت" } },
                 { "field": "points", "width": 80, "header": { "en": "Points", "fa": "امتیاز" } }
               ],
@@ -1306,17 +1305,17 @@
             {
               "id": "h-links",
               "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Links", "fa": "پیوندها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Links", "fa": "پیوندها" } }]
             },
             {
               "id": "task-links",
               "table": "/d/task-links?f.id={{params.id|url}}",
-              "tab": { "key": "links", "label": { "en": "Links", "fa": "پیوندها" } },
+              "tab": { "key": "links" },
               "columns": [
                 { "key": "type", "width": 200 },
                 { "key": "otherKey", "width": 120, "header": { "en": "Other Key", "fa": "کلید دیگر" } },
                 { "key": "otherTitle", "width": 320, "header": { "en": "Other Title", "fa": "عنوان دیگر" } },
-                { "key": "otherStatus", "width": 140, "header": { "en": "Other Status", "fa": "وضعیت دیگر" } }
+                { "key": "otherStatus", "header": { "en": "Other Status", "fa": "وضعیت دیگر" } }
               ],
               "buttons": [
                 { "key": "open", "url": "/p/task-details?id={raw.otherId}", "showWhen": "row.visible == true" },
@@ -1327,16 +1326,16 @@
             {
               "id": "h-comments",
               "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comments", "fa": "نظرها" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Comments", "fa": "نظرها" } }]
             },
             {
               "id": "task-comments",
               "table": "/d/task-comments?f.id={{params.id|url}}",
-              "tab": { "key": "comments", "label": { "en": "Comments", "fa": "نظرها" } },
+              "tab": { "key": "comments" },
               "columns": [
                 { "key": "author", "width": 180, "header": { "en": "Author", "fa": "نویسنده" } },
-                { "key": "created", "width": 150, "type": "datetime", "header": { "en": "Created", "fa": "ایجاد" } },
-                { "key": "body", "width": 480, "header": { "en": "Body", "fa": "متن" } }
+                { "key": "created", "width": 150, "type": "datetime" },
+                { "key": "body", "width": 480 }
               ],
               "buttons": [{ "key": "delete", "url": "/f/tm-delete-comment?id={{params.id}}&commentId={id}", "showWhen": "row.canDelete == true", "tone": "danger" }],
               "buttonsWidth": 160
@@ -1344,16 +1343,16 @@
             {
               "id": "h-history",
               "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "History", "fa": "تاریخچه" } }]
+              "blocks": [{ "level": 6, "text": { "en": "History", "fa": "تاریخچه" } }]
             },
             {
               "id": "task-history",
               "table": "/d/task-history?f.id={{params.id|url}}",
-              "tab": { "key": "history", "label": { "en": "History", "fa": "تاریخچه" } },
+              "tab": { "key": "history" },
               "columns": [
                 { "key": "timestamp", "width": 160, "type": "datetime", "header": { "en": "When", "fa": "زمان" } },
                 { "key": "userName", "width": 160, "header": { "en": "Who", "fa": "چه کسی" } },
-                { "key": "action", "width": 160, "header": { "en": "Action", "fa": "اقدام" } },
+                { "key": "action", "width": 160 },
                 { "key": "changes", "width": 480, "header": { "en": "Changes", "fa": "تغییرات" } }
               ]
             }
@@ -1368,7 +1367,7 @@
             {
               "id": "change-status",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Change status", "fa": "تغییر وضعیت" }, "href": "/f/task-update-status?taskItemId={{params.id|url}}" }
             },
             {

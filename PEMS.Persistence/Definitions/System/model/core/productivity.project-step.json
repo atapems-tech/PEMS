@@ -15,12 +15,11 @@
         "columns": { "projectId": "project", "startDate": "start-date", "endDate": "end-date" },
         "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-project-steps", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.project-step", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
-      { "slug": "activity", "type": "text", "title": { "en": "Stage or activity", "fa": "مرحله یا فعالیت" }, "maxLength": 300, "required": true },
+      { "slug": "activity", "title": { "en": "Stage or activity", "fa": "مرحله یا فعالیت" }, "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user" },
       { "slug": "start-date", "type": "date", "title": { "en": "Start", "fa": "شروع" } },
       { "slug": "end-date", "type": "date", "title": { "en": "End", "fa": "پایان" } },

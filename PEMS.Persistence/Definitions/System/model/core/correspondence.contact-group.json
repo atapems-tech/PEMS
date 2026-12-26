@@ -195,11 +195,11 @@
             }
           ],
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
             {
               "id": "groups",
               "grid": "/d/cartable-group-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 100, "height": 520, "density": null },
+              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
               "idField": "letterContactGroupId",
               "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
               "columns": [

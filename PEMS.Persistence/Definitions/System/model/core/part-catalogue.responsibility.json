@@ -42,19 +42,19 @@
       }
     },
     "fields": [
-      { "slug": "responsibility-key", "type": "text", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 100, "required": true, "unique": true },
-      { "slug": "display-name", "type": "text", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
-      { "slug": "display-name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 500 },
-      { "slug": "kind", "type": "text", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "required": true },
-      { "slug": "required-module", "type": "text", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
-      { "slug": "required-action", "type": "text", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
-      { "slug": "role-name", "type": "text", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "scope-type", "type": "text", "title": { "fa": "نوع محدوده", "en": "Scope type" }, "maxLength": 30, "required": true },
-      { "slug": "scope-value", "type": "text", "title": { "fa": "شناسه‌های محدوده", "en": "Scope ids" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
+      { "slug": "responsibility-key", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 100, "required": true, "unique": true },
+      { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
+      { "slug": "display-name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 200 },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 500 },
+      { "slug": "kind", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "required": true },
+      { "slug": "required-module", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
+      { "slug": "required-action", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
+      { "slug": "role-name", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "scope-type", "title": { "fa": "نوع محدوده", "en": "Scope type" }, "maxLength": 30, "required": true },
+      { "slug": "scope-value", "title": { "fa": "شناسه‌های محدوده", "en": "Scope ids" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "manager-level", "type": "number", "title": { "fa": "سطح مدیر", "en": "Manager level" } },
-      { "slug": "selection-strategy", "type": "text", "title": { "fa": "راهبرد انتخاب", "en": "Selection" }, "maxLength": 20, "required": true },
-      { "slug": "positions", "type": "text", "title": { "fa": "سمت‌ها", "en": "Positions" }, "maxLength": 500 }
+      { "slug": "selection-strategy", "title": { "fa": "راهبرد انتخاب", "en": "Selection" }, "maxLength": 20, "required": true },
+      { "slug": "positions", "title": { "fa": "سمت‌ها", "en": "Positions" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
@@ -102,8 +102,8 @@
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
         "columns": [
-          { "key": "key", "width": 160, "header": null },
-          { "key": "name", "width": 200, "header": null },
+          { "key": "key", "width": 160 },
+          { "key": "name", "width": 200 },
           { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 120 },
           "requiredAction",
           { "key": "role", "header": { "en": "Role (optional)", "fa": "نقش (اختیاری)" }, "width": 130 },
@@ -127,7 +127,7 @@
           }
         ],
         "buttonsWidth": 240,
-        "args": { "id": "responsibilities", "idField": "id" },
+        "args": { "id": "responsibilities" },
         "rows": {
           "description": { "en": "The responsibilities that own the approval steps, with their positions", "fa": "مسئولیت‌هایی که مالک گام‌های تأییدند، با سمت‌هایشان" },
           "permission": "PartCatalogue.Admin",

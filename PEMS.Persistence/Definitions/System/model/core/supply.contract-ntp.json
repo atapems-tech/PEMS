@@ -23,7 +23,7 @@
     },
     "fields": [
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
-      { "slug": "ntp-number", "type": "text", "title": { "en": "NTP", "fa": "NTP" }, "maxLength": 100, "numbering": "NTP-{yyyy}-{counter:NTP:{yyyy}:4}" },
+      { "slug": "ntp-number", "title": { "en": "NTP", "fa": "NTP" }, "maxLength": 100, "numbering": "NTP-{yyyy}-{counter:NTP:{yyyy}:4}" },
       {
         "slug": "issued-by",
         "title": { "en": "Issued by", "fa": "صادرکننده" },
@@ -34,8 +34,8 @@
       },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "effective-start-date", "type": "datetime", "title": { "en": "Effective from", "fa": "شروع اثر" } },
-      { "slug": "status", "type": "text", "maxLength": 30, "default": "Issued" },
-      { "slug": "reference", "type": "text", "maxLength": 200 },
+      { "slug": "status", "maxLength": 30, "default": "Issued" },
+      { "slug": "reference", "maxLength": 200 },
       { "slug": "attachment-id", "type": "number", "title": { "en": "Attachment record", "fa": "رکورد پیوست" } }
     ],
     "rules": {
@@ -58,10 +58,10 @@
         "title": { "en": "NTPs", "fa": "NTPها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "nTPNumber", "width": 140 },
+          { "key": "nTPNumber" },
           { "key": "issuedDate", "header": { "en": "Issued", "fa": "صدور" }, "width": 120, "type": "date" },
           { "key": "effectiveStartDate", "header": { "en": "Effective from", "fa": "شروع مؤثر" }, "width": 130, "type": "date" },
-          { "key": "status", "width": 100, "header": null }
+          { "key": "status", "width": 100 }
         ],
         "args": { "id": "ntps", "idField": "contractNTPId" },
         "rows": {

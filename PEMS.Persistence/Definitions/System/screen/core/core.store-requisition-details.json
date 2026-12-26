@@ -13,22 +13,19 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "sr-record",
-                "fields": [
-                  { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
-                  "status",
-                  { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
-                  { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                  "requestedBy",
-                  "approvedBy",
-                  "workOrder",
-                  { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
-                  { "key": "purpose", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/store-requisition-detail", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/store-requisition-detail",
+              "inputId": "sr-record",
+              "fields": [
+                { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
+                "status",
+                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                "requestedBy",
+                "approvedBy",
+                "workOrder",
+                { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
+                { "key": "purpose", "wide": true }
+              ]
             },
             {
               "id": "actions",

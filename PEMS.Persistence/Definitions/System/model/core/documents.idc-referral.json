@@ -22,8 +22,8 @@
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "status", "type": "text", "title": { "fa": "پاسخ", "en": "Answer" }, "maxLength": 20 },
-      { "slug": "comment", "type": "text", "maxLength": 2000 },
+      { "slug": "status", "title": { "fa": "پاسخ", "en": "Answer" }, "maxLength": 20 },
+      { "slug": "comment", "maxLength": 2000 },
       {
         "slug": "responded-by",
         "type": "lookup",

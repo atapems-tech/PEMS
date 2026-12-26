@@ -22,11 +22,11 @@
     },
     "fields": [
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
-      { "slug": "discipline", "type": "text", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
+      { "slug": "discipline", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
       { "slug": "is-required", "type": "bool", "title": { "en": "Required", "fa": "الزامی" }, "default": true },
       { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "decision", "type": "text", "maxLength": 30, "default": "Pending" },
-      { "slug": "comment", "type": "text", "title": { "en": "Comment", "fa": "توضیح" }, "multiline": true },
+      { "slug": "decision", "maxLength": 30, "default": "Pending" },
+      { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" }, "multiline": true },
       { "slug": "review-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" } }
     ],
     "rules": {
@@ -56,7 +56,7 @@
           { "key": "reviewDate", "width": 120, "type": "date" }
         ],
         "width": 180,
-        "args": { "id": "reviews", "idField": "id" },
+        "args": { "id": "reviews" },
         "rows": {
           "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
           "permission": "Contracts.View",

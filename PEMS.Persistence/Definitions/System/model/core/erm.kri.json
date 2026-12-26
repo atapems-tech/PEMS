@@ -21,28 +21,25 @@
           "kriState": "kri-state",
           "indicatorId": "indicator"
         }
-      },
-      "origin": { "kind": "model", "key": "erm.kri", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مالک", "en": "Owner unit" } },
       { "slug": "period", "type": "choice", "list": "erm-period" },
       { "slug": "direction", "type": "choice", "list": "erm-direction", "title": { "fa": "جهت", "en": "Direction" } },
-      { "slug": "target", "type": "decimal", "precision": 18, "scale": 2 },
-      { "slug": "warning", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد هشدار", "en": "Warning limit" } },
-      { "slug": "tolerance", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد تحمل", "en": "Tolerance limit" } },
-      { "slug": "breach", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "حد نقض", "en": "Breach limit" } },
+      { "slug": "target", "type": "decimal" },
+      { "slug": "warning", "type": "decimal", "title": { "fa": "حد هشدار", "en": "Warning limit" } },
+      { "slug": "tolerance", "type": "decimal", "title": { "fa": "حد تحمل", "en": "Tolerance limit" } },
+      { "slug": "breach", "type": "decimal", "title": { "fa": "حد نقض", "en": "Breach limit" } },
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک مرتبط", "en": "Linked risk" } },
-      { "slug": "bank-code", "type": "text", "maxLength": 40, "title": { "fa": "کد در بانک شاخص", "en": "Indicator bank code" } },
+      { "slug": "bank-code", "maxLength": 40, "title": { "fa": "کد در بانک شاخص", "en": "Indicator bank code" } },
       {
         "slug": "last-value",
         "type": "decimal",
-        "precision": 18,
-        "scale": 2,
         "title": { "fa": "آخرین مقدار", "en": "Latest value" },
         "rollup": { "recordType": "erm.kri-value", "parent": "kri", "measure": "latest", "field": "value", "order": "period", "where": { "is-active": true, "verified": true } }
       },
@@ -63,7 +60,7 @@
     "list": {
       "erm-kri": {
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           { "key": "title", "width": 280 },
           { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } },
           "period",
@@ -74,7 +71,6 @@
           "lastValue",
           { "key": "kriState", "type": "badge", "tones": { "NO_DATA": "neutral", "NORMAL": "success", "WARNING": "warning", "TOLERANCE": "warning", "BREACH": "danger" } }
         ],
-        "width": 140,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" },
         "rows": {
@@ -140,8 +136,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/erm-kri/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/erm-kri/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -150,14 +146,14 @@
               "inputId": "erm-kri-kri-value",
               "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
               "columns": [
-                { "key": "period", "header": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "width": 140 },
-                { "key": "value", "header": { "fa": "مقدار", "en": "Value" }, "width": 140, "type": "number" },
-                { "key": "verified", "header": { "fa": "تأییدشده", "en": "Verified" }, "width": 140, "type": "bool" }
+                { "key": "period", "header": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" } },
+                { "key": "value", "header": { "fa": "مقدار", "en": "Value" }, "type": "number" },
+                { "key": "verified", "header": { "fa": "تأییدشده", "en": "Verified" }, "type": "bool" }
               ]
             },
             {
               "id": "kri-value-new",
-              "blocks": [{ "type": "link", "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
+              "blocks": [{ "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]
             }
           ]
         }

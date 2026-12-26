@@ -22,12 +22,7 @@
         },
         "payload": {
           "module": "Help",
-          "grants": [
-            { "permission": "help.article.write", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.article.delete", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.visual.write", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.visual.delete", "roles": ["SystemAdmin", "EngineeringManager"] }
-          ]
+          "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "permissions": ["help.article.delete", "help.article.write", "help.visual.delete", "help.visual.write"] }]
         }
       }
     },

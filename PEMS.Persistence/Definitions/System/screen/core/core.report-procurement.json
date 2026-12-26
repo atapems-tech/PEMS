@@ -26,66 +26,33 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "report-procurement-filters",
-                "resetUrl": "/p/report-procurement",
-                "fields": [
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "projectId", "source": "/d/report-projects", "valueField": "value", "labelField": "label" },
-                  { "field": "disciplineId", "source": "/d/report-disciplines", "valueField": "value", "labelField": "label" }
-                ]
-              }
+              "filters": [
+                { "name": "projectId", "kind": "select", "source": "/d/report-projects", "labelField": "label" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/report-disciplines", "labelField": "label" },
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "inputId": "report-procurement-filters",
+              "resetUrl": "/p/report-procurement"
             },
             {
-              "id": "kpi-TotalPackages",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-slate" },
-              "inputs": { "label": { "en": "Packages", "fa": "بسته‌ها" }, "icon": "bi-folder2-open" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalPackages" }
-                }
-              },
               "col": { "sm": 6, "md": 2 },
-              "row": "new"
+              "row": "new",
+              "tiles": [{ "id": "kpi-TotalPackages", "value": "TotalPackages", "label": { "en": "Packages", "fa": "بسته‌ها" }, "icon": "bi-folder2-open" }]
             },
             {
-              "id": "kpi-TotalMRs",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-requisitions?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-blue" },
-              "inputs": { "label": { "en": "MRs", "fa": "MRها" }, "icon": "bi-cart-check" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-requisitions?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalMRs" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalMRs", "value": "TotalMRs", "label": { "en": "MRs", "fa": "MRها" }, "icon": "bi-cart-check" }]
             },
             {
-              "id": "kpi-TotalMRQs",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-quotations?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-purple" },
-              "inputs": { "label": { "en": "MRQs", "fa": "MRQها" }, "icon": "bi-file-earmark-spreadsheet" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-quotations?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalMRQs" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalMRQs", "value": "TotalMRQs", "label": { "en": "MRQs", "fa": "MRQها" }, "icon": "bi-file-earmark-spreadsheet" }]
             },
             {
               "source": "/d/report-procurement-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
@@ -108,75 +75,37 @@
               ]
             },
             {
-              "id": "kpi-TotalTenders",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-tenders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-blue" },
-              "inputs": { "label": { "en": "Tenders", "fa": "مناقصه‌ها" }, "icon": "bi-clipboard-check" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-tenders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalTenders" }
-                }
-              },
               "col": { "sm": 6, "md": 2 },
-              "row": "new"
+              "row": "new",
+              "tiles": [{ "id": "kpi-TotalTenders", "value": "TotalTenders", "label": { "en": "Tenders", "fa": "مناقصه‌ها" }, "icon": "bi-clipboard-check" }]
             },
             {
-              "id": "kpi-TotalBids",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-bids?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-purple" },
-              "inputs": { "label": { "en": "Bids", "fa": "پیشنهادها" }, "icon": "bi-cash-coin" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-bids?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalBids" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalBids", "value": "TotalBids", "label": { "en": "Bids", "fa": "پیشنهادها" }, "icon": "bi-cash-coin" }]
             },
             {
-              "id": "kpi-TotalContracts",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-contracts?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-slate" },
-              "inputs": { "label": { "en": "Contracts", "fa": "قراردادها" }, "icon": "bi-file-earmark-ruled" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-contracts?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalContracts" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalContracts", "value": "TotalContracts", "label": { "en": "Contracts", "fa": "قراردادها" }, "icon": "bi-file-earmark-ruled" }]
             },
             {
-              "id": "kpi-TotalPurchaseOrders",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-orders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-amber" },
-              "inputs": { "label": { "en": "Purchase Orders", "fa": "سفارش‌های خرید" }, "icon": "bi-receipt" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-orders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalPurchaseOrders" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [{ "id": "kpi-TotalPurchaseOrders", "value": "TotalPurchaseOrders", "label": { "en": "Purchase Orders", "fa": "سفارش‌های خرید" }, "icon": "bi-receipt" }]
             },
             {
-              "id": "kpi-TotalNTPsIssued",
-              "component": "kpi-tile",
+              "source": "/d/report-procurement-ntps?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "settings": { "iconClass": "bg-icon-green" },
-              "inputs": { "label": { "en": "Notice to Proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" }, "icon": "bi-flag" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-procurement-ntps?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalNTPsIssued" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "col": { "sm": 6, "md": 2 },
+              "tiles": [
+                { "id": "kpi-TotalNTPsIssued", "value": "TotalNTPsIssued", "label": { "en": "Notice to Proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" }, "icon": "bi-flag" }
+              ]
             },
             {
               "id": "chart-volume-by-month",
@@ -253,7 +182,6 @@
         "title": { "en": "Procurement report totals", "fa": "جمع‌های گزارش تدارکات" },
         "description": { "en": "The active packages that pass the filters: total, open and closed", "fa": "بسته‌های فعالی که فیلترها را می‌گذرانند: کل، باز و بسته" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "recordType": "core.procurement-package",
         "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "measures": [
@@ -266,7 +194,6 @@
         "title": { "en": "Requisitions of the packages", "fa": "درخواست‌های خرید بسته‌ها" },
         "description": { "en": "The material requisitions of the packages that pass the filters", "fa": "درخواست‌های خرید بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "supply.material-requisition",
           "permission": "ProcurementPackage.View",
@@ -290,7 +217,6 @@
         "title": { "en": "Quotations of the packages", "fa": "استعلام‌های بسته‌ها" },
         "description": { "en": "The quotations of the packages that pass the filters", "fa": "استعلام‌های بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "supply.mr-quotation",
           "permission": "ProcurementPackage.View",
@@ -314,7 +240,6 @@
         "title": { "en": "Tenders of the packages", "fa": "مناقصه‌های بسته‌ها" },
         "description": { "en": "The tenders of the packages that pass the filters", "fa": "مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "core.tender",
           "permission": "ProcurementPackage.View",
@@ -338,7 +263,6 @@
         "title": { "en": "Bids of the packages", "fa": "پیشنهادهای بسته‌ها" },
         "description": { "en": "The bids of the tenders of the packages that pass the filters", "fa": "پیشنهادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "core.bid",
           "permission": "ProcurementPackage.View",
@@ -369,7 +293,6 @@
         "title": { "en": "Contracts of the packages", "fa": "قراردادهای بسته‌ها" },
         "description": { "en": "The contracts of the tenders of the packages that pass the filters", "fa": "قراردادهای مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "supply.contract",
           "permission": "ProcurementPackage.View",
@@ -401,7 +324,6 @@
         "title": { "en": "Purchase orders of the packages", "fa": "سفارش‌های خرید بسته‌ها" },
         "description": { "en": "The purchase orders under the contracts of the packages that pass the filters", "fa": "سفارش‌های خرید قراردادهای بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "core.purchase-order",
           "permission": "ProcurementPackage.View",
@@ -436,7 +358,6 @@
           "fa": "ابلاغ‌های شروع کار قراردادهای بسته‌هایی که فیلترها را می‌گذرانند"
         },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "supply.contract-ntp",
           "permission": "ProcurementPackage.View",
@@ -467,23 +388,17 @@
       "report-procurement-chart-volume-by-month": {
         "title": { "en": "Packages by month", "fa": "بسته‌ها در هر ماه" },
         "description": { "en": "The active packages created in each of the last 12 months", "fa": "بسته‌های فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
-        "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
-        "recordType": "core.procurement-package",
+        "like": "report-procurement-totals",
         "groupBy": "created-at",
         "bucket": "month",
         "months": 12,
-        "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "report-procurement-chart-by-status": {
         "title": { "en": "Packages by status", "fa": "بسته‌ها به تفکیک وضعیت" },
         "description": { "en": "The active packages by status", "fa": "بسته‌های فعال به تفکیک وضعیت" },
-        "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
-        "recordType": "core.procurement-package",
+        "like": "report-procurement-totals",
         "groupBy": "package-status",
-        "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
         "measures": [{ "name": "number", "fn": "count" }],
         "sort": ["-number"]
       },
@@ -491,7 +406,6 @@
         "title": { "en": "Packages by discipline", "fa": "بسته‌ها به تفکیک رشته" },
         "description": { "en": "The active packages that have a discipline, by discipline", "fa": "بسته‌های فعال دارای رشته، به تفکیک رشته" },
         "permission": "ProcurementPackage.View",
-        "provider": "record-aggregate",
         "recordType": "core.procurement-package",
         "groupBy": "discipline",
         "where": {

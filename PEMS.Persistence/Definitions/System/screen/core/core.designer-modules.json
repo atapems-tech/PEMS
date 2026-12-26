@@ -43,28 +43,23 @@
             },
             {
               "id": "modules",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "modules",
-                "url": "/d/designer-modules",
-                "idField": "module",
-                "columns": [
-                  { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
-                  { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
-                  { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
-                  { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
-                  { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
-                  { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "sortable": false, "filterable": false },
-                  { "key": "models", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
-                  { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
-                  { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
-                  { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                  { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                  { "width": 120, "actions": [{ "key": "open", "url": "/p/designer-module?module={raw.module}", "icon": "bi-box-arrow-in-right" }] }
-                ],
-                "texts": { "empty": { "en": "No modules yet", "fa": "هنوز ماژولی نیست" } }
-              }
+              "grid": "/d/designer-modules",
+              "idField": "module",
+              "columns": [
+                { "key": "module", "header": { "en": "Slug", "fa": "شناسه" }, "width": 150, "sortable": false, "filterable": false },
+                { "key": "en", "header": { "en": "English", "fa": "انگلیسی" }, "width": 200, "sortable": false, "filterable": false },
+                { "key": "fa", "header": { "en": "Persian", "fa": "فارسی" }, "width": 200, "sortable": false, "filterable": false },
+                { "key": "enabled", "header": { "en": "Enabled", "fa": "روشن" }, "width": 80, "sortable": false, "filterable": false, "type": "bool" },
+                { "key": "order", "header": { "en": "Menu order", "fa": "ترتیب منو" }, "width": 100, "sortable": false, "filterable": false },
+                { "key": "license", "header": { "en": "Licence key", "fa": "کلید مجوز" }, "sortable": false, "filterable": false },
+                { "key": "models", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
+                { "key": "workflows", "header": { "en": "Workflows", "fa": "گردش‌کارها" }, "width": 90, "sortable": false, "filterable": false, "type": "number" },
+                { "key": "screens", "header": { "en": "Screens", "fa": "صفحه‌ها" }, "width": 80, "sortable": false, "filterable": false, "type": "number" },
+                { "field": "published", "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                { "key": "draft", "header": { "en": "Draft", "fa": "پیش‌نویس" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
+                { "width": 120, "actions": [{ "key": "open", "url": "/p/designer-module?module={raw.module}", "icon": "bi-box-arrow-in-right" }] }
+              ],
+              "texts": { "empty": { "en": "No modules yet", "fa": "هنوز ماژولی نیست" } }
             }
           ]
         },

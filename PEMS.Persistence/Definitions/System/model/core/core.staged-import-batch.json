@@ -235,23 +235,7 @@
             "fa": "فهرست دسته‌های بارگذاری‌شده‌ی سوابق نگهداری با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches of maintenance history with row counts and commit status."
           },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
+          "like": "avl-import-batches-grid",
           "where": { "targetRecordType": "work.maintenance-history" }
         }
       },
@@ -302,23 +286,7 @@
             "fa": "فهرست دسته‌های بارگذاری‌شده برای MDR با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches for MDR with mapping version, SHA-256 checksum, row counts and commit status."
           },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
+          "like": "avl-import-batches-grid",
           "where": { "targetRecordType": "documents.item" }
         }
       },
@@ -373,23 +341,7 @@
             "fa": "فهرست دسته‌های بارگذاری‌شده‌ی قرائت‌های وضعیت با تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches of condition readings with row counts and commit status."
           },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
+          "like": "avl-import-batches-grid",
           "where": { "targetRecordType": "reliability.condition-reading" }
         }
       },
@@ -440,23 +392,7 @@
             "fa": "فهرست دسته‌های بارگذاری‌شده برای VDR با نسخه‌ی نگاشت، هش SHA-256، تعداد ردیف‌های معتبر/نامعتبر/تکراری و وضعیت ثبت نهایی.",
             "en": "Staged import batches for VDR with mapping version, SHA-256 checksum, row counts and commit status."
           },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
+          "like": "avl-import-batches-grid",
           "where": { "targetRecordType": "vdr.item" }
         }
       },
@@ -562,23 +498,7 @@
         "args": { "id": "mrs-import-batches", "viewsKey": "mrs-import-batches" },
         "rows": {
           "description": { "fa": "دسته‌های ورود مرحله‌ای MRS با تعداد ردیف‌ها و وضعیت ثبت نهایی.", "en": "Staged MRS import batches with row counts and commit status." },
-          "fields": [
-            "mappingVersion",
-            "parentRecordId",
-            "fileName",
-            "fileSha256",
-            "status",
-            "totalRows",
-            "validRows",
-            "invalidRows",
-            "duplicateRows",
-            "committedRows",
-            "committedBy",
-            "committedAt",
-            "createdAtUtc"
-          ],
-          "search": ["fileName", "mappingVersion", "fileSha256"],
-          "sort": ["-createdAtUtc"],
+          "like": "avl-import-batches-grid",
           "where": { "targetRecordType": "warehouse.material-item" }
         }
       },
@@ -983,24 +903,20 @@
             { "id": "new", "blocks": [{ "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
             {
               "id": "batches",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "batches",
-                "url": "/d/fl-import-batches",
-                "columns": [
-                  { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
-                  { "key": "createdAtUtc", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
-                  { "key": "status", "width": 110 },
-                  { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
-                  { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
-                  { "field": "validRows", "width": 80, "header": { "en": "New", "fa": "جدید" } },
-                  { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
-                  { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
-                  { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } },
-                  { "width": 120, "actions": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import" }] }
-                ]
-              }
+              "grid": "/d/fl-import-batches",
+              "settings": { "pageSize": 25 },
+              "columns": [
+                { "key": "fileName", "width": 260, "header": { "en": "File", "fa": "فایل" } },
+                { "key": "createdAtUtc", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
+                { "key": "status", "width": 110 },
+                { "key": "createdBy", "width": 160, "header": { "en": "Imported by", "fa": "واردکننده" } },
+                { "field": "totalRows", "width": 100, "header": { "en": "Locations", "fa": "محل‌ها" } },
+                { "field": "validRows", "width": 80, "header": { "en": "New", "fa": "جدید" } },
+                { "field": "duplicateRows", "width": 90, "header": { "en": "Existing", "fa": "موجود" } },
+                { "field": "conflictRows", "width": 90, "header": { "en": "Conflict", "fa": "تعارض" } },
+                { "field": "invalidRows", "width": 90, "header": { "en": "Invalid", "fa": "نامعتبر" } },
+                { "width": 120, "actions": [{ "key": "open", "url": "/p/staged-import-review?batchId={id}&import=fl-import" }] }
+              ]
             }
           ]
         },
@@ -1078,23 +994,7 @@
               "fa": "دسته‌های ورود مرحله‌ای استراتژی‌های نگهداری با تعداد ردیف‌ها و وضعیت ثبت.",
               "en": "Staged import batches of maintenance strategies with row counts and commit status."
             },
-            "fields": [
-              "mappingVersion",
-              "parentRecordId",
-              "fileName",
-              "fileSha256",
-              "status",
-              "totalRows",
-              "validRows",
-              "invalidRows",
-              "duplicateRows",
-              "committedRows",
-              "committedBy",
-              "committedAt",
-              "createdAtUtc"
-            ],
-            "search": ["fileName", "mappingVersion", "fileSha256"],
-            "sort": ["-createdAtUtc"],
+            "like": "avl-import-batches-grid",
             "where": { "targetRecordType": "maintenance.strategy" }
           },
           "strategy-assignment-import-batches-grid": {
@@ -1103,23 +1003,7 @@
               "fa": "دسته‌های ورود مرحله‌ای تخصیص تگ‌ها با تعداد ردیف‌ها و وضعیت ثبت.",
               "en": "Staged import batches of tag assignments with row counts and commit status."
             },
-            "fields": [
-              "mappingVersion",
-              "parentRecordId",
-              "fileName",
-              "fileSha256",
-              "status",
-              "totalRows",
-              "validRows",
-              "invalidRows",
-              "duplicateRows",
-              "committedRows",
-              "committedBy",
-              "committedAt",
-              "createdAtUtc"
-            ],
-            "search": ["fileName", "mappingVersion", "fileSha256"],
-            "sort": ["-createdAtUtc"],
+            "like": "avl-import-batches-grid",
             "where": { "targetRecordType": "maintenance.strategy-assignment" }
           }
         }

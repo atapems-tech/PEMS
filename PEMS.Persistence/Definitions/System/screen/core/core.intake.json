@@ -9,7 +9,7 @@
     "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "intake", "origin": { "kind": "page", "key": "intake" } },
+    "screen": { "module": "core", "slug": "intake" },
     "menu": {
       "in": "admin.sub.ai",
       "order": 10,
@@ -20,16 +20,11 @@
     },
     "pages": {
       "intake": {
-        "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
-        "description": {
-          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
-          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
               "id": "filters",
-              "filters": [{ "name": "stage", "label": { "en": "Stage", "fa": "مرحله" }, "kind": "select", "source": "/d/ai.file.intake-stage.options" }],
+              "filters": [{ "name": "stage", "kind": "select", "source": "/d/ai.file.intake-stage.options" }],
               "inputId": "intake-filters",
               "resetUrl": "/p/intake"
             },
@@ -39,18 +34,17 @@
               "settings": { "pageSize": 25, "height": 560 },
               "idField": "attachmentId",
               "columns": [
-                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
+                { "field": "fileName", "width": 300 },
                 { "key": "project", "width": 180 },
-                { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "width": 140 },
-                { "key": "stageText", "header": { "en": "Stage", "fa": "مرحله" }, "width": 200 },
+                { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
+                { "field": "stageText", "width": 200 },
                 { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
-                { "key": "confidence", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 110 },
+                { "field": "confidence", "width": 110 },
                 { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
                 { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
-                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" }
-              ],
-              "buttons": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}" }],
-              "buttonsWidth": 120
+                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },
+                { "width": 120, "actions": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}" }] }
+              ]
             }
           ]
         },

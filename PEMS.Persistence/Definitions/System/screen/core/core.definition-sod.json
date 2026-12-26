@@ -11,7 +11,7 @@
       "definition-sod": {
         "width": 90,
         "columns": [
-          { "key": "role", "width": 220, "header": { "en": "Role", "fa": "نقش" } },
+          { "key": "role", "width": 220 },
           { "key": "view", "header": { "en": "View", "fa": "مشاهده" } },
           { "key": "create", "header": { "en": "Create", "fa": "ایجاد" } },
           { "key": "edit", "header": { "en": "Edit", "fa": "ویرایش" } },

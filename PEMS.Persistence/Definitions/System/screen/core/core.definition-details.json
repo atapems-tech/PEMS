@@ -6,7 +6,7 @@
   "title": { "en": "Definition details", "fa": "جزئیات تعریف" },
   "description": { "en": "One definition and where it is used", "fa": "یک تعریف و محل استفاده" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-details", "origin": { "kind": "page", "key": "definition-details" } },
+    "screen": { "module": "core", "slug": "definition-details" },
     "pages": {
       "definition-details": {
         "args": {
@@ -32,45 +32,18 @@
           "content": [
             {
               "id": "usages",
-              "component": "data-grid",
-              "settings": { "selectable": false, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "definition-usages",
-                "url": "/d/definition-usages-grid?f.ref=eq:{{params.id|url}}",
-                "idField": "ref",
-                "columns": [
-                  { "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" }, "width": 140 },
-                  { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 },
-                  { "field": "role", "width": 140 }
-                ],
-                "texts": {
-                  "search": { "en": "Search", "fa": "جستجو" },
-                  "columns": { "en": "Columns", "fa": "ستون‌ها" },
-                  "density": { "en": "Density", "fa": "تراکم" },
-                  "compact": { "en": "Compact", "fa": "فشرده" },
-                  "comfortable": { "en": "Comfortable", "fa": "راحت" },
-                  "export": { "en": "Export", "fa": "خروجی" },
-                  "views": { "en": "Views", "fa": "نماها" },
-                  "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-                  "viewName": { "en": "View name", "fa": "نام نما" },
-                  "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-                  "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" },
-                  "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-                  "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-                  "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-                  "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-                  "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-                  "filter": { "en": "Filter", "fa": "فیلتر" },
-                  "delete": { "en": "Delete", "fa": "حذف" }
-                }
-              }
+              "grid": "/d/definition-usages-grid?f.ref=eq:{{params.id|url}}",
+              "inputId": "definition-usages",
+              "idField": "ref",
+              "columns": [{ "key": "fromKind", "header": { "en": "Kind", "fa": "نوع" } }, { "key": "fromKey", "header": { "en": "Key", "fa": "کلید" }, "width": 260 }, "role"],
+              "texts": { "empty": { "en": "Not used by another definition", "fa": "تعریف دیگری از آن استفاده نمی‌کند" } }
             }
           ],
           "header": [
             {
               "id": "edit",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Edit", "fa": "ویرایش" }, "href": "/p/definition-editor?ref={{params.id|url}}&pointer=%2F" }
             },
             {

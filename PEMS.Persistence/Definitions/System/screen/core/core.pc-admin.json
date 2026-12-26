@@ -31,39 +31,29 @@
             },
             { "id": "h-counts", "blocks": [{ "text": { "en": "Reference counts", "fa": "تعداد مرجع‌ها" }, "level": 3 }] },
             {
-              "id": "count-technical-class",
-              "component": "kpi-tile",
+              "source": "/d/pc-admin-count-technical-class",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Technical classes", "fa": "کلاس‌های فنی" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/pc-admin-count-technical-class", "first": true, "map": { "value": "count" } } }
+              "tiles": [{ "id": "count-technical-class", "value": "count", "label": { "en": "Technical classes", "fa": "کلاس‌های فنی" }, "icon": "bi-collection" }]
             },
             {
-              "id": "count-commodity-group",
-              "component": "kpi-tile",
+              "source": "/d/pc-admin-count-commodity-group",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Commodity groups", "fa": "گروه‌های کالا" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/pc-admin-count-commodity-group", "first": true, "map": { "value": "count" } } }
+              "tiles": [{ "id": "count-commodity-group", "value": "count", "label": { "en": "Commodity groups", "fa": "گروه‌های کالا" }, "icon": "bi-collection" }]
             },
             {
-              "id": "count-product-family",
-              "component": "kpi-tile",
+              "source": "/d/pc-admin-count-product-family",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Product families", "fa": "خانواده‌های محصول" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/pc-admin-count-product-family", "first": true, "map": { "value": "count" } } }
+              "tiles": [{ "id": "count-product-family", "value": "count", "label": { "en": "Product families", "fa": "خانواده‌های محصول" }, "icon": "bi-collection" }]
             },
             {
-              "id": "count-manufacturer",
-              "component": "kpi-tile",
+              "source": "/d/pc-admin-count-manufacturer",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Manufacturers", "fa": "سازندگان" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/pc-admin-count-manufacturer", "first": true, "map": { "value": "count" } } }
+              "tiles": [{ "id": "count-manufacturer", "value": "count", "label": { "en": "Manufacturers", "fa": "سازندگان" }, "icon": "bi-collection" }]
             },
             {
-              "id": "count-supplier",
-              "component": "kpi-tile",
+              "source": "/d/pc-admin-count-supplier",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "icon": "bi-collection" },
-              "bindings": { "record": { "source": "/d/pc-admin-count-supplier", "first": true, "map": { "value": "count" } } }
+              "tiles": [{ "id": "count-supplier", "value": "count", "label": { "en": "Suppliers", "fa": "تأمین‌کنندگان" }, "icon": "bi-collection" }]
             },
             {
               "id": "h-settings",
@@ -172,20 +162,16 @@
             { "id": "h-findings", "blocks": [{ "text": { "en": "Configuration data quality", "fa": "کیفیت داده‌ی پیکربندی" }, "level": 3 }] },
             {
               "id": "findings",
-              "component": "data-grid",
-              "settings": { "pageSize": 15, "height": 360, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "findings",
-                "url": "/d/pc-admin-findings",
-                "idField": "code",
-                "columns": [
-                  { "field": "severity", "width": 100 },
-                  { "key": "code", "width": 160 },
-                  { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 160 },
-                  { "field": "message", "width": 480 }
-                ],
-                "texts": { "empty": { "en": "No configuration problems detected.", "fa": "مشکلی در پیکربندی یافت نشد." } }
-              }
+              "grid": "/d/pc-admin-findings",
+              "settings": { "pageSize": 15, "height": 360 },
+              "idField": "code",
+              "columns": [
+                { "field": "severity", "width": 100 },
+                { "key": "code", "width": 160 },
+                { "key": "responsibilityKey", "header": { "en": "Responsibility", "fa": "مسئولیت" }, "width": 160 },
+                { "field": "message", "width": 480 }
+              ],
+              "texts": { "empty": { "en": "No configuration problems detected.", "fa": "مشکلی در پیکربندی یافت نشد." } }
             },
             { "id": "h-stages", "blocks": [{ "text": { "en": "Workflow stages", "fa": "مراحل گردش کار" }, "level": 3 }] },
             { "id": "stages", "component": "def:pc-admin-stages" }
@@ -320,7 +306,6 @@
         "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
         "permission": "PartCatalogue.Admin",
-        "provider": "record-aggregate",
         "recordType": "part-catalogue.commodity-group",
         "measures": [{ "name": "count", "fn": "count" }]
       },
@@ -328,7 +313,6 @@
         "title": { "en": "Manufacturers", "fa": "سازندگان" },
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
         "permission": "PartCatalogue.Admin",
-        "provider": "record-aggregate",
         "recordType": "part-catalogue.manufacturer",
         "measures": [{ "name": "count", "fn": "count" }]
       },
@@ -336,7 +320,6 @@
         "title": { "en": "Product families", "fa": "خانواده‌های محصول" },
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
         "permission": "PartCatalogue.Admin",
-        "provider": "record-aggregate",
         "recordType": "part-catalogue.product-family",
         "measures": [{ "name": "count", "fn": "count" }]
       },
@@ -344,7 +327,6 @@
         "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" },
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
         "permission": "PartCatalogue.Admin",
-        "provider": "record-aggregate",
         "recordType": "part-catalogue.supplier",
         "measures": [{ "name": "count", "fn": "count" }]
       },
@@ -352,7 +334,6 @@
         "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" },
         "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
         "permission": "PartCatalogue.Admin",
-        "provider": "record-aggregate",
         "recordType": "part-catalogue.technical-class",
         "measures": [{ "name": "count", "fn": "count" }]
       },

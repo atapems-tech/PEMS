@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "vendor", "type": "lookup", "target": "core.vendor", "required": true },
-      { "slug": "previous-status", "type": "text", "title": { "fa": "از", "en": "From" } },
+      { "slug": "previous-status", "title": { "fa": "از", "en": "From" } },
       {
         "slug": "new-status",
         "type": "choice",
@@ -35,13 +35,13 @@
         ],
         "required": true
       },
-      { "slug": "category", "type": "text", "normalize": ["trim", "emptyNull", { "cut": 100 }] },
+      { "slug": "category", "normalize": ["trim", "emptyNull", { "cut": 100 }] },
       { "slug": "effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
-      { "slug": "evidence-reference", "type": "text", "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
+      { "slug": "evidence-reference", "title": { "fa": "مرجع مدرک", "en": "Evidence reference" }, "normalize": ["trim", "emptyNull", { "cut": 500 }] },
       { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "change-date", "type": "datetime", "title": { "fa": "زمان تغییر", "en": "Changed at" }, "default": "$now" },
-      { "slug": "reason", "type": "text", "multiline": true, "normalize": ["trim", "emptyNull", { "cut": 1000 }] }
+      { "slug": "reason", "multiline": true, "normalize": ["trim", "emptyNull", { "cut": 1000 }] }
     ],
     "access": {
       "everyone": ["read", "create", "steps"],
@@ -66,7 +66,7 @@
           { "key": "effective", "header": { "en": "Effective", "fa": "شروع" } },
           "expiry",
           { "key": "evidence", "header": { "en": "Evidence", "fa": "مدرک" }, "width": 200 },
-          { "key": "reason", "width": 240, "header": null },
+          { "key": "reason", "width": 240 },
           { "key": "by", "width": 150 }
         ],
         "width": 120,

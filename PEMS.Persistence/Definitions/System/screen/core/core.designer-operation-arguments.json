@@ -13,12 +13,9 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "operation-arguments-filters",
-                "resetUrl": "/p/designer-operation-arguments",
-                "fields": [{ "name": "ref", "label": { "en": "Operation (Model.Action)", "fa": "عملیات (مدل.کنش)" }, "kind": "text", "value": "{{params.ref}}" }]
-              }
+              "filters": [{ "name": "ref", "label": { "en": "Operation (Model.Action)", "fa": "عملیات (مدل.کنش)" }, "kind": "text" }],
+              "inputId": "operation-arguments-filters",
+              "resetUrl": "/p/designer-operation-arguments"
             },
             {
               "id": "args-title",
@@ -26,18 +23,15 @@
             },
             {
               "id": "args",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "operation-arguments",
-                "url": "/d/operation-arguments-grid?f.ref=eq:{{params.ref|url}}",
-                "idField": "argument",
-                "columns": [
-                  { "key": "argument", "header": { "en": "Argument", "fa": "آرگومان" }, "width": 200 },
-                  { "key": "source", "header": { "en": "Source to use", "fa": "منبع پیشنهادی" }, "width": 240 },
-                  { "key": "json", "header": { "en": "Whole arguments object", "fa": "کل آرگومان‌ها" }, "width": 520 }
-                ]
-              }
+              "grid": "/d/operation-arguments-grid?f.ref=eq:{{params.ref|url}}",
+              "inputId": "operation-arguments",
+              "settings": { "pageSize": 50, "height": 300 },
+              "idField": "argument",
+              "columns": [
+                { "key": "argument", "header": { "en": "Argument", "fa": "آرگومان" }, "width": 200 },
+                { "key": "source", "header": { "en": "Source to use", "fa": "منبع پیشنهادی" }, "width": 240 },
+                { "key": "json", "header": { "en": "Whole arguments object", "fa": "کل آرگومان‌ها" }, "width": 520 }
+              ]
             }
           ]
         },

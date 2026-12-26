@@ -13,31 +13,28 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "production-order-record",
-                "fields": [
-                  { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" } },
-                  "status",
-                  "material",
-                  { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
-                  { "key": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
-                  { "key": "uom", "label": { "en": "Unit", "fa": "واحد" } },
-                  "workCenter",
-                  "equipment",
-                  { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
-                  { "key": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه" }, "type": "date" },
-                  { "key": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه" }, "type": "date" },
-                  { "key": "actualStartDate", "label": { "en": "Actual start", "fa": "شروع واقعی" }, "type": "date" },
-                  { "key": "actualFinishDate", "label": { "en": "Actual finish", "fa": "پایان واقعی" }, "type": "date" },
-                  { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
-                  "cancellationReason",
-                  "notes",
-                  { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجاد توسط" } },
-                  { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/production-order-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/production-order-head",
+              "inputId": "production-order-record",
+              "fields": [
+                { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" } },
+                "status",
+                "material",
+                { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
+                { "key": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
+                { "key": "uom", "label": { "en": "Unit", "fa": "واحد" } },
+                "workCenter",
+                "equipment",
+                { "key": "responsible", "label": { "en": "Responsible", "fa": "مسئول" } },
+                { "key": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه" }, "type": "date" },
+                { "key": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه" }, "type": "date" },
+                { "key": "actualStartDate", "label": { "en": "Actual start", "fa": "شروع واقعی" }, "type": "date" },
+                { "key": "actualFinishDate", "label": { "en": "Actual finish", "fa": "پایان واقعی" }, "type": "date" },
+                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                "cancellationReason",
+                "notes",
+                { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجاد توسط" } },
+                { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
+              ]
             },
             {
               "id": "actions",

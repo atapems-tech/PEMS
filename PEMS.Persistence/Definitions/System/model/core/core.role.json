@@ -16,11 +16,11 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 256 },
-      { "slug": "display-name", "type": "text", "multiline": true },
-      { "slug": "description", "type": "text", "multiline": true },
-      { "slug": "domain", "type": "text", "title": { "en": "Domain", "fa": "حوزه" }, "multiline": true },
-      { "slug": "category", "type": "text", "multiline": true },
+      { "slug": "name", "maxLength": 256 },
+      { "slug": "display-name", "multiline": true },
+      { "slug": "description", "multiline": true },
+      { "slug": "domain", "title": { "en": "Domain", "fa": "حوزه" }, "multiline": true },
+      { "slug": "category", "multiline": true },
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
       { "slug": "sort-order", "type": "number" }
     ],
@@ -39,12 +39,7 @@
         ],
         "buttonsWidth": 200,
         "width": 160,
-        "columns": [
-          { "key": "name", "header": { "en": "Role", "fa": "نقش" }, "width": 260 },
-          { "key": "displayName", "header": { "en": "Display name", "fa": "نام نمایشی" }, "width": 240 },
-          "domain",
-          "category"
-        ],
+        "columns": [{ "key": "name", "header": { "en": "Role", "fa": "نقش" }, "width": 260 }, { "key": "displayName", "width": 240 }, "domain", "category"],
         "args": { "id": "navigation-visibility", "idField": "name", "viewsKey": null }
       }
     },

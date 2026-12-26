@@ -15,7 +15,7 @@
         "columns": [
           { "key": "tagNumber", "width": 140 },
           { "key": "name", "width": 220 },
-          { "key": "area", "width": 110, "header": { "en": "Area", "fa": "ناحیه" } },
+          { "key": "area", "width": 110 },
           { "key": "disciplineName", "width": 130, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "key": "hasDocuments", "header": { "en": "Documents", "fa": "مدارک" }, "type": "bool" },
           { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "VDR" }, "type": "bool" },

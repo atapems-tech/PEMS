@@ -46,15 +46,15 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "precision": 18, "scale": 3, "required": true },
-      { "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" }, "precision": 18, "scale": 3 },
-      { "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" }, "precision": 18, "scale": 3 },
-      { "slug": "hold-quantity", "type": "decimal", "title": { "fa": "معلق", "en": "Hold" }, "precision": 18, "scale": 3 },
+      { "scale": 3, "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "required": true },
+      { "scale": 3, "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" } },
+      { "scale": 3, "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" } },
+      { "scale": 3, "slug": "hold-quantity", "type": "decimal", "title": { "fa": "معلق", "en": "Hold" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "notes", "type": "text", "multiline": true },
-      { "slug": "rejection-action", "type": "text", "title": { "fa": "تصمیم رد", "en": "Rejection action" }, "maxLength": 20 },
-      { "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" }, "precision": 18, "scale": 3 },
-      { "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" }, "precision": 18, "scale": 3 },
+      { "slug": "notes", "multiline": true },
+      { "slug": "rejection-action", "title": { "fa": "تصمیم رد", "en": "Rejection action" }, "maxLength": 20 },
+      { "scale": 3, "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" } },
+      { "scale": 3, "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" } },
       { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
       {
         "slug": "storage-location",
@@ -64,11 +64,11 @@
         "targetLabel": "Code",
         "labelWith": "model"
       },
-      { "slug": "hold-resolved-by", "type": "text", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
-      { "slug": "hold-resolution-notes", "type": "text", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
+      { "slug": "hold-resolved-by", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
+      { "slug": "hold-resolution-notes", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
       { "slug": "order-line", "type": "lookup", "title": { "en": "Order line", "fa": "ردیف سفارش" }, "target": "warehouse.order-line" },
       { "slug": "rejection-decided-at", "type": "datetime", "title": { "en": "Rejection decided at", "fa": "زمان تصمیم درباره‌ی ردشده" } },
-      { "slug": "rejection-decided-by", "type": "text", "title": { "en": "Rejection decided by", "fa": "تصمیم‌گیرنده درباره‌ی ردشده" }, "maxLength": 256 }
+      { "slug": "rejection-decided-by", "title": { "en": "Rejection decided by", "fa": "تصمیم‌گیرنده درباره‌ی ردشده" }, "maxLength": 256 }
     ],
     "rules": {
       "validation": [
@@ -125,7 +125,7 @@
           "accepted",
           "rejected",
           { "key": "hold", "width": 90 },
-          { "key": "unit", "width": 70, "header": null },
+          { "key": "unit", "width": 70 },
           { "key": "rejectionAction", "header": { "en": "Rejection decision", "fa": "تصمیم رد" }, "width": 140 },
           { "key": "holdResolution", "header": { "en": "Hold resolved (accepted / rejected)", "fa": "رفع تعلیق (پذیرفته / ردشده)" }, "width": 180 }
         ],
@@ -175,7 +175,7 @@
       "irn-osd-osd": {
         "title": { "en": "Over, short and damaged report of a receipt", "fa": "گزارش مازاد، کسری و آسیب‌دیده‌ی رسید" },
         "table": "data-grid",
-        "settings": { "pageSize": 50, "height": 480 },
+        "settings": { "pageSize": 50 },
         "columns": [
           { "key": "poLineNo", "header": { "en": "PO line", "fa": "ردیف سفارش" }, "width": 100, "type": "number" },
           { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 140 },
@@ -184,7 +184,7 @@
           { "key": "thisReceipt", "header": { "en": "This receipt", "fa": "این رسید" }, "width": 100 },
           { "key": "over", "header": { "en": "Over", "fa": "اضافه" }, "type": "number" },
           { "key": "short", "header": { "en": "Short", "fa": "کسری" }, "type": "number" },
-          { "key": "accepted", "header": { "en": "Accepted", "fa": "پذیرفته" }, "width": 90, "type": "number" },
+          { "key": "accepted", "width": 90, "type": "number" },
           { "key": "rejected", "header": { "en": "Rejected / damaged", "fa": "ردشده / آسیب‌دیده" }, "width": 140, "type": "number" },
           { "key": "hold", "header": { "en": "Hold", "fa": "معلق" }, "type": "number" },
           { "key": "action", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 120 },

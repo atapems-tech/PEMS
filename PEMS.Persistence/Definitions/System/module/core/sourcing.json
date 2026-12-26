@@ -65,6 +65,14 @@
             { "name": "Supply.FinanceGuarantee", "title": { "fa": "کارشناس مالی ضمانت‌نامه‌ها", "en": "Finance officer for guarantees" } }
           ],
           "grants": [
+            { "permission": "Supply.Admin", "roles": ["Supply.ProcessOwner", "Admin"] },
+            { "roles": ["Supply.ProcessOwner", "Supply.Manager"], "permissions": ["Supply.Approve", "Supply.Suppliers"] },
+            { "permission": "Supply.Evaluate", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Evaluator"] },
+            { "permission": "Supply.Expedite", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Expeditor"] },
+            { "permission": "Supply.Guarantee", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer", "Supply.FinanceGuarantee"] },
+            { "permission": "Supply.Plan", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Planner"] },
+            { "permission": "Supply.Route", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer"] },
+            { "permission": "Supply.Tender", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer", "Supply.Committee"] },
             {
               "permission": "Supply.View",
               "roles": [
@@ -77,16 +85,7 @@
                 "Supply.Evaluator",
                 "Supply.FinanceGuarantee"
               ]
-            },
-            { "permission": "Supply.Evaluate", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Evaluator"] },
-            { "permission": "Supply.Suppliers", "roles": ["Supply.ProcessOwner", "Supply.Manager"] },
-            { "permission": "Supply.Route", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer"] },
-            { "permission": "Supply.Tender", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer", "Supply.Committee"] },
-            { "permission": "Supply.Approve", "roles": ["Supply.ProcessOwner", "Supply.Manager"] },
-            { "permission": "Supply.Guarantee", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Buyer", "Supply.FinanceGuarantee"] },
-            { "permission": "Supply.Expedite", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Expeditor"] },
-            { "permission": "Supply.Plan", "roles": ["Supply.ProcessOwner", "Supply.Manager", "Supply.Planner"] },
-            { "permission": "Supply.Admin", "roles": ["Supply.ProcessOwner", "Admin"] }
+            }
           ]
         }
       }

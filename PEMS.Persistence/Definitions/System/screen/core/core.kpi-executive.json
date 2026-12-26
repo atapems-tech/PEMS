@@ -6,7 +6,7 @@
   "title": { "en": "Executive KPI dashboard", "fa": "داشبورد مدیریتی KPI" },
   "description": { "en": "KPI tiles against targets, with a form to change a target (page definition)", "fa": "شاخص‌ها نسبت به هدف و فرم تغییر هدف (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "kpi-executive", "origin": { "kind": "page", "key": "kpi-executive" } },
+    "screen": { "module": "core", "slug": "kpi-executive" },
     "pages": {
       "kpi-executive": {
         "parts": {
@@ -14,9 +14,8 @@
             {
               "id": "title",
               "blocks": [
-                { "type": "heading", "level": 5, "text": { "en": "Executive KPI Dashboard", "fa": "داشبورد مدیریتی شاخص‌ها (KPI)" } },
+                { "level": 5, "text": { "en": "Executive KPI Dashboard", "fa": "داشبورد مدیریتی شاخص‌ها (KPI)" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Only indicators that PEMS actually records are shown. Where there is not enough data a tile says so instead of showing zero; categories PEMS has no data for are listed at the bottom.",
@@ -25,20 +24,17 @@
                 }
               ]
             },
-            { "id": "links", "blocks": [{ "type": "link", "href": "/p/kpi", "text": { "en": "Maintenance & cost KPIs", "fa": "شاخص‌های نگهداری و هزینه" } }] },
+            { "id": "links", "blocks": [{ "href": "/p/kpi", "text": { "en": "Maintenance & cost KPIs", "fa": "شاخص‌های نگهداری و هزینه" } }] },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "kpi-executive-filters",
-                "resetUrl": "/p/kpi-executive",
-                "fields": [
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              }
+              "filters": [
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "inputId": "kpi-executive-filters",
+              "resetUrl": "/p/kpi-executive"
             },
-            { "id": "h-tiles", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Status against targets", "fa": "وضعیت نسبت به هدف" } }] },
+            { "id": "h-tiles", "blocks": [{ "level": 6, "text": { "en": "Status against targets", "fa": "وضعیت نسبت به هدف" } }] },
             {
               "id": "overview",
               "component": "kpi-tile",
@@ -63,7 +59,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Cost", "fa": "Cost" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "Cost" } }]
             },
             {
               "id": "tiles-cost",
@@ -87,7 +83,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Maintenance", "fa": "Maintenance" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Maintenance", "fa": "Maintenance" } }]
             },
             {
               "id": "tiles-maintenance",
@@ -111,7 +107,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Reliability", "fa": "Reliability" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "Reliability" } }]
             },
             {
               "id": "tiles-reliability",
@@ -135,7 +131,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Equipment", "fa": "Equipment" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "Equipment" } }]
             },
             {
               "id": "tiles-equipment",
@@ -159,7 +155,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Inventory", "fa": "Inventory" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "Inventory" } }]
             },
             {
               "id": "tiles-inventory",
@@ -183,7 +179,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Production", "fa": "Production" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Production", "fa": "Production" } }]
             },
             {
               "id": "tiles-production",
@@ -207,7 +203,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents", "fa": "Documents" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "Documents" } }]
             },
             {
               "id": "tiles-documents",
@@ -222,7 +218,7 @@
                 }
               }
             },
-            { "id": "h-equipment-by-status", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" } }] },
+            { "id": "h-equipment-by-status", "blocks": [{ "level": 6, "text": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" } }] },
             {
               "id": "chart-equipment-by-status",
               "component": "def:entity-chart",
@@ -234,7 +230,7 @@
                 "ariaLabel": { "en": "Equipment by status", "fa": "تجهیزات بر اساس وضعیت" }
               }
             },
-            { "id": "h-top-cost", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزها" } }] },
+            { "id": "h-top-cost", "blocks": [{ "level": 6, "text": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزها" } }] },
             {
               "id": "chart-top-equipment-by-cost",
               "component": "def:entity-chart",
@@ -248,21 +244,16 @@
             },
             {
               "id": "kpi-breakdown",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 300, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "kpi-breakdown",
-                "url": "/d/kpi-breakdown-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                "idField": "name",
-                "columns": [{ "field": "section", "width": 240 }, { "key": "name", "width": 300 }, { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 }]
-              }
+              "grid": "/d/kpi-breakdown-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "settings": { "pageSize": 50, "height": 300 },
+              "idField": "name",
+              "columns": [{ "field": "section", "width": 240 }, { "key": "name", "width": 300 }, { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 }]
             },
             {
               "id": "not-tracked",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Not tracked in PEMS yet", "fa": "هنوز در PEMS ردیابی نمی‌شود" } },
+                { "level": 6, "text": { "en": "Not tracked in PEMS yet", "fa": "هنوز در PEMS ردیابی نمی‌شود" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "The KPI framework lists these, but PEMS has no data source for them, so they are not shown with sample values.",
@@ -309,36 +300,31 @@
             {
               "id": "targets-title",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Edit targets", "fa": "ویرایش اهداف" } },
+                { "level": 6, "text": { "en": "Edit targets", "fa": "ویرایش اهداف" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Clear the target to remove it. 'Near target' marks values that miss the target but pass this threshold.",
                     "fa": "برای حذف هدف، آن را خالی بگذارید. «نزدیک به هدف» مقادیری است که هدف را برآورده نمی‌کنند اما از این آستانه عبور کرده‌اند."
                   }
                 },
-                { "type": "link", "href": "/f/kpi-target", "text": { "en": "Change a target", "fa": "تغییر هدف" } }
+                { "href": "/f/kpi-target", "text": { "en": "Change a target", "fa": "تغییر هدف" } }
               ]
             },
             {
               "id": "kpi-targets",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 460, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "kpi-targets",
-                "url": "/d/kpi-targets-grid",
-                "idField": "key",
-                "columns": [
-                  { "key": "key", "header": { "en": "KPI", "fa": "شاخص" }, "width": 220 },
-                  { "field": "section", "width": 140 },
-                  { "key": "direction", "header": { "en": "Better when", "fa": "بهتر وقتی" }, "width": 140 },
-                  { "key": "unit", "width": 90 },
-                  { "field": "target", "width": 100 },
-                  { "key": "warn", "header": { "en": "Near target", "fa": "نزدیک به هدف" }, "width": 100 },
-                  { "field": "source", "width": 100 }
-                ]
-              }
+              "grid": "/d/kpi-targets-grid",
+              "settings": { "pageSize": 50, "height": 460 },
+              "idField": "key",
+              "columns": [
+                { "key": "key", "header": { "en": "KPI", "fa": "شاخص" }, "width": 220 },
+                "section",
+                { "key": "direction", "header": { "en": "Better when", "fa": "بهتر وقتی" } },
+                { "key": "unit", "width": 90 },
+                { "field": "target", "width": 100 },
+                { "key": "warn", "header": { "en": "Near target", "fa": "نزدیک به هدف" }, "width": 100 },
+                { "field": "source", "width": 100 }
+              ]
             }
           ]
         },
@@ -450,7 +436,6 @@
       "kpi-breakdown-grid": {
         "title": { "en": "Executive KPI breakdown", "fa": "ریز داشبورد مدیریتی" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-chart-equipment-by-status",
           "permission": "Reliability.View",
@@ -888,7 +873,6 @@
       "kpi-chart-equipment-by-status": {
         "title": { "en": "KPI chart: Equipment by status", "fa": "نمودار KPI: تجهیزات بر اساس وضعیت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-equipment-status",
           "permission": "Reliability.View",
@@ -903,7 +887,6 @@
       "kpi-chart-top-equipment-by-cost": {
         "title": { "en": "KPI chart: Top equipment by cost", "fa": "نمودار KPI: پرهزینه‌ترین تجهیزات" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-period",
           "permission": "Reliability.View",
@@ -928,7 +911,6 @@
       "kpi-document-totals": {
         "title": { "en": "Active engineering documents: all, under review and rejected", "fa": "مدارک مهندسی فعال: همه، در حال بررسی و ردشده" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.item",
           "permission": "Reliability.View",
@@ -954,7 +936,6 @@
       "kpi-downtime-totals": {
         "title": { "en": "Production downtime of a period: events and hours", "fa": "توقف تولید یک بازه: تعداد و ساعت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-downtime-events",
           "permission": "Reliability.View",
@@ -971,7 +952,6 @@
       "kpi-equipment-status": {
         "title": { "en": "Active equipment by status", "fa": "تجهیزات فعال به تفکیک وضعیت" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment",
           "permission": "Reliability.View",
@@ -984,7 +964,6 @@
       "kpi-equipment-total": {
         "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": { "recordType": "assets.equipment", "permission": "Reliability.View", "where": { "is-active": true }, "measures": [{ "name": "equipment", "fn": "count" }] }
       },
       "kpi-overview-grid": {
@@ -1059,7 +1038,6 @@
       "kpi-period-totals": {
         "title": { "en": "The figures of the executive KPIs of a period", "fa": "ارقام شاخص‌های مدیریتی یک بازه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-period",
           "permission": "Reliability.View",
@@ -1147,7 +1125,6 @@
       "kpi-production-finished-totals": {
         "title": { "en": "Production orders finished in a period: all, planned and on time", "fa": "سفارش‌های تولید پایان‌یافته: همه، دارای برنامه و به‌موقع" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-production-finished",
           "permission": "Reliability.View",
@@ -1170,7 +1147,6 @@
       "kpi-production-totals": {
         "title": { "en": "Production orders and the open ones past their planned finish", "fa": "سفارش‌های تولید و سفارش‌های باز گذشته از پایان برنامه‌ای" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "production.order",
           "permission": "Reliability.View",
@@ -1188,7 +1164,6 @@
       "kpi-status-counts": {
         "title": { "en": "How many executive KPIs have each status", "fa": "تعداد شاخص‌های مدیریتی در هر وضعیت" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-tiles-grid",
           "permission": "Reliability.View",
@@ -1212,7 +1187,6 @@
       "kpi-stock-items": {
         "title": { "en": "Stock on hand by material", "fa": "موجودی به تفکیک کالا" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "warehouse.stock",
           "permission": "Reliability.View",
@@ -1231,7 +1205,6 @@
       "kpi-stock-totals": {
         "title": { "en": "Materials in stock, low and out of stock", "fa": "کالاهای موجود، رو به اتمام و ناموجود" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-stock-items",
           "permission": "Reliability.View",
@@ -1273,7 +1246,6 @@
       "kpi-targets-effective": {
         "title": { "en": "The target in force of every KPI", "fa": "هدف جاری هر شاخص" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-catalog",
           "permission": "Reliability.View",
@@ -1299,7 +1271,6 @@
       "kpi-targets-grid": {
         "title": { "en": "KPI targets", "fa": "اهداف شاخص‌ها" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-targets-effective",
           "permission": "Reliability.View",
@@ -1544,7 +1515,6 @@
       "kpi-tiles-grid": {
         "title": { "en": "Executive KPI tiles", "fa": "شاخص‌های داشبورد مدیریتی" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-tile-values",
           "permission": "Reliability.View",

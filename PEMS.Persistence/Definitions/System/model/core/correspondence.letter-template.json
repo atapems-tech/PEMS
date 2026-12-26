@@ -82,8 +82,8 @@
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
-                { "type": "link", "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
+                { "href": "/f/letter-template", "text": { "en": "New template", "fa": "قالب جدید" } },
+                { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
             {
@@ -246,7 +246,6 @@
               "id": "note",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Preview with sample values (not the data of a real letter): it shows what the tokens become when the template is used.",
@@ -268,7 +267,7 @@
                 { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
               ]
             },
-            { "id": "edit", "blocks": [{ "type": "link", "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
+            { "id": "edit", "blocks": [{ "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
           ]
         },
         "reads": {

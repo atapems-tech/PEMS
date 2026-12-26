@@ -45,13 +45,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "order-number",
-        "type": "text",
-        "title": { "fa": "شماره سفارش", "en": "Order number" },
-        "maxLength": 50,
-        "numbering": "PRO-{yyyy}-{counter:ProductionOrder:{yyyy}:4}"
-      },
+      { "slug": "order-number", "title": { "fa": "شماره سفارش", "en": "Order number" }, "maxLength": 50, "numbering": "PRO-{yyyy}-{counter:ProductionOrder:{yyyy}:4}" },
       {
         "slug": "material",
         "type": "lookup",
@@ -105,9 +99,9 @@
         "targetLabel": "LastName",
         "labelWith": "model"
       },
-      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true },
-      { "slug": "cancellation-reason", "type": "text", "maxLength": 1000 },
-      { "slug": "hold-reason", "type": "text", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 }
+      { "slug": "notes", "maxLength": 1000, "multiline": true },
+      { "slug": "cancellation-reason", "maxLength": 1000 },
+      { "slug": "hold-reason", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 }
     ],
     "rules": {
       "validation": [
@@ -159,8 +153,8 @@
           { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
           { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
           { "key": "uom", "width": 70 },
-          { "key": "status", "width": 110, "header": null },
-          { "key": "workCenter", "header": { "en": "Work center", "fa": "مرکز کار" } },
+          { "key": "status", "width": 110 },
+          { "key": "workCenter" },
           { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
           { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
           { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
@@ -173,23 +167,19 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-order-filters",
-                "resetUrl": "/p/production-orders",
-                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }, { "name": "search", "kind": "text", "value": "{{params.search}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/production.order.status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/production.order.status.options" }, { "name": "search", "kind": "text" }],
+              "inputId": "production-order-filters",
+              "resetUrl": "/p/production-orders"
             },
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
-                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
-                { "type": "link", "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
-                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
+                { "href": "/f/production-order-create", "text": { "en": "New production order", "fa": "سفارش تولید جدید" } },
+                { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/production-products", "text": { "en": "Products", "fa": "محصولات تولیدی" } },
+                { "href": "/p/production-work-centers", "text": { "en": "Work centers", "fa": "مراکز کار" } },
+                { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
               ]
             },
             { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
@@ -245,7 +235,7 @@
       "production-schedule-schedule": {
         "title": { "en": "Master production schedule", "fa": "برنامه زمان‌بندی تولید (MPS)" },
         "table": "data-grid",
-        "settings": { "pageSize": 25, "height": 480 },
+        "settings": { "pageSize": 25 },
         "columns": [
           { "key": "orderNumber", "header": { "en": "Order", "fa": "سفارش" }, "width": 130 },
           { "key": "materialCode", "header": { "en": "Material", "fa": "کد ماده" }, "width": 130 },
@@ -255,7 +245,7 @@
           { "key": "uomCode", "header": { "en": "Unit", "fa": "واحد" }, "width": 70 },
           { "key": "plannedStartDate", "header": { "en": "Start", "fa": "شروع" }, "type": "date" },
           { "key": "plannedFinishDate", "header": { "en": "Finish", "fa": "پایان" }, "type": "date" },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "scheduleHealth", "header": { "en": "Health", "fa": "سلامت برنامه" }, "width": 110 }
         ],
         "width": 120,
@@ -273,11 +263,10 @@
           { "key": "materialDescription", "header": { "en": "Description", "fa": "شرح" }, "width": 240 },
           { "key": "plannedQuantity", "header": { "en": "Planned", "fa": "برنامه" }, "width": 100 },
           { "key": "uom", "width": 70 },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "workCenter", "width": 120 },
           { "key": "runCount", "header": { "en": "Runs", "fa": "اجراها" }, "width": 80, "type": "number" }
         ],
-        "width": 140,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "orders", "idField": "productionOrderId" },
@@ -332,8 +321,8 @@
           { "key": "requiredQuantity", "header": { "en": "Required", "fa": "مورد نیاز" }, "type": "number" },
           { "key": "availableQuantity", "header": { "en": "Available", "fa": "موجود آزاد" }, "type": "number" },
           { "key": "shortageQuantity", "header": { "en": "Shortage", "fa": "کسری" }, "type": "number" },
-          { "key": "isCritical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 80, "type": "boolean" },
-          { "key": "status", "header": null }
+          { "key": "isCritical", "width": 80, "type": "boolean" },
+          { "key": "status" }
         ],
         "width": 110,
         "args": { "id": "order-shortage", "idField": "materialCode" },
@@ -620,31 +609,22 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-schedule-filters",
-                "resetUrl": "/p/production-schedule",
-                "fields": [
-                  { "name": "from", "label": "From (YYYY-MM-DD)", "kind": "text", "value": "{{params.from}}" },
-                  { "name": "to", "label": "To (YYYY-MM-DD)", "kind": "text", "value": "{{params.to}}" }
-                ]
-              }
+              "filters": [{ "name": "from", "label": "From (YYYY-MM-DD)", "kind": "text" }, { "name": "to", "label": "To (YYYY-MM-DD)", "kind": "text" }],
+              "inputId": "production-schedule-filters",
+              "resetUrl": "/p/production-schedule"
             },
             {
               "id": "nav",
               "blocks": [
-                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
-                { "type": "link", "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
+                { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "href": "/p/production-oee", "text": { "en": "OEE Analytics", "fa": "تحلیل OEE" } }
               ]
             },
-            { "id": "h-load", "blocks": [{ "type": "heading", "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
+            { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
             { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" } },
-            {
-              "id": "h-mps",
-              "blocks": [{ "type": "heading", "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }]
-            },
+            { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
             {
               "id": "schedule",
               "component": "def:production-schedule-schedule",

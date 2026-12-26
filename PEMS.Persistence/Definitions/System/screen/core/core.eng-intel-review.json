@@ -6,10 +6,9 @@
   "title": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
   "description": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
   "payload": {
-    "screen": { "module": "core", "slug": "eng-intel-review", "origin": { "kind": "page", "key": "eng-intel-review" } },
+    "screen": { "module": "core", "slug": "eng-intel-review" },
     "pages": {
       "eng-intel-review": {
-        "title": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
         "parts": {
           "content": [
             {
@@ -25,103 +24,111 @@
               "fields": [
                 { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
                 "title",
-                { "key": "stage", "label": { "en": "Stage", "fa": "مرحله" } },
+                "stage",
                 "status",
                 { "key": "aiStatus", "label": { "en": "AI", "fa": "هوش مصنوعی" } }
               ]
             },
-            {
-              "id": "open",
-              "blocks": [{ "type": "link", "href": "/EngineeringDocuments/Details/{{params.id|url}}", "text": { "en": "Open the document", "fa": "باز کردن مدرک" } }]
-            },
-            { "id": "h-stages", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow stage", "fa": "مرحله گردش" } }] },
+            { "id": "open", "blocks": [{ "href": "/EngineeringDocuments/Details/{{params.id|url}}", "text": { "en": "Open the document", "fa": "باز کردن مدرک" } }] },
+            { "id": "h-stages", "blocks": [{ "level": 6, "text": { "en": "Workflow stage", "fa": "مرحله گردش" } }] },
             {
               "id": "stages",
               "table": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
               "columns": [
-                { "key": "stage", "width": 220, "header": { "en": "Stage", "fa": "مرحله" } },
-                { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } }
-              ],
-              "buttons": [
+                { "field": "stage", "width": 220 },
+                { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } },
                 {
-                  "key": "set",
-                  "url": "/f/eng-intel-advance-stage?documentId={{params.id}}&newStage={id}",
-                  "showWhen": "row.current == false",
-                  "label": { "en": "Set", "fa": "تنظیم" }
+                  "width": 200,
+                  "actions": [
+                    {
+                      "key": "set",
+                      "url": "/f/eng-intel-advance-stage?documentId={{params.id}}&newStage={id}",
+                      "showWhen": "row.current == false",
+                      "label": { "en": "Set", "fa": "تنظیم" }
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 200
+              ]
             },
-            { "id": "h-class", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "AI classification suggestions", "fa": "پیشنهادهای طبقه‌بندی هوشمند" } }] },
+            { "id": "h-class", "blocks": [{ "level": 6, "text": { "en": "AI classification suggestions", "fa": "پیشنهادهای طبقه‌بندی هوشمند" } }] },
             {
               "id": "classifications",
               "table": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
               "columns": [
-                { "key": "confidenceText", "width": 110, "header": { "en": "Confidence", "fa": "اطمینان" } },
+                { "field": "confidenceText", "width": 110 },
                 { "field": "statusText", "width": 110 },
                 { "key": "discipline", "width": 120 },
                 { "key": "vendor", "width": 160 },
                 { "key": "mr", "width": 120, "header": { "en": "Mr", "fa": "MR" } },
-                { "key": "revision", "width": 90, "header": { "en": "Revision", "fa": "ویرایش" } },
-                { "key": "purpose", "width": 120, "header": { "en": "Purpose", "fa": "هدف" } },
-                { "key": "type", "width": 140 }
-              ],
-              "buttons": [
+                { "field": "revision", "width": 90 },
+                { "field": "purpose", "width": 120 },
+                { "key": "type" },
                 {
-                  "key": "approve",
-                  "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
-                  "showWhen": "row.canReview == true"
-                },
-                {
-                  "key": "reject",
-                  "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
-                  "showWhen": "row.canReview == true",
-                  "tone": "danger"
+                  "width": 300,
+                  "actions": [
+                    {
+                      "key": "approve",
+                      "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
+                      "showWhen": "row.canReview == true"
+                    },
+                    {
+                      "key": "reject",
+                      "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
+                      "showWhen": "row.canReview == true",
+                      "tone": "danger"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 300
+              ]
             },
-            { "id": "h-tags", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط تجهیز" } }] },
+            { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط تجهیز" } }] },
             {
               "id": "tags",
               "table": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
               "columns": [
                 { "field": "tagNumber", "width": 160 },
-                { "key": "source", "width": 120, "header": { "en": "Source", "fa": "منبع" } },
+                { "field": "source", "width": 120 },
                 { "key": "status", "width": 110 },
-                { "key": "confidenceText", "width": 100, "header": { "en": "Confidence", "fa": "اطمینان" } }
-              ],
-              "buttons": [
-                { "key": "approve", "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}", "showWhen": "row.canReview == true" },
-                { "key": "reject", "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}", "showWhen": "row.canReview == true", "tone": "danger" }
+                { "field": "confidenceText", "width": 100 },
+                {
+                  "width": 260,
+                  "actions": [
+                    { "key": "approve", "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}", "showWhen": "row.canReview == true" },
+                    {
+                      "key": "reject",
+                      "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
+                      "showWhen": "row.canReview == true",
+                      "tone": "danger"
+                    }
+                  ]
+                }
               ]
             },
-            { "id": "h-comments", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }] },
+            { "id": "h-comments", "blocks": [{ "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }] },
             {
               "id": "comments",
               "table": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
               "columns": [
-                { "key": "comment", "width": 320, "header": { "en": "Comment", "fa": "نظر" } },
-                { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
-                { "key": "raised", "width": 140, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
-                { "key": "status", "width": 140 },
-                { "key": "response", "width": 260, "header": { "en": "Response", "fa": "پاسخ" } }
-              ],
-              "buttons": [
-                { "key": "status", "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" } },
+                { "field": "comment", "width": 320 },
+                { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+                { "key": "raised", "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+                { "key": "status" },
+                { "field": "response", "width": 260 },
                 {
-                  "key": "respond",
-                  "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
-                  "showWhen": "row.canRespond == true",
-                  "label": { "en": "Respond", "fa": "پاسخ" }
+                  "width": 300,
+                  "actions": [
+                    { "key": "status", "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" } },
+                    {
+                      "key": "respond",
+                      "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
+                      "showWhen": "row.canRespond == true",
+                      "label": { "en": "Respond", "fa": "پاسخ" }
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 300
+              ]
             },
-            {
-              "id": "add",
-              "blocks": [{ "type": "link", "href": "/f/eng-intel-add-comment?documentId={{params.id|url}}", "text": { "en": "Add a comment", "fa": "افزودن نظر" } }]
-            }
+            { "id": "add", "blocks": [{ "href": "/f/eng-intel-add-comment?documentId={{params.id|url}}", "text": { "en": "Add a comment", "fa": "افزودن نظر" } }] }
           ]
         },
         "layout": "detail-page",
@@ -160,7 +167,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "commentText", "label": { "en": "New comment", "fa": "نظر جدید" }, "required": true }
         ]
       },
@@ -189,7 +196,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "newStage", "label": { "en": "Stage", "fa": "مرحله" }, "required": true, "hidden": true }
         ]
       },
@@ -316,8 +323,8 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true },
           { "name": "applyDiscipline", "kind": "checkbox", "label": { "en": "Apply the discipline", "fa": "اعمال دیسیپلین" } },
           { "name": "applyVendor", "kind": "checkbox", "label": { "en": "Apply the vendor", "fa": "اعمال فروشنده" } },
           { "name": "applyMR", "kind": "checkbox", "label": { "en": "Apply the related MR", "fa": "اعمال MR مرتبط" } },
@@ -344,7 +351,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       },
@@ -358,8 +365,8 @@
           "steps": [{ "handler": "record.update", "recordType": "vdr.comment", "id": "field:commentId", "writes": ["action-status"], "gate": "engCreate" }]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
           {
             "name": "actionStatus",
             "kind": "select",
@@ -397,9 +404,9 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment", "fa": "نظر" }, "required": true, "hidden": true },
-          { "name": "responseText", "label": { "en": "Response", "fa": "پاسخ" }, "required": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "commentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "responseText", "required": true }
         ]
       },
       "eng-intel-reject-classification": {
@@ -423,8 +430,8 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "classificationId", "kind": "number", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "required": true, "hidden": true }
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
+          { "name": "classificationId", "kind": "number", "required": true, "hidden": true }
         ]
       },
       "eng-intel-reject-tag-link": {
@@ -446,7 +453,7 @@
           ]
         },
         "fields": [
-          { "name": "documentId", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "name": "documentId", "kind": "number", "required": true, "hidden": true },
           { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
         ]
       }

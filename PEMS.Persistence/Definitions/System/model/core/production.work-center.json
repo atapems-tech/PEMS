@@ -52,15 +52,7 @@
         "args": { "url": "/d/production-work-centers-list?q={{params.search|url}}", "idField": "productionWorkCenterId" },
         "parts": {
           "content": [
-            {
-              "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-work-center-filters",
-                "resetUrl": "/p/production-work-centers",
-                "fields": [{ "name": "search", "kind": "text", "value": "{{params.search}}" }]
-              }
-            },
+            { "id": "filters", "filters": [{ "name": "search", "kind": "text" }], "inputId": "production-work-center-filters", "resetUrl": "/p/production-work-centers" },
             {
               "id": "actions",
               "blocks": [

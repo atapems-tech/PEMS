@@ -22,10 +22,10 @@
     },
     "fields": [
       { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
-      { "slug": "step-key", "type": "text", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50, "required": true },
+      { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50, "required": true },
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": 0 },
-      { "slug": "status", "type": "text", "maxLength": 20, "default": "Pending" },
-      { "slug": "skip-reason", "type": "text", "title": { "fa": "دلیل رد شدن", "en": "Skip reason" }, "maxLength": 200 },
+      { "slug": "status", "maxLength": 20, "default": "Pending" },
+      { "slug": "skip-reason", "title": { "fa": "دلیل رد شدن", "en": "Skip reason" }, "maxLength": 200 },
       {
         "slug": "assigned-employee",
         "type": "lookup",

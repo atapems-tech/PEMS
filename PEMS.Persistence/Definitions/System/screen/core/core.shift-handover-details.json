@@ -16,22 +16,20 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "shift-handover-record",
-                "fields": [
-                  "shiftLabel",
-                  { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                  { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
-                  { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
-                  "status",
-                  "notes",
-                  { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
-                  { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
-                  { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } }
+              "record": "/d/shift-handover-head",
+              "inputId": "shift-handover-record",
+              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } },
+              "fields": [
+                "shiftLabel",
+                { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
+                { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
+                { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },
+                "status",
+                "notes",
+                { "key": "preparedDate", "label": { "en": "Prepared", "fa": "آماده" }, "type": "date" },
+                { "key": "acknowledgedDate", "label": { "en": "Acknowledged", "fa": "تأیید" }, "type": "date" },
+                { "key": "completedDate", "label": { "en": "Completed", "fa": "نهایی" }, "type": "date" }
+              ]
             },
             {
               "id": "actions",

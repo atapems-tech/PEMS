@@ -17,7 +17,7 @@
     },
     "fields": [
       { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "required": true },
-      { "slug": "alarm-tag", "type": "text", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
+      { "slug": "alarm-tag", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
       {
         "slug": "alarm-type",
         "type": "choice",
@@ -31,10 +31,10 @@
         "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }, { "slug": "critical", "value": "Critical" }],
         "required": true
       },
-      { "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" }, "precision": 18, "scale": 4 },
-      { "slug": "unit", "type": "text", "maxLength": 50 },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true },
-      { "slug": "action", "type": "text", "maxLength": 2000, "multiline": true }
+      { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
+      { "slug": "unit", "maxLength": 50 },
+      { "slug": "description", "maxLength": 2000, "multiline": true },
+      { "slug": "action", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
@@ -45,11 +45,11 @@
           { "key": "alarmId", "header": { "en": "Alarm id", "fa": "شناسه آلارم" }, "width": 90, "type": "number" },
           { "key": "alarmTag", "width": 130 },
           "alarmType",
-          { "key": "priority", "header": null },
+          { "key": "priority" },
           { "key": "setPoint", "type": null },
-          { "key": "unit", "width": 80, "header": null },
+          { "key": "unit", "width": 80 },
           { "key": "action", "width": 160 },
-          { "key": "description", "width": 240, "header": null }
+          { "key": "description", "width": 240 }
         ],
         "width": 100,
         "buttons": [{ "key": "cause-effect", "url": "/f/instrument-add-cause-effect?alarmId={alarmId}", "label": { "en": "Add a cause and effect", "fa": "افزودن علت و معلول" } }],

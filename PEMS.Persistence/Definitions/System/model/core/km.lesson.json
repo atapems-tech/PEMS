@@ -26,8 +26,7 @@
           "unitFa": "unit-fa",
           "followUpOwner": "follow-up-owner"
         }
-      },
-      "origin": { "kind": "model", "key": "km.lesson", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      }
     },
     "menu": {
       "links": [
@@ -36,27 +35,13 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "LL-{seq:4}" },
-      {
-        "slug": "subject",
-        "type": "text",
-        "title": { "fa": "موضوع (۵ تا ۷ کلمه)", "en": "Subject (5 to 7 words)" },
-        "maxLength": 120,
-        "required": true,
-        "twin": "subject-fa"
-      },
-      {
-        "slug": "subject-fa",
-        "type": "text",
-        "title": { "fa": "موضوع (۵ تا ۷ کلمه) (فارسی)", "en": "Subject (5 to 7 words) (Persian)" },
-        "maxLength": 120,
-        "required": true
-      },
-      { "slug": "experience", "type": "text", "title": { "fa": "تجربه", "en": "Experience" }, "multiline": true, "required": true, "twin": "experience-fa" },
-      { "slug": "experience-fa", "type": "text", "title": { "fa": "تجربه (فارسی)", "en": "Experience (Persian)" }, "multiline": true, "required": true },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "LL-{seq:4}" },
+      { "slug": "subject", "title": { "fa": "موضوع (۵ تا ۷ کلمه)", "en": "Subject (5 to 7 words)" }, "maxLength": 120, "required": true, "twin": "subject-fa" },
+      { "slug": "subject-fa", "title": { "fa": "موضوع (۵ تا ۷ کلمه) (فارسی)", "en": "Subject (5 to 7 words) (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "experience", "title": { "fa": "تجربه", "en": "Experience" }, "multiline": true, "required": true, "twin": "experience-fa" },
+      { "slug": "experience-fa", "title": { "fa": "تجربه (فارسی)", "en": "Experience (Persian)" }, "multiline": true, "required": true },
       {
         "slug": "lesson",
-        "type": "text",
         "title": { "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود)", "en": "Lesson (when it applies, how to apply it)" },
         "multiline": true,
         "required": true,
@@ -64,15 +49,12 @@
       },
       {
         "slug": "lesson-fa",
-        "type": "text",
         "title": { "fa": "درس‌آموخته (کجا کاربرد دارد و چگونه به کار رود) (فارسی)", "en": "Lesson (when it applies, how to apply it) (Persian)" },
         "multiline": true,
         "required": true
       },
       {
         "slug": "kind",
-        "type": "text",
-        "title": { "fa": "نوع", "en": "Kind" },
         "required": true,
         "maxLength": 40,
         "twin": "kind-fa",
@@ -81,10 +63,9 @@
           { "slug": "problem", "value": "Problem", "title": { "fa": "مسئله", "en": "Problem" } }
         ]
       },
-      { "slug": "kind-fa", "type": "text", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices.kind.fa" },
+      { "slug": "kind-fa", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices.kind.fa" },
       {
         "slug": "source-kind",
-        "type": "text",
         "title": { "fa": "منبع", "en": "Source" },
         "required": true,
         "maxLength": 40,
@@ -102,7 +83,7 @@
           { "slug": "session", "value": "Session", "title": { "fa": "جلسه‌ی اشتراک", "en": "Sharing session" } }
         ]
       },
-      { "slug": "source-kind-fa", "type": "text", "maxLength": 60, "title": { "fa": "منبع (فارسی)", "en": "Source (Persian)" }, "formula": "choices['source-kind'].fa" },
+      { "slug": "source-kind-fa", "maxLength": 60, "title": { "fa": "منبع (فارسی)", "en": "Source (Persian)" }, "formula": "choices['source-kind'].fa" },
       { "slug": "is-group", "type": "bool", "title": { "fa": "ثبت گروهی", "en": "Group record" } },
       {
         "slug": "impact",
@@ -139,7 +120,6 @@
       },
       {
         "slug": "speed",
-        "type": "text",
         "title": { "fa": "سرعت پیاده‌سازی", "en": "Implementation speed" },
         "maxLength": 40,
         "twin": "speed-fa",
@@ -149,16 +129,10 @@
           { "slug": "long", "value": "Long", "title": { "fa": "بلندمدت", "en": "Long" } }
         ]
       },
-      {
-        "slug": "speed-fa",
-        "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "سرعت پیاده‌سازی (فارسی)", "en": "Implementation speed (Persian)" },
-        "formula": "choices.speed.fa"
-      },
+      { "slug": "speed-fa", "maxLength": 60, "title": { "fa": "سرعت پیاده‌سازی (فارسی)", "en": "Implementation speed (Persian)" }, "formula": "choices.speed.fa" },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
-      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
-      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "unit", "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "follow-up-owner", "type": "user", "title": { "fa": "مسئول پیگیری (نام کاربری)", "en": "Follow-up owner (user name)" } },
       { "slug": "status", "type": "status" }
     ],
@@ -173,10 +147,10 @@
         "title": { "fa": "ارزیابی خبرگان درس‌آموخته‌ها", "en": "Expert review of lessons" },
         "description": { "fa": "درس‌آموخته‌های قابل امتیازدهی، بدون نام ثبت‌کننده.", "en": "Lessons to score, without their author." },
         "columns": [
-          { "key": "code", "width": 120, "header": null },
+          { "key": "code", "width": 120 },
           { "key": "subject", "header": { "fa": "موضوع", "en": "Subject" }, "width": 280 },
           { "key": "kind", "width": 130 },
-          { "key": "sourceKind", "width": 140 },
+          { "key": "sourceKind" },
           { "key": "rank", "header": { "fa": "رتبه", "en": "Rank" }, "width": 90 },
           { "key": "categoryLabel", "header": { "fa": "دسته", "en": "Category" }, "width": 200 }
         ],
@@ -200,7 +174,7 @@
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
         "description": { "fa": "درس‌آموخته‌ها (مدیریت دانش).", "en": "Lessons learned (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           { "key": "subject", "width": 220 },
           "kind",
           "sourceKind",
@@ -210,9 +184,9 @@
           { "key": "rank", "width": 120 },
           "speed",
           { "key": "categoryLabel", "width": 200 },
-          { "key": "unit", "header": null },
+          { "key": "unit" },
           "followUpOwner",
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,
@@ -292,7 +266,6 @@
     },
     "detail": {
       "km-lesson-view": {
-        "title": { "fa": "درس‌آموخته", "en": "Lesson learned" },
         "description": { "fa": "جزئیات درس‌آموخته همراه با ردیف‌های آن.", "en": "Details of a lesson learned with its rows." },
         "parts": {
           "content": [
@@ -326,9 +299,9 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/km-lesson/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/f/km-lesson-score", "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" } },
-                { "type": "link", "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/km-lesson/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-lesson-score", "text": { "fa": "افزودن امتیاز خبره", "en": "Add an expert score" } },
+                { "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
@@ -337,10 +310,9 @@
               "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
               "columns": [
                 { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
-                { "key": "comment", "header": { "fa": "نظر", "en": "Comment" }, "width": 150 }
-              ],
-              "buttons": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }],
-              "buttonsWidth": 140
+                { "field": "comment", "width": 150 },
+                { "actions": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }] }
+              ]
             }
           ]
         },

@@ -25,39 +25,19 @@
             },
             {
               "id": "strategy-bulk-filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "strategy-bulk-filters",
-                "resetUrl": "/p/strategy-bulk-assign",
-                "fields": [
-                  { "name": "strategyId", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "select", "value": "{{params.strategyId}}" },
-                  { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "value": "{{params.classId}}" },
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}" },
-                  { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "kind": "select", "value": "{{params.equipmentType}}" },
-                  { "name": "plant", "label": { "en": "Plant", "fa": "کارخانه" }, "kind": "select", "value": "{{params.plant}}" },
-                  { "name": "area", "kind": "select", "value": "{{params.area}}" },
-                  { "name": "unit", "kind": "select", "value": "{{params.unit}}" },
-                  { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "شامل تگ" }, "kind": "text", "value": "{{params.tagSearch}}" },
-                  {
-                    "name": "tagList",
-                    "label": { "en": "Tag list (comma or line separated)", "fa": "فهرست تگ‌ها (با ویرگول یا خط جدید)" },
-                    "kind": "text",
-                    "value": "{{params.tagList}}"
-                  }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "strategyId", "source": "/d/strategy-strategies-opts", "valueField": "value" },
-                  { "field": "classId", "source": "/d/strategy-bulk-classes", "valueField": "value" },
-                  { "field": "disciplineId", "source": "/d/letter-compose-disciplines-opts", "valueField": "value" },
-                  { "field": "equipmentType", "source": "/d/strategy-bulk-types", "valueField": "value" },
-                  { "field": "plant", "source": "/d/strategy-bulk-plants", "valueField": "value" },
-                  { "field": "area", "source": "/d/strategy-bulk-areas", "valueField": "value" },
-                  { "field": "unit", "source": "/d/strategy-bulk-units", "valueField": "value" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                { "name": "strategyId", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "select", "source": "/d/strategy-strategies-opts" },
+                { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "source": "/d/strategy-bulk-classes" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/letter-compose-disciplines-opts" },
+                { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "kind": "select", "source": "/d/strategy-bulk-types" },
+                { "name": "plant", "label": { "en": "Plant", "fa": "کارخانه" }, "kind": "select", "source": "/d/strategy-bulk-plants" },
+                { "name": "area", "kind": "select", "source": "/d/strategy-bulk-areas" },
+                { "name": "unit", "kind": "select", "source": "/d/strategy-bulk-units" },
+                { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "شامل تگ" }, "kind": "text" },
+                { "name": "tagList", "label": { "en": "Tag list (comma or line separated)", "fa": "فهرست تگ‌ها (با ویرگول یا خط جدید)" }, "kind": "text" }
+              ],
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/strategy-bulk-assign"
             },
             {
               "id": "list",
@@ -97,7 +77,6 @@
       "strategy-bulk-areas": {
         "title": { "en": "Areas", "fa": "نواحی" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.functional-location",
           "permission": "MaintenanceStrategy.Approve",
@@ -109,7 +88,6 @@
       "strategy-bulk-plants": {
         "title": { "en": "Plants", "fa": "کارخانه‌ها" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.functional-location",
           "permission": "MaintenanceStrategy.Approve",
@@ -121,7 +99,6 @@
       "strategy-bulk-types": {
         "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment",
           "permission": "MaintenanceStrategy.Approve",
@@ -134,7 +111,6 @@
       "strategy-bulk-units": {
         "title": { "en": "Units", "fa": "واحدها" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.functional-location",
           "permission": "MaintenanceStrategy.Approve",
@@ -146,7 +122,6 @@
       "strategy-candidates": {
         "title": { "en": "Candidate equipment", "fa": "تجهیزات نامزد" },
         "permission": "MaintenanceStrategy.Approve",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "strategy-tag-fit",
           "args": { "strategyId": "param:strategyId?" },

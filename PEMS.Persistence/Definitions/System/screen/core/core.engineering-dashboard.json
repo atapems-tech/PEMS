@@ -6,15 +6,10 @@
   "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
   "description": { "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)", "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "engineering-dashboard", "origin": { "kind": "page", "key": "engineering-dashboard" } },
+    "screen": { "module": "core", "slug": "engineering-dashboard" },
     "menu": { "in": "sec.eng", "order": 10, "key": "eng.dashboard", "icon": "bi-speedometer2", "permission": "EngineeringDocuments.View" },
     "pages": {
       "engineering-dashboard": {
-        "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
-        "description": {
-          "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
-          "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
-        },
         "parts": {
           "content": [
             {
@@ -27,7 +22,7 @@
               "inputId": "eng-dash-filters",
               "resetUrl": "/p/engineering-dashboard"
             },
-            { "id": "h-summary", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Executive Summary", "fa": "خلاصه مدیریتی" } }] },
+            { "id": "h-summary", "blocks": [{ "level": 6, "text": { "en": "Executive Summary", "fa": "خلاصه مدیریتی" } }] },
             {
               "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
               "tiles": [
@@ -79,9 +74,8 @@
             {
               "id": "h-quality",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Quality & Review", "fa": "کیفیت و بازبینی" } },
+                { "level": 6, "text": { "en": "Quality & Review", "fa": "کیفیت و بازبینی" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Percentage of documents whose earliest review cycle was approved without rejection.",
@@ -103,7 +97,7 @@
                 { "id": "t-approved-rate", "value": "approvedRate", "label": { "en": "Approved rate", "fa": "نرخ تأیید" }, "icon": "bi-percent" }
               ]
             },
-            { "id": "h-rejected", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" } }] },
+            { "id": "h-rejected", "blocks": [{ "level": 6, "text": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" } }] },
             {
               "id": "most-rejected",
               "grid": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
@@ -116,17 +110,15 @@
                 { "key": "status", "width": 130 },
                 { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
                 { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 }
-              ],
-              "buttons": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }],
-              "buttonsWidth": 110
+                { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
+                { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+              ]
             },
             {
               "id": "h-revision",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Revision & Resubmission Pressure", "fa": "فشار رویژن و ارسال مجدد" } },
+                { "level": 6, "text": { "en": "Revision & Resubmission Pressure", "fa": "فشار رویژن و ارسال مجدد" } },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Documents with the most revisions beyond the initial issue (Rev 00).",
@@ -142,29 +134,25 @@
             },
             {
               "id": "mdr-link",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}",
-                  "text": { "en": "View all in MDR", "fa": "مشاهده‌ی همه در MDR" }
-                }
-              ]
+              "blocks": [{ "href": "/p/eng-docs?minRevisionCount={{params.minRevisionCount|url}}", "text": { "en": "View all in MDR", "fa": "مشاهده‌ی همه در MDR" } }]
             },
-            { "id": "h-attention", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Management attention queue", "fa": "صف توجه مدیریت" } }] },
+            { "id": "h-attention", "blocks": [{ "level": 6, "text": { "en": "Management attention queue", "fa": "صف توجه مدیریت" } }] },
             {
               "id": "attention",
-              "like": "most-rejected",
               "grid": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "documentId",
               "columns": [
                 { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
                 { "key": "discipline", "width": 160 },
                 { "key": "reason", "width": 200 },
-                { "key": "severity", "header": { "en": "Severity", "fa": "شدت" }, "width": 110 },
+                { "field": "severity", "width": 110 },
                 { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" }
+                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
               ]
             },
-            { "id": "h-risk", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" } }] },
+            { "id": "h-risk", "blocks": [{ "level": 6, "text": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" } }] },
             {
               "id": "discipline-risk",
               "grid": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
@@ -174,7 +162,7 @@
                 { "key": "discipline", "width": 220 },
                 { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
                 { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" }, "width": 140 },
+                { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" } },
                 { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
               ]
             }

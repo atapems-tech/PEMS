@@ -15,12 +15,11 @@
         "columns": { "projectId": "project", "dueDate": "due-date" },
         "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-standardizations", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.standardization", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "project", "type": "lookup", "required": true, "target": "productivity.project" },
-      { "slug": "action", "type": "text", "maxLength": 300, "required": true },
+      { "slug": "action", "maxLength": 300, "required": true },
       { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },
       {

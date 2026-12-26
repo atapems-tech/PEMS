@@ -39,14 +39,10 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "navvis-user-filters",
-                "resetUrl": "/p/navigation-visibility-user",
-                "fields": [{ "name": "userId", "kind": "select", "value": "{{params.userId}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "userId", "source": "/d/users-grid", "valueField": "id", "labelField": "userName" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [{ "name": "userId", "kind": "select", "source": "/d/users-grid", "valueField": "id", "labelField": "userName" }],
+              "inputId": "navvis-user-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/navigation-visibility-user"
             },
             {
               "id": "list",

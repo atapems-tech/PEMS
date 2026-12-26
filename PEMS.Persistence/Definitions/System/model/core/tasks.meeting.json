@@ -76,7 +76,7 @@
         "layout": "detail-page",
         "parts": {
           "content": [
-            { "id": "new", "blocks": [{ "type": "link", "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
+            { "id": "new", "blocks": [{ "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
             {
               "id": "meetings",
               "grid": "/d/meeting-list",
@@ -230,14 +230,10 @@
             {
               "id": "actions",
               "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}",
-                  "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" }
-                },
-                { "type": "link", "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" } },
-                { "type": "link", "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
-                { "type": "link", "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/meeting-update-minutes/{{params.id}}?meetingId={{params.id}}", "text": { "en": "Minutes and status", "fa": "صورتجلسه و وضعیت" } },
+                { "href": "/f/meeting-add-attendee?meeting={{params.id}}", "text": { "en": "Add an attendee", "fa": "افزودن شرکت‌کننده" } },
+                { "href": "/f/meeting-add-action-item?relatedId={{params.id}}", "text": { "en": "Add an action item", "fa": "افزودن اقدام" } },
+                { "href": "/p/meetings", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             {

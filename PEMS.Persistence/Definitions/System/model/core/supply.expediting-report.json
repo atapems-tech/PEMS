@@ -183,7 +183,6 @@
       "supply-stats-expediting": {
         "title": { "fa": "پیشرفت پیگیری", "en": "Expediting progress" },
         "description": null,
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "progress", "fn": "avg", "field": "weighted-progress" }, { "name": "delay", "fn": "avg", "field": "delay-days" }]
       }
     }

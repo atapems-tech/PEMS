@@ -26,16 +26,16 @@
       }
     },
     "fields": [
-      { "slug": "part-number", "type": "text", "title": { "en": "Part number", "fa": "شماره قطعه" }, "multiline": true, "required": true },
-      { "slug": "part-name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
-      { "slug": "manufacturer", "type": "text", "multiline": true },
-      { "slug": "storage-location", "type": "text", "title": { "en": "Storage location", "fa": "محل نگهداری" }, "multiline": true },
+      { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" }, "multiline": true, "required": true },
+      { "slug": "part-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
+      { "slug": "manufacturer", "multiline": true },
+      { "slug": "storage-location", "title": { "en": "Storage location", "fa": "محل نگهداری" }, "multiline": true },
       { "slug": "quantity-on-hand", "type": "decimal", "title": { "en": "Quantity on hand", "fa": "موجودی" }, "default": 0 },
       { "slug": "reorder-point", "type": "decimal", "title": { "en": "Reorder point", "fa": "نقطه سفارش" } },
-      { "slug": "description", "type": "text", "multiline": true },
-      { "slug": "min-stock-level", "type": "decimal", "title": { "en": "Minimum stock level", "fa": "حداقل موجودی" }, "precision": 18, "scale": 2 },
-      { "slug": "model", "type": "text", "multiline": true },
-      { "slug": "unit", "type": "text", "multiline": true }
+      { "slug": "description", "multiline": true },
+      { "slug": "min-stock-level", "type": "decimal", "title": { "en": "Minimum stock level", "fa": "حداقل موجودی" } },
+      { "slug": "model", "multiline": true },
+      { "slug": "unit", "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
     "list": {
@@ -47,7 +47,7 @@
           { "key": "partName", "width": 240 },
           "manufacturer",
           { "key": "model", "width": 140 },
-          { "key": "unit", "width": 90, "header": null },
+          { "key": "unit", "width": 90 },
           { "key": "quantityOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110 },
           { "key": "minStockLevel", "header": { "en": "Minimum", "fa": "حداقل" }, "width": 100 },
           { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "width": 120 },
@@ -99,7 +99,7 @@
           { "key": "partName", "width": 240 },
           "manufacturer",
           { "key": "model", "width": 140 },
-          { "key": "unit", "width": 90, "header": null },
+          { "key": "unit", "width": 90 },
           { "key": "quantityOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110 },
           { "key": "minStockLevel", "header": { "en": "Minimum", "fa": "حداقل" }, "width": 100 },
           { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "width": 120 },
@@ -126,17 +126,7 @@
         "rows": {
           "title": { "en": "Spare parts rows", "fa": "ردیف‌های قطعات یدکی" },
           "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
-          "fields": ["part-number", "part-name", "manufacturer", "model", "unit", "quantity-on-hand", "min-stock-level", "reorder-point", "storage-location"],
-          "as": {
-            "partNumber": "part-number",
-            "partName": "part-name",
-            "quantityOnHand": "quantity-on-hand",
-            "minStockLevel": "min-stock-level",
-            "reorderPoint": "reorder-point",
-            "storageLocation": "storage-location",
-            "sparePartId": "id"
-          },
-          "search": ["part-number", "part-name", "manufacturer", "storage-location"],
+          "like": "spare-parts-low-stock-grid",
           "where": { "is-active": true }
         }
       }

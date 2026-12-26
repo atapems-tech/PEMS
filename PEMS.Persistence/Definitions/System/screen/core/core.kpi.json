@@ -20,15 +20,12 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "kpi-filters",
-                "resetUrl": "/p/kpi",
-                "fields": [
-                  { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date", "value": "{{params.fromDate}}" },
-                  { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date", "value": "{{params.toDate}}" }
-                ]
-              }
+              "filters": [
+                { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
+                { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
+              ],
+              "inputId": "kpi-filters",
+              "resetUrl": "/p/kpi"
             },
             { "id": "h-cost", "blocks": [{ "level": 6, "text": { "en": "Cost KPIs", "fa": "شاخص‌های هزینه" } }] },
             {
@@ -360,7 +357,6 @@
       "kpi-backlog-hours": {
         "title": { "en": "Planned hours of the open work orders", "fa": "ساعت برنامه‌ای دستور کارهای باز" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.order-skill",
           "permission": "Reliability.View",
@@ -382,7 +378,6 @@
       "kpi-backlog-totals": {
         "title": { "en": "Open work orders: count, overdue and age", "fa": "دستور کارهای باز: تعداد، معوق و عمر" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-backlog-orders",
           "permission": "Reliability.View",
@@ -401,7 +396,6 @@
       "kpi-cost-by-location": {
         "title": { "en": "Maintenance cost by functional location", "fa": "هزینه نگهداری به تفکیک محل عملکردی" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-equipment",
           "permission": "Reliability.View",
@@ -427,7 +421,6 @@
       "kpi-cost-by-type": {
         "title": { "en": "Maintenance cost by maintenance type", "fa": "هزینه نگهداری به تفکیک نوع نگهداری" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-order-types",
           "permission": "Reliability.View",
@@ -444,7 +437,6 @@
       "kpi-cost-equipment": {
         "title": { "en": "Maintenance cost by equipment", "fa": "هزینه نگهداری به تفکیک تجهیز" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.maintenance-history",
           "permission": "Reliability.View",
@@ -456,7 +448,6 @@
       "kpi-cost-order-types": {
         "title": { "en": "Maintenance and contractor cost by work order type", "fa": "هزینه نگهداری و پیمانکار به تفکیک نوع دستور کار" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-orders",
           "permission": "Reliability.View",
@@ -479,7 +470,6 @@
       "kpi-cost-orders": {
         "title": { "en": "Maintenance cost by work order", "fa": "هزینه نگهداری به تفکیک دستور کار" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.maintenance-history",
           "permission": "Reliability.View",
@@ -491,7 +481,6 @@
       "kpi-cost-parts": {
         "title": { "en": "Contractor and corrective cost of a period", "fa": "هزینه پیمانکار و هزینه اصلاحی یک بازه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-order-types",
           "permission": "Reliability.View",
@@ -552,7 +541,6 @@
       "kpi-cost-top": {
         "title": { "en": "The ten equipment with the highest maintenance cost", "fa": "ده تجهیز با بیشترین هزینه نگهداری" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.maintenance-history",
           "permission": "Reliability.View",
@@ -567,7 +555,6 @@
       "kpi-cost-totals": {
         "title": { "en": "Maintenance cost of a period", "fa": "هزینه نگهداری یک بازه" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.maintenance-history",
           "permission": "Reliability.View",
@@ -714,7 +701,6 @@
       "kpi-dashboard-top-equipment": {
         "title": { "en": "Top equipment by maintenance cost", "fa": "تجهیزات پرهزینه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-top",
           "permission": "Reliability.View",
@@ -726,7 +712,6 @@
       "kpi-labor-totals": {
         "title": { "en": "Labor cost of the maintenance of a period", "fa": "هزینه نیروی کار نگهداری یک بازه" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.work-order-labor",
           "permission": "Reliability.View",
@@ -765,7 +750,6 @@
       "kpi-material-totals": {
         "title": { "en": "Material cost of the maintenance of a period", "fa": "هزینه مواد نگهداری یک بازه" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.spare-usage",
           "permission": "Reliability.View",
@@ -785,7 +769,6 @@
       "kpi-order-totals": {
         "title": { "en": "Work orders created in a period", "fa": "دستور کارهای ایجادشده در یک بازه" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.work-order",
           "permission": "Reliability.View",
@@ -802,7 +785,6 @@
       "kpi-plan-totals": {
         "title": { "en": "Preventive maintenance plans: active and overdue", "fa": "برنامه‌های PM: فعال و معوق" },
         "permission": "Reliability.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "work.pm-plan",
           "permission": "Reliability.View",
@@ -850,7 +832,6 @@
       "kpi-work-totals": {
         "title": { "en": "Cost and maintenance figures of a period", "fa": "ارقام هزینه و نگهداری یک بازه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "kpi-cost-totals",
           "permission": "Reliability.View",

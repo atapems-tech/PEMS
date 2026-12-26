@@ -16,26 +16,22 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "change-set-filters",
-                "resetUrl": "/p/change-sets",
-                "fields": [
-                  { "name": "id", "label": { "en": "Change set", "fa": "بستهٔ تغییر" }, "kind": "text", "value": "{{params.id}}" },
-                  {
-                    "name": "section",
-                    "label": { "en": "Check section", "fa": "بخش بررسی" },
-                    "kind": "select",
-                    "value": "{{params.section}}",
-                    "options": [
-                      { "value": "validation", "label": { "en": "Validation", "fa": "اعتبارسنجی" } },
-                      { "value": "impact", "label": { "en": "Impact", "fa": "اثر" } },
-                      { "value": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
-                      { "value": "sql", "label": { "en": "Planned SQL", "fa": "SQL برنامه‌ریزی‌شده" } }
-                    ]
-                  }
-                ]
-              }
+              "filters": [
+                { "name": "id", "label": { "en": "Change set", "fa": "بستهٔ تغییر" }, "kind": "text" },
+                {
+                  "name": "section",
+                  "label": { "en": "Check section", "fa": "بخش بررسی" },
+                  "kind": "select",
+                  "options": [
+                    { "value": "validation", "label": { "en": "Validation", "fa": "اعتبارسنجی" } },
+                    { "value": "impact", "label": { "en": "Impact", "fa": "اثر" } },
+                    { "value": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
+                    { "value": "sql", "label": { "en": "Planned SQL", "fa": "SQL برنامه‌ریزی‌شده" } }
+                  ]
+                }
+              ],
+              "inputId": "change-set-filters",
+              "resetUrl": "/p/change-sets"
             },
             {
               "id": "ready",
@@ -112,30 +108,27 @@
             { "id": "items-title", "blocks": [{ "level": 6, "text": { "en": "Definitions in the set", "fa": "تعریف‌های بسته" } }] },
             {
               "id": "items",
-              "component": "data-grid",
-              "settings": { "height": 320, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "change-set-items",
-                "url": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}",
-                "idField": "itemId",
-                "columns": [
-                  { "field": "kind", "width": 100 },
-                  { "field": "key", "width": 240 },
-                  { "field": "version", "width": 90, "type": "number" },
-                  { "field": "statusText", "width": 120, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
-                  { "key": "summary", "header": { "en": "Change", "fa": "تغییر" }, "width": 260 },
-                  { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 130 },
-                  { "key": "createdAt", "header": { "en": "Saved", "fa": "ذخیره" }, "width": 160, "type": "datetime" },
-                  {
-                    "width": 200,
-                    "actions": [
-                      { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "{raw.previewUrl}" },
-                      { "key": "edit", "url": "{raw.editUrl}" },
-                      { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "{raw.historyUrl}" }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/change-set-items-grid?f.id=eq:{{params.id|url}}",
+              "inputId": "change-set-items",
+              "settings": { "height": 320 },
+              "idField": "itemId",
+              "columns": [
+                { "field": "kind", "width": 100 },
+                { "field": "key", "width": 240 },
+                { "field": "version", "width": 90, "type": "number" },
+                { "field": "statusText", "width": 120, "type": "badge", "toneField": "status", "tones": { "open": "info", "draft": "info" } },
+                { "key": "summary", "header": { "en": "Change", "fa": "تغییر" }, "width": 260 },
+                { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": 130 },
+                { "key": "createdAt", "header": { "en": "Saved", "fa": "ذخیره" }, "width": 160, "type": "datetime" },
+                {
+                  "width": 200,
+                  "actions": [
+                    { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "{raw.previewUrl}" },
+                    { "key": "edit", "url": "{raw.editUrl}" },
+                    { "key": "history", "label": { "en": "History", "fa": "تاریخچه" }, "url": "{raw.historyUrl}" }
+                  ]
+                }
+              ]
             },
             {
               "id": "check-title",
@@ -143,31 +136,25 @@
             },
             {
               "id": "check",
-              "component": "data-grid",
-              "settings": { "pageSize": 200, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "change-set-check",
-                "url": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}",
-                "idField": "n",
-                "columns": [
-                  { "field": "sectionText", "width": 130 },
-                  { "key": "item", "header": { "en": "Definition", "fa": "تعریف" }, "width": 220 },
-                  {
-                    "key": "severityText",
-                    "header": { "en": "Result", "fa": "نتیجه" },
-                    "width": 130,
-                    "type": "badge",
-                    "toneField": "severity",
-                    "tones": { "ok": "success", "info": "info", "warning": "warning", "blocked": "danger" }
-                  },
-                  { "key": "message", "header": { "en": "Finding", "fa": "یافته" }, "width": 420 },
-                  { "key": "sql", "header": { "en": "SQL", "fa": "SQL" }, "width": 420 },
-                  {
-                    "width": 120,
-                    "actions": [{ "key": "open-link", "label": { "en": "Open", "fa": "باز کردن" }, "url": "{raw.link}", "showWhen": "row.hasLink == true" }]
-                  }
-                ]
-              }
+              "grid": "/d/change-set-check-grid?f.id=eq:{{params.id|url}}&f.section=eq:{{params.section|url}}",
+              "inputId": "change-set-check",
+              "settings": { "pageSize": 200 },
+              "idField": "n",
+              "columns": [
+                { "field": "sectionText", "width": 130 },
+                { "key": "item", "header": { "en": "Definition", "fa": "تعریف" }, "width": 220 },
+                {
+                  "key": "severityText",
+                  "header": { "en": "Result", "fa": "نتیجه" },
+                  "width": 130,
+                  "type": "badge",
+                  "toneField": "severity",
+                  "tones": { "ok": "success", "info": "info", "warning": "warning", "blocked": "danger" }
+                },
+                { "key": "message", "header": { "en": "Finding", "fa": "یافته" }, "width": 420 },
+                { "key": "sql", "header": { "en": "SQL", "fa": "SQL" }, "width": 420 },
+                { "width": 120, "actions": [{ "key": "open-link", "label": { "en": "Open", "fa": "باز کردن" }, "url": "{raw.link}", "showWhen": "row.hasLink == true" }] }
+              ]
             }
           ]
         },

@@ -404,7 +404,6 @@
       "work-order-materials": {
         "title": { "en": "Work order required materials", "fa": "مواد موردنیاز دستورکار" },
         "permission": "WorkOrder.View",
-        "provider": "rows-pipeline",
         "source": "work-order-material-rows",
         "args": { "id": "param:id" },
         "stages": [
@@ -439,7 +438,6 @@
       "work-order-intake": {
         "title": { "en": "Warehouse intake of a work order", "fa": "دریافت انبار دستورکار" },
         "permission": "WorkOrder.View",
-        "provider": "rows-pipeline",
         "source": "work-order-intake-lines",
         "args": { "id": "param:id" },
         "stages": [

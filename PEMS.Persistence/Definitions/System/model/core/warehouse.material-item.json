@@ -39,10 +39,10 @@
       }
     },
     "fields": [
-      { "slug": "material-code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 100 },
-      { "slug": "material-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "multiline": true },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "required": true, "multiline": true },
-      { "slug": "long-description", "type": "text", "title": { "fa": "شرح کامل", "en": "Long description" }, "multiline": true },
+      { "slug": "material-code", "title": { "fa": "کد", "en": "Code" }, "maxLength": 100 },
+      { "slug": "material-type", "title": { "fa": "نوع", "en": "Type" }, "multiline": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "required": true, "multiline": true },
+      { "slug": "long-description", "title": { "fa": "شرح کامل", "en": "Long description" }, "multiline": true },
       {
         "slug": "category",
         "type": "lookup",
@@ -54,12 +54,12 @@
       { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "manufacturer", "type": "text", "multiline": true },
-      { "slug": "manufacturer-part-number", "type": "text", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
-      { "slug": "specification", "type": "text", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
-      { "slug": "model", "type": "text", "multiline": true },
-      { "slug": "size", "type": "text", "multiline": true },
-      { "slug": "material-grade", "type": "text", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
+      { "slug": "manufacturer", "multiline": true },
+      { "slug": "manufacturer-part-number", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
+      { "slug": "specification", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
+      { "slug": "model", "multiline": true },
+      { "slug": "size", "multiline": true },
+      { "slug": "material-grade", "title": { "fa": "گرید", "en": "Grade" }, "multiline": true },
       { "slug": "is-serialized", "type": "bool", "title": { "fa": "سریال‌دار", "en": "Serialized" } },
       { "slug": "is-batch-controlled", "type": "bool", "title": { "fa": "کنترل بچ", "en": "Batch controlled" } },
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
@@ -111,43 +111,39 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "material-filters",
-                "resetUrl": "/p/material-items",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  {
-                    "name": "categoryId",
-                    "label": { "en": "Category", "fa": "دسته‌بندی" },
-                    "kind": "select",
-                    "value": "{{params.categoryId}}",
-                    "options": [],
-                    "allText": { "en": "All categories", "fa": "همه‌ی گروه‌ها" }
-                  },
-                  {
-                    "name": "lowStockOnly",
-                    "label": { "en": "Low stock only", "fa": "فقط کم‌موجودی" },
-                    "kind": "select",
-                    "value": "{{params.lowStockOnly}}",
-                    "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
-                  },
-                  {
-                    "name": "criticalOnly",
-                    "label": { "en": "Critical only", "fa": "فقط بحرانی" },
-                    "kind": "select",
-                    "value": "{{params.criticalOnly}}",
-                    "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
-                  }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "categoryId", "source": "/d/material-item-categories-filter", "valueField": "materialCategoryId", "labelField": "name" }] }
+              "filters": [
+                { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                {
+                  "name": "categoryId",
+                  "label": { "en": "Category", "fa": "دسته‌بندی" },
+                  "kind": "select",
+                  "options": [],
+                  "allText": { "en": "All categories", "fa": "همه‌ی گروه‌ها" },
+                  "source": "/d/material-item-categories-filter",
+                  "valueField": "materialCategoryId",
+                  "labelField": "name"
+                },
+                {
+                  "name": "lowStockOnly",
+                  "label": { "en": "Low stock only", "fa": "فقط کم‌موجودی" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                },
+                {
+                  "name": "criticalOnly",
+                  "label": { "en": "Critical only", "fa": "فقط بحرانی" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
+              ],
+              "inputId": "material-filters",
+              "resetUrl": "/p/material-items"
             },
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/material-item", "text": { "en": "New material", "fa": "ماده‌ی جدید" } },
-                { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                { "href": "/f/material-item", "text": { "en": "New material", "fa": "ماده‌ی جدید" } },
+                { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
             { "id": "materials", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }

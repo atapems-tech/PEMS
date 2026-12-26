@@ -119,8 +119,8 @@
                 "url": "/d/services.kitchen-inspection-line.inspection-conformity",
                 "idField": "result",
                 "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" } },
-                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                  { "key": "result" },
+                  { "key": "items", "width": 90, "type": "number" },
                   { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -135,8 +135,8 @@
                 "url": "/d/services.accommodation-inspection-line.accommodation-conformity",
                 "idField": "result",
                 "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" } },
-                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                  { "key": "result" },
+                  { "key": "items", "width": 90, "type": "number" },
                   { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -215,10 +215,10 @@
                 "url": "/d/services.sport-activity-plan.sport-by-activity?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" }, "width": 120 },
+                  { "key": "activity", "width": 120 },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 90, "type": "number" },
                   { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 90, "type": "number" },
-                  { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 110, "type": "number" }
+                  { "key": "cost", "width": 110, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -231,10 +231,7 @@
                 "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
                 "url": "/d/services.flight-request.flights-by-result?f.flight-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
                 "idField": "result",
-                "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 120 },
-                  { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 90, "type": "number" }
-                ],
+                "columns": [{ "key": "result", "width": 120 }, { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 90, "type": "number" }],
                 "density": "compact"
               }
             }

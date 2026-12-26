@@ -22,8 +22,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "required": true, "maxLength": 50, "normalize": ["trim"] },
-      { "slug": "name", "type": "text", "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "code", "required": true, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "name", "required": true, "maxLength": 150, "normalize": ["trim"] },
       {
         "slug": "maintenance-group",
         "type": "lookup",
@@ -34,7 +34,6 @@
       { "slug": "parent-team", "type": "lookup", "title": { "en": "Parent team", "fa": "تیم بالادست" }, "target": "organization.team", "tree": true, "maxDepth": 50 },
       {
         "slug": "node-kind",
-        "type": "text",
         "title": { "en": "Kind", "fa": "نوع" },
         "choices": [
           { "slug": "team", "value": "Team", "title": { "fa": "تیم", "en": "Team" } },
@@ -46,7 +45,7 @@
         "maxLength": 50,
         "normalize": ["trim"]
       },
-      { "slug": "shift", "type": "text", "maxLength": 100 },
+      { "slug": "shift", "maxLength": 100 },
       {
         "slug": "supervisor",
         "type": "lookup",
@@ -75,13 +74,13 @@
         "layout": "detail-page",
         "permission": "Team.View",
         "columns": [
-          { "key": "code", "width": 110, "header": null },
+          { "key": "code", "width": 110 },
           { "key": "name", "header": { "en": "Team", "fa": "تیم" }, "width": 220 },
-          { "key": "group", "header": { "en": "Group", "fa": "گروه" } },
+          { "key": "group" },
           { "key": "discipline", "width": 160 },
           { "key": "shift", "width": 120 },
           "supervisor",
-          { "key": "members", "header": { "en": "Members", "fa": "اعضا" }, "width": 100, "type": "number" }
+          { "key": "members", "width": 100, "type": "number" }
         ],
         "width": 180,
         "buttons": [{ "key": "open", "url": "/p/team-details?teamId={id}" }],
@@ -89,8 +88,8 @@
         "args": { "idField": "teamId" },
         "parts": {
           "content": [
-            { "id": "add", "blocks": [{ "type": "link", "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
-            { "id": "chart", "blocks": [{ "type": "link", "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+            { "id": "add", "blocks": [{ "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
+            { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
             { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -294,24 +293,13 @@
       },
       "team-sub-nodes-base": {
         "title": { "en": "Sub-teams, all rows", "fa": "زیرتیم‌ها، همه‌ی ردیف‌ها" },
-        "permission": "Team.View",
+        "like": "team-profile",
         "fields": ["code", "name", "node-kind", "supervisor"],
         "where": { "parent-team": "param:teamId" },
         "sort": ["id"],
-        "gate": "scope",
         "as": { "teamId": "id", "kind": "node-kind", "supervisor": "supervisorName" },
         "lookups": { "supervisorName": "supervisor.{FirstName} {LastName}" },
-        "counts": [
-          { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
-          { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
-          {
-            "name": "vacantPositions",
-            "recordType": "organization.position",
-            "parent": "team",
-            "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
-            "everyRow": true
-          }
-        ]
+        "limit": null
       },
       "team-sub-nodes": {
         "title": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" },

@@ -31,14 +31,10 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "navvis-role-filters",
-                "resetUrl": "/p/navigation-visibility-role",
-                "fields": [{ "name": "roleName", "kind": "select", "value": "{{params.roleName}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "roleName", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [{ "name": "roleName", "kind": "select", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }],
+              "inputId": "navvis-role-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/navigation-visibility-role"
             },
             {
               "id": "list",

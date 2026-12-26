@@ -9,12 +9,12 @@
     "en": "One row per module with its published definition; the module's SQL schema is named by its slug."
   },
   "payload": {
-    "model": { "module": "admin", "slug": "module", "titleField": "slug", "origin": { "kind": "model", "key": "admin.module", "props": ["titleField", "fields", "indexes"] } },
+    "model": { "module": "admin", "slug": "module", "titleField": "slug" },
     "storage": { "indexes": [{ "fields": ["slug"], "unique": true }] },
     "fields": [
-      { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
-      { "slug": "title", "type": "text", "maxLength": 1000, "required": true },
+      { "slug": "slug", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
+      { "slug": "module", "maxLength": 60, "required": true },
+      { "slug": "title", "maxLength": 1000, "required": true },
       {
         "slug": "origin",
         "type": "choice",
@@ -22,11 +22,11 @@
         "choices": [{ "slug": "system", "title": { "fa": "سیستم", "en": "System" } }, { "slug": "customer", "title": { "fa": "مشتری", "en": "Customer" } }]
       },
       { "slug": "is-customized", "type": "bool", "title": { "fa": "سفارشی‌شده", "en": "Customized" } },
-      { "slug": "payload", "type": "text", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
+      { "slug": "payload", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
       { "slug": "version", "type": "number", "required": true },
       { "slug": "order", "type": "number" },
       { "slug": "is-enabled", "type": "bool" },
-      { "slug": "license", "type": "text", "title": { "fa": "کلید مجوز", "en": "Licence key" }, "maxLength": 100 }
+      { "slug": "license", "title": { "fa": "کلید مجوز", "en": "Licence key" }, "maxLength": 100 }
     ]
   }
 }

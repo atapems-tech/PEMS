@@ -36,24 +36,22 @@
             },
             {
               "id": "status",
-              "component": "record-view",
+              "record": "/d/database-update-status",
               "card": { "title": { "en": "State", "fa": "وضعیت" } },
+              "inputId": "database-update-status",
               "settings": { "variant": "minimal" },
-              "inputs": {
-                "id": "database-update-status",
-                "fields": [
-                  { "key": "state", "label": { "en": "State", "fa": "وضعیت" } },
-                  "summary",
-                  { "key": "appliedMigrationCount", "label": { "en": "Migrations applied", "fa": "Migration های اعمال‌شده" } },
-                  { "key": "knownMigrationCount", "label": { "en": "Migrations in this application", "fa": "Migration های این نسخه" } },
-                  { "key": "lastAppliedMigration", "label": { "en": "Last applied", "fa": "آخرین مورد اعمال‌شده" } },
-                  { "key": "latestKnownMigration", "label": { "en": "Latest in this application", "fa": "آخرین مورد در این نسخه از برنامه" } },
-                  { "key": "installedAtUtc", "label": { "en": "Definitions installed (UTC)", "fa": "نصب تعریف‌ها (UTC)" }, "type": "datetime" },
-                  { "key": "installSucceeded", "label": { "en": "Install complete", "fa": "نصب کامل" }, "type": "bool" },
-                  { "key": "installSummary", "label": { "en": "Result of the install", "fa": "نتیجهٔ نصب" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/database-update-status", "first": true } }
+              "bindings": { "record": { "source": "/d/database-update-status", "first": true } },
+              "fields": [
+                { "key": "state", "label": { "en": "State", "fa": "وضعیت" } },
+                "summary",
+                { "key": "appliedMigrationCount", "label": { "en": "Migrations applied", "fa": "Migration های اعمال‌شده" } },
+                { "key": "knownMigrationCount", "label": { "en": "Migrations in this application", "fa": "Migration های این نسخه" } },
+                { "key": "lastAppliedMigration", "label": { "en": "Last applied", "fa": "آخرین مورد اعمال‌شده" } },
+                { "key": "latestKnownMigration", "label": { "en": "Latest in this application", "fa": "آخرین مورد در این نسخه از برنامه" } },
+                { "key": "installedAtUtc", "label": { "en": "Definitions installed (UTC)", "fa": "نصب تعریف‌ها (UTC)" }, "type": "datetime" },
+                { "key": "installSucceeded", "label": { "en": "Install complete", "fa": "نصب کامل" }, "type": "bool" },
+                { "key": "installSummary", "label": { "en": "Result of the install", "fa": "نتیجهٔ نصب" } }
+              ]
             },
             {
               "id": "pending-link",

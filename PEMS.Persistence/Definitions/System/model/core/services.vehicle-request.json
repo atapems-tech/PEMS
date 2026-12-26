@@ -19,12 +19,11 @@
           { "column": "feasibilityId", "field": "feasibility", "recordType": "services-feasibility", "value": "code" }
         ],
         "views": [{ "key": "services-vehicle-request", "columns": { "vehicleTypeName": "vehicle-type", "feasibilityName": "feasibility" } }]
-      },
-      "origin": { "kind": "model", "key": "services.vehicle-request", "props": ["titleField", "fields", "workflow", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 11, "key": "services-vehicle-request" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "unique": true, "numbering": "VR-{jyyyy}-{seq:4}" },
+      { "slug": "number", "maxLength": 30, "unique": true, "numbering": "VR-{jyyyy}-{seq:4}" },
       { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "default": "$now" },
       {
         "slug": "vehicle-type",
@@ -38,13 +37,13 @@
           { "slug": "pickup", "title": { "fa": "وانت", "en": "Pickup" } }
         ]
       },
-      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "unit", "maxLength": 100, "required": true },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
       { "slug": "use-from", "type": "datetime", "title": { "fa": "زمان استفاده", "en": "Use from" }, "required": true },
       { "slug": "return-by", "type": "datetime", "title": { "fa": "زمان بازگشت", "en": "Return by" } },
-      { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "origin", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "maxLength": 200, "required": true },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       {
         "slug": "feasibility",
         "type": "choice",
@@ -54,8 +53,8 @@
           { "slug": "not-feasible", "title": { "fa": "امکان‌پذیر نیست", "en": "Not feasible" } }
         ]
       },
-      { "slug": "plate", "type": "text", "title": { "fa": "پلاک", "en": "Plate" }, "maxLength": 20 },
-      { "slug": "driver", "type": "text", "title": { "fa": "راننده", "en": "Driver" }, "maxLength": 100 },
+      { "slug": "plate", "title": { "fa": "پلاک", "en": "Plate" }, "maxLength": 20 },
+      { "slug": "driver", "title": { "fa": "راننده", "en": "Driver" }, "maxLength": 100 },
       { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },

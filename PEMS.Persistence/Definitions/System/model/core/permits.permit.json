@@ -161,8 +161,8 @@
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/permit-create", "text": { "en": "New permit", "fa": "مجوز جدید" } },
-                { "type": "link", "href": "/p/permits?pendingMyApproval=true", "text": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" } }
+                { "href": "/f/permit-create", "text": { "en": "New permit", "fa": "مجوز جدید" } },
+                { "href": "/p/permits?pendingMyApproval=true", "text": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" } }
               ]
             },
             {
@@ -171,7 +171,7 @@
               "settings": { "pageSize": 25, "height": 560 },
               "idField": "permitId",
               "columns": [
-                { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" }, "width": 140 },
+                { "key": "permitNumber", "header": { "en": "Permit no.", "fa": "شماره مجوز" } },
                 { "key": "permitTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
                 { "key": "title", "width": 280 },
                 {
@@ -198,7 +198,7 @@
                 { "field": "priorityText", "width": 90 },
                 { "key": "equipment", "width": 130 },
                 { "key": "workOrder", "header": { "en": "Work order", "fa": "دستورکار" }, "width": 130 },
-                { "key": "issuer", "header": { "en": "Issuer", "fa": "صادرکننده" }, "width": 150 },
+                { "key": "issuer", "width": 150 },
                 { "key": "receiver", "header": { "en": "Receiver", "fa": "دریافت‌کننده" }, "width": 150 },
                 { "key": "validFrom", "header": { "en": "From", "fa": "از" }, "width": 130, "type": "date" },
                 { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "width": 130, "type": "date" }
@@ -998,13 +998,13 @@
             {
               "id": "add-isolation",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Add an isolation point", "fa": "افزودن نقطه‌ی ایزوله‌سازی" }, "href": "/f/isolation-create?permitId={{params.id}}" }
             },
             {
               "id": "add-gas-test",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "en": "Record a gas test", "fa": "ثبت تست گاز" }, "href": "/f/gas-test-create?permitId={{params.id}}" }
             }
           ],
@@ -1038,7 +1038,7 @@
               "idField": "id",
               "columns": [
                 { "field": "statusText", "width": 120, "sortable": false, "filterable": false },
-                { "key": "nextStatusText", "header": { "en": "Next status", "fa": "وضعیت بعدی" }, "width": 140, "sortable": false, "filterable": false },
+                { "key": "nextStatusText", "header": { "en": "Next status", "fa": "وضعیت بعدی" }, "sortable": false, "filterable": false },
                 {
                   "key": "notices",
                   "header": { "en": "Authority notices (what would refuse an action)", "fa": "یادآوری‌های اختیار (آنچه اقدام را رد می‌کند)" },
@@ -1108,14 +1108,13 @@
               "grid": "/d/permit-gate-checks?f.id=eq:{{params.id|url}}",
               "idField": "id",
               "columns": [
-                { "key": "category", "header": { "en": "Category", "fa": "دسته" }, "width": 120, "sortable": false, "filterable": false },
+                { "key": "category", "width": 120, "sortable": false, "filterable": false },
                 { "key": "name", "header": { "en": "Check", "fa": "بررسی" }, "width": 220, "sortable": false, "filterable": false },
                 { "key": "passed", "header": { "en": "Passed", "fa": "قبول" }, "width": 90, "sortable": false, "filterable": false, "type": "bool" },
-                { "key": "detail", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 420, "sortable": false, "filterable": false },
+                { "key": "detail", "width": 420, "sortable": false, "filterable": false },
                 {
                   "key": "advisory",
                   "header": { "en": "Advisory (does not block)", "fa": "توصیه‌ای (مانع نمی‌شود)" },
-                  "width": 140,
                   "sortable": false,
                   "filterable": false,
                   "type": "bool"
@@ -1132,14 +1131,7 @@
                 { "key": "resultText", "header": { "en": "Result", "fa": "نتیجه" }, "width": 110, "sortable": false, "filterable": false },
                 { "key": "actor", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
                 { "key": "decisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
-                {
-                  "key": "isEmergencyOverride",
-                  "header": { "en": "Emergency override", "fa": "عبور اضطراری" },
-                  "width": 140,
-                  "sortable": false,
-                  "filterable": false,
-                  "type": "bool"
-                },
+                { "key": "isEmergencyOverride", "header": { "en": "Emergency override", "fa": "عبور اضطراری" }, "sortable": false, "filterable": false, "type": "bool" },
                 { "key": "reason", "width": 320, "sortable": false, "filterable": false }
               ]
             },
@@ -1161,11 +1153,11 @@
               "idField": "actionDate",
               "columns": [
                 { "key": "actionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
-                { "key": "actionType", "header": { "en": "Action", "fa": "اقدام" }, "width": 140, "sortable": false, "filterable": false },
+                { "key": "actionType", "header": { "en": "Action", "fa": "اقدام" }, "sortable": false, "filterable": false },
                 { "key": "fromStage", "header": { "en": "From stage", "fa": "از مرحله" }, "width": 180, "sortable": false, "filterable": false },
                 { "key": "toStage", "header": { "en": "To stage", "fa": "به مرحله" }, "width": 180, "sortable": false, "filterable": false },
-                { "key": "decision", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 110, "sortable": false, "filterable": false },
-                { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 140, "sortable": false, "filterable": false },
+                { "key": "decision", "width": 110, "sortable": false, "filterable": false },
+                { "key": "role", "sortable": false, "filterable": false },
                 { "key": "comment", "header": { "en": "Comment", "fa": "توضیح" }, "width": 280, "sortable": false, "filterable": false }
               ]
             },
@@ -1175,9 +1167,9 @@
               "idField": "id",
               "columns": [
                 { "key": "energyTypeText", "header": { "en": "Energy", "fa": "انرژی" }, "width": 120, "sortable": false, "filterable": false },
-                { "key": "location", "header": { "en": "Location", "fa": "مکان" }, "width": 200, "sortable": false, "filterable": false },
+                { "key": "location", "width": 200, "sortable": false, "filterable": false },
                 { "key": "requiredState", "header": { "en": "Required state", "fa": "وضعیت لازم" }, "width": 160, "sortable": false, "filterable": false },
-                { "key": "method", "header": { "en": "Method", "fa": "روش" }, "width": 140, "sortable": false, "filterable": false },
+                { "key": "method", "sortable": false, "filterable": false },
                 { "key": "lockNumber", "header": { "en": "Lock", "fa": "قفل" }, "width": 90, "sortable": false, "filterable": false },
                 { "key": "tagNumber", "width": 90, "sortable": false, "filterable": false },
                 { "field": "statusText", "width": 110, "sortable": false, "filterable": false },
@@ -1217,11 +1209,11 @@
               "grid": "/d/permit-gas-tests?f.id=eq:{{params.id|url}}",
               "idField": "id",
               "columns": [
-                { "key": "location", "header": { "en": "Location", "fa": "مکان" }, "width": 180, "sortable": false, "filterable": false },
+                { "key": "location", "width": 180, "sortable": false, "filterable": false },
                 { "key": "testedAt", "header": { "en": "Tested at", "fa": "زمان تست" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
-                { "key": "tester", "header": { "en": "Tester", "fa": "آزمونگر" }, "width": 140, "sortable": false, "filterable": false },
+                { "key": "tester", "header": { "en": "Tester", "fa": "آزمونگر" }, "sortable": false, "filterable": false },
                 { "key": "readings", "header": { "en": "Readings", "fa": "قرائت‌ها" }, "width": 320, "sortable": false, "filterable": false },
-                { "key": "instrument", "header": { "en": "Instrument", "fa": "ابزار" }, "width": 120, "sortable": false, "filterable": false },
+                { "key": "instrument", "width": 120, "sortable": false, "filterable": false },
                 { "key": "calibrationText", "header": { "en": "Calibration", "fa": "کالیبراسیون" }, "width": 110, "sortable": false, "filterable": false },
                 { "field": "statusText", "width": 110, "sortable": false, "filterable": false },
                 { "key": "validUntil", "header": { "en": "Valid until", "fa": "معتبر تا" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
@@ -1248,7 +1240,7 @@
                 { "key": "basisText", "header": { "en": "Basis", "fa": "مبنا" }, "width": 220, "sortable": false, "filterable": false },
                 { "key": "severityText", "header": { "en": "Severity", "fa": "شدت" }, "width": 100, "sortable": false, "filterable": false },
                 { "field": "statusText", "width": 110, "sortable": false, "filterable": false },
-                { "key": "raisedBy", "header": { "en": "Raised by", "fa": "ثبت‌کننده" }, "width": 150, "sortable": false, "filterable": false },
+                { "key": "raisedBy", "width": 150, "sortable": false, "filterable": false },
                 { "key": "notes", "header": { "en": "Notes", "fa": "توضیح" }, "width": 280, "sortable": false, "filterable": false }
               ],
               "buttons": [

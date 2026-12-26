@@ -78,7 +78,7 @@
         "columns": [
           { "key": "visualType", "header": { "en": "Type", "fa": "نوع" }, "width": 170 },
           { "key": "captionEn", "header": { "en": "Caption", "fa": "عنوان" }, "width": 300 },
-          { "key": "displayOrder", "header": { "en": "Order", "fa": "ترتیب" }, "width": 90, "type": "number" },
+          { "key": "displayOrder", "width": 90, "type": "number" },
           { "key": "isPublished", "header": { "en": "Published", "fa": "منتشرشده" }, "width": 110, "type": "bool" }
         ],
         "buttons": [

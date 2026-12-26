@@ -27,10 +27,10 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "issuer", "type": "text" },
+      { "slug": "issuer" },
       { "slug": "issue-date", "type": "date", "title": { "fa": "تاریخ صدور", "en": "Issue date" }, "required": true },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
-      { "slug": "evidence-document-path", "type": "text", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
+      { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -52,7 +52,7 @@
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
         "buttonsWidth": 110,
-        "args": { "id": "qualifications", "idField": "id" },
+        "args": { "id": "qualifications" },
         "rows": {
           "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },

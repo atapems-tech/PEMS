@@ -23,7 +23,7 @@
       { "slug": "document", "type": "number" },
       { "slug": "tag", "type": "lookup", "target": "assets.equipment-tag" },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
-      { "slug": "review-status", "type": "text", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30 },
+      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30 },
       { "slug": "confidence", "type": "decimal" }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }

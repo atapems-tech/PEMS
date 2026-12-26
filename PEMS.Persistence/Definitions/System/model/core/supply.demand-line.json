@@ -19,18 +19,17 @@
           "estimatedValue": "estimated-value",
           "packageId": "package"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.demand-line", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
-      { "slug": "unit-name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "item", "type": "text", "title": { "fa": "کالا یا خدمت", "en": "Item or service" }, "maxLength": 200, "required": true },
-      { "slug": "quantity", "type": "decimal", "precision": 18, "scale": 3, "min": 0 },
-      { "slug": "unit-of-measure", "type": "text", "title": { "fa": "واحد سنجش", "en": "Unit of measure" }, "maxLength": 30 },
+      { "slug": "unit-name", "maxLength": 150, "required": true },
+      { "slug": "item", "title": { "fa": "کالا یا خدمت", "en": "Item or service" }, "maxLength": 200, "required": true },
+      { "scale": 3, "slug": "quantity", "type": "decimal", "min": 0 },
+      { "slug": "unit-of-measure", "title": { "fa": "واحد سنجش", "en": "Unit of measure" }, "maxLength": 30 },
       { "slug": "need-date", "type": "date", "title": { "fa": "تاریخ نیاز", "en": "Need date" } },
-      { "slug": "estimated-value", "type": "decimal", "precision": 18, "scale": 2, "min": 0 },
+      { "slug": "estimated-value", "type": "decimal", "min": 0 },
       { "slug": "priority", "type": "number", "title": { "fa": "اولویت (۱ بالا - ۳ پایین)", "en": "Priority (1 high - 3 low)" }, "min": 1, "max": 3, "default": 2 },
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته‌ی برنامه", "en": "Plan package" }, "target": "supply.plan-package" }
     ],
@@ -87,12 +86,12 @@
           "quantity",
           { "key": "unitOfMeasure", "header": { "fa": "واحد سنجش", "en": "Unit of measure" } },
           { "key": "needDate", "header": { "fa": "تاریخ نیاز", "en": "Need date" }, "type": "date" },
-          { "key": "estimatedValue", "header": { "fa": "مبلغ برآوردی", "en": "Estimated value" }, "type": "number" },
+          { "key": "estimatedValue", "type": "number" },
           "priority",
           { "key": "packageIdName", "header": { "fa": "بسته‌ی برنامه", "en": "Plan package" } }
         ],
         "width": 160,
-        "args": { "id": "supply-demand", "idField": "id" }
+        "args": { "id": "supply-demand" }
       }
     },
     "form": {

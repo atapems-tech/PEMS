@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "itp-number", "type": "text", "title": { "fa": "شماره ITP", "en": "ITP number" }, "maxLength": 100, "required": true },
+      { "slug": "itp-number", "title": { "fa": "شماره ITP", "en": "ITP number" }, "maxLength": 100, "required": true },
       { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
       { "slug": "discipline", "type": "lookup", "target": "entity:QCDiscipline", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
@@ -40,13 +40,13 @@
         "labelWith": "model"
       },
       { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "ContractNo", "labelWith": "model" },
-      { "slug": "title", "type": "text", "maxLength": 300, "required": true },
-      { "slug": "reference-standard", "type": "text", "title": { "fa": "کد / استاندارد مرجع", "en": "Reference code / standard" }, "maxLength": 200 },
+      { "slug": "title", "maxLength": 300, "required": true },
+      { "slug": "reference-standard", "title": { "fa": "کد / استاندارد مرجع", "en": "Reference code / standard" }, "maxLength": 200 },
       { "slug": "revision", "type": "number", "default": 0 },
       { "slug": "status", "type": "status" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved" } },
       { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -69,10 +69,10 @@
         "permission": "Inspection.View",
         "columns": [
           { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
-          { "key": "title", "width": 280, "header": null },
-          { "key": "discipline", "width": 160, "header": null },
-          { "key": "equipment", "header": null },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "title", "width": 280 },
+          { "key": "discipline", "width": 160 },
+          { "key": "equipment" },
+          { "key": "status", "width": 110 },
           { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
         ],
@@ -98,8 +98,8 @@
       "contract-itps": {
         "title": { "en": "Linked ITPs", "fa": "ITPهای مرتبط" },
         "table": "def:related-table",
-        "columns": [{ "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" }, "width": 160 }, { "key": "status", "width": 110, "header": null }],
-        "args": { "id": "itps", "idField": "id" },
+        "columns": [{ "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" }, "width": 160 }, { "key": "status", "width": 110 }],
+        "args": { "id": "itps" },
         "rows": {
           "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
           "version": 2,
@@ -113,12 +113,11 @@
         "title": { "fa": "ITP های فعال", "en": "Active ITPs" },
         "table": "data-grid",
         "settings": { "pageSize": 5, "height": 120 },
-        "columns": [{ "key": "activeItpCount", "header": { "en": "Active ITPs", "fa": "ITP فعال" }, "width": 140, "type": "number" }],
+        "columns": [{ "key": "activeItpCount", "header": { "en": "Active ITPs", "fa": "ITP فعال" }, "type": "number" }],
         "args": { "id": "itp-counts", "idField": "activeItpCount" },
         "rows": {
           "description": { "fa": "شمار برنامه‌های فعال با وضعیت Active.", "en": "The number of active plans in the Active status." },
           "permission": "Inspection.View",
-          "provider": "record-aggregate",
           "where": { "is-active": true, "status": "active" },
           "measures": [{ "name": "activeItpCount", "fn": "count" }]
         }
@@ -129,31 +128,18 @@
         "settings": { "pageSize": 10, "height": 320 },
         "columns": [
           { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
-          { "key": "title", "width": 280, "header": null },
-          { "key": "discipline", "width": 160, "header": null },
-          { "key": "equipment", "header": null },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "title", "width": 280 },
+          { "key": "discipline", "width": 160 },
+          { "key": "equipment" },
+          { "key": "status", "width": 110 },
           { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
         ],
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
-        "args": { "id": "recent-itps", "idField": "id" },
-        "rows": {
-          "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
-          "permission": "Inspection.View",
-          "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
-          "where": { "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "Name" },
-            { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-            { "name": "statusName", "field": "status" }
-          ],
-          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
-          "limit": 10
-        }
+        "args": { "id": "recent-itps" },
+        "rows": { "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "like": "qc-itp-list", "limit": 10 }
       }
     },
     "form": {

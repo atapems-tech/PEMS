@@ -10,7 +10,7 @@
     "pages": {
       "definition-translations": {
         "columns": [
-          { "key": "kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 110 },
+          { "key": "kind", "width": 110 },
           { "key": "key", "width": 240 },
           { "key": "path", "header": { "en": "Where", "fa": "محل" }, "width": 320 },
           { "key": "missing", "header": { "en": "Missing language", "fa": "زبان ناقص" }, "width": 130 },
