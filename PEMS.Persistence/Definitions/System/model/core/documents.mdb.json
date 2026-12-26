@@ -385,19 +385,7 @@
               "id": "h-b",
               "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Part B - Manufacturer's Inspection Data Book", "fa": "بخش B - کتاب بازرسی سازنده" } }]
             },
-            {
-              "id": "part-b",
-              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b",
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 280 },
-                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-              ],
-              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
-              "buttonsWidth": 120
-            },
+            { "id": "part-b", "like": "part-a", "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b" },
             {
               "id": "add-b",
               "blocks": [
@@ -418,19 +406,7 @@
                 }
               ]
             },
-            {
-              "id": "part-c",
-              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c",
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 280 },
-                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-              ],
-              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
-              "buttonsWidth": 120
-            },
+            { "id": "part-c", "like": "part-a", "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c" },
             {
               "id": "add-c",
               "blocks": [

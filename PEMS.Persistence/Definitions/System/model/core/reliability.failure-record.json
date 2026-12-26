@@ -1023,16 +1023,9 @@
             },
             {
               "id": "causes",
-              "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "pareto", "label": { "en": "Failure Pareto", "fa": "پارتوی خرابی" }, "icon": "bi-bar-chart-steps" },
-              "settings": { "pageSize": 20, "height": 320 },
-              "idField": "key",
-              "columns": [
-                { "key": "key", "width": 240 },
-                { "key": "count", "width": 90, "type": "number" },
-                { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
-                { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
-              ]
+              "like": "modes",
+              "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}"
             },
             {
               "id": "bad-actors",
