@@ -54,10 +54,10 @@ public sealed class ModelSchemaTests
     [Fact]
     public void The_size_a_decimal_leaves_out_is_that_of_its_column()   // SCRUM-1446: a shipped model leaves 18 and 2 out, a stored one may write them: the same table, the same record
     {
-        static (ModelTable Table, RecordType Type) Read(JsonObject container, bool written)
+        static (ModelTable Table, RecordType Type) Read(string key, bool written)
         {
-            var (key, payload) = ((string)container["key"]!, (JsonObject)container["payload"]!.DeepClone());
-            foreach (var field in payload["fields"]!.AsArray().OfType<JsonObject>().Where(f => (string?)f["type"] == "decimal"))
+            var payload = (JsonObject)JsonNode.Parse(ShippedDefinitions.ContainerText("model", key))!["payload"]!;
+            foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => (string?)f["type"] == "decimal"))
                 foreach (var (name, value) in new[] { ("precision", 18), ("scale", 2) })
                     if (written) field[name] ??= value; else if (field[name]?.GetValue<int>() == value) field.Remove(name);
             var root = (JsonObject)JsonNode.Parse(DefinitionSections.Head("model", key, payload)!.PayloadJson)!;
@@ -65,9 +65,9 @@ public sealed class ModelSchemaTests
             return (ModelTable.Parse(key[..at], key[(at + 1)..], root), ModelRecords.Parse(key[..at], key[(at + 1)..], root));
         }
         var decimals = 0;
-        foreach (var container in ShippedDefinitions.Containers("model").Where(c => c["payload"]?["fields"] is JsonArray))
+        foreach (var key in Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!))
         {
-            var (short_, long_) = (Read(container, false), Read(container, true));
+            var (short_, long_) = (Read(key, false), Read(key, true));
             Assert.Equal(long_.Type.Fields.Select(f => (f.Name, f.SqlType)), short_.Type.Fields.Select(f => (f.Name, f.SqlType)));
             var made = new ExistingTable(long_.Table.Fields.ToDictionary(f => long_.Table.ColumnOf(f.Slug), f => f.SqlType, StringComparer.OrdinalIgnoreCase), new HashSet<string>());
             Assert.Equal(long_.Table.Fields.Select(f => (f.Slug, f.SqlType)), short_.Table.Fields.Select(f => (f.Slug, f.SqlType)));
