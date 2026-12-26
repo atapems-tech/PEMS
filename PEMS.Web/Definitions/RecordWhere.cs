@@ -14,7 +14,7 @@ namespace PEMS.Web.Definitions;
 //   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (WhereWords.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
 //   "id": { "in": "param:ids" }         a list the request gives as one text (RecordWhereLists.cs)
-//   "due-date": { "lt": "$today" }      the day of the read ("$now": its time, as before)
+//   "due-date": { "lt": "$today" }      the day of the read, also moved by days: "$today-90d" ("$now": its time, as before)
 //   "assigned-to": "$userEmployee"      the user's employee; "$userId" the user's id; "$userDepartment" the department and "$userDisciplines" the discipline of the user's employee (the row-access words)
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
@@ -35,7 +35,6 @@ namespace PEMS.Web.Definitions;
 public static class RecordWhere
 {
     public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
-    public const string Today = "$today";
     /// <summary>SCRUM-1250 (G6): <c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']"</c>: a condition over the row's own columns in the expression language, run in the database
     /// (the same text a computed column of a grid has), so an aggregate, an option list or a measure may count or list the rows a computed column marks. Only the subset <see cref="CompiledExpression.ToSql"/> names.</summary>
     public const string ExprKey = "$expr";
@@ -238,16 +237,15 @@ public static class RecordWhere
         return where;
     }
 
-    /// <summary>The value a where entry holds with <c>"$today"</c> replaced by the day of the read (a plain value or the operand of an operator), so the type conversion of the field reads it.</summary>
+    /// <summary>The value a where entry holds with <c>"$today"</c>, also moved by days (<c>"$today-90d"</c>, <see cref="WhereDays.Day"/>), replaced by that day (a plain value or the operand of an operator), so the type conversion of the field reads it.</summary>
     internal static JsonNode? Dated(JsonNode? value)
     {
-        static string Day() => DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        if (EntityJson.Str(value) == Today && value is JsonValue) return JsonValue.Create(Day());
-        if (value is not JsonObject ops || !ops.Any(o => o.Value is JsonValue && EntityJson.Str(o.Value) == Today)) return value;
-        var dated = new JsonObject();
-        foreach (var (op, operand) in ops) dated[op] = operand is JsonValue && EntityJson.Str(operand) == Today ? JsonValue.Create(Day()) : operand?.DeepClone();
-        return dated;
+        static JsonNode? Read(JsonNode? node) => node is JsonValue && DayOf(EntityJson.Str(node)) is { } day ? JsonValue.Create(day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) : node?.DeepClone();
+        return value is JsonObject ops ? new JsonObject(ops.Select(o => KeyValuePair.Create(o.Key, Read(o.Value)))) : Read(value);
     }
+
+    /// <summary>The day a word of today names (<c>"$today"</c>, <c>"$today-90d"</c>); null for any other text.</summary>
+    internal static DateTime? DayOf(string? text) => text?.StartsWith(WhereDays.Today, StringComparison.Ordinal) == true ? WhereDays.Day(text, DateTime.Today) : null;
 
     /// <summary>
     /// Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which <see cref="RecordFilter.Fixed"/> then reads as before.

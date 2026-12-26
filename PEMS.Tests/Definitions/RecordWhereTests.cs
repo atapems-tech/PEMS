@@ -62,6 +62,7 @@ public sealed class RecordWhereTests
         Assert.Equal(" WHERE [due-date] < @p0", sql);
         Assert.Equal(DateTime.Today, Convert.ToDateTime(Assert.Single(parameters), System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal(" WHERE [due-date] = @p0", Read("""{ "due-date": "$today" }""").Sql);
+        Assert.Equal(DateTime.Today.AddDays(-180), Convert.ToDateTime(Read("""{ "due-date": { "gte": "$today-180d" } }""").Parameters.Single(), System.Globalization.CultureInfo.InvariantCulture));
     }
 
     [Theory]

@@ -63,6 +63,8 @@ public sealed class CorrespondenceEnginePartsTests
         Assert.Equal(["Closed", "Rejected"], values.Select(v => v?.ToString()));
         Assert.Contains("NOT IN (@p0, @p1)", sql);
         Assert.DoesNotContain("Closed", sql);   // a value is always a parameter
+        RecordWhereGroups.MemberCondition("c.[Due]", JsonNode.Parse("""{ "gte": "$today-90d", "lte": "$today" }""")!.AsObject(), Param);
+        Assert.Equal([DateTime.Today.AddDays(-90), DateTime.Today], values.Skip(2));
     }
 
     // ---------------------------------------------------------------- flow timers by age
