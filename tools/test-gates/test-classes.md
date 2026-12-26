@@ -6,7 +6,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 |---|---|---|
 | free | 348 | 2528 |
 | source-scan | 98 | 739 |
-| in-memory | 125 | 992 |
+| in-memory | 125 | 994 |
 | host | 3 | 8 |
 | sql | 39 | 188 |
 
@@ -487,7 +487,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Security/SwitchedOffAccountTests.cs | SwitchedOffAccountTests | 2 |
 | in-memory | Web/DocumentLinksTests.cs | DocumentLinksTests | 4 |
 | in-memory | Web/DynamicSidebarTests.cs | DynamicSidebarTests | 10 |
-| in-memory | Web/MenuVisibilityTests.cs | MenuVisibilityTests | 7 |
+| in-memory | Web/MenuVisibilityTests.cs | MenuVisibilityTests | 9 |
 | source-scan | Common/JalaliDateTests.cs | JalaliDateTests | 3 |
 | source-scan | Definitions/AssetsInstrumentShippedTests.cs | AssetsInstrumentShippedTests | 14 |
 | source-scan | Definitions/AssetsLocationShippedTests.cs | AssetsLocationShippedTests | 13 |
