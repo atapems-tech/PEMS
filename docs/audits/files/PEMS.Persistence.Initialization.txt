@@ -1,7 +1,7 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.Persistence/Initialization/DatabaseInitializationOptions.cs | clean | d1ab658da5 |  | 
 PEMS.Persistence/Initialization/DatabaseInitializer.cs | clean | 9a6c4d30c4 |  | 
-PEMS.Persistence/Initialization/DefinitionInstall.cs | clean | dae9f0f413 |  | 
+PEMS.Persistence/Initialization/DefinitionInstall.cs | clean | 1baeb63bea |  | 
 PEMS.Persistence/Initialization/InstallContent.cs | clean | 304352da6a |  | 
 PEMS.Persistence/Initialization/InstallRecord.cs | clean | 681d3380de |  | 
 PEMS.Persistence/Initialization/StartLock.cs | clean | 4318ae45e8 |  | 

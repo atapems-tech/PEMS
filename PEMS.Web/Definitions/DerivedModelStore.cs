@@ -129,7 +129,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         if (arrangement.Page is not null) return Whole("page", key, screen!, model);
         var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: new and edit only while the form offers them
         var (detailScreen, detail) = await ScreenOfAsync(model, "detail", appKey, ct);   // SCRUM-1270: open carries the permission of the detail screen
-        var page = ModelDefaults.ListPage(model, ModelDerivedOff.Apply(model, arrangement), form, detail);
+        var page = arrangement.Dress(ModelDefaults.ListPage(model, ModelDerivedOff.Apply(model, arrangement), form, detail));
         return Make("page", key, await WithViewAsync(model, screen?.Key, arrangement, page, appKey, ct), model, TitleOf(screen), screen?.ContentHash + ":" + formHash + ":" + detailScreen?.ContentHash);
     }
 
@@ -139,7 +139,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
         if (arrangement.Page is not null) return Whole("page", key, screen!, model);
         var (form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270: edit only while the form offers it
-        var page = ModelDefaults.DetailPage(model, arrangement, await FlowAsync(model, appKey, ct) is not null, form.Edit);
+        var page = arrangement.Dress(ModelDefaults.DetailPage(model, arrangement, await FlowAsync(model, appKey, ct) is not null, form.Edit));
         return Make("page", key, await WithViewAsync(model, screen?.Key, arrangement, page, appKey, ct), model, TitleOf(screen), screen?.ContentHash + ":" + formHash);
     }
 
@@ -150,7 +150,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
         var (screen, arrangement) = await ScreenOfAsync(model, "form", appKey, ct);
         if (arrangement.Form is not null) return Whole("form", key, screen!, model);
         arrangement = ModelDerivedOff.Apply(model, arrangement);   // SCRUM-1250 (E6c): a mode the model turns off is left out
-        return arrangement.Modes is { Count: 0 } ? null : Make("form", key, ModelDefaults.Form(model, arrangement), model, TitleOf(screen), screen?.ContentHash);   // SCRUM-1270: no mode, no derived form
+        return arrangement.Modes is { Count: 0 } ? null : Make("form", key, arrangement.Dress(ModelDefaults.Form(model, arrangement)), model, TitleOf(screen), screen?.ContentHash);   // SCRUM-1270: no mode, no derived form
     }
 
     /// <summary>A screen of the model at <c>/m/x/&lt;screen&gt;</c>: its own page or form, else the derived screen of its purpose with its arrangement.</summary>
@@ -168,14 +168,14 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
             {
                 (var form, formHash) = await FormOfferAsync(model, appKey, ct);   // SCRUM-1270
                 arrangement = ModelDerivedOff.Apply(model, arrangement);   // SCRUM-1250 (E6c): the verbs the model turns off are offered by no derived screen
-                var page = ModelDefaults.ListPage(model, arrangement, form, (await ScreenOfAsync(model, "detail", appKey, ct)).Arrangement);
+                var page = arrangement.Dress(ModelDefaults.ListPage(model, arrangement, form, (await ScreenOfAsync(model, "detail", appKey, ct)).Arrangement));
                 derived = await WithViewAsync(model, key, arrangement, page, appKey, ct);
                 break;
             }
             case ("page", "detail"):
             {
                 (var form, formHash) = await FormOfferAsync(model, appKey, ct);
-                var page = ModelDefaults.DetailPage(model, arrangement, await FlowAsync(model, appKey, ct) is not null, form.Edit);
+                var page = arrangement.Dress(ModelDefaults.DetailPage(model, arrangement, await FlowAsync(model, appKey, ct) is not null, form.Edit));
                 derived = await WithViewAsync(model, key, arrangement, page, appKey, ct);
                 break;
             }
@@ -184,7 +184,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<strin
                 break;
             case ("form", "form"):
                 arrangement = ModelDerivedOff.Apply(model, arrangement);
-                if (arrangement.Modes is not { Count: 0 }) derived = ModelDefaults.Form(model, arrangement, key);   // SCRUM-1270: no mode, no form
+                if (arrangement.Modes is not { Count: 0 }) derived = arrangement.Dress(ModelDefaults.Form(model, arrangement, key));   // SCRUM-1270: no mode, no form
                 break;
         }
         return Make(kind, key, derived, model, TitleOf(screen), screen.ContentHash + ":" + formHash);

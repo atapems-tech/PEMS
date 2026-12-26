@@ -56,13 +56,13 @@ public static class ShippedDefinitions
     /// <summary>The payload (the sections) of a sectioned container file.</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null) => (JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!;
 
-    /// <summary>SCRUM-1328: the payload of a container with every entry of its list, detail, views and form written out as the pages, forms, sources and actions it gives, by their old keys.</summary>
+    /// <summary>SCRUM-1328: the payload of a container with every entry of its list, detail, views and form written out as the pages, forms, sources and actions it gives, by their old keys; the entries that give a screen (<see cref="ModelArrangements"/>) stay.</summary>
     public static JsonObject Members(string kind, string key, string? folder = null)
     {
         var payload = ContainerPayload(kind, key, folder);
-        var made = DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && ModelSections.Is(kind, d.Pointer.Split('/')[1])).ToList();
+        var made = DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && ModelSections.Is(kind, d.Pointer.Split('/')[1]) && !ModelArrangements.Is(payload, d.Pointer)).ToList();
         foreach (var section in payload.Where(s => ModelSections.Is(kind, s.Key)).Select(s => s.Key).ToList())
-            foreach (var (entry, _) in ModelSections.Entries(payload[section]).ToList()) ((JsonObject)payload[section]!).Remove(entry);
+            foreach (var (entry, _) in ModelSections.Entries(payload[section]).Where(e => !ModelArrangements.Is(payload, DefinitionSections.PlaceOf(section, e.Key))).ToList()) ((JsonObject)payload[section]!).Remove(entry);
         foreach (var definition in made)
         {
             var section = DefinitionSections.MemberSection(definition.Kind);

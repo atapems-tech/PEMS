@@ -169,6 +169,19 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Any other property** of an entry is a property of the page or form itself (`permission`, `openIn`, ...). `parts` are the regions of a page that is not a plain list or record.
 - **An edit by an old key** (the page designer, a customer's change) writes the entry out as members and takes it away, so a definition stands in one place. An upgrade keeps that member and brings the rest.
 
+**The screens at the address of the model (`/shop/order`, SCRUM-1424).** An entry whose key starts with the key of its own model and a dot gives a screen (`shop.order.list`), not a page under `/p`. `ModelArrangements.cs` gives the engines the same screen as a file of the kind screen did; `tools/unify/arrangements.py` moves such files (`--convert <module>`) and proves it (`--compare <revision>`). The inputs are in the catalog (`model.arrangement`). A new list, form or detail page of one model is written here, never as a screen.
+
+```json
+"list": { "shop.order.list": { "title": { "fa": "سفارش‌ها", "en": "Orders" }, "sort": "-due", "buttons": ["new", "edit"], "columns": ["code", { "key": "due", "width": 90 }] } },
+"form": { "shop.order.form": { "create": { "title": { "fa": "سفارش تازه", "en": "New order" } }, "edit": { "title": { "fa": "ویرایش سفارش", "en": "Edit order" } }, "fields": ["code", "unit", "due"] } },
+"detail": { "shop.order.detail": { "title": { "fa": "سفارش", "en": "Order" }, "parts": { "content": [] } } }
+```
+
+- **A list** arranges the list the model derives. With `page` (what the page says besides, `{}` for nothing) it is a page of its own: every column and button of it is written.
+- **A form** with `create` and `edit`, or with `actionKey` or `save` (one way), is a form of its own; it saves with `<model>.save` unless it says so. Without them it arranges the derived form.
+- **A detail page** has `parts`. A dashboard, and a page over several models, stay a screen.
+- **An edit by the key of the screen** writes the whole document into the entry (`screen`). A screen a customer changed before the move is carried into the entry at start.
+
 ## 3. Flow, `flow/<appKey>/<module>.<slug>.json` (old workflow)
 
 | Section | Contains |

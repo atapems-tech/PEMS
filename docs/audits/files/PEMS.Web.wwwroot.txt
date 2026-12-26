@@ -11,7 +11,7 @@ PEMS.Web/wwwroot/css/pems-global-search.css | clean | ab8df84969 |  |
 PEMS.Web/wwwroot/css/pems-inline-styles.css | clean | 5161135276 |  | 
 PEMS.Web/wwwroot/css/pems-stage-diagram.css | clean | 33eea5a985 |  | 
 PEMS.Web/wwwroot/css/pems-themes.css | clean | 46e564bf60 |  | 
-PEMS.Web/wwwroot/css/pems-workspace.css | clean | fbb9312dd5 |  | 
+PEMS.Web/wwwroot/css/pems-workspace.css | clean | e060ec47dd |  | 
 PEMS.Web/wwwroot/css/site.css | clean | 57dab532ea |  | 
 PEMS.Web/wwwroot/dist/dashboards/dashboards.css | clean | 6474688948 |  | 
 PEMS.Web/wwwroot/dist/dashboards/dashboards.js | clean | fe0bef0133 |  | 
@@ -24,7 +24,7 @@ PEMS.Web/wwwroot/js/pems-loading.js | clean | 58e7738846 |  |
 PEMS.Web/wwwroot/js/pems-secret-reveal.js | clean | ff1303a01d |  | 
 PEMS.Web/wwwroot/js/pems-sidebar-search.js | clean | 983d8c9d10 |  | 
 PEMS.Web/wwwroot/js/pems-template.js | clean | a34dd01e9a |  | 
-PEMS.Web/wwwroot/js/pems-ui.js | clean | b3ab49d301 |  | 
+PEMS.Web/wwwroot/js/pems-ui.js | clean | e5c23218a1 |  | 
 PEMS.Web/wwwroot/js/sidebar-badges.js | clean | 9731a244d2 |  | 
 PEMS.Web/wwwroot/js/site.js | clean | 0dfd7b7182 |  | 
 PEMS.Web/wwwroot/js/views/shared-context-drawer.js | clean | 9679eddef6 |  | 

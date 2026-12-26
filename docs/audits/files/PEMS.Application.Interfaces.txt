@@ -9,14 +9,16 @@ PEMS.Application/Interfaces/ICredentialProtector.cs | clean | da51df7cfb |  |
 PEMS.Application/Interfaces/ICurrentUserContext.cs | clean | f67b1e2ec5 |  | 
 PEMS.Application/Interfaces/IDatabaseUpdateService.cs | clean | 162403a66a |  | 
 PEMS.Application/Interfaces/IDefinitionDesigner.cs | ok | 0a5451b1ee |  | SCRUM-1398
+PEMS.Application/Interfaces/IDefinitionStudio.cs | clean | 7755c3597d |  | 
 PEMS.Application/Interfaces/IDefinitionWorkbench.cs | clean | 42827cad93 |  | 
 PEMS.Application/Interfaces/IDisciplineMasterService.cs | clean | 463d31fef2 |  | 
 PEMS.Application/Interfaces/IEmailSender.cs | clean | 0de3899958 |  | 
 PEMS.Application/Interfaces/IEnterpriseFileStorageService.cs | clean | 448039bfcf |  | 
+PEMS.Application/Interfaces/IFieldTypeChanges.cs | clean | 0cceef3a90 |  | 
 PEMS.Application/Interfaces/IFileStorageService.cs | clean | 460e1aa5ae |  | 
 PEMS.Application/Interfaces/IFtpUploadService.cs | clean | 9dffeaa06d |  | 
 PEMS.Application/Interfaces/IGlobalSearchService.cs | clean | f6b6746d7d |  | 
-PEMS.Application/Interfaces/IKindDesigner.cs | clean | 0721f7e86f |  | 
+PEMS.Application/Interfaces/IKindDesigner.cs | clean | 0186776cbe |  | 
 PEMS.Application/Interfaces/IKnowledgeBaseService.cs | ok | 04ac79f085 |  | SCRUM-1342
 PEMS.Application/Interfaces/ILicencePageService.cs | clean | 5ad46ebbd5 |  | 
 PEMS.Application/Interfaces/IMigratorCenter.cs | clean | fc9e93da29 |  | 
@@ -36,7 +38,7 @@ PEMS.Application/Interfaces/IPermissionMatrixPageService.cs | clean | b50f923caf
 PEMS.Application/Interfaces/IPermissionService.cs | clean | 06f4442882 |  | 
 PEMS.Application/Interfaces/IRecordCreator.cs | ok | 25ecdf50c6 |  | SCRUM-1133
 PEMS.Application/Interfaces/IRecordRows.cs | ok | d7ad913962 |  | SCRUM-1398
-PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 2ce3ed7665 |  | 
+PEMS.Application/Interfaces/IRecoveryEventService.cs | clean | 12bda39179 |  | 
 PEMS.Application/Interfaces/IRichTextSanitizerService.cs | clean | c7277c615a |  | 
 PEMS.Application/Interfaces/IRoleModuleActionService.cs | clean | 7bc96c19d3 |  | 
 PEMS.Application/Interfaces/ISavedFilterService.cs | clean | a90aea335d |  | 

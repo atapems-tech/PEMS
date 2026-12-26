@@ -118,7 +118,7 @@ public static class MenuSection
     /// <summary>What a container opens by itself: its only page (the details page of a page it has is opened from there), else its slug address.</summary>
     private static (string Target, string? Key) OwnTarget(string kind, string key, JsonObject container)
     {
-        var pages = ModelSections.Pages(kind, container);
+        var pages = ModelArrangements.Pages(kind, container);
         var own = pages.Where(p => !pages.Any(other => p == other + PageDetails.Suffix)).ToList();
         return own.Count == 1 ? ("page", own[0]) : (kind, key);
     }

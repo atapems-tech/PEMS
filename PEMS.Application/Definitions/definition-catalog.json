@@ -146,10 +146,10 @@
           }
         },
         "list": { "type": "object", "description": { "en": "The list pages of the model by address, each written without what the fields already say.", "fa": "صفحه‌های فهرست مدل به تفکیک نشانی؛ هرکدام بدون آنچه فیلدها از پیش می‌گویند." },
-          "properties": { "page": { "type": "string", "description": { "en": "The page that shows the list when it is not here.", "fa": "صفحه‌ای که فهرست را نشان می‌دهد، وقتی خود آن اینجا نیست." } } }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
-        "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form" } },
+          "properties": { "page": { "type": "string", "description": { "en": "The page that shows the list when it is not here.", "fa": "صفحه‌ای که فهرست را نشان می‌دهد، وقتی خود آن اینجا نیست." } } }, "additionalProperties": { "$ref": "#/inputs/model.page.entry" } },
+        "form": { "type": "object", "description": { "en": "The forms of the model by key, each with what it saves with.", "fa": "فرم‌های مدل به تفکیک کلید؛ هرکدام همراه با کنشی که با آن ذخیره می‌شود." }, "additionalProperties": { "$ref": "#/inputs/model.form.entry" } },
         "detail": { "type": "object", "description": { "en": "The pages of one record of the model, by address.", "fa": "صفحه‌های یک رکورد مدل، به تفکیک نشانی." },
-          "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
+          "properties": { "page": { "type": "string", "description": { "en": "The address with {id} a record's links open.", "fa": "نشانی‌ای با {id} که پیوندهای رکورد باز می‌کنند." } } }, "additionalProperties": { "$ref": "#/inputs/model.page.entry" } },
         "views": { "type": "object", "description": { "en": "The other pages of the model by address: boards, calendars, reports.", "fa": "صفحه‌های دیگر مدل به تفکیک نشانی: تابلوها، تقویم‌ها، گزارش‌ها." }, "additionalProperties": { "$ref": "#/inputs/model.page" } },
         "pdf": { "description": { "en": "Reserved: the print template of a record.", "fa": "رزرو: قالب چاپ رکورد." } },
         "reminders": { "type": "array", "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
@@ -747,6 +747,20 @@
       "create": { "type": "object", "description": { "en": "What the form is for a new record: its heading, its button, its save.", "fa": "فرم برای رکورد تازه: سرعنوان، دکمه و save آن." } },
       "edit": { "type": "object", "description": { "en": "What the form is for an existing record: its heading, its button, its save.", "fa": "فرم برای رکورد موجود: سرعنوان، دکمه و save آن." } }
     } },
+    "model.arrangement": { "type": "object", "description": { "en": "What an entry under the key of its own model (shop.order.list) says besides: it arranges the screens at /shop/order.", "fa": "آنچه بخشی با کلید مدل خودش (shop.order.list) افزون بر آن می‌گوید: صفحه‌های نشانی ‎/shop/order را می‌چیند." }, "properties": {
+      "purpose": { "type": "string", "description": { "en": "What the screen is for when it is not what its section holds, such as custom.", "fa": "کاربرد صفحه، وقتی همان بخش خودش نیست، مانند custom." } },
+      "page": { "type": "object", "description": { "en": "A page of its own in place of the derived one: what the page says besides its columns or parts, such as permission; {} for nothing.", "fa": "صفحه‌ای از خودش به جای صفحه‌ی ساخته‌شده: آنچه صفحه جز ستون‌ها یا بخش‌هایش می‌گوید، مانند permission؛ {} یعنی هیچ." } },
+      "sort": { "description": { "en": "The order of the rows of a derived list.", "fa": "ترتیب ردیف‌های فهرست ساخته‌شده." } },
+      "openLabel": { "$ref": "#/definitions/texts", "description": { "en": "The text of the open button of a derived list.", "fa": "متن دکمه‌ی باز کردن در فهرست ساخته‌شده." } },
+      "view": { "type": "object", "description": { "en": "The other view of a derived list or detail page: cards, board, calendar, tree.", "fa": "نمای دیگر فهرست یا صفحه‌ی جزئیات ساخته‌شده: کارت، تابلو، تقویم، درخت." } },
+      "titles": { "type": "object", "description": { "en": "The headings of a derived form for a new and an existing record.", "fa": "سرعنوان‌های فرم ساخته‌شده برای رکورد تازه و موجود." } },
+      "modes": { "type": "array", "items": { "type": "string" }, "description": { "en": "What the form is offered for: create, edit; an empty list for neither.", "fa": "فرم برای چه عرضه می‌شود: create و edit؛ فهرست خالی یعنی هیچ‌کدام." } },
+      "openIn": { "type": "string", "description": { "en": "Where a form opens: dialog or page.", "fa": "فرم کجا باز می‌شود: dialog یا page." } },
+      "afterSave": { "type": "string", "description": { "en": "Where a save goes: list or detail.", "fa": "پس از ذخیره کجا می‌رود: list یا detail." } },
+      "screen": { "type": "object", "description": { "en": "The whole document of the screen, written by an edit under its own key; it stands for the other lines.", "fa": "سند کامل صفحه که ویرایش با کلید خودش می‌نویسد؛ به جای سطرهای دیگر می‌نشیند." } }
+    } },
+    "model.page.entry": { "type": "object", "include": [ "model.page", "model.arrangement" ], "description": { "en": "A page of the model under its address, or the arrangement of one of its own screens.", "fa": "یک صفحه‌ی مدل زیر نشانی خودش، یا چیدمان یکی از صفحه‌های خود مدل." } },
+    "model.form.entry": { "type": "object", "include": [ "model.form", "model.arrangement" ], "description": { "en": "A form of the model under its key, or the arrangement of its own form.", "fa": "یک فرم مدل زیر کلید خودش، یا چیدمان فرم خود مدل." } },
     "model.rows": { "type": "object", "include": [ "source" ], "description": { "en": "A source written in an entry: rows of the model with every field when it says nothing else; any other property is a parameter.", "fa": "منبعی که در یک بخش نوشته شده: اگر چیز دیگری نگوید، ردیف‌های مدل با همه فیلدها؛ هر ویژگی دیگر یک پارامتر است." }, "properties": {
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },

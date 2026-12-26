@@ -1,0 +1,262 @@
+{
+  "$comment": "SCRUM-1424: one model with the screens at its slug addresses in its own sections, and every screen and action its entries give; read by ModelArrangementsTests and tools/unify/test_arrangements.py, so both rules stay the same.",
+  "model": {
+    "kind": "model",
+    "key": "shop.order",
+    "appKey": "core",
+    "version": 1,
+    "title": { "fa": "سفارش", "en": "Order" },
+    "payload": {
+      "model": { "module": "shop", "slug": "order", "titleField": "code" },
+      "menu": { "in": "shop", "order": 1 },
+      "fields": [
+        { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "required": true, "maxLength": 40 },
+        {
+          "slug": "size",
+          "type": "choice",
+          "title": { "fa": "اندازه", "en": "Size" },
+          "choices": [{ "value": "small", "label": { "fa": "کوچک", "en": "Small" } }, { "value": "large", "label": { "fa": "بزرگ", "en": "Large" } }]
+        },
+        { "slug": "supplier", "type": "lookup", "target": "shop.supplier", "title": { "fa": "تأمین‌کننده", "en": "Supplier" } },
+        { "slug": "due", "type": "date", "title": { "fa": "موعد", "en": "Due" } },
+        { "slug": "owner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
+        { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true, "maxLength": 400 }
+      ],
+      "list": {
+        "page": "shop-orders",
+        "shop.order.list": {
+          "title": { "fa": "سفارش‌ها", "en": "Orders" },
+          "page": { "permission": "shop.order.view" },
+          "new": { "fa": "سفارش تازه", "en": "New order" },
+          "width": 120,
+          "buttons": ["details", "edit", { "key": "receive", "label": { "fa": "دریافت", "en": "Receive" } }, "toggle"],
+          "buttonsWidth": 260,
+          "columns": ["code", { "key": "supplier_label", "width": 200 }, { "key": "total", "header": { "fa": "جمع", "en": "Total" }, "type": "number" }]
+        },
+        "shop.order.short": {
+          "title": { "fa": "فهرست کوتاه", "en": "Short list" },
+          "new": { "fa": "تازه", "en": "New" },
+          "sort": "code",
+          "buttons": ["open"],
+          "columns": ["code", { "key": "supplier", "header": { "fa": "از", "en": "From" }, "width": 180 }]
+        },
+        "shop.order.kept": {
+          "title": { "fa": "نگه‌داشته", "en": "Kept" },
+          "description": null,
+          "version": 3,
+          "screen": { "purpose": "list", "fields": ["code"], "openLabel": { "fa": "نمایش", "en": "Show" } }
+        }
+      },
+      "form": {
+        "shop.order.form": {
+          "afterSave": "list",
+          "cancelUrl": "/shop/order",
+          "create": { "title": { "fa": "سفارش تازه", "en": "New order" }, "save": { "handler": "record.save", "map": ["code", "size"] } },
+          "edit": { "title": { "fa": "ویرایش سفارش", "en": "Edit the order" } },
+          "fields": ["code", "size", "supplier", "due", "owner", { "name": "note", "label": { "fa": "توضیح", "en": "Remark" } }]
+        },
+        "shop.order.receive": {
+          "title": { "fa": "دریافت", "en": "Receive" },
+          "purpose": "custom",
+          "save": { "handler": "record.update", "map": { "due": "due" } },
+          "fields": [{ "name": "due", "required": true }]
+        },
+        "shop.order.check": { "title": { "fa": "بررسی", "en": "Check" }, "actionKey": "shop.order.save", "columns": 1, "fields": ["note"] },
+        "shop.order.arranged": {
+          "title": { "fa": "چیده‌شده", "en": "Arranged" },
+          "titles": { "create": { "fa": "سفارش تازه", "en": "New order" } },
+          "openIn": "page",
+          "fields": ["code", { "name": "note", "label": { "fa": "توضیح", "en": "Remark" } }]
+        }
+      },
+      "detail": {
+        "shop.order.detail": {
+          "title": { "fa": "سفارش", "en": "Order" },
+          "parts": {
+            "content": [
+              { "id": "record", "component": "record-view", "inputs": { "id": "shop-order", "fields": ["code", { "key": "supplier_label", "wide": true }] } },
+              { "id": "blocks", "component": "content-blocks", "inputs": { "blocks": [] } }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "gives": {
+    "screen shop.order.list": {
+      "version": 1,
+      "title": { "fa": "سفارش‌ها", "en": "Orders" },
+      "payload": {
+        "purpose": "list",
+        "page": {
+          "layout": "list-page",
+          "template": "entity-list",
+          "args": {
+            "url": "/d/shop.order",
+            "viewsKey": "shop.order",
+            "columns": [
+              { "key": "code", "header": { "fa": "کد", "en": "Code" }, "width": 120 },
+              { "key": "supplier_label", "header": { "fa": "تأمین‌کننده", "en": "Supplier" }, "width": 200 },
+              { "key": "total", "width": 120, "header": { "fa": "جمع", "en": "Total" }, "type": "number" },
+              {
+                "key": "_actions",
+                "type": "actions",
+                "width": 260,
+                "sortable": false,
+                "filterable": false,
+                "actions": [
+                  { "key": "details", "url": "/shop/order/{id}", "method": "get" },
+                  { "key": "edit", "url": "/shop/order/{id}/edit", "method": "get" },
+                  { "key": "receive", "url": "/f/shop.order.receive/{id}", "method": "get", "label": { "fa": "دریافت", "en": "Receive" } },
+                  { "key": "toggle", "url": "/a/shop.order.toggle", "method": "post", "confirm": { "fa": "وضعیت تغییر کند؟", "en": "Change the status?" } }
+                ]
+              }
+            ],
+            "variant": "minimal",
+            "fit": "viewport",
+            "density": "compact",
+            "newUrl": "/shop/order/new",
+            "newLabel": { "fa": "سفارش تازه", "en": "New order" }
+          },
+          "permission": "shop.order.view"
+        }
+      },
+      "description": { "fa": "سفارش‌ها", "en": "Orders" },
+      "at": "/list/shop.order.list"
+    },
+    "screen shop.order.short": {
+      "version": 1,
+      "title": { "fa": "فهرست کوتاه", "en": "Short list" },
+      "payload": {
+        "purpose": "list",
+        "sort": "code",
+        "buttons": ["open"],
+        "newLabel": { "fa": "تازه", "en": "New" },
+        "fields": ["code", "supplier"],
+        "lines": { "supplier": { "header": { "fa": "از", "en": "From" }, "width": 180 } }
+      },
+      "description": { "fa": "فهرست کوتاه", "en": "Short list" },
+      "at": "/list/shop.order.short"
+    },
+    "screen shop.order.kept": {
+      "version": 3,
+      "title": { "fa": "نگه‌داشته", "en": "Kept" },
+      "payload": { "purpose": "list", "fields": ["code"], "openLabel": { "fa": "نمایش", "en": "Show" } },
+      "at": "/list/shop.order.kept"
+    },
+    "screen shop.order.form": {
+      "version": 1,
+      "title": { "fa": "سفارش تازه", "en": "New order" },
+      "payload": {
+        "purpose": "form",
+        "afterSave": "list",
+        "form": {
+          "openIn": "dialog",
+          "columns": 2,
+          "modes": {
+            "create": { "actionKey": "shop.order.create", "title": { "fa": "سفارش تازه", "en": "New order" } },
+            "edit": { "actionKey": "shop.order.save", "title": { "fa": "ویرایش سفارش", "en": "Edit the order" } }
+          },
+          "cancelUrl": "/shop/order",
+          "fields": [
+            { "name": "code", "label": { "fa": "کد", "en": "Code" }, "kind": "text", "required": true, "maxLength": 40 },
+            { "name": "size", "label": { "fa": "اندازه", "en": "Size" }, "kind": "select" },
+            { "name": "supplier", "label": { "fa": "تأمین‌کننده", "en": "Supplier" }, "kind": "select", "optionsFrom": "shop.supplier.options" },
+            { "name": "due", "label": { "fa": "موعد", "en": "Due" }, "kind": "date" },
+            { "name": "owner", "label": { "fa": "مسئول", "en": "Owner" }, "kind": "text", "maxLength": 256 },
+            { "name": "note", "label": { "fa": "توضیح", "en": "Remark" }, "kind": "textarea", "span": 2, "maxLength": 400 }
+          ]
+        }
+      },
+      "description": { "fa": "سفارش تازه", "en": "New order" },
+      "at": "/form/shop.order.form"
+    },
+    "actions shop.order.create": {
+      "version": 1,
+      "title": { "fa": "سفارش تازه", "en": "New order" },
+      "payload": { "kind": "handler", "handler": "record.save", "parameters": { "recordType": "shop.order", "map": { "code": "code", "size": "size" } } },
+      "description": { "fa": "سفارش تازه", "en": "New order" },
+      "at": "/form/shop.order.form"
+    },
+    "screen shop.order.receive": {
+      "version": 1,
+      "title": { "fa": "دریافت", "en": "Receive" },
+      "payload": {
+        "purpose": "custom",
+        "form": {
+          "openIn": "dialog",
+          "columns": 2,
+          "actionKey": "shop.order.receive",
+          "title": { "fa": "دریافت", "en": "Receive" },
+          "fields": [{ "name": "due", "label": { "fa": "موعد", "en": "Due" }, "kind": "date", "required": true }]
+        }
+      },
+      "description": { "fa": "دریافت", "en": "Receive" },
+      "at": "/form/shop.order.receive"
+    },
+    "actions shop.order.receive": {
+      "version": 1,
+      "title": { "fa": "دریافت", "en": "Receive" },
+      "payload": { "kind": "handler", "handler": "record.update", "parameters": { "recordType": "shop.order", "map": { "due": "due" } } },
+      "description": { "fa": "دریافت", "en": "Receive" },
+      "at": "/form/shop.order.receive"
+    },
+    "screen shop.order.check": {
+      "version": 1,
+      "title": { "fa": "بررسی", "en": "Check" },
+      "payload": {
+        "purpose": "form",
+        "form": {
+          "openIn": "dialog",
+          "columns": 1,
+          "actionKey": "shop.order.save",
+          "title": { "fa": "بررسی", "en": "Check" },
+          "fields": [{ "name": "note", "label": { "fa": "یادداشت", "en": "Note" }, "kind": "textarea", "span": 2, "maxLength": 400 }]
+        }
+      },
+      "description": { "fa": "بررسی", "en": "Check" },
+      "at": "/form/shop.order.check"
+    },
+    "screen shop.order.arranged": {
+      "version": 1,
+      "title": { "fa": "چیده‌شده", "en": "Arranged" },
+      "payload": {
+        "purpose": "form",
+        "titles": { "create": { "fa": "سفارش تازه", "en": "New order" } },
+        "openIn": "page",
+        "fields": ["code", "note"],
+        "lines": { "note": { "label": { "fa": "توضیح", "en": "Remark" } } }
+      },
+      "description": { "fa": "چیده‌شده", "en": "Arranged" },
+      "at": "/form/shop.order.arranged"
+    },
+    "screen shop.order.detail": {
+      "version": 1,
+      "title": { "fa": "سفارش", "en": "Order" },
+      "payload": {
+        "purpose": "detail",
+        "page": {
+          "layout": "detail-page",
+          "regions": {
+            "content": [
+              {
+                "id": "record",
+                "component": "record-view",
+                "inputs": {
+                  "id": "shop-order",
+                  "fields": [
+                    { "key": "code", "label": { "fa": "کد", "en": "Code" } },
+                    { "key": "supplier_label", "label": { "fa": "تأمین‌کننده", "en": "Supplier" }, "wide": true }
+                  ]
+                }
+              },
+              { "id": "blocks", "component": "content-blocks", "inputs": { "blocks": [] } }
+            ]
+          }
+        }
+      },
+      "description": { "fa": "سفارش", "en": "Order" },
+      "at": "/detail/shop.order.detail"
+    }
+  }
+}

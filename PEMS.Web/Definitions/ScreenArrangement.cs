@@ -36,6 +36,22 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     /// <summary>SCRUM-1302 (A13, E2 IB2): the view of the screen (<c>view</c>: cards, board, calendar, tree, org chart, ...; <see cref="ScreenViews"/>); null for none.</summary>
     public JsonObject? View { get; init; }
 
+    /// <summary>SCRUM-1424: what the screen changes on the derived columns or fields (<c>lines</c>: the slug of a field and the properties that differ, a header or a width); null for nothing.</summary>
+    public JsonObject? Lines { get; init; }
+
+    /// <summary>SCRUM-1424: the derived list, detail page or form <paramref name="made"/> with what <see cref="Lines"/> changes; a column of the text of a field takes the line of the field.</summary>
+    public JsonObject Dress(JsonObject made)
+    {
+        if (Lines is null) return made;
+        var args = made["args"] as JsonObject ?? made;
+        foreach (var shown in new[] { args["columns"], args["fields"] }.OfType<JsonArray>().SelectMany(a => a).OfType<JsonObject>())
+        {
+            var key = EntityJson.Str(shown["key"] ?? shown["name"]);
+            if (Lines.FirstOrDefault(l => l.Key == key || ModelDefaults.LabelColumn(l.Key) == key).Value is JsonObject line) ModelFieldLines.Over(shown, line);
+        }
+        return made;
+    }
+
     /// <summary>SCRUM-1270: where a save of the model's form goes (<c>afterSave</c> of its form screen): <c>list</c> (the list <c>/m/x</c>) or <c>detail</c> (the record <c>/m/x/{id}</c>); null for detail.</summary>
     public string? AfterSave { get; init; }
 
@@ -80,7 +96,7 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
             AfterSave = EntityJson.Str(screen["afterSave"]) is { } afterSave && AfterSaves.Contains(afterSave) ? afterSave : null,
             Buttons = screen["buttons"] is JsonArray buttons ? buttons.Select(EntityJson.Str).OfType<string>().Where(ButtonNames.Contains).ToList() : null,
             Modes = screen["modes"] is JsonArray modes ? modes.Select(EntityJson.Str).OfType<string>().Where(ModeNames.Contains).ToList() : null,
-            View = screen["view"] as JsonObject,
+            View = screen["view"] as JsonObject, Lines = screen["lines"] as JsonObject,
         };
     }
 

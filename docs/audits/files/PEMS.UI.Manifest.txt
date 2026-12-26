@@ -2,4 +2,4 @@
 PEMS.UI/Manifest/ComponentManifest.cs | clean | 11885e5498 |  | 
 PEMS.UI/Manifest/ComponentManifestCatalog.cs | clean | 4a9c708fc2 |  | 
 PEMS.UI/Manifest/ComponentManifestGenerator.cs | clean | 6b574e7781 |  | 
-PEMS.UI/Manifest/ComponentSamples.cs | clean | 21b37ddea1 |  | 
+PEMS.UI/Manifest/ComponentSamples.cs | clean | 3e02132205 |  | 

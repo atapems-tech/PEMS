@@ -1,10 +1,10 @@
 # path | state | content | problems of the script | note. Written by tools/module-guard/file_audit.py; in a merge conflict run it with --update.
 PEMS.UI/Rendering/ComponentLook.cs | clean | 6a01924ad3 |  | 
 PEMS.UI/Rendering/PemsComponentAttribute.cs | clean | d85125cc49 |  | 
-PEMS.UI/Rendering/PemsComponentRegistry.cs | clean | 0751d7ea0f |  | 
+PEMS.UI/Rendering/PemsComponentRegistry.cs | clean | ef0651fe6d |  | 
 PEMS.UI/Rendering/PemsComponentRenderer.cs | clean | a67f1efa19 |  | 
 PEMS.UI/Rendering/PemsFacadeAttribute.cs | clean | 6249e0a729 |  | 
 PEMS.UI/Rendering/PemsLocale.cs | clean | 784da6ecaa |  | 
 PEMS.UI/Rendering/PemsUiOptions.cs | clean | d081a62da8 |  | 
 PEMS.UI/Rendering/ServiceCollectionExtensions.cs | clean | 033072395f |  | 
-PEMS.UI/Rendering/UiKeys.cs | clean | f2945c6ef2 |  | 
+PEMS.UI/Rendering/UiKeys.cs | clean | f6b4ebd598 |  | 

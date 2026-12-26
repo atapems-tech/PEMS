@@ -564,3 +564,9 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
 | EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |
 | EM12 | Improvement | The section filter of the part requests found nothing for any section | It finds the requests of the section | Part catalogue |
+
+## Services, productivity, surveys, maturity, indicators: screens in the model (SCRUM-1424)
+| Id | Type | Before | Now | Next |
+|---|---|---|---|---|
+| NA1 | Improvement | An administrator changed the list, the form and the details page of a model in three other definitions | They are parts of the model, under List, Form and Details; what a customer changed before is carried over | - |
+| NA2 | Limitation | A changed screen kept its own definition | A screen changed by its own key stands as one document in the model: it works as changed, but its lines are not offered one by one in the designer | accept? |
