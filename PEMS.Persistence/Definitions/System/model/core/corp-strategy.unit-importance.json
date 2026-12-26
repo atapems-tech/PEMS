@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
     "access": {

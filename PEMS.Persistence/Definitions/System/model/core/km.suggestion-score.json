@@ -70,6 +70,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "km.suggestion-score",
+            "fields": ["suggestion", "criterion", "score", "comment", "is-active"],
             "search": [],
             "sort": ["suggestion"],
             "lookups": [{ "name": "suggestionLabel", "field": "suggestion", "label": "title" }, { "name": "criterionLabel", "field": "criterion", "label": "title" }],

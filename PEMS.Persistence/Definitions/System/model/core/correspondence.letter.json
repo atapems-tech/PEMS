@@ -5786,20 +5786,7 @@
                   "UnderReview": "under-review",
                   "Referred": "referred",
                   "Closed": "closed",
-                  "Archived": "archived",
-                  "draft": "draft",
-                  "pending-approval": "pending-approval",
-                  "returned": "returned",
-                  "approved": "approved",
-                  "rejected": "rejected",
-                  "issued": "issued",
-                  "sent": "sent",
-                  "acknowledged": "acknowledged",
-                  "registered": "registered",
-                  "under-review": "under-review",
-                  "referred": "referred",
-                  "closed": "closed",
-                  "archived": "archived"
+                  "Archived": "archived"
                 }
               },
               "priority": "param:priority?",

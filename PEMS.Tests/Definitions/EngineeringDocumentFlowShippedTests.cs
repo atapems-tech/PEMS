@@ -151,7 +151,8 @@ public sealed class EngineeringDocumentFlowShippedTests
         var letter = effects.Single(e => (string?)e["kind"] == "create-record");
         Assert.Equal(("correspondence.letter", "related-document", "'Internal'", "'High'"),
             ((string?)letter["model"], (string?)letter["field"], (string?)letter["values"]!["letter-type"], (string?)letter["values"]!["priority"]));
-        Assert.Contains(stage, (string)letter["values"]!["subject"]!);
+        Assert.StartsWith("fillTokens(step.texts.subject,", (string)letter["values"]!["subject"]!);
+        Assert.Contains(stage, (string)letter["texts"]!["subject"]!["en"]!);
     }
 
     [Fact]

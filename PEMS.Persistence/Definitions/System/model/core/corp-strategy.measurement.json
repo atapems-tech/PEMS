@@ -71,7 +71,7 @@
         "formula": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(settings['achievement-up-to'], (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)",
         "settings": "corp-strategy.limits"
       },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       {
         "slug": "weight",
         "type": "decimal",

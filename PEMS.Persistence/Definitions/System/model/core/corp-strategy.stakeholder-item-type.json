@@ -41,8 +41,7 @@
           "parameters": {
             "recordType": "corp-strategy.stakeholder-item-type",
             "label": "title",
-            "order": "display-order",
-            "as": { "titleFa": "title-fa", "displayOrder": "display-order", "isActive": "is-active" }
+            "order": "display-order"
           }
         }
       }

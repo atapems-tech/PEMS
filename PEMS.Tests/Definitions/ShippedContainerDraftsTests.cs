@@ -339,8 +339,6 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     {
         var e = world.NewEditor();
         var none = DraftedDefinitions.None;
-        // the keys the package's own screens name and nothing stores: each must be derived, or the check of every shipped container above is green for another reason
-        var named = (await e.Db.DefinitionReferences.AsNoTracking().Where(r => r.ToKind == "action").Select(r => r.ToKey).Distinct().ToListAsync());
         const string model = "maturity.criterion", save = model + ".save";
         Assert.Null(await e.Store.GetPublishedAsync("action", save));
         Assert.True(await e.Derived.ExistsAsync("action", save, none));
@@ -349,11 +347,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", "departments-explode", none));
         Assert.False(await e.Derived.ExistsAsync("layout", model, none));
 
-        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out
-        var conventional = new List<(string Key, string Type)>();
-        foreach (var k in named)
-            if (ActionConventions.TryParse(k, out var type, out _) && await e.Store.GetPublishedAsync("action", k) is null && await e.Store.GetPublishedAsync("record-type", type) is not null) conventional.Add((k, type));
-        var (action, recordType) = conventional.First();
+        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
+        const string recordType = "staged-import-batch", action = recordType + "-toggle";
+        Assert.Null(await e.Store.GetPublishedAsync("action", action));
         Assert.True(await e.Derived.ExistsAsync("action", action, none));
         var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;

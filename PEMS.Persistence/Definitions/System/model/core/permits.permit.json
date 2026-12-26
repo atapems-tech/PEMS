@@ -338,20 +338,8 @@
                   "Closed": "closed",
                   "Cancelled": "cancelled",
                   "Rejected": "rejected",
-                  "Revoked": "revoked",
-                  "draft": "draft",
-                  "submitted": "submitted",
-                  "under-review": "under-review",
-                  "approved": "approved",
-                  "issued": "issued",
-                  "active": "active",
-                  "suspended": "suspended",
-                  "closed": "closed",
-                  "cancelled": "cancelled",
-                  "rejected": "rejected",
-                  "revoked": "revoked"
-                },
-                "other": { "null": true }
+                  "Revoked": "revoked"
+                }
               }
             },
             "lookups": [
@@ -476,20 +464,8 @@
                   "Closed": "closed",
                   "Cancelled": "cancelled",
                   "Rejected": "rejected",
-                  "Revoked": "revoked",
-                  "draft": "draft",
-                  "submitted": "submitted",
-                  "under-review": "under-review",
-                  "approved": "approved",
-                  "issued": "issued",
-                  "active": "active",
-                  "suspended": "suspended",
-                  "closed": "closed",
-                  "cancelled": "cancelled",
-                  "rejected": "rejected",
-                  "revoked": "revoked"
-                },
-                "other": { "null": true }
+                  "Revoked": "revoked"
+                }
               }
             },
             "lookups": [

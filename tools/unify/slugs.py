@@ -179,6 +179,17 @@ def asked(n: Names, own: str, p: dict, at: str) -> dict:
     return out | ({"as": renamed} if renamed else {})
 
 
+def document(n: Names, own: str, payload: dict, at: str) -> dict:
+    """The parameters of a source that stands as a document: a grid names all its fields there, and options have a value and a label only."""
+    given = payload.get("parameters") or {}
+    out = asked(n, own, given, at)
+    if payload.get("provider") == "record-options":
+        out.pop("as", None)
+    if "fields" in given and "fields" not in out:
+        out = {"recordType": out["recordType"], "fields": [n.field(given["recordType"], x) for x in given["fields"]], **out}
+    return out
+
+
 def measure(n: Names, record: str, m: dict, at: str) -> dict:
     only(m, {"name", "fn", "field", "of", "by", "expr", "settings"}, at + ": a measure")
     return {k: n.field(record, v) if k == "field" else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v for k, v in m.items()}
@@ -392,7 +403,7 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
             lists = old.get("list") or {}
             p[section] = {k: page_part(n, own, e, "rows" in e or "rows" in (lists.get(ms.details_of(k)) or {}), f"{own}.{section}.{k}") if isinstance(e, dict) else e for k, e in old[section].items()}
     if "sources" in old:
-        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": asked(n, own, s["payload"].get("parameters") or {}, f"{own}.sources.{k}")}} for k, s in old["sources"].items()}
+        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": document(n, own, s["payload"], f"{own}.sources.{k}")}} for k, s in old["sources"].items()}
     if old.get("actions"):
         raise Unknown(f"{own}: actions")
     for section, one in (("rules", rules), ("search", searched)):

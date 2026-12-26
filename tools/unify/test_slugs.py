@@ -92,6 +92,11 @@ class SlugsTests(unittest.TestCase):
         self.assertEqual((asked["groupBy"], asked["filterable"], asked["as"]), (["part", "code"], ["part"], {"partId": "part"}))
         self.assertEqual(asked["measures"][0], {"name": "tax", "fn": "expr", "expr": "settings['tax-rate'] * measures.sum", "settings": "shop.tax"})
 
+    def test_a_grid_that_stands_as_a_document_names_all_its_fields_and_options_have_no_second_names(self):
+        grid = slugs.document(names(), "shop-order-line", {"provider": "record", "parameters": {"recordType": "shop-order-line", "fields": ["code", "partId", "unitPrice", "total", "isActive"]}}, "here")
+        self.assertEqual((grid["fields"], grid["as"]["unitPrice"]), (["code", "part", "unit-price", "total", "is-active"], "unit-price"))
+        self.assertNotIn("as", slugs.document(names(), "shop-order-line", {"provider": "record-options", "parameters": {"recordType": "shop-order-line", "label": "code"}}, "here"))
+
     def test_a_create_that_says_more_than_its_convention_stays_written_out(self):
         create = {"handler": "record.create", "as": "row", "parameters": {"recordType": "shop-order-line", "map": {"code": "code", "partId": "partId"}, "unique": []}}
         page, title = "/p/shop-lines", T("Line", "ردیف")

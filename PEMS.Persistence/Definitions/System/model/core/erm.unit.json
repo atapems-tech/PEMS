@@ -27,7 +27,7 @@
       { "slug": "category", "type": "text", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "twin": "category-fa" },
       { "slug": "category-fa", "type": "text", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
       { "slug": "specialist-owner", "type": "user", "title": { "fa": "مالک تخصصی", "en": "Specialist owner" } },
-      { "slug": "department", "type": "lookup", "target": "entity:Department", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
+      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": {

@@ -48,7 +48,7 @@
       { "slug": "micro-objective", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy.micro-objective" },
       { "slug": "measurement", "type": "lookup", "title": { "fa": "مقدار شاخص (انحراف)", "en": "Indicator value (deviation)" }, "target": "corp-strategy.measurement" },
       { "slug": "unit-code", "type": "text", "title": { "fa": "کد واحد", "en": "Unit code" }, "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       { "slug": "period-year", "type": "number", "title": { "fa": "سال", "en": "Year" } },
       { "slug": "quarter", "type": "number", "title": { "fa": "فصل", "en": "Quarter" }, "min": 1, "max": 4 },
       {

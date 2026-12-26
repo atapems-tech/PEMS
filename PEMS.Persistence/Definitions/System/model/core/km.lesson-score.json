@@ -49,6 +49,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "km.lesson-score",
+            "fields": ["lesson", "score", "comment", "is-active"],
             "search": [],
             "sort": ["lesson"],
             "lookups": [{ "name": "lessonLabel", "field": "lesson", "label": "subject" }],

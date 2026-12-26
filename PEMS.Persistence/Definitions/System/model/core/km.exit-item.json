@@ -60,6 +60,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "km.exit-item",
+            "fields": ["key-employee", "check", "done", "confirmed-by", "confirmed-on", "is-active"],
             "search": [],
             "sort": ["key-employee"],
             "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "checkLabel", "field": "check", "label": "title" }],

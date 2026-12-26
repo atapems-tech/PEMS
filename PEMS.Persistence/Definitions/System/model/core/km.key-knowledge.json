@@ -52,6 +52,7 @@
           "provider": "record",
           "parameters": {
             "recordType": "km.key-knowledge",
+            "fields": ["key-employee", "critical-item", "note", "is-active"],
             "search": [],
             "sort": ["key-employee"],
             "lookups": [{ "name": "keyEmployeeLabel", "field": "key-employee", "label": "code" }, { "name": "criticalItemLabel", "field": "critical-item", "label": "title" }],
