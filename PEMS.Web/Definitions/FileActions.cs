@@ -26,7 +26,8 @@ public sealed record UploadedFile(string Field, string FileName, string? Content
 /// </summary>
 public sealed record FileResult(Stream Content, string FileName, string ContentType, bool Inline = false)
 {
-    public FileResult(byte[] bytes, string fileName, string contentType, bool inline = false) : this(new MemoryStream(bytes, writable: false), fileName, contentType, inline) { }
+    public FileResult(byte[] bytes, string fileName, string contentType, bool inline = false)
+        : this(new MemoryStream(bytes, writable: false), fileName, contentType, inline) { }
 
     /// <summary>The whole file in memory; the answer to the user sends <see cref="Content"/> instead.</summary>
     public byte[] Bytes
@@ -58,11 +59,15 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 {
     public const string HandlerKey = "file.upload";
     private static readonly Regex Folder = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
-    private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
+    internal static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
 
     private static readonly IReadOnlyDictionary<string, UploadProfile> Profiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
     {
-        ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv, ["pdf"] = UploadProfile.Pdf,
+        ["attachment"] = UploadProfile.Attachment,
+        ["image"] = UploadProfile.Image,
+        ["spreadsheet"] = UploadProfile.Spreadsheet,
+        ["csv"] = UploadProfile.Csv,
+        ["pdf"] = UploadProfile.Pdf,
     };
 
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.upload");
@@ -105,16 +110,9 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         if (field is null || !Profiles.TryGetValue(EntityJson.Str(p?["profile"]) ?? "", out var profile) || EntityJson.Str(p?["folder"]) is not { } folder)
             return RecordRefusals.NotSetUp();
 
-        var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
-        var required = On(p?["required"]);
-        if (file is null)
-            return required ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["key"] = "", ["fileName"] = "", ["size"] = "0", ["contentType"] = "", ["extension"] = "" });
-
-        var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
-        if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, Reason(UploadErrors.TooLarge, file.FileName, limitMb));
-
-        var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return ActionOutcome.Refused(field, Reason(check.Error ?? "", check.FileName ?? file.FileName, limitMb));
+        var none = new Dictionary<string, string?> { ["key"] = "", ["fileName"] = "", ["size"] = "0", ["contentType"] = "", ["extension"] = "" };
+        var (file, name, answer) = await TakeAsync(guard, invocation, field, profile, none, ct);
+        if (file is null) return answer!;
 
         using var scope = ActionScope.Open(scopes);
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
@@ -122,12 +120,34 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         // SCRUM-1069: the SHA-256 of the content, for a row that keeps it
         await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
         await using var stream = file.Open();
-        var name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
         var key = await storage.SaveAsync(folder, name, stream);
         return ActionOutcome.Done(returned: new Dictionary<string, string?>
         {
-            ["key"] = key, ["fileName"] = name, ["size"] = file.Length.ToString(CultureInfo.InvariantCulture), ["contentType"] = UploadPolicy.ContentTypeFor(name), ["extension"] = Path.GetExtension(name), ["hash"] = hash,
+            ["key"] = key,
+            ["fileName"] = name,
+            ["size"] = file.Length.ToString(CultureInfo.InvariantCulture),
+            ["contentType"] = UploadPolicy.ContentTypeFor(name),
+            ["extension"] = Path.GetExtension(name),
+            ["hash"] = hash,
         });
+    }
+
+    /// <summary>
+    /// The posted file of <paramref name="field"/> with its safe name, after the checks every upload action has: chosen when it is required, not over <c>maxFileMb</c>, its content allowed by
+    /// the profile. Without a file to store the answer of the action; <paramref name="none"/> is what it returns when no file was chosen and none is required.
+    /// </summary>
+    internal static async Task<(UploadedFile? File, string Name, ActionOutcome? Answer)> TakeAsync(IUploadGuard guard, ActionInvocation invocation, string field, UploadProfile profile,
+        Dictionary<string, string?> none, CancellationToken ct)
+    {
+        var p = invocation.Parameters;
+        if (invocation.Files?.FirstOrDefault(f => f.Field == field) is not { } file)
+            return (null, "", On(p?["required"]) ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: none));
+        var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
+        if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
+            return (null, "", ActionOutcome.Refused(field, Reason(UploadErrors.TooLarge, file.FileName, limitMb)));
+        var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok) return (null, "", ActionOutcome.Refused(field, Reason(check.Error ?? "", check.FileName ?? file.FileName, limitMb)));
+        return (file, check.FileName ?? UploadPolicy.SafeFileName(file.FileName), null);
     }
 }
 
@@ -151,7 +171,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     private const string PngPrefix = "data:image/png;base64,";
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:image.save");
     private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures, ProtectedImageStore.LetterImages };
-    private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -160,7 +179,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     {
         var errors = new List<DefinitionFieldError>();
         errors.ExpectKnown(parameters, Allowed, "", "a setting of image.save");
-        if (EntityJson.Str(parameters?["field"]) is not { } field || !FieldName.IsMatch(field))
+        if (EntityJson.Str(parameters?["field"]) is not { } field || !FileUploadAction.FieldName.IsMatch(field))
             errors.Required("/field", "field is the form field the image comes in.");
         if (parameters?["source"] is { } source && EntityJson.Str(source) is not ("file" or "drawn")) errors.WrongType("/source", "source is file or drawn.");
         if (EntityJson.Str(parameters?["folder"]) is not { } folder || !Folders.Contains(folder))
@@ -182,7 +201,8 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
             errors.UnknownField("/row/owner", $"owner is a whole-number property of {entity.Name} holding the user's id.");
         if (row["user"] is { } user && EntityJson.Str(user) is not ("employee" or "user")) errors.WrongType("/row/user", "user is employee or user.");
         var property = EntityJson.Str(row["property"]);
-        if (property is null || property == entity.KeyProperty || property == owner || entity.ClrType.GetProperty(property) is not { SetMethod: not null } target || target.PropertyType != typeof(string) || target.IsSecret())
+        var target = property is null || property == entity.KeyProperty || property == owner ? null : entity.ClrType.GetProperty(property);
+        if (target?.SetMethod is null || target.PropertyType != typeof(string) || target.IsSecret())
             errors.UnknownField("/row/property", $"property is a text property of {entity.Name}, not its key or owner.");
         return errors;
     }
@@ -202,13 +222,13 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         object? target = null;
         if (row is not null)
         {
-        var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
-        var id = EntityJson.Str(row["user"]) == "user" ? user.UserId : user.EmployeeId;
-        target = id is null ? null : await (Task<object?>)typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!
-            .MakeGenericMethod(entity!.ClrType).Invoke(null, [db, EntityJson.Str(row["owner"])!, id.Value, ct])!;
-        if (target is null)
-            return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                ?? Msg("No record of yours was found to save the image on.", "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد."));
+            var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
+            var id = EntityJson.Str(row["user"]) == "user" ? user.UserId : user.EmployeeId;
+            var ownRow = typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity!.ClrType);
+            target = id is null ? null : await (Task<object?>)ownRow.Invoke(null, [db, EntityJson.Str(row["owner"])!, id.Value, ct])!;
+            if (target is null)
+                return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
+                    ?? Msg("No record of yours was found to save the image on.", "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد."));
         }
 
         byte[] bytes;
@@ -322,8 +342,9 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
         if (parameters?["fileNameFrom"] is { } nameFrom)
         {
-            if (nameFrom is not JsonObject fo || string.IsNullOrWhiteSpace(EntityJson.Str(fo["dataSource"])) || EntityJson.Str(fo["field"]) is not { } ff || !FieldName.IsMatch(ff)
-                || (fo["suffix"] is { } sx && (EntityJson.Str(sx) is not { } ss || !Suffix.IsMatch(ss))) || CatalogInputs.Of("action:file.export.fileNameFrom").Unknown(fo).Any())
+            var from = CatalogInputs.Of("action:file.export.fileNameFrom").Fit(nameFrom);
+            var isSuffix = from?["suffix"] is not { } sx || EntityJson.Str(sx) is { } ss && Suffix.IsMatch(ss);
+            if (string.IsNullOrWhiteSpace(EntityJson.Str(from?["dataSource"])) || !FieldName.IsMatch(EntityJson.Str(from?["field"]) ?? "") || !isSuffix)
                 errors.WrongType("/fileNameFrom", "fileNameFrom is { dataSource, field, suffix }: a grid data source key, a field name and an optional suffix of letters, digits, space . _ -.");
         }
         errors.ExpectRange(parameters?["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows is a whole number from 1 to {AbsoluteMaxRows}.");
@@ -359,7 +380,11 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     /// <summary>SCRUM-1250: an ISO date or date-time in a column's own <paramref name="format"/>, Gregorian with Latin digits in both languages (the request culture of the site keeps
     /// the Gregorian calendar for Persian too, so this is the text the old exports wrote); null when <paramref name="text"/> is not one.</summary>
     public static string? FormattedDate(string text, string format)
-        => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed.DateTime.ToString(format, CultureInfo.InvariantCulture) : null;
+        => AsWritten(text)?.ToString(format, CultureInfo.InvariantCulture);
+
+    /// <summary>The date and time an ISO text writes, without its zone; null when it is not one.</summary>
+    private static DateTime? AsWritten(string text)
+        => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed.DateTime : null;
 
     /// <summary>SCRUM-1250: a record's value as part of a file name; a character a file name cannot hold becomes <c>_</c> (as a browser saves it).</summary>
     public static string FileNamePart(string value)
@@ -368,8 +393,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
     /// <summary>The display text of an ISO date or date-time; null when <paramref name="text"/> is not one.</summary>
     public static string? DateText(string text, CultureInfo culture)
     {
-        if (!IsoDate.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)) return null;
-        var clock = parsed.DateTime;                                                                         // the date and time as written
+        if (AsWritten(text) is not { } clock) return null;
         if (clock.TimeOfDay != TimeSpan.Zero) return clock.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         return culture.TwoLetterISOLanguageName == "fa" ? PEMS.Application.Common.JalaliDate.Format(clock) : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
@@ -414,17 +438,19 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         var narrowing = invocation.Values.Where(v => v.Key is not ("page" or "pageSize")).ToList();
 
         // SCRUM-1250: the file is named after the record it is about
-        string? named = null;                                                                             
+        string? named = null;
         if (p?["fileNameFrom"] is JsonObject nameFrom && EntityJson.Str(nameFrom["dataSource"]) is { } fromKey && EntityJson.Str(nameFrom["field"]) is { } fromField)
         {
-            var head = await data.QueryAsync(fromKey, narrowing.Concat([new KeyValuePair<string, string?>("page", "1"), new KeyValuePair<string, string?>("pageSize", "1")]), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
+            var head = await data.QueryAsync(fromKey, Page(narrowing, 1, 1), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
             if (head.Status != DataStatus.Ok || head.Items is not { Count: > 0 } found)
                 return ActionOutcome.Refused(Msg("The record no longer exists.", "رکورد دیگر وجود ندارد."));
-            var value = (JsonSerializer.SerializeToNode(found[0], Web) as JsonObject)?[fromField] switch { JsonValue v when v.TryGetValue<string>(out var s) => s, null => null, var n => n.ToJsonString().Trim('"') };
+            var held = (JsonSerializer.SerializeToNode(found[0], Web) as JsonObject)?[fromField];
+            var value = held is JsonValue v && v.TryGetValue<string>(out var s) ? s : held?.ToJsonString().Trim('"');
             if (!string.IsNullOrWhiteSpace(value)) named = FileNamePart(value) + (EntityJson.Str(nameFrom["suffix"]) ?? "");
         }
 
-        if (scope.ServiceProvider.GetService<HiddenFields>() is { } unreadable && await unreadable.OfAsync(key, invocation.Roles, ct) is { Count: > 0 } hidden)   // SCRUM-1268
+        // SCRUM-1268: without the columns the user may not read
+        if (scope.ServiceProvider.GetService<HiddenFields>() is { } unreadable && await unreadable.OfAsync(key, invocation.Roles, ct) is { Count: > 0 } hidden)
             columns.RemoveAll(c => EntityJson.Str(c["field"]) is { } field && hidden.Contains(field));
         if (columns.Count == 0) return ActionOutcome.Refused(Msg("You may not read any column of this export.", "اجازه خواندن هیچ ستونی از این خروجی را ندارید."));
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? EntityJson.Str(c["field"])!).ToList();
@@ -435,22 +461,36 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         {
             var rows = new List<IReadOnlyList<string>>();
             await foreach (var page in pages) rows.AddRange(page);
-            var landscape = p?["landscape"] is not JsonValue lv || !lv.TryGetValue<bool>(out var l) || l;
-            content = new MemoryStream(refused is null ? Pdf(p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture), headers, rows, culture.TextInfo.IsRightToLeft, landscape) : []);
+            var landscape = !IsYesNo(p?["landscape"]) || On(p?["landscape"]);
+            var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
+            content = new MemoryStream(refused is null ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft, landscape) : []);
         }
         else
         {
             content = ExportFiles.Temporary();
-            try { await (format == "csv" ? ExportFiles.CsvAsync(content, headers, pages) : ExportFiles.XlsxAsync(content, headers, pages, culture.TextInfo.IsRightToLeft)); }
+            try
+            {
+                if (format == "csv") await ExportFiles.CsvAsync(content, headers, pages);
+                else await ExportFiles.XlsxAsync(content, headers, pages, culture.TextInfo.IsRightToLeft);
+            }
             catch { await content.DisposeAsync(); throw; }
         }
         if (refused is not null) { await content.DisposeAsync(); return refused; }
         content.Position = 0;
-        var baseName = EntityJson.Str(p?["fileName"]) ?? "export";
-        var fileName = named is not null ? $"{named}.{format}" : $"{baseName}{EntityJson.Str(p?["dateSeparator"]) ?? "-"}{DateTime.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture)}.{format}";
-        var contentType = format switch { "csv" => "text/csv; charset=utf-8", "pdf" => "application/pdf", _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
-        return ActionOutcome.Download(new FileResult(content, fileName, contentType));
+        var date = DateTime.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture);
+        named ??= (EntityJson.Str(p?["fileName"]) ?? "export") + (EntityJson.Str(p?["dateSeparator"]) ?? "-") + date;
+        var contentType = format switch
+        {
+            "csv" => "text/csv; charset=utf-8",
+            "pdf" => "application/pdf",
+            _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        };
+        return ActionOutcome.Download(new FileResult(content, $"{named}.{format}", contentType));
     }
+
+    /// <summary>The query of one page of a data source.</summary>
+    private static IEnumerable<KeyValuePair<string, string?>> Page(IEnumerable<KeyValuePair<string, string?>> narrowing, int page, int size)
+        => narrowing.Append(new("page", page.ToString(CultureInfo.InvariantCulture))).Append(new("pageSize", size.ToString(CultureInfo.InvariantCulture)));
 
     /// <summary>The cells of the rows, a page of the data source at a time; when the source is refused, or holds more rows than <paramref name="maxRows"/>, <paramref name="refuse"/> is told and there are no more pages.</summary>
     private static async IAsyncEnumerable<List<IReadOnlyList<string>>> PagesAsync(DataSourceExecutor data, string key, ActionInvocation invocation, List<KeyValuePair<string, string?>> narrowing, List<JsonObject> columns,
@@ -460,15 +500,15 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         static string Number(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
         for (var page = 1; ; page++)
         {
-            var query = narrowing.Concat([new KeyValuePair<string, string?>("page", page.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", size.ToString(CultureInfo.InvariantCulture))]);
-            var result = await data.QueryAsync(key, query, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
+            var result = await data.QueryAsync(key, Page(narrowing, page, size), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
             var refused = result.Status switch
             {
                 DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
                 DataStatus.Forbidden => RecordGates.Forbidden,
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
-                _ when result.Total > maxRows => Msg($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),
+                _ when result.Total > maxRows => Msg($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.",
+                    $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),
                 _ => null,
             };
             if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }
@@ -496,7 +536,6 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public const string HandlerKey = "file.download";
     public const int DefaultMaxMb = 50;
     private static readonly Regex Prefix = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
-    private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.download");
 
     public string Key => HandlerKey;
@@ -516,7 +555,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
         errors.ExpectKnown(parameters, Allowed, "", "a setting of file.download");
         if (parameters is not null && parameters.ContainsKey("inline") && !(parameters["inline"] is JsonValue iv && iv.TryGetValue<bool>(out _)))
             errors.WrongType("/inline", "inline is true or false.");
-        if (parameters?["field"] is { } f && !(EntityJson.Str(f) is { } fs && FieldName.IsMatch(fs)))
+        if (parameters?["field"] is { } f && !(EntityJson.Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
             errors.Add(new("/field", "invalid-field", "Def_Err_Type", "field is the name of the posted value that holds the file key."));
         if (EntityJson.Str(parameters?["prefix"]) is not { } prefix || !Prefix.IsMatch(prefix) || prefix.Contains("//", StringComparison.Ordinal))
             errors.Required("/prefix", "prefix is the logical folder the files are in (lower-case letters, digits, / _ -).");
@@ -531,7 +570,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
                 errors.ExpectKnown(auth, CatalogInputs.Of("action:file.download.authorizeBy"), "/authorizeBy", "a property of authorizeBy");
                 if (string.IsNullOrWhiteSpace(EntityJson.Str(auth["dataSource"])))
                     errors.Required("/authorizeBy/dataSource", "dataSource is the key of the grid data source of the record that owns the file.");
-                if (EntityJson.Str(auth["filter"]) is not { } filter || !FieldName.IsMatch(filter))
+                if (EntityJson.Str(auth["filter"]) is not { } filter || !FileUploadAction.FieldName.IsMatch(filter))
                     errors.Required("/authorizeBy/filter", "filter is the field of the data source that holds the file key.");
             }
         }
@@ -606,19 +645,10 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         var p = invocation.Parameters;
         var field = EntityJson.Str(p?["field"]);
         if (field is null) return RecordRefusals.NotSetUp();
-        var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
-        var required = On(p?["required"]);
-        if (file is null)
-            return required ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" });
-
-        var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
-        if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
-            return ActionOutcome.Refused(field, FileUploadAction.Reason(UploadErrors.TooLarge, file.FileName, limitMb));
-        var profile = Enum.TryParse<UploadProfile>(EntityJson.Str(p?["profile"]) ?? "attachment", ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
-        var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return ActionOutcome.Refused(field, FileUploadAction.Reason(check.Error ?? "", check.FileName ?? file.FileName, limitMb));
-
-        var name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
+        var profile = Enum.TryParse<UploadProfile>(EntityJson.Str(p?["profile"]), ignoreCase: true, out var chosen) ? chosen : UploadProfile.Attachment;
+        var none = new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" };
+        var (file, name, answer) = await FileUploadAction.TakeAsync(guard, invocation, field, profile, none, ct);
+        if (file is null) return answer!;
         var folder = invocation.Values.GetValueOrDefault("folder") ?? "";
         try
         {
