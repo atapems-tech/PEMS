@@ -38,7 +38,18 @@
       { "slug": "confidence", "type": "text", "title": { "en": "Confidence", "fa": "اطمینان" }, "maxLength": 20, "required": true },
       { "slug": "source", "type": "text", "title": { "en": "Source", "fa": "منبع" }, "maxLength": 20, "required": true },
       { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000, "required": true },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 20, "required": true },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "choices": [
+          { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
+          { "slug": "rejected", "value": "REJECTED", "title": { "fa": "ردشده", "en": "Rejected" } }
+        ],
+        "maxLength": 20,
+        "required": true
+      },
       { "slug": "reviewed-by", "type": "text", "title": { "en": "Reviewed by", "fa": "بازبین" }, "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed", "fa": "بازبینی" } },
       { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
@@ -61,15 +72,11 @@
                     "name": "status",
                     "label": { "en": "Status", "fa": "وضعیت" },
                     "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "PENDING", "label": { "en": "Pending", "fa": "در انتظار" } },
-                      { "value": "ACCEPTED", "label": { "en": "Accepted", "fa": "پذیرفته‌شده" } },
-                      { "value": "REJECTED", "label": { "en": "Rejected", "fa": "ردشده" } }
-                    ]
+                    "value": "{{params.status}}"
                   }
                 ]
-              }
+              },
+              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
             },
             {
               "id": "links",

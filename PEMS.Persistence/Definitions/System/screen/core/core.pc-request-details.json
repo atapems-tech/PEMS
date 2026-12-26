@@ -1517,36 +1517,7 @@
               },
               "kind": "select",
               "default": "Document",
-              "options": [
-                {
-                  "value": "Document",
-                  "label": {
-                    "en": "Document",
-                    "fa": "Document"
-                  }
-                },
-                {
-                  "value": "Datasheet",
-                  "label": {
-                    "en": "Datasheet",
-                    "fa": "Datasheet"
-                  }
-                },
-                {
-                  "value": "Drawing",
-                  "label": {
-                    "en": "Drawing",
-                    "fa": "Drawing"
-                  }
-                },
-                {
-                  "value": "Image",
-                  "label": {
-                    "en": "Image",
-                    "fa": "Image"
-                  }
-                }
-              ]
+              "optionsFrom": "part-catalogue.request-attachment.kind.options"
             }
           ],
           "openIn": "dialog"

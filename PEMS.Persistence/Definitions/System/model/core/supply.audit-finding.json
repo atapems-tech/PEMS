@@ -12,20 +12,23 @@
       "module": "supply",
       "slug": "audit-finding",
       "titleField": "finding",
-      "legacy": { "recordType": "supply-audit-finding" },
-      "origin": { "kind": "record-type", "key": "supply-audit-finding", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "supply-audit-finding", "columns": { "auditId": "audit", "severityId": "severity", "actionOwner": "action-owner", "dueDate": "due-date" } },
+      "origin": { "kind": "model", "key": "supply.audit-finding", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 12 },
     "fields": [
-      { "name": "auditId", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply-supplier-audit", "required": true },
-      { "name": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
-      { "name": "severityId", "type": "lookup", "title": { "fa": "شدت", "en": "Severity" }, "target": "supply-code", "required": true },
-      { "name": "action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
-      { "name": "actionOwner", "type": "user", "title": { "fa": "مسئول اقدام", "en": "Action owner" } },
-      { "name": "dueDate", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },
-      { "name": "closed", "type": "bool", "title": { "fa": "بسته‌شده", "en": "Closed" }, "default": false }
+      { "slug": "audit", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply.supplier-audit", "required": true },
+      { "slug": "finding", "type": "text", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true, "required": true },
+      { "slug": "severity", "type": "lookup", "title": { "fa": "شدت", "en": "Severity" }, "target": "supply.code", "required": true },
+      { "slug": "action", "type": "text", "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" }, "multiline": true },
+      { "slug": "action-owner", "type": "user", "title": { "fa": "مسئول اقدام", "en": "Action owner" } },
+      { "slug": "due-date", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },
+      { "slug": "closed", "type": "bool", "title": { "fa": "بسته‌شده", "en": "Closed" }, "default": false }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-audit-findings",
       "supply-audit-findings": {
@@ -41,8 +44,9 @@
           "key": "supply-audit-finding-grid",
           "title": { "fa": "فهرست یافته‌ی ممیزی تأمین‌کننده", "en": "Supplier audit finding list" },
           "description": null,
-          "fields": ["auditId", "severityId", "actionOwner", "dueDate", "closed", "isActive"],
-          "lookups": { "auditIdName": "auditId.code", "severityIdName": "severityId.title" }
+          "fields": ["audit", "severity", "action-owner", "due-date", "closed", "is-active"],
+          "lookups": { "auditIdName": "audit.code", "severityIdName": "severity.title" },
+          "as": { "auditId": "audit", "severityId": "severity", "actionOwner": "action-owner", "dueDate": "due-date", "isActive": "is-active" }
         }
       }
     },
@@ -56,12 +60,12 @@
         "create": { "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده جدید", "en": "New supplier audit finding" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش یافته‌ی ممیزی تأمین‌کننده", "en": "Edit supplier audit finding" }, "warnOnLeave": true },
         "fields": [
-          "auditId",
+          "audit",
           { "name": "finding", "kind": "textArea" },
-          { "name": "severityId", "optionsFrom": "supply-code-finding-severity-options" },
+          { "name": "severity", "optionsFrom": "supply-code-finding-severity-options" },
           { "name": "action", "kind": "textArea" },
-          { "name": "actionOwner", "kind": "text" },
-          "dueDate",
+          { "name": "action-owner", "kind": "text" },
+          "due-date",
           "closed"
         ]
       }

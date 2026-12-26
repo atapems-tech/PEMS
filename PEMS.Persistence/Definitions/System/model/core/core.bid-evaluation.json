@@ -56,13 +56,16 @@
       },
       {
         "slug": "evaluation-type",
-        "type": "text",
+        "type": "choice",
         "title": {
           "fa": "نوع ارزیابی",
           "en": "Evaluation"
         },
-        "required": true,
-        "maxLength": 50
+        "choices": [
+          { "slug": "technical", "value": "Technical", "title": { "fa": "فنی", "en": "Technical" } },
+          { "slug": "commercial", "value": "Commercial", "title": { "fa": "بازرگانی", "en": "Commercial" } }
+        ],
+        "required": true
       },
       {
         "slug": "evaluator",
@@ -85,13 +88,16 @@
       },
       {
         "slug": "decision",
-        "type": "text",
+        "type": "choice",
         "title": {
           "fa": "تصمیم",
           "en": "Decision"
         },
-        "required": true,
-        "maxLength": 50
+        "choices": [
+          { "slug": "passed", "value": "Passed", "title": { "fa": "قبول", "en": "Passed" } },
+          { "slug": "failed", "value": "Failed", "title": { "fa": "رد", "en": "Failed" } }
+        ],
+        "required": true
       },
       {
         "slug": "comment",

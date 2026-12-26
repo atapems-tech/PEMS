@@ -530,6 +530,15 @@
                       "additionalProperties": {
                         "type": "string"
                       }
+                    },
+                    "options": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "$ref": "#/properties/options/items"
+                      }
                     }
                   },
                   "required": [

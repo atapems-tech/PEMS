@@ -1868,3 +1868,50 @@ A model says that its rows name responsible persons; the actor resolver reads ev
 - **`allRows`** needs a `permission`, a required `param:name` or a `$user` value. `param:name?` and a comparison are not enough. Test: `AllRowsGuardTests`.
 - **A condition that cannot be worked out is a fault**: log it with its place and record (`BrokenConditions`) and refuse; never take it as "no". Test: `BrokenConditionsTests`.
 - **The colour of a badge** is said by `tones` of the column, with `toneField` when the shown text is translated. No script guesses from words. Test: `BadgeTonesShippedTests`.
+
+## A new field in an old table, and a type that changes (SCRUM-1418)
+
+Code: `FieldChange.cs` (the declaration), `FieldRetype.cs` and `FieldConversion.cs` (the steps and their SQL), `ModelSchema.cs`, `ModelAdoption.cs`, `OwnColumnCheck.cs`, `FieldTypeChanges.cs`. A definition nobody edited plans nothing new.
+
+- **A field without an entry in `storage.adopt.columns`** gets a column of its own in the adopted table: `[x-<slug>]`, empty for the rows there are. The engine only adds it. In a table over two tables it stands in the child table and in the view. Reads, writes, lists, filters, audit, import and export use it as any other field. A shipped field that was meant to read an old column must name it: `FieldChangeTests` finds one that does not.
+- **Two models over one old table** share the column of the same slug, as they share the old columns. A draft that gives it another type is refused.
+- **`storage.changed`** - `{ "due": { "from": "text", "values": "convert" } }`: the type of a field with values changes. `from` is the old type. For a field that was an old column it is the old entry of `adopt.columns`, which leaves `columns`, and `type` is the old type: `{ "held-on": { "from": "HeldOn", "type": "text", "values": "convert" } }`. `values`: `convert` takes over what fits, `empty` starts empty. Leave the entry in the model after the publish.
+- Without the entry the column stays as it was and the check of the change set says so. A longer text and a larger decimal need no entry.
+- **What happens to the old values**: in a table of the model's own the old column is renamed to `[due~1]`, `[due~2]` and so on (no slug has a `~`); an old column of an adopted table is never renamed, altered or dropped. One that takes no NULL gets a default, so new rows can be saved; one that is part of a key refuses the change. All steps run in one transaction, also at start.
+- **What fits**: a number that comes back whole (12.7 is no whole number), a text no longer than the field, a date written year first in the Gregorian calendar, yes or no in both languages, Persian digits too. A text finds a choice by its slug, then by its title. A lookup takes the id of a row that exists. A person, a file, a status and a reference take nothing from another type.
+- **A change back, or the undo of the change set**, fills from the column of today and, where that is empty, from the archive. A value that was cleared on purpose since the change comes back too.
+- The ledger row of `fill-column` ends with the rows, the converted and the not converted values.
+- **A login without the right to alter the old table**: the check and the start say which `GRANT` is missing. A new field waits: it reads empty, and a save that gives it a value is refused. A type change is refused with its publish.
+- **`IFieldTypeChanges`** (`reference`, `field`, `type`, `maxLength`, `precision`, `scale`, `target`; the forms ask it as `Designer.TypeChange`) tells before the change how many values fit, up to ten that do not, and where the field is named. The values are left out for a user who may not read every row and value of the field. `Designer.SaveModelField` takes `values` and writes `storage.changed`; without it a type change of a published field asks for it.
+- Tests: `FieldChangeTests`, `FieldChangeSqlTests`, `KindDesignerTests`.
+
+## The graphical editor of a workflow and a model (SCRUM-1419)
+
+Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are definitions over generic parts; no code names them. Another editor of the same kind is another page.
+
+- **`bindings.fill`** - `{ "source": "/d/key?f.x=eq:1", "into": "items", "top": 50 }`: a source gives the options of a part in the words of the component. With `into` every row goes into that list option; without it the properties of the first row are the options. What the page writes itself stays.
+- **Sources** (grid providers; every address is a parameter with `{ref}`, `{module}`, `{model}` and the names below, so a provider names no page):
+  - `definition-state`: one row for a `state-bar`: title, published or not, number of changes and problems, and with `f.done=eq:published` the notice with the page of the users (`page`: the model).
+  - `flow-diagram`: one row for a `step-diagram`: `boxUrl`, `stepUrl`, `addUrl` with `{slug}`, `joinUrl` with `{from}` and `{to}`, `firstUrl` and `missingUrl` for an empty picture.
+  - `definition-cards`: the items of `f.list` (with `f.item`) or `f.pointer` for a `card-list`: `url`, `types` (icon and title of each type), `icon`, `buttons`.
+  - `definition-lines`: the columns of a list or the fields of a form of a model (`f.ref=...@stored`, `f.section=list|form`, `f.view`, `f.show=lines|rest|views`).
+- **Operations** (`IDefinitionStudio`, model `Designer`): `MoveTo`, `RemoveItem`, `SaveNextStatus`, `AddLine`, `Line`, `SaveLine`, `RemoveLine`, `UndoDraft`, `PublishSummary`, `TypeChange`, `CheckTypeChange`, `SaveTypeChange`. Each change is one save of the draft.
+- **Undo** goes back over the last 30 saves of a draft, whichever editor made them. They are kept in memory (`DraftSteps.cs`): after a restart there is nothing to undo, and the draft is as it was.
+- **`tone` of a status** - `primary`, `info`, `success`, `warning`, `danger` or `secondary`: its colour in the picture of the flow. Without it the first status is primary and an end is success. The badges in the lists of the users do not read it.
+- **A condition as rows** (`ConditionRows.cs`): comparisons over `record` joined by only `&&` or only `||` are rows of field, operator, value. Anything else stays text and is edited under Advanced. A condition nobody changed keeps its writing.
+- **A `select` column of `itemRows`** - `{ "key": "field", "kind": "select", "source": "/d/key?f.ref=eq:{ref}", "valueField": "value", "labelField": "label" }` or `"options": [{ "value": "is", "label": {...} }]`: one of both. `{ref}` is the value of that field of the form.
+- **Another type for a published field** is not possible yet: the forms `designer-field-type` and `designer-field-type-values` are ready, and `DefinitionStudio.TypeChange.cs` refuses until the engine part stands there.
+- **An older model** (fields with `name`) is shown and not changed here; the bar leads to the general editor.
+- Tests: `DefinitionStudioTests`, `ConditionRowsTests`, `DesignerStudioPagesTests`, `WorkbenchComponentTests`, `tools/js-tests/pems-definition-studio.test.js`.
+
+## Everything of a model is edited in the model (SCRUM-1420)
+
+- **The choices of a field are one list.** A form field without `options` takes them by itself; another form names `"optionsFrom": "m.x.f.options"`, a page filter
+  `"bindings": { "filterOptions": [ { "field": "f", "source": "/d/m.x.f.options", "valueField": "value" } ] }`. For the field `status` the same source gives the statuses of the flow that are not retired.
+  Write a list on a form or page only when it means something else ("open / closed") or is a part of the choices on purpose.
+- **`value` of a choice** is the word an old table keeps (`{ "slug": "finished-good", "value": "FinishedGood", ... }`); without it the table keeps the slug. It is never changed after rows exist.
+- **`choices` on a `text` field** are offered and not enforced: rows may hold other words. On a `choice` field any other word is refused.
+- **A limit in an expression of a source or an action** is `settings['m.x']['field']`: before the run it becomes the number of the settings model `m.x` (`ParameterSettings`), in the database and in memory.
+  A computed field and a rule name their model with `settings` and read `settings['field']`.
+- **A settings model is a `singleton` with a `default` on every field.** While nobody has saved it, the defaults count, so it needs no seed. It stands under the menu "Limits and weights".
+- Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `EditableModelsShippedTests`.

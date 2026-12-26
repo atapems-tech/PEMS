@@ -57,6 +57,15 @@
           "en": "Target module",
           "fa": "ماژول مقصد"
         },
+        "choices": [
+          { "slug": "mdr", "value": "MDR", "title": { "fa": "MDR", "en": "MDR" } },
+          { "slug": "vdr", "value": "VDR", "title": { "fa": "VDR", "en": "VDR" } },
+          { "slug": "mr", "value": "MR", "title": { "fa": "MR", "en": "MR" } },
+          { "slug": "mrq", "value": "MRQ", "title": { "fa": "MRQ", "en": "MRQ" } },
+          { "slug": "contract", "value": "Contract", "title": { "fa": "Contract", "en": "Contract" } },
+          { "slug": "cmms", "value": "CMMS", "title": { "fa": "CMMS", "en": "CMMS" } },
+          { "slug": "unrouted", "value": "Unrouted", "title": { "fa": "Unrouted", "en": "Unrouted" } }
+        ],
         "required": true,
         "maxLength": 50
       },

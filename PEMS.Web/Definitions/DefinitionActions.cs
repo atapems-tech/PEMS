@@ -148,6 +148,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
+        root = ParameterSettings.Checked(root);
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of a data source."));
         DefinitionRoles.Check(root, errors);
         var kind = Str(root["kind"]);
@@ -215,6 +216,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "An action is an object.")];
+        root = ParameterSettings.Checked(root);
         foreach (var p in root) if (!Allowed.Contains(p.Key)) errors.Add(new("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of an action."));
         DefinitionRoles.Check(root, errors);
         var kind = DataSourceDefinitionKind.Str(root["kind"]);
@@ -275,7 +277,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
 /// Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the definition declares <c>stepUp</c> (SCRUM-595),
 /// run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler returned (SCRUM-594), else a value of the request.
 /// </summary>
-public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null, ActionConventions? conventions = null)
+public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null, ActionConventions? conventions = null, ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
     private readonly ActionConventions _conventions = conventions ?? new ActionConventions(store);
@@ -337,7 +339,8 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
                 return new ActionResult(ActionStatus.Refused, ActionOutcome.Refused(TranslatableText.Of(("en", "The security key confirmation was refused."), ("fa", "تأیید با کلید امنیتی پذیرفته نشد."))), null, null);
         }
 
-        var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = root["parameters"] as JsonObject }, ct));   // SCRUM-1090: a write that lost to a unique index is a refusal, not an error page
+        var parameters = settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct);   // SCRUM-1420
+        var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = parameters as JsonObject }, ct));   // SCRUM-1090: a write that lost to a unique index is a refusal, not an error page
         if (!outcome.Ok)
         {
             // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from), not to the home page
@@ -386,7 +389,7 @@ public interface IReadsUnderPermission
 }
 
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid request. Nothing is read for a user who may not.</summary>
-public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers)
+public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers, ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IGridDataProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
 
@@ -400,9 +403,9 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// The parameters of the definition. SCRUM-1090: <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a provider that asks the
     /// permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
     /// </summary>
-    private static Dictionary<string, string?> ParametersOf(JsonObject root, IGridDataProvider provider, string? under)
+    private static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider provider, string? under)
     {
-        var parameters = (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+        var parameters = (given as JsonObject)?.ToDictionary(p => p.Key, p => (string?)DataSourceDefinitionKind.Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
         if (!string.IsNullOrEmpty(under) && provider is IReadsUnderPermission) parameters.TryAdd(RecordAccess.Permission, under);
         return parameters;
     }
@@ -420,7 +423,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         if (!await AllowedAsync(key, root, provider, roles, ct)) return DataStatus.Forbidden;
         if (provider is IAccessGate<GridDataRequest> gate)
         {
-            var parameters = ParametersOf(root, provider, under);
+            var parameters = ParametersOf(root["parameters"], provider, under);
             if (!await gate.MayAsync(new GridDataRequest(PEMS.Application.Grids.GridRequest.FromQuery([]), culture, roles, userName, parameters), ct)) return DataStatus.Forbidden;
         }
         return DataStatus.Ok;
@@ -441,7 +444,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         PEMS.Application.Grids.GridRequest grid;
         try { grid = PEMS.Application.Grids.GridRequest.FromQuery(asked); }
         catch (PEMS.Application.Grids.GridQueryException ex) { return new DataResult(DataStatus.Invalid, Error: ex.Message); }
-        var parameters = ParametersOf(root, provider, under);
+        var parameters = ParametersOf(settings is null ? root["parameters"] : await settings.FilledAsync(root["parameters"], ct), provider, under);   // SCRUM-1420
         try
         {
             var values = asked.GroupBy(q => q.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.OrdinalIgnoreCase);   // SCRUM-1302 (A13)

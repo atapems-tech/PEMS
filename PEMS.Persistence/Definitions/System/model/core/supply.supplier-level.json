@@ -11,21 +11,27 @@
     "model": {
       "module": "supply",
       "slug": "supplier-level",
-      "titleField": "effectiveFrom",
-      "legacy": { "recordType": "supply-supplier-level" },
-      "origin": { "kind": "record-type", "key": "supply-supplier-level", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
+      "titleField": "effective-from",
+      "legacy": {
+        "recordType": "supply-supplier-level",
+        "columns": { "vendorId": "vendor-id", "levelId": "level", "effectiveFrom": "effective-from", "reasonId": "reason", "evaluationId": "evaluation", "decidedBy": "decided-by" }
+      },
+      "origin": { "kind": "model", "key": "supply.supplier-level", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
-      { "name": "vendorId", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "name": "levelId", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "supply-code", "required": true },
-      { "name": "effectiveFrom", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
-      { "name": "reasonId", "type": "lookup", "title": { "fa": "دلیل", "en": "Reason" }, "target": "supply-code", "required": true },
-      { "name": "evaluationId", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "target": "supply-supplier-evaluation" },
-      { "name": "decidedBy", "type": "user", "title": { "fa": "تصمیم‌گیرنده", "en": "Decided by" } },
-      { "name": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
+      { "slug": "level", "type": "lookup", "title": { "fa": "سطح", "en": "Level" }, "target": "supply.code", "required": true },
+      { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
+      { "slug": "reason", "type": "lookup", "title": { "fa": "دلیل", "en": "Reason" }, "target": "supply.code", "required": true },
+      { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "target": "supply.supplier-evaluation" },
+      { "slug": "decided-by", "type": "user", "title": { "fa": "تصمیم‌گیرنده", "en": "Decided by" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-supplier-levels",
       "supply-supplier-levels": {
@@ -49,8 +55,17 @@
           "key": "supply-supplier-level-grid",
           "title": { "fa": "فهرست تغییر سطح تأمین‌کننده", "en": "Supplier level change list" },
           "description": null,
-          "fields": ["vendorId", "levelId", "effectiveFrom", "reasonId", "evaluationId", "decidedBy", "isActive"],
-          "lookups": { "levelIdName": "levelId.title", "reasonIdName": "reasonId.title", "evaluationIdName": "evaluationId.code" }
+          "fields": ["vendor-id", "level", "effective-from", "reason", "evaluation", "decided-by", "is-active"],
+          "lookups": { "levelIdName": "level.title", "reasonIdName": "reason.title", "evaluationIdName": "evaluation.code" },
+          "as": {
+            "vendorId": "vendor-id",
+            "levelId": "level",
+            "effectiveFrom": "effective-from",
+            "reasonId": "reason",
+            "evaluationId": "evaluation",
+            "decidedBy": "decided-by",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -64,16 +79,15 @@
         "create": { "title": { "fa": "تغییر سطح تأمین‌کننده جدید", "en": "New supplier level change" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تغییر سطح تأمین‌کننده", "en": "Edit supplier level change" }, "warnOnLeave": true },
         "fields": [
-          { "name": "vendorId", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          { "name": "levelId", "optionsFrom": "supply-code-supplier-level-options" },
-          "effectiveFrom",
-          { "name": "reasonId", "optionsFrom": "supply-code-level-reason-options" },
-          "evaluationId",
-          { "name": "decidedBy", "kind": "text" },
+          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          { "name": "level", "optionsFrom": "supply-code-supplier-level-options" },
+          "effective-from",
+          { "name": "reason", "optionsFrom": "supply-code-level-reason-options" },
+          "evaluation",
+          { "name": "decided-by", "kind": "text" },
           { "name": "note", "kind": "textArea" }
         ]
       }
-    },
-    "defaults": { "decidedBy": "$user" }
+    }
   }
 }

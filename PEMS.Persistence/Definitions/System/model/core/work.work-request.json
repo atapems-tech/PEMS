@@ -118,7 +118,18 @@
         "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
       { "slug": "reported-condition", "type": "text", "title": { "fa": "وضعیت گزارش‌شده", "en": "Reported condition" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "requested-priority", "type": "text", "title": { "fa": "اولویت اعلامی", "en": "Requested priority" }, "maxLength": 20 },
+      {
+        "slug": "requested-priority",
+        "type": "text",
+        "title": { "fa": "اولویت اعلامی", "en": "Requested priority" },
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
+        ],
+        "maxLength": 20
+      },
       {
         "slug": "suggested-discipline",
         "type": "lookup",
@@ -145,7 +156,8 @@
         "type": "text",
         "title": { "fa": "سطح ریسک", "en": "Risk level" },
         "maxLength": 20,
-        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= 15 ? 'Critical' : (values['risk-score'] >= 10 ? 'High' : (values['risk-score'] >= 5 ? 'Medium' : 'Low')))) : values['risk-level']"
+        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low')))) : values['risk-level']",
+        "settings": "work.settings"
       },
       {
         "slug": "priority",
@@ -165,13 +177,15 @@
         "slug": "response-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت پاسخ", "en": "Response due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? 1 : (values.priority == 'High' ? 4 : (values.priority == 'Low' ? 72 : 24)))) : values['response-due-date']"
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['response-critical-hours'] : (values.priority == 'High' ? settings['response-high-hours'] : (values.priority == 'Low' ? settings['response-low-hours'] : settings['response-medium-hours'])))) : values['response-due-date']",
+        "settings": "work.settings"
       },
       {
         "slug": "resolution-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت رفع", "en": "Resolution due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? 8 : (values.priority == 'High' ? 24 : (values.priority == 'Low' ? 336 : 120)))) : values['resolution-due-date']"
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['resolution-critical-hours'] : (values.priority == 'High' ? settings['resolution-high-hours'] : (values.priority == 'Low' ? settings['resolution-low-hours'] : settings['resolution-medium-hours'])))) : values['resolution-due-date']",
+        "settings": "work.settings"
       },
       {
         "slug": "failure-mode",

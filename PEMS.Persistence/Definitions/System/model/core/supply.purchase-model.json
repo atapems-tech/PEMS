@@ -12,19 +12,22 @@
       "module": "supply",
       "slug": "purchase-model",
       "titleField": "title",
-      "legacy": { "recordType": "supply-purchase-model" },
-      "origin": { "kind": "record-type", "key": "supply-purchase-model", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } },
+      "origin": { "kind": "model", "key": "supply.purchase-model", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
-      { "name": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true, "searchable": true, "sortable": "desc" },
-      { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "searchable": true },
-      { "name": "titleFa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100, "searchable": true },
-      { "name": "documents", "type": "text", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400 },
-      { "name": "documentsFa", "type": "text", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
-      { "name": "sortOrder", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
+      { "slug": "code", "type": "text", "title": { "fa": "کد", "en": "Code" }, "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" }, "maxLength": 100, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 100 },
+      { "slug": "documents", "type": "text", "title": { "fa": "مدارک لازم", "en": "Required documents" }, "maxLength": 400, "twin": "documents-fa" },
+      { "slug": "documents-fa", "type": "text", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
+      { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" } }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-purchase-models",
       "supply-purchase-models": {
@@ -48,8 +51,9 @@
           "key": "supply-purchase-model-grid",
           "title": { "fa": "فهرست مدل خرید", "en": "Purchase model list" },
           "description": null,
-          "search": ["code", "title", "titleFa"],
-          "sort": ["-code"]
+          "search": ["code", "title", "title-fa"],
+          "sort": ["-code"],
+          "as": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order", "isActive": "is-active" }
         }
       }
     },
@@ -59,7 +63,7 @@
         "openIn": "dialog",
         "create": { "title": { "fa": "مدل خرید جدید", "en": "New purchase model" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش مدل خرید", "en": "Edit purchase model" }, "warnOnLeave": true },
-        "fields": ["code", "title", "titleFa", "documents", "documentsFa", "sortOrder"]
+        "fields": ["code", "title", "title-fa", "documents", "documents-fa", "sort-order"]
       }
     }
   }

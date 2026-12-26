@@ -20,6 +20,7 @@ public sealed class RecordSettingsLookupsTests
 
     private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new RecordTypeKind().Validate(payload, new DefinitionLimits());
     private static RecordType Type(string payload = Quota) => RecordTypeKind.Parse("svc-request", payload);
+    private static RecordType Model(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     [Fact]
     public void A_computed_field_reads_the_settings_row_and_is_empty_while_there_is_none()
@@ -49,19 +50,19 @@ public sealed class RecordSettingsLookupsTests
     [Fact]
     public void A_computed_field_reads_the_step_its_value_falls_in()
     {
-        var route = RecordTypeKind.Parse("supply-purchase-route", ShippedDefinitions.Payload("record-type", "supply-purchase-route").ToJsonString());
-        var steps = RecordTypeKind.Parse("supply-deal-level", ShippedDefinitions.Payload("record-type", "supply-deal-level").ToJsonString());
-        var read = route.Field("dealLevel")!.ComputeSettings!;
-        Assert.Equal(new ComputedSettings("supply-deal-level", "upperLimit", "estimatedValue"), read);
-        Assert.Equal(read, route.Field("sealedOpening")!.ComputeSettings);
+        var route = Model("purchase-route");
+        var steps = Model("deal-level");
+        var read = route.Field("deal-level")!.ComputeSettings!;
+        Assert.Equal(new ComputedSettings("supply.deal-level", "upper-limit", "estimated-value"), read);
+        Assert.Equal(read, route.Field("sealed-opening")!.ComputeSettings);
         Assert.NotNull(route.Field(read.Of!));
         var sql = ComputedSettings.StepSql(steps, read.UpTo!);
-        Assert.Contains("([upperLimit] IS NULL OR [upperLimit] >= @p0) ORDER BY CASE WHEN [upperLimit] IS NULL THEN 1 ELSE 0 END, [upperLimit]", sql, StringComparison.Ordinal);
+        Assert.Contains("([upper-limit] IS NULL OR [upper-limit] >= @p0) ORDER BY CASE WHEN [upper-limit] IS NULL THEN 1 ELSE 0 END, [upper-limit]", sql, StringComparison.Ordinal);
 
-        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["estimatedValue"] = 60000m };
-        var level = new Dictionary<string, object?> { ["code"] = "SMALL", ["upperLimit"] = 75000m, ["sealedOpening"] = false };   // the administrator raised the first limit
+        var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["estimated-value"] = 60000m };
+        var level = new Dictionary<string, object?> { ["code"] = "SMALL", ["upper-limit"] = 75000m, ["sealed-opening"] = false };   // the administrator raised the first limit
         Assert.Null(RecordComputed.Apply(route, row, "u", new DateTime(2026, 12, 26), new Dictionary<string, IReadOnlyDictionary<string, object?>> { [read.Key] = level }));
-        Assert.Equal(("SMALL", (object?)false), (row["dealLevel"], row["sealedOpening"]));
+        Assert.Equal(("SMALL", (object?)false), (row["deal-level"], row["sealed-opening"]));
     }
 
     [Theory]

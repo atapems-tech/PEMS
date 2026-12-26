@@ -314,16 +314,16 @@ public sealed class StagedImportClassifierTests
     {
         JsonObject Payload(string kind, string key) =>
             PEMS.Tests.TestSupport.ShippedDefinitions.Load(kind, key)!["payload"]!.AsObject();
-        var avl = RecordTypeKind.Parse("avl-entry", Payload("record-type", "avl-entry").ToJsonString());
+        var avl = ModelRecords.Parse("core", "avl-entry", Payload("model", "core.avl-entry").ToJsonString());
         var p = Payload("action", "avl-import-stage")["parameters"]!.AsObject();
         var identity = EntityJsonNames(p["identityKey"]);
-        var existingKey = StagedImportParser.BuildIdentityKey(new Dictionary<string, object?> { ["listVersionId"] = 5, ["discipline"] = "Electrical", ["equipmentGroupCode"] = "EL-02", ["companyName"] = "Siemens", ["origin"] = "Germany" }, identity);
-        var data = new C.Data(Context: new Dictionary<string, object?> { ["listVersionId"] = 5 },
+        var existingKey = StagedImportParser.BuildIdentityKey(new Dictionary<string, object?> { ["list-version"] = 5, ["discipline"] = "Electrical", ["equipment-group-code"] = "EL-02", ["company-name"] = "Siemens", ["origin"] = "Germany" }, identity);
+        var data = new C.Data(Context: new Dictionary<string, object?> { ["list-version"] = 5 },
             Existing: new Dictionary<string, C.ExistingTarget> { [existingKey] = new(0, new Dictionary<string, object?>()) }, UserName: "tester");
 
         C.SourceRow Avl(int n, string? discipline, string? code, string? group, string? company, string? origin, string? page = null)
-            => Row(n, ("discipline", discipline), ("equipmentGroupCode", code), ("equipmentGroupName", group), ("companyName", company), ("origin", origin), ("brandModel", null),
-                ("approvalStatus", null), ("expiryDate", null), ("sourcePage", page), ("sourceRow", null), ("notes", null));
+            => Row(n, ("discipline", discipline), ("equipment-group-code", code), ("equipment-group-name", group), ("company-name", company), ("origin", origin), ("brand-model", null),
+                ("approval-status", null), ("expiry-date", null), ("source-page", page), ("source-row", null), ("notes", null));
 
         var result = C.Classify(avl, p,
         [
@@ -337,16 +337,16 @@ public sealed class StagedImportClassifierTests
         Assert.Equal("Valid,DuplicateInFile,Invalid,Invalid,DuplicateExisting", string.Join(",", result.Rows.Select(r => r.Status)));
         Assert.Equal(new[] { true, false, false, false, false }, result.Rows.Select(r => r.Include));
         var valid = result.Rows[0];
-        Assert.Equal("ME-01", valid.Values["equipmentGroupCode"]);
-        Assert.Equal("Sulzer AG", valid.Values["companyName"]);
-        Assert.Equal("Approved", valid.Values["approvalStatus"]);
-        Assert.Equal("Unmatched", valid.Values["matchStatus"]);
-        Assert.Equal(5, valid.Values["listVersionId"]);
+        Assert.Equal("ME-01", valid.Values["equipment-group-code"]);
+        Assert.Equal("Sulzer AG", valid.Values["company-name"]);
+        Assert.Equal("Approved", valid.Values["approval-status"]);
+        Assert.Equal("Unmatched", valid.Values["match-status"]);
+        Assert.Equal(5, valid.Values["list-version"]);
         Assert.Equal(StagedImportParser.BuildIdentityKey(valid.Values, identity), valid.IdentityKey);
-        Assert.Equal(valid.IdentityKey, valid.Values["identityKey"]);
+        Assert.Equal(valid.IdentityKey, valid.Values["identity-key"]);
         Assert.Null(valid.ErrorText(En));
-        Assert.Equal("companyName: required", result.Rows[2].ErrorText(En));
-        Assert.Equal("sourcePage: invalid value 'abc'", result.Rows[3].ErrorText(En));
+        Assert.Equal("company-name: required", result.Rows[2].ErrorText(En));
+        Assert.Equal("source-page: invalid value 'abc'", result.Rows[3].ErrorText(En));
         Assert.Equal((1, 2, 2), (result.Count(C.Outcomes.New), result.Count(C.Outcomes.Invalid), result.Count(C.Outcomes.DuplicateInFile) + result.Count(C.Outcomes.DuplicateExisting)));
     }
 

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -23,6 +24,9 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
         _ when EntityJson.Str(node) is { } key => new(key, null, null),
         _ => null,
     };
+
+    /// <summary>Whether an expression reads the root <c>settings</c>, in either way of writing it.</summary>
+    public static bool Asked(string? expression) => ExpressionCompiler.TryCompile(expression ?? "", out var compiled, out _) && compiled!.Roots.Contains("settings");
 
     /// <summary>The definition check of the settings of a computed field; <paramref name="fields"/> are the names of the record's fields.</summary>
     public static void Check(JsonNode? node, string at, IEnumerable<string?> fields, List<DefinitionFieldError> errors)

@@ -12,20 +12,33 @@
       "module": "supply",
       "slug": "opening-envelope",
       "titleField": "note",
-      "legacy": { "recordType": "supply-opening-envelope" },
-      "origin": { "kind": "record-type", "key": "supply-opening-envelope", "props": ["titleField", "fields", "permissions", "listPage"] }
+      "legacy": {
+        "recordType": "supply-opening-envelope",
+        "columns": {
+          "minutesId": "minutes",
+          "vendorId": "vendor-id",
+          "receivedDate": "received-date",
+          "sealIntact": "seal-intact",
+          "offerAmount": "offer-amount",
+          "guaranteeId": "guarantee"
+        }
+      },
+      "origin": { "kind": "model", "key": "supply.opening-envelope", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
-      { "name": "minutesId", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply-opening-minutes", "required": true },
-      { "name": "vendorId", "type": "number", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "required": true },
-      { "name": "receivedDate", "type": "date", "title": { "fa": "تاریخ دریافت", "en": "Received" } },
-      { "name": "sealIntact", "type": "bool", "title": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "default": true },
-      { "name": "offerAmount", "type": "decimal", "title": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "precision": 18, "scale": 2, "min": 0 },
-      { "name": "guaranteeId", "type": "lookup", "title": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" }, "target": "supply-guarantee" },
-      { "name": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 400, "searchable": true }
+      { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes", "required": true },
+      { "slug": "vendor-id", "type": "number", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "required": true },
+      { "slug": "received-date", "type": "date", "title": { "fa": "تاریخ دریافت", "en": "Received" } },
+      { "slug": "seal-intact", "type": "bool", "title": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "default": true },
+      { "slug": "offer-amount", "type": "decimal", "title": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "precision": 18, "scale": 2, "min": 0 },
+      { "slug": "guarantee", "type": "lookup", "title": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" }, "target": "supply.guarantee" },
+      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 400 }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-opened-offers",
       "supply-opened-offers": {
@@ -51,7 +64,16 @@
           "title": { "fa": "فهرست پیشنهاد بازگشایی‌شده", "en": "Opened offer list" },
           "description": null,
           "search": ["note"],
-          "lookups": { "minutesIdName": "minutesId.code", "guaranteeIdName": "guaranteeId.code" }
+          "lookups": { "minutesIdName": "minutes.code", "guaranteeIdName": "guarantee.code" },
+          "as": {
+            "minutesId": "minutes",
+            "vendorId": "vendor-id",
+            "receivedDate": "received-date",
+            "sealIntact": "seal-intact",
+            "offerAmount": "offer-amount",
+            "guaranteeId": "guarantee",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -65,12 +87,12 @@
         "create": { "title": { "fa": "پیشنهاد بازگشایی‌شده جدید", "en": "New opened offer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش پیشنهاد بازگشایی‌شده", "en": "Edit opened offer" }, "warnOnLeave": true },
         "fields": [
-          "minutesId",
-          { "name": "vendorId", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
-          "receivedDate",
-          "sealIntact",
-          "offerAmount",
-          "guaranteeId",
+          "minutes",
+          { "name": "vendor-id", "kind": "select", "optionsFrom": "po-vendors", "searched": true },
+          "received-date",
+          "seal-intact",
+          "offer-amount",
+          "guarantee",
           "note"
         ]
       }

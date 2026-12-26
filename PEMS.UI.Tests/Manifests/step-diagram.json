@@ -1,0 +1,399 @@
+{
+  "key": "step-diagram",
+  "component": "PEMS.UI.Components.PemsStepDiagram",
+  "category": "data",
+  "icon": "bi-signpost-split",
+  "nameKey": "component.step-diagram",
+  "optionsParameter": "Options",
+  "manifestVersion": 1,
+  "options": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "empty": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "boxes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "tone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "first": {
+              "type": "boolean"
+            },
+            "final": {
+              "type": "boolean"
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "addUrl": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "problem": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "steps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "from": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "to": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "muted": {
+              "type": "boolean"
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "problem": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "from",
+            "to",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "joinUrl": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "start": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "label": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "icon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "primary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "label",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "texts": {
+        "type": "object",
+        "properties": {
+          "add": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "connect": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "larger": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "smaller": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "fit": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "asList": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "css": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "empty"
+    ],
+    "additionalProperties": false
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "type": "StepDiagramOptions",
+      "kind": "option",
+      "required": true
+    }
+  ],
+  "sample": {
+    "id": "steps",
+    "title": {
+      "en": "Statuses and steps",
+      "fa": "وضعیت‌ها و گام‌ها"
+    },
+    "empty": {
+      "en": "No status yet.",
+      "fa": "هنوز وضعیتی نیست."
+    },
+    "joinUrl": "/f/x-step?from={from}&to={to}",
+    "boxes": [
+      {
+        "key": "draft",
+        "label": "Draft",
+        "first": true,
+        "tone": "primary",
+        "url": "/f/x-box?item=draft",
+        "addUrl": "/f/x-next?after=draft"
+      },
+      {
+        "key": "done",
+        "label": "Done",
+        "final": true,
+        "note": "end"
+      }
+    ],
+    "steps": [
+      {
+        "key": "finish",
+        "from": [
+          "draft"
+        ],
+        "to": "done",
+        "label": "Finish",
+        "url": "/f/x-step?item=finish"
+      },
+      {
+        "key": "reopen",
+        "from": [
+          "done"
+        ],
+        "to": "draft",
+        "label": "Reopen"
+      }
+    ]
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "title",
+    "empty",
+    "boxes",
+    "steps",
+    "joinUrl",
+    "start",
+    "texts",
+    "attributes"
+  ]
+}

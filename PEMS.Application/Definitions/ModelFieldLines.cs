@@ -103,12 +103,13 @@ public sealed class ModelFieldLines
     {
         if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["kind"] = "text" };
         var type = Str(f["type"]) ?? "text";
-        var wide = type == "text" && IsTrue(f["multiline"]);
-        var choices = type switch { "lookup" => Str(f["target"]), "choice" => Str(f["list"]), _ => null };
+        var listed = f["choices"] is JsonArray { Count: > 0 };   // SCRUM-1420: a field with its own choices offers them (m.x.f.options)
+        var wide = type == "text" && !listed && IsTrue(f["multiline"]);
+        var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Str(f["target"]), "choice" => Str(f["list"]), _ => null };
         if (choices?.StartsWith("entity:", StringComparison.Ordinal) == true) choices = null;
         return new()
         {
-            ["name"] = name, ["label"] = f["title"]?.DeepClone(), ["kind"] = wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,
+            ["name"] = name, ["label"] = f["title"]?.DeepClone(), ["kind"] = listed ? "select" : wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = choices is null ? null : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = IsTrue(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };

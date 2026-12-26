@@ -406,43 +406,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "NotQualified",
-                  "label": {
-                    "en": "NotQualified",
-                    "fa": "فاقد صلاحیت"
-                  }
-                },
-                {
-                  "value": "Pending",
-                  "label": {
-                    "en": "Pending",
-                    "fa": "در انتظار"
-                  }
-                },
-                {
-                  "value": "Qualified",
-                  "label": {
-                    "en": "Qualified",
-                    "fa": "واجد صلاحیت"
-                  }
-                },
-                {
-                  "value": "Suspended",
-                  "label": {
-                    "en": "Suspended",
-                    "fa": "معلق"
-                  }
-                },
-                {
-                  "value": "Expired",
-                  "label": {
-                    "en": "Expired",
-                    "fa": "منقضی"
-                  }
-                }
-              ]
+              "optionsFrom": "core.vendor-qualification.new-status.options"
             },
             {
               "name": "category",
@@ -582,11 +546,11 @@
             },
             "counts": [
               { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id" },
+              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
               {
                 "name": "overdueVdrItems",
                 "recordType": "vdr.item",
-                "parent": "vendor", "on": "id",
+                "parent": "vendor", "on": "id", "everyRow": true,
                 "where": {
                   "workflow-status": { "ne": "Closed" },
                   "planned-first-issue-date": { "lt": "$now" },
@@ -658,7 +622,7 @@
                 "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" },
                 "parameters": {
                   "values": {
-                    "value": "if(number(values.items) == 0, null, round(min(1, max(0, 0.4 * number(values.overdue) / max(number(values.items), 1) + 0.4 * number(values.resub) / max(number(values.reviewed), 1) + 0.2 * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
+                    "value": "if(number(values.items) == 0, null, round(min(1, max(0, settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / max(number(values.items), 1) + settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1) + settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
                   }
                 }
               },
@@ -668,7 +632,7 @@
                 "values": { "score": "step:score.value" },
                 "parameters": {
                   "values": {
-                    "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < 0.25, \"Low\", if(number(values.score) < 0.55, \"Medium\", \"High\")))"
+                    "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < settings['core.vendor-risk-settings']['medium-from'], \"Low\", if(number(values.score) < settings['core.vendor-risk-settings']['high-from'], \"Medium\", \"High\")))"
                   }
                 }
               },

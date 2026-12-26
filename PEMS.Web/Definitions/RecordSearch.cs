@@ -157,7 +157,7 @@ public static class RecordSearch
         {
             if (type.Field(name) is not { } field) continue;
             if (field.Type == "choice" && field.Choices is { } choices)
-                titles[name] = choices.GroupBy(c => c.Slug, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
+                titles[name] = choices.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
             else if (field.Type == "status")
                 titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);
         }

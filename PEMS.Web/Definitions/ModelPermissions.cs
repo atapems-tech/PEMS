@@ -22,10 +22,14 @@ public static class ModelPermissions
     public sealed record Entry(string Name, string Resource, string Action, string Description);
 
     /// <summary>The permissions of the model <paramref name="modelKey"/> (<c>m.x</c>) with the title <paramref name="title"/> and its workflow (null for none). Transitions are read by slug.</summary>
-    /// <param name="modelPayloadJson">SCRUM-1302 (G-CE): the model, whose <c>rights</c> add <c>m.x.create</c> and <c>m.x.edit</c>.</param>
+    /// <param name="modelPayloadJson">SCRUM-1302 (G-CE): the model, whose <c>rights</c> add <c>m.x.create</c> and <c>m.x.edit</c>, and whose own <c>permissions</c> (SCRUM-1420) leave none.</param>
     public static IReadOnlyList<Entry> Of(string modelKey, string? title, string? workflowPayloadJson, string? modelPayloadJson = null)
     {
         if (!RecordSql.IsModelKey(modelKey, out var module, out var model)) return [];
+        JsonObject? root = null;
+        try { root = string.IsNullOrWhiteSpace(modelPayloadJson) ? null : JsonNode.Parse(modelPayloadJson) as JsonObject; }
+        catch (JsonException) { }
+        if (ModelRights.NamedOf(root).Count > 0) return [];   // SCRUM-1420: a model that names its permissions has none of its own, and none for each step
         var name = string.IsNullOrWhiteSpace(title) ? modelKey : title;
         var list = new List<Entry>
         {
@@ -34,9 +38,6 @@ public static class ModelPermissions
             // SCRUM-1270: delete has its own permission, so a role may add and change rows without deleting them (a model that had only write gets the grants of write once)
             new(ModelRecords.Permission(module, model, "delete"), modelKey, "delete", $"Delete the rows of {name}"),
         };
-        JsonObject? root = null;
-        try { root = string.IsNullOrWhiteSpace(modelPayloadJson) ? null : JsonNode.Parse(modelPayloadJson) as JsonObject; }
-        catch (JsonException) { }
         foreach (var verb in ModelRights.Of(root))   // SCRUM-1302 (G-CE)
             list.Add(new(ModelRecords.Permission(module, model, verb), modelKey, verb, verb == ModelRights.Create ? $"Add rows of {name}" : $"Change the rows of {name}"));
         JsonObject? workflow = null;

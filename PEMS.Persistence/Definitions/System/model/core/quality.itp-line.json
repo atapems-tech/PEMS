@@ -54,10 +54,10 @@
         "required": true,
         "default": "r",
         "choices": [
-          { "slug": "h", "title": { "fa": "H", "en": "H" } },
-          { "slug": "w", "title": { "fa": "W", "en": "W" } },
-          { "slug": "r", "title": { "fa": "R", "en": "R" } },
-          { "slug": "s", "title": { "fa": "S", "en": "S" } }
+          { "slug": "h", "title": { "fa": "H - توقف", "en": "H - Hold" } },
+          { "slug": "w", "title": { "fa": "W - شاهد", "en": "W - Witness" } },
+          { "slug": "r", "title": { "fa": "R - بازبینی", "en": "R - Review" } },
+          { "slug": "s", "title": { "fa": "S - نظارت", "en": "S - Surveillance" } }
         ]
       },
       { "slug": "acceptance-criteria", "type": "text", "title": { "fa": "معیار پذیرش", "en": "Acceptance criteria" }, "maxLength": 500 },
@@ -129,12 +129,7 @@
             "label": { "en": "Inspection category", "fa": "دسته بازرسی" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "h", "label": { "en": "H - Hold", "fa": "H - توقف" } },
-              { "value": "w", "label": { "en": "W - Witness", "fa": "W - شاهد" } },
-              { "value": "r", "label": { "en": "R - Review", "fa": "R - بازبینی" } },
-              { "value": "s", "label": { "en": "S - Surveillance", "fa": "S - نظارت" } }
-            ]
+            "optionsFrom": "quality.itp-line.inspection-category.options"
           },
           { "name": "acceptanceCriteria", "label": { "en": "Acceptance criteria", "fa": "معیار پذیرش" }, "maxLength": 500 },
           { "name": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" }, "maxLength": 200 },
@@ -213,11 +208,7 @@
             "label": { "en": "Result", "fa": "نتیجه" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "Acceptable", "label": { "en": "Acceptable", "fa": "قابل قبول" } },
-              { "value": "Reject", "label": { "en": "Reject", "fa": "رد" } },
-              { "value": "Warning", "label": { "en": "Warning", "fa": "هشدار" } }
-            ]
+            "optionsFrom": "quality.inspection-record.result.options"
           },
           { "name": "inspector", "label": { "en": "Inspector", "fa": "بازرس" }, "maxLength": 200 },
           { "name": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 2000 }

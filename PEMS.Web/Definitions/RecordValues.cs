@@ -31,8 +31,8 @@ public static class RecordValues
             if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();   // SCRUM-1302 (A8): target/id of a listed target
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
-            // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes one of its choices' slugs only
-            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Slug, s, StringComparison.Ordinal))) return new EntityJson.NotConvertible();
+            // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes the value of one of its choices only
+            if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal))) return new EntityJson.NotConvertible();
         }
         if (value is int or decimal)
         {

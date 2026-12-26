@@ -68,7 +68,18 @@
       { "slug": "manufacturer", "type": "text", "title": { "en": "Manufacturer", "fa": "سازنده" }, "maxLength": 200 },
       { "slug": "model", "type": "text", "title": { "en": "Model", "fa": "مدل" }, "maxLength": 200 },
       { "slug": "serial-number", "type": "text", "title": { "en": "Serial number", "fa": "شماره سریال" }, "maxLength": 200 },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "maxLength": 50 },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "inactive", "value": "Inactive", "title": { "fa": "غیرفعال", "en": "Inactive" } },
+          { "slug": "decommissioned", "value": "Decommissioned", "title": { "fa": "از رده خارج", "en": "Decommissioned" } },
+          { "slug": "under-maintenance", "value": "UnderMaintenance", "title": { "fa": "در حال تعمیر", "en": "Under Maintenance" } }
+        ],
+        "maxLength": 50
+      },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true },
       { "slug": "area", "type": "text", "title": { "en": "Area", "fa": "ناحیه" }, "maxLength": 100 },
       { "slug": "pid-number", "type": "text", "title": { "en": "P&ID number", "fa": "شماره P&ID" }, "maxLength": 100 },
@@ -985,7 +996,7 @@
             "computed": [
               {
                 "name": "calibrationStatus",
-                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (diffDays(today(), row.nextCalibrationDue) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row.nextCalibrationDue) > 0 ? 'DueSoon' : 'OK')))"
+                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (diffDays(today(), row.nextCalibrationDue) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row.nextCalibrationDue) > 0 ? 'DueSoon' : 'OK')))"
               }
             ],
             "as": {

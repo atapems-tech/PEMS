@@ -87,9 +87,10 @@ public sealed partial class PartCatalogueRequestShippedTests
             ["row"] = Row(), ["values"] = values, ["old"] = Row(),
             ["lookups"] = new Dictionary<string, object?> { ["currency"] = new Dictionary<string, object?> { ["code"] = currency } },
             ["counts"] = new Dictionary<string, object?> { ["mapped"] = 0d, ["allowed"] = 0d, ["used"] = 0d, ["known"] = known },
+            ["settings"] = ShippedSettings.Of("part-catalogue.limits").Values.Single(),
         }, DateTime.Now);
         return Model["rules"]!.AsArray().Where(r => r!["lookups"] is null || (r["lookups"] as JsonObject)?.ContainsKey("currency") == true)
-            .Where(r => ExpressionCompiler.Compile(r!["when"]!.GetValue<string>(), ["row", "values", "old", "lookups", "counts"]).EvaluateCondition(context)).Select(r => r!["message"]!["en"]!.GetValue<string>()).ToList();
+            .Where(r => ExpressionCompiler.Compile(r!["when"]!.GetValue<string>(), ["row", "values", "old", "lookups", "counts", "settings"]).EvaluateCondition(context)).Select(r => r!["message"]!["en"]!.GetValue<string>()).ToList();
     }
 
     [Fact]

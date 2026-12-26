@@ -127,7 +127,7 @@ public static class ModelViews
         foreach (var t in flow.Transitions.Where(t => !t.Retired))
         {
             if (t.Roles.Count > 0 && !t.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) continue;
-            if (await RecordAccess.CanWriteAsync(services, type, ModelOpenAccess.StepPermission(type, t.Slug, t.RequirePermission), roles, ct)) open.Add(t.Slug);   // SCRUM-1250 (E6): none when everyone takes steps
+            if (await RecordAccess.CanWriteAsync(services, type, type.StepsByRole ? t.Permission : ModelOpenAccess.StepPermission(type, t.Slug, t.RequirePermission), roles, ct)) open.Add(t.Slug);   // SCRUM-1250 (E6): none when everyone takes steps
         }
         return open;
     }

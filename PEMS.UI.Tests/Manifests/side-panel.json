@@ -1,0 +1,205 @@
+{
+  "key": "side-panel",
+  "component": "PEMS.UI.Components.PemsSidePanel",
+  "category": "overlays",
+  "icon": "bi-layout-sidebar-reverse",
+  "nameKey": "component.side-panel",
+  "optionsParameter": "Options",
+  "manifestVersion": 1,
+  "options": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "title": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "empty": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "forms": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "refresh": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "texts": {
+        "type": "object",
+        "properties": {
+          "close": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "discard": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "loading": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "saved": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          },
+          "failed": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "css": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "attributes": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "variant": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "default": "default",
+        "x-pems-engine": true
+      },
+      "size": {
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ],
+        "default": "md",
+        "x-pems-engine": true
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "empty"
+    ],
+    "additionalProperties": false
+  },
+  "parameters": [
+    {
+      "name": "options",
+      "type": "SidePanelOptions",
+      "kind": "option",
+      "required": true
+    }
+  ],
+  "sample": {
+    "id": "panel",
+    "title": {
+      "en": "Properties",
+      "fa": "ویژگی‌ها"
+    },
+    "empty": {
+      "en": "Choose a card to change it.",
+      "fa": "برای تغییر، یک کارت را انتخاب کنید."
+    },
+    "forms": [
+      "x-edit"
+    ],
+    "refresh": [
+      "cards"
+    ]
+  },
+  "settings": [
+    "css",
+    "variant",
+    "size"
+  ],
+  "inputs": [
+    "id",
+    "title",
+    "empty",
+    "forms",
+    "refresh",
+    "texts",
+    "attributes"
+  ]
+}

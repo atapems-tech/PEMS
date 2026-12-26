@@ -185,12 +185,13 @@
             "sort": ["name"],
             "counts": [
               { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id" },
+              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
               {
                 "name": "overdueVdrItems",
                 "recordType": "vdr.item",
                 "parent": "vendor",
                 "on": "id",
+                "everyRow": true,
                 "where": {
                   "workflow-status": { "ne": "Closed" },
                   "planned-first-issue-date": { "lt": "$now" },

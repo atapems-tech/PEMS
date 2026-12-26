@@ -64,6 +64,234 @@
           ]
         }
       },
+      "designer-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish a draft",
+          "fa": "انتشار یک پیش‌نویس"
+        },
+        "description": {
+          "en": "What the draft changes, in sentences, before it is published (designer pages)",
+          "fa": "آنچه پیش‌نویس تغییر می‌دهد، به‌صورت جمله، پیش از انتشار (صفحه‌های طراح)"
+        },
+        "payload": {
+          "id": "designer-publish",
+          "title": {
+            "en": "Publish",
+            "fa": "انتشار"
+          },
+          "submitLabel": {
+            "en": "Publish",
+            "fa": "انتشار"
+          },
+          "actionKey": "designer-publish",
+          "permission": "Definitions.Approve",
+          "columns": 1,
+          "load": {
+            "model": "Designer",
+            "action": "PublishSummary",
+            "args": {
+              "reference": "param:ref",
+              "culture": "context:culture"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Page",
+                "fa": "صفحه"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "count",
+              "label": {
+                "en": "Changes",
+                "fa": "تغییرها"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 10
+            },
+            {
+              "name": "changes",
+              "label": {
+                "en": "What changes",
+                "fa": "چه چیز تغییر می‌کند"
+              }, "helpText": { "en": "The users see these changes at once.", "fa": "کاربران این تغییرها را بی‌درنگ می‌بینند." },
+              "kind": "textArea",
+              "readOnly": true,
+              "maxLength": 20000,
+              "visible": "values.count != '0'"
+            },
+            {
+              "name": "nothing",
+              "label": {
+                "en": "What changes",
+                "fa": "چه چیز تغییر می‌کند"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "visible": "values.count == '0'",
+              "placeholder": {
+                "en": "Nothing: there is no draft with a change.",
+                "fa": "هیچ: پیش‌نویسی با تغییر وجود ندارد."
+              }
+            }
+          ]
+        }
+      },
+      "designer-remove": {
+        "version": 1,
+        "title": {
+          "en": "Take an item out",
+          "fa": "برداشتن یک مورد"
+        },
+        "description": {
+          "en": "Take a field, a status or a step out of a draft, or bring a published one back (designer pages)",
+          "fa": "برداشتن فیلد، وضعیت یا گام از پیش‌نویس، یا بازگرداندن موردی منتشرشده (صفحه‌های طراح)"
+        },
+        "payload": {
+          "id": "designer-remove",
+          "title": {
+            "en": "Take it out, or bring it back",
+            "fa": "برداشتن یا بازگرداندن"
+          },
+          "submitLabel": {
+            "en": "Take out or bring back",
+            "fa": "برداشتن یا بازگرداندن"
+          },
+          "actionKey": "designer-remove-item",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "load": {
+            "model": "Designer",
+            "action": "SlugItem",
+            "args": {
+              "reference": "param:ref",
+              "list": "param:list",
+              "slug": "param:slug"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "list",
+              "label": {
+                "en": "List",
+                "fa": "فهرست"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "back",
+              "label": {
+                "en": "Page",
+                "fa": "صفحه"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "self",
+              "label": {
+                "en": "Item",
+                "fa": "مورد"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Name (English)",
+                "fa": "نام (انگلیسی)"
+              },
+              "kind": "text",
+              "readOnly": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "readOnly": true,
+              "helpText": {
+                "en": "What users already have in use is kept: it is only no longer offered, and the same button brings it back. What was never published goes away; with a status go the steps that only lead from or to it.",
+                "fa": "آنچه کاربران به کار برده‌اند می‌ماند: فقط دیگر عرضه نمی‌شود و همین دکمه آن را بازمی‌گرداند. آنچه هرگز منتشر نشده حذف می‌شود؛ همراه وضعیت، گام‌هایی که فقط از آن یا به آن می‌روند نیز حذف می‌شوند."
+              }
+            }
+          ]
+        }
+      },
       "designer-set-scalar": {
         "version": 1,
         "title": {
@@ -1065,6 +1293,27 @@
           }
         }
       },
+      "designer-model-state": {
+        "version": 1,
+        "title": {
+          "en": "Designer: state of a model",
+          "fa": "طراح: وضع یک مدل"
+        },
+        "description": {
+          "en": "As designer-state, with the parts of the model designer and the page of the users.",
+          "fa": "مانند designer-state، با بخش‌های طراح مدل و صفحه‌ی کاربران."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-state",
+          "permission": "Definitions.View",
+          "parameters": {
+            "problemsUrl": "/p/designer-model?key={module}.{model}&module={module}&part=advanced",
+            "olderUrl": "/p/definition-editor?ref={ref}&pointer=%2F",
+            "page": "core:model:{module}.{model}@stored"
+          }
+        }
+      },
       "designer-modules": {
         "version": 1,
         "title": {
@@ -1114,6 +1363,45 @@
           }
         }
       },
+      "designer-state": {
+        "version": 1,
+        "title": {
+          "en": "Designer: state of a definition",
+          "fa": "طراح: وضع یک تعریف"
+        },
+        "description": {
+          "en": "Published or not, the changes and problems of the draft, for the bar over a designer page (f.ref; f.done=published after a publish).",
+          "fa": "منتشرشده یا نه، تغییرها و اشکال‌های پیش‌نویس، برای نوار بالای صفحه‌ی طراح (f.ref؛ پس از انتشار f.done=published)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-state",
+          "permission": "Definitions.View",
+          "parameters": {
+            "problemsUrl": "/p/definition-editor?ref={ref}&pointer=%2F"
+          }
+        }
+      },
+      "designer-workflow-state": {
+        "version": 1,
+        "title": {
+          "en": "Designer: state of a workflow",
+          "fa": "طراح: وضع یک گردش‌کار"
+        },
+        "description": {
+          "en": "As designer-state, with the parts of the workflow designer and the page of the users.",
+          "fa": "مانند designer-state، با بخش‌های طراح گردش‌کار و صفحه‌ی کاربران."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-state",
+          "permission": "Definitions.View",
+          "parameters": {
+            "problemsUrl": "/p/designer-workflow?key={module}.{model}&module={module}&part=advanced",
+            "page": "core:model:{module}.{model}@stored"
+          }
+        }
+      },
       "grid-views": {
         "version": 1,
         "title": {
@@ -1145,10 +1433,23 @@
           "provider": "record",
           "parameters": {
             "recordType": "core.role",
-            "fields": ["name", "display-name", "domain", "category"],
-            "as": { "displayName": "display-name", "id": "id" },
-            "search": ["name", "display-name"],
-            "sort": ["name"]
+            "fields": [
+              "name",
+              "display-name",
+              "domain",
+              "category"
+            ],
+            "as": {
+              "displayName": "display-name",
+              "id": "id"
+            },
+            "search": [
+              "name",
+              "display-name"
+            ],
+            "sort": [
+              "name"
+            ]
           }
         }
       },
@@ -1406,6 +1707,35 @@
           }
         }
       },
+      "designer-move-to": {
+        "version": 1,
+        "title": {
+          "en": "Move an item to a place",
+          "fa": "بردن مورد به یک جا"
+        },
+        "description": {
+          "en": "Put an item of a list at another place in the draft",
+          "fa": "گذاشتن مورد یک فهرست در جایی دیگر در پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The order was saved in the draft.",
+            "fa": "ترتیب در پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "MoveTo",
+            "args": {
+              "rowId": "field:rowId",
+              "to": "field:to",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
       "designer-move-up": {
         "version": 1,
         "title": {
@@ -1430,6 +1760,64 @@
             "args": {
               "rowId": "field:id",
               "direction": "literal:up",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-publish": {
+        "version": 1,
+        "title": {
+          "en": "Publish from a designer page",
+          "fa": "انتشار از صفحه‌ی طراح"
+        },
+        "description": {
+          "en": "Publish the draft and go back to the designer page",
+          "fa": "انتشار پیش‌نویس و بازگشت به صفحه‌ی طراح"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "Published.",
+            "fa": "منتشر شد."
+          },
+          "redirect": "/p/{back}?key={module}.{model}&module={module}&ref={ref}&done=published",
+          "parameters": {
+            "model": "Definition",
+            "action": "Publish",
+            "args": {
+              "reference": "field:ref",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-remove-item": {
+        "version": 1,
+        "title": {
+          "en": "Take an item out of a draft",
+          "fa": "برداشتن مورد از پیش‌نویس"
+        },
+        "description": {
+          "en": "Remove or retire a field, a status or a step",
+          "fa": "حذف یا کنار گذاشتن فیلد، وضعیت یا گام"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "Saved in the draft.",
+            "fa": "در پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/{back}?key={module}.{model}&module={module}",
+          "parameters": {
+            "model": "Designer",
+            "action": "RemoveItem",
+            "args": {
+              "reference": "field:ref",
+              "list": "field:list",
+              "slug": "field:self",
               "actor": "context:userName"
             }
           }
@@ -1548,6 +1936,34 @@
               "pointer": "field:pointer",
               "textEn": "field:textEn",
               "textFa": "field:textFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-undo": {
+        "version": 1,
+        "title": {
+          "en": "Undo the last step of a draft",
+          "fa": "واگرد آخرین گام پیش‌نویس"
+        },
+        "description": {
+          "en": "Take the last save of a draft back",
+          "fa": "بازگرداندن آخرین ذخیره‌ی پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The last step was undone.",
+            "fa": "آخرین گام بازگردانده شد."
+          },
+          "redirect": "/p/{back}?key={key}&module={module}",
+          "parameters": {
+            "model": "Designer",
+            "action": "UndoDraft",
+            "args": {
+              "reference": "field:id",
               "actor": "context:userName"
             }
           }

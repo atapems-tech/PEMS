@@ -140,16 +140,13 @@
         "fields": [
           {
             "name": "view",
-            "default": "flat",
-            "options": [
-              { "value": "flat", "label": { "en": "Flat list", "fa": "نمای تخت" } },
-              { "value": "thread", "label": { "en": "Threaded conversations", "fa": "نمای گفتگو" } }
-            ]
+            "default": "flat"
           },
           {
             "name": "density",
             "default": "normal",
-            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }]
+            "options": [{ "value": "normal", "label": { "en": "Comfortable", "fa": "راحت" } }, { "value": "compact", "label": { "en": "Compact", "fa": "فشرده" } }],
+            "optionsFrom": null
           },
           {
             "name": "pageSize",

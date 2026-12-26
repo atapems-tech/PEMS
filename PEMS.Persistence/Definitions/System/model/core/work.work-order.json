@@ -88,8 +88,28 @@
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      { "slug": "work-order-type", "type": "text", "title": { "fa": "نوع", "en": "Type" } },
-      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" } },
+      {
+        "slug": "work-order-type",
+        "type": "text",
+        "title": { "fa": "نوع", "en": "Type" },
+        "choices": [
+          { "slug": "preventive", "value": "Preventive", "title": { "fa": "پیشگیرانه", "en": "Preventive" } },
+          { "slug": "corrective", "value": "Corrective", "title": { "fa": "اصلاحی", "en": "Corrective" } },
+          { "slug": "emergency", "value": "Emergency", "title": { "fa": "اضطراری", "en": "Emergency" } },
+          { "slug": "predictive", "value": "Predictive", "title": { "fa": "پیش‌بینانه", "en": "Predictive" } }
+        ]
+      },
+      {
+        "slug": "priority",
+        "type": "text",
+        "title": { "fa": "اولویت", "en": "Priority" },
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+          { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
+        ]
+      },
       { "slug": "status", "type": "text", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "stage", "type": "status", "title": { "en": "Stage", "fa": "مرحله" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due date" } },

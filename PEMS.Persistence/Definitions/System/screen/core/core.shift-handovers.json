@@ -51,40 +51,11 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "Draft",
-                          "label": {
-                            "en": "Draft",
-                            "fa": "پیش‌نویس"
-                          }
-                        },
-                        {
-                          "value": "Prepared",
-                          "label": {
-                            "en": "Prepared",
-                            "fa": "آماده"
-                          }
-                        },
-                        {
-                          "value": "Acknowledged",
-                          "label": {
-                            "en": "Acknowledged",
-                            "fa": "تأییدشده"
-                          }
-                        },
-                        {
-                          "value": "Completed",
-                          "label": {
-                            "en": "Completed",
-                            "fa": "نهایی"
-                          }
-                        }
-                      ]
+                      "value": "{{params.status}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "status", "source": "/d/work.shift-handover.status.options", "valueField": "value" }] }
               },
               {
                 "id": "new",

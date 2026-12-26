@@ -58,7 +58,7 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
             throw;
         }
         var problems = lines.Where(l => !InstallNote.Is(l)).ToList();
-        if (problems.Count > 0) log.LogWarning("Install: {Count} problem(s), these parts were NOT updated and the next start tries again: {Problems}", problems.Count, string.Join(" | ", problems.Take(10)));
+        if (problems.Count > 0) log.LogWarning("Install: {Count} problem(s), these parts were NOT updated and the next start tries again: {Problems}", problems.Count, string.Join(" | ", problems));
         var summary = Told(problems, lines.Count - problems.Count) + report.Summary();
         await InstallRecord.CloseAsync(db, record, problems.Count == 0, summary, ct);
         return first && problems.Count > 0 ? throw new InvalidOperationException("The first install is not complete. " + summary) : summary;

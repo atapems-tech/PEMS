@@ -50,30 +50,7 @@
                         "fa": "حالت تولید"
                       },
                       "kind": "select",
-                      "value": "{{params.mode}}",
-                      "options": [
-                        {
-                          "value": "Hybrid",
-                          "label": {
-                            "en": "Hybrid",
-                            "fa": "ترکیبی"
-                          }
-                        },
-                        {
-                          "value": "Process",
-                          "label": {
-                            "en": "Process",
-                            "fa": "فرآیندی"
-                          }
-                        },
-                        {
-                          "value": "Discrete",
-                          "label": {
-                            "en": "Discrete",
-                            "fa": "گسسته"
-                          }
-                        }
-                      ]
+                      "value": "{{params.mode}}"
                     },
                     {
                       "name": "search",
@@ -85,7 +62,8 @@
                       "value": "{{params.search}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "mode", "source": "/d/production.recipe.manufacturing-mode.options", "valueField": "value" }] }
               },
               {
                 "id": "actions",
@@ -306,29 +284,7 @@
                 "fa": "حالت تولید"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Hybrid",
-                  "label": {
-                    "en": "Hybrid",
-                    "fa": "ترکیبی (Hybrid)"
-                  }
-                },
-                {
-                  "value": "Process",
-                  "label": {
-                    "en": "Process / Batch",
-                    "fa": "فرآیندی / بچ (Process)"
-                  }
-                },
-                {
-                  "value": "Discrete",
-                  "label": {
-                    "en": "Discrete",
-                    "fa": "گسسته (Discrete)"
-                  }
-                }
-              ]
+              "optionsFrom": "production.recipe.manufacturing-mode.options"
             },
             {
               "name": "baseOutputQuantity",

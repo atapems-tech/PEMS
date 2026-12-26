@@ -40,7 +40,18 @@
     "fields": [
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته", "en": "Package" }, "target": "core.procurement-package", "required": true },
       { "slug": "tender", "type": "number", "title": { "fa": "مناقصه", "en": "Tender" } },
-      { "slug": "type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "required": true, "maxLength": 60 },
+      {
+        "slug": "type",
+        "type": "choice",
+        "title": { "fa": "نوع", "en": "Type" },
+        "choices": [
+          { "slug": "technical-clarification", "value": "TechnicalClarification", "title": { "fa": "فنی", "en": "Technical" } },
+          { "slug": "commercial-clarification", "value": "CommercialClarification", "title": { "fa": "بازرگانی", "en": "Commercial" } },
+          { "slug": "contractual-clarification", "value": "ContractualClarification", "title": { "fa": "قراردادی", "en": "Contractual" } },
+          { "slug": "vendor-inquiry", "value": "VendorInquiry", "title": { "fa": "عمومی", "en": "General" } }
+        ],
+        "required": true
+      },
       { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300 },
       { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "required": true, "multiline": true },
       { "slug": "vendor", "type": "lookup", "title": { "fa": "فروشنده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },

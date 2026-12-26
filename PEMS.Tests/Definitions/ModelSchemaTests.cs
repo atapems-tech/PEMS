@@ -142,12 +142,13 @@ public sealed class ModelSchemaTests
         var move = ModelSchemaPlanner.Move(table, ["Id", "RecordKey", "IsActive", "CreatedAtUtc", "CreatedBy", "UpdatedAtUtc", "UpdatedBy", "RowVersion", "surveyId", "itemOrder", "kindId"]);
         Assert.Equal("ALTER SCHEMA [survey] TRANSFER [mod].[test_question];", move[0].Sql);
         Assert.Equal("EXEC sp_rename N'[survey].[test_question]', N'question';", move[1].Sql);
+        Assert.Equal("DROP INDEX IF EXISTS [UX_test_question_RecordKey] ON [survey].[question];", move[2].Sql);   // SCRUM-1420: its filter names the column, so the rename would be refused
         Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[Id]', N'id', N'COLUMN';");
         Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[CreatedAtUtc]', N'created-at', N'COLUMN';");
         Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[RecordKey]', N'record-key', N'COLUMN';");
         Assert.Contains(move, c => c.Sql == "EXEC sp_rename N'[survey].[question].[itemOrder]', N'item-order', N'COLUMN';");
         Assert.DoesNotContain(move, c => c.Sql.Contains("kindId", StringComparison.Ordinal));   // a column the model does not map stays as it is
-        Assert.Equal(12, move.Count);   // move, rename, eight system columns (Id to id is a change of case), two fields
+        Assert.Equal(13, move.Count);   // move, rename, the index of the record keys, eight system columns (Id to id is a change of case), two fields
         var fill = Assert.Single(ModelSchemaPlanner.FillChoices(table));
         Assert.Equal("UPDATE t SET t.[kind] = LOWER(REPLACE(REPLACE(LTRIM(RTRIM(v.[code])), N'_', N'-'), N' ', N'-')) FROM [survey].[question] t INNER JOIN [mod].[test_question_kind] v ON v.[Id] = t.[kindId] WHERE t.[kind] IS NULL;", fill.Sql);
         Assert.Empty(ModelSchemaPlanner.Move(Table(), ["Id"]));   // no legacy, no move

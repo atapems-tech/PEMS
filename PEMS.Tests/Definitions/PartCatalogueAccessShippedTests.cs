@@ -17,7 +17,7 @@ public sealed class PartCatalogueAccessShippedTests
     private static readonly string[] Files = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
         .Where(f => Path.GetFileName(f) is var name && (name.StartsWith("part-catalogue", StringComparison.Ordinal) || name.StartsWith("core.pc-", StringComparison.Ordinal))).ToArray();
 
-    private static readonly string[] Models = Files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(k => k.StartsWith("part-catalogue.", StringComparison.Ordinal)).Distinct().ToArray();
+    private static readonly string[] Models = Files.Select(f => Path.GetFileNameWithoutExtension(f)).Where(k => k.StartsWith("part-catalogue.", StringComparison.Ordinal) && k != "part-catalogue.limits").Distinct().ToArray();
 
     private static RecordType Type(string key) => ModelRecords.Parse("part-catalogue", key["part-catalogue.".Length..], ShippedDefinitions.Payload("model", key).ToJsonString());
 

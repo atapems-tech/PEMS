@@ -87,6 +87,15 @@
           "fa": "نوع استراتژی",
           "en": "Strategy type"
         },
+        "choices": [
+          { "slug": "preventive", "value": "Preventive", "title": { "fa": "Preventive", "en": "Preventive" } },
+          { "slug": "predictive", "value": "Predictive", "title": { "fa": "Predictive", "en": "Predictive" } },
+          { "slug": "cbm", "value": "CBM", "title": { "fa": "CBM", "en": "CBM" } },
+          { "slug": "corrective", "value": "Corrective", "title": { "fa": "Corrective", "en": "Corrective" } },
+          { "slug": "run-to-failure", "value": "RunToFailure", "title": { "fa": "RunToFailure", "en": "RunToFailure" } },
+          { "slug": "failure-finding", "value": "FailureFinding", "title": { "fa": "FailureFinding", "en": "FailureFinding" } },
+          { "slug": "redesign", "value": "Redesign", "title": { "fa": "Redesign", "en": "Redesign" } }
+        ],
         "required": true,
         "maxLength": 50
       },
@@ -127,6 +136,11 @@
           "fa": "نوع محرک پیشنهادی",
           "en": "Recommended trigger type"
         },
+        "choices": [
+          { "slug": "calendar", "value": "Calendar", "title": { "fa": "Calendar", "en": "Calendar" } },
+          { "slug": "meter", "value": "Meter", "title": { "fa": "Meter", "en": "Meter" } },
+          { "slug": "both", "value": "Both", "title": { "fa": "Both", "en": "Both" } }
+        ],
         "default": "Calendar",
         "maxLength": 30
       },
@@ -209,6 +223,13 @@
           "fa": "پیامد",
           "en": "Consequence"
         },
+        "choices": [
+          { "slug": "hidden", "value": "Hidden", "title": { "fa": "Hidden", "en": "Hidden" } },
+          { "slug": "safety", "value": "Safety", "title": { "fa": "Safety", "en": "Safety" } },
+          { "slug": "environmental", "value": "Environmental", "title": { "fa": "Environmental", "en": "Environmental" } },
+          { "slug": "operational", "value": "Operational", "title": { "fa": "Operational", "en": "Operational" } },
+          { "slug": "non-operational", "value": "NonOperational", "title": { "fa": "NonOperational", "en": "NonOperational" } }
+        ],
         "maxLength": 50
       },
       {
@@ -236,6 +257,14 @@
           "fa": "تناوب",
           "en": "Frequency"
         },
+        "choices": [
+          { "slug": "daily", "value": "Daily", "title": { "fa": "Daily", "en": "Daily" } },
+          { "slug": "weekly", "value": "Weekly", "title": { "fa": "Weekly", "en": "Weekly" } },
+          { "slug": "monthly", "value": "Monthly", "title": { "fa": "Monthly", "en": "Monthly" } },
+          { "slug": "quarterly", "value": "Quarterly", "title": { "fa": "Quarterly", "en": "Quarterly" } },
+          { "slug": "semi-annual", "value": "SemiAnnual", "title": { "fa": "SemiAnnual", "en": "SemiAnnual" } },
+          { "slug": "yearly", "value": "Yearly", "title": { "fa": "Yearly", "en": "Yearly" } }
+        ],
         "maxLength": 4000
       },
       {
@@ -244,7 +273,17 @@
         "title": {
           "fa": "نوع وظیفه",
           "en": "Task type"
-        }
+        },
+        "choices": [
+          { "slug": "inspection", "value": "Inspection", "title": { "fa": "Inspection", "en": "Inspection" } },
+          { "slug": "lubrication", "value": "Lubrication", "title": { "fa": "Lubrication", "en": "Lubrication" } },
+          { "slug": "calibration", "value": "Calibration", "title": { "fa": "Calibration", "en": "Calibration" } },
+          { "slug": "function-test", "value": "FunctionTest", "title": { "fa": "FunctionTest", "en": "FunctionTest" } },
+          { "slug": "restoration", "value": "Restoration", "title": { "fa": "Restoration", "en": "Restoration" } },
+          { "slug": "replacement", "value": "Replacement", "title": { "fa": "Replacement", "en": "Replacement" } },
+          { "slug": "condition-monitoring", "value": "ConditionMonitoring", "title": { "fa": "ConditionMonitoring", "en": "ConditionMonitoring" } },
+          { "slug": "overhaul", "value": "Overhaul", "title": { "fa": "Overhaul", "en": "Overhaul" } }
+        ]
       },
       {
         "slug": "owner-discipline",
@@ -263,6 +302,13 @@
           "fa": "منبع",
           "en": "Source"
         },
+        "choices": [
+          { "slug": "oem", "value": "OEM", "title": { "fa": "OEM", "en": "OEM" } },
+          { "slug": "rcm-study", "value": "RcmStudy", "title": { "fa": "RcmStudy", "en": "RcmStudy" } },
+          { "slug": "history", "value": "History", "title": { "fa": "History", "en": "History" } },
+          { "slug": "standard", "value": "Standard", "title": { "fa": "Standard", "en": "Standard" } },
+          { "slug": "regulation", "value": "Regulation", "title": { "fa": "Regulation", "en": "Regulation" } }
+        ],
         "maxLength": 30
       },
       {
@@ -424,7 +470,7 @@
           "en": "Author"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "submitted-by-employee",
@@ -434,7 +480,7 @@
           "en": "Submitted by"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "submitted-at",
@@ -452,7 +498,7 @@
           "en": "Approved by (employee)"
         },
         "target": "entity:Employee",
-        "targetLabel": "EmployeeCode"
+        "targetLabel": "PersonnelCode"
       },
       {
         "slug": "supersedes",

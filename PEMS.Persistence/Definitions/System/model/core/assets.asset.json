@@ -38,7 +38,18 @@
       { "slug": "functional-location", "type": "lookup", "title": { "en": "Functional location", "fa": "محل عملکردی" }, "target": "assets.functional-location" },
       { "slug": "maintenance-class", "type": "text", "title": { "en": "Maintenance class", "fa": "کلاس نگهداری" }, "multiline": true },
       { "slug": "commissioning-date", "type": "datetime", "title": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" } },
-      { "slug": "status", "type": "text", "title": { "en": "Status", "fa": "وضعیت" }, "multiline": true, "default": "Active" },
+      {
+        "slug": "status",
+        "type": "text",
+        "title": { "en": "Status", "fa": "وضعیت" },
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "Active", "en": "Active" } },
+          { "slug": "standby", "value": "Standby", "title": { "fa": "Standby", "en": "Standby" } },
+          { "slug": "retired", "value": "Retired", "title": { "fa": "Retired", "en": "Retired" } }
+        ],
+        "multiline": true,
+        "default": "Active"
+      },
       { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "توضیحات" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },

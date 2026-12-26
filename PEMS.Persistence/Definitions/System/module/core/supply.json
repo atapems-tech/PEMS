@@ -44,6 +44,7 @@
         "core.tender-invited-vendor",
         "core.vendor",
         "core.vendor-qualification",
+        "core.vendor-risk-settings",
         "supply.catalogue-part",
         "supply.contract",
         "supply.contract-approval-rule",

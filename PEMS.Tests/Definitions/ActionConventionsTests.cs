@@ -41,6 +41,17 @@ public sealed class ActionConventionsTests
     private static readonly PublishedDefinition List = Def("page", "test-conv-items", """{"rowActions":[{"url":"/a/test-conv-item-toggle","method":"post"}]}""");
 
     [Fact]
+    public async Task An_action_of_a_module_that_is_switched_off_is_a_note_and_of_an_unknown_type_a_problem()   // SCRUM-1420
+    {
+        var store = new Store(Def("action", "off-create", """{"handler":"record.create","parameters":{"recordType":"off-item"}}"""), Def("action", "wrong-create", """{"handler":"record.create","parameters":{"recordType":"wrong-item"}}"""));
+        var found = await RecordSchemaApplier.CheckUsagesAsync(store, [], default, () => Task.FromResult<IReadOnlySet<string>>(new HashSet<string> { "off-item" }));
+        Assert.Equal(2, found.Count);
+        Assert.True(PEMS.Persistence.Initialization.InstallNote.Is(found[0]));
+        Assert.False(PEMS.Persistence.Initialization.InstallNote.Is(found[1]));
+        Assert.Contains("'wrong-item' does not exist", found[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_used_key_of_a_record_type_is_derived_from_the_record_type_and_its_form()
     {
         var conventions = new ActionConventions(new Store(Type, Form, List));
@@ -62,6 +73,23 @@ public sealed class ActionConventionsTests
         var toggle = await conventions.ResolveAsync("test-conv-item-toggle", null);
         Assert.Equal("record.toggle", toggle!["handler"]!.GetValue<string>());
         Assert.Null(toggle["parameters"]!["map"]);
+    }
+
+    [Fact]
+    public async Task The_keys_of_a_record_type_stay_conventional_when_it_becomes_a_model()   // SCRUM-1420
+    {
+        var model = Def("model", "test.conv-item", """
+            { "titleField": "name", "listPage": "/p/test-conv-items", "legacy": { "recordType": "test-conv-item", "columns": { "extraNote": "extra-note" } },
+              "fields": [ { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" }, "required": true }, { "slug": "extra-note", "type": "text", "title": { "en": "Note", "fa": "یادداشت" } } ] }
+            """, Type.TitleJson);
+        var form = Def("form", "test-conv-item", """{"id":"test-conv-item","fields":[{"name":"name","type":"text"},{"name":"extra-note","type":"text"}],"modes":{"create":{"actionKey":"test-conv-item-create"}}}""");
+        var conventions = new ActionConventions(new Store(model, form, List));
+
+        var create = await conventions.ResolveAsync("test-conv-item-create", null);
+        Assert.Equal(("test.conv-item", "/p/test-conv-items"), ((string?)create!["parameters"]!["recordType"], (string?)create["redirect"]));
+        Assert.Equal(["name", "extra-note"], ((JsonObject)create["parameters"]!["map"]!).Select(p => p.Key));
+        Assert.Equal("test.conv-item", (string?)(await conventions.ResolveAsync("test-conv-item-toggle", null))!["parameters"]!["recordType"]);
+        Assert.Null(await conventions.ResolveAsync("test-conv-item-delete", null));   // no page offers it
     }
 
     [Fact]

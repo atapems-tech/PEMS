@@ -2230,7 +2230,7 @@
                 "recordType": "part-catalogue.responsibility-position",
                 "parent": "responsibility",
                 "measure": "list",
-                "text": "{position.Title}[ ({position.TeamId.Name})] ({priority})",
+                "text": "{position.title}[ ({position.team.Name})] ({priority})",
                 "order": "priority",
                 "separator": ", "
               }

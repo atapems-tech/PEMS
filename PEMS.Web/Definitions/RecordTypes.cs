@@ -151,6 +151,9 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
 /// <summary>SCRUM-1258: one choice of a model's choice field: its slug (the stored value) and its title in both languages.</summary>
 public sealed record RecordChoice(string Slug, string? En, string? Fa)
 {
+    /// <summary>SCRUM-1420: what the field holds for the choice: its slug, or the word an old table keeps (<c>value</c>).</summary>
+    public string Value { get; init; } = Slug;
+
     /// <summary>The title in the reader's language, the other language when it is missing, else the slug.</summary>
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
@@ -256,7 +259,31 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// SCRUM-1399: whether the roles of a step alone decide who takes it, with the right it names: true for a record type and for a flow beside a record. A model has a right for each of its own steps,
     /// and its row access hides a record from who may not take one.
     /// </summary>
-    public bool StepsByRole => !IsModel || Beside is not null;
+    public bool StepsByRole => !IsModel || Beside is not null || NamesPermissions;
+
+    /// <summary>SCRUM-1420: the names the fields had in the record type the model was converted from (slug to old name, <c>legacy.columns</c>): what was kept under them before is still understood.</summary>
+    public IReadOnlyDictionary<string, string> OldNames { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+    /// <summary>SCRUM-1420: the key other rows (an import batch) keep the type under: the one it had before it was converted (<c>legacy.recordType</c>), so what is stored stays as it is.</summary>
+    public string KeptKey { get => _keptKey ?? Key; init => _keptKey = value; }
+
+    private readonly string? _keptKey;
+
+    /// <summary>SCRUM-1420: values kept by field name, under the names the fields have now (<see cref="OldNames"/>).</summary>
+    public JsonObject Renamed(JsonObject kept)
+    {
+        foreach (var (now, old) in OldNames)
+            if (kept.ContainsKey(old) && !kept.ContainsKey(now))
+            {
+                var value = kept[old];
+                kept.Remove(old);
+                kept[now] = value;
+            }
+        return kept;
+    }
+
+    /// <summary>SCRUM-1420: a model that names its permissions itself (<see cref="ModelRights.Named"/>), so it has none for each step.</summary>
+    public bool NamesPermissions { get; init; }
 
     public RecordField? Field(string? name) => name is null ? null : Fields.FirstOrDefault(f => string.Equals(f.Name, name, StringComparison.Ordinal));
 
@@ -371,7 +398,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (type is "lookup" or "file" or "status" or "user") errors.WrongType($"{at}/compute", "compute is for a text, number, decimal, date, datetime, bool or choice field.");
             else if (EntityJson.Str(compute) is not { } source || !ExpressionCompiler.TryCompile(source, out _, out _, RecordComputed.Roots))
                 errors.Add(new($"{at}/compute", "invalid-expression", "Def_Err_Type", $"compute is an expression over values and settings: {(EntityJson.Str(compute) is null ? "a text" : "it does not compile")}."));
-            else if (source.Contains("settings.", StringComparison.Ordinal) && f["settings"] is null) errors.Required($"{at}/settings", "The computed field reads settings, so it names the settings record type (settings).");
+            else if (ComputedSettings.Asked(source) && f["settings"] is null) errors.Required($"{at}/settings", "The computed field reads settings, so it names the settings record type (settings).");
         }
         // SCRUM-1027: the settings record type of a computed field
         errors.Expect(f["settings"], _ => f["compute"] is not null, $"{at}/settings", "settings is for a computed field.");
@@ -421,11 +448,17 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// <summary>SCRUM-1233: listPage is a path of this site; unique and defaults have the shape of an action's and name fields of the record type.</summary>
     private static void ValidateWriteRules(JsonObject root, RecordType model, List<DefinitionFieldError> errors)
     {
-        if (root["listPage"] is { } lp && (EntityJson.Str(lp) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", "listPage is a path of this site."));
+        ValidateListPage(root, errors);
         errors.Expect(root["defaults"], d => d is JsonObject, "/defaults", "defaults is an object: field to value.");
         foreach (var (name, _) in root["defaults"] as JsonObject ?? [])
             if (RecordFields.Of(model, name) is null) errors.Add(new("/defaults", "unknown-field", "Def_Err_UnknownField", $"'{name}' is not a field of the record type."));
         ValidateUnique(root["unique"], model, errors);
+    }
+
+    /// <summary>SCRUM-1420: the same for a model.</summary>
+    internal static void ValidateListPage(JsonObject root, List<DefinitionFieldError> errors)
+    {
+        if (root["listPage"] is { } page && !IsLocalPath(page)) errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", Both("listPage is a path of this site.", "listPage یک مسیر همین سایت است.")));
     }
 
     /// <summary>

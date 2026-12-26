@@ -1273,29 +1273,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Team",
-                  "label": {
-                    "en": "Team",
-                    "fa": "تیم"
-                  }
-                },
-                {
-                  "value": "Shift",
-                  "label": {
-                    "en": "Shift",
-                    "fa": "شیفت"
-                  }
-                },
-                {
-                  "value": "Unit",
-                  "label": {
-                    "en": "Unit",
-                    "fa": "واحد"
-                  }
-                }
-              ],
+              "optionsFrom": "organization.team.node-kind.options",
               "messages": {
                 "required": {
                   "en": "Kind is required.",

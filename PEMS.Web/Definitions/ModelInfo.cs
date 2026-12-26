@@ -53,7 +53,7 @@ public static class ModelTexts
 
 /// <summary>One field of a model as the derived screens use it.</summary>
 public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, JsonObject? Help, bool Required, int? MaxLength, bool Multiline, int Scale, string? Target,
-    IReadOnlyList<(string Slug, JsonObject Label)> Choices, decimal? Min, decimal? Max, string? Default)
+    IReadOnlyList<(string Value, JsonObject Label)> Choices, decimal? Min, decimal? Max, string? Default)
 {
     /// <summary>SCRUM-1263: the formula the engine works the field out with (the form shows it read-only and the save does not write it).</summary>
     public string? Formula { get; init; }
@@ -118,6 +118,9 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     /// <summary>SCRUM-1302 (G-CE): the verbs (create, edit) the model gives their own permission (<see cref="ModelRights"/>); empty = both are <c>m.x.write</c>.</summary>
     public IReadOnlyList<string> Rights { get; init; } = [];
 
+    /// <summary>SCRUM-1420: the permission the model names for each verb (<see cref="ModelRights.NamedOf"/>); empty = its own.</summary>
+    public IReadOnlyDictionary<string, string> NamedPermissions { get; init; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>SCRUM-1302 (SCRUM-1292): the engine keeps the model (<see cref="ModelSystemTables"/>): no save, delete or form is derived, the screens are read-only.</summary>
     public bool System { get; init; }
 
@@ -128,13 +131,18 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public IReadOnlySet<string> DerivedOff { get; init; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>SCRUM-1250 (E6): the permission of reading the rows, <c>m.x.read</c>; null when everyone reads (the derived parts then name none).</summary>
-    public string? ReadPermission => Everyone.Contains(ModelOpenAccess.Read) ? null : ModelRecords.Permission(Module, Slug, "read");
+    public string? ReadPermission => Everyone.Contains(ModelOpenAccess.Read) ? null : Permission(ModelOpenAccess.Read);
 
     /// <summary>SCRUM-1302 (G-CE): the permission of adding a row; SCRUM-1250 (E6): null when everyone adds.</summary>
-    public string? CreatePermission => Everyone.Contains(ModelOpenAccess.Create) ? null : ModelRights.Permission(Module, Slug, ModelRights.Create, Rights);
+    public string? CreatePermission => Everyone.Contains(ModelOpenAccess.Create) ? null : Permission(ModelRights.Create);
 
     /// <summary>SCRUM-1302 (G-CE): the permission of changing a row; SCRUM-1250 (E6): null when everyone changes.</summary>
-    public string? EditPermission => Everyone.Contains(ModelOpenAccess.Edit) ? null : ModelRights.Permission(Module, Slug, ModelRights.Edit, Rights);
+    public string? EditPermission => Everyone.Contains(ModelOpenAccess.Edit) ? null : Permission(ModelRights.Edit);
+
+    /// <summary>SCRUM-1270: the permission of deleting a row.</summary>
+    public string DeletePermission => Permission("delete");
+
+    private string Permission(string verb) => ModelRights.Permission(Module, Slug, verb, Rights, NamedPermissions);
 
     /// <summary>
     /// SCRUM-1302 (G-CE): the permission of the form and save action that serve both verbs (<see cref="ModelRights.Shared"/>). SCRUM-1250 (E6): null when it opens for everyone (<c>m.x.write</c>
@@ -144,8 +152,8 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     {
         get
         {
-            var shared = ModelRights.Shared(Module, Slug, Rights);
-            var opens = Rights.Count == 0 ? Everyone.Contains(ModelOpenAccess.Create) || Everyone.Contains(ModelOpenAccess.Edit) : Everyone.Contains(ModelOpenAccess.Read);
+            var shared = ModelRights.Shared(Module, Slug, Rights, NamedPermissions);
+            var opens = shared == Permission(ModelOpenAccess.Read) ? Everyone.Contains(ModelOpenAccess.Read) : Everyone.Contains(ModelOpenAccess.Create) || Everyone.Contains(ModelOpenAccess.Edit);
             return opens ? null : shared;
         }
     }
@@ -165,7 +173,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
             var node = nodes[field.Name].First();
             if (node["derived"] is JsonValue shown && shown.TryGetValue<bool>(out var onPages) && !onPages) continue;   // SCRUM-1080: "derived": false - only the definitions that name the field read it
             var fieldKey = key + "." + field.Name;
-            var choices = (field.Choices ?? []).Select(c => (c.Slug, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
+            var choices = (field.Choices ?? []).Select(c => (c.Value, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
             var help = node["help"] is { } h ? ModelTexts.Text(fieldKey + ".help", h, "", lookup) : null;
             var shortLabel = node["shortTitle"] is { } st ? ModelTexts.Text(fieldKey + ".short", st, field.Name, lookup) : null;   // SCRUM-1270
             fields.Add(new ModelFieldInfo(field.Name, field.Type, ModelTexts.Text(fieldKey, node["title"], field.Name, lookup), help, field.Required, field.MaxLength, field.Multiline, field.Scale,
@@ -182,7 +190,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         var hash = HashOf(model.ContentHash + "|" + title.ToJsonString() + "|" + string.Join("|", labels));
         return new ModelInfo(module, slug, title, titleField, fields, model.VersionNumber, hash)
         {
-            HeldBy = model.Module, Rights = ModelRights.Of(root), System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (G-CE, SCRUM-1292)
+            HeldBy = model.Module, Rights = ModelRights.Of(root), NamedPermissions = ModelRights.NamedOf(root), System = ModelSystemTables.IsSystem(root),   // SCRUM-1302 (G-CE, SCRUM-1292)
             Everyone = ModelOpenAccess.Of(root), DerivedOff = ModelDerivedOff.Of(root),   // SCRUM-1250 (E6, E6c)
         };
     }

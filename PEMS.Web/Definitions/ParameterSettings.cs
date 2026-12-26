@@ -1,0 +1,41 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
+
+namespace PEMS.Web.Definitions;
+
+/// <summary>
+/// SCRUM-1420: a limit in an expression of a data source or an action stands in a settings model, not in the expression:
+/// <c>"expression": "row.due &lt; addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is replaced by the number (or yes/no) of the
+/// newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an expression, in memory or in the database, has it without an input of its own.
+/// </summary>
+public sealed partial class ParameterSettings(IServiceProvider services)
+{
+    [GeneratedRegex(@"\bsettings\['(?<model>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*)'\]\['(?<field>[a-z][a-z0-9-]*)'\]", RegexOptions.CultureInvariant)]
+    private static partial Regex Setting();
+
+    /// <summary>The <c>parameters</c> of a definition with its settings filled in; the same object when it asks none.</summary>
+    public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
+    {
+        var asked = Setting().Matches(parameters?.ToJsonString(PemsJson.Options) ?? "").Select(m => m.Groups["model"].Value).ToHashSet(StringComparer.Ordinal);
+        if (asked.Count == 0) return parameters;
+        var rows = await RecordRules.SettingsAsync(services, services.GetRequiredService<PEMSDbContext>(), asked, ct);
+        return Filled(parameters!, (model, field) => rows.GetValueOrDefault(model)?.GetValueOrDefault(field));
+    }
+
+    /// <summary>The payload as the definition check reads it: a setting is a number there.</summary>
+    public static JsonObject Checked(JsonObject payload) => (JsonObject)Filled(payload, (_, _) => 1);
+
+    /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure. (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
+    public static JsonNode Filled(JsonNode node, Func<string, string, object?> value)
+        => JsonNode.Parse(Setting().Replace(node.ToJsonString(PemsJson.Options), m => Literal(value(m.Groups["model"].Value, m.Groups["field"].Value))))!;
+
+    private static string Literal(object? value) => value switch
+    {
+        bool b => b ? "true" : "false",
+        int or long or double or decimal => Convert.ToDecimal(value, CultureInfo.InvariantCulture).ToString("0.############", CultureInfo.InvariantCulture),
+        _ => "null",
+    };
+}

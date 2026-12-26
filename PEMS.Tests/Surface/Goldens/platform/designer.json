@@ -539,6 +539,7 @@
           "titleEn": "field:titleEn",
           "titleFa": "field:titleFa",
           "type": "field:type",
+          "values": "field:values",
           "writeRoles": "field:writeRoles"
         },
         "model": "Designer"
@@ -5695,6 +5696,7 @@
         "precision",
         "scale",
         "target",
+        "values",
         "required",
         "defaultValue",
         "formula",
@@ -6331,6 +6333,53 @@
           "secret": false,
           "slugFrozen": false
         },
+        "values": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Asked only when a published field gets another type or a shorter size. The old values are kept beside it in both cases.",
+            "fa": "فقط وقتی لازم است که نوع فیلد منتشرشده تغییر کند یا اندازه‌اش کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین کنار آن نگه داشته می‌شوند."
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "If its type changes, its values",
+            "fa": "با تغییر نوع، مقدارهایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "values",
+          "options": [
+            {
+              "label": {
+                "en": "Take over what fits the new type",
+                "fa": "آنچه در نوع تازه جا شود منتقل شود"
+              },
+              "value": "convert"
+            },
+            {
+              "label": {
+                "en": "Start empty",
+                "fa": "خالی شروع کند"
+              },
+              "value": "empty"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "values.published == 'true'"
+        },
         "writeRoles": {
           "autoFocus": false,
           "columnToggles": false,
@@ -6388,6 +6437,7 @@
         "precision",
         "scale",
         "target",
+        "values",
         "required",
         "defaultValue",
         "formula",
@@ -7024,6 +7074,53 @@
           "searched": false,
           "secret": false,
           "slugFrozen": false
+        },
+        "values": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "helpText": {
+            "en": "Asked only when a published field gets another type or a shorter size. The old values are kept beside it in both cases.",
+            "fa": "فقط وقتی لازم است که نوع فیلد منتشرشده تغییر کند یا اندازه‌اش کوتاه‌تر شود. در هر دو حالت مقدارهای پیشین کنار آن نگه داشته می‌شوند."
+          },
+          "hidden": false,
+          "kind": "select",
+          "label": {
+            "en": "If its type changes, its values",
+            "fa": "با تغییر نوع، مقدارهایش"
+          },
+          "labelHidden": false,
+          "multiple": false,
+          "name": "values",
+          "options": [
+            {
+              "label": {
+                "en": "Take over what fits the new type",
+                "fa": "آنچه در نوع تازه جا شود منتقل شود"
+              },
+              "value": "convert"
+            },
+            {
+              "label": {
+                "en": "Start empty",
+                "fa": "خالی شروع کند"
+              },
+              "value": "empty"
+            }
+          ],
+          "ordered": false,
+          "owner": "application",
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "span": 2,
+          "visible": "values.published == 'true'"
         },
         "writeRoles": {
           "autoFocus": false,

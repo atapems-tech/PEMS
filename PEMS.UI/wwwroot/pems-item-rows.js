@@ -5,6 +5,7 @@
 //  - text and number columns are plain inputs.
 //  - a lookup column suggests the items of a local data source (source with {q} for the typed text; { items }) by valueField and labelField. A value that is
 //    not one of those items is kept and marked with the notCatalogued text ({0} is the value); choosing an item fills the empty columns named in fill.
+//  - a select column (SCRUM-1419) offers its options, or the items of its source read once ({name} in the source is the value of that field of the form); a value that is not offered stays as it is.
 // SCRUM-1022: the markup is the field's ir-* script templates (pems-template.js), rendered only next to a text area with item rows;
 // texts come from the definition.
 (function () {
@@ -128,18 +129,51 @@
             return list;
         }
 
+        var offered = {};   // the options of a select column, read once for all rows
+        function optionsOf(column) {
+            if (!column.source) return Promise.resolve(column.options || []);
+            if (offered[column.key]) return offered[column.key];
+            var source = column.source.replace(/\{(\w+)\}/g, function (all, name) {
+                var field = area.form && area.form.elements[name];
+                return field ? encodeURIComponent(field.value) : all;
+            });
+            if (!isLocal(source)) return Promise.resolve([]);
+            offered[column.key] = fetch(source, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : {}; })
+                .then(function (data) {
+                    return (Array.isArray(data.items) ? data.items : []).map(function (item) { return { value: text(valueOf(item, column.valueField)), label: text(valueOf(item, column.labelField)) }; });
+                })
+                .catch(function () { return []; });
+            return offered[column.key];
+        }
+
+        function choices(input, column, value) {
+            var select = slot(tpl('ir-select'), 'select');
+            input.parentNode.replaceChild(select, input);
+            select.add(new Option('', ''));
+            if (value) select.add(new Option(value, value, true, true));
+            optionsOf(column).then(function (options) {
+                options.forEach(function (o) {
+                    var there = Array.prototype.find.call(select.options, function (x) { return x.value === o.value; });
+                    if (there) there.text = o.label || o.value; else select.add(new Option(o.label || o.value, o.value));
+                });
+            });
+            return select;
+        }
+
         function addRow(values) {
             var tr = tpl('ir-row', { remove: text(config.remove) });
             var tools = tr.lastElementChild;
             columns.forEach(function (column, i) {
                 var td = tpl('ir-cell');
                 var input = slot(td, 'input');
-                input.type = column.kind === 'number' ? 'number' : 'text';
+                if (column.kind === 'select') input = choices(input, column, values ? values[i] : '');
+                else input.type = column.kind === 'number' ? 'number' : 'text';
                 if (column.kind === 'number') { input.step = 'any'; input.inputMode = 'decimal'; }
                 input.setAttribute('data-pems-item-col', text(column.key));
                 input.setAttribute('aria-label', text(column.label));
                 input.value = values ? values[i] : '';
-                input.readOnly = readOnly;
+                if (column.kind === 'select') input.disabled = readOnly; else input.readOnly = readOnly;
                 if (column.kind === 'lookup') {
                     var flag = tpl('ir-flag');
                     td.appendChild(lookup(input, column, flag, tr));

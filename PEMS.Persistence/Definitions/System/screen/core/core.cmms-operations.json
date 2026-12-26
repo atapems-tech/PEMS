@@ -458,7 +458,7 @@
               {
                 "name": "dataStatus",
                 "fn": "expr",
-                "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < 5 ? 'PARTIAL' : 'READY'))"
+                "expr": "measures.total == 0 ? 'NOT_READY' : (measures.determined == 0 ? 'INSUFFICIENT_DATA' : (measures.determined < settings['maintenance.settings']['ready-from-plans'] ? 'PARTIAL' : 'READY'))"
               },
               {
                 "name": "compliancePercent",

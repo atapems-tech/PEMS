@@ -36,7 +36,19 @@
     "fields": [
       { "slug": "vendor", "type": "lookup", "title": { "fa": "فروشنده", "en": "Vendor" }, "target": "core.vendor", "required": true },
       { "slug": "previous-status", "type": "text", "title": { "fa": "از", "en": "From" } },
-      { "slug": "new-status", "type": "text", "title": { "fa": "به", "en": "To" }, "required": true },
+      {
+        "slug": "new-status",
+        "type": "choice",
+        "title": { "fa": "به", "en": "To" },
+        "choices": [
+          { "slug": "not-qualified", "value": "NotQualified", "title": { "fa": "فاقد صلاحیت", "en": "NotQualified" } },
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "qualified", "value": "Qualified", "title": { "fa": "واجد صلاحیت", "en": "Qualified" } },
+          { "slug": "suspended", "value": "Suspended", "title": { "fa": "معلق", "en": "Suspended" } },
+          { "slug": "expired", "value": "Expired", "title": { "fa": "منقضی", "en": "Expired" } }
+        ],
+        "required": true
+      },
       { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "normalize": ["trim", "emptyNull", { "cut": 100 }] },
       { "slug": "effective-date", "type": "date", "title": { "fa": "شروع اعتبار", "en": "Effective from" } },
       { "slug": "expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },

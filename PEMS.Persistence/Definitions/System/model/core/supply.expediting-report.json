@@ -12,26 +12,33 @@
       "module": "supply",
       "slug": "expediting-report",
       "titleField": "code",
-      "legacy": { "recordType": "supply-expediting-report" },
-      "origin": { "kind": "record-type", "key": "supply-expediting-report", "props": ["titleField", "fields", "permissions", "listPage", "defaults"] }
+      "legacy": {
+        "recordType": "supply-expediting-report",
+        "columns": {
+          "purchaseOrderId": "purchase-order-id",
+          "reportDate": "report-date",
+          "overallStatusId": "overall-status",
+          "beforeOrderPct": "before-order-pct",
+          "afterOrderPct": "after-order-pct",
+          "completionPct": "completion-pct",
+          "weightedProgress": "weighted-progress",
+          "bottleneckId": "bottleneck",
+          "contractualDelivery": "contractual-delivery",
+          "forecastDelivery": "forecast-delivery",
+          "delayDays": "delay-days",
+          "inspectionNoticeDate": "inspection-notice-date"
+        }
+      },
+      "origin": { "kind": "model", "key": "supply.expediting-report", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
     },
     "menu": { "in": "sourcing", "order": 7 },
     "fields": [
+      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },
+      { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" }, "required": true },
+      { "slug": "report-date", "type": "date", "title": { "fa": "تاریخ گزارش", "en": "Report date" }, "required": true },
+      { "slug": "overall-status", "type": "lookup", "title": { "fa": "وضعیت کلی", "en": "Overall status" }, "target": "supply.code", "required": true },
       {
-        "name": "code",
-        "type": "text",
-        "title": { "fa": "شماره", "en": "Number" },
-        "maxLength": 30,
-        "unique": true,
-        "numbering": "EX-{jyyyy}-{seq:4}",
-        "searchable": true,
-        "sortable": "desc"
-      },
-      { "name": "purchaseOrderId", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" }, "required": true },
-      { "name": "reportDate", "type": "date", "title": { "fa": "تاریخ گزارش", "en": "Report date" }, "required": true },
-      { "name": "overallStatusId", "type": "lookup", "title": { "fa": "وضعیت کلی", "en": "Overall status" }, "target": "supply-code", "required": true },
-      {
-        "name": "beforeOrderPct",
+        "slug": "before-order-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت پیش از سفارش (۲۰٪)", "en": "Before order progress (20%)" },
         "precision": 5,
@@ -41,7 +48,7 @@
         "required": true
       },
       {
-        "name": "afterOrderPct",
+        "slug": "after-order-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت پس از سفارش (۷۰٪)", "en": "After order progress (70%)" },
         "precision": 5,
@@ -51,7 +58,7 @@
         "required": true
       },
       {
-        "name": "completionPct",
+        "slug": "completion-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت تکمیلی (۱۰٪)", "en": "Completion progress (10%)" },
         "precision": 5,
@@ -61,27 +68,31 @@
         "required": true
       },
       {
-        "name": "weightedProgress",
+        "slug": "weighted-progress",
         "type": "decimal",
         "title": { "fa": "پیشرفت وزنی ٪", "en": "Weighted progress %" },
         "precision": 5,
         "scale": 2,
-        "compute": "values.beforeOrderPct * 0.2 + values.afterOrderPct * 0.7 + values.completionPct * 0.1"
+        "formula": "values['before-order-pct'] * settings['before-order-weight'] + values['after-order-pct'] * settings['after-order-weight'] + values['completion-pct'] * settings['completion-weight']",
+        "settings": "supply.settings"
       },
-      { "name": "bottleneckId", "type": "lookup", "title": { "fa": "گلوگاه", "en": "Bottleneck" }, "target": "supply-code" },
-      { "name": "contractualDelivery", "type": "date", "title": { "fa": "تاریخ تحویل قراردادی", "en": "Contractual delivery" } },
-      { "name": "forecastDelivery", "type": "date", "title": { "fa": "تاریخ تحویل پیش‌بینی", "en": "Forecast delivery" } },
+      { "slug": "bottleneck", "type": "lookup", "title": { "fa": "گلوگاه", "en": "Bottleneck" }, "target": "supply.code" },
+      { "slug": "contractual-delivery", "type": "date", "title": { "fa": "تاریخ تحویل قراردادی", "en": "Contractual delivery" } },
+      { "slug": "forecast-delivery", "type": "date", "title": { "fa": "تاریخ تحویل پیش‌بینی", "en": "Forecast delivery" } },
       {
-        "name": "delayDays",
+        "slug": "delay-days",
         "type": "number",
         "title": { "fa": "تأخیر پیش‌بینی (روز)", "en": "Forecast delay (days)" },
-        "compute": "diffDays(values.forecastDelivery, values.contractualDelivery)"
+        "formula": "diffDays(values['forecast-delivery'], values['contractual-delivery'])"
       },
-      { "name": "inspectionNoticeDate", "type": "date", "title": { "fa": "تاریخ اعلام آمادگی بازرسی", "en": "Inspection notice date" } },
-      { "name": "expeditor", "type": "user", "title": { "fa": "کارشناس پیگیری", "en": "Expeditor" } },
-      { "name": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "inspection-notice-date", "type": "date", "title": { "fa": "تاریخ اعلام آمادگی بازرسی", "en": "Inspection notice date" } },
+      { "slug": "expeditor", "type": "user", "title": { "fa": "کارشناس پیگیری", "en": "Expeditor" }, "default": "$user" },
+      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Expedite", "edit": "Supply.Expedite", "delete": "Supply.Expedite" } },
+    "access": {
+      "permissions": { "read": "Supply.View", "create": "Supply.Expedite", "edit": "Supply.Expedite", "delete": "Supply.Expedite" },
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+    },
     "list": {
       "page": "/p/supply-expediting",
       "supply-expediting": {
@@ -115,24 +126,39 @@
           "description": null,
           "fields": [
             "code",
-            "purchaseOrderId",
-            "reportDate",
-            "overallStatusId",
-            "beforeOrderPct",
-            "afterOrderPct",
-            "completionPct",
-            "weightedProgress",
-            "bottleneckId",
-            "contractualDelivery",
-            "forecastDelivery",
-            "delayDays",
-            "inspectionNoticeDate",
+            "purchase-order-id",
+            "report-date",
+            "overall-status",
+            "before-order-pct",
+            "after-order-pct",
+            "completion-pct",
+            "weighted-progress",
+            "bottleneck",
+            "contractual-delivery",
+            "forecast-delivery",
+            "delay-days",
+            "inspection-notice-date",
             "expeditor",
-            "isActive"
+            "is-active"
           ],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "overallStatusIdName": "overallStatusId.title", "bottleneckIdName": "bottleneckId.title" }
+          "lookups": { "overallStatusIdName": "overall-status.title", "bottleneckIdName": "bottleneck.title" },
+          "as": {
+            "purchaseOrderId": "purchase-order-id",
+            "reportDate": "report-date",
+            "overallStatusId": "overall-status",
+            "beforeOrderPct": "before-order-pct",
+            "afterOrderPct": "after-order-pct",
+            "completionPct": "completion-pct",
+            "weightedProgress": "weighted-progress",
+            "bottleneckId": "bottleneck",
+            "contractualDelivery": "contractual-delivery",
+            "forecastDelivery": "forecast-delivery",
+            "delayDays": "delay-days",
+            "inspectionNoticeDate": "inspection-notice-date",
+            "isActive": "is-active"
+          }
         }
       }
     },
@@ -146,22 +172,21 @@
         "create": { "title": { "fa": "گزارش پیگیری سفارش جدید", "en": "New expediting report" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گزارش پیگیری سفارش", "en": "Edit expediting report" }, "warnOnLeave": true },
         "fields": [
-          { "name": "purchaseOrderId", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
-          "reportDate",
-          { "name": "overallStatusId", "optionsFrom": "supply-code-overall-status-options" },
-          "beforeOrderPct",
-          "afterOrderPct",
-          "completionPct",
-          { "name": "bottleneckId", "optionsFrom": "supply-code-bottleneck-options" },
-          "contractualDelivery",
-          "forecastDelivery",
-          "inspectionNoticeDate",
+          { "name": "purchase-order-id", "kind": "select", "optionsFrom": "irn-purchase-orders", "searched": true },
+          "report-date",
+          { "name": "overall-status", "optionsFrom": "supply-code-overall-status-options" },
+          "before-order-pct",
+          "after-order-pct",
+          "completion-pct",
+          { "name": "bottleneck", "optionsFrom": "supply-code-bottleneck-options" },
+          "contractual-delivery",
+          "forecast-delivery",
+          "inspection-notice-date",
           { "name": "expeditor", "kind": "text" },
           { "name": "note", "kind": "textArea" }
         ]
       }
     },
-    "defaults": { "expeditor": "$user" },
     "sources": {
       "supply-stats-expediting": {
         "version": 1,
@@ -170,11 +195,11 @@
           "kind": "grid",
           "provider": "record-aggregate",
           "parameters": {
-            "recordType": "supply-expediting-report",
+            "recordType": "supply.expediting-report",
             "measures": [
               { "name": "count", "fn": "count" },
-              { "name": "progress", "fn": "avg", "field": "weightedProgress" },
-              { "name": "delay", "fn": "avg", "field": "delayDays" }
+              { "name": "progress", "fn": "avg", "field": "weighted-progress" },
+              { "name": "delay", "fn": "avg", "field": "delay-days" }
             ]
           }
         }

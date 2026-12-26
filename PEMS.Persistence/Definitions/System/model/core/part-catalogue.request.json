@@ -122,12 +122,12 @@
       },
       {
         "slug": "request-type",
-        "type": "text",
+        "type": "choice",
         "title": {
           "fa": "نوع درخواست",
           "en": "Request type"
         },
-        "maxLength": 10,
+        "choices": [{ "slug": "add", "value": "Add", "title": { "fa": "افزودن", "en": "Add" } }, { "slug": "change", "value": "Change", "title": { "fa": "تغییر", "en": "Change" } }],
         "required": true,
         "default": "Add"
       },
@@ -138,6 +138,14 @@
           "fa": "وضعیت",
           "en": "Status"
         },
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+          { "slug": "in-approval", "value": "InApproval", "title": { "fa": "در جریان تأیید", "en": "InApproval" } },
+          { "slug": "returned", "value": "Returned", "title": { "fa": "بازگشتی", "en": "Returned" } },
+          { "slug": "org-resolution", "value": "OrgResolution", "title": { "fa": "نیازمند اصلاح ساختار", "en": "OrgResolution" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+        ],
         "maxLength": 20,
         "default": "Draft"
       },
@@ -331,12 +339,16 @@
       },
       {
         "slug": "asset-type",
-        "type": "text",
+        "type": "choice",
         "title": {
           "fa": "نوع دارایی",
           "en": "Asset type"
         },
-        "maxLength": 20,
+        "choices": [
+          { "slug": "none", "value": "None", "title": { "fa": "هیچ", "en": "None" } },
+          { "slug": "fixed-asset", "value": "FixedAsset", "title": { "fa": "دارایی ثابت", "en": "Fixed asset" } },
+          { "slug": "low-value-asset", "value": "LowValueAsset", "title": { "fa": "دارایی کم‌ارزش", "en": "Low value asset" } }
+        ],
         "default": "None"
       },
       {
@@ -873,15 +885,16 @@
           }
         },
         {
-          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > 250000)",
+          "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > settings['low-value-up-to'])",
           "field": "asset-type",
           "message": {
-            "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. (250,000)",
-            "en": "Asset Type: Low Value Asset applies only below the configured price threshold. (250,000)"
+            "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. ({settings.low-value-up-to})",
+            "en": "Asset Type: Low Value Asset applies only below the configured price threshold. ({settings.low-value-up-to})"
           },
           "lookups": {
             "currency": "currency"
-          }
+          },
+          "settings": "part-catalogue.limits"
         },
         {
           "when": "(row.status == 'Draft' or row.status == 'Returned') and values.status != 'Cancelled' and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",

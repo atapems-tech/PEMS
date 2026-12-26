@@ -111,72 +111,7 @@
                         "en": "Discipline"
                       },
                       "kind": "select",
-                      "value": "{{params.discipline}}",
-                      "options": [
-                        {
-                          "value": "Mechanical",
-                          "label": {
-                            "fa": "مکانیک (Mechanical)",
-                            "en": "Mechanical"
-                          }
-                        },
-                        {
-                          "value": "Electrical",
-                          "label": {
-                            "fa": "برق (Electrical)",
-                            "en": "Electrical"
-                          }
-                        },
-                        {
-                          "value": "Instrumentation",
-                          "label": {
-                            "fa": "ابزار دقیق (Instrumentation)",
-                            "en": "Instrumentation"
-                          }
-                        },
-                        {
-                          "value": "Telecommunication",
-                          "label": {
-                            "fa": "مخابرات (Telecommunication)",
-                            "en": "Telecommunication"
-                          }
-                        },
-                        {
-                          "value": "HSEQ",
-                          "label": {
-                            "fa": "ایمنی و کیفیت (HSEQ)",
-                            "en": "HSEQ"
-                          }
-                        },
-                        {
-                          "value": "Civil & Structure",
-                          "label": {
-                            "fa": "عمران و سازه (Civil & Structure)",
-                            "en": "Civil & Structure"
-                          }
-                        },
-                        {
-                          "value": "Catalyst, Chemicals & Oil",
-                          "label": {
-                            "fa": "کاتالیست / شیمیایی / روغن",
-                            "en": "Catalyst, Chemicals & Oil"
-                          }
-                        },
-                        {
-                          "value": "Laboratory",
-                          "label": {
-                            "fa": "آزمایشگاه (Laboratory)",
-                            "en": "Laboratory"
-                          }
-                        },
-                        {
-                          "value": "Workshop",
-                          "label": {
-                            "fa": "کارگاه (Workshop)",
-                            "en": "Workshop"
-                          }
-                        }
-                      ]
+                      "value": "{{params.discipline}}"
                     },
                     {
                       "name": "approvalStatus",
@@ -185,37 +120,7 @@
                         "en": "Approval status"
                       },
                       "kind": "select",
-                      "value": "{{params.approvalStatus}}",
-                      "options": [
-                        {
-                          "value": "Approved",
-                          "label": {
-                            "fa": "تأییدشده",
-                            "en": "Approved"
-                          }
-                        },
-                        {
-                          "value": "Conditional",
-                          "label": {
-                            "fa": "مشروط",
-                            "en": "Conditional"
-                          }
-                        },
-                        {
-                          "value": "Suspended",
-                          "label": {
-                            "fa": "تعلیق‌شده",
-                            "en": "Suspended"
-                          }
-                        },
-                        {
-                          "value": "Expired",
-                          "label": {
-                            "fa": "منقضی‌شده",
-                            "en": "Expired"
-                          }
-                        }
-                      ]
+                      "value": "{{params.approvalStatus}}"
                     },
                     {
                       "name": "matchStatus",
@@ -224,23 +129,7 @@
                         "en": "Vendor match"
                       },
                       "kind": "select",
-                      "value": "{{params.matchStatus}}",
-                      "options": [
-                        {
-                          "value": "Unmatched",
-                          "label": {
-                            "fa": "تطبیق‌نشده",
-                            "en": "Unmatched"
-                          }
-                        },
-                        {
-                          "value": "Matched",
-                          "label": {
-                            "fa": "تطبیق‌شده",
-                            "en": "Matched"
-                          }
-                        }
-                      ]
+                      "value": "{{params.matchStatus}}"
                     }
                   ]
                 },
@@ -251,7 +140,10 @@
                       "source": "/d/avl-versions-grid",
                       "valueField": "id",
                       "labelField": "edition"
-                    }
+                    },
+                    { "field": "discipline", "source": "/d/core.avl-entry.discipline.options", "valueField": "value" },
+                    { "field": "approvalStatus", "source": "/d/core.avl-entry.approval-status.options", "valueField": "value" },
+                    { "field": "matchStatus", "source": "/d/core.avl-entry.match-status.options", "valueField": "value" }
                   ]
                 },
                 "settings": {

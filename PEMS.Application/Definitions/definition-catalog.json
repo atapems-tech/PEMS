@@ -34,11 +34,12 @@
     "itemColumn": { "type": "object", "description": { "en": "A column of the rows typed in a form.", "fa": "یک ستون از ردیف‌هایی که در فرم نوشته می‌شوند." }, "properties": {
       "key": { "type": "string", "description": { "en": "The name of the column.", "fa": "نام ستون." } },
       "label": { "$ref": "#/definitions/texts", "description": { "en": "Its heading.", "fa": "سرستون آن." } },
-      "kind": { "type": "string", "enum": [ "text", "number", "lookup" ], "description": { "en": "What is typed: a text, a number, or a lookup that suggests rows of a source.", "fa": "آنچه نوشته می‌شود: متن، عدد، یا lookup که ردیف‌های یک منبع را پیشنهاد می‌کند." } },
+      "kind": { "type": "string", "enum": [ "text", "number", "lookup", "select" ], "description": { "en": "What is typed: a text, a number, a select of its options (or of the rows of its source), or a lookup that suggests rows of a source.", "fa": "آنچه نوشته می‌شود: متن، عدد، select از گزینه‌های خودش (یا ردیف‌های منبعش)، یا lookup که ردیف‌های یک منبع را پیشنهاد می‌کند." } },
       "source": { "type": "string", "description": { "en": "For a lookup: the local address of its rows; {q} is what was typed.", "fa": "برای lookup: نشانی محلی ردیف‌ها؛ {q} همان نوشته‌ی کاربر است." } },
       "valueField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is kept.", "fa": "برای lookup: مقداری از ردیف که نگه داشته می‌شود." } },
       "labelField": { "type": "string", "description": { "en": "For a lookup: the value of a row that is shown.", "fa": "برای lookup: مقداری از ردیف که دیده می‌شود." } },
-      "fill": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "For a lookup: the other columns a chosen row fills, each from a value of that row.", "fa": "برای lookup: ستون‌های دیگری که ردیف انتخاب‌شده پر می‌کند، هرکدام از یک مقدار همان ردیف." } }
+      "fill": { "type": "object", "additionalProperties": { "type": "string" }, "description": { "en": "For a lookup: the other columns a chosen row fills, each from a value of that row.", "fa": "برای lookup: ستون‌های دیگری که ردیف انتخاب‌شده پر می‌کند، هرکدام از یک مقدار همان ردیف." } },
+      "options": { "type": "array", "description": { "en": "For a select: its choices, each a value and its label in fa and en.", "fa": "برای select: گزینه‌ها، هرکدام یک value و label آن به فارسی و انگلیسی." } }
     } },
     "formField": { "type": "object", "description": { "en": "A field of a form: what differs from the field of the model.", "fa": "یک فیلد فرم: آنچه با فیلد مدل فرق دارد." }, "properties": {
       "name": { "type": "string", "of": "fields", "description": { "en": "The field of the model it writes.", "fa": "فیلدی از مدل که می‌نویسد." } },
@@ -103,6 +104,7 @@
           "description": { "en": "Where the rows live: an own table or an adopted one, indexes and the files of a record.", "fa": "جای ردیف‌ها: جدول خود مدل یا جدول پذیرفته‌شده، نمایه‌ها و فایل‌های رکورد." },
           "properties": {
             "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes: entity or table { name, key, schema }, columns, system, write.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد: entity یا table { name, key, schema }، columns، system، write." } },
+            "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of the values there are: field to { from, values }.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهای موجود: فیلد به ‎{ from, values }‎." } },
             "indexes": { "type": "array", "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
             "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
             "persons": { "$ref": "#/inputs/model.persons", "description": { "en": "The rows name responsible persons: of a kind of responsibility, or of a scope.", "fa": "ردیف‌ها اشخاص مسئول را نام می‌برند: برای یک نوع مسئولیت یا یک محدوده." } },
@@ -127,7 +129,7 @@
           "type": "object",
           "description": { "en": "Who reads and writes: rights, row access, named gates and conditions.", "fa": "چه کسی می‌خواند و می‌نویسد: حق‌ها، دسترسی ردیفی، دروازه‌ها و شرط‌های نام‌دار." },
           "properties": {
-            "permissions": { "type": "object", "description": { "en": "The permission of each right of a converted record type.", "fa": "مجوز هر حق در نوع رکورد تبدیل‌شده." }, "properties": {
+            "permissions": { "type": "object", "description": { "en": "The permissions the model names itself, one for each right, in place of its own (module.model.read ...). Then the roles of a workflow step alone say who takes it.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل (module.model.read ...). آن‌گاه فقط نقش‌های هر گام گردش‌کار می‌گویند چه کسی آن را برمی‌دارد." }, "properties": {
               "read": { "type": "string", "of": "permissions", "description": { "en": "The permission to see the records.", "fa": "مجوز دیدن رکوردها." } },
               "create": { "type": "string", "of": "permissions", "description": { "en": "The permission to add a record.", "fa": "مجوز افزودن رکورد." } },
               "edit": { "type": "string", "of": "permissions", "description": { "en": "The permission to change a record.", "fa": "مجوز تغییر رکورد." } },
@@ -672,6 +674,11 @@
       "values": { "description": { "en": "The value the column stores for each slug; statuses of a flow may share one (the open task says which).", "fa": "مقدارها بر پایه نام: فیلد یا نام به مقدار، متن یا عبارت." } },
       "empty": { "type": "string", "description": { "en": "The text the column stores for no value, when it takes no NULL.", "fa": "متنی که ستون برای نبودِ مقدار نگه می‌دارد، وقتی NULL نمی‌پذیرد." } }
     } },
+    "model.changed": { "type": "object", "description": { "en": "The inputs of one field in changed (field to { from, type, values }).", "fa": "ورودی‌های هر فیلد در changed (فیلد به ‎{ from, type, values }‎)." }, "properties": {
+      "from": { "description": { "en": "What the field was: its old type (text, number ...), or its old entry of adopt.columns when it was a column of the adopted table. That column is never changed.", "fa": "فیلد پیش‌تر چه بود: نوع پیشین آن (text، number و ...)، یا نگاشت پیشین آن در adopt.columns اگر ستونی از جدول پذیرفته‌شده بود. آن ستون هرگز تغییر نمی‌کند." } },
+      "type": { "type": "string", "description": { "en": "The old type of the field when from is an old column; a person, a file or a choice is only taken over from its own type.", "fa": "نوع پیشین فیلد وقتی from یک ستون پیشین است؛ کاربر، فایل یا گزینه فقط از همان نوع منتقل می‌شود." } },
+      "values": { "type": "string", "enum": ["convert", "empty"], "description": { "en": "convert: the values that fit the new type are taken over; empty: the field starts empty. In both cases every old value is kept beside it.", "fa": "convert: مقدارهایی که در نوع تازه جا می‌شوند منتقل می‌شوند؛ empty: فیلد خالی شروع می‌کند. در هر دو حالت همه مقدارهای پیشین کنار آن می‌مانند." } }
+    } },
     "model.attachments": { "type": "object", "description": { "en": "The inputs of model.attachments.", "fa": "ورودی‌های model.attachments." }, "properties": {
       "link": { "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "folder": { "type": "string", "description": { "en": "The logical folder files are kept in.", "fa": "پوشه منطقی که فایل‌ها در آن نگه داشته می‌شوند." } },
@@ -819,8 +826,11 @@
       "legacy": { "description": { "en": "What the old definition or old data was: keys and maps kept for carry-over.", "fa": "تعریف یا داده قدیمی: کلیدها و نگاشت‌هایی که برای انتقال نگه داشته شده‌اند." } },
       "unique": { "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
       "adopt": { "$ref": "#/inputs/model.adopt", "description": { "en": "An existing table the model reads and writes.", "fa": "جدول موجودی که مدل می‌خواند و می‌نویسد." } },
+      "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of their values.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهایشان." } },
       "singleton": { "description": { "en": "The model has exactly one row.", "fa": "مدل دقیقاً یک ردیف دارد." } },
-      "rights": { "description": { "en": "The permission of each right: read, create, edit, delete.", "fa": "مجوز هر حق: خواندن، ایجاد، ویرایش، حذف." } },
+      "rights": { "type": "array", "items": { "type": "string" }, "description": { "en": "The write rights that get a permission of their own: create, edit.", "fa": "حق‌های نوشتن که مجوز جدای خود را می‌گیرند: create و edit." } },
+      "permissions": { "$ref": "#/inputs/record-type.permissions", "description": { "en": "The permissions the model names itself, one for each right, in place of its own.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل." } },
+      "listPage": { "description": { "en": "The address of the list page, when it is not that of the model.", "fa": "نشانی صفحه فهرست، وقتی نشانی خود مدل نیست." } },
       "system": { "description": { "en": "A platform part, or the system columns of an adopted table.", "fa": "بخش سکویی، یا ستون‌های سیستمی جدول پذیرفته‌شده." } },
       "detailPage": { "description": { "en": "The address of a record's page, with {id}.", "fa": "نشانی صفحه رکورد، با {id}." } },
       "gates": { "description": { "en": "Named row gates: a write right by permission, membership or a condition.", "fa": "دروازه‌های ردیفی نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرط." } },
@@ -848,7 +858,7 @@
       "scale": { "type": "integer", "description": { "en": "The digits after the decimal point.", "fa": "رقم‌های پس از ممیز." } },
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
-      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices offered: of a choice field, or of a vote.", "fa": "گزینه‌های ارائه‌شده: گزینه‌های فیلد انتخابی یا رأی‌گیری." } },
+      "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices forms and filters offer (m.x.f.options): a choice field takes no other value, a text field does.", "fa": "گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی می‌پذیرد." } },
       "target": { "of": "models", "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
       "min": { "type": "number", "description": { "en": "The smallest value allowed.", "fa": "کمترین مقدار مجاز." } },
@@ -891,6 +901,7 @@
     } },
     "model.field.choice": { "type": "object", "description": { "en": "The inputs of model.field.choice.", "fa": "ورودی‌های model.field.choice." }, "properties": {
       "slug": { "description": { "en": "The slug: the short name of the part inside its owner.", "fa": "نامک: نام کوتاه این بخش در مالک خود." } },
+      "value": { "type": "string", "description": { "en": "The word the table keeps for the choice, when it is not the slug.", "fa": "واژه‌ای که جدول برای این گزینه نگه می‌دارد، وقتی همان نامک نیست." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
     } },
     "file-analysis.ask": { "type": "object", "description": { "en": "What the AI is asked about the text of a file.", "fa": "آنچه درباره متن یک فایل از هوش مصنوعی پرسیده می‌شود." }, "properties": {
@@ -1813,6 +1824,7 @@
       "initial": { "type": "boolean", "description": { "en": "Marks where a new record starts.", "fa": "جایی را که رکورد جدید آغاز می‌شود مشخص می‌کند." } },
       "final": { "type": "boolean", "description": { "en": "Marks what closes a record.", "fa": "آنچه رکورد را می‌بندد مشخص می‌کند." } },
       "retired": { "description": { "en": "No longer offered; old rows keep it.", "fa": "دیگر عرضه نمی‌شود؛ ردیف‌های قدیمی آن را نگه می‌دارند." } },
+      "tone": { "type": "string", "enum": [ "primary", "info", "success", "warning", "danger", "secondary" ], "description": { "en": "The colour of the status in the picture of the flow.", "fa": "رنگ وضعیت در تصویر گردش‌کار." } },
       "aside": { "type": "boolean", "description": { "en": "A status beside the main line: among the stages only when the record is or was in it.", "fa": "وضعیتی کنار مسیر اصلی: فقط وقتی رکورد در آن است یا بوده در مرحله‌ها نشان داده می‌شود." } },
       "responsible": { "$ref": "#/inputs/flow.responsible", "description": { "en": "Who acts in this status: roles, a field or a function.", "fa": "چه کسی در این وضعیت اقدام می‌کند: نقش‌ها، یک فیلد یا یک تابع." } },
       "slaHours": { "description": { "en": "Hours a record may stay in the status.", "fa": "ساعت‌هایی که رکورد می‌تواند در این وضعیت بماند." } },
@@ -2374,6 +2386,29 @@
       "key": { "type": "string", "description": { "en": "The request parameter with the responsibility.", "fa": "پارامتر درخواست که مسئولیت را می‌آورد." } },
       "requester": { "type": "string", "description": { "en": "The request parameter with the employee who asks.", "fa": "پارامتر درخواست که کارمند درخواست‌کننده را می‌آورد." } },
       "context": { "type": "object", "description": { "en": "The facts of the resolver: each to the request parameter with its value.", "fa": "واقعیت‌های حل‌کننده: هرکدام به پارامتری که مقدارش را می‌آورد." } }
+    } },
+    "source:definition-cards": { "type": "object", "description": { "en": "The parameters of the data provider definition-cards: the items of a list of a definition as cards.", "fa": "پارامترهای فراهم‌کننده داده definition-cards: موردهای یک فهرست از تعریف به‌صورت کارت." }, "properties": {
+      "url": { "type": "string", "description": { "en": "The address a card opens, with {ref}, {slug}, {item} and {pointer}.", "fa": "نشانی‌ای که کارت باز می‌کند، با {ref}، {slug}، {item} و {pointer}." } },
+      "types": { "type": "object", "description": { "en": "The type of an item to the icon and title of its card.", "fa": "نوع مورد به نشان و عنوان کارت آن." } },
+      "icon": { "type": "string", "description": { "en": "The icon of an item without a type of its own here.", "fa": "نشان موردی که نوع آن اینجا نیامده است." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a card: label, action, icon, confirm and values (templates too).", "fa": "دکمه‌های کارت: label، action، icon، confirm و values (آن‌ها هم الگو هستند)." } }
+    } },
+    "source:definition-lines": { "type": "object", "description": { "en": "The parameters of the data provider definition-lines: the columns of a list or the fields of a form of a model.", "fa": "پارامترهای فراهم‌کننده داده definition-lines: ستون‌های فهرست یا فیلدهای فرم یک مدل." }, "properties": {
+      "url": { "type": "string", "description": { "en": "The address a line or a list opens, with {ref}, {row}, {pointer} and {view}.", "fa": "نشانی‌ای که یک خط یا یک فهرست باز می‌کند، با {ref}، {row}، {pointer} و {view}." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a card; their values may hold {field} and {lines}.", "fa": "دکمه‌های کارت؛ مقدارهایشان می‌تواند {field} و {lines} داشته باشد." } }
+    } },
+    "source:definition-state": { "type": "object", "description": { "en": "The parameters of the data provider definition-state: how a definition stands.", "fa": "پارامترهای فراهم‌کننده داده definition-state: وضع کنونی یک تعریف." }, "properties": {
+      "problemsUrl": { "type": "string", "description": { "en": "Where the mark with the number of problems leads.", "fa": "جایی که نشانِ تعداد اشکال‌ها به آن می‌رود." } },
+      "olderUrl": { "type": "string", "description": { "en": "Where a model of the older form is edited.", "fa": "جایی که مدلِ شکل قدیمی ویرایش می‌شود." } },
+      "page": { "type": "string", "description": { "en": "The reference of the model whose page is offered after a publish.", "fa": "ارجاع مدلی که صفحه‌اش پس از انتشار پیشنهاد می‌شود." } }
+    } },
+    "source:flow-diagram": { "type": "object", "description": { "en": "The parameters of the data provider flow-diagram: a flow as boxes and steps.", "fa": "پارامترهای فراهم‌کننده داده flow-diagram: گردش‌کار به‌صورت جعبه و گام." }, "properties": {
+      "boxUrl": { "type": "string", "description": { "en": "The address of a status, with {ref} and {slug}.", "fa": "نشانی یک وضعیت، با {ref} و {slug}." } },
+      "stepUrl": { "type": "string", "description": { "en": "The address of a step, with {ref} and {slug}.", "fa": "نشانی یک گام، با {ref} و {slug}." } },
+      "addUrl": { "type": "string", "description": { "en": "The address that adds what follows a status.", "fa": "نشانی‌ای که وضعیت پس از این را می‌افزاید." } },
+      "joinUrl": { "type": "string", "description": { "en": "The address that makes a step between two statuses, with {from} and {to}.", "fa": "نشانی‌ای که میان دو وضعیت گام می‌سازد، با {from} و {to}." } },
+      "firstUrl": { "type": "string", "description": { "en": "The address that adds the first status.", "fa": "نشانی‌ای که نخستین وضعیت را می‌افزاید." } },
+      "missingUrl": { "type": "string", "description": { "en": "The address that makes the flow of a model that has none.", "fa": "نشانی‌ای که برای مدلِ بی‌گردش‌کار، گردش‌کار می‌سازد." } }
     } },
     "source:flow-statuses": { "type": "object", "description": { "en": "The parameters of the data provider flow-statuses: the statuses of a model flow.", "fa": "پارامترهای فراهم‌کننده داده flow-statuses: وضعیت‌های جریان یک مدل." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model whose flow is listed (module.model).", "fa": "مدلی که جریان آن فهرست می‌شود (module.model)." } },

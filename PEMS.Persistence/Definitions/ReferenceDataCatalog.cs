@@ -94,7 +94,8 @@ public static class ReferenceDataCatalog
     }
 
     private static IReadOnlyList<string> Kept(string list, ReferenceDataApplyResult result)
-        => result.UpstreamChanged.Select(row => InstallNote.Kept($"reference-data {list}: a row of the customer is kept ({row}).")).Concat(result.Unresolved.Select(row => $"reference-data {list}: a row is skipped ({row}).")).ToList();
+        => result.UpstreamChanged.Select(row => InstallNote.Kept($"reference-data {list}: a row of the customer is kept ({row})."))
+            .Concat(result.Unresolved.Select(row => $"reference-data {list}: a row is skipped ({row}).").Select(t => result.AddOnly ? InstallNote.Kept(t) : t)).ToList();
 
     /// <summary>Applies the shipped file of a list to its table.</summary>
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)

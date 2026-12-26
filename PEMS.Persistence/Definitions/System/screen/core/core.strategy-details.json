@@ -2741,7 +2741,8 @@
                 "handler": "workflow.transition",
                 "parameters": {
                   "recordType": "maintenance.strategy",
-                  "flow": "maintenance.strategy-approval"
+                  "flow": "maintenance.strategy-approval",
+                  "permission": "MaintenanceStrategy.Approve"
                 },
                 "values": {
                   "recordId": "field:id",
@@ -2876,7 +2877,8 @@
                 "handler": "workflow.transition",
                 "parameters": {
                   "recordType": "maintenance.strategy",
-                  "flow": "maintenance.strategy-approval"
+                  "flow": "maintenance.strategy-approval",
+                  "permission": "MaintenanceStrategy.Approve"
                 },
                 "values": {
                   "recordId": "field:id",

@@ -322,6 +322,7 @@
             "fa": "مدیریت هوش مصنوعی"
           }
         },
+        { "key": "admin.sub.settings", "parent": "sec.admin", "kind": "subheading", "order": 45, "title": { "en": "Limits and weights", "fa": "حدها و وزن‌ها" } },
         {
           "key": "admin.sub.monitoring",
           "parent": "sec.admin",

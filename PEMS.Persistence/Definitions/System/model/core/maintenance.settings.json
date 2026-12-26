@@ -1,0 +1,24 @@
+{
+  "kind": "model",
+  "key": "maintenance.settings",
+  "appKey": "core",
+  "version": 1,
+  "title": { "fa": "تنظیمات نگهداری", "en": "Maintenance settings" },
+  "description": {
+    "fa": "فاصله‌ی روزهای هر تناوب راهبرد و حد آماده بودن داده‌ی برنامه‌ها. یک ردیف؛ تا وقتی ذخیره نشده، همین مقدارهای پیش‌فرض اعمال می‌شود.",
+    "en": "The days of each strategy frequency and when the plan data counts as ready. One row; until it is saved these defaults apply."
+  },
+  "payload": {
+    "model": { "module": "maintenance", "slug": "settings", "singleton": true },
+    "menu": { "in": "admin.sub.settings", "order": 20 },
+    "fields": [
+      { "slug": "daily-days", "type": "number", "title": { "fa": "روزانه (روز)", "en": "Daily (days)" }, "required": true, "min": 1, "max": 3660, "default": 1 },
+      { "slug": "weekly-days", "type": "number", "title": { "fa": "هفتگی (روز)", "en": "Weekly (days)" }, "required": true, "min": 1, "max": 3660, "default": 7 },
+      { "slug": "monthly-days", "type": "number", "title": { "fa": "ماهانه (روز)", "en": "Monthly (days)" }, "required": true, "min": 1, "max": 3660, "default": 30 },
+      { "slug": "quarterly-days", "type": "number", "title": { "fa": "فصلی (روز)", "en": "Quarterly (days)" }, "required": true, "min": 1, "max": 3660, "default": 91 },
+      { "slug": "semi-annual-days", "type": "number", "title": { "fa": "شش‌ماهه (روز)", "en": "Semi-annual (days)" }, "required": true, "min": 1, "max": 3660, "default": 182 },
+      { "slug": "yearly-days", "type": "number", "title": { "fa": "سالانه (روز)", "en": "Yearly (days)" }, "required": true, "min": 1, "max": 3660, "default": 365 },
+      { "slug": "ready-from-plans", "type": "number", "title": { "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده", "en": "Data is ready from (determined plans)" }, "required": true, "min": 1, "default": 5 }
+    ]
+  }
+}

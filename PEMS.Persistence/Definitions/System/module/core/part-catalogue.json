@@ -22,6 +22,7 @@
         "part-catalogue.commodity-responsible",
         "part-catalogue.currency",
         "part-catalogue.group-child",
+        "part-catalogue.limits",
         "part-catalogue.manufacturer",
         "part-catalogue.planning-method",
         "part-catalogue.position",
@@ -377,29 +378,7 @@
               },
               "kind": "select",
               "default": "None",
-              "options": [
-                {
-                  "value": "None",
-                  "label": {
-                    "en": "None",
-                    "fa": "هیچ"
-                  }
-                },
-                {
-                  "value": "FixedAsset",
-                  "label": {
-                    "en": "Fixed asset",
-                    "fa": "دارایی ثابت"
-                  }
-                },
-                {
-                  "value": "LowValueAsset",
-                  "label": {
-                    "en": "Low value asset",
-                    "fa": "دارایی کم‌ارزش"
-                  }
-                }
-              ],
+              "optionsFrom": "part-catalogue.request.asset-type.options",
               "helpText": {
                 "en": "Low Value Asset is allowed only under the configured price threshold.",
                 "fa": "دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است."

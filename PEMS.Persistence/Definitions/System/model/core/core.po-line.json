@@ -60,8 +60,7 @@
         "slug": "commodity-group-id",
         "type": "lookup",
         "title": { "en": "Commodity group", "fa": "گروه کالا" },
-        "target": "entity:PartCatalogueCommodityGroup",
-        "targetLabel": "{Code} - {Description}"
+        "target": "part-catalogue.commodity-group"
       },
       { "slug": "free-text-reason", "type": "text", "title": { "en": "Reason (not catalogued)", "fa": "دلیل (خارج از کاتالوگ)" }, "maxLength": 500 },
       { "slug": "tender", "type": "number", "title": { "en": "Tender", "fa": "مناقصه" } },

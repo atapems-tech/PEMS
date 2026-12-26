@@ -27,6 +27,14 @@
         "slug": "part-no-generation-method",
         "type": "text",
         "title": { "fa": "روش تولید", "en": "Generation method" },
+        "choices": [
+          {
+            "slug": "manual",
+            "value": "MANUAL",
+            "title": { "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند", "en": "Manual - the Part Cataloguer enters the IFS number" }
+          },
+          { "slug": "api", "value": "API", "title": { "fa": "خودکار از طریق API", "en": "Automatic via API" } }
+        ],
         "maxLength": 20,
         "required": true,
         "normalize": ["trim", "upper"]
@@ -90,10 +98,7 @@
             "kind": "select",
             "required": true,
             "maxLength": 20,
-            "options": [
-              { "value": "MANUAL", "label": { "en": "Manual - the Part Cataloguer enters the IFS number", "fa": "دستی - Part Cataloguer شماره‌ی IFS را وارد می‌کند" } },
-              { "value": "API", "label": { "en": "Automatic via API", "fa": "خودکار از طریق API" } }
-            ],
+            "optionsFrom": "part-catalogue.settings.part-no-generation-method.options",
             "helpText": {
               "en": "This only saves the setting. Part numbers are still entered manually until automatic generation is available (Phase 2).",
               "fa": "این‌جا فقط تنظیم ذخیره می‌شود. تا زمان آماده‌شدن تولید خودکار (فاز ۲)، شماره‌ی قطعه همچنان دستی وارد می‌شود."

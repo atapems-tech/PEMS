@@ -38,112 +38,223 @@
           "regions": {
             "header": [
               {
-                "id": "back",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "bar",
+                "component": "state-bar",
                 "inputs": {
-                  "label": {
-                    "en": "Back to the model",
-                    "fa": "بازگشت به مدل"
+                  "id": "studio-bar",
+                  "tabsLabel": {
+                    "en": "Parts of the model",
+                    "fa": "بخش‌های مدل"
                   },
-                  "href": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}"
+                  "tabs": [
+                    {
+                      "key": "fields",
+                      "label": {
+                        "en": "Fields",
+                        "fa": "فیلدها"
+                      },
+                      "icon": "bi-input-cursor-text",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=fields"
+                    },
+                    {
+                      "key": "list",
+                      "label": {
+                        "en": "List",
+                        "fa": "فهرست"
+                      },
+                      "icon": "bi-table",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=list"
+                    },
+                    {
+                      "key": "form",
+                      "label": {
+                        "en": "Form",
+                        "fa": "فرم"
+                      },
+                      "icon": "bi-ui-checks",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=form"
+                    },
+                    {
+                      "key": "workflow",
+                      "label": {
+                        "en": "Workflow",
+                        "fa": "گردش‌کار"
+                      },
+                      "icon": "bi-diagram-3",
+                      "url": "/p/designer-workflow?key={{params.key|url}}&module={{params.module|url}}"
+                    },
+                    {
+                      "key": "rules",
+                      "label": {
+                        "en": "Rules",
+                        "fa": "قاعده‌ها"
+                      },
+                      "icon": "bi-shield-check",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=rules"
+                    },
+                    {
+                      "key": "access",
+                      "label": {
+                        "en": "Access",
+                        "fa": "دسترسی"
+                      },
+                      "icon": "bi-people",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=access"
+                    },
+                    {
+                      "key": "advanced",
+                      "label": {
+                        "en": "Advanced",
+                        "fa": "پیشرفته"
+                      },
+                      "icon": "bi-sliders",
+                      "url": "/p/designer-model?key={{params.key|url}}&module={{params.module|url}}&part=advanced"
+                    }
+                  ],
+                  "openTab": "workflow",
+                  "links": [
+                    {
+                      "label": {
+                        "en": "Module",
+                        "fa": "ماژول"
+                      },
+                      "icon": "bi-arrow-return-left",
+                      "url": "/p/designer-module?module={{params.module|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Preview",
+                        "fa": "پیش‌نمایش"
+                      },
+                      "icon": "bi-eye",
+                      "url": "/preview/definition?ref=core:workflow:{{params.key|url}}"
+                    },
+                    {
+                      "label": {
+                        "en": "Publish",
+                        "fa": "انتشار"
+                      },
+                      "icon": "bi-cloud-check",
+                      "url": "/f/designer-publish?ref=core:workflow:{{params.key|url}}&back=designer-workflow",
+                      "primary": true
+                    }
+                  ],
+                  "buttons": [
+                    {
+                      "action": "designer-undo",
+                      "label": {
+                        "en": "Undo",
+                        "fa": "واگرد"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-arrow-counterclockwise",
+                      "values": {
+                        "id": "core:workflow:{{params.key}}",
+                        "back": "designer-workflow",
+                        "key": "{{params.key}}",
+                        "module": "{{params.module}}"
+                      }
+                    },
+                    {
+                      "action": "definition-editor-validate",
+                      "label": {
+                        "en": "Check",
+                        "fa": "بررسی"
+                      },
+                      "tone": "neutral",
+                      "icon": "bi-check2-circle",
+                      "values": {
+                        "id": "core:workflow:{{params.key}}"
+                      }
+                    }
+                  ]
+                },
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-workflow-state?f.ref=eq:core:workflow:{{params.key|url}}@stored&f.done=eq:{{params.done|url}}"
+                  }
                 }
-              },
+              }
+            ],
+            "content": [
               {
-                "id": "create",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "flow",
+                "component": "step-diagram",
                 "inputs": {
-                  "label": {
-                    "en": "Create the workflow",
-                    "fa": "ساخت گردش‌کار"
+                  "id": "studio-flow",
+                  "title": {
+                    "en": "Statuses and the steps between them",
+                    "fa": "وضعیت‌ها و گام‌های میان آن‌ها"
                   },
-                  "href": "/f/designer-workflow-create?ref=core:model:{{params.key|url}}"
-                }
-              },
-              {
-                "id": "add-status",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
+                  "empty": {
+                    "en": "Nothing here yet. A record moves through statuses: begin with the first one.",
+                    "fa": "هنوز چیزی اینجا نیست. رکورد از وضعیتی به وضعیت دیگر می‌رود: با نخستین وضعیت آغاز کنید."
+                  }
                 },
-                "inputs": {
-                  "label": {
-                    "en": "Add a status",
-                    "fa": "افزودن وضعیت"
-                  },
-                  "href": "/f/designer-workflow-status?ref=core:workflow:{{params.key|url}}"
-                }
-              },
-              {
-                "id": "add-transition",
-                "component": "button",
-                "settings": {
-                  "tone": "primary"
+                "visible": "params.part != 'advanced'",
+                "col": {
+                  "lg": 8
                 },
-                "inputs": {
-                  "label": {
-                    "en": "Add a transition",
-                    "fa": "افزودن گذار"
-                  },
-                  "href": "/f/designer-workflow-transition?ref=core:workflow:{{params.key|url}}"
-                }
-              },
-              {
-                "id": "validate",
-                "component": "action-button",
-                "settings": {
-                  "tone": "neutral"
-                },
-                "inputs": {
-                  "action": "definition-editor-validate",
-                  "label": {
-                    "en": "Validate",
-                    "fa": "اعتبارسنجی"
-                  },
-                  "values": {
-                    "id": "core:workflow:{{params.key}}"
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-flow-diagram?f.ref=eq:core:workflow:{{params.key|url}}"
                   }
                 }
               },
               {
-                "id": "publish",
-                "component": "action-button",
-                "settings": {
-                  "tone": "primary"
-                },
+                "id": "panel",
+                "component": "side-panel",
                 "inputs": {
-                  "action": "definition-editor-publish",
-                  "label": {
-                    "en": "Publish",
-                    "fa": "انتشار"
+                  "id": "studio-panel",
+                  "title": {
+                    "en": "Properties",
+                    "fa": "ویژگی‌ها"
                   },
-                  "values": {
-                    "id": "core:workflow:{{params.key}}"
+                  "empty": {
+                    "en": "Click a status or a step to change it. The + under a status adds the next one.",
+                    "fa": "برای تغییر، روی وضعیت یا گام کلیک کنید. علامت + زیر هر وضعیت، وضعیت بعدی را می‌افزاید."
                   },
-                  "confirm": {
-                    "en": "Publish the draft?",
-                    "fa": "پیش‌نویس منتشر شود؟"
-                  }
+                  "forms": [
+                    "designer-workflow-create",
+                    "designer-workflow-status",
+                    "designer-next-status",
+                    "designer-workflow-transition",
+                    "designer-remove",
+                    "designer-publish"
+                  ],
+                  "refresh": [
+                    "studio-bar",
+                    "studio-flow"
+                  ]
+                },
+                "col": {
+                  "lg": 4
                 }
               },
               {
-                "id": "preview",
-                "component": "button",
-                "settings": {
-                  "tone": "neutral"
-                },
+                "id": "advanced-title",
+                "component": "content-blocks",
                 "inputs": {
-                  "label": {
-                    "en": "Preview",
-                    "fa": "پیش‌نمایش"
-                  },
-                  "href": "/preview/definition?ref=core:workflow:{{params.key|url}}"
-                }
+                  "id": "advanced-title",
+                  "blocks": [
+                    {
+                      "type": "heading",
+                      "level": 2,
+                      "text": {
+                        "en": "Everything the workflow is made of",
+                        "fa": "همه‌ی اجزای گردش‌کار"
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "text": {
+                        "en": "For those who know the definition. What you change here is saved in the same draft.",
+                        "fa": "برای کسانی که تعریف را می‌شناسند. آنچه اینجا تغییر می‌دهید در همان پیش‌نویس ذخیره می‌شود."
+                      }
+                    }
+                  ]
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "editor",
@@ -157,412 +268,8 @@
                     "fa": "باز کردن در ویرایشگر تعریف"
                   },
                   "href": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2F"
-                }
-              }
-            ],
-            "content": [
-              {
-                "id": "statuses-title",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "statuses-title",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 2,
-                      "text": {
-                        "en": "Statuses",
-                        "fa": "وضعیت‌ها"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "A model has one workflow: the life of its records. The statuses are the values of the model's status; each slug is unique within this workflow. If the lists are empty and nothing can be added, create the workflow first.",
-                        "fa": "هر مدل یک گردش‌کار دارد: زندگی رکوردهایش. وضعیت‌ها مقدارهای وضعیت مدل‌اند و هر شناسه در همین گردش‌کار یکتاست. اگر فهرست‌ها خالی‌اند و چیزی افزوده نمی‌شود، نخست گردش‌کار را بسازید."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "statuses",
-                "component": "data-grid",
-                "settings": {
-                  "selectable": false,
-                  "variant": "embedded",
-                  "density": "compact"
                 },
-                "inputs": {
-                  "id": "statuses",
-                  "url": "/d/designer-slug-items?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:statuses",
-                  "idField": "rowId",
-                  "columns": [
-                    {
-                      "key": "slug",
-                      "header": {
-                        "en": "Slug",
-                        "fa": "شناسه"
-                      },
-                      "width": 160,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "en",
-                      "header": {
-                        "en": "English",
-                        "fa": "انگلیسی"
-                      },
-                      "width": 200,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "fa",
-                      "header": {
-                        "en": "Persian",
-                        "fa": "فارسی"
-                      },
-                      "width": 200,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "initial",
-                      "header": {
-                        "en": "Initial",
-                        "fa": "آغازین"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "final",
-                      "header": {
-                        "en": "Final",
-                        "fa": "پایانی"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "published",
-                      "header": {
-                        "en": "Published",
-                        "fa": "منتشرشده"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "retired",
-                      "header": {
-                        "en": "Retired",
-                        "fa": "بازنشسته"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 380,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "edit",
-                          "url": "/f/designer-workflow-status?ref=core:workflow:{{params.key|url}}&slug={raw.slug}&formMode=edit",
-                          "method": "get"
-                        },
-                        {
-                          "key": "more",
-                          "label": {
-                            "en": "All its inputs",
-                            "fa": "همه‌ی ورودی‌هایش"
-                          },
-                          "url": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2Fstatuses%2F{raw.index}",
-                          "method": "get",
-                          "icon": "bi-sliders"
-                        },
-                        {
-                          "key": "up",
-                          "url": "/a/designer-move-up",
-                          "method": "post",
-                          "icon": "bi-arrow-up"
-                        },
-                        {
-                          "key": "down",
-                          "url": "/a/designer-move-down",
-                          "method": "post",
-                          "icon": "bi-arrow-down"
-                        },
-                        {
-                          "key": "retire",
-                          "label": {
-                            "en": "Retire or restore",
-                            "fa": "بازنشسته کردن یا بازگرداندن"
-                          },
-                          "url": "/a/designer-retire-row",
-                          "method": "post",
-                          "icon": "bi-archive",
-                          "showWhen": "row.published == true",
-                          "confirm": {
-                            "en": "Retire this published status (records keep it), or bring it back?",
-                            "fa": "این وضعیت منتشرشده بازنشسته شود (رکوردها آن را نگه می‌دارند) یا بازگردد؟"
-                          }
-                        },
-                        {
-                          "key": "remove",
-                          "url": "/a/designer-remove-row",
-                          "method": "post",
-                          "tone": "danger",
-                          "confirm": {
-                            "en": "Remove this status from the draft? It is not published yet.",
-                            "fa": "این وضعیت از پیش‌نویس حذف شود؟ هنوز منتشر نشده است."
-                          },
-                          "showWhen": "row.published == false"
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No statuses yet",
-                      "fa": "هنوز وضعیتی نیست"
-                    }
-                  }
-                }
-              },
-              {
-                "id": "transitions-title",
-                "component": "content-blocks",
-                "inputs": {
-                  "id": "transitions-title",
-                  "blocks": [
-                    {
-                      "type": "heading",
-                      "level": 2,
-                      "text": {
-                        "en": "Transitions",
-                        "fa": "گذارها"
-                      }
-                    },
-                    {
-                      "type": "text",
-                      "text": {
-                        "en": "A transition moves a record from one of its statuses to another, for the roles named, when its condition holds; its effects run after the move. Its slug names the permission module.model.transition.",
-                        "fa": "گذار رکورد را از یکی از وضعیت‌هایش به وضعیتی دیگر می‌برد، برای نقش‌های نام‌برده و وقتی شرطش برقرار است؛ اثرهایش پس از جابه‌جایی اجرا می‌شوند. شناسه‌اش نام مجوز ماژول.مدل.گذار است."
-                      }
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "transitions",
-                "component": "data-grid",
-                "settings": {
-                  "selectable": false,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
-                "inputs": {
-                  "id": "transitions",
-                  "url": "/d/designer-slug-items?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:transitions",
-                  "idField": "rowId",
-                  "columns": [
-                    {
-                      "key": "slug",
-                      "header": {
-                        "en": "Slug",
-                        "fa": "شناسه"
-                      },
-                      "width": 150,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "en",
-                      "header": {
-                        "en": "English",
-                        "fa": "انگلیسی"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "fa",
-                      "header": {
-                        "en": "Persian",
-                        "fa": "فارسی"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "from",
-                      "header": {
-                        "en": "From",
-                        "fa": "از"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "to",
-                      "header": {
-                        "en": "To",
-                        "fa": "به"
-                      },
-                      "width": 120,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "roles",
-                      "header": {
-                        "en": "Roles",
-                        "fa": "نقش‌ها"
-                      },
-                      "width": 170,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "condition",
-                      "header": {
-                        "en": "Condition",
-                        "fa": "شرط"
-                      },
-                      "width": 180,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "effects",
-                      "header": {
-                        "en": "Effects",
-                        "fa": "اثرها"
-                      },
-                      "width": 80,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "number"
-                    },
-                    {
-                      "key": "published",
-                      "header": {
-                        "en": "Published",
-                        "fa": "منتشرشده"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "retired",
-                      "header": {
-                        "en": "Retired",
-                        "fa": "بازنشسته"
-                      },
-                      "width": 90,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "bool"
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 440,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "edit",
-                          "url": "/f/designer-workflow-transition?ref=core:workflow:{{params.key|url}}&slug={raw.slug}&formMode=edit",
-                          "method": "get"
-                        },
-                        {
-                          "key": "more",
-                          "label": {
-                            "en": "All its inputs",
-                            "fa": "همه‌ی ورودی‌هایش"
-                          },
-                          "url": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2Ftransitions%2F{raw.index}",
-                          "method": "get",
-                          "icon": "bi-sliders"
-                        },
-                        {
-                          "key": "effects",
-                          "label": {
-                            "en": "Effects",
-                            "fa": "اثرها"
-                          },
-                          "url": "/p/designer-workflow-effects?key={{params.key|url}}&module={{params.module|url}}&transition={raw.slug}",
-                          "method": "get",
-                          "icon": "bi-lightning"
-                        },
-                        {
-                          "key": "up",
-                          "url": "/a/designer-move-up",
-                          "method": "post",
-                          "icon": "bi-arrow-up"
-                        },
-                        {
-                          "key": "down",
-                          "url": "/a/designer-move-down",
-                          "method": "post",
-                          "icon": "bi-arrow-down"
-                        },
-                        {
-                          "key": "retire",
-                          "label": {
-                            "en": "Retire or restore",
-                            "fa": "بازنشسته کردن یا بازگرداندن"
-                          },
-                          "url": "/a/designer-retire-row",
-                          "method": "post",
-                          "icon": "bi-archive",
-                          "showWhen": "row.published == true",
-                          "confirm": {
-                            "en": "Retire this published transition, or bring it back?",
-                            "fa": "این گذار منتشرشده بازنشسته شود یا بازگردد؟"
-                          }
-                        },
-                        {
-                          "key": "remove",
-                          "url": "/a/designer-remove-row",
-                          "method": "post",
-                          "tone": "danger",
-                          "confirm": {
-                            "en": "Remove this transition from the draft? It is not published yet.",
-                            "fa": "این گذار از پیش‌نویس حذف شود؟ هنوز منتشر نشده است."
-                          },
-                          "showWhen": "row.published == false"
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "No transitions yet",
-                      "fa": "هنوز گذاری نیست"
-                    }
-                  }
-                }
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "parts-title",
@@ -586,7 +293,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "parts",
@@ -661,7 +369,8 @@
                       "fa": "هنوز چیزی برای نمایش نیست"
                     }
                   }
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "problems-title",
@@ -685,7 +394,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "visible": "params.part == 'advanced'"
               },
               {
                 "id": "problems",
@@ -743,7 +453,8 @@
                       "fa": "مشکلی نیست"
                     }
                   }
-                }
+                },
+                "visible": "params.part == 'advanced'"
               }
             ]
           }
@@ -872,16 +583,16 @@
         "payload": {
           "id": "designer-workflow-status",
           "title": {
-            "en": "Add a status",
-            "fa": "افزودن وضعیت"
+            "en": "New status",
+            "fa": "وضعیت تازه"
           },
           "submitLabel": {
-            "en": "Save in the draft",
-            "fa": "ذخیره در پیش‌نویس"
+            "en": "Save",
+            "fa": "ذخیره"
           },
           "actionKey": "designer-save-workflow-status",
           "permission": "Definitions.Edit",
-          "columns": 2,
+          "columns": 1,
           "warnOnLeave": true,
           "load": {
             "model": "Designer",
@@ -975,6 +686,81 @@
               "maxLength": 200
             },
             {
+              "name": "tone",
+              "label": {
+                "en": "Colour in the picture",
+                "fa": "رنگ در تصویر"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": {
+                    "en": "By itself (start and end stand out)",
+                    "fa": "خودکار (آغاز و پایان برجسته‌اند)"
+                  }
+                },
+                {
+                  "value": "primary",
+                  "label": {
+                    "en": "Blue",
+                    "fa": "آبی"
+                  }
+                },
+                {
+                  "value": "info",
+                  "label": {
+                    "en": "Light blue",
+                    "fa": "آبی روشن"
+                  }
+                },
+                {
+                  "value": "success",
+                  "label": {
+                    "en": "Green",
+                    "fa": "سبز"
+                  }
+                },
+                {
+                  "value": "warning",
+                  "label": {
+                    "en": "Yellow",
+                    "fa": "زرد"
+                  }
+                },
+                {
+                  "value": "danger",
+                  "label": {
+                    "en": "Red",
+                    "fa": "سرخ"
+                  }
+                },
+                {
+                  "value": "secondary",
+                  "label": {
+                    "en": "Grey",
+                    "fa": "خاکستری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "initial",
+              "label": {
+                "en": "New records start here",
+                "fa": "رکوردهای تازه از اینجا آغاز می‌شوند"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "final",
+              "label": {
+                "en": "This is an end: the record is closed",
+                "fa": "اینجا پایان است: رکورد بسته می‌شود"
+              },
+              "kind": "switch"
+            },
+            {
               "name": "slug",
               "label": {
                 "en": "Slug",
@@ -995,29 +781,13 @@
                   "taken": "taken"
                 }
               }
-            },
-            {
-              "name": "initial",
-              "label": {
-                "en": "Initial status (a new record starts here)",
-                "fa": "وضعیت آغازین (رکورد تازه از اینجا شروع می‌شود)"
-              },
-              "kind": "switch"
-            },
-            {
-              "name": "final",
-              "label": {
-                "en": "Final status (the record is closed)",
-                "fa": "وضعیت پایانی (رکورد بسته است)"
-              },
-              "kind": "switch"
             }
           ],
           "modes": {
             "edit": {
               "title": {
-                "en": "Edit a status",
-                "fa": "ویرایش وضعیت"
+                "en": "Status",
+                "fa": "وضعیت"
               },
               "fields": {
                 "slug": {
@@ -1025,7 +795,30 @@
                 }
               }
             }
-          }
+          },
+          "sections": [
+            {
+              "key": "advanced",
+              "title": {
+                "en": "Advanced",
+                "fa": "پیشرفته"
+              },
+              "fields": [
+                "slug"
+              ],
+              "presentation": "disclosure"
+            }
+          ],
+          "links": [
+            {
+              "label": {
+                "en": "Take this status out of use or bring it back",
+                "fa": "برداشتن این وضعیت یا بازگرداندن آن"
+              },
+              "href": "/f/designer-remove?ref={ref}&list=statuses&slug={self}&back=designer-workflow",
+              "visible": "values.self != ''"
+            }
+          ]
         }
       },
       "designer-workflow-transition": {
@@ -1041,16 +834,16 @@
         "payload": {
           "id": "designer-workflow-transition",
           "title": {
-            "en": "Add a transition",
-            "fa": "افزودن گذار"
+            "en": "New step",
+            "fa": "گام تازه"
           },
           "submitLabel": {
-            "en": "Save in the draft",
-            "fa": "ذخیره در پیش‌نویس"
+            "en": "Save",
+            "fa": "ذخیره"
           },
           "actionKey": "designer-save-workflow-transition",
           "permission": "Definitions.Edit",
-          "columns": 2,
+          "columns": 1,
           "warnOnLeave": true,
           "load": {
             "model": "Designer",
@@ -1058,7 +851,8 @@
             "args": {
               "reference": "param:ref",
               "list": "literal:transitions",
-              "slug": "param:slug"
+              "slug": "param:slug",
+              "culture": "context:culture"
             }
           },
           "fields": [
@@ -1144,6 +938,205 @@
               "maxLength": 200
             },
             {
+              "name": "from",
+              "label": {
+                "en": "From",
+                "fa": "از"
+              },
+              "kind": "multiSelect",
+              "required": true,
+              "optionsFrom": "designer-status-options",
+              "optionsArgs": {
+                "ref": "ref"
+              }
+            },
+            {
+              "name": "to",
+              "label": {
+                "en": "To",
+                "fa": "به"
+              },
+              "kind": "select",
+              "required": true,
+              "optionsFrom": "designer-status-options",
+              "optionsArgs": {
+                "ref": "ref"
+              }
+            },
+            {
+              "name": "roles",
+              "label": {
+                "en": "Who may do it (roles)",
+                "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
+              },
+              "kind": "tags",
+              "maxLength": 4000,
+              "helpText": {
+                "en": "Empty: whoever has the right of this step.",
+                "fa": "خالی: هر کس که حق این گام را دارد."
+              }
+            },
+            {
+              "name": "conditionMatch",
+              "label": {
+                "en": "Only when",
+                "fa": "فقط وقتی که"
+              },
+              "kind": "radio",
+              "options": [
+                {
+                  "value": "all",
+                  "label": {
+                    "en": "all of these hold",
+                    "fa": "همه‌ی این‌ها برقرار باشد"
+                  }
+                },
+                {
+                  "value": "any",
+                  "label": {
+                    "en": "one of these holds",
+                    "fa": "یکی از این‌ها برقرار باشد"
+                  }
+                }
+              ],
+              "visible": "isEmpty(values.conditionText)"
+            },
+            {
+              "name": "conditionRows",
+              "label": {
+                "en": "Conditions",
+                "fa": "شرط‌ها"
+              },
+              "kind": "textArea",
+              "maxLength": 4000,
+              "visible": "isEmpty(values.conditionText)",
+              "helpText": {
+                "en": "No row: the step is always offered. A yes or no field is compared with true or false.",
+                "fa": "بدون ردیف: گام همیشه عرضه می‌شود. فیلد بله/خیر با true یا false سنجیده می‌شود."
+              },
+              "itemRows": {
+                "columns": [
+                  {
+                    "key": "field",
+                    "label": {
+                      "en": "Field",
+                      "fa": "فیلد"
+                    },
+                    "kind": "select",
+                    "source": "/d/designer-field-list?f.ref=eq:{ref}&pageSize=200",
+                    "valueField": "value",
+                    "labelField": "label"
+                  },
+                  {
+                    "key": "operator",
+                    "label": {
+                      "en": "Is",
+                      "fa": "چگونه"
+                    },
+                    "kind": "select",
+                    "options": [
+                      {
+                        "value": "is",
+                        "label": {
+                          "en": "is",
+                          "fa": "برابر است با"
+                        }
+                      },
+                      {
+                        "value": "is-not",
+                        "label": {
+                          "en": "is not",
+                          "fa": "برابر نیست با"
+                        }
+                      },
+                      {
+                        "value": "more",
+                        "label": {
+                          "en": "is more than",
+                          "fa": "بیشتر است از"
+                        }
+                      },
+                      {
+                        "value": "at-least",
+                        "label": {
+                          "en": "is at least",
+                          "fa": "دست‌کم"
+                        }
+                      },
+                      {
+                        "value": "less",
+                        "label": {
+                          "en": "is less than",
+                          "fa": "کمتر است از"
+                        }
+                      },
+                      {
+                        "value": "at-most",
+                        "label": {
+                          "en": "is at most",
+                          "fa": "حداکثر"
+                        }
+                      },
+                      {
+                        "value": "empty",
+                        "label": {
+                          "en": "is empty",
+                          "fa": "خالی است"
+                        }
+                      },
+                      {
+                        "value": "filled",
+                        "label": {
+                          "en": "is filled in",
+                          "fa": "پر است"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "key": "value",
+                    "label": {
+                      "en": "Value",
+                      "fa": "مقدار"
+                    }
+                  }
+                ],
+                "add": {
+                  "en": "Add a condition",
+                  "fa": "افزودن شرط"
+                },
+                "remove": {
+                  "en": "Remove",
+                  "fa": "حذف"
+                }
+              }
+            },
+            {
+              "name": "effects",
+              "label": {
+                "en": "What happens after it",
+                "fa": "پس از آن چه رخ می‌دهد"
+              },
+              "kind": "textArea",
+              "readOnly": true,
+              "maxLength": 8000,
+              "visible": "!isEmpty(values.effects)"
+            },
+            {
+              "name": "conditionText",
+              "label": {
+                "en": "Condition as text",
+                "fa": "شرط به‌صورت متن"
+              },
+              "kind": "textArea",
+              "maxLength": 2000,
+              "dir": "ltr",
+              "helpText": {
+                "en": "For a condition the rows cannot say, an expression over record and user. It takes the place of the rows.",
+                "fa": "برای شرطی که ردیف‌ها نمی‌توانند بگویند؛ عبارتی روی record و user. جای ردیف‌ها را می‌گیرد."
+              }
+            },
+            {
               "name": "slug",
               "label": {
                 "en": "Slug",
@@ -1164,68 +1157,13 @@
                   "taken": "taken"
                 }
               }
-            },
-            {
-              "name": "from",
-              "label": {
-                "en": "From the statuses",
-                "fa": "از وضعیت‌های"
-              },
-              "kind": "multiSelect",
-              "required": true,
-              "optionsFrom": "designer-status-options",
-              "optionsArgs": {
-                "ref": "ref"
-              }
-            },
-            {
-              "name": "to",
-              "label": {
-                "en": "To the status",
-                "fa": "به وضعیت"
-              },
-              "kind": "select",
-              "required": true,
-              "optionsFrom": "designer-status-options",
-              "optionsArgs": {
-                "ref": "ref"
-              }
-            },
-            {
-              "name": "roles",
-              "label": {
-                "en": "Roles that may run it",
-                "fa": "نقش‌هایی که می‌توانند اجرا کنند"
-              },
-              "kind": "tags",
-              "maxLength": 4000,
-              "span": 2,
-              "helpText": {
-                "en": "Empty: whoever has the permission of the transition.",
-                "fa": "خالی: هر کس که مجوز این گذار را دارد."
-              }
-            },
-            {
-              "name": "condition",
-              "label": {
-                "en": "Condition",
-                "fa": "شرط"
-              },
-              "kind": "textArea",
-              "maxLength": 2000,
-              "span": 2,
-              "dir": "ltr",
-              "helpText": {
-                "en": "An expression over record and user that must be true, for example record.total > 0. Empty: always.",
-                "fa": "عبارتی روی record و user که باید درست باشد، مثلاً record.total > 0. خالی: همیشه."
-              }
             }
           ],
           "modes": {
             "edit": {
               "title": {
-                "en": "Edit a transition",
-                "fa": "ویرایش گذار"
+                "en": "Step",
+                "fa": "گام"
               },
               "fields": {
                 "slug": {
@@ -1233,7 +1171,244 @@
                 }
               }
             }
-          }
+          },
+          "sections": [
+            {
+              "key": "advanced",
+              "title": {
+                "en": "Advanced",
+                "fa": "پیشرفته"
+              },
+              "fields": [
+                "conditionText",
+                "slug"
+              ],
+              "presentation": "disclosure"
+            }
+          ],
+          "links": [
+            {
+              "label": {
+                "en": "Change what happens after it",
+                "fa": "تغییر آنچه پس از آن رخ می‌دهد"
+              },
+              "href": "/p/designer-workflow-effects?key={module}.{model}&module={module}&transition={self}",
+              "visible": "values.self != ''"
+            },
+            {
+              "label": {
+                "en": "Take this step out of use or bring it back",
+                "fa": "برداشتن این گام یا بازگرداندن آن"
+              },
+              "href": "/f/designer-remove?ref={ref}&list=transitions&slug={self}&back=designer-workflow",
+              "visible": "values.self != ''"
+            }
+          ]
+        }
+      },
+      "designer-next-status": {
+        "version": 1,
+        "title": {
+          "en": "Next status",
+          "fa": "وضعیت بعدی"
+        },
+        "description": {
+          "en": "A new status and the step that leads to it, in one form (workflow designer)",
+          "fa": "وضعیت تازه و گامی که به آن می‌رسد، در یک فرم (طراح گردش‌کار)"
+        },
+        "payload": {
+          "id": "designer-next-status",
+          "title": {
+            "en": "Next status",
+            "fa": "وضعیت بعدی"
+          },
+          "submitLabel": {
+            "en": "Add",
+            "fa": "افزودن"
+          },
+          "actionKey": "designer-save-next-status",
+          "permission": "Definitions.Edit",
+          "columns": 1,
+          "warnOnLeave": true,
+          "load": {
+            "model": "Designer",
+            "action": "SlugItem",
+            "args": {
+              "reference": "param:ref",
+              "list": "literal:statuses"
+            }
+          },
+          "fields": [
+            {
+              "name": "ref",
+              "label": {
+                "en": "Definition",
+                "fa": "تعریف"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 300
+            },
+            {
+              "name": "module",
+              "label": {
+                "en": "Module",
+                "fa": "ماژول"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "model",
+              "label": {
+                "en": "Model",
+                "fa": "مدل"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 120
+            },
+            {
+              "name": "after",
+              "label": {
+                "en": "After the status",
+                "fa": "پس از وضعیت"
+              },
+              "kind": "text",
+              "hidden": true,
+              "maxLength": 60
+            },
+            {
+              "name": "titleEn",
+              "label": {
+                "en": "Name (English)",
+                "fa": "نام (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200,
+              "autoFocus": true
+            },
+            {
+              "name": "titleFa",
+              "label": {
+                "en": "Name (Persian)",
+                "fa": "نام (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "name": "tone",
+              "label": {
+                "en": "Colour in the picture",
+                "fa": "رنگ در تصویر"
+              },
+              "kind": "select",
+              "options": [
+                {
+                  "value": "auto",
+                  "label": {
+                    "en": "By itself (start and end stand out)",
+                    "fa": "خودکار (آغاز و پایان برجسته‌اند)"
+                  }
+                },
+                {
+                  "value": "primary",
+                  "label": {
+                    "en": "Blue",
+                    "fa": "آبی"
+                  }
+                },
+                {
+                  "value": "info",
+                  "label": {
+                    "en": "Light blue",
+                    "fa": "آبی روشن"
+                  }
+                },
+                {
+                  "value": "success",
+                  "label": {
+                    "en": "Green",
+                    "fa": "سبز"
+                  }
+                },
+                {
+                  "value": "warning",
+                  "label": {
+                    "en": "Yellow",
+                    "fa": "زرد"
+                  }
+                },
+                {
+                  "value": "danger",
+                  "label": {
+                    "en": "Red",
+                    "fa": "سرخ"
+                  }
+                },
+                {
+                  "value": "secondary",
+                  "label": {
+                    "en": "Grey",
+                    "fa": "خاکستری"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "final",
+              "label": {
+                "en": "This is an end: the record is closed",
+                "fa": "اینجا پایان است: رکورد بسته می‌شود"
+              },
+              "kind": "switch"
+            },
+            {
+              "name": "stepEn",
+              "label": {
+                "en": "Name of the step that leads here (English)",
+                "fa": "نام گامی که به اینجا می‌رسد (انگلیسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200,
+              "placeholder": {
+                "en": "Approve",
+                "fa": "Approve"
+              }
+            },
+            {
+              "name": "stepFa",
+              "label": {
+                "en": "Name of the step that leads here (Persian)",
+                "fa": "نام گامی که به اینجا می‌رسد (فارسی)"
+              },
+              "kind": "text",
+              "required": true,
+              "maxLength": 200,
+              "placeholder": {
+                "en": "تأیید",
+                "fa": "تأیید"
+              }
+            },
+            {
+              "name": "roles",
+              "label": {
+                "en": "Who may do it (roles)",
+                "fa": "چه کسی انجام می‌دهد (نقش‌ها)"
+              },
+              "kind": "tags",
+              "maxLength": 4000,
+              "helpText": {
+                "en": "Empty: whoever has the right of this step.",
+                "fa": "خالی: هر کس که حق این گام را دارد."
+              }
+            }
+          ]
         }
       }
     },
@@ -1261,6 +1436,55 @@
             },
             "value": "value",
             "label": "label"
+          }
+        }
+      },
+      "designer-flow-diagram": {
+        "version": 1,
+        "title": {
+          "en": "Designer: picture of a workflow",
+          "fa": "طراح: تصویر یک گردش‌کار"
+        },
+        "description": {
+          "en": "The statuses and steps of a workflow draft for the step diagram (f.ref).",
+          "fa": "وضعیت‌ها و گام‌های پیش‌نویس گردش‌کار برای نمودار گام‌ها (f.ref)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "flow-diagram",
+          "permission": "Definitions.View",
+          "parameters": {
+            "boxUrl": "/f/designer-workflow-status?ref={ref}&slug={slug}&formMode=edit",
+            "stepUrl": "/f/designer-workflow-transition?ref={ref}&slug={slug}&formMode=edit",
+            "addUrl": "/f/designer-next-status?ref={ref}&after={slug}",
+            "joinUrl": "/f/designer-workflow-transition?ref={ref}&from={from}&to={to}",
+            "firstUrl": "/f/designer-workflow-status?ref={ref}&initial=true",
+            "missingUrl": "/f/designer-workflow-create?ref=core:model:{module}.{model}"
+          }
+        }
+      },
+      "designer-field-list": {
+        "version": 1,
+        "title": {
+          "en": "Designer: fields to choose from",
+          "fa": "طراح: فیلدها برای انتخاب"
+        },
+        "description": {
+          "en": "The fields of a model (or of the model of a workflow) as rows, for the conditions of a step (f.ref).",
+          "fa": "فیلدهای یک مدل (یا مدلِ یک گردش‌کار) به‌صورت ردیف، برای شرط‌های یک گام (f.ref)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "operation",
+          "permission": "Definitions.View",
+          "parameters": {
+            "model": "Designer",
+            "action": "SlugOptions",
+            "args": {
+              "reference": "param:ref",
+              "list": "literal:fields",
+              "culture": "context:culture"
+            }
           }
         }
       }
@@ -1311,8 +1535,8 @@
           "kind": "handler",
           "handler": "operation.invoke",
           "success": {
-            "en": "The status was saved in the draft of the workflow.",
-            "fa": "وضعیت در پیش‌نویس گردش‌کار ذخیره شد."
+            "en": "The status was saved in the draft.",
+            "fa": "وضعیت در پیش‌نویس ذخیره شد."
           },
           "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
           "parameters": {
@@ -1326,7 +1550,8 @@
               "titleFa": "field:titleFa",
               "initial": "field:initial",
               "final": "field:final",
-              "actor": "context:userName"
+              "actor": "context:userName",
+              "tone": "field:tone"
             }
           }
         }
@@ -1345,8 +1570,8 @@
           "kind": "handler",
           "handler": "operation.invoke",
           "success": {
-            "en": "The transition was saved in the draft of the workflow.",
-            "fa": "گذار در پیش‌نویس گردش‌کار ذخیره شد."
+            "en": "The step was saved in the draft.",
+            "fa": "گام در پیش‌نویس ذخیره شد."
           },
           "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
           "parameters": {
@@ -1361,7 +1586,45 @@
               "fromStatuses": "field:from",
               "toStatus": "field:to",
               "roles": "field:roles",
-              "condition": "field:condition",
+              "condition": "field:conditionText",
+              "actor": "context:userName",
+              "conditionMatch": "field:conditionMatch",
+              "conditionRows": "field:conditionRows"
+            }
+          }
+        }
+      },
+      "designer-save-next-status": {
+        "version": 1,
+        "title": {
+          "en": "Save the next status",
+          "fa": "ذخیره‌ی وضعیت بعدی"
+        },
+        "description": {
+          "en": "Save a new status with the step that leads to it in the draft",
+          "fa": "ذخیره‌ی وضعیت تازه با گامی که به آن می‌رسد در پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The status and its step were saved in the draft.",
+            "fa": "وضعیت و گام آن در پیش‌نویس ذخیره شد."
+          },
+          "redirect": "/p/designer-workflow?key={module}.{model}&module={module}",
+          "parameters": {
+            "model": "Designer",
+            "action": "SaveNextStatus",
+            "args": {
+              "reference": "field:ref",
+              "after": "field:after",
+              "titleEn": "field:titleEn",
+              "titleFa": "field:titleFa",
+              "final": "field:final",
+              "tone": "field:tone",
+              "stepEn": "field:stepEn",
+              "stepFa": "field:stepFa",
+              "roles": "field:roles",
               "actor": "context:userName"
             }
           }

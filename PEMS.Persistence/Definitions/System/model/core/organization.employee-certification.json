@@ -150,7 +150,7 @@
               { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
               {
                 "name": "expiry",
-                "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), 30) ? 'Due soon' : 'OK'))"
+                "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
               }
             ],
             "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }

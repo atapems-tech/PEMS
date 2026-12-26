@@ -70,7 +70,7 @@ public static class RecordReferenceDataApplier
             if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
             var isActive = RecordSql.SystemName(type, "isActive");
             var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
-            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || n == key) is { } unknown)
+            if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
             { problems.Add($"reference-data {definition.Key}: '{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}."); continue; }
             if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
             { problems.Add($"reference-data {definition.Key}: '{notLinks}' is not a link-list field of {type.Key}."); continue; }
@@ -183,7 +183,9 @@ public static class RecordReferenceDataApplier
             var key = Canon(r[keyName])!;
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
-            return new StoredRow(key, state?.Owner ?? DataOwners.Application, names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal), state?.ShippedHash, active, state is not null);
+            var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
+            if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);   // SCRUM-1420: a converted record type kept its rows and got slugs
+            return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
     }
 
@@ -355,6 +357,7 @@ public static class RecordReferenceDataApplier
         foreach (var (name, text) in values)
         {
             if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }   // SCRUM-1250 (P3, P4): written after the record's own row
+            if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
             parameters.Add(Value(type, name, text));
             sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
             changes[name] = parameters[^1];

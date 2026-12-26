@@ -18,7 +18,7 @@
     string? itemRowsAttr = Descriptor.Kind == FieldKind.TextArea && Descriptor.ItemRows is { Columns.Count: > 0 } ir
         ? System.Text.Json.JsonSerializer.Serialize(new
         {
-            columns = ir.Columns.Select(c => new { key = c.Key, label = Locale.Text(c.Label), kind = c.Kind, source = c.Source, valueField = c.ValueField, labelField = c.LabelField, fill = c.Fill }),
+            columns = ir.Columns.Select(c => new ItemColumnJson(c.Key, Locale.Text(c.Label), c.Kind, c.Source, c.ValueField, c.LabelField, c.Fill, c.Options?.Select(o => new ItemOptionJson(o.Value, Locale.Text(o.Label))))),
             add = Locale.Text(ir.Add ?? ItemRowsTexts.Add),
             remove = Locale.Text(ir.Remove ?? ItemRowsTexts.Remove),
             notCatalogued = Locale.Text(ir.NotCatalogued ?? ItemRowsTexts.NotCatalogued)

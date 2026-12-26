@@ -321,7 +321,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         if (pointer.Length == 0) pointer = "/fields";
         using var scope = scopes.CreateScope();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(scope.ServiceProvider.GetRequiredService<IDefinitionService>(), reference, ct);
-        if (served is null || version?.Document is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
+        if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems, at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null);
         // SCRUM-1358: the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)

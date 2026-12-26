@@ -110,6 +110,9 @@ public static partial class SlugWorkflowShape
         public bool Leave(string step, string status) => Leaves.TryGetValue(step, out var from) && from.Contains(status, StringComparer.Ordinal);
     }
 
+    /// <summary>SCRUM-1419: the colours of a status in the picture of its flow.</summary>
+    public static readonly IReadOnlyList<string> Tones = ["primary", "info", "success", "warning", "danger", "secondary"];
+
     private static bool IsHours(JsonNode? node) => WholeNumber(node) is >= 1 and <= MaxSlaHours;
 
     /// <summary>Each of these properties is true or false when it is there.</summary>
@@ -126,6 +129,8 @@ public static partial class SlugWorkflowShape
         Named(s, at, "statuses", found.Statuses, errors);
         if (s["enter"] is { } enter) Effects(enter, at + "/enter", errors);   // SCRUM-1069
         Flags(s, at, errors, "initial", "final", "retired", "aside");
+        if (s["tone"] is { } tone && !Tones.Contains(KindChecks.Str(tone) ?? ""))   // SCRUM-1419
+            errors.Add(new(at + "/tone", "pattern", "Def_Err_Pattern", "tone is one of " + string.Join(", ", Tones) + "."));
         // SCRUM-1304 (E1-B3): the old stage's TimeoutHours and EscalationRole (escalation is never executed, as in the old engine; the role is data for the inbox)
         if (s["slaHours"] is { } sla && !IsHours(sla))
             errors.Add(new(at + "/slaHours", "range", "Def_Err_Range", $"slaHours is a whole number of hours from 1 to {MaxSlaHours}."));

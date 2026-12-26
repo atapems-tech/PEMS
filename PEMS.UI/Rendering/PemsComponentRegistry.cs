@@ -95,6 +95,10 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.Divider, typeof(PemsDivider));
         Register(UiKeys.StageDiagram, typeof(PemsStageDiagram));
         Register(UiKeys.FormFrame, typeof(PemsFormFrame));
+        Register(UiKeys.StateBar, typeof(PemsStateBar));
+        Register(UiKeys.SidePanel, typeof(PemsSidePanel));
+        Register(UiKeys.CardList, typeof(PemsCardList));
+        Register(UiKeys.StepDiagram, typeof(PemsStepDiagram));
     }
 
     public void Register(string key, Type componentType)

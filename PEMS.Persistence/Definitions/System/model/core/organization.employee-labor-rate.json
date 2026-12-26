@@ -33,7 +33,17 @@
         "required": true,
         "mustExist": { "message": { "fa": "کارمند یافت نشد.", "en": "Employee not found." } }
       },
-      { "slug": "rate-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "required": true, "default": "Normal" },
+      {
+        "slug": "rate-type",
+        "type": "choice",
+        "title": { "fa": "نوع", "en": "Type" },
+        "choices": [
+          { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
+          { "slug": "overtime", "value": "Overtime", "title": { "fa": "اضافه‌کاری", "en": "Overtime" } }
+        ],
+        "required": true,
+        "default": "Normal"
+      },
       { "slug": "rate", "type": "decimal", "title": { "fa": "نرخ", "en": "Rate" }, "required": true },
       { "slug": "currency", "type": "text", "title": { "fa": "ارز", "en": "Currency" }, "required": true, "default": "IRR" },
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
@@ -101,7 +111,7 @@
             "label": { "en": "Type", "fa": "نوع" },
             "kind": "select",
             "required": true,
-            "options": [{ "value": "Normal", "label": { "en": "Normal", "fa": "عادی" } }, { "value": "Overtime", "label": { "en": "Overtime", "fa": "اضافه‌کاری" } }]
+            "optionsFrom": "organization.employee-labor-rate.rate-type.options"
           },
           { "name": "rate", "messages": { "required": { "en": "Rate is required.", "fa": "نرخ الزامی است." } } },
           {

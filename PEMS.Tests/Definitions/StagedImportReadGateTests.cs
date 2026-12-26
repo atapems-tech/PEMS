@@ -216,7 +216,7 @@ public sealed class StagedImportReadGateTests
         var rights = Shipped("permission-set", "avl-access")["grants"]!.AsArray().OfType<JsonObject>()
             .SelectMany(g => g["roles"]!.AsArray().Select(r => (Role: (string)r!, Permission: (string)g["permission"]!)))
             .GroupBy(x => x.Role, StringComparer.Ordinal).ToDictionary(x => x.Key, x => x.Select(p => p.Permission).ToArray(), StringComparer.Ordinal);
-        using var services = Services(rights, Published("record-type", "avl-entry", Shipped("record-type", "avl-entry").ToJsonString()),
+        using var services = Services(rights, Published("model", "core.avl-entry", Shipped("model", "core.avl-entry").ToJsonString()),
             Published("action", "avl-import-stage", Shipped("action", "avl-import-stage").ToJsonString()));
         using var scope = services.CreateScope();
 

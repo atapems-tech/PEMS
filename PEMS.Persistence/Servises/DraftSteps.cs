@@ -1,0 +1,44 @@
+using Microsoft.Extensions.Caching.Memory;
+using PEMS.Application.Definitions;
+
+namespace PEMS.Persistence.Services;
+
+/// <summary>
+/// SCRUM-1419: the last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to <see cref="Most"/> of each draft for a working
+/// day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through here (<see cref="IDefinitionDrafted"/>), whichever editor made it.
+/// </summary>
+public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
+{
+    private const int Most = 30;
+    private static readonly TimeSpan Kept = TimeSpan.FromHours(10);
+    private readonly Lock _gate = new();
+
+    private sealed record Steps(int Version, List<string> Payloads);
+
+    public Task DraftedAsync(DefinitionDraft draft, CancellationToken ct)
+    {
+        var key = KeyOf(draft.AppKey, draft.Kind, draft.Key);
+        lock (_gate)
+        {
+            if (draft.Discarded) { cache.Remove(key); return Task.CompletedTask; }
+            if (cache.Get<Steps>(key) is not { } steps || steps.Version != draft.Version) steps = new(draft.Version, []);
+            if (steps.Payloads.LastOrDefault() != draft.PayloadJson) steps.Payloads.Add(draft.PayloadJson);
+            if (steps.Payloads.Count > Most) steps.Payloads.RemoveAt(0);
+            cache.Set(key, steps, new MemoryCacheEntryOptions { SlidingExpiration = Kept, Size = 1 });
+        }
+        return Task.CompletedTask;
+    }
+
+    /// <summary>The payload before the last save of this draft, which is forgotten; null when the draft is not the one kept here, or nothing was saved before it.</summary>
+    public string? Back(DefinitionSummary row, int version, string payload)
+    {
+        lock (_gate)
+        {
+            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is not { } steps || steps.Version != version || steps.Payloads.Count < 2 || steps.Payloads[^1] != payload) return null;
+            steps.Payloads.RemoveAt(steps.Payloads.Count - 1);
+            return steps.Payloads[^1];
+        }
+    }
+
+    private static string KeyOf(string app, string kind, string key) => $"draft-steps|{app}|{kind}|{key}";
+}

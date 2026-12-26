@@ -86,7 +86,7 @@ public sealed partial class InMemoryRecordSteps
         return false;
     }
 
-    /// <summary>The first rule the row breaks among the rules the write asks (the set it names), with the counts read from the in-memory rows. A rule over settings, lookups or holds has no stand-in here.</summary>
+    /// <summary>The first rule the row breaks among the rules the write asks (the set it names), with the counts read from the in-memory rows. A rule over settings reads the shipped ones; one over lookups or holds has no stand-in here.</summary>
     private static RecordRule? Broken(PEMSDbContext db, Model model, string set, Dictionary<string, object?> row, Dictionary<string, object?>? stored)
     {
         var rules = RecordRules.Asked(model.Kind.Rules, set, deleting: false) ?? throw new InvalidOperationException($"{model.Kind.Key} has no rule of the set {set}.");
@@ -94,7 +94,7 @@ public sealed partial class InMemoryRecordSteps
         var counts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Counts.Count > 0))
             counts[rule] = rule.Counts.ToDictionary(c => c.Name, c => (object?)(double)CountOf(c));
-        return RecordRules.Broken(rules, row, new Dictionary<string, IReadOnlyDictionary<string, object?>>(), counts, DateTime.Now, null, stored);
+        return RecordRules.Broken(rules, row, ShippedSettings.Of(rules.Select(r => r.Settings)), counts, DateTime.Now, null, stored);
 
         int CountOf(RecordRuleCount c)
         {

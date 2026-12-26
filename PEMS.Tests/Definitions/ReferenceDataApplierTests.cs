@@ -61,7 +61,10 @@ public sealed class ReferenceDataApplierTests
             new Discipline { DisciplineId = 5, Code = "CIV", Name = "Civil", IsActive = false });
         db.MaintenanceRoles.Add(new MaintenanceRole { DisciplineId = 4, Name = "Our electrician" });
         await db.SaveChangesAsync();
-        Assert.Equal(3, (await ReferenceDataCatalog.ApplyAsync(db, "maintenance-roles")).Inserted);   // Electrical has one, Civil is switched off, Instrumentation does not exist
+        var offered = await ReferenceDataCatalog.ApplyAsync(db, "maintenance-roles");
+        Assert.True(offered.AddOnly);   // SCRUM-1420: what it cannot offer is a note
+        Assert.Contains("instrumentation-technician: disciplineId 'Instrumentation'", offered.Unresolved);
+        Assert.Equal(3, offered.Inserted);   // Electrical has one, Civil is switched off, Instrumentation does not exist
         var lead = await db.MaintenanceRoles.SingleAsync(r => r.IsCrewLeadRole);
         Assert.Equal(("Mechanical Crew Leader", "Lead", 3, true), (lead.Name, lead.Level, lead.DisciplineId, lead.IsActive));
     }

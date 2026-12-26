@@ -186,16 +186,7 @@
           {
             "name": "color",
             "required": true,
-            "default": "secondary",
-            "options": [
-              { "value": "primary", "label": { "en": "Blue", "fa": "آبی" } },
-              { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } },
-              { "value": "success", "label": { "en": "Green", "fa": "سبز" } },
-              { "value": "danger", "label": { "en": "Red", "fa": "قرمز" } },
-              { "value": "warning", "label": { "en": "Yellow", "fa": "زرد" } },
-              { "value": "info", "label": { "en": "Cyan", "fa": "فیروزه‌ای" } },
-              { "value": "dark", "label": { "en": "Black", "fa": "مشکی" } }
-            ]
+            "default": "secondary"
           },
           { "name": "sortOrder", "label": { "en": "Order", "fa": "ترتیب" }, "kind": "number", "default": "0" },
           {
@@ -249,7 +240,8 @@
               { "value": "warning", "label": { "en": "warning", "fa": "warning" } },
               { "value": "info", "label": { "en": "info", "fa": "info" } },
               { "value": "dark", "label": { "en": "dark", "fa": "dark" } }
-            ]
+            ],
+            "optionsFrom": null
           }
         ],
         "columns": 1

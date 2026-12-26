@@ -67,6 +67,9 @@ public sealed record ReferenceDataApplyResult(int Inserted, int Updated, int Ado
 
     /// <summary>SCRUM-1192: the rows skipped because a code they name is not in its table ("row: value 'code'").</summary>
     public IReadOnlyList<string> Unresolved { get; init; } = [];
+
+    /// <summary>SCRUM-1420: the list only offers rows to what the customer has; one it cannot offer is a note, not an open part of the install.</summary>
+    public bool AddOnly { get; init; }
 }
 
 public sealed class ReferenceDataApplier(PEMSDbContext db)
@@ -94,7 +97,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
             var added = await AddMissingAsync(shippedRaw, table, ct);
             // a row may name another row of the same list, so its codes are read again once every row is there
             var filled = binding.FillEmpty.Count == 0 ? 0 : await FillEmptyAsync((await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct)).Rows, table, ct);
-            return new ReferenceDataApplyResult(added, filled, 0, 0, []) { Unresolved = unresolved };
+            return new ReferenceDataApplyResult(added, filled, 0, 0, []) { Unresolved = unresolved, AddOnly = true };
         }
 
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"

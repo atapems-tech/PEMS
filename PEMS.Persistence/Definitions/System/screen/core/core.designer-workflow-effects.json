@@ -77,15 +77,15 @@
                       "type": "heading",
                       "level": 2,
                       "text": {
-                        "en": "Effects",
-                        "fa": "اثرها"
+                        "en": "What happens after the step",
+                        "fa": "پس از گام چه رخ می‌دهد"
                       }
                     },
                     {
                       "type": "text",
                       "text": {
-                        "en": "What happens after the record moves, in this order.",
-                        "fa": "آنچه پس از جابه‌جایی رکورد رخ می‌دهد، به همین ترتیب."
+                        "en": "In this order, after the record has moved.",
+                        "fa": "به همین ترتیب، پس از جابه‌جایی رکورد."
                       }
                     }
                   ]
@@ -93,107 +93,51 @@
               },
               {
                 "id": "effects",
-                "component": "data-grid",
-                "settings": {
-                  "selectable": false,
-                  "variant": "embedded",
-                  "density": "compact"
-                },
+                "component": "card-list",
                 "inputs": {
-                  "id": "effects",
-                  "url": "/d/designer-slug-items?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}",
-                  "idField": "rowId",
-                  "columns": [
-                    {
-                      "key": "index",
-                      "header": {
-                        "en": "#",
-                        "fa": "#"
-                      },
-                      "width": 60,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "number"
-                    },
-                    {
-                      "key": "slug",
-                      "header": {
-                        "en": "What it does",
-                        "fa": "چه می‌کند"
-                      },
-                      "width": 140,
-                      "sortable": false,
-                      "filterable": false,
-                      "type": "badge"
-                    },
-                    {
-                      "key": "summary",
-                      "header": {
-                        "en": "Details",
-                        "fa": "جزئیات"
-                      },
-                      "width": 320,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "en",
-                      "header": {
-                        "en": "Message (English)",
-                        "fa": "پیام (انگلیسی)"
-                      },
-                      "width": 200,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "fa",
-                      "header": {
-                        "en": "Message (Persian)",
-                        "fa": "پیام (فارسی)"
-                      },
-                      "width": 200,
-                      "sortable": false,
-                      "filterable": false
-                    },
-                    {
-                      "key": "_actions",
-                      "type": "actions",
-                      "width": 220,
-                      "sortable": false,
-                      "filterable": false,
-                      "actions": [
-                        {
-                          "key": "up",
-                          "url": "/a/designer-move-up",
-                          "method": "post",
-                          "icon": "bi-arrow-up"
-                        },
-                        {
-                          "key": "down",
-                          "url": "/a/designer-move-down",
-                          "method": "post",
-                          "icon": "bi-arrow-down"
-                        },
-                        {
-                          "key": "remove",
-                          "url": "/a/designer-remove-row",
-                          "method": "post",
-                          "tone": "danger",
-                          "confirm": {
-                            "en": "Remove this effect from the draft?",
-                            "fa": "این اثر از پیش‌نویس حذف شود؟"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "texts": {
-                    "empty": {
-                      "en": "The transition has no effects",
-                      "fa": "گذار اثری ندارد"
-                    }
+                  "id": "studio-effects",
+                  "label": {
+                    "en": "Effects",
+                    "fa": "اثرها"
+                  },
+                  "empty": {
+                    "en": "Nothing happens yet. Add the first effect.",
+                    "fa": "هنوز چیزی رخ نمی‌دهد. نخستین اثر را بیفزایید."
+                  },
+                  "moveUrl": "/a/designer-move-to"
+                },
+                "col": {
+                  "lg": 8
+                },
+                "bindings": {
+                  "fill": {
+                    "source": "/d/designer-effect-cards?f.ref=eq:core:workflow:{{params.key|url}}&f.list=eq:effects&f.item=eq:{{params.transition|url}}",
+                    "into": "items"
                   }
+                }
+              },
+              {
+                "id": "panel",
+                "component": "side-panel",
+                "inputs": {
+                  "id": "studio-panel",
+                  "title": {
+                    "en": "Properties",
+                    "fa": "ویژگی‌ها"
+                  },
+                  "empty": {
+                    "en": "Add an effect: set a field, make a record or tell someone.",
+                    "fa": "اثری بیفزایید: گذاشتن مقدار فیلد، ساختن رکورد یا خبر دادن به کسی."
+                  },
+                  "forms": [
+                    "designer-workflow-effect"
+                  ],
+                  "refresh": [
+                    "studio-effects"
+                  ]
+                },
+                "col": {
+                  "lg": 4
                 }
               }
             ]
@@ -408,6 +352,39 @@
             "label": "label"
           }
         }
+      },
+      "designer-effect-cards": {
+        "version": 1,
+        "title": {
+          "en": "Designer: effects of a step",
+          "fa": "طراح: اثرهای یک گام"
+        },
+        "description": {
+          "en": "The effects of a step as sentences (f.ref, f.list=effects, f.item).",
+          "fa": "اثرهای یک گام به‌صورت جمله (f.ref، f.list=effects، f.item)."
+        },
+        "payload": {
+          "kind": "grid",
+          "provider": "definition-cards",
+          "permission": "Definitions.View",
+          "parameters": {
+            "icon": "bi-lightning",
+            "buttons": [
+              {
+                "label": {
+                  "en": "Remove",
+                  "fa": "حذف"
+                },
+                "action": "designer-remove-line-row",
+                "icon": "bi-trash",
+                "confirm": {
+                  "en": "Remove this effect from the draft?",
+                  "fa": "این اثر از پیش‌نویس حذف شود؟"
+                }
+              }
+            ]
+          }
+        }
       }
     },
     "actions": {
@@ -442,6 +419,34 @@
               "roles": "field:roles",
               "textEn": "field:textEn",
               "textFa": "field:textFa",
+              "actor": "context:userName"
+            }
+          }
+        }
+      },
+      "designer-remove-line-row": {
+        "version": 1,
+        "title": {
+          "en": "Remove an effect",
+          "fa": "حذف یک اثر"
+        },
+        "description": {
+          "en": "Remove an effect of a step from the draft",
+          "fa": "حذف اثر یک گام از پیش‌نویس"
+        },
+        "payload": {
+          "kind": "handler",
+          "handler": "operation.invoke",
+          "success": {
+            "en": "The effect was removed from the draft.",
+            "fa": "اثر از پیش‌نویس حذف شد."
+          },
+          "redirect": "/p/definition-workbench",
+          "parameters": {
+            "model": "Designer",
+            "action": "RemoveRow",
+            "args": {
+              "rowId": "field:rowId",
               "actor": "context:userName"
             }
           }

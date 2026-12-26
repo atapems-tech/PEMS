@@ -18,11 +18,16 @@ public static class ConvertedKeys
         {
             // a cheap look first: the payload names the old key somewhere, or it cannot be the one
             if (definition.Key == oldKey || !definition.PayloadJson.Contains(needle, StringComparison.Ordinal)) continue;
-            JsonNode? root;
-            try { root = JsonNode.Parse(definition.PayloadJson); }
-            catch (System.Text.Json.JsonException) { continue; }
-            if (root is JsonObject o && o["legacy"] is JsonObject legacy && legacy["recordType"] is JsonValue v && v.TryGetValue<string>(out var named) && named == oldKey) return definition;
+            if (RecordTypeOf(definition.PayloadJson) == oldKey) return definition;
         }
         return null;
+    }
+
+    /// <summary>The record type a model payload says it was converted from (<c>legacy.recordType</c>); null when it names none.</summary>
+    public static string? RecordTypeOf(string payloadJson)
+    {
+        if (!payloadJson.Contains("\"legacy\"", StringComparison.Ordinal)) return null;
+        try { return JsonNode.Parse(payloadJson) is JsonObject o && o["legacy"] is JsonObject legacy && legacy["recordType"] is JsonValue v && v.TryGetValue<string>(out var named) ? named : null; }
+        catch (System.Text.Json.JsonException) { return null; }
     }
 }

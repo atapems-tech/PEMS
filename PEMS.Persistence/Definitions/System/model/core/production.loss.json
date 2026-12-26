@@ -33,7 +33,20 @@
     "fields": [
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
       { "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار", "en": "Quantity" }, "required": true },
-      { "slug": "category", "type": "text", "title": { "fa": "دسته", "en": "Category" }, "maxLength": 50, "required": true },
+      {
+        "slug": "category",
+        "type": "choice",
+        "title": { "fa": "دسته", "en": "Category" },
+        "choices": [
+          { "slug": "process-loss", "value": "ProcessLoss", "title": { "fa": "افت فرایندی", "en": "Process loss" } },
+          { "slug": "material-loss", "value": "MaterialLoss", "title": { "fa": "افت مواد", "en": "Material loss" } },
+          { "slug": "reject", "value": "Reject", "title": { "fa": "مردودی", "en": "Reject" } },
+          { "slug": "waste", "value": "Waste", "title": { "fa": "ضایعات", "en": "Waste" } },
+          { "slug": "rework", "value": "Rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
+          { "slug": "other", "value": "Other", "title": { "fa": "سایر", "en": "Other" } }
+        ],
+        "required": true
+      },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       {
         "slug": "employee",
@@ -137,14 +150,7 @@
             "label": { "en": "Category", "fa": "دسته" },
             "kind": "select",
             "required": true,
-            "options": [
-              { "value": "ProcessLoss", "label": { "en": "Process loss", "fa": "افت فرایندی" } },
-              { "value": "MaterialLoss", "label": { "en": "Material loss", "fa": "افت مواد" } },
-              { "value": "Reject", "label": { "en": "Reject", "fa": "مردودی" } },
-              { "value": "Waste", "label": { "en": "Waste", "fa": "ضایعات" } },
-              { "value": "Rework", "label": { "en": "Rework", "fa": "دوباره‌کاری" } },
-              { "value": "Other", "label": { "en": "Other", "fa": "سایر" } }
-            ]
+            "optionsFrom": "production.loss.category.options"
           },
           { "name": "notes", "kind": "text", "span": null }
         ],

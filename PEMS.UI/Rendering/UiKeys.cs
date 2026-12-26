@@ -82,4 +82,8 @@ public static class UiKeys
     public const string Divider = "divider";
     public const string StageDiagram = "stage-diagram";
     public const string FormFrame = "form-frame";
+    public const string StateBar = "state-bar";
+    public const string SidePanel = "side-panel";
+    public const string CardList = "card-list";
+    public const string StepDiagram = "step-diagram";
 }

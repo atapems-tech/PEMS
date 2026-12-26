@@ -637,7 +637,7 @@
                   "scheduledHours": "round(coalesce(found.hours, 0), 2)",
                   "availableHours": "sets.window.first.available",
                   "utilizationPercent": "row.availableHours > 0 ? round(row.scheduledHours / row.availableHours * 100, 1) : 0",
-                  "loadStatus": "row.utilizationPercent > 100 ? 'Overloaded' : row.utilizationPercent >= 85 ? 'NearCapacity' : 'Normal'"
+                  "loadStatus": "row.utilizationPercent > 100 ? 'Overloaded' : row.utilizationPercent >= settings['production.settings']['near-capacity-from'] ? 'NearCapacity' : 'Normal'"
                 },
                 "sort": ["workCenterCode"]
               }

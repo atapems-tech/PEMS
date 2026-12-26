@@ -521,3 +521,42 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | AF14 | Improvement | Three rights of approval in knowledge and strategy could be given and taken and changed nothing | A step asks the right and the role: taking the right away stops the approval | Knowledge, strategy |
 | AF15 | Improvement | A refused RCM decision always named the status DRAFT | It names the real status | RCM |
 | AF16 | Limitation | The pages of the storage providers and routes looked as if uploads used them | They say that uploads do not use them yet (SCRUM-1421) | Storage |
+
+## New fields and changed types in the model editor (SCRUM-1418)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| FT1 | Improvement | A model over an old table could not get a new field without a new version of the program | It can: the field gets a column of its own beside the old ones, at publish | Model designer |
+| FT2 | Improvement | The type of a published field could not change | It can, after one question: take over the values that fit, or start empty. The old values are kept in both cases | Model designer, form of a field |
+| FT3 | Improvement | A shorter size of a published field was saved, but the database kept the old size without a question | The same question is asked, and the size changes | Model designer, form of a field |
+| FT4 | Improvement | The check of a change set said nothing about the values of a changed field | It says in plain words what becomes of them | Change sets |
+| FT5 | Improvement | The undo of a change set left a changed column as it was | The type changes back; what was entered since is kept, and what did not fit comes back | Change sets |
+| FT6 | Limitation | - | Where the database login may not alter an old table, a new field stays empty and takes no value until an administrator grants the right; the check says which | Models over old tables |
+
+## Graphical editor of a workflow and a model (SCRUM-1419)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| GE1 | Improvement | The workflow designer was two tables of statuses and transitions | It is the picture of the flow: a click on a status or step opens its form beside it, "+" adds the next status with its step | Definitions, module, model, Workflow |
+| GE2 | Improvement | The model designer showed the fields only as a table; lists and forms were changed as parts of the definition | Tabs for fields, list, form, workflow, rules and access; cards are dragged or moved with arrows | Definitions, module, model |
+| GE3 | Improvement | Publishing happened at once | A form first says in sentences what changes; after it a link leads to the page of the users | Every designer page |
+| GE4 | Improvement | A saved step of a draft could not be taken back | "Undo" takes the last save back, up to 30. After a restart of the program there is nothing to undo | Every designer page |
+| GE5 | Improvement | A condition of a step was written as an expression | It is rows of field, comparison and value; a condition that rows cannot say stays text under Advanced | Form of a step |
+| GE6 | Limitation | Statuses and transitions were rows that could be moved up and down | The picture works out its own order. All parts are still under Advanced | Workflow |
+| GE7 | Limitation | - | The colour of a status shows in the pictures of the flow, not in the lists of the users | Form of a status |
+
+## Lists and limits edited in the model (SCRUM-1420)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EM1 | Improvement | Scores, weights, days and hours were fixed in the definitions | Eight pages under Administration, "Limits and weights", hold them. With the values as delivered every result is as before | Equipment, maintenance, organization, part catalogue, production, supply, vendor risk, work |
+| EM2 | Improvement | The same list of choices stood in several forms and filters, in places with other words | A field has one list, in its model. A choice changed there changes everywhere | ERP forms and lists |
+| EM3 | Improvement | The work order type was shown in English words on one Persian form | It is Persian there too (اصلاحی, پیشگیرانه, اضطراری, پیش‌بینانه) | Work orders |
+| EM4 | Improvement | The filter of the part requests said "Add a part" and "Change a part" | It says "Add" and "Change", as the form does | Part catalogue |
+| EM5 | Improvement | The class filter showed "A", "B", "C" | It shows the class with its meaning, such as "A - critical" | Criticality |
+| EM6 | Improvement | The inspection category showed only its letter in some places | It shows letter and word, such as "H - Hold" | Inspection plans |
+| EM7 | Improvement | The manufacturing mode had two wordings | It has one ("Process / Batch", «ترکیبی (Hybrid)») | Recipes |
+| EM8 | Improvement | The form and the filter of the approved vendor list each knew one of two names of the catalyst discipline | Both offer both names, as rows may hold either | Approved vendor list |
+| EM9 | Limitation | The skill level "Basic" was «پایه» on one form, and its empty choice was "-" | It is «مقدماتی» everywhere, and the empty choice is that of every other list | Required skills |
+| EM10 | Improvement | The status filters of store requisitions, work requests and production orders had their own words | They show the statuses of the flow | Warehouse, work, production |
+| EM11 | Limitation | The message about a low-value part wrote the limit as "250,000" | It writes "250000", the number of the settings page | Part catalogue |

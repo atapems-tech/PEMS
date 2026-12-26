@@ -43,6 +43,24 @@ public sealed class ModelRightsTests
     }
 
     [Fact]
+    public void A_model_may_name_the_permissions_it_had_as_a_record_type()   // SCRUM-1420
+    {
+        const string payload = """
+            { "permissions": { "read": "Shop.View", "create": "Shop.Add", "edit": "Shop.Admin", "delete": "Shop.Admin" },
+              "fields": [ { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ", "en": "Amount" } } ] }
+            """;
+        Assert.Empty(new ModelDefinitionKind().Validate(payload, new DefinitionLimits()));
+        var type = ModelRecords.Parse("shop", "price", payload);
+        Assert.Equal(("Shop.View", "Shop.Add", "Shop.Admin", true), (type.ReadPermission, type.CreatePermission, type.EditPermission, type.StepsByRole));
+        Assert.Empty(ModelPermissions.Of("shop.price", "Price", null, payload));   // no permission of its own in the matrix
+        Assert.Equal(("Shop.View", "Shop.Admin"), (Info(payload).ReadPermission, Info(payload).DeletePermission));
+
+        foreach (var wrong in new[] { payload.Replace("\"Shop.View\"", "\"view\"", StringComparison.Ordinal), payload.Replace("\"read\": \"Shop.View\", ", "", StringComparison.Ordinal),
+                                      payload.Replace("{ \"permissions\"", "{ \"rights\": [\"create\"], \"permissions\"", StringComparison.Ordinal) })
+            Assert.Contains(new ModelDefinitionKind().Validate(wrong, new DefinitionLimits()), e => e.Pointer == "/permissions");
+    }
+
+    [Fact]
     public void Field_write_roles_keep_working()
     {
         Assert.Equal(["Finance"], ModelRecords.Parse("shop", "price", Split).Field("amount")!.WriteRoles);

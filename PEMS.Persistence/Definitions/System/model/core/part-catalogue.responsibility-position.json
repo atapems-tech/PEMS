@@ -56,9 +56,7 @@
           "fa": "سمت",
           "en": "Position"
         },
-        "target": "entity:Position",
-        "targetLabel": "Title",
-        "labelWith": "model",
+        "target": "part-catalogue.position",
         "required": true
       },
       {

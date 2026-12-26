@@ -31,6 +31,7 @@
         "work.order-workflow-start",
         "work.plan-strategy",
         "work.pm-plan",
+        "work.settings",
         "work.shift-handover",
         "work.shift-handover-history",
         "work.shift-handover-item",
@@ -107,36 +108,7 @@
               },
               "kind": "select",
               "default": "Corrective",
-              "options": [
-                {
-                  "value": "Preventive",
-                  "label": {
-                    "en": "Preventive",
-                    "fa": "پیشگیرانه"
-                  }
-                },
-                {
-                  "value": "Corrective",
-                  "label": {
-                    "en": "Corrective",
-                    "fa": "اصلاحی"
-                  }
-                },
-                {
-                  "value": "Emergency",
-                  "label": {
-                    "en": "Emergency",
-                    "fa": "اضطراری"
-                  }
-                },
-                {
-                  "value": "Predictive",
-                  "label": {
-                    "en": "Predictive",
-                    "fa": "پیش‌بینانه"
-                  }
-                }
-              ],
+              "optionsFrom": "work.work-order.work-order-type.options",
               "required": true
             },
             {
@@ -147,36 +119,7 @@
               },
               "kind": "select",
               "default": "Medium",
-              "options": [
-                {
-                  "value": "Low",
-                  "label": {
-                    "en": "Low",
-                    "fa": "کم"
-                  }
-                },
-                {
-                  "value": "Medium",
-                  "label": {
-                    "en": "Medium",
-                    "fa": "متوسط"
-                  }
-                },
-                {
-                  "value": "High",
-                  "label": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  }
-                },
-                {
-                  "value": "Critical",
-                  "label": {
-                    "en": "Critical",
-                    "fa": "بحرانی"
-                  }
-                }
-              ],
+              "optionsFrom": "work.work-order.priority.options",
               "required": true
             },
             {
@@ -234,36 +177,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Low",
-                  "label": {
-                    "en": "Low",
-                    "fa": "کم"
-                  }
-                },
-                {
-                  "value": "Medium",
-                  "label": {
-                    "en": "Medium",
-                    "fa": "متوسط"
-                  }
-                },
-                {
-                  "value": "High",
-                  "label": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  }
-                },
-                {
-                  "value": "Urgent",
-                  "label": {
-                    "en": "Urgent",
-                    "fa": "فوری"
-                  }
-                }
-              ]
+              "optionsFrom": "work.work-request.requested-priority.options"
             },
             {
               "name": "description",

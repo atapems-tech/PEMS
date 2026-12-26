@@ -419,7 +419,7 @@
             "where": { "order": "param:id" },
             "sort": ["line-no", "id"],
             "lookups": [
-              { "name": "commodityGroup", "field": "commodity-group-id", "label": "{Code} - {Description}" },
+              { "name": "commodityGroup", "field": "commodity-group-id", "label": "{code} - {description}" },
               { "name": "warehouse", "field": "warehouse-id", "label": "Code" }
             ],
             "computed": [

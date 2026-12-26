@@ -51,65 +51,7 @@
                         "fa": "وضعیت"
                       },
                       "kind": "select",
-                      "value": "{{params.status}}",
-                      "options": [
-                        {
-                          "value": "draft",
-                          "label": {
-                            "en": "Draft",
-                            "fa": "پیش‌نویس"
-                          }
-                        },
-                        {
-                          "value": "planned",
-                          "label": {
-                            "en": "Planned",
-                            "fa": "برنامه‌ریزی‌شده"
-                          }
-                        },
-                        {
-                          "value": "released",
-                          "label": {
-                            "en": "Released",
-                            "fa": "Release‌شده"
-                          }
-                        },
-                        {
-                          "value": "in-progress",
-                          "label": {
-                            "en": "InProgress",
-                            "fa": "در جریان"
-                          }
-                        },
-                        {
-                          "value": "on-hold",
-                          "label": {
-                            "en": "OnHold",
-                            "fa": "معلق"
-                          }
-                        },
-                        {
-                          "value": "completed",
-                          "label": {
-                            "en": "Completed",
-                            "fa": "تکمیل‌شده"
-                          }
-                        },
-                        {
-                          "value": "closed",
-                          "label": {
-                            "en": "Closed",
-                            "fa": "بسته‌شده"
-                          }
-                        },
-                        {
-                          "value": "cancelled",
-                          "label": {
-                            "en": "Cancelled",
-                            "fa": "لغوشده"
-                          }
-                        }
-                      ]
+                      "value": "{{params.status}}"
                     },
                     {
                       "name": "search",
@@ -121,7 +63,8 @@
                       "value": "{{params.search}}"
                     }
                   ]
-                }
+                },
+                "bindings": { "filterOptions": [{ "field": "status", "source": "/d/production.order.status.options", "valueField": "value" }] }
               },
               {
                 "id": "new",

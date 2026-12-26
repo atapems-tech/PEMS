@@ -459,6 +459,7 @@
         "maintenance.pm-template",
         "maintenance.qualification",
         "maintenance.role",
+        "maintenance.settings",
         "maintenance.skill",
         "maintenance.standard-reference",
         "maintenance.strategy",
@@ -5102,43 +5103,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Hidden",
-                  "label": {
-                    "en": "Hidden",
-                    "fa": "Hidden"
-                  }
-                },
-                {
-                  "value": "Safety",
-                  "label": {
-                    "en": "Safety",
-                    "fa": "Safety"
-                  }
-                },
-                {
-                  "value": "Environmental",
-                  "label": {
-                    "en": "Environmental",
-                    "fa": "Environmental"
-                  }
-                },
-                {
-                  "value": "Operational",
-                  "label": {
-                    "en": "Operational",
-                    "fa": "Operational"
-                  }
-                },
-                {
-                  "value": "NonOperational",
-                  "label": {
-                    "en": "NonOperational",
-                    "fa": "NonOperational"
-                  }
-                }
-              ],
+              "optionsFrom": "maintenance.strategy.consequence-category.options",
               "default": "Operational"
             },
             {
@@ -5157,57 +5122,7 @@
               },
               "kind": "select",
               "required": true,
-              "options": [
-                {
-                  "value": "Preventive",
-                  "label": {
-                    "en": "Preventive",
-                    "fa": "Preventive"
-                  }
-                },
-                {
-                  "value": "Predictive",
-                  "label": {
-                    "en": "Predictive",
-                    "fa": "Predictive"
-                  }
-                },
-                {
-                  "value": "CBM",
-                  "label": {
-                    "en": "CBM",
-                    "fa": "CBM"
-                  }
-                },
-                {
-                  "value": "Corrective",
-                  "label": {
-                    "en": "Corrective",
-                    "fa": "Corrective"
-                  }
-                },
-                {
-                  "value": "RunToFailure",
-                  "label": {
-                    "en": "RunToFailure",
-                    "fa": "RunToFailure"
-                  }
-                },
-                {
-                  "value": "FailureFinding",
-                  "label": {
-                    "en": "FailureFinding",
-                    "fa": "FailureFinding"
-                  }
-                },
-                {
-                  "value": "Redesign",
-                  "label": {
-                    "en": "Redesign",
-                    "fa": "Redesign"
-                  }
-                }
-              ]
+              "optionsFrom": "maintenance.strategy.strategy-type.options"
             },
             {
               "name": "source",
@@ -5216,43 +5131,7 @@
                 "fa": "منبع"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "OEM",
-                  "label": {
-                    "en": "OEM",
-                    "fa": "OEM"
-                  }
-                },
-                {
-                  "value": "RcmStudy",
-                  "label": {
-                    "en": "RcmStudy",
-                    "fa": "RcmStudy"
-                  }
-                },
-                {
-                  "value": "History",
-                  "label": {
-                    "en": "History",
-                    "fa": "History"
-                  }
-                },
-                {
-                  "value": "Standard",
-                  "label": {
-                    "en": "Standard",
-                    "fa": "Standard"
-                  }
-                },
-                {
-                  "value": "Regulation",
-                  "label": {
-                    "en": "Regulation",
-                    "fa": "Regulation"
-                  }
-                }
-              ]
+              "optionsFrom": "maintenance.strategy.source.options"
             },
             {
               "name": "taskType",
@@ -5261,64 +5140,7 @@
                 "fa": "نوع وظیفه"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Inspection",
-                  "label": {
-                    "en": "Inspection",
-                    "fa": "Inspection"
-                  }
-                },
-                {
-                  "value": "Lubrication",
-                  "label": {
-                    "en": "Lubrication",
-                    "fa": "Lubrication"
-                  }
-                },
-                {
-                  "value": "Calibration",
-                  "label": {
-                    "en": "Calibration",
-                    "fa": "Calibration"
-                  }
-                },
-                {
-                  "value": "FunctionTest",
-                  "label": {
-                    "en": "FunctionTest",
-                    "fa": "FunctionTest"
-                  }
-                },
-                {
-                  "value": "Restoration",
-                  "label": {
-                    "en": "Restoration",
-                    "fa": "Restoration"
-                  }
-                },
-                {
-                  "value": "Replacement",
-                  "label": {
-                    "en": "Replacement",
-                    "fa": "Replacement"
-                  }
-                },
-                {
-                  "value": "ConditionMonitoring",
-                  "label": {
-                    "en": "ConditionMonitoring",
-                    "fa": "ConditionMonitoring"
-                  }
-                },
-                {
-                  "value": "Overhaul",
-                  "label": {
-                    "en": "Overhaul",
-                    "fa": "Overhaul"
-                  }
-                }
-              ]
+              "optionsFrom": "maintenance.strategy.task-type.options"
             },
             {
               "name": "ownerDisciplineId",
@@ -5336,50 +5158,7 @@
                 "fa": "دوره"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Daily",
-                  "label": {
-                    "en": "Daily",
-                    "fa": "Daily"
-                  }
-                },
-                {
-                  "value": "Weekly",
-                  "label": {
-                    "en": "Weekly",
-                    "fa": "Weekly"
-                  }
-                },
-                {
-                  "value": "Monthly",
-                  "label": {
-                    "en": "Monthly",
-                    "fa": "Monthly"
-                  }
-                },
-                {
-                  "value": "Quarterly",
-                  "label": {
-                    "en": "Quarterly",
-                    "fa": "Quarterly"
-                  }
-                },
-                {
-                  "value": "SemiAnnual",
-                  "label": {
-                    "en": "SemiAnnual",
-                    "fa": "SemiAnnual"
-                  }
-                },
-                {
-                  "value": "Yearly",
-                  "label": {
-                    "en": "Yearly",
-                    "fa": "Yearly"
-                  }
-                }
-              ]
+              "optionsFrom": "maintenance.strategy.frequency.options"
             },
             {
               "name": "defaultIntervalDays",
@@ -5397,29 +5176,7 @@
                 "fa": "محرک پیشنهادی"
               },
               "kind": "select",
-              "options": [
-                {
-                  "value": "Calendar",
-                  "label": {
-                    "en": "Calendar",
-                    "fa": "Calendar"
-                  }
-                },
-                {
-                  "value": "Meter",
-                  "label": {
-                    "en": "Meter",
-                    "fa": "Meter"
-                  }
-                },
-                {
-                  "value": "Both",
-                  "label": {
-                    "en": "Both",
-                    "fa": "Both"
-                  }
-                }
-              ],
+              "optionsFrom": "maintenance.strategy.recommended-trigger-type.options",
               "default": "Calendar"
             },
             {
@@ -6062,7 +5819,7 @@
                     "title": "if(isEmpty(values.title), '', trim(values.title))",
                     "description": "if(isEmpty(values.description), '', trim(values.description))",
                     "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
-                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', '1', if(values.frequency == 'Weekly', '7', if(values.frequency == 'Monthly', '30', if(values.frequency == 'Quarterly', '91', if(values.frequency == 'SemiAnnual', '182', if(values.frequency == 'Yearly', '365', '')))))), values.defaultIntervalDays)",
+                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', text(settings['maintenance.settings']['daily-days']), if(values.frequency == 'Weekly', text(settings['maintenance.settings']['weekly-days']), if(values.frequency == 'Monthly', text(settings['maintenance.settings']['monthly-days']), if(values.frequency == 'Quarterly', text(settings['maintenance.settings']['quarterly-days']), if(values.frequency == 'SemiAnnual', text(settings['maintenance.settings']['semi-annual-days']), if(values.frequency == 'Yearly', text(settings['maintenance.settings']['yearly-days']), '')))))), values.defaultIntervalDays)",
                     "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))"
                   }
                 }
@@ -6235,7 +5992,7 @@
                     "title": "if(isEmpty(values.title), '', trim(values.title))",
                     "description": "if(isEmpty(values.description), '', trim(values.description))",
                     "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
-                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', '1', if(values.frequency == 'Weekly', '7', if(values.frequency == 'Monthly', '30', if(values.frequency == 'Quarterly', '91', if(values.frequency == 'SemiAnnual', '182', if(values.frequency == 'Yearly', '365', '')))))), values.defaultIntervalDays)",
+                    "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), if(values.frequency == 'Daily', text(settings['maintenance.settings']['daily-days']), if(values.frequency == 'Weekly', text(settings['maintenance.settings']['weekly-days']), if(values.frequency == 'Monthly', text(settings['maintenance.settings']['monthly-days']), if(values.frequency == 'Quarterly', text(settings['maintenance.settings']['quarterly-days']), if(values.frequency == 'SemiAnnual', text(settings['maintenance.settings']['semi-annual-days']), if(values.frequency == 'Yearly', text(settings['maintenance.settings']['yearly-days']), '')))))), values.defaultIntervalDays)",
                     "typeCode": "if(trim(coalesce(values.strategyType, '')) == 'Preventive', 'PM', if(trim(coalesce(values.strategyType, '')) == 'Predictive', 'PDM', if(trim(coalesce(values.strategyType, '')) == 'CBM', 'CBM', if(trim(coalesce(values.strategyType, '')) == 'Corrective', 'CM', if(trim(coalesce(values.strategyType, '')) == 'RunToFailure', 'RTF', '')))))",
                     "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)"
                   }

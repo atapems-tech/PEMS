@@ -33,8 +33,30 @@
     "fields": [
       { "slug": "instrument", "type": "lookup", "title": { "fa": "ابزار", "en": "Instrument" }, "target": "assets.instrument", "required": true },
       { "slug": "alarm-tag", "type": "text", "title": { "fa": "تگ آلارم", "en": "Alarm tag" }, "maxLength": 100, "required": true },
-      { "slug": "alarm-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
-      { "slug": "priority", "type": "text", "title": { "fa": "اولویت", "en": "Priority" }, "maxLength": 100, "required": true },
+      {
+        "slug": "alarm-type",
+        "type": "choice",
+        "title": { "fa": "نوع", "en": "Type" },
+        "choices": [
+          { "slug": "high", "value": "High", "title": { "fa": "High", "en": "High" } },
+          { "slug": "low", "value": "Low", "title": { "fa": "Low", "en": "Low" } },
+          { "slug": "high-high", "value": "HighHigh", "title": { "fa": "HighHigh", "en": "HighHigh" } },
+          { "slug": "low-low", "value": "LowLow", "title": { "fa": "LowLow", "en": "LowLow" } }
+        ],
+        "required": true
+      },
+      {
+        "slug": "priority",
+        "type": "choice",
+        "title": { "fa": "اولویت", "en": "Priority" },
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "fa": "Low", "en": "Low" } },
+          { "slug": "medium", "value": "Medium", "title": { "fa": "Medium", "en": "Medium" } },
+          { "slug": "high", "value": "High", "title": { "fa": "High", "en": "High" } },
+          { "slug": "critical", "value": "Critical", "title": { "fa": "Critical", "en": "Critical" } }
+        ],
+        "required": true
+      },
       { "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" }, "precision": 18, "scale": 4 },
       { "slug": "unit", "type": "text", "title": { "fa": "واحد", "en": "Unit" }, "maxLength": 50 },
       { "slug": "description", "type": "text", "title": { "fa": "توضیحات", "en": "Description" }, "maxLength": 2000, "multiline": true },

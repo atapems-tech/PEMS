@@ -132,7 +132,7 @@ public static class RecordRules
                 errors.Add(new($"{at}/{SetProperty}", "invalid-name", "Def_Err_Key", "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none."));   // SCRUM-1350
             if (r["field"] is { } f && RecordFields.Of(type, EntityJson.Str(f)) is null) errors.Add(new($"{at}/field", "unknown-field", "Def_Err_UnknownField", "field is a field of the record type."));
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(EntityJson.Str(s))) errors.Add(new($"{at}/settings", "invalid-name", "Def_Err_Key", "settings is the key of the settings record type (or the address of a model, module.model)."));   // SCRUM-1260
-            if (when is not null && when.Contains("settings.", StringComparison.Ordinal) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
+            if (ComputedSettings.Asked(when) && r["settings"] is null) errors.Add(new($"{at}/settings", "required", "Def_Err_Required", "The rule reads settings, so it names the settings record type."));
             RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);   // SCRUM-1250 (ERP round 1)
             // SCRUM-1027: lookups, name to a lookup field of this record type that points to a record type
             if (r["lookups"] is { } lookupsNode)
@@ -198,9 +198,9 @@ public static class RecordRules
             if (rule.Settings is { } s && !types.ContainsKey(s)) yield return $"record-type {type.Key}: the settings record type '{s}' of a rule does not exist.";
             foreach (var c in rule.Counts)
             {
-                if (c.Entity is not null || c.Subordinate is not null) continue;   // an entity's names are checked against the model when the count is read
+                if (c.Entity is not null || c.Subordinate is not null || c.HolderField is not null) continue;   // a holder counts no record; an entity's names are checked against the model when the count is read
                 if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
-                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(c.Where?.Select(w => w.Key).Where(k => !k.StartsWith('$')) ?? []).ToList();   // "$or" is a word of the where, its branches are checked when the count is read
+                var names = (c.Match?.Select(m => m.Key) ?? []).Concat(RecordWhere.FieldNames(c.Where)).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 if (c.Of is not null) names.Add(c.Of);
                 foreach (var n in names.Where(n => RecordFields.Of(counted, n) is null).Distinct(StringComparer.Ordinal))
@@ -439,7 +439,14 @@ public static class RecordRules
         return Convert.ToDouble(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {table.Table} WHERE {string.Join(" AND ", conditions)};", parameters, ct), CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules and the computed fields (SCRUM-1027).</summary>
+    /// <summary>The settings row of a <paramref name="type"/> nobody has saved yet: the defaults of its fields; null when no field has one. Pure.</summary>
+    public static IReadOnlyDictionary<string, object?>? Unsaved(RecordType type) => type.Fields.All(f => f.Default is null) ? null
+        : type.Fields.ToDictionary(f => f.Name, f => RecordValues.Default(f, f.Default, null) is var value and not EntityJson.NotConvertible ? value : null, StringComparer.Ordinal);
+
+    /// <summary>
+    /// The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules, the computed fields (SCRUM-1027) and the expressions of sources
+    /// and actions. SCRUM-1420: a singleton that nobody has saved yet is read as the defaults of its fields, when it has any: the shipped limits stand in the model and need no row.
+    /// </summary>
     internal static async Task<Dictionary<string, IReadOnlyDictionary<string, object?>>> SettingsAsync(IServiceProvider services, PEMSDbContext db, IEnumerable<string?> keys, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
@@ -450,6 +457,7 @@ public static class RecordRules
             var names = RecordFields.All(st);
             var found = await RecordDb.RowsAsync(db, $"SELECT TOP (1) {string.Join(", ", names.Select(n => RecordSql.Column(st, n)))} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;", [], names, ct);
             if (found.Count == 1) settings[key] = found[0];
+            else if (st.Singleton && Unsaved(st) is { } shipped) settings[key] = shipped;
         }
         return settings;
     }

@@ -35,8 +35,12 @@ public static class ShippedDefinitions
     public static JsonObject Load(string kind, string key, string? folder = null)
         => Find(kind, key, folder)?.Envelope.DeepClone().AsObject() ?? throw new FileNotFoundException($"The {kind} '{key}' is not shipped.", Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
 
-    /// <summary>The payload of the definition (a copy).</summary>
-    public static JsonObject Payload(string kind, string key, string? folder = null) => (JsonObject)Load(kind, key, folder)["payload"]!;
+    /// <summary>The payload of the definition (a copy); a source and an action as they run, with the shipped settings in their expressions (<see cref="ShippedSettings"/>).</summary>
+    public static JsonObject Payload(string kind, string key, string? folder = null)
+    {
+        var payload = (JsonObject)Load(kind, key, folder)["payload"]!;
+        return kind is "data-source" or "action" ? ShippedSettings.Filled(payload) : payload;
+    }
 
     /// <summary>The text of the definition as its own file reads (the file itself while it is one).</summary>
     public static string Text(string kind, string key, string? folder = null)

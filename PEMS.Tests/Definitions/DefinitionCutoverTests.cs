@@ -285,6 +285,27 @@ public sealed class DefinitionCutoverTests
     }
 
     [Fact]
+    public async Task A_record_type_a_shipped_model_replaces_is_retired_whatever_its_key_starts_with()   // SCRUM-1420
+    {
+        const string titles = """{"en":"x","fa":"x"}""";
+        const string fields = """{ "permissions": { "read": "Shop.View", "create": "Shop.Admin", "edit": "Shop.Admin", "delete": "Shop.Admin" }, "fields": [ { "name": "code", "type": "text", "maxLength": 20, "title": { "en": "Code", "fa": "کد" } } ] }""";
+        ShippedDefinition Old(string key) => new("record-type", key, "core", titles, null, fields);
+        var f = new Fixture();
+        var (service, store, _) = f.NewService();
+        Assert.Empty((await service.ShipAsync([Old("goods-item"), Old("goods-kept")], "system")).Problems);
+
+        var model = new ShippedDefinition("model", "shop.item", "core", titles, null, """
+            { "legacy": { "recordType": "goods-item" }, "fields": [ { "slug": "code", "type": "text", "maxLength": 20, "title": { "en": "Code", "fa": "کد" } } ] }
+            """);
+        IReadOnlyList<ShippedDefinition> package = [model, Old("goods-kept")];
+        Assert.Empty((await service.ShipAsync(package, "system")).Problems);
+        Assert.Equal(1, await service.RetireSupersededAsync(package, "system"));
+        Assert.Equal(0, await service.RetireSupersededAsync(package, "system"));
+        Assert.Null(await store.GetPublishedAsync("record-type", "goods-item"));
+        Assert.NotNull(await store.GetPublishedAsync("record-type", "goods-kept"));
+    }
+
+    [Fact]
     public async Task An_invalid_shipped_definition_is_reported_and_not_written()
     {
         var f = new Fixture();

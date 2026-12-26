@@ -138,7 +138,7 @@ public sealed class CriticalityShippedTests
     public void A_new_assessment_needs_active_equipment_without_an_open_assessment()
     {
         Assert.Equal(["q", "open", "one", "new"], Steps("criticality-assessment-create").Select(s => (string?)s!["as"]));
-        Assert.True((bool)Step("criticality-assessment-create", "q")["parameters"]!["where"]!["IsActive"]!);
+        Assert.True((bool)Step("criticality-assessment-create", "q")["parameters"]!["where"]!["is-active"]!);
         Assert.Equal("""["draft","under-review"]""", Step("criticality-assessment-create", "open")["parameters"]!["where"]!["state"]!["in"]!.ToJsonString());
         Assert.False(Compute("criticality-assessment-create", "one", ("found", "true")).Ok);
         Assert.True(Compute("criticality-assessment-create", "one", ("found", "false")).Ok);

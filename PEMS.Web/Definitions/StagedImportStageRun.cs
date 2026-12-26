@@ -106,8 +106,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
         var batch = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["profileKey"] = StagedImportProfile.BatchKey(p, target.Key),   // SCRUM-1305: the profile (the stage action's own key) when given, else the target as before
-            ["targetRecordType"] = target.Key,
+            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),   // SCRUM-1305: the profile (the stage action's own key) when given, else the target as before
+            ["targetRecordType"] = target.KeptKey,
             ["mappingVersion"] = EntityJson.Str(p["mappingVersion"]) ?? "v1",
             ["parentRecordId"] = EntityJson.Str(p["parentField"]) is { } parent && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
             ["fileName"] = fileName,

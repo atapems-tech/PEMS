@@ -30,15 +30,15 @@ public static class ModuleDataAppliers
         problems.AddRange(await RecordReferenceDataApplier.ApplyAsync(services, ct));
         // SCRUM-1304: the responsibility rows of the owners the flows declare
         await PEMS.Persistence.Workflow.ResponsibilityRows.ApplyAsync(services, ct);
-        return problems;
+        return problems.Distinct(StringComparer.Ordinal).ToList();
     }
 
     /// <summary>
-    /// What a model or a screen brings besides its table. SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added). SCRUM-1258:
+    /// What a model or a screen brings besides its table. SCRUM-1418: the adopted tables are read again first, so the columns the schema just made are used. SCRUM-1260: the rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added). SCRUM-1258:
     /// the permissions of the models (m.x.read, m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default.
     /// </summary>
     public static async Task<IReadOnlyList<string>> OfModelsAsync(IServiceProvider services, CancellationToken ct = default)
-        => [.. await RecordRollups.HealModelsAsync(services, ct), .. await ModelPermissions.ApplyAsync(services, ct)];
+        => [.. await RecordSchemaApplier.AdoptAgainAsync(services, ct), .. await RecordRollups.HealModelsAsync(services, ct), .. await ModelPermissions.ApplyAsync(services, ct)];
 }
 
 /// <summary>

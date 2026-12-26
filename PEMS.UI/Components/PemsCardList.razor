@@ -1,0 +1,91 @@
+@namespace PEMS.UI.Components
+@attribute [PEMS.UI.Rendering.PemsComponent("card-list", Category = "data", Icon = "bi-card-list")]
+@inject IPemsLocale Locale
+<section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Label)" data-pems-card-list="@(Movable ? Options.MoveUrl : null)" data-token-name="@(Movable ? Options.Antiforgery?.Name : null)"
+         data-token="@(Movable ? Options.Antiforgery?.Token : null)" @attributes="Options.Attributes">
+    @if (Options.ShowHeader)
+    {
+        <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
+    }
+    @if (Options.Items.Count == 0)
+    {
+        <p class="pems-state pems-state--empty" role="status">@Locale.Text(Options.Empty)</p>
+    }
+    <ol class="pems-cards__list">
+        @foreach (var (card, i) in Options.Items.Select((c, i) => (c, i)))
+        {
+            <li class="@ItemCss(card)" data-card-key="@card.Key">
+                @if (Movable)
+                {
+                    <span class="pems-cards__grip" title="@Locale.Text(Options.Texts.Drag)" aria-hidden="true"><i class="bi bi-grip-vertical"></i></span>
+                }
+                @if (PemsContentBlocks.SafeIcon(card.Icon) is { } icon)
+                {
+                    <span class="pems-cards__icon" aria-hidden="true"><i class="@("bi " + icon)"></i></span>
+                }
+                <div class="pems-cards__text">
+                    @TitleOf(card)
+                    @if (card.Subtitle is { } subtitle)
+                    {
+                        <span class="pems-cards__subtitle">@Locale.Text(subtitle)</span>
+                    }
+                    @if (card.Problem is { } problem)
+                    {
+                        <span class="pems-cards__problem"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> @Locale.Text(problem)</span>
+                    }
+                </div>
+                @if (card.Marks.Count > 0)
+                {
+                    <div class="pems-cards__marks">
+                        @foreach (var mark in card.Marks)
+                        {
+                            <PemsBadge Options="@(new BadgeOptions { Label = mark.Label, Tone = mark.Tone })" />
+                        }
+                    </div>
+                }
+                <div class="pems-cards__tools">
+                    @foreach (var button in card.Buttons)
+                    {
+                        <PemsActionButton Options="@ButtonOf(card, button)" />
+                    }
+                    @if (Movable)
+                    {
+                        @Arrow(card, i - 1, "bi-arrow-up", Options.Texts.Earlier, i == 0)
+                        @Arrow(card, i + 1, "bi-arrow-down", Options.Texts.Later, i == Options.Items.Count - 1)
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+</section>
+@code {
+    [Parameter, EditorRequired] public CardListOptions Options { get; set; } = default!;
+
+    private bool Movable => Options.MoveUrl is { Length: > 0 } && Options.Items.Count > 1 && Options.Items.Any(c => c.Url is not null || c.Buttons.Count > 0);
+
+    private string Css => string.Join(" ", new[] { "pems-cards", "pems-cards--" + Layout, Options.Css }.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c!.Trim()));
+
+    private string Layout => Options.Layout is "row" or "tiles" ? Options.Layout : "list";
+
+    private static string ItemCss(CardItem card)
+        => "pems-cards__item" + (card.Muted ? " pems-cards__item--muted" : "") + (card.Problem is null ? "" : " pems-cards__item--problem");
+
+    private RenderFragment TitleOf(CardItem card) => b =>
+    {
+        var link = card.Url is { Length: > 0 };
+        b.OpenElement(0, link ? "a" : "span");
+        b.AddAttribute(1, "class", "pems-cards__title");
+        if (link) b.AddAttribute(2, "href", card.Url);
+        b.AddContent(3, Locale.Text(card.Title));
+        b.CloseElement();
+    };
+
+    private ActionButtonOptions ButtonOf(CardItem card, CardButton button) => new()
+    {
+        Action = button.Action, Label = button.Label, Icon = button.Icon, Confirm = button.Confirm, Tone = "secondary", Antiforgery = Options.Antiforgery,
+        Values = new Dictionary<string, string>(button.Values) { ["rowId"] = card.Key },
+    };
+
+    private RenderFragment Arrow(CardItem card, int to, string icon, TranslatableText text, bool off)
+        => @<button type="button" class="btn btn-sm btn-link pems-cards__move" data-card-to="@to" disabled="@off" title="@Locale.Text(text)" aria-label="@(Locale.Text(text) + ": " + Locale.Text(card.Title))"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+}

@@ -26,7 +26,7 @@ public sealed class ReferenceDataOwnerTableTests
         var rows = Rows();
         // SCRUM-1138: a seeder whose class was deleted keeps its row, marked moved, as the record of where its data went
         Assert.Equal(seeders, rows.Where(r => seeders.Contains(r.Seeder) || !r.Status.StartsWith("moved:", StringComparison.Ordinal)).Select(r => r.Seeder).OrderBy(n => n, StringComparer.Ordinal));
-        Assert.Equal(59, rows.Count);   // SCRUM-1250: MOCWorkflowSeeder left with MOC; SCRUM-1133: the backfill service of the document workflow is deleted
+        Assert.Equal(58, rows.Count);   // SCRUM-1151: the role seeder is a permission set; SCRUM-1250: MOCWorkflowSeeder left with MOC; SCRUM-1133: the backfill service of the document workflow is deleted
     }
 
     [Fact]
