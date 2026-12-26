@@ -44,7 +44,7 @@ public static partial class ModelAdoptions
             var columns = adopt["columns"] as JsonObject ?? [];
             // SCRUM-1250 (P1): base names the catalog entity that is the mapped base type of the adopted one (its base table holds part of the columns)
             if (!_tableOnly && adopt["base"] is { } baseNode && (catalog.Get(EntityJson.Str(baseNode)) is not { } baseEntity || baseEntity.ClrType == _entity!.ClrType || !baseEntity.ClrType.IsAssignableFrom(_entity.ClrType)))
-                errors.Add(new($"{At}/base", "unknown-entity", "Def_Err_UnknownEntity", Both($"base is the catalog entity {Label} inherits from (its base table).", $"base موجودیتِ کاتالوگ است که {entity!.Name} از آن ارث می‌برد (جدولِ پایه‌ی آن).")));
+                errors.Add(new($"{At}/base", "unknown-entity", "Def_Err_UnknownEntity", Both($"base is the catalog entity {Label} inherits from (its base table).", $"base موجودیتِ کاتالوگ است که {Label} از آن ارث می‌برد (جدولِ پایه‌ی آن).")));
             foreach (var (slug, type) in fieldTypes.Where(f => columns.ContainsKey(f.Key)))   // SCRUM-1418: a field without an entry has a column of its own
                 Column(slug, type, columns[slug], referenceTargets?.GetValueOrDefault(slug) ?? []);
             foreach (var (slug, _) in columns) if (!fieldTypes.ContainsKey(slug)) errors.Add(new($"{At}/columns/{slug}", "unknown-field", "Def_Err_UnknownField", Both($"'{slug}' is not a field of the model.", $"«{slug}» فیلدِ مدل نیست.")));

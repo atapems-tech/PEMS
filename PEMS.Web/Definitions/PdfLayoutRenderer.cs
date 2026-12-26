@@ -175,6 +175,7 @@ public static class PdfLayoutRenderer
     {
         if (Str(b["type"]) is not ("row" or "keyValue")) container = Frame(container, b);
         switch (Str(b["type"]))
+        {
             case "text" or "heading": DrawText(container, b, ctx); break;
             case "html":
                 container.PaddingTop(Num(b["paddingTop"], 0f)).Text(ToPlain(ctx.Text(b["text"])));

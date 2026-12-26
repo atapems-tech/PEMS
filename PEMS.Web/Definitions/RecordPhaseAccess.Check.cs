@@ -1,10 +1,11 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-public static partial class RecordPhaseAccess
+public sealed partial record RecordPhaseAccess
 {
     // ---- the check of a definition (the names it takes are in PhaseInputs)
 
