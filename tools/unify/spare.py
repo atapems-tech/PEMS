@@ -23,7 +23,7 @@ import readable as rd
 import shorten
 import step_shapes
 
-ROW_ACTIONS = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["rowActions"]
+STANDARD = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
 GRID = {"idField": "id", "pageSize": 100, "height": 480, "selectable": False}                 # DataGridOptions.cs: DataGridOptions
 COLUMN = {"type": "text", "width": 140, "sortable": True, "filterable": True}                 # DataGridOptions.cs: GridColumn
 ROW_ACTION = {"method": "get", "tone": "secondary"}                                           # DataGridOptions.cs: GridRowAction
@@ -54,10 +54,13 @@ def spare(doc: dict, short: bool = False):
                 yield from equal(rule, line, defaults(line))
 
     def row_actions(lines):
-        yield from each("row action", lines, lambda a: ROW_ACTION | {"label": ROW_ACTIONS.get(a.get("key"))})
+        yield from each("row action", lines, lambda a: ROW_ACTION | {"label": STANDARD["rowActions"].get(a.get("key"))})
+
+    def header(column):   # DefaultTexts.cs: ColumnHeader, by the whole key; a header of null is one left out
+        return column.get("header") and (STANDARD["texts"]["actionsColumn"] if column.get("type") == "actions" else STANDARD["columns"].get(column.get("key")))
 
     def grid(columns):
-        yield from each("column", columns, lambda c: COLUMN | {"header": c.get("header") and ms.standard(c.get("key"))})
+        yield from each("column", columns, lambda c: COLUMN | {"header": header(c)})
         for column in columns if isinstance(columns, list) else ():
             if isinstance(column, dict):
                 yield from row_actions(column.get("actions"))
@@ -116,8 +119,9 @@ def lean(served: dict) -> dict:
 
 def meaning(doc: dict) -> str:
     """What a container gives, read lean."""
-    whole = {"x": rd.lengthened(step_shapes.whole(doc))}
-    return ms.norm([sorted((list(at), d) for at, d in lean(served).items()) for served in (rd.given(whole), ar.served(whole))])
+    whole = rd.lengthened(step_shapes.whole(doc))
+    tables = {("component", d["key"]): d for d in cv.unpack(whole) if d["kind"] == "component"}   # the lists other containers show
+    return ms.norm([sorted((list(at), d) for at, d in lean(served).items()) for served in (rd.given({"x": whole}), ar.served({"x": whole}), tables)])
 
 
 def size(node) -> int:

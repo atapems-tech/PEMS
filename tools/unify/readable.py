@@ -670,7 +670,8 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
 
 def compare(ref: str) -> int:
     """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a difference."""
-    before, now = given(load(ref)), given(load())
+    from spare import lean   # it reads this module
+    before, now = lean(given(load(ref))), lean(given(load()))
     moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}
     for (kind, _), doc in before.items():

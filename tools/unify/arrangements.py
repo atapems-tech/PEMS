@@ -314,7 +314,8 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
 
 
 def compare(ref: str) -> int:
-    before, now = served(readable.load(ref)), served(readable.load())
+    from spare import lean   # it reads this module
+    before, now = lean(served(readable.load(ref))), lean(served(readable.load()))
     differ = [at for at in sorted({*before, *now}) if not ms.same(before.get(at), now.get(at))]
     for at in differ:
         print("DIFFERENT", *at, "" if at in before and at in now else "(new)" if at in now else "(gone)")
