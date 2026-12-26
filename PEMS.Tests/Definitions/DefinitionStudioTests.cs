@@ -142,7 +142,7 @@ public sealed class DefinitionStudioTests
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-steps/fields", "amount", User));   // SCRUM-1429: the step that writes the model itself gets the field, the step of another model stays
         var steps = (await world.DraftAsync("model"))["form"]!["order-steps"]!;
         Assert.Equal("amount", (string?)steps["fields"]![1]!["field"]);
-        Assert.Equal("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"recordType":"shop.order-note","map":{"note":"code"}}}]""", steps["save"]!["steps"]!.ToJsonString());
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""[{"handler":"record.create","writes":["code","amount"]},{"handler":"record.create","parameters":{"recordType":"shop.order-note","map":{"note":"code"}}}]"""), steps["save"]!["steps"]), steps.ToJsonString());
         Done(await world.Studio.RemoveLineAsync(Stored + "|/form/order-steps/fields|1", User));
         Assert.Equal("""["code"]""", (await world.DraftAsync("model"))["form"]!["order-steps"]!["save"]!["steps"]![0]!["writes"]!.ToJsonString());
         Done(await world.Studio.AddLineAsync(Stored, "/form/order-first/fields", "amount", User));   // SCRUM-1430: of two records it makes, the one of the model gets the field

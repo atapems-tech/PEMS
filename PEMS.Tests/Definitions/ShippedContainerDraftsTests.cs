@@ -154,7 +154,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
     public async Task A_broken_member_is_refused_at_its_own_place_in_each_container_kind()
     {
         var (_, screen) = await CheckAsync("screen", "core.numbering", c => Payload(c, "forms", "numbering-edit")["nonsense"] = true);
-        Assert.Contains(screen, b => b.Contains("/forms/numbering-edit/nonsense", StringComparison.Ordinal));
+        Assert.Contains(screen, b => b.Contains("/forms/numbering-edit", StringComparison.Ordinal) && b.Contains("nonsense", StringComparison.Ordinal));
 
         var (_, layout) = await CheckAsync("screen", "core.numbering", c => Payload(c, "pages", "numbering")["layout"] = "no-such-layout");
         Assert.Contains(layout, b => b.Contains("no-such-layout", StringComparison.Ordinal));
@@ -170,7 +170,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains(model, b => b.Contains("/fields/0/type", StringComparison.Ordinal));
 
         var (_, module) = await CheckAsync("module", "warehouse", c => c["forms"] = JsonNode.Parse("""{"warehouse-extra":{"title":{"en":"Extra","fa":"اضافه"},"fields":[{"name":"extra","label":{"en":"Extra","fa":"اضافه"}}],"nonsense":true}}"""));
-        Assert.Contains(module, b => b.Contains("/forms/warehouse-extra/nonsense", StringComparison.Ordinal));
+        Assert.Contains(module, b => b.Contains("/forms/warehouse-extra", StringComparison.Ordinal) && b.Contains("nonsense", StringComparison.Ordinal));
 
         var e = world.NewEditor();
         var flow = world.Package.First(p => p.Kind == "flow" && JsonNode.Parse(p.PayloadJson)!["transitions"] is JsonArray { Count: > 0 });

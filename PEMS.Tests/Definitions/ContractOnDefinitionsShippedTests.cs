@@ -204,7 +204,7 @@ public sealed class ContractOnDefinitionsShippedTests
     {
         var actions = Container("model", "supply.contract")["actions"]!.AsObject();
 
-        Assert.Equal(13, actions.Count);   // the twelve steps of the life cycle and the create
+        Assert.Equal(11, actions.Count);   // the steps of the life cycle and the create; the notice to proceed and the revision stand in the models of the records they make
         foreach (var (key, action) in actions)
         {
             Assert.Equal("action.steps", action!["payload"]!["handler"]!.GetValue<string>());
@@ -219,7 +219,7 @@ public sealed class ContractOnDefinitionsShippedTests
         Assert.Equal(new[] { "record.read", "access.check", "record.update", "record.update" }, Steps("contract-approve-revision").Select(s => s!["handler"]!.GetValue<string>()).ToArray());
         // the editor events a later separation of duties reads
         Assert.Contains(Steps("contract-submit-for-review"), s => s!["handler"]!.GetValue<string>() == "access.record");
-        Assert.Contains(Steps("contract-request-revision"), s => s!["handler"]!.GetValue<string>() == "access.record");
+        Assert.Contains(ShippedDefinitions.Payload("action", "contract-request-revision")["parameters"]!["steps"]!.AsArray(), s => s!["handler"]!.GetValue<string>() == "access.record");
         // six review rows, one per discipline, kept when they exist; a rejected review moves the contract
         Assert.Equal(6, Steps("contract-submit-for-review").Count(s => s!["handler"]!.GetValue<string>() == "record.save"));
         Assert.Equal("steps.approval.status == 'rejected'", Steps("contract-record-discipline-review")[4]!["when"]!.GetValue<string>());
