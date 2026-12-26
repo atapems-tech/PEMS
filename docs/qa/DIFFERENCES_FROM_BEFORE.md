@@ -581,6 +581,10 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NB4 | Improvement | The quarter of a measured value was typed as a number from 1 to 4 | It is chosen from the four quarters, in the form and in the filters of the scorecards | Strategic management, indicator values |
 | NB5 | Improvement | The Persian words of a kind, source, speed, status or decision stood in formulas | They are the titles of the choices. A changed title is written to a record at its next save | Knowledge |
 
+## Letters, documents, vendor documents and permits edited in the model (SCRUM-1426)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
 | NC1 | Improvement | The status, type and priority of a permit, the status and energy type of an isolation point, the status of a gas test, and the status, basis and severity of a conflict were English words on Persian pages | They are shown in the language of the reader; the words in the database stay as they are | Permits |
 | NC2 | Improvement | The status filter of the permits had a list of its own, without "Revoked" | It shows the statuses of the flow, "Revoked" too | Permits |
 | NC3 | Improvement | The permit types and energy types stood in the forms and again in the check behind them | They are choices of the model; a type added there is offered and accepted | Permits, isolation points |
