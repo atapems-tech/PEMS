@@ -227,8 +227,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : IActionHandl
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-        if (!await MayAsync(invocation, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        if (RuleTable.Of(invocation.Parameters) is not { } table || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(table.RecordType, ct) is null) return RecordRefusals.NotSetUp();
+        if (!await MayAsync(invocation, ct)) return RecordRefusals.NotAllowed();
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0) return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
         return ActionOutcome.Done(Msg($"{filled} records were filled and {suggested} suggestions made.", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
@@ -275,7 +275,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : IGridDataPr
         if (table is null || type is null) throw new GridQueryException("unknown rule table");
         if (!await RecordAccess.CanReadAsync(services, type, request.Roles, ct)) throw new UnauthorizedAccessException();
         var name = request.Parameters.GetValueOrDefault("record") ?? "";
-        var given = request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        var given = request.Filtered(name) ?? request.Queried(name);
         if (!int.TryParse(given, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return ([], 0);
 
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
@@ -289,7 +289,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : IGridDataPr
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), $"SELECT {string.Join(", ", inputs.Select(i => RecordSql.Column(type, i)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, inputs, ct);
         if (rows.Count == 0) return ([], 0);
         var match = table.Find(rows[0]);
-        var labels = request.Parameters.GetValueOrDefault("labels") is { } text ? JsonNode.Parse(text) as JsonObject : null;
+        var labels = request.Parameters.Json("labels") as JsonObject;
         var persian = request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var row = new Dictionary<string, object?>(StringComparer.Ordinal)
         {

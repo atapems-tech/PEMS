@@ -422,7 +422,7 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        if (invocation.Parameters is not { } spec) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (invocation.Parameters is not { } spec) return RecordRefusals.NotSetUp();
         var db = services.GetRequiredService<PEMSDbContext>();
         RecordType? type = null;
         int? id = null;
@@ -430,8 +430,8 @@ public sealed class RecordPostAction(IServiceScopeFactory scopes) : IActionHandl
         if (EntityJson.Str(spec["recordType"]) is { } key)
         {
             type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
-            if (type is null) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
-            if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+            if (type is null) return RecordRefusals.NotSetUp();
+            if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return RecordRefusals.NotAllowed();
             type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
             var notFound = type.NotFound();
             if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var posted) || posted <= 0) return notFound;

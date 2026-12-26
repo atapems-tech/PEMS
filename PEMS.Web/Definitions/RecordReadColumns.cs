@@ -319,7 +319,7 @@ public static class RecordReadColumns
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyDictionary<string, string?> parameters,
         IReadOnlyCollection<string> roles, string? userName, Func<string, string?> parameter, CancellationToken ct)
     {
-        JsonArray? List(string key) => parameters.GetValueOrDefault(key) is { } json ? JsonNode.Parse(json) as JsonArray : null;
+        JsonArray? List(string key) => parameters.Json(key) as JsonArray;
         var counts = List("counts"); var labels = List("labels"); var computed = List("computed"); var sourced = List(RecordSourceCounts.Property); var nearest = List(RecordNearest.Property);
         if (rows.Count == 0 || counts is null && sourced is null && nearest is null && labels is null && computed is null) return;
 

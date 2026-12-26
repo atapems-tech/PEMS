@@ -15,7 +15,7 @@ public static class RecordLinkTargets
 {
     private const int Chunk = 500;
 
-    private static readonly TranslatableText Unknown = TranslatableText.Of(("en", "One of the chosen items does not exist or is inactive."), ("fa", "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است."));
+    private static readonly TranslatableText Unknown = Msg("One of the chosen items does not exist or is inactive.", "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است.");
 
     /// <summary>The link list of a field of an adopted model that names its target; null for every other field.</summary>
     public static AdoptedLinks? Of(RecordType type, string? field)
@@ -37,7 +37,7 @@ public static class RecordLinkTargets
             if (RecordEntityLookups.EntityName(links.Target) is not { } name || !row.TryGetValue(slug, out var posted)) continue;
             var ids = links.Ids(RecordValues.Shown(posted), 0);
             if (links.Max is { } max && ids.Count > max)
-                return new RecordRule("link-max", JsonSerializer.SerializeToNode(TranslatableText.Of(("en", $"At most {max} items can be chosen."), ("fa", $"حداکثر {max} مورد را می‌توان انتخاب کرد.")), PemsJson.Options), slug, null, []);
+                return new RecordRule("link-max", JsonSerializer.SerializeToNode(Msg($"At most {max} items can be chosen.", $"حداکثر {max} مورد را می‌توان انتخاب کرد."), PemsJson.Options), slug, null, []);
             if (ids.Count == 0 || stored is not null && links.Ids(RecordValues.Shown(stored.GetValueOrDefault(slug)), 0).SequenceEqual(ids)) continue;
             if (services.GetRequiredService<EntityCatalog>().Get(name) is not { } entity || RecordRowAccess.EntityTable(db.Model, name) is not { } table || table.Columns.GetValueOrDefault(entity.KeyProperty) is not { } key) continue;
             var active = table.Columns.GetValueOrDefault("IsActive") is { } flag ? $" AND {flag} = 1" : "";

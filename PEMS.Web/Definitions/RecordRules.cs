@@ -266,7 +266,7 @@ public static class RecordRules
     }
 
     public static TranslatableText MessageOf(RecordRule rule)
-        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "This breaks a rule of the record."), ("fa", "این مقدار با قاعده‌ی رکورد جور نیست."));
+        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This breaks a rule of the record.", "این مقدار با قاعده‌ی رکورد جور نیست.");
 
     /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in user (SCRUM-1383). <paramref name="id"/> is the
     /// record's id (null while it is new).</summary>
@@ -281,7 +281,7 @@ public static class RecordRules
         // SCRUM-1080: a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
         // SCRUM-1350: and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
         if (Asked(type.Rules, set, deleting) is not { } rules)
-            return [new RecordRule("true", JsonSerializer.SerializeToNode(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")), PemsJson.Options), null, null, [])];
+            return [new RecordRule("true", JsonSerializer.SerializeToNode(RecordRefusals.NotSetUpText, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);

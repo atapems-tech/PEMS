@@ -117,7 +117,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 public sealed class MailCheckStep(IServiceScopeFactory scopes) : IActionHandler
 {
     public const string HandlerKey = "mail.check";
-    public static readonly TranslatableText Off = TranslatableText.Of(("en", "Email is switched off on this server."), ("fa", "ایمیل روی این سرور خاموش است."));
+    public static readonly TranslatableText Off = Msg("Email is switched off on this server.", "ایمیل روی این سرور خاموش است.");
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -138,7 +138,6 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
     public const string HandlerKey = "record.mail";
     public const int MaxRows = 500;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.mail");
-    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
     public string Key => HandlerKey;
     public IReadOnlyCollection<string>? AllowedRoles => null;
@@ -160,10 +159,10 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
-            return (null, GateResult.Stop(NotSetUp()));
+            return (null, GateResult.Stop(RecordRefusals.NotSetUp()));
         if (RecordWrites.ReadOnly(type) is { } readOnly) return (null, GateResult.Stop(readOnly));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
-            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+            : (null, GateResult.Deny(RecordRefusals.NotAllowed()));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -177,13 +176,13 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : IActionHandler
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
-        if (p?["where"] is not JsonObject where || RecordMailSpec.Parse(p) is not { } spec) return NotSetUp();
+        if (p?["where"] is not JsonObject where || RecordMailSpec.Parse(p) is not { } spec) return RecordRefusals.NotSetUp();
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } refused) return refused;
         var type = gated!;
-        if (spec.Misfits(type).Count > 0) return NotSetUp();
+        if (spec.Misfits(type).Count > 0) return RecordRefusals.NotSetUp();
         if (services.GetService<IEmailSender>() is not { IsEnabled: true }) return ActionOutcome.Refused(MailCheckStep.Off);
-        if (services.GetService<IBackgroundJobClient>() is not { } jobs) return NotSetUp();
+        if (services.GetService<IBackgroundJobClient>() is not { } jobs) return RecordRefusals.NotSetUp();
         type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
 

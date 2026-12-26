@@ -98,7 +98,7 @@ public static class RecordAllocations
             en = en.Replace("{" + name + "}", value ?? "", StringComparison.Ordinal);
             fa = fa.Replace("{" + name + "}", value ?? "", StringComparison.Ordinal);
         }
-        return TranslatableText.Of(("en", en), ("fa", fa));
+        return Msg(en, fa);
     }
 
     /// <summary>The definition check of one effect of these kinds (shape only; the models and fields are checked when it runs: not set up refuses the step).</summary>
@@ -182,7 +182,7 @@ public static class RecordAllocations
             => ActionOutcome.Refused(Text(Effect, key, fill.ToDictionary(f => f.Name, f => Shown(f.Value), StringComparer.Ordinal)));
     }
 
-    private static readonly ActionOutcome NotSetUp = ActionOutcome.Refused(TranslatableText.Of(("en", "The workflow is not set up."), ("fa", "گردش‌کار درست تنظیم نشده است.")));
+    private static readonly ActionOutcome NotSetUp = ActionOutcome.Refused(Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است."));
 
     private static string? Shown(object? value) => value switch { null => null, decimal d => d.ToString("0.####", CultureInfo.InvariantCulture), IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => value.ToString() };
 
@@ -210,7 +210,7 @@ public static class RecordAllocations
                 _ => NotSetUp,
             };
         }
-        catch (ExpressionException) { return ActionOutcome.Refused(TranslatableText.Of(("en", "A value of this step could not be worked out."), ("fa", "یک مقدار این گام قابل محاسبه نبود."))); }
+        catch (ExpressionException) { return ActionOutcome.Refused(Msg("A value of this step could not be worked out.", "یک مقدار این گام قابل محاسبه نبود.")); }
         catch (GridQueryException) { return NotSetUp; }
     }
 

@@ -186,7 +186,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : IGrid
         var services = scope.ServiceProvider;
         if (!await HoldsAsync(services, request, ct)) throw new UnauthorizedAccessException();
         var db = services.GetRequiredService<PEMSDbContext>();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
         int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
 
         var has = request.Parameters.GetValueOrDefault("mode") == "has";

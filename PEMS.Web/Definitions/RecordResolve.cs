@@ -84,7 +84,7 @@ public static class RecordResolve
             var text = invocation.Values[from]?.Trim();
             if (string.IsNullOrEmpty(text)) { values[name] = ""; continue; }
             var message = o["message"] is JsonObject m && EntityJson.Str(m["en"]) is { } en && EntityJson.Str(m["fa"]) is { } fa
-                ? TranslatableText.Of(("en", en), ("fa", fa)) : TranslatableText.Of(("en", "No row has this value."), ("fa", "ردیفی با این مقدار وجود ندارد."));
+                ? Msg(en, fa) : Msg("No row has this value.", "ردیفی با این مقدار وجود ندارد.");
             var refused = ActionOutcome.Refused(message);
             if (type.Field(EntityJson.Str(o["field"]) ?? "") is not { Type: "lookup", Target: { } target } lookup || RecordEntityLookups.EntityName(target) is not { } entityName) return (refused, invocation);
             var prefer = (o["prefer"] as JsonObject)?.FirstOrDefault();

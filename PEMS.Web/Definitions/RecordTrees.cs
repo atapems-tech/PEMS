@@ -16,12 +16,12 @@ public static class RecordTrees
     public const int MaxDepth = 50;
     public const int DefaultDepth = 10;
 
-    private static readonly TranslatableText Cycle = TranslatableText.Of(("en", "This choice makes a loop: the chosen parent sits under this record."), ("fa", "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است."));
+    private static readonly TranslatableText Cycle = Msg("This choice makes a loop: the chosen parent sits under this record.", "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است.");
 
-    private static readonly TranslatableText Itself = TranslatableText.Of(("en", "A record cannot be its own parent."), ("fa", "یک رکورد نمی‌تواند والد خودش باشد."));
+    private static readonly TranslatableText Itself = Msg("A record cannot be its own parent.", "یک رکورد نمی‌تواند والد خودش باشد.");
 
     private static TranslatableText TooDeep(int depth)
-        => TranslatableText.Of(("en", $"The tree may be at most {depth} levels deep."), ("fa", $"درخت حداکثر {depth} سطح عمق دارد."));
+        => Msg($"The tree may be at most {depth} levels deep.", $"درخت حداکثر {depth} سطح عمق دارد.");
 
     /// <summary>The start check: a tree lookup points to its own model.</summary>
     public static IEnumerable<string> Problems(RecordType type)

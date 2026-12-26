@@ -89,9 +89,9 @@ public static class RecordReadPick
     {
         if (invocation.Parameters is not { } p || p[Agree] is not JsonObject agree) return null;
         if (DiffersSql(type, p, p["where"] as JsonObject, invocation.Values, picked, invocation.Roles, invocation.UserName) is not { } question)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+            return RecordRefusals.NotSetUp();
         if (Convert.ToInt32(await RecordDb.ScalarAsync(db, question.Sql, question.Parameters, ct), CultureInfo.InvariantCulture) == 0) return null;
-        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? TranslatableText.Of(("en", "The rows do not agree."), ("fa", "ردیف‌ها با هم یکی نیستند."));
+        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("The rows do not agree.", "ردیف‌ها با هم یکی نیستند.");
         var rows = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (RefusalTexts.HasSlots(message))
             foreach (var field in (agree["fields"] as JsonArray ?? []).Select(f => type.Field(EntityJson.Str(f))).OfType<RecordField>().Where(f => f.CanRead(invocation.Roles)))

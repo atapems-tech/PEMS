@@ -100,7 +100,7 @@ public static class RecordLines
         CancellationToken ct)
     {
         if (parameters[Parameter] is not JsonObject lines) return null;
-        var notSetUp = ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        var notSetUp = RecordRefusals.NotSetUp();
         var cells = (lines["cells"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
         var rows = Parse(invocation.Values.GetValueOrDefault(EntityJson.Str(lines["from"]) ?? ""), cells, EntityJson.Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;

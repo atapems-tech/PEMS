@@ -100,7 +100,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         var p = invocation.Parameters;
         var field = EntityJson.Str(p?["field"]);
         if (field is null || !Profiles.TryGetValue(EntityJson.Str(p?["profile"]) ?? "", out var profile) || EntityJson.Str(p?["folder"]) is not { } folder)
-            return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            return RecordRefusals.NotSetUp();
 
         var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
         var required = On(p?["required"]);
@@ -183,7 +183,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (ValidateParameters(p).Count > 0) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (ValidateParameters(p).Count > 0) return RecordRefusals.NotSetUp();
         var field = EntityJson.Str(p!["field"])!;
         var folder = EntityJson.Str(p["folder"])!;
         var row = p["row"] as JsonObject;
@@ -390,7 +390,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
         var key = EntityJson.Str(p?["dataSource"]);
         var format = EntityJson.Str(p?["format"]);
         var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
-        if (key is null || format is null || columns.Count == 0) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (key is null || format is null || columns.Count == 0) return RecordRefusals.NotSetUp();
         var maxRows = WholeNumber(p?["maxRows"]) ?? format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
 
         using var scope = ActionScope.Open(scopes);
@@ -448,11 +448,10 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : IActionHandl
             var refused = result.Status switch
             {
                 DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
-                DataStatus.Forbidden => Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."),
+                DataStatus.Forbidden => RecordGates.Forbidden,
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
-                _ when result.Total > maxRows => TranslatableText.Of(("en", $"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again."),
-                    ("fa", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")),
+                _ when result.Total > maxRows => Msg($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),
                 _ => null,
             };
             if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }
@@ -519,7 +518,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : IActionHan
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (EntityJson.Str(p?["prefix"]) is not { } prefix) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (EntityJson.Str(p?["prefix"]) is not { } prefix) return RecordRefusals.NotSetUp();
         var field = EntityJson.Str(p?["field"]) ?? "key";
         var key = invocation.Values.GetValueOrDefault(field);
         if (!KeyAllowed(prefix, key)) return ActionOutcome.Refused(field, Msg("This file cannot be downloaded here.", "این فایل از اینجا قابل دریافت نیست."));
@@ -581,11 +580,11 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
     {
         var p = invocation.Parameters;
         var field = EntityJson.Str(p?["field"]);
-        if (field is null) return ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است.")));
+        if (field is null) return RecordRefusals.NotSetUp();
         var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
         var required = On(p?["required"]);
         if (file is null)
-            return required ? ActionOutcome.Refused(field, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" });
+            return required ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: new Dictionary<string, string?> { ["remotePath"] = "", ["fileName"] = "" });
 
         var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
         if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, FileUploadAction.Reason(UploadErrors.TooLarge, file.FileName, limitMb));
@@ -605,7 +604,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             var failed = p?["failed"] as JsonObject;
-            return ActionOutcome.Refused(TranslatableText.Of(("en", EntityJson.Str(failed?["en"]) ?? "The upload to the FTP server failed."), ("fa", EntityJson.Str(failed?["fa"]) ?? "آپلود روی FTP ناموفق بود.")));
+            return ActionOutcome.Refused(Msg(EntityJson.Str(failed?["en"]) ?? "The upload to the FTP server failed.", EntityJson.Str(failed?["fa"]) ?? "آپلود روی FTP ناموفق بود."));
         }
     }
 }

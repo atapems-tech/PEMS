@@ -209,7 +209,7 @@ public static class FieldCodecs
             if (!row.TryGetValue(field.Name, out var value) || value is not string { Length: > 0 } text) continue;
             var codec = services.GetServices<IFieldCodec>().FirstOrDefault(c => c.Key == field.Codec);
             var (stored, refusal) = codec is null
-                ? (null, TranslatableText.Of(("en", "The field's codec is not set up."), ("fa", "رمزگذار این فیلد درست تنظیم نشده است.")))
+                ? (null, Msg("The field's codec is not set up.", "رمزگذار این فیلد درست تنظیم نشده است."))
                 : codec.Encode(text);
             if (refusal is not null)
             {

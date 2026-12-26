@@ -113,7 +113,7 @@ public static class RecordNumbers
             if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
             {
                 if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }   // SCRUM-1118: the first letters of the text itself
-                return (null, TranslatableText.Of(("en", $"No code of the list '{part.Text}' fits '{raw}'."), ("fa", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.")));
+                return (null, Msg($"No code of the list '{part.Text}' fits '{raw}'.", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست."));
             }
             resolved[part] = match.Code;
         }
@@ -202,8 +202,8 @@ public static class RecordNumbers
         return NumberTokens.CounterMax(shape, rows.Select(r => r.GetValueOrDefault(field) as string));
     }
 
-    private static TranslatableText NotSetUp => TranslatableText.Of(("en", "The number is not set up."), ("fa", "شماره‌گذاری درست تنظیم نشده است."));
-    private static TranslatableText Empty(string path) => TranslatableText.Of(("en", $"The number needs a value of '{path}', which is empty."), ("fa", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است."));
+    private static TranslatableText NotSetUp => Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.");
+    private static TranslatableText Empty(string path) => Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");
 }
 
 /// <summary>
@@ -241,7 +241,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         var into = EntityJson.Names(p["into"]);
         var pattern = EntityJson.Str(p["pattern"]);
         if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null) return NotSetUp();
-        if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."));
+        if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return RecordRefusals.NotAllowed();
         if (RecordWrites.ReadOnly(type) is { } readOnly) return readOnly;
         if (Id(invocation) is not { } id || await RecordFields.RowAsync(db, type, id, ct) is not { } current) return type.NotFound();
         if (!await RecordRowAccess.CanSeeAsync(db, type, id, invocation.Roles, invocation.UserName, ct)) return type.NotFound();
@@ -254,7 +254,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             var number = IsScheme(scheme) ? await RecordNumbers.OfSchemeAsync(services, db, type, scheme!, into[0], id, invocation.UserName, ct) : null;
             TranslatableText? refusal = null;
             if (number is null) (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);
-            if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? RecordRefusals.NotSetUpText);
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
                 return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
             var changes = into.ToDictionary(n => n, _ => (object?)number, StringComparer.Ordinal);

@@ -83,7 +83,7 @@ public sealed record PhaseCaller(int? UserId, string? UserName, int? EmployeeId,
 /// <summary>The answer for one change. <see cref="HttpStatus"/>: 403 a permission, 404 no such record, 400 the phase or a reason. <see cref="Phase"/> is null when the record has none.</summary>
 public sealed record PhaseDecision(bool Allowed, string Code, PhaseText Message, string? Phase, int HttpStatus)
 {
-    public TranslatableText Text => TranslatableText.Of(("en", Message.En), ("fa", Message.Fa));
+    public TranslatableText Text => Msg(Message.En, Message.Fa);
 
     /// <summary>SCRUM-1350: the stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running workflow).</summary>
     public string? Stage { get; init; }
@@ -431,7 +431,7 @@ public static partial class PhaseGuard
     public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan, PhaseDecision? Decision)> DecideAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
     {
         if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess)
-            return (ActionOutcome.Refused(TranslatableText.Of(("en", RecordPhaseAccess.NotSetUp.En), ("fa", RecordPhaseAccess.NotSetUp.Fa))), null, null);
+            return (ActionOutcome.Refused(Msg(RecordPhaseAccess.NotSetUp.En, RecordPhaseAccess.NotSetUp.Fa)), null, null);
         var recordId = int.TryParse(resolve(EntityJson.Str(guard["recordId"])), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
         var plan = new PhaseGuardPlan(EntityJson.Str(guard["recordType"])!, id, EntityJson.Str(guard["part"])!, LogWord(guard), resolve(EntityJson.Str(guard["reason"])),
             resolve(EntityJson.Str(guard["recordRef"])), EntityJson.Str(guard["audit"]), On(guard["recordRefFromResult"]), On(guard["beforeFromResult"]));

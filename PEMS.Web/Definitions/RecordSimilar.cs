@@ -109,7 +109,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
         int Number(string name, int fallback) => int.TryParse(request.Parameters.GetValueOrDefault(name), NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
         var typed = Typed(Asked(request.Parameters.GetValueOrDefault("text") ?? "text"));
         var key = SimilarNames.Key(typed);
@@ -123,7 +123,7 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.GetValueOrDefault("where") is { } whereText ? JsonNode.Parse(whereText) as JsonObject : null;
+        var where = request.Parameters.Json("where") as JsonObject;
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
         if (normalized is not null) filter.Add(NarrowSql(RecordSql.Column(type, normalized), key, filter.Param));
         var stored = normalized is not null ? RecordSql.Column(type, normalized) : RecordSql.Column(type, field);

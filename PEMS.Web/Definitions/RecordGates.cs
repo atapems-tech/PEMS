@@ -39,7 +39,7 @@ public static class RecordGates
     private const int MaxDepth = 3;
     private static readonly CatalogInputs GateProperties = CatalogInputs.Of("gate");
 
-    public static readonly TranslatableText Forbidden = TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."));
+    public static readonly TranslatableText Forbidden = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
 
     private static bool IsName(string? name) => name is { Length: > 0 and <= 40 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 

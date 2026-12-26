@@ -28,7 +28,6 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows; }
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;   // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
-    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
 
     /// <summary>SCRUM-1350: the parameter that removes the matched rows in place of changing them.</summary>
     public const string Delete = "delete";
@@ -99,7 +98,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
                 changes[name] = flag;
                 continue;
             }
-            if (type.Field(name) is not { } field || field.Rollup is not null) return (null, Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+            if (type.Field(name) is not { } field || field.Rollup is not null) return (null, RecordRefusals.NotSetUpText);
             var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), bool b => b ? "true" : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
@@ -113,16 +112,16 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     {
         var p = invocation.Parameters;
         var deletes = Deletes(p);
-        if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject) return (null, GateResult.Stop(NotSetUp()));
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(NotSetUp()));
+        if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject) return (null, GateResult.Stop(RecordRefusals.NotSetUp()));
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type) return (null, GateResult.Stop(RecordRefusals.NotSetUp()));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
-        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(NotSetUp()));
+        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive"))) return (null, GateResult.Stop(RecordRefusals.NotSetUp()));
         if (!await RecordAccess.CanWriteAsync(services, type, deletes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
-            return (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+            return (null, GateResult.Deny(RecordRefusals.NotAllowed()));
         // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
         return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
             ? (rows, GateResult.Pass)
-            : (null, GateResult.Deny(ActionOutcome.Refused(Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید."))));
+            : (null, GateResult.Deny(RecordRefusals.NotAllowed()));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -163,7 +162,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
             // SCRUM-1350: the row a find gives for this row, then the refusals over it, before the change
             var posted = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal);
             var shown = current.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal);
-            if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return NotSetUp();
+            if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return RecordRefusals.NotSetUp();
             if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))
             {

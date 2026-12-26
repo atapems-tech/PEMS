@@ -235,7 +235,7 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
+        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
         var typed = Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
         if (string.IsNullOrWhiteSpace(typed)) return ([], 0);
         if (typed.Length > TextRowMatcher.MaxTextLength) typed = typed[..TextRowMatcher.MaxTextLength];
@@ -248,7 +248,7 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.GetValueOrDefault("where") is { } whereText ? JsonNode.Parse(whereText) as JsonObject : null;
+        var where = request.Parameters.Json("where") as JsonObject;
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, where, Asked, ct), request.UserName);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))

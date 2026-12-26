@@ -65,7 +65,7 @@ public static class RecordSearch
         if (fields.Count == 0) return null;
         TranslatableText? title = null;
         if (o["title"] is JsonObject t && EntityJson.Str(t["en"]) is { } en)
-            title = TranslatableText.Of(("en", en), ("fa", EntityJson.Str(t["fa"]) ?? en));
+            title = Msg(en, EntityJson.Str(t["fa"]) ?? en);
         var subLabels = o["subLabel"] is JsonArray subList ? subList.Select(EntityJson.Str).OfType<string>().ToList() : null;   // SCRUM-1250 (E11)
         var labelBy = ByLanguage(o["label"]);
         var subLabelBy = ByLanguage(o["subLabel"]);

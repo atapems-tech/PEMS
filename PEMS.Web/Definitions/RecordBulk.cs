@@ -84,7 +84,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     {
         var p = invocation.Parameters;
         if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);   // SCRUM-1350
-        if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (p is null || p["actions"] is not JsonObject actions) return RecordRefusals.NotSetUp();
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(EntityJson.Str(p["ids"]) ?? ""));
         if (ids is null || ids.Count == 0) return ActionOutcome.Refused(Msg("Select at least one row.", "دست‌کم یک ردیف را انتخاب کنید."));
@@ -113,7 +113,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     /// <summary>SCRUM-1350: the source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.Refused(Msg("The action is not set up.", "کنش درست تنظیم نشده است."));
+        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return RecordRefusals.NotSetUp();
         var passed = Passed(p, invocation);
         var failed = new List<string>();
         var reasons = new List<TranslatableText?>();

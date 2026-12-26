@@ -66,8 +66,8 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);
         var type = gated ?? throw new GridQueryException("unknown record type");
         if (!may) throw new UnauthorizedAccessException();
-        string? Asked(string name) => request.Grid.Filters.FirstOrDefault(f => f.Op is "eq" or "" && string.Equals(f.Field, name, StringComparison.OrdinalIgnoreCase))?.Value ?? request.Query?.GetValueOrDefault(name);
-        JsonObject? Json(string key) => request.Parameters.GetValueOrDefault(key) is { } text ? JsonNode.Parse(text) as JsonObject : null;
+        string? Asked(string name) => request.Filtered(name) ?? request.Queried(name);
+        JsonObject? Json(string key) => request.Parameters.Json(key) as JsonObject;
         var db = services.GetRequiredService<PEMSDbContext>();
         var label = request.Parameters.GetValueOrDefault("label") ?? "";
         if (RecordFields.Of(type, label) is null) throw new GridQueryException("unknown label field");
@@ -76,7 +76,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : IGridData
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         filter.Fixed(await RecordWhere.PrepareAsync(services, filter, type, Json("where"), Asked, ct), request.UserName);
-        var sort = request.Parameters.GetValueOrDefault("sort") is { } sortText ? JsonNode.Parse(sortText) as JsonArray : null;
+        var sort = request.Parameters.Json("sort") as JsonArray;
         var shown = type.HiddenFrom(request.Roles).Contains(label) ? "NULL" : RecordFields.Shown(type, label, request.Culture);
         var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
         var rows = (await RecordDb.RowsAsync(db, sql, parameters, ["id", "label"], ct))
@@ -146,7 +146,7 @@ public sealed class UserRowProvider(IServiceScopeFactory scopes) : IGridDataProv
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var computed = request.Parameters.GetValueOrDefault("computed") is { } text ? JsonNode.Parse(text) as JsonArray : null;
+        var computed = request.Parameters.Json("computed") as JsonArray;
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["id"] = 1 };
         var expressions = (computed ?? []).OfType<JsonObject>().Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
         var asked = expressions.SelectMany(x => PEMS.Application.Expressions.ExpressionCompiler.TryCompile(x, out var e, out _, RecordReadColumns.Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal).ToList();

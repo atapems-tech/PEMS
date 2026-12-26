@@ -73,7 +73,7 @@ public static class RecordReminders
         return list.Count == 0 ? null : list;
     }
 
-    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && EntityJson.Str(t["en"]) is { } en ? TranslatableText.Of(("en", en), ("fa", EntityJson.Str(t["fa"]) ?? en)) : null;
+    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && EntityJson.Str(t["en"]) is { } en ? Msg(en, EntityJson.Str(t["fa"]) ?? en) : null;
 
     /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)

@@ -102,8 +102,8 @@ public static class RecordCreateManySources
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
-        var notSetUp = GateResult.Stop(ActionOutcome.Refused(TranslatableText.Of(("en", "The action is not set up."), ("fa", "کنش درست تنظیم نشده است."))));
-        var denied = GateResult.Deny(ActionOutcome.Refused(TranslatableText.Of(("en", "You may not do this."), ("fa", "اجازه‌ی انجام این کار را ندارید."))));
+        var notSetUp = GateResult.Stop(RecordRefusals.NotSetUp());
+        var denied = GateResult.Deny(RecordRefusals.NotAllowed());
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(EntityJson.Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map) return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
