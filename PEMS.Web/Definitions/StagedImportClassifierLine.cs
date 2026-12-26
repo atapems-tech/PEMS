@@ -26,9 +26,9 @@ public static partial class StagedImportClassifier
         public SplitSpec? SplitRule { get; } = Split(p["split"]);
         public IReadOnlySet<string> Lenient { get; } = EntityJson.Names(p["lenient"]).ToHashSet(StringComparer.Ordinal);   // SCRUM-1250 (wave 2, E1-a): a value that does not fit is left empty with a warning
         public IReadOnlyList<GroupSpec> Groups { get; } = GroupSpecs(p["groups"], data.GroupTypes);
-        public IReadOnlyList<JsonObject> DeriveRules { get; } = Objects(p["derive"]);
+        public IReadOnlyList<JsonObject> DeriveRules { get; } = Objects(p["derive"]).ToList();
         public IReadOnlySet<string> Transient { get; } = EntityJson.Names(p["transient"]).ToHashSet(StringComparer.Ordinal);   // SCRUM-1250 (wave 2, MDR): texts the rules and links read that no field of the target keeps
-        public IReadOnlyList<JsonObject> WarnWhen { get; } = Objects(p["warnWhen"]);
+        public IReadOnlyList<JsonObject> WarnWhen { get; } = Objects(p["warnWhen"]).ToList();
         public JsonObject? SkipWhen { get; } = (p["existing"] as JsonObject)?["skipWhen"] as JsonObject;   // an existing row with these values is left as it is
         public string? IdField { get; } = StagedImportStageAction.IdentityField(target);
         public Dictionary<string, (int Row, ChildRow Line, Dictionary<string, IReadOnlyList<ChildRow>>? Groups)> Seen { get; } = new(StringComparer.Ordinal);
