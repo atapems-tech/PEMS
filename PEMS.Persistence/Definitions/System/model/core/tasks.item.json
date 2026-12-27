@@ -159,26 +159,6 @@
         "assignee": "assigneeText",
         "dueDate": "due-date",
         "points": "story-points"
-      },
-      "several-tasks-changed": {
-        "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-        "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-        "redirect": "/p/task-all-work?spaceKey={spaceKey}",
-        "steps": [
-          {
-            "handler": "record.bulk",
-            "ids": "ids",
-            "choose": "bulkAction",
-            "actions": { "{change}": "{action}" },
-            "pass": { "{input}": "value" },
-            "label": { "recordType": "tasks.item", "field": "item-key" },
-            "result": {
-              "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-              "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-            },
-            "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
-          }
-        ]
       }
     },
     "menu": {
@@ -409,15 +389,7 @@
       "conditions": {
         "involved": { "$or": [{ "assigned-to": "$userEmployee" }, { "reporter": "$userEmployee" }, { "assigned-by-user": "$userId" }] },
         "owner": { "$or": [{ "reporter": "$userEmployee" }, { "assigned-by-user": "$userId" }] },
-        "lead": {
-          "exists": {
-            "model": "tasks.member",
-            "match": { "work-space": "work-space" },
-            "employee": "employee",
-            "where": { "role": "Lead", "is-active": true },
-            "activeEmployee": true
-          }
-        }
+        "lead": { "use": "tasks.lead-of-the-space" }
       },
       "gates": {
         "edit": {
@@ -692,8 +664,20 @@
             "showWhen": "row.canAssign == true",
             "label": { "en": "Assign", "fa": "تخصیص" }
           },
-          { "key": "comment", "url": "/f/tm-comment?id={id}", "showWhen": "row.canComment == true", "label": { "en": "Comment", "fa": "نظر" } },
-          { "key": "link", "url": "/f/tm-add-link?id={id}", "showWhen": "row.canLink == true", "label": { "en": "Link", "fa": "پیوند" } },
+          {
+            "key": "comment",
+            "url": "/f/tm-comment?id={id}",
+            "showWhen": "row.canComment == true",
+            "label": { "en": "Comment", "fa": "نظر" },
+            "group": { "en": "Files & comments", "fa": "فایل‌ها و نظرات" }
+          },
+          {
+            "key": "link",
+            "url": "/f/tm-add-link?id={id}",
+            "showWhen": "row.canLink == true",
+            "label": { "en": "Link", "fa": "پیوند" },
+            "group": { "en": "Links", "fa": "پیوندها" }
+          },
           {
             "key": "subtask",
             "url": "/f/tm-create-subtask?parentId={id}&workSpaceId={raw.workSpaceId}&typeId={raw.subtaskTypeId}&sprintId={raw.sprintId}",
@@ -1073,7 +1057,11 @@
       "tm-all-bulk-archive": {
         "title": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
-        "save": { "use": "several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" } },
+        "save": {
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "archive", "action": "tm-archive", "input": "archived" },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
@@ -1083,7 +1071,11 @@
       "tm-all-bulk-assign": {
         "title": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
-        "save": { "use": "several-tasks-changed", "with": { "change": "assign", "action": "tm-assign", "input": "assigneeEmployeeId" } },
+        "save": {
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "assign", "action": "tm-assign", "input": "assigneeEmployeeId" },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
@@ -1093,7 +1085,11 @@
       "tm-all-bulk-sprint": {
         "title": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
-        "save": { "use": "several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" } },
+        "save": {
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
@@ -1103,7 +1099,11 @@
       "tm-all-bulk-status": {
         "title": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
-        "save": { "use": "several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" } },
+        "save": {
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "status", "action": "tm-bulk-move", "input": "status" },
+          "redirect": "/p/task-all-work?spaceKey={spaceKey}"
+        },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },

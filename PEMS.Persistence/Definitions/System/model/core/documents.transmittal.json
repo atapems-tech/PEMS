@@ -126,21 +126,7 @@
         "buttons": [{ "key": "open", "url": "/p/transmittal-details?id={id}", "label": { "en": "View", "fa": "مشاهده" }, "method": null }],
         "buttonsWidth": 100,
         "args": { "id": "transmittals", "newUrl": "/f/transmittal-create", "newLabel": { "en": "New transmittal", "fa": "ترنسمیتال جدید" } },
-        "parts": {
-          "content": [
-            {
-              "id": "nav",
-              "settings": { "variant": "toolbar-strip" },
-              "blocks": [
-                { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-                { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-                { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-                { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
-              ]
-            },
-            { "id": "list", "list": "def:entity-list" }
-          ]
-        },
+        "parts": { "content": [{ "use": "documents.document-pages" }, { "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "transmittal-list",
           "title": { "fa": "ترنسمیتال‌ها", "en": "Transmittals" },

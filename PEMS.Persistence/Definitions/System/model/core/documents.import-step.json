@@ -54,34 +54,7 @@
             { "name": "key", "expression": "'import-' + text(row.id)" },
             { "name": "from", "expression": "row['from-status']", "texts": "documents.item.state" },
             { "name": "to", "expression": "row['to-status']", "texts": "documents.item.state" },
-            {
-              "name": "title",
-              "expression": "row.action",
-              "texts": {
-                "submit": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
-                "check": { "fa": "بررسی", "en": "Check" },
-                "idc-approve": { "fa": "پاسخ IDC", "en": "IDC answer" },
-                "idc-reject": { "fa": "مخالفت IDC", "en": "IDC objection" },
-                "approve": { "fa": "تأیید", "en": "Approve" },
-                "reject-check": { "fa": "رد", "en": "Reject" },
-                "reject-final": { "fa": "رد", "en": "Reject" },
-                "revise-check": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
-                "revise-final": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
-                "issue": { "fa": "صدور", "en": "Issue" },
-                "client-approve": { "fa": "تأیید کارفرما", "en": "Client approval" },
-                "client-return": { "fa": "نظر کارفرما", "en": "Client comments" },
-                "Start": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
-                "Approve": { "fa": "تأیید", "en": "Approve" },
-                "Reject": { "fa": "رد", "en": "Reject" },
-                "Issue": { "fa": "صدور", "en": "Issue" },
-                "Comment": { "fa": "نظر", "en": "Comment" },
-                "Complete": { "fa": "تکمیل", "en": "Complete" },
-                "AutoSkip": { "fa": "رد شدن خودکار", "en": "Skipped" },
-                "Return": { "fa": "بازگشت", "en": "Return" },
-                "Cancel": { "fa": "لغو", "en": "Cancel" },
-                "created": { "fa": "ایجاد", "en": "Created" }
-              }
-            },
+            { "name": "title", "expression": "row.action", "texts": { "use": "documents.step-words" } },
             { "name": "person", "expression": "isEmpty(trim(row.byName)) ? null : row.byName" },
             { "name": "when", "expression": "row['created-at']" }
           ]

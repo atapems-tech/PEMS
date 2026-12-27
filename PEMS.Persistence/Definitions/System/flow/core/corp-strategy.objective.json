@@ -13,44 +13,7 @@
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true },
       { "slug": "rejected", "title": { "fa": "ردشده", "en": "Rejected" }, "final": true, "aside": true }
     ],
-    "transitions": [
-      {
-        "slug": "approve-committee-review",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["committee-review"],
-        "to": "council-approval",
-        "action": "Approve",
-        "roles": ["CorpStrategy.Committee"],
-        "permission": "CorpStrategy.Approve"
-      },
-      {
-        "slug": "reject-committee-review",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["committee-review"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["CorpStrategy.Committee"],
-        "permission": "CorpStrategy.Approve"
-      },
-      {
-        "slug": "approve-council-approval",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["council-approval"],
-        "to": "completed",
-        "action": "Approve",
-        "roles": ["CorpStrategy.Council"],
-        "permission": "CorpStrategy.Approve"
-      },
-      {
-        "slug": "reject-council-approval",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["council-approval"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["CorpStrategy.Council"],
-        "permission": "CorpStrategy.Approve"
-      }
-    ],
+    "transitions": [{ "use": "corp-strategy.committee-then-council" }],
     "legacy": {
       "workflow": "corp-strategy-scorecard-approval",
       "module": "CorpStrategy",

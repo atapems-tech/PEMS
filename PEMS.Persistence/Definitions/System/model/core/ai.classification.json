@@ -278,18 +278,7 @@
               "handler": "record.update",
               "when": "values.applyVendor == 'true' and !isEmpty(trim(steps.c['vendor-name']))",
               "values": { "vendorName": "step:c.vendor-name", "id": "step:d.id" },
-              "parameters": {
-                "recordType": "documents.item",
-                "resolve": {
-                  "vendorId": {
-                    "from": "vendorName",
-                    "field": "vendor",
-                    "by": "Name",
-                    "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" } }
-                  }
-                },
-                "map": { "vendorId": "vendor" }
-              }
+              "parameters": { "recordType": "documents.item", "resolve": { "use": "vdr.vendor-by-name" }, "map": { "vendorId": "vendor" } }
             },
             {
               "handler": "record.update",

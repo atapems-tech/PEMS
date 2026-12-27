@@ -221,23 +221,7 @@
               { "name": "client-review-comment", "hidden": true }
             ],
             "permission": "EngineeringDocuments.View",
-            "where": {
-              "document": "param:id",
-              "is-active": true,
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-                    ]
-                  }
-                }
-              ]
-            },
+            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
             "sort": ["-id"],
             "lookups": {
               "createdBy": "created-by-employee.{first-name} {last-name}",
