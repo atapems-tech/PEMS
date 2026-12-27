@@ -205,6 +205,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
+  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "redirect": "/shop/order/{id}", "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
+  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one; without `submitLabel` the title is on the button, when the form saves nothing else.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
