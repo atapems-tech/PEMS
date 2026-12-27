@@ -132,6 +132,12 @@ class Model:
                      "optionsFrom": source + (".options" if "." in source else "-options") if source else None, "required": True if f.get("required") else None,
                      "maxLength": f.get("maxLength"), "min": f.get("min"), "max": f.get("max")}, {})
 
+    @property
+    def record_page(self) -> str | None:
+        """The page of one record: the first of the section `detail` (an entry under the key of the model is a screen)."""
+        return next((k for k, e in (self.payload.get("detail") or {}).items() if isinstance(e, dict) and "table" not in e
+            and not k.startswith(f"{self.record}.")), None)
+
     def filled(self, slug: str) -> str:
         """The name of the form field that fills a field of the model: a lookup is filled by an id."""
         return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")

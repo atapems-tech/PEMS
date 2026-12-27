@@ -119,7 +119,7 @@ def with_lines(m: Model, regions):
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of
     the definition when it differs."""
-    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m.record)
+    chosen, e = form_steps.record_of(e), form_steps.whole_form(e, m)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
