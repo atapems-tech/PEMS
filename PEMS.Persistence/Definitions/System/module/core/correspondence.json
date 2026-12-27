@@ -70,7 +70,7 @@
         "correspondence.tag"
       ],
       "flows": ["correspondence.letter"],
-      "screens": ["core.dcc", "core.letter-settings"]
+      "screens": ["correspondence.dcc"]
     },
     "permissions": {
       "correspondence-defaults": {

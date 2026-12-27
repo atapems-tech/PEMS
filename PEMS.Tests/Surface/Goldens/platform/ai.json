@@ -5659,6 +5659,9 @@
       "ai.chat-message-model-menu",
       "ai.confidence-setting-model-menu",
       "ai.file-model-menu",
+      "ai.insights-screen-menu",
+      "ai.knowledge-base-screen-menu",
+      "ai.relationship-explorer-screen-menu",
       "ai.routing-rule-model-menu",
       "ai.settings-model-menu"
     ],

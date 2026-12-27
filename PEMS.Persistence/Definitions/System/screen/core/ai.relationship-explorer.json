@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.relationship-explorer",
+  "key": "ai.relationship-explorer",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "payload": {
-    "screen": { "module": "core", "slug": "relationship-explorer" },
+    "screen": { "module": "ai", "slug": "relationship-explorer" },
     "shared": {
       "linked-columns": [
         { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },

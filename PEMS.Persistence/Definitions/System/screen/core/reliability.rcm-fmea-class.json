@@ -1,11 +1,11 @@
 {
   "kind": "screen",
-  "key": "core.rcm-fmea-class",
+  "key": "reliability.rcm-fmea-class",
   "appKey": "core",
   "version": 1,
   "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "payload": {
-    "screen": { "module": "core", "slug": "rcm-fmea-class" },
+    "screen": { "module": "reliability", "slug": "rcm-fmea-class" },
     "pages": {
       "rcm-fmea-class": {
         "parts": {

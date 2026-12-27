@@ -7192,6 +7192,7 @@
   "appliers": {},
   "definitions": {
     "menu": [
+      "correspondence.dcc-screen-menu",
       "correspondence.letter-model-menu",
       "correspondence.settings-model-menu"
     ],

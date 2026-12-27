@@ -9480,7 +9480,6 @@
   "appliers": {},
   "definitions": {
     "menu": [
-      "core.ai-insights-screen-menu",
       "core.audit-log-model-menu",
       "core.authorization-audit-model-menu",
       "core.avl-entry-model-menu",
@@ -9489,7 +9488,6 @@
       "core.cmms-readiness-screen-menu",
       "core.component-catalog-screen-menu",
       "core.database-update-screen-menu",
-      "core.dcc-screen-menu",
       "core.definition-kinds-screen-menu",
       "core.definition-studio-screen-menu",
       "core.definition-workbench-screen-menu",
@@ -9501,7 +9499,6 @@
       "core.import-center-screen-menu",
       "core.inventory-master-data-screen-menu",
       "core.inventory-screen-menu",
-      "core.knowledge-base-screen-menu",
       "core.kpi-screen-menu",
       "core.license-screen-menu",
       "core.maintenance-master-data-screen-menu",
@@ -9518,9 +9515,6 @@
       "core.purchase-order-model-menu",
       "core.qc-screen-menu",
       "core.quick-setup-screen-menu",
-      "core.rcm-fmea-screen-menu",
-      "core.relationship-explorer-screen-menu",
-      "core.reliability-dashboard-screen-menu",
       "core.role-model-menu",
       "core.settings-screen-menu",
       "core.shared-platform-screen-menu",

@@ -221,7 +221,7 @@
         "reliability.settings"
       ],
       "flows": ["reliability.criticality-assessment", "reliability.fmea-analysis", "reliability.rcm-analysis", "reliability.rcm-decision"],
-      "screens": ["core.rcm-fmea", "core.rcm-fmea-class", "core.reliability-dashboard"]
+      "screens": ["reliability.rcm-fmea", "reliability.rcm-fmea-class", "reliability.dashboard"]
     },
     "access": {
       "functions-of-an-asset": {

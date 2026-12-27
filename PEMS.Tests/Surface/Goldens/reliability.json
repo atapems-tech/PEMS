@@ -19637,6 +19637,8 @@
     ],
     "menu": [
       "reliability.criticality-assessment-model-menu",
+      "reliability.dashboard-screen-menu",
+      "reliability.rcm-fmea-screen-menu",
       "reliability.settings-model-menu"
     ],
     "model": [

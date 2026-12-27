@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.knowledge-base",
+  "key": "ai.knowledge-base",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Knowledge base semantic search", "fa": "جستجوی معنایی پایگاه دانش" },
   "description": { "en": "Semantic search over the AI summaries of the system", "fa": "جستجوی معنایی روی خلاصه‌های هوش مصنوعی سیستم" },
   "payload": {
-    "screen": { "module": "core", "slug": "knowledge-base" },
+    "screen": { "module": "ai", "slug": "knowledge-base" },
     "menu": {
       "in": "sec.ai",
       "order": 20,
