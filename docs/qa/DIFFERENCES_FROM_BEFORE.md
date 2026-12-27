@@ -707,3 +707,10 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | LM1 | Improvement | A link to a cause of a failure mode showed no name when the cause was switched off | It shows the name | Causes of failure modes |
 | LM2 | Limitation | A list of all fields a table has could be shown through a lookup, also fields no model names | A lookup shows the fields of its model; stored definitions of a customer are read as before | Lookups changed in the database |
 | LM3 | Limitation | Inputs no definition used could be written: sheet name as a value of an import, import without a review, a portrait PDF list, a phase known by the start of a stage name | They are gone; the check of a definition names them | Definitions changed in the database |
+
+## Definitions of the basics, simple and easy to edit (SCRUM-1472)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| BS1 | Improvement | The page of the dashboard widgets still opened, without its rows, when an administrator had switched the module Workspace off | It belongs to the widgets of that module and is switched off with it. With the module on, which is how it is delivered, nothing changes | Customize dashboard |
+| BS2 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |
