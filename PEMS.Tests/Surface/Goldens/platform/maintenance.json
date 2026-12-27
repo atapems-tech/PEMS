@@ -4921,95 +4921,6 @@
         "fa": "گروه‌های تعمیراتی"
       }
     },
-    "/p/maintenance-groups-details": {
-      "key": "maintenance-groups-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/maintenance-groups"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/maintenance-groups/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "code",
-            "name",
-            "discipline",
-            "description",
-            "isActive"
-          ],
-          "fields": {
-            "code": {
-              "key": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              }
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "discipline": {
-              "key": "discipline",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              }
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Maintenance groups details",
-        "fa": "جزئیات گروه‌های تعمیراتی"
-      }
-    },
     "/p/maintenance-master-data": {
       "key": "maintenance-master-data",
       "kind": "page",
@@ -11962,7 +11873,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12009,11 +11919,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -12150,7 +12055,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12197,11 +12101,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -12338,7 +12237,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12385,11 +12283,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -12526,7 +12419,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12573,11 +12465,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -12714,7 +12601,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12761,11 +12647,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -12902,7 +12783,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -12949,11 +12829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -13090,7 +12965,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -13137,11 +13011,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -13278,7 +13147,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -13325,11 +13193,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -13466,7 +13329,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -13513,11 +13375,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -13654,7 +13511,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -13701,11 +13557,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -13842,7 +13693,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -13889,11 +13739,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -14030,7 +13875,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -14077,11 +13921,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -14218,7 +14057,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -14265,11 +14103,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -14411,7 +14244,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -14475,11 +14307,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -14616,7 +14443,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -14663,11 +14489,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -14827,7 +14648,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
@@ -14895,11 +14715,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-master-data": {
           "g-activities": {
@@ -15136,7 +14951,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
@@ -15204,11 +15018,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-master-data": {
           "g-activities": {
@@ -15422,7 +15231,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -15469,11 +15277,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -15610,7 +15413,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -15657,11 +15459,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -15798,7 +15595,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -15845,11 +15641,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -15986,7 +15777,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16033,11 +15823,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -16174,7 +15959,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16221,11 +16005,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -16362,7 +16141,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16409,11 +16187,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -16550,7 +16323,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16597,11 +16369,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -16738,7 +16505,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16785,11 +16551,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -16926,7 +16687,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -16973,11 +16733,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -17114,7 +16869,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -17161,11 +16915,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -17302,7 +17051,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -17349,11 +17097,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -17490,7 +17233,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -17537,11 +17279,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -17678,7 +17415,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -17725,11 +17461,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -17866,7 +17597,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -17913,11 +17643,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18054,7 +17779,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -18101,11 +17825,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18242,7 +17961,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -18289,11 +18007,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18430,7 +18143,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -18477,11 +18189,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18618,7 +18325,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -18665,11 +18371,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18806,7 +18507,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -18853,11 +18553,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -18999,7 +18694,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -19063,11 +18757,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -19209,7 +18898,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -19273,11 +18961,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -19419,7 +19102,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -19483,11 +19165,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -19629,7 +19306,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -19693,11 +19369,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -19839,7 +19510,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -19903,11 +19573,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -20049,7 +19714,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -20113,11 +19777,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -20277,7 +19936,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
@@ -20345,11 +20003,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-master-data": {
           "g-activities": {
@@ -20563,7 +20216,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -20610,11 +20262,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -20751,7 +20398,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -20798,11 +20444,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -20944,7 +20585,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21008,11 +20648,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -21149,7 +20784,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21196,11 +20830,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -21337,7 +20966,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21384,11 +21012,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -21525,7 +21148,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21572,11 +21194,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -21713,7 +21330,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21760,11 +21376,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -21901,7 +21512,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -21948,11 +21558,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -22089,7 +21694,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -22136,11 +21740,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -22277,7 +21876,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -22324,11 +21922,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -22465,7 +22058,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -22512,11 +22104,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -22653,7 +22240,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -22700,11 +22286,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -22841,7 +22422,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -22888,11 +22468,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23029,7 +22604,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -23076,11 +22650,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23217,7 +22786,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -23264,11 +22832,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23405,7 +22968,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -23452,11 +23014,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23593,7 +23150,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -23640,11 +23196,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23781,7 +23332,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -23828,11 +23378,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -23969,7 +23514,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24016,11 +23560,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -24157,7 +23696,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24204,11 +23742,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -24345,7 +23878,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24392,11 +23924,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -24533,7 +24060,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24580,11 +24106,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -24721,7 +24242,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24768,11 +24288,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -24909,7 +24424,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -24956,11 +24470,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -25097,7 +24606,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -25144,11 +24652,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -25285,7 +24788,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -25332,11 +24834,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -25473,7 +24970,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -25520,11 +25016,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -25661,7 +25152,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -25708,11 +25198,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -25849,7 +25334,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -25896,11 +25380,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26037,7 +25516,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -26084,11 +25562,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26225,7 +25698,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -26272,11 +25744,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26413,7 +25880,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -26460,11 +25926,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26601,7 +26062,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -26648,11 +26108,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26789,7 +26244,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -26836,11 +26290,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -26977,7 +26426,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -27024,11 +26472,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -27165,7 +26608,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -27212,11 +26654,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -27376,7 +26813,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
@@ -27444,11 +26880,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-master-data": {
           "g-activities": {
@@ -27670,7 +27101,6 @@
         "/p/maintenance-backlog": true,
         "/p/maintenance-calendar": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-master-data": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance-plans": true,
@@ -27738,11 +27168,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-master-data": {
           "g-activities": {
@@ -27956,7 +27381,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -28003,11 +27427,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {
@@ -28144,7 +27563,6 @@
         "/maintenance/strategy-type/{id}": true,
         "/maintenance/strategy/{id}": true,
         "/p/maintenance-groups": true,
-        "/p/maintenance-groups-details": true,
         "/p/maintenance-plan-assignments": true,
         "/p/maintenance.activity": true,
         "/p/maintenance.activity._detail": true,
@@ -28191,11 +27609,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/maintenance-groups-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/maintenance-plan-assignments": {
           "grid": {

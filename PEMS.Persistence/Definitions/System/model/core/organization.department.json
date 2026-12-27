@@ -162,30 +162,6 @@
         "fields": [{ "name": "file", "label": { "en": "Spreadsheet", "fa": "صفحه‌گسترده" }, "kind": "file", "required": true }],
         "columns": 1
       }
-    },
-    "detail": {
-      "departments-details": {
-        "title": { "en": "Departments details", "fa": "جزئیات دپارتمان‌ها" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "departments-record",
-          "url": "/d/departments-grid",
-          "idField": "departmentId",
-          "fields": [
-            "code",
-            "name",
-            { "key": "description", "wide": true },
-            { "key": "employees", "label": { "en": "Active employees", "fa": "کارکنان فعال" }, "type": "number" },
-            { "key": "isActive", "type": "bool" }
-          ],
-          "backUrl": "/p/departments",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/departments",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
     }
   }
 }

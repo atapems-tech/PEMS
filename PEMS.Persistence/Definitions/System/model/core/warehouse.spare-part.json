@@ -184,34 +184,6 @@
         ]
       }
     },
-    "detail": {
-      "spare-parts-details": {
-        "title": { "en": "Spare parts details", "fa": "جزئیات قطعات یدکی" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "spare-parts-record",
-          "url": "/d/spare-parts-grid",
-          "idField": "sparePartId",
-          "fields": [
-            { "key": "partNumber", "label": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
-            "partName",
-            "manufacturer",
-            "model",
-            "unit",
-            { "key": "quantityOnHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
-            { "key": "minStockLevel", "label": { "en": "Minimum", "fa": "حداقل" }, "type": "number" },
-            { "key": "reorderPoint", "label": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "type": "number" },
-            { "key": "storageLocation", "label": { "en": "Location", "fa": "محل نگهداری" } }
-          ],
-          "backUrl": "/p/spare-parts",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/spare-parts",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
-    },
     "search": {
       "type": "SparePart",
       "title": { "en": "Spare parts", "fa": "قطعات یدکی" },

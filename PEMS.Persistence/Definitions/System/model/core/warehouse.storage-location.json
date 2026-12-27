@@ -127,24 +127,6 @@
           { "field": "parent-location", "optionsFrom": "storage-locations-parent-location-id-options" }
         ]
       }
-    },
-    "detail": {
-      "storage-locations-details": {
-        "title": { "en": "Storage locations details", "fa": "جزئیات محل‌های نگهداری" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
-        "template": "entity-details",
-        "route": null,
-        "args": {
-          "id": "storage-locations-record",
-          "url": "/d/storage-locations-grid",
-          "idField": "storageLocationId",
-          "fields": ["code", "name", "warehouse", "parent", { "key": "isActive", "type": "bool" }],
-          "backUrl": "/p/storage-locations",
-          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
-          "editUrl": "/f/storage-locations",
-          "editLabel": { "en": "Edit", "fa": "ویرایش" }
-        }
-      }
     }
   }
 }
