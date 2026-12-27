@@ -22,14 +22,7 @@
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      {
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "slug": "author-employee",
-        "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" }
-      },
+      { "type": "lookup", "use": "tasks.person", "slug": "author-employee", "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" } },
       { "slug": "author-user", "type": "number", "title": { "fa": "نویسنده (کاربر)", "en": "Author (user)" } },
       { "slug": "author-name", "title": { "fa": "نویسنده", "en": "Author" }, "maxLength": 200 },
       { "slug": "body", "title": { "fa": "نظر", "en": "Comment" }, "multiline": true, "required": true, "maxLength": 4000 },

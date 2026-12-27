@@ -177,15 +177,7 @@
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته‌شده", "en": "Closed" } }
         ]
       },
-      {
-        "slug": "document-kind",
-        "title": { "fa": "گونه مدرک", "en": "Document kind" },
-        "maxLength": 50,
-        "choices": [
-          { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
-          { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
-        ]
-      },
+      { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
       { "slug": "document-no", "title": { "fa": "شماره در رجیستر مدارک", "en": "Number in the document register" }, "maxLength": 200 },
       { "slug": "title", "maxLength": 1000 },
       { "slug": "document-type", "title": { "fa": "نوع در رجیستر مدارک", "en": "Type in the document register" }, "maxLength": 100 },

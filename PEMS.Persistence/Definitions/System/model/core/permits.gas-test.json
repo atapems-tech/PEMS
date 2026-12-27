@@ -27,16 +27,7 @@
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
       { "slug": "location", "title": { "fa": "محل تست", "en": "Location" }, "required": true },
       { "slug": "tested-at", "type": "datetime", "title": { "fa": "زمان تست", "en": "Tested at" }, "required": true },
-      {
-        "slug": "tester",
-        "type": "lookup",
-        "title": { "fa": "تست‌کننده", "en": "Tester" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "default": "$employee"
-      },
+      { "slug": "tester", "type": "lookup", "title": { "fa": "تست‌کننده", "en": "Tester" }, "use": "tasks.person", "required": true, "default": "$employee" },
       { "slug": "instrument-tag", "title": { "fa": "شماره دستگاه", "en": "Instrument tag" } },
       { "slug": "instrument-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون دستگاه", "en": "Instrument calibration due" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },

@@ -68,16 +68,7 @@
         ]
       },
       { "slug": "target-module", "title": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "maxLength": 50 },
-      {
-        "slug": "review-status",
-        "maxLength": 20,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": [{ "use": "ai.review-states" }] },
       { "slug": "reviewed-by", "type": "number", "title": { "en": "Reviewed by (user id)", "fa": "بررسی‌کننده (شناسه کاربر)" } },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],

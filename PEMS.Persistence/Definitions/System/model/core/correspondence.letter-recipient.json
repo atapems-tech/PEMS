@@ -29,7 +29,7 @@
           { "slug": "bcc", "value": "Bcc", "title": { "fa": "رونوشت مخفی", "en": "Bcc" } }
         ]
       },
-      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "external-name", "title": { "fa": "نام بیرونی", "en": "External name" }, "maxLength": 200 },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },

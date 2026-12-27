@@ -657,17 +657,7 @@
           { "slug": "highly-confidential", "value": "HighlyConfidential", "title": { "fa": "بسیار محرمانه", "en": "Highly confidential" } }
         ]
       },
-      {
-        "slug": "priority",
-        "maxLength": 50,
-        "default": "Normal",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
-          { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
-        ]
-      },
+      { "slug": "priority", "maxLength": 50, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },
       { "slug": "sender", "maxLength": 200 },
       { "slug": "receiver", "title": { "fa": "گیرنده", "en": "Receiver" }, "maxLength": 200 },
       {

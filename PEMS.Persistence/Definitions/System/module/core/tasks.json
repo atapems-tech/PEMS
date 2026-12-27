@@ -38,7 +38,14 @@
             "values": { "ids": "field:ids", "bulkAction": "literal:{change}", "value": "field:value" }
           }
         ]
-      }
+      },
+      "priorities": [
+        { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+        { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
+        { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+        { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
+      ],
+      "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" }
     },
     "contents": {
       "models": [

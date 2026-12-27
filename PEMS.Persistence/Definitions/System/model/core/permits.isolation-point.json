@@ -74,32 +74,11 @@
       { "slug": "lock-number", "title": { "fa": "شماره قفل", "en": "Lock number" } },
       { "slug": "tag-number", "title": { "fa": "شماره تگ", "en": "Tag number" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-      {
-        "slug": "isolated-by",
-        "type": "lookup",
-        "title": { "fa": "ایزوله‌کننده", "en": "Isolated by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "isolated-by", "type": "lookup", "title": { "fa": "ایزوله‌کننده", "en": "Isolated by" }, "use": "tasks.person" },
       { "slug": "isolated-date", "type": "datetime", "title": { "fa": "تاریخ ایزوله", "en": "Isolated on" } },
-      {
-        "slug": "verified-by",
-        "type": "lookup",
-        "title": { "fa": "تأییدکننده", "en": "Verified by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "verified-by", "type": "lookup", "title": { "fa": "تأییدکننده", "en": "Verified by" }, "use": "tasks.person" },
       { "slug": "verified-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Verified on" } },
-      {
-        "slug": "deisolated-by",
-        "type": "lookup",
-        "title": { "fa": "بردارنده‌ی ایزوله", "en": "De-isolated by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "deisolated-by", "type": "lookup", "title": { "fa": "بردارنده‌ی ایزوله", "en": "De-isolated by" }, "use": "tasks.person" },
       { "slug": "deisolated-date", "type": "datetime", "title": { "fa": "تاریخ برداشتن ایزوله", "en": "De-isolated on" } }
     ],
     "access": {

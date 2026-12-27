@@ -37,14 +37,7 @@
       { "slug": "organization", "title": { "fa": "سازمان", "en": "Organization" }, "maxLength": 300 },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیازمند پاسخ", "en": "Response required" }, "default": false },
       { "slug": "acknowledged-at", "type": "datetime", "title": { "fa": "تایید دریافت", "en": "Acknowledged" } },
-      {
-        "slug": "acknowledged-by",
-        "type": "lookup",
-        "title": { "fa": "تاییدکننده", "en": "Acknowledged by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "acknowledged-by", "type": "lookup", "title": { "fa": "تاییدکننده", "en": "Acknowledged by" }, "use": "tasks.person" },
       { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
     ],
     "access": {

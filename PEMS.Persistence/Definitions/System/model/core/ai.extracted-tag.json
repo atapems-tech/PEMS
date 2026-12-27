@@ -31,14 +31,7 @@
       { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
       { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
-      {
-        "slug": "reviewed-by",
-        "type": "lookup",
-        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewed-by", "type": "lookup", "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
     "list": {

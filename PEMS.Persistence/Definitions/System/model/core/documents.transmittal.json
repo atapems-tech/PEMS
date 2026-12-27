@@ -51,28 +51,14 @@
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "transmittal-date", "type": "datetime", "title": { "fa": "تاریخ ترنسمیتال", "en": "Transmittal date" } },
       { "slug": "sent-date", "type": "datetime", "title": { "fa": "تاریخ ارسال", "en": "Sent" } },
-      {
-        "slug": "sent-by",
-        "type": "lookup",
-        "title": { "fa": "ارسال‌کننده", "en": "Sent by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "sent-by", "type": "lookup", "title": { "fa": "ارسال‌کننده", "en": "Sent by" }, "use": "tasks.person" },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیاز به پاسخ", "en": "Response required" }, "default": false },
       { "slug": "response-due-date", "type": "datetime", "title": { "fa": "سررسید پاسخ", "en": "Response due" } },
       { "slug": "response-received-date", "type": "datetime", "title": { "fa": "دریافت پاسخ", "en": "Response received" } },
       { "slug": "response-note", "title": { "fa": "یادداشت پاسخ", "en": "Response note" }, "multiline": true },
       { "slug": "cancelled-date", "type": "datetime", "title": { "fa": "تاریخ لغو", "en": "Cancelled" } },
       { "slug": "cancelled-reason", "title": { "fa": "دلیل لغو", "en": "Cancel reason" }, "multiline": true },
-      {
-        "slug": "cancelled-by",
-        "type": "lookup",
-        "title": { "fa": "لغوکننده", "en": "Cancelled by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "cancelled-by", "type": "lookup", "title": { "fa": "لغوکننده", "en": "Cancelled by" }, "use": "tasks.person" },
       { "slug": "supersedes", "type": "lookup", "title": { "fa": "صدور مجدد از", "en": "Reissued from" }, "target": "documents.transmittal" }
     ],
     "rules": { "unique": [{ "fields": ["transmittal-no"], "message": { "fa": "این کد ترنسمیتال از قبل وجود دارد.", "en": "This transmittal code already exists." } }] },

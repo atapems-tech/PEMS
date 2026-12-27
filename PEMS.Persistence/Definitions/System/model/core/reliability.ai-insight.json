@@ -69,17 +69,7 @@
       { "slug": "facts", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
       { "slug": "model-name", "maxLength": 200 },
       { "precision": 9, "scale": 4, "slug": "confidence", "type": "decimal" },
-      {
-        "slug": "status",
-        "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
-        "maxLength": 30,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "default": "Draft", "choices": [{ "use": "ai.review-states" }] },
       { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },

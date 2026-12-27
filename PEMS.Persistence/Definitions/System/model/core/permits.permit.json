@@ -194,21 +194,12 @@
         "slug": "requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌دهنده", "en": "Requested by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
+        "use": "tasks.person",
         "required": true,
         "default": "$employee"
       },
-      { "slug": "issuer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
-      {
-        "slug": "receiver",
-        "type": "lookup",
-        "title": { "fa": "گیرنده", "en": "Receiver" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "issuer", "type": "lookup", "use": "tasks.person" },
+      { "slug": "receiver", "type": "lookup", "title": { "fa": "گیرنده", "en": "Receiver" }, "use": "tasks.person" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       {
         "slug": "priority",

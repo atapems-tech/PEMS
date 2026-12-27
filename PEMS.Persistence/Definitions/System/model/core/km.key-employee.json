@@ -59,11 +59,7 @@
         "required": true,
         "maxLength": 40,
         "twin": "transfer-status-fa",
-        "choices": [
-          { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
-          { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
-          { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
-        ]
+        "choices": [{ "use": "km.steps-of-work" }]
       },
       {
         "slug": "transfer-status-fa",

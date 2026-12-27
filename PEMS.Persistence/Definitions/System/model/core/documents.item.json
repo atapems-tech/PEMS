@@ -176,6 +176,12 @@
         "Revision": { "fa": "ویرایش", "en": "Revision" },
         "Approved": { "fa": "تأییدشده", "en": "Approved" },
         "KnowledgeBase": { "fa": "پایگاه دانش", "en": "Knowledge base" }
+      },
+      "answers": {
+        "Approve": { "en": "Approved", "fa": "تأیید" },
+        "Comment": { "en": "Commented", "fa": "نظر" },
+        "Reject": { "en": "Rejected", "fa": "رد" },
+        "Return": { "en": "Returned", "fa": "بازگشت" }
       }
     },
     "menu": {
@@ -393,15 +399,7 @@
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
       { "slug": "frozen-date", "type": "datetime", "title": { "fa": "تاریخ انجماد", "en": "Frozen on" } },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
-      {
-        "slug": "document-kind",
-        "title": { "fa": "گونه مدرک", "en": "Document kind" },
-        "maxLength": 50,
-        "choices": [
-          { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
-          { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
-        ]
-      },
+      { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50, "choices": [{ "use": "documents.kinds" }] },
       { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
       {
         "slug": "related-mr",
@@ -415,53 +413,18 @@
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no", "labelWith": "model" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approval date", "fa": "تاریخ تأیید" } },
-      {
-        "slug": "frozen-by",
-        "type": "lookup",
-        "title": { "en": "Frozen by", "fa": "منجمدکننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "frozen-by", "type": "lookup", "title": { "en": "Frozen by", "fa": "منجمدکننده" }, "use": "tasks.person" },
       { "slug": "freeze-reason", "title": { "en": "Freeze reason", "fa": "دلیل انجماد" } },
       { "slug": "unfrozen-date", "type": "datetime", "title": { "en": "Unfrozen on", "fa": "تاریخ رفع انجماد" } },
-      {
-        "slug": "unfrozen-by",
-        "type": "lookup",
-        "title": { "en": "Unfrozen by", "fa": "رفع‌کننده‌ی انجماد" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "unfrozen-by", "type": "lookup", "title": { "en": "Unfrozen by", "fa": "رفع‌کننده‌ی انجماد" }, "use": "tasks.person" },
       { "slug": "unfreeze-reason", "title": { "en": "Unfreeze reason", "fa": "دلیل رفع انجماد" } },
       { "slug": "prepared-by-name" },
-      {
-        "slug": "prepared-by",
-        "type": "lookup",
-        "title": { "en": "Prepared by (employee)", "fa": "تهیه‌کننده (کارمند)" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "prepared-by", "type": "lookup", "title": { "en": "Prepared by (employee)", "fa": "تهیه‌کننده (کارمند)" }, "use": "tasks.person" },
       { "slug": "checked-by-name", "title": { "en": "Checked by", "fa": "بررسی‌کننده" } },
-      {
-        "slug": "checked-by",
-        "type": "lookup",
-        "title": { "en": "Checked by (employee)", "fa": "بررسی‌کننده (کارمند)" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "checked-by", "type": "lookup", "title": { "en": "Checked by (employee)", "fa": "بررسی‌کننده (کارمند)" }, "use": "tasks.person" },
       { "slug": "checked-date", "type": "datetime", "title": { "en": "Checked on", "fa": "تاریخ بررسی" } },
       { "slug": "approved-by-name" },
-      {
-        "slug": "approved-by",
-        "type": "lookup",
-        "title": { "en": "Approved by (employee)", "fa": "تأییدکننده (کارمند)" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "approved-by", "type": "lookup", "title": { "en": "Approved by (employee)", "fa": "تأییدکننده (کارمند)" }, "use": "tasks.person" },
       {
         "slug": "client-status",
         "title": { "en": "Client response", "fa": "پاسخ کارفرما" },
@@ -3753,12 +3716,7 @@
                     "returns": "row.transition in ['revise-check', 'revise-final', 'client-return']"
                   },
                   "expression": "row.legacy == true ? row.action : let.approves ? 'Approve' : let.rejects ? 'Reject' : let.returns ? 'Return' : null",
-                  "texts": {
-                    "Approve": { "en": "Approved", "fa": "تأیید" },
-                    "Comment": { "en": "Commented", "fa": "نظر" },
-                    "Reject": { "en": "Rejected", "fa": "رد" },
-                    "Return": { "en": "Returned", "fa": "بازگشت" }
-                  }
+                  "texts": { "use": "answers" }
                 }
               ]
             }
@@ -3783,16 +3741,7 @@
               "computed": [
                 { "name": "answeredAt", "expression": "localTime(row['when'])" },
                 { "name": "title", "expression": "'answer'", "texts": { "answer": { "en": "IDC answer", "fa": "پاسخ IDC" } } },
-                {
-                  "name": "answer",
-                  "expression": "row.decision",
-                  "texts": {
-                    "Approve": { "en": "Approved", "fa": "تأیید" },
-                    "Comment": { "en": "Commented", "fa": "نظر" },
-                    "Reject": { "en": "Rejected", "fa": "رد" },
-                    "Return": { "en": "Returned", "fa": "بازگشت" }
-                  }
-                },
+                { "name": "answer", "expression": "row.decision", "texts": { "use": "answers" } },
                 { "name": "tone", "expression": "row.decision == 'Reject' ? 'danger' : row.decision == 'Comment' ? 'warning' : 'success'" }
               ]
             }

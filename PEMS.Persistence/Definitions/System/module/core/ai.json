@@ -39,7 +39,12 @@
         "vendorName": "vendorName",
         "relatedMRNumber": "relatedMRNumber",
         "documentNo": "documentNo"
-      }
+      },
+      "review-states": [
+        { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
+        { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+        { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
+      ]
     },
     "permissions": {
       "ai-defaults": {

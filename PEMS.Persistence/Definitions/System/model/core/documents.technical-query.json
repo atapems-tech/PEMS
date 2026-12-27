@@ -88,18 +88,7 @@
           { "slug": "closed", "value": "Closed", "title": { "fa": "بسته", "en": "Closed" } }
         ]
       },
-      {
-        "slug": "priority",
-        "maxLength": 20,
-        "required": true,
-        "default": "Normal",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
-          { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
-        ]
-      },
+      { "slug": "priority", "maxLength": 20, "required": true, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "related-document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model" },
       { "slug": "raised-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model", "default": "$employee" },

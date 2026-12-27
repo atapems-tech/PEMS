@@ -25,7 +25,7 @@
       { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
       { "slug": "action", "maxLength": 50 },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
-      { "slug": "by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" }
+      { "slug": "by", "type": "lookup", "use": "tasks.person" }
     ],
     "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] } },
     "sources": {

@@ -84,15 +84,7 @@
       { "slug": "file-path", "title": { "en": "Path", "fa": "مسیر" } },
       { "slug": "file-size", "type": "number", "title": { "en": "Size", "fa": "اندازه" } },
       { "slug": "mime-type", "title": { "en": "File type", "fa": "نوع فایل" }, "maxLength": 200 },
-      {
-        "slug": "uploaded-by",
-        "type": "lookup",
-        "title": { "en": "Uploaded by", "fa": "بارگذارنده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "uploaded-by", "type": "lookup", "title": { "en": "Uploaded by", "fa": "بارگذارنده" }, "use": "tasks.person", "default": "$employee" },
       {
         "slug": "intake-stage",
         "title": { "en": "Intake stage", "fa": "مرحله‌ی دریافت" },

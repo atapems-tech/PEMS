@@ -218,28 +218,11 @@
     "fields": [
       { "slug": "title", "maxLength": 300, "required": true },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
-      {
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "slug": "assigned-to",
-        "title": { "fa": "مسئول", "en": "Assignee" }
-      },
+      { "type": "lookup", "use": "tasks.person", "slug": "assigned-to", "title": { "fa": "مسئول", "en": "Assignee" } },
       { "slug": "assigned-by-user", "type": "number", "title": { "fa": "محول‌کننده (کاربر)", "en": "Assigned by (user)" } },
       { "slug": "assigned-by-name", "title": { "fa": "محول‌کننده", "en": "Assigned by" }, "maxLength": 256 },
       { "slug": "due-date", "type": "date" },
-      {
-        "slug": "priority",
-        "maxLength": 20,
-        "default": "Normal",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "normal", "value": "Normal", "title": { "fa": "عادی", "en": "Normal" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
-          { "slug": "urgent", "value": "Urgent", "title": { "fa": "فوری", "en": "Urgent" } }
-        ]
-      },
+      { "slug": "priority", "maxLength": 20, "default": "Normal", "choices": [{ "use": "tasks.priorities" }] },
       { "slug": "status", "type": "status" },
       {
         "slug": "related-type",
@@ -257,14 +240,7 @@
       { "slug": "item-key", "title": { "fa": "کلید", "en": "Key" }, "maxLength": 30 },
       { "slug": "type", "type": "lookup", "target": "tasks.type" },
       { "slug": "work-item-status", "type": "lookup", "title": { "fa": "وضعیت", "en": "Status" }, "target": "tasks.status" },
-      {
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "slug": "reporter",
-        "title": { "fa": "گزارش‌دهنده", "en": "Reporter" }
-      },
+      { "type": "lookup", "use": "tasks.person", "slug": "reporter", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
       { "slug": "start-date", "type": "date" },
       { "slug": "parent", "type": "lookup", "title": { "fa": "وظیفه‌ی والد", "en": "Parent task" }, "target": "tasks.item", "tree": true, "maxDepth": 50 },
       { "slug": "sprint", "type": "lookup", "title": { "fa": "اسپرینت", "en": "Sprint" }, "target": "tasks.sprint" },

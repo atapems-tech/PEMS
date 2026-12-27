@@ -31,7 +31,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "instructions", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },

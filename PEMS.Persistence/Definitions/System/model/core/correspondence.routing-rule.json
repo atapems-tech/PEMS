@@ -61,14 +61,7 @@
       { "slug": "subject-contains", "title": { "fa": "موضوع شامل", "en": "Subject contains" }, "maxLength": 120, "normalize": ["trim", "emptyNull", { "cut": 120 }] },
       { "slug": "apply-tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag" },
       { "slug": "star", "type": "bool", "title": { "fa": "ستاره", "en": "Star" }, "default": false },
-      {
-        "slug": "refer-to",
-        "type": "lookup",
-        "title": { "fa": "ارجاع به", "en": "Refer to" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "refer-to", "type": "lookup", "title": { "fa": "ارجاع به", "en": "Refer to" }, "use": "tasks.person" },
       { "slug": "instruction", "title": { "fa": "دستور ارجاع", "en": "Referral instruction" }, "maxLength": 300, "normalize": ["trim", "emptyNull", { "cut": 300 }] },
       { "slug": "match-count", "type": "number", "title": { "fa": "تعداد تطبیق", "en": "Matches" }, "default": 0 },
       { "slug": "last-matched", "type": "datetime", "title": { "fa": "آخرین تطبیق", "en": "Last match" } }

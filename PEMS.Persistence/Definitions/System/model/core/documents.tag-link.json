@@ -23,16 +23,7 @@
       { "slug": "document", "type": "number" },
       { "slug": "tag", "type": "lookup", "target": "assets.equipment-tag" },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
-      {
-        "slug": "review-status",
-        "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
-        "maxLength": 30,
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "choices": [{ "use": "ai.review-states" }] },
       { "slug": "confidence", "type": "decimal" }
     ],
     "list": {

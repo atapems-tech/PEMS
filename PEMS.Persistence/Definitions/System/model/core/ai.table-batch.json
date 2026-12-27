@@ -36,15 +36,7 @@
       { "slug": "file-name", "title": { "en": "File name", "fa": "نام فایل" } },
       { "slug": "method", "default": "Deterministic" },
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" }, "default": 0 },
-      {
-        "slug": "staged-by",
-        "type": "lookup",
-        "title": { "en": "Staged by", "fa": "ثبت‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "default": "$employee"
-      }
+      { "slug": "staged-by", "type": "lookup", "title": { "en": "Staged by", "fa": "ثبت‌کننده" }, "use": "tasks.person", "default": "$employee" }
     ],
     "form": {
       "table-extraction-bulk-confirm": {

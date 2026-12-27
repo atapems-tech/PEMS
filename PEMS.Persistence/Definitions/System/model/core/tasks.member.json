@@ -23,9 +23,7 @@
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
       {
         "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
+        "use": "tasks.person",
         "slug": "employee",
         "required": true,
         "mustExist": { "where": { "is-active": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }

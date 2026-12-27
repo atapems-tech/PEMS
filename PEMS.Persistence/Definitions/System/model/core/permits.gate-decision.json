@@ -19,15 +19,7 @@
     },
     "fields": [
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
-      {
-        "slug": "actor",
-        "type": "lookup",
-        "title": { "fa": "اقدام‌کننده", "en": "Actor" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "default": "$employee"
-      },
+      { "slug": "actor", "type": "lookup", "title": { "fa": "اقدام‌کننده", "en": "Actor" }, "use": "tasks.person", "default": "$employee" },
       { "slug": "from-status" },
       { "slug": "to-status" },
       {

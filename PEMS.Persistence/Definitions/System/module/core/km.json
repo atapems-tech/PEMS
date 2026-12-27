@@ -1204,6 +1204,13 @@
         "order": "title",
         "where": { "is-active": true }
       }
+    },
+    "shared": {
+      "steps-of-work": [
+        { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
+        { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
+        { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
+      ]
     }
   }
 }
