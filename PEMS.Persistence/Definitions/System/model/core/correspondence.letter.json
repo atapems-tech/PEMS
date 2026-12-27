@@ -505,9 +505,9 @@
             "icons": { "Incoming": "bi-box-arrow-in-down", "Outgoing": "bi-send", "Internal": "bi-building" },
             "formerKey": "type"
           },
-          { "key": "number", "width": 130, "header": null },
+          { "key": "number", "width": 130, "header": { "en": "Number", "fa": "شماره" } },
           { "key": "subject", "width": 360, "href": "/p/letter-details?id={id}" },
-          { "key": "date", "type": "date", "header": null },
+          { "key": "date", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
           {
             "key": "statusText",
             "header": { "en": "Status", "fa": "وضعیت" },
@@ -566,7 +566,7 @@
             "header": { "en": "Starred", "fa": "ستاره" }
           },
           { "key": "subject", "width": 320, "href": "/p/letter-details?id={id}", "subtitleKey": "snippet" },
-          { "key": "number", "width": 115, "header": null },
+          { "key": "number", "width": 115, "header": { "en": "Number", "fa": "شماره" } },
           {
             "key": "typeText",
             "header": { "en": "Type", "fa": "نوع" },
@@ -2056,9 +2056,9 @@
         "table": "def:related-table",
         "columns": [
           { "key": "typeText", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-          { "key": "number", "width": 150 },
+          { "key": "number", "width": 150, "header": { "en": "Number", "fa": "شماره" } },
           { "key": "subject", "width": 320 },
-          { "key": "date", "type": "date" },
+          { "key": "date", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
           { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" } }
         ],
         "width": 110,
@@ -2085,10 +2085,10 @@
         "title": { "fa": "مکاتبات وارده‌ی وصل‌نشده", "en": "Unlinked incoming letters" },
         "table": "def:related-table",
         "columns": [
-          { "key": "number", "width": 160, "href": "/p/letter-details?id={id}", "header": null },
+          { "key": "number", "width": 160, "href": "/p/letter-details?id={id}", "header": { "en": "Number", "fa": "شماره" } },
           { "key": "sender", "width": 200 },
           { "key": "subject", "width": 320 },
-          { "key": "date", "width": 120, "type": "date", "header": null }
+          { "key": "date", "width": 120, "type": "date", "header": { "en": "Date", "fa": "تاریخ" } }
         ],
         "args": { "id": "unlinked", "title": null },
         "rows": {
@@ -2111,10 +2111,10 @@
         "title": { "fa": "آخرین مکاتبات وارده", "en": "Latest incoming letters" },
         "table": "def:related-table",
         "columns": [
-          { "key": "number", "width": 160, "href": "/p/letter-details?id={id}", "header": null },
+          { "key": "number", "width": 160, "href": "/p/letter-details?id={id}", "header": { "en": "Number", "fa": "شماره" } },
           { "key": "sender", "width": 200 },
           { "key": "subject", "width": 320 },
-          { "key": "date", "type": "date", "header": null },
+          { "key": "date", "type": "date", "header": { "en": "Date", "fa": "تاریخ" } },
           { "key": "link", "header": { "en": "Link", "fa": "پیوند" } }
         ],
         "width": 120,

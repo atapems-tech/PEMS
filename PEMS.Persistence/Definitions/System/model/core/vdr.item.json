@@ -1664,15 +1664,20 @@
             { "id": "files", "tab": { "key": "files" }, "component": "def:vdr-files", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "viewer",
-              "component": "def:entity-file-preview",
+              "component": "file-preview",
+              "settings": { "variant": "modal" },
               "inputs": {
                 "id": "vdr-viewer",
-                "url": "/d/vdr-preview?f.id={{params.id|url}}",
-                "idField": "fileId",
-                "srcField": "src",
-                "titleField": "title",
                 "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
                 "saveUrl": "/a/vdr-comment-pin"
+              },
+              "bindings": {
+                "record": {
+                  "source": "/d/vdr-preview?f.id={{params.id|url}}",
+                  "idField": "id",
+                  "id": "{{params.id}}",
+                  "map": { "src": "src", "title": "title", "fileId": "fileId" }
+                }
               },
               "tab": { "key": "files" }
             },
