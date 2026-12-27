@@ -712,5 +712,4 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 
 | ID | Kind | Before | Now | Where |
 |---|---|---|---|---|
-| BS1 | Improvement | The page of the dashboard widgets still opened, without its rows, when an administrator had switched the module Workspace off | It belongs to the widgets of that module and is switched off with it. With the module on, which is how it is delivered, nothing changes | Customize dashboard |
-| BS2 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |
+| BS1 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |

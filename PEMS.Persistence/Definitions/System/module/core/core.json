@@ -35,6 +35,7 @@
         "core.change-sets",
         "core.coming-soon",
         "core.component-catalog",
+        "core.dashboard-settings",
         "core.database-update",
         "core.database-update-pending",
         "core.definition-details",
