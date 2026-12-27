@@ -212,8 +212,7 @@ public sealed class UserAdminPageService(
         var user = new ApplicationUser
         {
             UserName = input.UserName, Email = input.Email, EmailConfirmed = true, FullName = input.FullName, IsActive = input.IsActive,
-            // an account may stand without an employee: one is made only when a department is chosen
-            EmployeeId = input.ExistingEmployeeId ?? (input.DepartmentId.HasValue ? await CreateEmployeeAsync(input) : null)
+            EmployeeId = input.ExistingEmployeeId ?? await CreateEmployeeAsync(input)
         };
         IdentityResult result;
         try { result = await users.CreateAsync(user, input.Password!); }

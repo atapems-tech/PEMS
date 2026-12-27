@@ -180,12 +180,12 @@ public class EmployeeRoleDisciplineManagementTests
     }
 
     [Fact]
-    public async Task UserCreate_WithoutEmployeeAndDepartment_MakesAnAccountWithoutAnEmployee()
+    public async Task UserCreate_WithoutEmployeeAndDepartment_IsRefused_AndKeepsNothing()
     {
         var e = NewEnv();
-        UsersFacade.Saved(await NewUsersController(e).Create(new UserForm { UserName = "alone", Email = "a@t.io", FullName = "Only Account", Password = "Abc@123456" }));
+        UsersFacade.Refused(await NewUsersController(e).Create(new UserForm { UserName = "alone", Email = "a@t.io", FullName = "Only Account", Password = "Abc@123456" }));
         Assert.Empty(e.Ctx.Employees);
-        Assert.Null((await e.Ctx.Users.SingleAsync()).EmployeeId);
+        Assert.Empty(e.Ctx.Users);
     }
 
     [Fact]

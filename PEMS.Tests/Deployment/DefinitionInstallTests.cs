@@ -172,7 +172,10 @@ public sealed class DefinitionInstallTests : IDisposable
         {
             await DatabaseInitializer.EnsureDatabaseExistsAsync(connection, new DatabaseInitializationOptions(), NullLogger.Instance);
             await using (var db = ThrowawaySqlServer.NewContext(connection))   // only the tables the record needs, in place of the whole chain of migrations
+            {
                 foreach (var table in new[] { "AppliedPackages", "AuditLogs" }) await db.Database.ExecuteSqlRawAsync(CreateOf(db, table));
+                await db.Database.ExecuteSqlRawAsync("CREATE TABLE [AspNetUsers] ([Id] int NOT NULL)");   // a first install asks only whether there is an account
+            }
             var slow = new InstallPart("slow", async (_, ct) => { lock (_ran) _ran.Add("slow"); await Task.Delay(300, ct); return InstallPartResult.Done(); });
             var told = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ => Task.Run(() => Install(o => o.UseSqlServer(connection), slow).RunAsync(null))));
             Assert.Single(_ran);
