@@ -42,5 +42,5 @@ public class TopbarPhoneWidthTests
 
     [Fact]
     public void TheActionGroup_IsTheFlexRowTheRuleTargets()
-        => Assert.Contains("<pems-flex align=\"center\" gap=\"3\">", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+        => Assert.Contains("<pems-flex align=\"center\" gap=\"3\">", StyleSheets.Layout);
 }
