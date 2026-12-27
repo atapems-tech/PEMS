@@ -1287,6 +1287,9 @@
           "null"
         ]
       },
+      "showToolbar": {
+        "type": "boolean"
+      },
       "attributes": {
         "type": [
           "object",
@@ -1471,6 +1474,7 @@
     "rowDetail",
     "rowToneField",
     "bulkPosition",
+    "showToolbar",
     "attributes"
   ]
 }
