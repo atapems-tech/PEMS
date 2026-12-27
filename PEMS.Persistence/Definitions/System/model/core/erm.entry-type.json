@@ -21,8 +21,6 @@
     "list": {
       "erm.entry-type.list": { "title": { "fa": "نوع ردیف", "en": "Entry types" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
-    "sources": {
-      "erm-entry-type-options": { "title": { "fa": "گزینه‌های نوع ردیف", "en": "Entry types options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
-    }
+    "sources": { "erm-entry-type-options": { "title": { "fa": "گزینه‌های نوع ردیف", "en": "Entry types options" }, "use": "erm.choices-by-code" } }
   }
 }

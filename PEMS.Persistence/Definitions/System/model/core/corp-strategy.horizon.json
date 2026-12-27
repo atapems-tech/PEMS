@@ -21,8 +21,6 @@
     "list": {
       "corp-strategy.horizon.list": { "title": { "fa": "افق زمانی", "en": "Horizon" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
-    "sources": {
-      "corp-strategy-horizon-options": { "title": { "fa": "گزینه‌های افق زمانی", "en": "Horizon options" }, "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" }
-    }
+    "sources": { "corp-strategy-horizon-options": { "title": { "fa": "گزینه‌های افق زمانی", "en": "Horizon options" }, "use": "corp-strategy.choices-in-their-order" } }
   }
 }

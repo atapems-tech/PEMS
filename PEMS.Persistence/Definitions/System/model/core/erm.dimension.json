@@ -25,14 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-dimension-options": {
-        "title": { "fa": "گزینه‌های ابعاد بلوغ", "en": "Maturity dimensions options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
-    }
+    "sources": { "erm-dimension-options": { "title": { "fa": "گزینه‌های ابعاد بلوغ", "en": "Maturity dimensions options" }, "use": "erm.choices-by-code" } }
   }
 }

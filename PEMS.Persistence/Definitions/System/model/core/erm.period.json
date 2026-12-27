@@ -21,8 +21,6 @@
     "list": {
       "erm.period.list": { "title": { "fa": "دوره", "en": "Periods" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
-    "sources": {
-      "erm-period-options": { "title": { "fa": "گزینه‌های دوره", "en": "Periods options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
-    }
+    "sources": { "erm-period-options": { "title": { "fa": "گزینه‌های دوره", "en": "Periods options" }, "use": "erm.choices-by-code" } }
   }
 }

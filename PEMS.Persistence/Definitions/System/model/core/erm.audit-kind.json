@@ -25,8 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-audit-kind-options": { "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
-    }
+    "sources": { "erm-audit-kind-options": { "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" }, "use": "erm.choices-by-code" } }
   }
 }

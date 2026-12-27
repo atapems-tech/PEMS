@@ -25,14 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "corp-strategy-direction-options": {
-        "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
-    }
+    "sources": { "corp-strategy-direction-options": { "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" }, "use": "corp-strategy.choices-in-their-order" } }
   }
 }

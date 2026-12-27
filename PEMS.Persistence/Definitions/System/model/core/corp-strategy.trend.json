@@ -21,8 +21,6 @@
     "list": {
       "corp-strategy.trend.list": { "title": { "fa": "روند", "en": "Trend" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
-    "sources": {
-      "corp-strategy-trend-options": { "title": { "fa": "گزینه‌های روند", "en": "Trend options" }, "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" }
-    }
+    "sources": { "corp-strategy-trend-options": { "title": { "fa": "گزینه‌های روند", "en": "Trend options" }, "use": "corp-strategy.choices-in-their-order" } }
   }
 }

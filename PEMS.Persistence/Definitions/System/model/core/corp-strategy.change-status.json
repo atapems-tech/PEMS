@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-change-status-options": {
-        "title": { "fa": "گزینه‌های وضعیت تغییر استراتژی", "en": "Strategy change status options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-change-status-options": { "title": { "fa": "گزینه‌های وضعیت تغییر استراتژی", "en": "Strategy change status options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

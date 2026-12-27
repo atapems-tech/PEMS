@@ -25,14 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-strategy-options": {
-        "title": { "fa": "گزینه‌های راهبرد تیمار", "en": "Treatment strategies options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
-    }
+    "sources": { "erm-strategy-options": { "title": { "fa": "گزینه‌های راهبرد تیمار", "en": "Treatment strategies options" }, "use": "erm.choices-by-code" } }
   }
 }

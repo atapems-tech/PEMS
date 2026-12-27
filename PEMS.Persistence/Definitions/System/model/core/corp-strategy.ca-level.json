@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-ca-level-options": {
-        "title": { "fa": "گزینه‌های سطح اقدام اصلاحی", "en": "Corrective action level options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-ca-level-options": { "title": { "fa": "گزینه‌های سطح اقدام اصلاحی", "en": "Corrective action level options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

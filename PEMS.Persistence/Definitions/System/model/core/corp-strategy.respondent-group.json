@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-respondent-group-options": {
-        "title": { "fa": "گزینه‌های گروه پاسخ‌دهنده", "en": "Respondent group options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-respondent-group-options": { "title": { "fa": "گزینه‌های گروه پاسخ‌دهنده", "en": "Respondent group options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

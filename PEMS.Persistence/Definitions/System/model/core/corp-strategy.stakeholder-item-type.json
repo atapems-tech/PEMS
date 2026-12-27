@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-stakeholder-item-type-options": {
-        "title": { "fa": "گزینه‌های نوع مورد ذی‌نفع", "en": "Stakeholder item type options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-stakeholder-item-type-options": { "title": { "fa": "گزینه‌های نوع مورد ذی‌نفع", "en": "Stakeholder item type options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

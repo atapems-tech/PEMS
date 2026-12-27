@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "erm-declaration-result-options": {
-        "title": { "fa": "گزینه‌های نتیجه‌ی اعلام برنامه", "en": "Programme declaration result options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-declaration-result-options": { "title": { "fa": "گزینه‌های نتیجه‌ی اعلام برنامه", "en": "Programme declaration result options" }, "use": "erm.choices-by-code" }
     }
   }
 }

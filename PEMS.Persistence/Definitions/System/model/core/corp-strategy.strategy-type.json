@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-strategy-type-options": {
-        "title": { "fa": "گزینه‌های نوع استراتژی", "en": "Strategy type options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-strategy-type-options": { "title": { "fa": "گزینه‌های نوع استراتژی", "en": "Strategy type options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

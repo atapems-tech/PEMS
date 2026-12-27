@@ -51,7 +51,8 @@
           "permission": "CorpStrategy.Approve"
         },
         { "use": "corp-strategy.decision-of-the-council" }
-      ]
+      ],
+      "choices-in-their-order": { "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" }
     },
     "contents": {
       "models": [

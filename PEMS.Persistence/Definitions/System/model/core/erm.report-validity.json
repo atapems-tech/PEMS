@@ -25,14 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-report-validity-options": {
-        "title": { "fa": "گزینه‌های اعتبار گزارش", "en": "Report validity options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
-    }
+    "sources": { "erm-report-validity-options": { "title": { "fa": "گزینه‌های اعتبار گزارش", "en": "Report validity options" }, "use": "erm.choices-by-code" } }
   }
 }

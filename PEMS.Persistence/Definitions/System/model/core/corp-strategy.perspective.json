@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-perspective-options": {
-        "title": { "fa": "گزینه‌های منظرهای کارت امتیازی", "en": "Scorecard perspectives options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-perspective-options": { "title": { "fa": "گزینه‌های منظرهای کارت امتیازی", "en": "Scorecard perspectives options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

@@ -26,13 +26,7 @@
       }
     },
     "sources": {
-      "corp-strategy-governance-body-options": {
-        "title": { "fa": "گزینه‌های نهاد حاکمیتی", "en": "Governance body options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-governance-body-options": { "title": { "fa": "گزینه‌های نهاد حاکمیتی", "en": "Governance body options" }, "use": "corp-strategy.choices-in-their-order" }
     }
   }
 }

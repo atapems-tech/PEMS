@@ -40,7 +40,8 @@
           "roles": ["Erm.Committee"],
           "permission": "Erm.Approve"
         }
-      ]
+      ],
+      "choices-by-code": { "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     },
     "contents": {
       "models": [

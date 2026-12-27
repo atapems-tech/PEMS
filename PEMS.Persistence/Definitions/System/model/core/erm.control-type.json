@@ -25,8 +25,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-control-type-options": { "title": { "fa": "گزینه‌های نوع کنترل", "en": "Control types options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
-    }
+    "sources": { "erm-control-type-options": { "title": { "fa": "گزینه‌های نوع کنترل", "en": "Control types options" }, "use": "erm.choices-by-code" } }
   }
 }

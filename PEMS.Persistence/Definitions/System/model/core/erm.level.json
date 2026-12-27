@@ -21,8 +21,6 @@
     "list": {
       "erm.level.list": { "title": { "fa": "سطح ریسک", "en": "Risk levels" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
-    "sources": {
-      "erm-level-options": { "title": { "fa": "گزینه‌های سطح ریسک", "en": "Risk levels options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
-    }
+    "sources": { "erm-level-options": { "title": { "fa": "گزینه‌های سطح ریسک", "en": "Risk levels options" }, "use": "erm.choices-by-code" } }
   }
 }
