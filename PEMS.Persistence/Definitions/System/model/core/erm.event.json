@@ -6,16 +6,7 @@
   "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
   "description": { "fa": "رخدادهای گزارش‌شده با پیامد، زیان و درس‌آموخته.", "en": "Reported events with consequence, loss and lesson learned." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "event",
-      "titleField": "description",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-event",
-        "columns": { "occurredOn": "occurred-on", "entryId": "entry", "descriptionFa": "description-fa", "consequenceFa": "consequence-fa", "lessonFa": "lesson-fa" }
-      }
-    },
+    "model": { "module": "erm", "slug": "event", "titleField": "description", "workflow": "approval", "legacy": { "recordType": "erm-event" } },
     "menu": { "in": "erm", "order": 12, "key": "erm-event-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "EVT-{jyyyy}-{seq:4}" },

@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "جلسه‌ی نهاد", "en": "Body meeting" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "body-meeting",
-      "titleField": "meeting",
-      "legacy": { "recordType": "corp-strategy-body-meeting", "columns": { "meetingId": "meeting", "decisionFa": "decision-fa" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "body-meeting", "titleField": "meeting", "legacy": { "recordType": "corp-strategy-body-meeting" } },
     "menu": { "in": "corp-strategy", "order": 15, "key": "corp-strategy-body-meeting-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },

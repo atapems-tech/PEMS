@@ -6,7 +6,7 @@
   "title": { "fa": "ساختار شکست ریسک", "en": "Risk breakdown structure" },
   "description": { "fa": "درخت RBS: دسته‌های سطح ۱ و گروه‌ها و عنوان‌های آن.", "en": "RBS tree: level 1 categories and their groups and titles." },
   "payload": {
-    "model": { "module": "erm", "slug": "rbs", "titleField": "title", "legacy": { "recordType": "erm-rbs", "columns": { "titleFa": "title-fa", "parentId": "parent" } } },
+    "model": { "module": "erm", "slug": "rbs", "titleField": "title", "legacy": { "recordType": "erm-rbs" } },
     "menu": { "in": "erm", "order": 2, "key": "erm-rbs-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },

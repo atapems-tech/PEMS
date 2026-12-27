@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پیوند نقشه‌ی استراتژی", "en": "Strategy map link" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "map-link",
-      "titleField": "logic",
-      "legacy": { "recordType": "corp-strategy-map-link", "columns": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "map-link", "titleField": "logic", "legacy": { "recordType": "corp-strategy-map-link" } },
     "menu": { "in": "corp-strategy", "order": 36, "key": "corp-strategy-map-link-link" },
     "fields": [
       { "slug": "from-objective", "type": "lookup", "title": { "fa": "از هدف", "en": "From objective" }, "target": "corp-strategy.objective", "required": true },

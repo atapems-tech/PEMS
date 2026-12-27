@@ -9,11 +9,7 @@
       "module": "survey",
       "slug": "campaign",
       "titleField": "title",
-      "legacy": {
-        "recordType": "survey-campaign",
-        "columns": { "questionnaireId": "questionnaire", "titleFa": "title-fa", "openDate": "open-date", "closeDate": "close-date" },
-        "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }]
-      }
+      "legacy": { "recordType": "survey-campaign", "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [

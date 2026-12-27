@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "نوع عامل SWOT", "en": "SWOT factor type" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "swot-type",
-      "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-swot-type", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "swot-type", "titleField": "title", "legacy": { "recordType": "corp-strategy-swot-type" } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

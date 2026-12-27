@@ -5,27 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "cycle",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-cycle",
-        "columns": {
-          "titleFa": "title-fa",
-          "startYear": "start-year",
-          "endYear": "end-year",
-          "internalScore": "internal-score",
-          "internalConfirmations": "internal-confirmations",
-          "externalScore": "external-score",
-          "externalConfirmations": "external-confirmations",
-          "ieColumn": "ie-column",
-          "ieRow": "ie-row",
-          "ieCell": "ie-cell",
-          "zoneFa": "zone-fa"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": { "recordType": "corp-strategy-cycle" } },
     "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

@@ -120,7 +120,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}", "method": null }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}", "idField": "technicalQueryId" },
+        "args": { "url": "/d/tq-list", "idField": "technicalQueryId", "filtered": true },
         "parts": {
           "content": [
             {

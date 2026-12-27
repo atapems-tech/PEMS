@@ -9,7 +9,7 @@
       "module": "corp-strategy",
       "slug": "survey-response",
       "titleField": "factor",
-      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "factorId": "factor", "respondentGroup": "respondent-group" } }
+      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "respondentGroup": "respondent-group" } }
     },
     "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [

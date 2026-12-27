@@ -5,23 +5,7 @@
   "version": 1,
   "title": { "fa": "ارکان جهت‌ساز", "en": "Direction statement" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "statement",
-      "titleField": "unit-code",
-      "legacy": {
-        "recordType": "corp-strategy-statement",
-        "columns": {
-          "unitCode": "unit-code",
-          "unitId": "unit",
-          "kpiPrefix": "kpi-prefix",
-          "visionFa": "vision-fa",
-          "missionFa": "mission-fa",
-          "valuesFa": "values-fa",
-          "policyFa": "policy-fa"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "statement", "titleField": "unit-code", "legacy": { "recordType": "corp-strategy-statement" } },
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
       { "slug": "unit-code", "maxLength": 30 },

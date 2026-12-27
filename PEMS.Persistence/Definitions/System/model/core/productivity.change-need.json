@@ -16,14 +16,6 @@
       "workflow": "change-need",
       "legacy": {
         "recordType": "productivity-change-need",
-        "columns": {
-          "projectId": "project",
-          "sourceRef": "source-ref",
-          "recordedDate": "recorded-date",
-          "referralDate": "referral-date",
-          "referralNo": "referral-no",
-          "resultDate": "result-date"
-        },
         "choices": [
           { "column": "sourceType", "field": "source-type", "recordType": "productivity-option", "value": "code" },
           { "column": "result", "field": "result-choice", "recordType": "productivity-option", "value": "code" }

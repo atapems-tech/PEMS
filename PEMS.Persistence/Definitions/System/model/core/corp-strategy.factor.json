@@ -5,26 +5,7 @@
   "version": 1,
   "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "factor",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-factor",
-        "columns": {
-          "swotType": "swot-type",
-          "cycleId": "cycle",
-          "factorGroup": "factor-group",
-          "factorGroupFa": "factor-group-fa",
-          "titleFa": "title-fa",
-          "evidenceFa": "evidence-fa",
-          "weightedBase": "weighted-base",
-          "surveyResponses": "survey-responses",
-          "surveyAgree": "survey-agree",
-          "surveyMean": "survey-mean"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "factor", "titleField": "title", "legacy": { "recordType": "corp-strategy-factor", "columns": { "swotType": "swot-type" } } },
     "shared": {
       "factors-of-a-type": {
         "table": "def:related-table",

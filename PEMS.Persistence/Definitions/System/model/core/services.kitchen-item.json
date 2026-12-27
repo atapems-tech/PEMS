@@ -9,7 +9,7 @@
       "module": "services",
       "slug": "kitchen-item",
       "titleField": "title",
-      "legacy": { "recordType": "services-kitchen-item", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" }, "views": [{ "key": "services-kitchen-item" }] }
+      "legacy": { "recordType": "services-kitchen-item", "views": [{ "key": "services-kitchen-item" }] }
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

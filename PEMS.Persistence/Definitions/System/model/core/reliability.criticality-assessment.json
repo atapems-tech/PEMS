@@ -126,7 +126,7 @@
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/criticality-assessment-details?id={id}", "method": null }],
         "buttonsWidth": 100,
-        "args": { "url": "/d/criticality-assessment-queue?f.state={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}" },
+        "args": { "url": "/d/criticality-assessment-queue?f.state={{params.status|url}}", "filtered": ["equipmentClass"] },
         "parts": {
           "content": [
             {

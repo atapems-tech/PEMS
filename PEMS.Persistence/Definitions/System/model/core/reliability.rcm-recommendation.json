@@ -129,7 +129,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "url": "/d/rel-recommendations?f.status={{params.status|url}}", "idField": "rcmReviewRecommendationId" },
+        "args": { "url": "/d/rel-recommendations", "idField": "rcmReviewRecommendationId", "filtered": true },
         "parts": {
           "content": [
             {

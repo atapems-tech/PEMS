@@ -9,12 +9,7 @@
     "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "body-meeting",
-      "titleField": "decisions",
-      "legacy": { "recordType": "erm-body-meeting", "columns": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up" } }
-    },
+    "model": { "module": "erm", "slug": "body-meeting", "titleField": "decisions", "legacy": { "recordType": "erm-body-meeting" } },
     "menu": { "in": "erm", "order": 18, "key": "erm-body-meeting-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "target": "erm.body", "title": { "fa": "رکن", "en": "Body" }, "required": true },

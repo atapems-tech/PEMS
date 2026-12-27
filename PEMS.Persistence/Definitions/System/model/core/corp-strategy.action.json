@@ -5,25 +5,7 @@
   "version": 1,
   "title": { "fa": "اقدام", "en": "Action" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "action",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "corp-strategy-action",
-        "columns": {
-          "microObjectiveId": "micro-objective",
-          "titleFa": "title-fa",
-          "aimFa": "aim-fa",
-          "startDate": "start-date",
-          "endDate": "end-date",
-          "actionOwner": "action-owner",
-          "coWorker": "co-worker",
-          "stepWeight": "step-weight",
-          "costTotal": "cost-total"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": { "recordType": "corp-strategy-action" } },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 43, "key": "corp-strategy-action-link", "page": "corp-strategy-action" },

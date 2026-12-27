@@ -9,11 +9,7 @@
       "module": "services",
       "slug": "day-labour-worker",
       "titleField": "worker-name",
-      "legacy": {
-        "recordType": "services-day-labour-worker",
-        "columns": { "requestId": "request", "workerName": "worker-name", "daysWorked": "days-worked", "attendanceConfirmed": "attendance-confirmed" },
-        "views": [{ "key": "services-day-labour-worker" }]
-      }
+      "legacy": { "recordType": "services-day-labour-worker", "views": [{ "key": "services-day-labour-worker" }] }
     },
     "fields": [
       {

@@ -9,11 +9,7 @@
       "module": "services",
       "slug": "accommodation-item",
       "titleField": "title",
-      "legacy": {
-        "recordType": "services-accommodation-item",
-        "columns": { "titleFa": "title-fa", "displayOrder": "display-order" },
-        "views": [{ "key": "services-accommodation-item" }]
-      }
+      "legacy": { "recordType": "services-accommodation-item", "views": [{ "key": "services-accommodation-item" }] }
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

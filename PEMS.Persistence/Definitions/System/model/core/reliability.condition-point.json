@@ -145,7 +145,7 @@
               ]
             },
             { "id": "foundation", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 5, "height": 130 } },
-            { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } }
+            { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },
         "rows": {
@@ -861,7 +861,7 @@
             },
             {
               "id": "head",
-              "grid": "/d/rel-trend?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-trend",
               "settings": { "pageSize": 5, "height": 130 },
               "idField": "variableType",
               "columns": [
@@ -872,7 +872,8 @@
                 { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 120, "type": "date" },
                 { "key": "totalInRange", "header": { "en": "Readings in range", "fa": "قرائت در بازه" }, "type": "number" },
                 { "key": "truncated", "header": { "en": "Truncated", "fa": "کوتاه‌شده" }, "width": 100, "type": "bool" }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "export",
@@ -889,17 +890,18 @@
               "id": "trend-chart",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "url": "/d/rel-trend-points",
                 "labelField": "readingDate",
                 "series": [{ "field": "value", "name": { "en": "Value", "fa": "مقدار" } }],
                 "kind": "line",
                 "ariaLabel": { "en": "Trend of the readings", "fa": "روند قرائت‌ها" },
                 "emptyText": { "en": "No reading in this range.", "fa": "هیچ قرائتی در این بازه ثبت نشده." }
-              }
+              },
+              "filtered": true
             },
             {
               "id": "points",
-              "grid": "/d/rel-trend-points?f.pointId={{params.pointId|url}}&f.range={{params.range|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "grid": "/d/rel-trend-points",
               "settings": { "height": 520 },
               "idField": "readingDate",
               "columns": [
@@ -907,7 +909,8 @@
                 { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 100, "type": "number" },
                 { "key": "evaluationStatusText", "header": { "en": "Evaluation", "fa": "ارزیابی" }, "width": 120 },
                 { "key": "isAlarm", "header": { "en": "Alarm", "fa": "آلارم" }, "width": 80, "type": "bool" }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },

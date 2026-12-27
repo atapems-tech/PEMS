@@ -113,7 +113,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "url": "/d/rel-ai-insights?f.status={{params.status|url}}", "idField": "aiReliabilityInsightId" },
+        "args": { "url": "/d/rel-ai-insights", "idField": "aiReliabilityInsightId", "filtered": true },
         "parts": {
           "content": [
             {

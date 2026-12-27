@@ -6,12 +6,7 @@
   "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
   "description": { "fa": "یافته‌های ممیزی با طبقه و مهلت؛ اقدام اصلاحی به NCR/CAPA می‌رود.", "en": "Findings of an audit with class and deadline; corrective actions go to NCR/CAPA." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "finding",
-      "titleField": "text",
-      "legacy": { "recordType": "erm-finding", "columns": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref" } }
-    },
+    "model": { "module": "erm", "slug": "finding", "titleField": "text", "legacy": { "recordType": "erm-finding" } },
     "menu": { "in": "erm", "order": 20, "key": "erm-finding-link" },
     "fields": [
       { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },

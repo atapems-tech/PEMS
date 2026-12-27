@@ -115,7 +115,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}", "method": null }],
         "buttonsWidth": 150,
-        "args": { "url": "/d/document-revisions?f.documentId={{params.documentId|url}}", "idField": "documentId" },
+        "args": { "url": "/d/document-revisions", "idField": "documentId", "filtered": true },
         "parts": {
           "content": [
             {

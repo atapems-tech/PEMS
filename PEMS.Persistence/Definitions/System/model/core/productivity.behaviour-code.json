@@ -10,11 +10,7 @@
       "module": "productivity",
       "slug": "behaviour-code",
       "titleField": "statement",
-      "legacy": {
-        "recordType": "productivity-behaviour-code",
-        "columns": { "valueId": "value", "statementFa": "statement-fa", "displayOrder": "display-order" },
-        "views": [{ "key": "productivity-behaviour-codes", "columns": { "valueIdName": "value" } }]
-      }
+      "legacy": { "recordType": "productivity-behaviour-code", "views": [{ "key": "productivity-behaviour-codes", "columns": { "valueIdName": "value" } }] }
     },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },

@@ -11,7 +11,6 @@
       "titleField": "note",
       "legacy": {
         "recordType": "services-accommodation-inspection-line",
-        "columns": { "inspectionId": "inspection", "itemId": "item", "itemOrder": "item-order" },
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-accommodation-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }

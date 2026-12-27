@@ -326,7 +326,7 @@
         "width": 150,
         "buttons": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}", "method": null }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/intake-queue?f.stage={{params.stage|url}}", "idField": "attachmentId" },
+        "args": { "url": "/d/intake-queue", "idField": "attachmentId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -392,7 +392,7 @@
           }
         ],
         "buttonsWidth": 140,
-        "args": { "url": "/d/ocr-queue?f.status={{params.status|url}}", "idField": "attachmentId" },
+        "args": { "url": "/d/ocr-queue", "idField": "attachmentId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -812,15 +812,9 @@
             },
             {
               "id": "head",
-              "record": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "record": "/d/table-extraction-analysis",
               "inputId": "table-extraction-head",
-              "bindings": {
-                "record": {
-                  "source": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
-                  "idField": "id",
-                  "id": "{{params.attachmentId}}"
-                }
-              },
+              "bindings": { "record": { "source": "/d/table-extraction-analysis", "idField": "id", "id": "{{params.attachmentId}}" } },
               "fields": [
                 "file",
                 { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
@@ -837,11 +831,12 @@
                 "vendor",
                 { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
                 "system"
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "stage",
-              "grid": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "grid": "/d/table-extraction-analysis",
               "inputId": "table-extraction-stage",
               "settings": { "pageSize": 1, "height": 90 },
               "columns": [
@@ -858,18 +853,20 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "filtered": true
             },
             { "id": "h-warnings", "blocks": [{ "level": 6, "text": { "en": "Warnings reported by the model", "fa": "هشدارهای گزارش‌شده توسط مدل" } }] },
             {
               "id": "warnings",
-              "table": "/d/table-extraction-warnings?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
-              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }]
+              "table": "/d/table-extraction-warnings",
+              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }],
+              "filtered": true
             },
             { "id": "h-rows", "blocks": [{ "level": 6, "text": { "en": "Rows", "fa": "ردیف‌ها" } }] },
             {
               "id": "rows",
-              "table": "/d/table-extraction-rows?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "table": "/d/table-extraction-rows",
               "columns": [
                 "tag",
                 { "key": "description", "width": 240, "header": { "en": "Description", "fa": "شرح" } },
@@ -883,7 +880,8 @@
                 { "key": "spare", "width": 80, "header": { "en": "Spare", "fa": "قطعه‌ی یدکی" } },
                 { "field": "remarks", "width": 200 },
                 { "key": "rawExtra", "width": 240, "header": { "en": "Raw Extra", "fa": "داده‌ی خام اضافی" } }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },

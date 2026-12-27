@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "عضو نهاد", "en": "Body member" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "body-member",
-      "titleField": "post",
-      "legacy": { "recordType": "corp-strategy-body-member", "columns": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "body-member", "titleField": "post", "legacy": { "recordType": "corp-strategy-body-member" } },
     "menu": { "in": "corp-strategy", "order": 14, "key": "corp-strategy-body-member-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "title": { "fa": "نهاد", "en": "Body" }, "target": "corp-strategy.governance-body", "required": true },

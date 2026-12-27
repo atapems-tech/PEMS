@@ -66,12 +66,7 @@
         ],
         "buttons": [{ "key": "open", "method": null }],
         "buttonsWidth": 100,
-        "args": {
-          "id": "mdb",
-          "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}",
-          "newUrl": "/f/mdb-create",
-          "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" }
-        },
+        "args": { "id": "mdb", "url": "/d/mdb-list", "newUrl": "/f/mdb-create", "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" }, "filtered": true },
         "parts": {
           "content": [
             {

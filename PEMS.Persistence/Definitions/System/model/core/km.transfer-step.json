@@ -5,22 +5,7 @@
   "version": 1,
   "title": { "fa": "گام انتقال", "en": "Transfer step" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "transfer-step",
-      "titleField": "topic",
-      "legacy": {
-        "recordType": "km-transfer-step",
-        "columns": {
-          "planId": "plan",
-          "methodFa": "method-fa",
-          "dueDate": "due-date",
-          "learningCheck": "learning-check",
-          "learningCheckFa": "learning-check-fa",
-          "evidenceNote": "evidence-note"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "transfer-step", "titleField": "topic", "legacy": { "recordType": "km-transfer-step" } },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه‌ی انتقال", "en": "Transfer plan" }, "required": true, "target": "km.transfer-plan" },
       { "slug": "topic", "title": { "fa": "موضوع دانش", "en": "Knowledge topic" }, "maxLength": 200, "required": true },

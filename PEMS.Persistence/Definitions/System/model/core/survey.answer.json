@@ -9,22 +9,7 @@
       "module": "survey",
       "slug": "answer",
       "titleField": "comment",
-      "legacy": {
-        "recordType": "survey-answer",
-        "columns": {
-          "responseId": "response",
-          "campaignId": "campaign",
-          "questionnaireId": "questionnaire",
-          "questionId": "question",
-          "itemOrder": "item-order",
-          "groupName": "group-name",
-          "groupNameFa": "group-name-fa",
-          "scaleMax": "scale-max",
-          "weightedScore": "weighted-score",
-          "answeredWeight": "answered-weight"
-        },
-        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
-      }
+      "legacy": { "recordType": "survey-answer", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "shared": {
       "score-measures": [

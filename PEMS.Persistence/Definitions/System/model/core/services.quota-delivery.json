@@ -10,11 +10,7 @@
       "slug": "quota-delivery",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-quota-delivery",
-        "columns": { "deliveryDate": "delivery-date", "receiverName": "receiver-name" },
-        "views": [{ "key": "services-quota-delivery" }]
-      }
+      "legacy": { "recordType": "services-quota-delivery", "views": [{ "key": "services-quota-delivery" }] }
     },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [

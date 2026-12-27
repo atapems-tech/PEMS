@@ -14,7 +14,7 @@
       "slug": "assessment",
       "titleField": "code",
       "workflow": "assessment",
-      "legacy": { "recordType": "maturity-assessment", "columns": { "assessDate": "assess-date", "overallLevel": "overall-level" }, "views": [{ "key": "maturity-assessments" }] }
+      "legacy": { "recordType": "maturity-assessment", "views": [{ "key": "maturity-assessments" }] }
     },
     "menu": {
       "links": [

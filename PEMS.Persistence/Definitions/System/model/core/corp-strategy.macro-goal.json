@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف کلان", "en": "Macro goal" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "macro-goal",
-      "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-macro-goal", "columns": { "titleFa": "title-fa", "startYear": "start-year", "endYear": "end-year" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "macro-goal", "titleField": "title", "legacy": { "recordType": "corp-strategy-macro-goal" } },
     "menu": { "in": "corp-strategy", "order": 12, "key": "corp-strategy-macro-goal-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

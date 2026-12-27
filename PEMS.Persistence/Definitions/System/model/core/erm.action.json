@@ -9,23 +9,7 @@
     "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "action",
-      "titleField": "description",
-      "legacy": {
-        "recordType": "erm-action",
-        "columns": {
-          "entryId": "entry",
-          "descriptionFa": "description-fa",
-          "unitId": "unit",
-          "followUpOwner": "follow-up-owner",
-          "startOn": "start-on",
-          "dueOn": "due-on",
-          "actionState": "action-state"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "action", "titleField": "description", "legacy": { "recordType": "erm-action" } },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },

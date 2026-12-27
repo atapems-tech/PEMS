@@ -9,10 +9,7 @@
       "module": "corp-strategy",
       "slug": "stakeholder-item",
       "titleField": "text",
-      "legacy": {
-        "recordType": "corp-strategy-stakeholder-item",
-        "columns": { "stakeholderId": "stakeholder", "itemType": "item-type", "textFa": "text-fa", "itemOwner": "item-owner", "reviewPeriod": "review-period" }
-      }
+      "legacy": { "recordType": "corp-strategy-stakeholder-item", "columns": { "itemType": "item-type", "reviewPeriod": "review-period" } }
     },
     "menu": { "in": "corp-strategy", "order": 22, "key": "corp-strategy-stakeholder-item-link" },
     "fields": [

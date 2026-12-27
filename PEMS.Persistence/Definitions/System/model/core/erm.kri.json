@@ -6,23 +6,7 @@
   "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
   "description": { "fa": "شاخص‌های ریسک‌های بالا با هدف و حدود.", "en": "KRIs of high risks with target and limits." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "kri",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "erm-kri",
-        "columns": {
-          "titleFa": "title-fa",
-          "unitId": "unit",
-          "entryId": "entry",
-          "bankCode": "bank-code",
-          "lastValue": "last-value",
-          "kriState": "kri-state",
-          "indicatorId": "indicator"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "kri", "titleField": "title", "legacy": { "recordType": "erm-kri" } },
     "menu": { "in": "erm", "order": 10, "key": "erm-kri-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "KRI-{seq:3}" },

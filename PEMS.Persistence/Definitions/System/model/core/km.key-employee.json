@@ -5,24 +5,7 @@
   "version": 1,
   "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "key-employee",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "km-key-employee",
-        "columns": {
-          "jobTitle": "job-title",
-          "jobTitleFa": "job-title-fa",
-          "unitFa": "unit-fa",
-          "exitYear": "exit-year",
-          "remainingYears": "remaining-years",
-          "transferPriority": "transfer-priority",
-          "transferStatus": "transfer-status",
-          "transferStatusFa": "transfer-status-fa"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": { "recordType": "km-key-employee" } },
     "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },

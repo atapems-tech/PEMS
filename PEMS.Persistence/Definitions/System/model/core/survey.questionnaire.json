@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "questionnaire",
       "titleField": "title",
-      "legacy": { "recordType": "survey-questionnaire", "columns": { "titleFa": "title-fa", "descriptionFa": "description-fa" }, "views": [{ "key": "survey-questionnaire" }] }
+      "legacy": { "recordType": "survey-questionnaire", "views": [{ "key": "survey-questionnaire" }] }
     },
     "menu": { "in": "survey", "order": 40, "key": "survey-questionnaire", "icon": "bi-list-check" },
     "fields": [

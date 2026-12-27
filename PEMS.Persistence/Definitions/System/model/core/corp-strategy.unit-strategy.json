@@ -10,19 +10,7 @@
       "slug": "unit-strategy",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "corp-strategy-unit-strategy",
-        "columns": {
-          "unitCode": "unit-code",
-          "unitId": "unit",
-          "strategyType": "strategy-type",
-          "internalFactorId": "internal-factor",
-          "externalFactorId": "external-factor",
-          "macroStrategyId": "macro-strategy",
-          "changeStatus": "change-status",
-          "titleFa": "title-fa"
-        }
-      }
+      "legacy": { "recordType": "corp-strategy-unit-strategy", "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
     },
     "shared": {
       "strategy-columns": [

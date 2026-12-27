@@ -6,16 +6,7 @@
   "title": { "fa": "ارزش سازمانی", "en": "Organizational value" },
   "description": { "en": "The organization's values; each has behaviour codes and adherence results.", "fa": "ارزش‌های سازمان؛ هر ارزش کدهای رفتاری و نتیجه‌ی پایبندی دارد." },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "value",
-      "titleField": "name",
-      "legacy": {
-        "recordType": "productivity-value",
-        "columns": { "nameFa": "name-fa", "descriptionFa": "description-fa", "displayOrder": "display-order" },
-        "views": [{ "key": "productivity-values" }]
-      }
-    },
+    "model": { "module": "productivity", "slug": "value", "titleField": "name", "legacy": { "recordType": "productivity-value", "views": [{ "key": "productivity-values" }] } },
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

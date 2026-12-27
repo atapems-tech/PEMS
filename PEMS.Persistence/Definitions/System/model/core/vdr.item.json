@@ -393,10 +393,7 @@
         "description": { "en": "Vendor data requirement items and submissions", "fa": "آیتم‌ها و ارسال‌های داده‌های وندور" },
         "layout": "detail-page",
         "columns": [{ "key": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
-        "args": {
-          "url": "/d/report-vdr-top-vendors?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-          "idField": "name"
-        },
+        "args": { "url": "/d/report-vdr-top-vendors", "idField": "name", "filtered": true },
         "parts": {
           "content": [
             { "use": "core.report-links" },

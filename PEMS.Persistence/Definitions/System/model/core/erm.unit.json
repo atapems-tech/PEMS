@@ -6,12 +6,7 @@
   "title": { "fa": "واحدهای ثبت‌کننده", "en": "Registering units" },
   "description": { "fa": "واحدهایی که ریسک را ثبت و مالکیت می‌کنند، با دسته‌ی تخصصی.", "en": "Units that own and register risks, with their specialist category." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "unit",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-unit", "columns": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department" } }
-    },
+    "model": { "module": "erm", "slug": "unit", "titleField": "title", "legacy": { "recordType": "erm-unit" } },
     "menu": { "in": "erm", "order": 1, "key": "erm-unit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },

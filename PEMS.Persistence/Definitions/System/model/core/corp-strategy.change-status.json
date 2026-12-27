@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "وضعیت تغییر استراتژی", "en": "Strategy change status" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "change-status",
-      "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-change-status", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "change-status", "titleField": "title", "legacy": { "recordType": "corp-strategy-change-status" } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

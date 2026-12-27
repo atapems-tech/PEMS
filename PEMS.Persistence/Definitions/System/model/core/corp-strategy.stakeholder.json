@@ -9,7 +9,7 @@
       "module": "corp-strategy",
       "slug": "stakeholder",
       "titleField": "title",
-      "legacy": { "recordType": "corp-strategy-stakeholder", "columns": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key" } }
+      "legacy": { "recordType": "corp-strategy-stakeholder", "columns": { "stakeholderGroup": "stakeholder-group" } }
     },
     "menu": { "in": "corp-strategy", "order": 21, "key": "corp-strategy-stakeholder-link" },
     "fields": [

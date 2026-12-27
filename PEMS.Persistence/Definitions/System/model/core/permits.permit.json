@@ -435,7 +435,7 @@
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/permit-details?id={id}", "method": null }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}", "idField": "permitId" },
+        "args": { "url": "/d/permit-list", "idField": "permitId", "filtered": true },
         "parts": {
           "content": [
             {

@@ -10,11 +10,7 @@
       "slug": "day-labour-request",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-day-labour-request",
-        "columns": { "requestDate": "request-date", "workerCount": "worker-count", "fromDate": "from-date", "toDate": "to-date", "workTimeId": "work-time" },
-        "views": [{ "key": "services-day-labour-request" }]
-      }
+      "legacy": { "recordType": "services-day-labour-request", "views": [{ "key": "services-day-labour-request" }] }
     },
     "menu": { "in": "services", "order": 53, "key": "services-day-labour-request" },
     "fields": [

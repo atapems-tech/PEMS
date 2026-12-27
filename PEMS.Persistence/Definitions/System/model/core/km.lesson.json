@@ -5,28 +5,7 @@
   "version": 1,
   "title": { "fa": "درس‌آموخته", "en": "Lesson learned" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "lesson",
-      "titleField": "subject",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "km-lesson",
-        "columns": {
-          "subjectFa": "subject-fa",
-          "experienceFa": "experience-fa",
-          "lessonFa": "lesson-fa",
-          "kindFa": "kind-fa",
-          "sourceKind": "source-kind",
-          "sourceKindFa": "source-kind-fa",
-          "isGroup": "is-group",
-          "speedFa": "speed-fa",
-          "categoryId": "category",
-          "unitFa": "unit-fa",
-          "followUpOwner": "follow-up-owner"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "lesson", "titleField": "subject", "workflow": "approval", "legacy": { "recordType": "km-lesson" } },
     "menu": {
       "links": [
         { "in": "km", "order": 80, "title": { "en": "Expert review", "fa": "ارزیابی خبرگان" }, "icon": "bi-star-half", "page": "km-lesson-review" },

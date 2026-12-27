@@ -16,26 +16,6 @@
       "workflow": "saving",
       "legacy": {
         "recordType": "productivity-saving",
-        "columns": {
-          "projectId": "project",
-          "sourceRef": "source-ref",
-          "baselineSource": "baseline-source",
-          "baselinePeriod": "baseline-period",
-          "unitCostBefore": "unit-cost-before",
-          "unitCostAfter": "unit-cost-after",
-          "yearlyVolume": "yearly-volume",
-          "addedBenefit": "added-benefit",
-          "addedCost": "added-cost",
-          "oneOffCost": "one-off-cost",
-          "confidenceFactor": "confidence-factor",
-          "paybackMonths": "payback-months",
-          "horizonYears": "horizon-years",
-          "horizonSaving": "horizon-saving",
-          "nonFinancial": "non-financial",
-          "confirmedAmount": "confirmed-amount",
-          "financeReason": "finance-reason",
-          "financeDate": "finance-date"
-        },
         "choices": [
           { "column": "sourceKind", "field": "source-kind", "recordType": "productivity-option", "value": "code" },
           { "column": "savingType", "field": "saving-type", "recordType": "productivity-option", "value": "code" },

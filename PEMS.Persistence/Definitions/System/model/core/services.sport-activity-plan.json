@@ -12,7 +12,6 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-sport-activity-plan",
-        "columns": { "activityDate": "activity-date", "plannedParticipants": "planned-participants", "plannedCost": "planned-cost" },
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
           { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },

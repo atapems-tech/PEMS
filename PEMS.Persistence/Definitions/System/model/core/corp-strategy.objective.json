@@ -5,25 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "objective",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "corp-strategy-objective",
-        "columns": {
-          "titleFa": "title-fa",
-          "macroStrategyId": "macro-strategy",
-          "indicatorCode": "indicator-code",
-          "indicatorId": "indicator",
-          "unitOfMeasure": "unit-of-measure",
-          "approvedWeight": "approved-weight",
-          "swotImportance": "swot-importance",
-          "unitImportance": "unit-importance"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "objective", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "corp-strategy-objective" } },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 38, "key": "corp-strategy-weights-link", "page": "corp-strategy-weights" },

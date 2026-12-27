@@ -11,13 +11,6 @@
       "titleField": "person",
       "legacy": {
         "recordType": "services-flight-request",
-        "columns": {
-          "registerDate": "register-date",
-          "personGroupId": "person-group",
-          "flightDate": "flight-date",
-          "externalRequestNo": "external-request-no",
-          "quotaPeriod": "quota-period"
-        },
         "choices": [
           { "column": "travellerId", "field": "traveller", "recordType": "services-traveller", "value": "code" },
           { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }

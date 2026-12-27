@@ -9,11 +9,7 @@
       "module": "services",
       "slug": "cleaning-checklist",
       "titleField": "area",
-      "legacy": {
-        "recordType": "services-cleaning-checklist",
-        "columns": { "weekStart": "week-start", "staffName": "staff-name" },
-        "views": [{ "key": "services-cleaning-checklist" }]
-      }
+      "legacy": { "recordType": "services-cleaning-checklist", "views": [{ "key": "services-cleaning-checklist" }] }
     },
     "menu": { "in": "services", "order": 51, "key": "services-cleaning-checklist" },
     "fields": [

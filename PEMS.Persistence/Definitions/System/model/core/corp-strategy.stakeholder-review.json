@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "stakeholder-review",
-      "titleField": "stakeholder",
-      "legacy": {
-        "recordType": "corp-strategy-stakeholder-review",
-        "columns": { "stakeholderId": "stakeholder", "reviewYear": "review-year", "findingFa": "finding-fa", "followUp": "follow-up", "followUpFa": "follow-up-fa" }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder", "legacy": { "recordType": "corp-strategy-stakeholder-review" } },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },

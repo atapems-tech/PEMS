@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "اهمیت هدف از دید واحد", "en": "Objective importance by unit" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "unit-importance",
-      "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-unit-importance", "columns": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "unit-importance", "titleField": "objective", "legacy": { "recordType": "corp-strategy-unit-importance" } },
     "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },

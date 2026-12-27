@@ -9,26 +9,7 @@
     "en": "Thresholds the customer keeps: the yearly saving bands and their points (SC-1) and the saving horizon of suggestions. The active row is used."
   },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "settings",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "km-settings",
-        "columns": {
-          "titleFa": "title-fa",
-          "savingTier1": "saving-tier1",
-          "savingPoints1": "saving-points1",
-          "savingTier2": "saving-tier2",
-          "savingPoints2": "saving-points2",
-          "savingTier3": "saving-tier3",
-          "savingPoints3": "saving-points3",
-          "savingTier4": "saving-tier4",
-          "savingPoints4": "saving-points4",
-          "horizonYears": "horizon-years"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "settings", "titleField": "title", "legacy": { "recordType": "km-settings" } },
     "menu": { "in": "km", "order": 175, "icon": "bi-sliders" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },

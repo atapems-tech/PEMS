@@ -5,44 +5,7 @@
   "version": 1,
   "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "suggestion",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "km-suggestion",
-        "columns": {
-          "kindFa": "kind-fa",
-          "channelFa": "channel-fa",
-          "externalName": "external-name",
-          "unitFa": "unit-fa",
-          "titleFa": "title-fa",
-          "currentSituation": "current-situation",
-          "currentSituationFa": "current-situation-fa",
-          "proposalFa": "proposal-fa",
-          "expectedBenefit": "expected-benefit",
-          "costBefore": "cost-before",
-          "costAfter": "cost-after",
-          "yearlyQuantity": "yearly-quantity",
-          "otherSaving": "other-saving",
-          "runningCost": "running-cost",
-          "grossSaving": "gross-saving",
-          "netSaving": "net-saving",
-          "adjustedSaving": "adjusted-saving",
-          "paybackMonths": "payback-months",
-          "horizonSaving": "horizon-saving",
-          "savingScore": "saving-score",
-          "decisionFa": "decision-fa",
-          "rejectionReasonId": "rejection-reason",
-          "followUpMember": "follow-up-member",
-          "dueDate": "due-date",
-          "realSaving": "real-saving",
-          "sentToHrOn": "sent-to-hr-on",
-          "hrAnswer": "hr-answer"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "suggestion", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "km-suggestion" } },
     "menu": {
       "links": [
         { "in": "km", "order": 120, "icon": "bi-chat-square-text", "page": "km-my-suggestions" },

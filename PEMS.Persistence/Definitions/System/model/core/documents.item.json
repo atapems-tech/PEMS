@@ -912,10 +912,7 @@
         "description": { "en": "Documents, approvals and revisions", "fa": "مدارک، تأییدها و بازنگری‌ها" },
         "layout": "detail-page",
         "columns": [{ "key": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
-        "args": {
-          "url": "/d/report-engineering-top-projects?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-          "idField": "name"
-        },
+        "args": { "url": "/d/report-engineering-top-projects", "idField": "name", "filtered": true },
         "parts": {
           "content": [
             { "use": "core.report-links" },
@@ -1694,11 +1691,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }],
         "buttonsWidth": 110,
-        "args": {
-          "url": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}",
-          "id": "ai-search",
-          "idField": "documentId"
-        },
+        "args": { "url": "/d/ai-search-grid", "id": "ai-search", "idField": "documentId", "filtered": true },
         "parts": {
           "content": [
             {

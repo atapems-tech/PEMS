@@ -12,7 +12,6 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-vehicle-request",
-        "columns": { "requestDate": "request-date", "useFrom": "use-from", "returnBy": "return-by" },
         "choices": [
           { "column": "vehicleTypeId", "field": "vehicle-type", "recordType": "services-vehicle-type", "value": "code" },
           { "column": "feasibilityId", "field": "feasibility", "recordType": "services-feasibility", "value": "code" }

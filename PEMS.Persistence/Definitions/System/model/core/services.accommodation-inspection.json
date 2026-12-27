@@ -9,7 +9,7 @@
       "module": "services",
       "slug": "accommodation-inspection",
       "titleField": "block",
-      "legacy": { "recordType": "services-accommodation-inspection", "columns": { "inspectionDate": "inspection-date" }, "views": [{ "key": "services-accommodation-inspection" }] }
+      "legacy": { "recordType": "services-accommodation-inspection", "views": [{ "key": "services-accommodation-inspection" }] }
     },
     "menu": { "in": "services", "order": 42, "key": "services-accommodation-inspection" },
     "fields": [

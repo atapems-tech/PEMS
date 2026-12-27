@@ -10,23 +10,7 @@
       "slug": "corrective-action",
       "titleField": "code",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "corp-strategy-corrective-action",
-        "columns": {
-          "objectiveId": "objective",
-          "microObjectiveId": "micro-objective",
-          "measurementId": "measurement",
-          "unitCode": "unit-code",
-          "unitId": "unit",
-          "periodYear": "period-year",
-          "deviationFa": "deviation-fa",
-          "rootCause": "root-cause",
-          "rootCauseFa": "root-cause-fa",
-          "remedyFa": "remedy-fa",
-          "caOwner": "ca-owner",
-          "dueDate": "due-date"
-        }
-      }
+      "legacy": { "recordType": "corp-strategy-corrective-action" }
     },
     "shared": {
       "action-columns": [

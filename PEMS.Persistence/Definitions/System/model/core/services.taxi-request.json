@@ -10,20 +10,7 @@
       "slug": "taxi-request",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-taxi-request",
-        "columns": {
-          "requestDate": "request-date",
-          "forPerson": "for-person",
-          "outOrigin": "out-origin",
-          "outDestination": "out-destination",
-          "outAt": "out-at",
-          "returnOrigin": "return-origin",
-          "returnDestination": "return-destination",
-          "returnAt": "return-at"
-        },
-        "views": [{ "key": "services-taxi-request" }]
-      }
+      "legacy": { "recordType": "services-taxi-request", "views": [{ "key": "services-taxi-request" }] }
     },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [

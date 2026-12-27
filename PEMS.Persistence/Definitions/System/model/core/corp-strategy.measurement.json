@@ -5,26 +5,7 @@
   "version": 1,
   "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "measurement",
-      "titleField": "indicator-code",
-      "legacy": {
-        "recordType": "corp-strategy-measurement",
-        "columns": {
-          "indicatorCode": "indicator-code",
-          "indicatorId": "indicator",
-          "objectiveId": "objective",
-          "microObjectiveId": "micro-objective",
-          "periodYear": "period-year",
-          "unitId": "unit",
-          "weightedScore": "weighted-score",
-          "resultFa": "result-fa",
-          "needsAction": "needs-action",
-          "recordedBy": "recorded-by"
-        }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "measurement", "titleField": "indicator-code", "legacy": { "recordType": "corp-strategy-measurement" } },
     "shared": {
       "scores-of-the-year": {
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],

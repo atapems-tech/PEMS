@@ -6,24 +6,7 @@
   "title": { "fa": "ممیزی‌های ریسک", "en": "Risk audits" },
   "description": { "fa": "ممیزی‌های داخلی و بیرونی فرآیند ریسک با امتیاز و نتیجه.", "en": "Internal and external audits of the risk process with score and result." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "audit",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-audit",
-        "columns": {
-          "auditKind": "audit-kind",
-          "unitId": "unit",
-          "auditedOn": "audited-on",
-          "criticalFindings": "critical-findings",
-          "immediateAction": "immediate-action",
-          "checkAverage": "check-average",
-          "reportFile": "report-file"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "audit", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "erm-audit" } },
     "menu": { "in": "erm", "order": 19, "key": "erm-audit-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "AUD-{jyyyy}-{seq:3}" },

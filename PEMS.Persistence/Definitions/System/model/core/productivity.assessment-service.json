@@ -12,7 +12,6 @@
       "titleField": "name",
       "legacy": {
         "recordType": "productivity-assessment-service",
-        "columns": { "nameFa": "name-fa", "ownerUnit": "owner-unit", "lastResult": "last-result" },
         "choices": [{ "column": "serviceStatus", "field": "service-status", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-assessment-services", "columns": { "serviceStatusName": "service-status", "serviceStatus": "service-status" } }]
       }

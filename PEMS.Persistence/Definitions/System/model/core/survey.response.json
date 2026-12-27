@@ -9,11 +9,7 @@
       "module": "survey",
       "slug": "response",
       "titleField": "respondent",
-      "legacy": {
-        "recordType": "survey-response",
-        "columns": { "campaignId": "campaign", "responseDate": "response-date" },
-        "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }]
-      }
+      "legacy": { "recordType": "survey-response", "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [

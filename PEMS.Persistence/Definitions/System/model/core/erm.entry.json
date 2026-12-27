@@ -6,27 +6,7 @@
   "title": { "fa": "ثبت ریسک‌ها و فرصت‌ها", "en": "Risk and opportunity register" },
   "description": { "fa": "یک ردیف برای هر ریسک یا فرصت با آخرین امتیاز.", "en": "One row per risk or opportunity with its latest score." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "entry",
-      "titleField": "description",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "erm-entry",
-        "columns": {
-          "unitId": "unit",
-          "entryType": "entry-type",
-          "rbsId": "rbs",
-          "objectiveId": "objective",
-          "identifiedOn": "identified-on",
-          "descriptionFa": "description-fa",
-          "causeFa": "cause-fa",
-          "consequenceFa": "consequence-fa",
-          "targetLevel": "target-level",
-          "sameAsId": "same-as"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "entry", "titleField": "description", "workflow": "approval", "legacy": { "recordType": "erm-entry" } },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },

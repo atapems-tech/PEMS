@@ -11,7 +11,6 @@
       "titleField": "plate",
       "legacy": {
         "recordType": "services-vehicle-handover",
-        "columns": { "modelYear": "model-year", "odometerKm": "odometer-km", "handoverAt": "handover-at", "vehicleRequest": "vehicle-request" },
         "choices": [{ "column": "directionId", "field": "direction", "recordType": "services-handover-direction", "value": "code" }],
         "views": [{ "key": "services-vehicle-handover", "columns": { "directionName": "direction" } }]
       }

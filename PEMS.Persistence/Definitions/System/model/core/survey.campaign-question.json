@@ -9,19 +9,7 @@
       "module": "survey",
       "slug": "campaign-question",
       "titleField": "text",
-      "legacy": {
-        "recordType": "survey-campaign-question",
-        "columns": {
-          "campaignId": "campaign",
-          "questionnaireId": "questionnaire",
-          "itemOrder": "item-order",
-          "groupName": "group-name",
-          "groupNameFa": "group-name-fa",
-          "textFa": "text-fa",
-          "scaleMax": "scale-max"
-        },
-        "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }]
-      }
+      "legacy": { "recordType": "survey-campaign-question", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "fields": [
       { "slug": "campaign", "type": "lookup", "title": { "fa": "دوره", "en": "Campaign" }, "required": true, "target": "survey.campaign" },

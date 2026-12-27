@@ -12,7 +12,6 @@
       "workflow": "approval",
       "legacy": {
         "recordType": "services-staff-evaluation",
-        "columns": { "staffName": "staff-name" },
         "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
         "views": [{ "key": "services-staff-evaluation" }]
       }

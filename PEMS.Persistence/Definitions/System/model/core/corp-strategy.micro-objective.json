@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "هدف خرد", "en": "Micro objective" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "micro-objective",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "corp-strategy-micro-objective",
-        "columns": { "unitStrategyId": "unit-strategy", "titleFa": "title-fa", "indicatorCode": "indicator-code", "indicatorId": "indicator", "unitOfMeasure": "unit-of-measure" }
-      }
-    },
+    "model": { "module": "corp-strategy", "slug": "micro-objective", "titleField": "code", "legacy": { "recordType": "corp-strategy-micro-objective" } },
     "menu": { "in": "corp-strategy", "order": 42, "key": "corp-strategy-micro-objective-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },

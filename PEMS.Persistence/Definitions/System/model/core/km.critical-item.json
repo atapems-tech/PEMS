@@ -5,26 +5,7 @@
   "version": 1,
   "title": { "fa": "دانش حیاتی", "en": "Critical knowledge item" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "critical-item",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "km-critical-item",
-        "columns": {
-          "unitFa": "unit-fa",
-          "categoryId": "category",
-          "titleFa": "title-fa",
-          "descriptionFa": "description-fa",
-          "knowledgeType": "knowledge-type",
-          "knowledgeTypeFa": "knowledge-type-fa",
-          "lossProbability": "loss-probability",
-          "lossRisk": "loss-risk",
-          "mapStatus": "map-status",
-          "mapStatusFa": "map-status-fa"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "critical-item", "titleField": "title", "legacy": { "recordType": "km-critical-item" } },
     "shared": {
       "score-choices": [
         { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },

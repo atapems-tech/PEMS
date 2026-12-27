@@ -9,26 +9,7 @@
     "en": "A knowledge-sharing session over an existing meeting: programme, presenter, attendees, report and actions. No second meeting table."
   },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "session",
-      "titleField": "topic",
-      "legacy": {
-        "recordType": "km-session",
-        "columns": {
-          "meetingId": "meeting",
-          "topicFa": "topic-fa",
-          "categoryId": "category",
-          "unitFa": "unit-fa",
-          "programFa": "program-fa",
-          "attendeeCount": "attendee-count",
-          "summaryFa": "summary-fa",
-          "feedbackScore": "feedback-score",
-          "actionsFa": "actions-fa",
-          "followUpOwner": "follow-up-owner"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "session", "titleField": "topic", "legacy": { "recordType": "km-session" } },
     "menu": { "in": "km", "order": 105, "icon": "bi-people" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true },

@@ -9,22 +9,7 @@
     "en": "Main programmes declared by the strategy office and the result of their risk assessment."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "programme",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "erm-programme",
-        "columns": {
-          "titleFa": "title-fa",
-          "perspectiveFa": "perspective-fa",
-          "declarationResult": "declaration-result",
-          "declaredOn": "declared-on",
-          "assessedOn": "assessed-on",
-          "highestLevel": "highest-level"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "programme", "titleField": "title", "legacy": { "recordType": "erm-programme" } },
     "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },

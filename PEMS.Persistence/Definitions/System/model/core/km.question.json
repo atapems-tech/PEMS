@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پرسش‌های مصاحبه", "en": "Interview questions" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "question",
-      "titleField": "title",
-      "legacy": { "recordType": "km-question", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "km", "slug": "question", "titleField": "title", "legacy": { "recordType": "km-question" } },
     "menu": { "in": "km", "order": 160, "icon": "bi-question-circle" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

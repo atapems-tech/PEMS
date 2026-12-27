@@ -9,7 +9,7 @@
       "module": "services",
       "slug": "pantry-checklist",
       "titleField": "pantry",
-      "legacy": { "recordType": "services-pantry-checklist", "columns": { "staffName": "staff-name" }, "views": [{ "key": "services-pantry-checklist" }] }
+      "legacy": { "recordType": "services-pantry-checklist", "views": [{ "key": "services-pantry-checklist" }] }
     },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [

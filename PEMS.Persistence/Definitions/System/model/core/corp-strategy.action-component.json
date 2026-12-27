@@ -9,10 +9,7 @@
       "module": "corp-strategy",
       "slug": "action-component",
       "titleField": "action",
-      "legacy": {
-        "recordType": "corp-strategy-action-component",
-        "columns": { "actionId": "action", "componentType": "component-type", "descriptionFa": "description-fa", "detailFa": "detail-fa" }
-      }
+      "legacy": { "recordType": "corp-strategy-action-component", "columns": { "componentType": "component-type" } }
     },
     "menu": { "in": "corp-strategy", "order": 46, "key": "corp-strategy-action-component-link" },
     "fields": [

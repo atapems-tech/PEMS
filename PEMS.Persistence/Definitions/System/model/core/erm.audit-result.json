@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "طبقه‌ی نتیجه‌ی ممیزی", "en": "Audit result classes" },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "audit-result",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-audit-result", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "erm", "slug": "audit-result", "titleField": "title", "legacy": { "recordType": "erm-audit-result" } },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

@@ -10,17 +10,7 @@
       "slug": "macro-strategy",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "corp-strategy-macro-strategy",
-        "columns": {
-          "strategyType": "strategy-type",
-          "internalFactorId": "internal-factor",
-          "externalFactorId": "external-factor",
-          "macroGoalId": "macro-goal",
-          "changeStatus": "change-status",
-          "titleFa": "title-fa"
-        }
-      }
+      "legacy": { "recordType": "corp-strategy-macro-strategy", "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
     },
     "shared": {
       "strategy-columns": [

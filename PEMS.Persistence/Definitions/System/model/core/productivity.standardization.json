@@ -12,7 +12,6 @@
       "titleField": "action",
       "legacy": {
         "recordType": "productivity-standardization",
-        "columns": { "projectId": "project", "dueDate": "due-date" },
         "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-standardizations", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
       }

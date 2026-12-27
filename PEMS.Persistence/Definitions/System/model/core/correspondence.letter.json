@@ -5328,7 +5328,7 @@
         "template": "entity-dashboard",
         "permission": "Correspondence.View",
         "args": {
-          "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
+          "url": "/d/letter-report",
           "idField": "id",
           "rowId": "1",
           "tiles": [
@@ -5343,7 +5343,8 @@
             { "key": "avgResponseDays", "label": { "en": "Average response time (days)", "fa": "میانگین زمان پاسخ (روز)" }, "icon": "bi-hourglass-split" },
             { "key": "openOverdue", "label": { "en": "Open and overdue", "fa": "بی‌پاسخ و معوق" }, "icon": "bi-alarm", "tone": "danger" },
             { "key": "onTimePercent", "label": { "en": "On-time rate (%)", "fa": "درصد به‌موقع" }, "icon": "bi-speedometer2", "tone": "success" }
-          ]
+          ],
+          "filtered": true
         },
         "parts": {
           "header": [

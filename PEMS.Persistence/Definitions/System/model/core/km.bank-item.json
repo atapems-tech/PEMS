@@ -5,28 +5,7 @@
   "version": 1,
   "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
   "payload": {
-    "model": {
-      "module": "km",
-      "slug": "bank-item",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "km-bank-item",
-        "columns": {
-          "titleFa": "title-fa",
-          "categoryId": "category",
-          "itemKind": "item-kind",
-          "itemKindFa": "item-kind-fa",
-          "unitFa": "unit-fa",
-          "itemDate": "item-date",
-          "itemVersion": "item-version",
-          "accessLevel": "access-level",
-          "accessLevelFa": "access-level-fa",
-          "nextReviewDate": "next-review-date",
-          "itemStatus": "item-status",
-          "itemStatusFa": "item-status-fa"
-        }
-      }
-    },
+    "model": { "module": "km", "slug": "bank-item", "titleField": "title", "legacy": { "recordType": "km-bank-item" } },
     "menu": {
       "links": [
         { "in": "km", "order": 100, "title": { "en": "Bank review dates", "fa": "بازنگری بانک دانش" }, "icon": "bi-clock-history", "page": "km-bank-review" },
