@@ -365,7 +365,60 @@
             }
           ]
         },
-        "fields": [{ "field": "target-type", "maxLength": null }, { "field": "target-id" }, { "field": "symbology", "required": null }]
+        "fields": [{ "field": "target-type", "maxLength": null }, { "field": "target-id" }, { "field": "symbology", "required": null }],
+        "reads": {
+          "barcode-target": {
+            "title": { "en": "The record a barcode is asked for", "fa": "رکوردی که برایش بارکد خواسته شده" },
+            "description": { "en": "One row when the record of that type and id exists.", "fa": "یک ردیف وقتی رکوردی با آن نوع و شناسه هست." },
+            "permission": "Barcode.Create",
+            "source": "barcode-target-equipment",
+            "args": { "id": "param:targetId" },
+            "stages": [
+              { "compute": { "type": "'Equipment'" } },
+              { "union": { "source": "barcode-target-material", "args": { "id": "param:targetId" } } },
+              { "compute": { "type": "isEmpty(row.type) ? 'MaterialItem' : row.type" } },
+              { "union": { "source": "barcode-target-warehouse", "args": { "id": "param:targetId" } } },
+              { "compute": { "type": "isEmpty(row.type) ? 'Warehouse' : row.type" } },
+              { "union": { "source": "barcode-target-location", "args": { "id": "param:targetId" } } },
+              { "compute": { "type": "isEmpty(row.type) ? 'StorageLocation' : row.type" } },
+              { "union": { "source": "barcode-target-batch", "args": { "id": "param:targetId" } } },
+              { "compute": { "type": "isEmpty(row.type) ? 'ProductionBatch' : row.type" } },
+              { "where": "row.type == param.targetType" },
+              { "select": { "type": "type" } }
+            ]
+          },
+          "barcode-target-equipment": {
+            "title": { "en": "Whether the target exists: Equipment", "fa": "وجود رکورد هدف: Equipment" },
+            "permission": "Barcode.Create",
+            "parameters": { "recordType": "assets.equipment", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
+          },
+          "barcode-target-material": {
+            "title": { "en": "Whether the target exists: MaterialItem", "fa": "وجود رکورد هدف: MaterialItem" },
+            "permission": "Barcode.Create",
+            "parameters": { "recordType": "warehouse.material-item", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
+          },
+          "barcode-target-batch": {
+            "title": { "en": "Whether the target exists: ProductionBatch", "fa": "وجود رکورد هدف: ProductionBatch" },
+            "permission": "Barcode.Create",
+            "parameters": { "recordType": "production.batch", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
+          },
+          "barcode-target-warehouse": {
+            "title": { "en": "Whether the target exists: Warehouse", "fa": "وجود رکورد هدف: Warehouse" },
+            "permission": "Barcode.Create",
+            "recordType": "warehouse.warehouse",
+            "fields": ["code"],
+            "where": { "id": "param:id" },
+            "as": { "warehouseId": "id" }
+          },
+          "barcode-target-location": {
+            "title": { "en": "Whether the target exists: StorageLocation", "fa": "وجود رکورد هدف: StorageLocation" },
+            "permission": "Barcode.Create",
+            "recordType": "warehouse.storage-location",
+            "fields": ["code"],
+            "where": { "id": "param:id" },
+            "as": { "storageLocationId": "id" }
+          }
+        }
       },
       "barcode-print": {
         "columns": 1,
@@ -555,7 +608,31 @@
             }
           },
           { "name": "symbology", "required": null }
-        ]
+        ],
+        "reads": {
+          "barcode-equipment-chosen": {
+            "title": { "en": "Equipment chosen for barcodes", "fa": "تجهیزات انتخاب‌شده برای بارکد" },
+            "permission": "Barcode.Approve",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "fields": ["id", "tagNumber", "name", "equipmentType"],
+              "permission": "Barcode.Approve",
+              "where": { "id": { "in": "param:ids" } },
+              "sort": ["tag-number"],
+              "counts": { "use": "marked" }
+            }
+          },
+          "barcode-made": {
+            "title": { "en": "Active barcodes of the chosen equipment", "fa": "بارکدهای فعال تجهیزات انتخاب‌شده" },
+            "permission": "Barcode.Approve",
+            "parameters": {
+              "fields": ["id"],
+              "permission": "Barcode.Approve",
+              "where": { "target-type": "Equipment", "status": "Active", "target-id": { "in": "param:targetIds" } },
+              "sort": ["id"]
+            }
+          }
+        }
       }
     },
     "views": {
@@ -700,57 +777,6 @@
           }
         ]
       },
-      "barcode-target-equipment": {
-        "title": { "en": "Whether the target exists: Equipment", "fa": "وجود رکورد هدف: Equipment" },
-        "permission": "Barcode.Create",
-        "parameters": { "recordType": "assets.equipment", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
-      },
-      "barcode-target-material": {
-        "title": { "en": "Whether the target exists: MaterialItem", "fa": "وجود رکورد هدف: MaterialItem" },
-        "permission": "Barcode.Create",
-        "parameters": { "recordType": "warehouse.material-item", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
-      },
-      "barcode-target-batch": {
-        "title": { "en": "Whether the target exists: ProductionBatch", "fa": "وجود رکورد هدف: ProductionBatch" },
-        "permission": "Barcode.Create",
-        "parameters": { "recordType": "production.batch", "fields": ["id"], "permission": "Barcode.Create", "where": { "id": "param:id" } }
-      },
-      "barcode-target-warehouse": {
-        "title": { "en": "Whether the target exists: Warehouse", "fa": "وجود رکورد هدف: Warehouse" },
-        "permission": "Barcode.Create",
-        "recordType": "warehouse.warehouse",
-        "fields": ["code"],
-        "where": { "id": "param:id" },
-        "as": { "warehouseId": "id" }
-      },
-      "barcode-target-location": {
-        "title": { "en": "Whether the target exists: StorageLocation", "fa": "وجود رکورد هدف: StorageLocation" },
-        "permission": "Barcode.Create",
-        "recordType": "warehouse.storage-location",
-        "fields": ["code"],
-        "where": { "id": "param:id" },
-        "as": { "storageLocationId": "id" }
-      },
-      "barcode-target": {
-        "title": { "en": "The record a barcode is asked for", "fa": "رکوردی که برایش بارکد خواسته شده" },
-        "description": { "en": "One row when the record of that type and id exists.", "fa": "یک ردیف وقتی رکوردی با آن نوع و شناسه هست." },
-        "permission": "Barcode.Create",
-        "source": "barcode-target-equipment",
-        "args": { "id": "param:targetId" },
-        "stages": [
-          { "compute": { "type": "'Equipment'" } },
-          { "union": { "source": "barcode-target-material", "args": { "id": "param:targetId" } } },
-          { "compute": { "type": "isEmpty(row.type) ? 'MaterialItem' : row.type" } },
-          { "union": { "source": "barcode-target-warehouse", "args": { "id": "param:targetId" } } },
-          { "compute": { "type": "isEmpty(row.type) ? 'Warehouse' : row.type" } },
-          { "union": { "source": "barcode-target-location", "args": { "id": "param:targetId" } } },
-          { "compute": { "type": "isEmpty(row.type) ? 'StorageLocation' : row.type" } },
-          { "union": { "source": "barcode-target-batch", "args": { "id": "param:targetId" } } },
-          { "compute": { "type": "isEmpty(row.type) ? 'ProductionBatch' : row.type" } },
-          { "where": "row.type == param.targetType" },
-          { "select": { "type": "type" } }
-        ]
-      },
       "barcode-asked": {
         "title": { "en": "The code that was scanned", "fa": "کدی که اسکن شده" },
         "permission": "Barcode.View",
@@ -856,28 +882,6 @@
         "fileName": "barcode-label",
         "disposition": "attachment",
         "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
-      },
-      "barcode-equipment-chosen": {
-        "title": { "en": "Equipment chosen for barcodes", "fa": "تجهیزات انتخاب‌شده برای بارکد" },
-        "permission": "Barcode.Approve",
-        "parameters": {
-          "recordType": "assets.equipment",
-          "fields": ["id", "tagNumber", "name", "equipmentType"],
-          "permission": "Barcode.Approve",
-          "where": { "id": { "in": "param:ids" } },
-          "sort": ["tag-number"],
-          "counts": { "use": "marked" }
-        }
-      },
-      "barcode-made": {
-        "title": { "en": "Active barcodes of the chosen equipment", "fa": "بارکدهای فعال تجهیزات انتخاب‌شده" },
-        "permission": "Barcode.Approve",
-        "parameters": {
-          "fields": ["id"],
-          "permission": "Barcode.Approve",
-          "where": { "target-type": "Equipment", "status": "Active", "target-id": { "in": "param:targetIds" } },
-          "sort": ["id"]
-        }
       }
     }
   }

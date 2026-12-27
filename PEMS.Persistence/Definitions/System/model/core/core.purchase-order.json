@@ -730,7 +730,28 @@
             { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "use": "order" }]
+        "fields": [{ "use": "order" }],
+        "reads": {
+          "po-stock-material": {
+            "title": { "en": "Stock material of a part code", "fa": "کالای انبار یک کد قطعه" },
+            "permission": "PurchaseOrder.View",
+            "parameters": {
+              "recordType": "supply.material-part",
+              "fields": ["id", "material-code"],
+              "sort": ["id"],
+              "limit": 1,
+              "where": {
+                "is-active": true,
+                "is-stock-item": true,
+                "$or": [
+                  { "material-code": "param:code" },
+                  { "exists": { "model": "supply.catalogue-part", "match": { "part-number": "material-code" }, "where": { "id": "param:request" } } }
+                ]
+              },
+              "permission": "PurchaseOrder.View"
+            }
+          }
+        }
       }
     },
     "detail": {
@@ -963,25 +984,6 @@
           { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
         ],
         "as": { "purchaseOrderLineId": "id" }
-      },
-      "po-stock-material": {
-        "title": { "en": "Stock material of a part code", "fa": "کالای انبار یک کد قطعه" },
-        "permission": "PurchaseOrder.View",
-        "parameters": {
-          "recordType": "supply.material-part",
-          "fields": ["id", "material-code"],
-          "sort": ["id"],
-          "limit": 1,
-          "where": {
-            "is-active": true,
-            "is-stock-item": true,
-            "$or": [
-              { "material-code": "param:code" },
-              { "exists": { "model": "supply.catalogue-part", "match": { "part-number": "material-code" }, "where": { "id": "param:request" } } }
-            ]
-          },
-          "permission": "PurchaseOrder.View"
-        }
       },
       "po-requisitions": {
         "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },

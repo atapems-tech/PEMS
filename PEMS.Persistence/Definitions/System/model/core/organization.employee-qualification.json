@@ -91,16 +91,16 @@
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
-        ]
-      }
-    },
-    "sources": {
-      "employee-qualification-choices": {
-        "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.qualification",
-        "label": "name"
+        ],
+        "reads": {
+          "employee-qualification-choices": {
+            "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.qualification",
+            "label": "name"
+          }
+        }
       }
     }
   }

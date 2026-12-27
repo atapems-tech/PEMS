@@ -132,7 +132,10 @@
             "optionsFrom": "organization.employee-skill.proficiency-level.options"
           },
           { "field": "planned-hours", "step": "0.5" }
-        ]
+        ],
+        "reads": {
+          "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
+        }
       },
       "work-order-remove-required-skill": {
         "title": { "en": "Remove the required skill", "fa": "حذف مهارت موردنیاز" },
@@ -185,9 +188,6 @@
           { "name": "requiredSkillId", "kind": "number", "label": { "en": "Required skill id", "fa": "شناسه مهارت موردنیاز" }, "required": true }
         ]
       }
-    },
-    "sources": {
-      "work-order-skill-options-opts": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
     }
   }
 }

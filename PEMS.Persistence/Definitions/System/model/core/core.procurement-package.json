@@ -292,7 +292,17 @@
           { "name": "subject", "required": true, "maxLength": 300 },
           { "name": "body", "kind": "textArea", "required": true, "maxLength": 2000, "span": 2 },
           { "name": "vendorId", "kind": "select", "optionsFrom": "procurement-package-vendors", "searched": true }
-        ]
+        ],
+        "reads": {
+          "procurement-package-vendors": {
+            "title": { "en": "Vendors", "fa": "فروشندگان" },
+            "permission": "ProcurementPackage.Edit",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "core.vendor",
+            "label": "name"
+          }
+        }
       },
       "procurement-package-advance": {
         "columns": 1,
@@ -421,7 +431,19 @@
         "fields": [
           { "use": "package" },
           { "name": "mrId", "kind": "select", "label": { "en": "MR", "fa": "MR" }, "required": true, "optionsFrom": "procurement-package-unlinked-mrs", "searched": true }
-        ]
+        ],
+        "reads": {
+          "procurement-package-unlinked-mrs": {
+            "title": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
+            "permission": "ProcurementPackage.Edit",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "supply.material-requisition",
+            "label": "mr-number",
+            "activeOnly": false,
+            "where": { "package": { "null": true } }
+          }
+        }
       }
     },
     "detail": {
@@ -569,24 +591,6 @@
         "where": { "package": "param:id" },
         "lookups": { "awardedBid": "awarded-bid.bid-number" },
         "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
-      },
-      "procurement-package-unlinked-mrs": {
-        "title": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
-        "permission": "ProcurementPackage.Edit",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "supply.material-requisition",
-        "label": "mr-number",
-        "activeOnly": false,
-        "where": { "package": { "null": true } }
-      },
-      "procurement-package-vendors": {
-        "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "permission": "ProcurementPackage.Edit",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "core.vendor",
-        "label": "name"
       }
     },
     "actions": {

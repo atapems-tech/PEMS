@@ -94,16 +94,16 @@
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },
           { "field": "expiry-date" }
-        ]
-      }
-    },
-    "sources": {
-      "employee-certification-choices": {
-        "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.certification",
-        "label": "name"
+        ],
+        "reads": {
+          "employee-certification-choices": {
+            "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.certification",
+            "label": "name"
+          }
+        }
       }
     }
   }

@@ -135,21 +135,21 @@
           },
           { "field": "maintenance-type", "optionsFrom": "mmd-maintenance-types-choices" },
           { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        ],
+        "reads": {
+          "mmd-maintenance-types-choices": {
+            "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.type",
+            "label": "name"
+          }
+        }
       },
       "mmd-toggle-maintenance-activity-active": {
         "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance activity", "fa": "فعال یا غیرفعال کردن فعالیت تعمیراتی" },
         "save": { "success": { "en": "Maintenance activity status updated.", "fa": "وضعیت فعالیت تعمیراتی به‌روزرسانی شد." } }
-      }
-    },
-    "sources": {
-      "mmd-maintenance-types-choices": {
-        "title": { "en": "MaintenanceTypes", "fa": "انواع نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.type",
-        "label": "name"
       }
     }
   }

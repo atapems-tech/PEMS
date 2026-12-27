@@ -136,19 +136,19 @@
           { "field": "store-requisition", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "optionsFrom": null },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "store-requisition-materials", "searched": true },
           { "field": "requested-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
-        ]
-      }
-    },
-    "sources": {
-      "store-requisition-materials": {
-        "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "permission": "StoreRequisition.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} - {description}",
-        "order": "material-code",
-        "where": { "is-stock-item": true }
+        ],
+        "reads": {
+          "store-requisition-materials": {
+            "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
+            "permission": "StoreRequisition.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       }
     }
   }

@@ -511,7 +511,50 @@
           { "field": "parent-equipment", "optionsFrom": "equipment-options", "searched": true },
           { "field": "installation-date", "kind": "date" },
           { "field": "description", "kind": "textArea", "span": null }
-        ]
+        ],
+        "reads": {
+          "equipment-for-edit": {
+            "title": { "en": "The values of an equipment for its edit form", "fa": "مقدارهای یک تجهیز برای فرم ویرایش" },
+            "fields": [
+              "id",
+              "tagNumber",
+              "name",
+              "equipmentType",
+              "projectId",
+              "disciplineId",
+              "manufacturer",
+              "model",
+              "status",
+              "area",
+              "pidNumber",
+              "functionalLocationId",
+              "parentEquipmentId",
+              "installationDate",
+              "description"
+            ],
+            "where": { "id": "param:id" },
+            "limit": 1,
+            "as": { "equipmentId": "id" }
+          },
+          "equipment-discipline-options": {
+            "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.discipline",
+            "label": "name",
+            "model": "assets.equipment",
+            "field": "discipline"
+          },
+          "equipment-project-options": {
+            "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "core.project",
+            "label": "project-name",
+            "model": "assets.equipment",
+            "field": "project"
+          }
+        }
       },
       "efla-upload": {
         "columns": 1,
@@ -1897,29 +1940,6 @@
       }
     },
     "sources": {
-      "equipment-for-edit": {
-        "title": { "en": "The values of an equipment for its edit form", "fa": "مقدارهای یک تجهیز برای فرم ویرایش" },
-        "fields": [
-          "id",
-          "tagNumber",
-          "name",
-          "equipmentType",
-          "projectId",
-          "disciplineId",
-          "manufacturer",
-          "model",
-          "status",
-          "area",
-          "pidNumber",
-          "functionalLocationId",
-          "parentEquipmentId",
-          "installationDate",
-          "description"
-        ],
-        "where": { "id": "param:id" },
-        "limit": 1,
-        "as": { "equipmentId": "id" }
-      },
       "equipment-readiness-rows": {
         "title": { "en": "Active equipment for the readiness", "fa": "تجهیزات فعال برای آمادگی" },
         "permission": "MaintenanceMasterData.View",
@@ -2015,24 +2035,6 @@
             }
           ]
         }
-      },
-      "equipment-discipline-options": {
-        "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.discipline",
-        "label": "name",
-        "model": "assets.equipment",
-        "field": "discipline"
-      },
-      "equipment-project-options": {
-        "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "core.project",
-        "label": "project-name",
-        "model": "assets.equipment",
-        "field": "project"
       }
     }
   }

@@ -2222,7 +2222,47 @@
           { "name": "correctiveAction", "maxLength": 1000, "visible": "values.typeCode == 'Corrective' or values.typeCode == 'Emergency'" },
           { "field": "contractor-name" },
           { "field": "contractor-cost", "step": "0.01" }
-        ]
+        ],
+        "reads": {
+          "work-order-failure-cause-options-opts": {
+            "title": { "en": "Failure causes", "fa": "علت‌های خرابی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.failure-cause",
+            "value": "code",
+            "label": "{code} - {name}",
+            "order": ["display-order", "name"],
+            "byGrant": true
+          },
+          "work-order-failure-mode-options-opts": {
+            "title": { "en": "Failure modes of the equipment class", "fa": "حالت‌های خرابی کلاس تجهیز" },
+            "permission": "WorkOrder.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "parameters": {
+              "recordType": "maintenance.failure-mode",
+              "value": "code",
+              "label": "{code} - {name}",
+              "order": ["display-order", "name"],
+              "where": {
+                "is-active": true,
+                "equipment-class": {
+                  "tree": {
+                    "model": "assets.equipment-class",
+                    "of": {
+                      "recordType": "assets.equipment",
+                      "field": "equipment-class",
+                      "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
+                      "optional": true
+                    },
+                    "orEmpty": true
+                  }
+                }
+              },
+              "permission": "WorkOrder.View"
+            }
+          }
+        }
       },
       "work-order-reopen": {
         "title": { "en": "Reopen the work order", "fa": "بازگشایی دستورکار" },
@@ -2633,44 +2673,6 @@
               { "maintenance-group.exists": { "model": "work.work-order", "match": { "responsible-discipline": "discipline" }, "where": { "id": "param:id" } } },
               { "exists": { "model": "work.work-order", "where": { "id": "param:id", "responsible-discipline": null } } }
             ]
-          },
-          "permission": "WorkOrder.View"
-        }
-      },
-      "work-order-failure-cause-options-opts": {
-        "title": { "en": "Failure causes", "fa": "علت‌های خرابی" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.failure-cause",
-        "value": "code",
-        "label": "{code} - {name}",
-        "order": ["display-order", "name"],
-        "byGrant": true
-      },
-      "work-order-failure-mode-options-opts": {
-        "title": { "en": "Failure modes of the equipment class", "fa": "حالت‌های خرابی کلاس تجهیز" },
-        "permission": "WorkOrder.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": {
-          "recordType": "maintenance.failure-mode",
-          "value": "code",
-          "label": "{code} - {name}",
-          "order": ["display-order", "name"],
-          "where": {
-            "is-active": true,
-            "equipment-class": {
-              "tree": {
-                "model": "assets.equipment-class",
-                "of": {
-                  "recordType": "assets.equipment",
-                  "field": "equipment-class",
-                  "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
-                  "optional": true
-                },
-                "orEmpty": true
-              }
-            }
           },
           "permission": "WorkOrder.View"
         }

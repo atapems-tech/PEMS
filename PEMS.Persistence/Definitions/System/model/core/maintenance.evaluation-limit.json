@@ -98,22 +98,22 @@
           { "field": "high-value" },
           { "field": "low-inclusive" },
           { "field": "high-inclusive" }
-        ]
+        ],
+        "reads": {
+          "mmd-profiles-choices": {
+            "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.evaluation-profile",
+            "label": "code",
+            "activeOnly": false
+          }
+        }
       },
       "mmd-toggle-evaluation-limit-active": {
         "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate evaluation limit", "fa": "فعال یا غیرفعال کردن آستانه‌ی ارزیابی" },
         "save": { "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." } }
-      }
-    },
-    "sources": {
-      "mmd-profiles-choices": {
-        "title": { "en": "Profiles", "fa": "پروفایل‌های ارزیابی" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.evaluation-profile",
-        "label": "code",
-        "activeOnly": false
       }
     }
   }

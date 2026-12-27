@@ -611,6 +611,15 @@
               "suggestedInterval": "step:v.suggestedInterval",
               "scheduleMode": "literal:Fixed"
             }
+          },
+          "maintenance-plan-job-plans": {
+            "title": { "en": "Job plans", "fa": "طرح‌های کار" },
+            "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "work.job-plan",
+            "label": "{job-plan-number} - {title}",
+            "order": "job-plan-number"
           }
         },
         "fields": [
@@ -1028,17 +1037,6 @@
         },
         "columns": 1,
         "fields": [{ "name": "planId", "kind": "number", "label": { "en": "Plan id", "fa": "شناسه‌ی برنامه" }, "required": true }]
-      }
-    },
-    "sources": {
-      "maintenance-plan-job-plans": {
-        "title": { "en": "Job plans", "fa": "طرح‌های کار" },
-        "description": { "en": "Active job plans", "fa": "طرح‌های کار فعال" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "work.job-plan",
-        "label": "{job-plan-number} - {title}",
-        "order": "job-plan-number"
       }
     }
   }

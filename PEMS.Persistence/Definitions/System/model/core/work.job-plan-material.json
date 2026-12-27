@@ -94,18 +94,18 @@
           { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "job-plan-materials", "searched": true },
           { "field": "required-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
-        ]
-      }
-    },
-    "sources": {
-      "job-plan-materials": {
-        "title": { "en": "Stock materials", "fa": "مواد انباری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} {description}",
-        "order": "material-code",
-        "where": { "is-stock-item": true }
+        ],
+        "reads": {
+          "job-plan-materials": {
+            "title": { "en": "Stock materials", "fa": "مواد انباری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       }
     }
   }

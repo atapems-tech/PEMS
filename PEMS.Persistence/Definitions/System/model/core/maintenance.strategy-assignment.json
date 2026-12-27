@@ -565,7 +565,41 @@
         "fields": [
           { "field": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "optionsFrom": "strategy-strategies-opts" },
           { "name": "ids", "label": { "en": "Equipment", "fa": "تجهیزات" }, "required": true, "hidden": true }
-        ]
+        ],
+        "reads": {
+          "strategy-assign-plan": {
+            "title": { "en": "What an assignment does with each chosen tag", "fa": "نتیجه‌ی تخصیص برای هر تگ انتخاب‌شده" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "source": "strategy-target",
+              "args": { "strategyId": "param:strategyId" },
+              "permission": "MaintenanceStrategy.Approve",
+              "maxRows": 50000,
+              "stages": [
+                { "compute": { "ids": "param.ids" } },
+                { "split": { "column": "ids", "as": "equipmentId" } },
+                { "group": { "by": ["equipmentId"], "measures": { "times": { "calc": "count" } } } },
+                {
+                  "join": {
+                    "source": "strategy-tag-fit",
+                    "args": { "strategyId": "param:strategyId", "equipmentId": "rows:equipmentId" },
+                    "match": { "equipmentId": "equipmentId" },
+                    "columns": ["inScope", "conflict", { "tag": "tagNumber" }]
+                  }
+                },
+                {
+                  "compute": {
+                    "missing": "isEmpty(row.tag) ? 0 : 1",
+                    "shown": "isEmpty(row.tag) ? '#' + text(row.equipmentId) : row.tag",
+                    "reason": "isEmpty(row.tag) ? 'NotFound' : row.inScope ? row.conflict : 'TagClassMismatch'"
+                  }
+                },
+                { "sort": ["missing", "shown"] },
+                { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
+              ]
+            }
+          }
+        }
       }
     },
     "views": {
@@ -911,38 +945,6 @@
                 "conflict": "conflict"
               }
             }
-          ]
-        }
-      },
-      "strategy-assign-plan": {
-        "title": { "en": "What an assignment does with each chosen tag", "fa": "نتیجه‌ی تخصیص برای هر تگ انتخاب‌شده" },
-        "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "source": "strategy-target",
-          "args": { "strategyId": "param:strategyId" },
-          "permission": "MaintenanceStrategy.Approve",
-          "maxRows": 50000,
-          "stages": [
-            { "compute": { "ids": "param.ids" } },
-            { "split": { "column": "ids", "as": "equipmentId" } },
-            { "group": { "by": ["equipmentId"], "measures": { "times": { "calc": "count" } } } },
-            {
-              "join": {
-                "source": "strategy-tag-fit",
-                "args": { "strategyId": "param:strategyId", "equipmentId": "rows:equipmentId" },
-                "match": { "equipmentId": "equipmentId" },
-                "columns": ["inScope", "conflict", { "tag": "tagNumber" }]
-              }
-            },
-            {
-              "compute": {
-                "missing": "isEmpty(row.tag) ? 0 : 1",
-                "shown": "isEmpty(row.tag) ? '#' + text(row.equipmentId) : row.tag",
-                "reason": "isEmpty(row.tag) ? 'NotFound' : row.inScope ? row.conflict : 'TagClassMismatch'"
-              }
-            },
-            { "sort": ["missing", "shown"] },
-            { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
           ]
         }
       },
