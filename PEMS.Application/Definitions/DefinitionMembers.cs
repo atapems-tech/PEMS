@@ -96,6 +96,9 @@ public static class DefinitionMembers
                 TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));
                 if (additions && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore))
                     TakeAdditions(kind, result, shippedBefore, shippedNow);
+                // a model whose whole access the customer took away stays closed when its module gives one now: an empty access is an access of its own
+                if (kind == DefinitionSections.Model && shippedBefore?[ModulePieces.Access] is not null && published[ModulePieces.Access] is null)
+                    result[ModulePieces.Access] = new JsonObject();
                 kept.Add(kind + " " + key);
                 continue;
             }

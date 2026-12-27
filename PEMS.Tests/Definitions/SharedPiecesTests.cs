@@ -124,6 +124,24 @@ public class SharedPiecesTests
     }
 
     [Fact]
+    public void An_access_a_customer_took_away_stays_away_when_the_module_gives_one()
+    {
+        JsonObject Whole(JsonObject payload) => SharedPieces.Whole(payload, [], AccessPieces());
+        JsonObject Titled(string? access)
+        {
+            var model = ModelOf("a", access);
+            model["model"]!["titleField"] = "name";
+            return model;
+        }
+        JsonObject Upgraded(JsonObject before, JsonObject mine) => O(DefinitionMembers.Upgrade("model", "access-of-test.a", before, mine, ModelOf("a"))!.PayloadJson);
+        var before = ModelOf("a", """{ "derived": "read" }""");
+        Assert.Empty(Whole(Upgraded(before, Titled(null)))["access"]!.AsObject());
+        Assert.Equal("read", (string?)Whole(Upgraded(before, Titled("""{ "derived": "read" }""")))["access"]!["derived"]);
+        // the customer changed something else after the module began to give the access: it still does
+        Assert.False(Upgraded(ModelOf("a"), Titled(null)).ContainsKey("access"));
+    }
+
+    [Fact]
     public void An_edit_leaves_the_access_to_the_module_until_it_changes_it()
     {
         AccessPieces().Ship();
