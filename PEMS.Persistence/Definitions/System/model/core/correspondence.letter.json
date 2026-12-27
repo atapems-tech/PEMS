@@ -2025,35 +2025,35 @@
             "permission": "Correspondence.View",
             "success": { "en": "Letter approved.", "fa": "نامه تأیید شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:approve-step,approve", "comment": "field:comment" } }]
+            "step": { "take": ["approve-step", "approve"], "comment": "comment" }
           },
           "letter-issue": {
             "title": { "en": "Issue the letter", "fa": "صدور نامه" },
             "permission": "Correspondence.Approve",
             "success": { "en": "Letter issued.", "fa": "نامه صادر شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue" } }]
+            "step": "issue"
           },
           "letter-close": {
             "title": { "en": "Close the letter", "fa": "بستن نامه" },
             "permission": "Correspondence.Approve",
             "success": { "en": "Letter closed.", "fa": "نامه بسته شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }]
+            "step": "close"
           },
           "letter-send": {
             "title": { "en": "Send the letter", "fa": "ارسال نامه" },
             "permission": "Correspondence.View",
             "success": { "en": "Letter sent.", "fa": "نامه ارسال شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:send" } }]
+            "step": "send"
           },
           "letter-archive": {
             "title": { "en": "Archive the letter", "fa": "بایگانی نامه" },
             "permission": "Correspondence.View",
             "success": { "en": "Letter archived.", "fa": "نامه بایگانی شد." },
             "redirect": "/p/letter-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:archive" } }]
+            "step": "archive"
           },
           "letter-discard": {
             "title": { "en": "Discard the draft", "fa": "حذف پیش‌نویس" },
@@ -5561,22 +5561,18 @@
             },
             {
               "id": "subordinates",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/letter-report-subordinates",
-                "density": "compact",
-                "id": "subordinates",
-                "columns": [
-                  { "key": "name", "width": 240 },
-                  { "field": "position", "width": 180 },
-                  { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
-                  { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
-                  { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
-                  { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
-                  { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
-                  { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
-                ]
-              },
+              "table": "/d/letter-report-subordinates",
+              "columns": [
+                { "key": "name", "width": 240 },
+                { "field": "position", "width": 180 },
+                { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
+                { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
+                { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
+                { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
+                { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
+                { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
+              ],
+              "idField": null,
               "filtered": true
             }
           ]
@@ -6284,36 +6280,28 @@
             },
             {
               "id": "list-top-tags",
+              "grid": "/d/report-correspondence-top-tags",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" } },
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": {
-                "url": "/d/report-correspondence-top-tags",
-                "id": "list-top-tags",
-                "idField": "name",
-                "columns": [
-                  { "key": "name", "header": { "en": "Tag", "fa": "برچسب" }, "width": 320 },
-                  { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
-                ]
-              },
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "name",
+              "columns": [
+                { "key": "name", "header": { "en": "Tag", "fa": "برچسب" }, "width": 320 },
+                { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+              ],
               "filtered": true
             },
             {
               "id": "list-top-senders",
+              "grid": "/d/report-correspondence-top-senders",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Senders", "fa": "فرستندگان برتر" } },
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": {
-                "url": "/d/report-correspondence-top-senders",
-                "id": "list-top-senders",
-                "idField": "name",
-                "columns": [
-                  { "key": "name", "header": { "en": "Sender", "fa": "فرستنده" }, "width": 320 },
-                  { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
-                ]
-              },
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "name",
+              "columns": [
+                { "key": "name", "header": { "en": "Sender", "fa": "فرستنده" }, "width": 320 },
+                { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+              ],
               "filtered": true
             }
           ]
@@ -6862,7 +6850,7 @@
         "permission": "Correspondence.View",
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
         "redirect": "/p/letter-details?id={id}",
-        "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
+        "step": "submit"
       },
       "letter-mark-recipient-read": {
         "title": { "en": "Mark a recipient as read", "fa": "علامت خوانده‌شدن گیرنده" },

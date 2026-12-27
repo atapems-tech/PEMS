@@ -712,6 +712,14 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
 | NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |
 
+## Fields without an effect, and a number that follows its setting (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NF1 | Improvement | The form of a routing rule asked for an "Order" that was never stored: a new rule gets the next number of its owner | The form does not ask for it. The numbers and the order of the list are the same | My cartable, routing rules, add or edit |
+| NF2 | Improvement | The form "Confirm and route" of an incoming file asked for a category and an MR number that were never used | The form does not ask for them. What the AI read, the category and the MR number, still stands on the page of the file | Intake queue, a file, Confirm and route |
+| NF3 | Improvement | The page of the AI insights said "at least 3 NCRs" also when the setting had another number | It says the number of the setting (in Persian too with the digits of the numbers in the table) | AI insights; AI settings, "Recurring NCR pattern from" |
+
 ## Lookups that name a model (SCRUM-1463, 1464)
 
 | ID | Kind | Before | Now | Where |

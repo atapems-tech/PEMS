@@ -1681,6 +1681,31 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/ai-insights-ncr-from": {
+      "key": "ai-insights-ncr-from",
+      "kind": "data-source",
+      "parameters": {
+        "figures": {
+          "from": {
+            "expr": "3"
+          }
+        },
+        "rows": [
+          {
+            "columns": {
+              "text": {
+                "en": "Equipment that received at least {from} NCRs in the last 180 days.",
+                "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل {from} بار NCR گرفته‌اند."
+              }
+            },
+            "when": "not isEmpty(figures.from)"
+          }
+        ]
+      },
+      "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
+      "provider": "figures",
+      "serves": "grid"
+    },
     "/d/ai-insights-ncr-rows": {
       "key": "ai-insights-ncr-rows",
       "kind": "data-source",
@@ -3771,6 +3796,7 @@
       "ai-insights-delayed",
       "ai-insights-ncr",
       "ai-insights-ncr-disciplines",
+      "ai-insights-ncr-from",
       "ai-insights-ncr-rows",
       "ai-insights-open-mocs",
       "ai-insights-planned-documents",
@@ -4337,6 +4363,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -4425,6 +4452,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -4497,6 +4525,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -4594,6 +4623,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -4910,6 +4940,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -5082,6 +5113,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -5345,6 +5377,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,
@@ -5432,6 +5465,7 @@
         "/d/ai-insights-delayed": true,
         "/d/ai-insights-ncr": true,
         "/d/ai-insights-ncr-disciplines": true,
+        "/d/ai-insights-ncr-from": true,
         "/d/ai-insights-ncr-rows": true,
         "/d/ai-insights-open-mocs": true,
         "/d/ai-insights-planned-documents": true,

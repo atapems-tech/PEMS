@@ -238,25 +238,21 @@
               "pass": [
                 "attachmentId",
                 "targetModule",
-                "category",
                 "documentType",
                 "disciplineCode",
                 "projectId",
                 "area",
                 "revisionNo",
                 "issuePurpose",
-                "vendorName",
-                "mrNumber"
+                "vendorName"
               ]
             },
             "values": {
               "area": "step:h.area",
               "attachmentId": "field:id",
-              "category": "step:c.category",
               "disciplineCode": "step:h.discipline",
               "documentType": "step:h.documentType",
               "issuePurpose": "step:h.issuePurpose",
-              "mrNumber": "step:h.relatedMRNumber",
               "projectId": "step:f.project",
               "revisionNo": "step:h.revisionNo",
               "targetModule": "step:v.target",
@@ -1356,15 +1352,13 @@
       "fieldOrder": [
         "attachmentId",
         "targetModule",
-        "category",
         "documentType",
         "projectId",
         "disciplineCode",
         "area",
         "revisionNo",
         "issuePurpose",
-        "vendorName",
-        "mrNumber"
+        "vendorName"
       ],
       "fields": {
         "area": {
@@ -1409,31 +1403,6 @@
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "category": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Category",
-            "fa": "دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "category",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1505,31 +1474,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "issuePurpose",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "mrNumber": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "MR number",
-            "fa": "شماره MR"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "mrNumber",
           "ordered": false,
           "owner": "application",
           "readOnly": false,
@@ -1710,15 +1654,13 @@
       "fieldOrder": [
         "attachmentId",
         "targetModule",
-        "category",
         "documentType",
         "projectId",
         "disciplineCode",
         "area",
         "revisionNo",
         "issuePurpose",
-        "vendorName",
-        "mrNumber"
+        "vendorName"
       ],
       "fields": {
         "area": {
@@ -1763,31 +1705,6 @@
           "readOnly": false,
           "reload": false,
           "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "category": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Category",
-            "fa": "دسته"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "category",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
@@ -1859,31 +1776,6 @@
           "labelHidden": false,
           "multiple": false,
           "name": "issuePurpose",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "mrNumber": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "MR number",
-            "fa": "شماره MR"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "mrNumber",
           "ordered": false,
           "owner": "application",
           "readOnly": false,

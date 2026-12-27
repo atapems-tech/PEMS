@@ -230,16 +230,14 @@
             "title": { "fa": "ثبت ارسال فهرست محتوا", "en": "Index of contents submitted" },
             "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              { "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } },
-              { "as": "move", "handler": "workflow.transition", "when": "steps.set.state == 'planned'", "values": { "transition": "literal:submit-index" } }
-            ]
+            "steps": [{ "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } }],
+            "step": { "take": "submit-index", "when": "steps.set.state == 'planned'" }
           },
           "mdb-final-issued": {
             "title": { "fa": "صدور نهایی", "en": "Final issued" },
             "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue-final" } }]
+            "step": "issue-final"
           },
           "mdb-soft-copy-delivered": {
             "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
@@ -251,9 +249,9 @@
                 "handler": "record.update",
                 "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
                 "values": { "softCopyDeliveredDate": "literal:$now" }
-              },
-              { "as": "move", "handler": "workflow.transition", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])", "values": { "transition": "literal:deliver" } }
-            ]
+              }
+            ],
+            "step": { "take": "deliver", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])" }
           }
         }
       }

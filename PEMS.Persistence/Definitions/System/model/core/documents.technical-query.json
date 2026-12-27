@@ -525,15 +525,11 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/tq-attachments${asked}",
-                "idField": "attachmentId",
-                "density": "compact",
-                "id": "attachments",
-                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [{ "use": "documents.file-columns" }]
-              }
+              "table": "/d/tq-attachments${asked}",
+              "inputId": "attachments",
+              "idField": "attachmentId",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+              "columns": [{ "use": "documents.file-columns" }]
             }
           ]
         }

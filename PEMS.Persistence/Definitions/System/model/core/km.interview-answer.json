@@ -52,17 +52,14 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-interview-answer-grid${asked}",
-                "density": "compact",
-                "id": "km-interview-answer",
-                "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
-                "columns": [
-                  { "key": "questionLabel", "header": { "en": "Question", "fa": "پرسش" }, "width": 200 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }] }
-                ]
-              }
+              "table": "/d/km-interview-answer-grid${asked}",
+              "inputId": "km-interview-answer",
+              "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+              "columns": [
+                { "key": "questionLabel", "header": { "en": "Question", "fa": "پرسش" }, "width": 200 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

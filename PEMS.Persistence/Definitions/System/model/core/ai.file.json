@@ -747,28 +747,24 @@
                 "pass": [
                   "attachmentId",
                   "targetModule",
-                  "category",
                   "documentType",
                   "disciplineCode",
                   "projectId",
                   "area",
                   "revisionNo",
                   "issuePurpose",
-                  "vendorName",
-                  "mrNumber"
+                  "vendorName"
                 ],
                 "values": {
                   "attachmentId": "field:id",
                   "targetModule": "step:v.target",
-                  "category": "step:c.category",
                   "documentType": "step:h.documentType",
                   "disciplineCode": "step:h.discipline",
                   "projectId": "step:f.project",
                   "area": "step:h.area",
                   "revisionNo": "step:h.revisionNo",
                   "issuePurpose": "step:h.issuePurpose",
-                  "vendorName": "step:h.vendorName",
-                  "mrNumber": "step:h.relatedMRNumber"
+                  "vendorName": "step:h.vendorName"
                 }
               }
             ]

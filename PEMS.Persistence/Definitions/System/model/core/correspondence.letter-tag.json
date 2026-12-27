@@ -64,22 +64,19 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/letter-tags${asked}",
-                "density": "compact",
-                "id": "tags",
-                "columns": [
-                  { "key": "name", "width": 220, "header": { "en": "Tag", "fa": "برچسب" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "remove", "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}", "tone": "danger" }]
-                  }
-                ]
-              }
+              "table": "/d/letter-tags${asked}",
+              "inputId": "tags",
+              "columns": [
+                { "key": "name", "width": 220, "header": { "en": "Tag", "fa": "برچسب" } },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [{ "key": "remove", "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}", "tone": "danger" }]
+                }
+              ],
+              "idField": null
             }
           ]
         }
