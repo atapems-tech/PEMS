@@ -178,7 +178,7 @@ public static partial class ModelAdoptions
         return $"(CASE {column}{string.Concat(whens)} ELSE {column} END)";
     }
 
-    /// <summary>Whether the record has the system column the engine names <paramref name="name"/> (camel case, <see cref="RecordSql.SystemName"/>): a model and
+    /// <summary>Whether the record has the system column the engine names <paramref name="name"/>: a model and
     /// a model with its own table have every one.</summary>
     public static bool HasSystem(RecordType type, string name)
         // a constant is no column

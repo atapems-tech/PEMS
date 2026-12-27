@@ -54,7 +54,7 @@ public static class FlowPlace
     public const string Name = "flow:status";
 
     /// <summary>The status field of a flow beside a record: read from its open task, written with it.</summary>
-    public static readonly RecordField Field = new(Name, "status", null, false, 0, 0, false, false, null, null, null, null, null, null);
+    public static readonly RecordField Field = new(Name, "status", null, false, 0, 0, false, false, null, null, null, null, null);
 
     private const string Hold = """
         UPDATE [admin].[workflow-task] SET [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4

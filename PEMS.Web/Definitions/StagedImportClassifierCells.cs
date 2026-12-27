@@ -1,3 +1,5 @@
+using PEMS.UI.Abstractions;
+
 namespace PEMS.Web.Definitions;
 
 /// <summary>The cells of a row with the names the messages give them.</summary>
