@@ -106,7 +106,7 @@ public sealed class ModelFieldLines
     /// </summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
     {
-        if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
+        if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, FormField, "name");
@@ -121,8 +121,8 @@ public sealed class ModelFieldLines
     }
 
     /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
-    private static JsonObject RecordLine()
-        => new() { ["name"] = Record, ["label"] = new JsonObject { ["en"] = "Record", ["fa"] = "رکورد" }, ["kind"] = "number", ["required"] = true,
+    public static JsonObject RecordLine(string name)
+        => new() { ["name"] = name, ["label"] = new JsonObject { ["en"] = "Record", ["fa"] = "رکورد" }, ["kind"] = "number", ["required"] = true,
         ["hidden"] = true };
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id

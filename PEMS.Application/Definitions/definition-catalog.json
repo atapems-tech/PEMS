@@ -682,18 +682,20 @@
         "roles": {"type": "array", "description": {"en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)."}},
         "opened": {"type": "string", "description": {"en": "The action that runs after a page has read one row of a grid source: it gets the id of the row.", "fa": "کنشی که پس از خواندن یک ردیف از منبع جدولی اجرا می‌شود و شناسه ردیف را می‌گیرد."}}
       } },
-    "action": { "type": "object", "description": { "en": "The inputs of action.", "fa": "ورودی‌های action." }, "properties": {
+    "action": { "type": "object", "include": [ "action.after" ], "description": { "en": "The inputs of action.", "fa": "ورودی‌های action." }, "properties": {
       "kind": { "description": { "en": "Which kind of part this is; it decides the other inputs.", "fa": "اینکه این بخش از چه گونه‌ای است؛ ورودی‌های دیگر را تعیین می‌کند." } },
       "handler": { "description": { "en": "The key of the registered handler that runs the action.", "fa": "کلید هندلر ثبت‌شده‌ای که کنش را اجرا می‌کند." } },
       "permission": { "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
+      "parameters": { "type": "object", "select": { "by": "handler", "in": "action:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } }
+    } },
+    "action.after": { "type": "object", "description": { "en": "What an action says about its end and its question; a form with a step says it beside the step.", "fa": "آنچه کنش درباره پایان و پرسش خود می‌گوید؛ فرمی که step دارد آن را کنار step می‌گوید." }, "properties": {
       "success": { "description": { "en": "The message after the action succeeds, in fa and en.", "fa": "پیام پس از موفقیت کنش، به فارسی و انگلیسی." } },
       "redirect": { "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } },
       "redirectBack": { "description": { "en": "Go back to the address the form posted as returnUrl.", "fa": "بازگشت به نشانی‌ای که فرم به‌عنوان returnUrl فرستاده است." } },
       "confirm": { "description": { "en": "The question asked before the action runs, in fa and en.", "fa": "پرسشی که پیش از اجرای کنش پرسیده می‌شود، به فارسی و انگلیسی." } },
-      "parameters": { "type": "object", "select": { "by": "handler", "in": "action:" }, "description": { "en": "The parameters of the part, as its handler, provider or component declares them.", "fa": "پارامترهای این بخش، همان‌گونه که هندلر، فراهم‌کننده یا مؤلفه آن اعلام می‌کند." } },
       "stepUp": { "$ref": "#/inputs/action.stepUp", "description": { "en": "A security-key confirmation before the action: resource and action.", "fa": "تأیید با کلید امنیتی پیش از کنش: resource و action." } },
-        "roles": {"type": "array", "description": {"en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)."}}
-      } },
+      "roles": {"type": "array", "description": {"en": "Only a user in one of these roles may use this part (beside the permission, when both are written).", "fa": "فقط کاربری که یکی از این نقش‌ها را دارد می‌تواند از این بخش استفاده کند (در کنار مجوز، اگر هر دو نوشته شده باشند)."}}
+    } },
     "action.stepUp": { "type": "object", "description": { "en": "The inputs of action.stepUp.", "fa": "ورودی‌های action.stepUp." }, "properties": {
       "resource": { "description": { "en": "The resource named in the audit of the confirmation.", "fa": "منبعی که در ممیزی این تأیید نام برده می‌شود." } },
       "action": { "description": { "en": "The action this part names or runs.", "fa": "کنشی که این بخش نام می‌برد یا اجرا می‌کند." } }
@@ -930,7 +932,7 @@
         "fields": { "type": "array", "items": { "type": "string" }, "description": { "en": "The names of its fields, one in each line.", "fa": "نام فیلدهایش، هرکدام در یک خط." } }
       } } }
     } },
-    "model.form": { "type": "object", "include": [ "form" ], "description": { "en": "A form of a model under its key; any other property is the form's own.", "fa": "یک فرم مدل زیر کلید خودش؛ هر ویژگی دیگر از آنِ خود فرم است." }, "properties": {
+    "model.form": { "type": "object", "include": [ "form", "action.after" ], "description": { "en": "A form of a model under its key; any other property is the form's own.", "fa": "یک فرم مدل زیر کلید خودش؛ هر ویژگی دیگر از آنِ خود فرم است." }, "properties": {
       "name": { "$ref": "#/definitions/texts", "description": { "en": "The name of the form when it is not its heading.", "fa": "نام فرم وقتی با سرعنوان آن یکی نیست." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
       "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } },

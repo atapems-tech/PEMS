@@ -209,11 +209,13 @@ public static partial class ModelSections
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
-            if (entry["fields"] is not JsonArray lines)
+            var record = FormSteps.RecordOf(said);
+            if ((entry["fields"] ?? (record is null ? null : new JsonArray())) is not JsonArray lines)
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
             var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
             foreach (var (line, given) in lines.Zip(shown))
                 if (Word((line as JsonObject)?[Lines.Fills]) is { } slug && Word(given["name"]) is { } name) _filled[slug] = name;
+            if (record is not null && shown.All(line => Word(line["name"]) != record)) shown.Insert(0, Lines.RecordLine(record));
             form["fields"] = new JsonArray(shown.ToArray<JsonNode?>());
             return form;
         }
