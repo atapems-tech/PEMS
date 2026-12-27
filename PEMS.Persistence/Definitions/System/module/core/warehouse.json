@@ -362,6 +362,12 @@
         "recordType": "core.vendor",
         "label": "name"
       }
+    },
+    "settings": {
+      "linkTargets": {
+        "warehouse.irn-hold-resolution": "/p/irn-details?id={id}",
+        "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}"
+      }
     }
   }
 }

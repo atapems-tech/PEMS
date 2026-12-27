@@ -68,6 +68,11 @@
           ]
         }
       }
+    },
+    "settings": {
+      "codeMatchers": {
+        "typology": { "entity": "VendorDocumentTypologyCode", "code": "Code", "name": "Description", "active": "IsActive", "steps": ["code", "contains"] }
+      }
     }
   }
 }

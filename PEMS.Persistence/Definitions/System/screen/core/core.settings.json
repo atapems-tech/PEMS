@@ -24,7 +24,7 @@
                       "icon": "bi-grid-1x2",
                       "title": { "en": "Dashboard Widgets", "fa": "ویجت‌های داشبورد" },
                       "text": { "en": "Choose which widgets appear on your home dashboard.", "fa": "انتخاب کنید کدام ویجت‌ها در داشبورد خانه نمایش داده شوند." },
-                      "links": [{ "href": "/DashboardSettings", "label": { "en": "Customize", "fa": "شخصی‌سازی" } }]
+                      "links": [{ "href": "/p/dashboard-settings", "label": { "en": "Customize", "fa": "شخصی‌سازی" } }]
                     },
                     {
                       "icon": "bi-translate",
@@ -57,13 +57,13 @@
                       "icon": "bi-people",
                       "title": { "en": "Users", "fa": "کاربران" },
                       "text": { "en": "Create logins and assign roles.", "fa": "ایجاد ورود و تخصیص نقش." },
-                      "links": [{ "href": "/Admin/Users", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/users", "label": { "en": "Open", "fa": "باز کردن" } }]
                     },
                     {
                       "icon": "bi-person-badge",
                       "title": { "en": "Employees", "fa": "کارکنان" },
                       "text": { "en": "Manage employee records, department & discipline.", "fa": "مدیریت پرونده کارکنان، دپارتمان و دیسپلین." },
-                      "links": [{ "href": "/Employee", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/employees", "label": { "en": "Open", "fa": "باز کردن" } }]
                     },
                     {
                       "icon": "bi-building",
@@ -75,7 +75,7 @@
                       "icon": "bi-diagram-3",
                       "title": { "en": "Disciplines", "fa": "دیسپلین‌ها" },
                       "text": { "en": "Engineering discipline list & import aliases.", "fa": "فهرست دیسپلین‌های مهندسی و نام‌های مستعار ایمپورت." },
-                      "links": [{ "href": "/Discipline", "label": { "en": "Open", "fa": "باز کردن" } }]
+                      "links": [{ "href": "/p/discipline-workspaces", "label": { "en": "Open", "fa": "باز کردن" } }]
                     },
                     {
                       "icon": "bi-sliders",

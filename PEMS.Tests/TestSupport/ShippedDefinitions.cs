@@ -136,6 +136,10 @@ public static class ShippedDefinitions
         return payload;
     }
 
+    /// <summary>A settings group of the shipped modules, their entries together (each entry belongs to one module).</summary>
+    public static JsonObject Settings(string group)
+        => new(All("module").SelectMany(m => JsonNode.Parse(m.PayloadJson)!["settings"]?[group] as JsonObject ?? []).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+
     /// <summary>True when the package ships the container file.</summary>
     public static bool ContainerExists(string kind, string key, string? folder = null) => File.Exists(Path.Combine(folder ?? Folder, kind, "core", key + ".json"));
 

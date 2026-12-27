@@ -114,7 +114,7 @@ public sealed class ModelBasisTests
     {
         Assert.Equal("/EngineeringDocuments/Details/{id}", (string?)ShippedDefinitions.Payload("model", "documents.item")["link"]!["EngineeringDocument"]!["address"]);
         Assert.Equal("/VDR/Details/{id}", (string?)ShippedDefinitions.Payload("model", "vdr.item")["link"]!["kind:Vendor"]!["address"]);
-        var rest = ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject();
+        var rest = ShippedDefinitions.Settings("documentTargets");
         Assert.False(rest.ContainsKey("EngineeringDocument"));
         Assert.False(rest.ContainsKey("kind:Vendor"));
     }

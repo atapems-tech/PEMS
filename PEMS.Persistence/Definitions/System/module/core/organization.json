@@ -339,6 +339,11 @@
           }
         }
       }
+    },
+    "settings": {
+      "codeMatchers": {
+        "discipline": { "entity": "Discipline", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] }
+      }
     }
   }
 }
