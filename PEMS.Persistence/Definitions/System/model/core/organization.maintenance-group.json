@@ -10,12 +10,6 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "maintenance-group" },
-    "shared": {
-      "unique": [
-        { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
-        { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
-      ]
-    },
     "storage": {
       "adopt": {
         "entity": "MaintenanceGroup",
@@ -35,6 +29,34 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["name"],
+          "whenChanged": true,
+          "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." }
+        },
+        {
+          "set": "form",
+          "fields": ["code"],
+          "whenChanged": true,
+          "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." }
+        },
+        {
+          "set": "mmd",
+          "fields": ["code"],
+          "whenChanged": true,
+          "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+        },
+        {
+          "set": "mmd",
+          "fields": ["name"],
+          "whenChanged": true,
+          "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -137,7 +159,7 @@
             "gate": "create",
             "map": ["code", "name", "disciplineId", "description"],
             "required": ["code", "name", "discipline"],
-            "unique": { "use": "unique" }
+            "rules": "form"
           }
         },
         "edit": {
@@ -148,12 +170,7 @@
             "success": { "en": "Maintenance group saved.", "fa": "گروه تعمیراتی ذخیره شد." },
             "redirect": "/p/maintenance-groups",
             "handler": "record.update",
-            "parameters": {
-              "permission": "MaintenanceMasterData.Edit",
-              "map": ["name", "disciplineId", "description"],
-              "required": ["name", "discipline"],
-              "unique": { "use": "unique" }
-            }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name", "discipline"], "rules": "form" }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -175,16 +192,7 @@
           "gate": "create",
           "map": ["code", "name", "disciplineId", "description"],
           "required": ["code", "name", "discipline"],
-          "unique": [
-            {
-              "fields": ["code"],
-              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
-            },
-            {
-              "fields": ["name"],
-              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
-            }
-          ]
+          "rules": "mmd"
         },
         "columns": 1,
         "fields": [
@@ -204,22 +212,13 @@
           "gate": "create",
           "map": ["code", "name", "disciplineId", "description", { "parentMaintenanceGroupId": "parent-group" }],
           "required": ["discipline", "parent-group"],
-          "unique": [
-            {
-              "fields": ["name"],
-              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
-            },
-            {
-              "fields": ["code"],
-              "message": { "en": "A maintenance group with the same code or name already exists.", "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد." }
-            }
-          ],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
               "message": { "en": "The code and the name of the maintenance group are required.", "fa": "کد و نام گروه تعمیراتی الزامی هستند." }
             }
-          ]
+          ],
+          "rules": "mmd"
         },
         "columns": 1,
         "fields": [

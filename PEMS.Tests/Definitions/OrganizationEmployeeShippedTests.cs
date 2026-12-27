@@ -96,8 +96,9 @@ public sealed class OrganizationEmployeeShippedTests
         Assert.Contains(rules, r => r.Contains($"values.{name} == 'Contractor'") && r.Contains("'External'") && r.Contains("'Temporary'"));
         Assert.Contains(rules, r => r.Contains($"values.{name} != 'Internal' and isEmpty(values.vendorId)"));
         Assert.Contains(rules, r => r.Contains("!isEmpty(values.vendorId)"));
-        Assert.Equal(new[] { "personnel-code" }, Texts(parameters["unique"]![0]!["fields"]));
-        Assert.True((bool)parameters["unique"]![0]!["ignoreEmpty"]!);
+        var unique = ShippedDefinitions.Payload("model", "organization.employee")["unique"]![0]!;   // a rule of the model: every write asks it
+        Assert.Equal(new[] { "personnel-code" }, Texts(unique["fields"]));
+        Assert.True((bool)unique["ignoreEmpty"]!);
         var fields = ShippedDefinitions.Payload("model", "organization.employee")["fields"]!.AsArray().ToDictionary(f => (string)f!["slug"]!, f => f!);
         foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["is-active"]!);
     }

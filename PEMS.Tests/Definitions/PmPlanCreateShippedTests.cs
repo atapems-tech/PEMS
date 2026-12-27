@@ -100,11 +100,12 @@ public sealed class PmPlanCreateShippedTests
         }
 
         // the title is unique among the active plans of the tag, the job plan is an active one, the number is PM-{tag}-{3 digits} of the tag's counter
-        var unique = plan["parameters"]!["unique"]![0]!;
+        var model = ShippedDefinitions.Payload("model", "work.pm-plan");
+        var unique = model["unique"]![0]!;
+        Assert.Equal((string?)unique["set"], (string?)plan["parameters"]!["rules"]);
         Assert.Equal(new[] { "equipment", "title" }, unique["fields"]!.AsArray().Select(f => (string)f!));
         Assert.True((bool)unique["where"]!["is-active"]!);
         Assert.Equal("A plan with this title already exists for this equipment.", (string?)unique["message"]!["en"]);
-        var model = ShippedDefinitions.Payload("model", "work.pm-plan");
         var fields = model["fields"]!.AsArray().OfType<JsonObject>().ToDictionary(f => (string)f["slug"]!);
         Assert.Equal("PM-{field:equipment.tag-number}-{counter:MaintenancePlan:{field:equipment.tag-number}:3}", (string?)fields["plan-number"]["numbering"]);
         Assert.True((bool)fields["job-plan"]["mustExist"]!["where"]!["is-active"]!);

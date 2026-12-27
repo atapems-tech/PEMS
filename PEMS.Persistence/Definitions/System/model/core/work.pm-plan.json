@@ -138,6 +138,17 @@
       { "slug": "next-due-date", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
       { "slug": "description", "multiline": true, "maxLength": 4000 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "set": "form",
+          "fields": ["equipment", "title"],
+          "where": { "is-active": true },
+          "whenChanged": true,
+          "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
       "derived": "read",
@@ -469,13 +480,6 @@
               "parameters": {
                 "gate": "create",
                 "required": ["title"],
-                "unique": [
-                  {
-                    "fields": ["equipment", "title"],
-                    "where": { "is-active": true },
-                    "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
-                  }
-                ],
                 "map": [
                   "title",
                   "equipment",
@@ -484,7 +488,8 @@
                   "meterType",
                   "meterInterval",
                   { "assignment": "strategy-assignment", "trigger": "trigger-type", "interval": "interval-days", "due": "next-due-date", "mode": "schedule-mode" }
-                ]
+                ],
+                "rules": "form"
               },
               "values": {
                 "title": "step:r.title",

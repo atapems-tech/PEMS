@@ -123,7 +123,7 @@ public sealed class WorkOrderChildRowsShippedTests
         var parameters = (JsonObject)Steps(action).Single(s => S(s["handler"]) == "record.create")["parameters"]!;
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(parameters));
         Assert.Equal(model, S(parameters["recordType"]));
-        var rule = Assert.Single(parameters["unique"]!.AsArray())!;
+        var rule = Assert.Single(ShippedDefinitions.Payload("model", model)["unique"]!.AsArray())!;
         Assert.Equal(["work-order", field], rule["fields"]!.AsArray().Select(f => (string)f!));
         Assert.NotNull(rule["message"]!["fa"]);
         Assert.All(new[] { "work-order", field }, f => Assert.True(Type(model).Field(f)!.Required));
