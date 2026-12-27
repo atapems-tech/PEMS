@@ -33,7 +33,7 @@
         }
       },
       "item-id": { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-      "step-of-the-item": { "step": { "id": "vdrItemId", "deny": [{ "use": "item-is-open" }] }, "redirect": "/p/vdr-details?id={vdrItemId}" }
+      "step-of-the-item": { "step": { "id": "vdrItemId", "deny": [{ "use": "item-is-open" }] }, "redirect": "/p/vdr-details?id={vdrItemId}", "columns": 2 }
     },
     "menu": {
       "in": "sec.eng",
@@ -1335,6 +1335,7 @@
             }
           ]
         },
+        "columns": 2,
         "reads": {
           "vdr-disciplines-opts": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },

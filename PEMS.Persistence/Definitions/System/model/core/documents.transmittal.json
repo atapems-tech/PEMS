@@ -487,6 +487,7 @@
             }
           ]
         },
+        "columns": 2,
         "fields": [{ "name": "reason", "required": true }]
       },
       "transmittal-mark-sent": {
@@ -494,6 +495,7 @@
         "step": { "take": "send", "values": { "responseDueWorkingDays": "field:responseDueWorkingDays" } },
         "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
         "redirect": "/p/transmittal-details?id={id}",
+        "columns": 2,
         "fields": [
           {
             "name": "responseDueWorkingDays",

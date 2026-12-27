@@ -95,7 +95,8 @@
       "step-of-the-class": {
         "step": { "take": "{take}", "id": "{id}", "permission": "{right}", "deny": [{ "when": "row.state != '{from}'", "message": "{refusal}" }] },
         "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-        "save": { "permission": "{right}" }
+        "save": { "permission": "{right}" },
+        "columns": 2
       },
       "analysis-to-review": {
         "use": "reliability.step-of-the-class",

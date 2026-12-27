@@ -152,6 +152,7 @@
             }
           ]
         },
+        "columns": 2,
         "fields": [
           { "field": "transmittal", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
           { "name": "recipientId", "kind": "number", "label": { "en": "Recipient", "fa": "گیرنده" }, "required": true, "hidden": true },

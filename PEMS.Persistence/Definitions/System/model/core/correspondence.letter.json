@@ -419,6 +419,7 @@
         "step": { "id": "letterId", "comment": "reason" },
         "redirect": "/p/letter-details?id={letterId}",
         "save": { "permission": "Correspondence.View" },
+        "columns": 2,
         "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
       }
     },

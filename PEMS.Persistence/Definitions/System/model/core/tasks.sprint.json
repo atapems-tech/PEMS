@@ -234,7 +234,13 @@
     "shared": {
       "sprint-id": { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
       "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-      "step-of-the-sprint": { "step": { "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "fields": [{ "use": "sprint-id" }, { "use": "space-key" }] }
+      "step-of-the-sprint": {
+        "step": { "id": "sprintId" },
+        "redirect": "/p/task-backlog?key={key}",
+        "redirectBack": true,
+        "columns": 2,
+        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }]
+      }
     }
   }
 }
