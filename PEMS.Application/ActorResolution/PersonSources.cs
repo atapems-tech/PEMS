@@ -39,15 +39,15 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
     public static PersonSource? Parse(string model, JsonObject root)
     {
         if (root[Property] is not JsonObject persons) return null;
-        var named = FieldInputs.Select(n => (Input: n, Field: Word(persons[n]))).Where(n => n.Field is not null).ToDictionary(n => n.Input, n => n.Field!, StringComparer.Ordinal);
+        var named = FieldInputs.Select(n => (Input: n, Field: Str(persons[n]))).Where(n => n.Field is not null).ToDictionary(n => n.Input, n => n.Field!, StringComparer.Ordinal);
         var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        return new PersonSource(model, Word(persons["kind"]), Word(persons["scope"]), named)
+        return new PersonSource(model, Str(persons["kind"]), Str(persons["scope"]), named)
         {
             Where = persons["where"]?.DeepClone() as JsonObject,
-            Facts = (persons["facts"] as JsonArray ?? []).Select(Word).OfType<string>().ToList(),
-            Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Word(w.Value) ?? "", StringComparer.Ordinal),
-            GroupModel = named.GetValueOrDefault("group") is { } group ? Word(fields.FirstOrDefault(f => Word(f["slug"]) == group)?["target"]) : null,
-            Tree = Word(fields.FirstOrDefault(f => f["tree"] is JsonValue v && v.TryGetValue<bool>(out var tree) && tree)?["slug"]),
+            Facts = (persons["facts"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(),
+            Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Str(w.Value) ?? "", StringComparer.Ordinal),
+            GroupModel = named.GetValueOrDefault("group") is { } group ? Str(fields.FirstOrDefault(f => Str(f["slug"]) == group)?["target"]) : null,
+            Tree = Str(fields.FirstOrDefault(f => f["tree"] is JsonValue v && v.TryGetValue<bool>(out var tree) && tree)?["slug"]),
         };
     }
 }
