@@ -157,7 +157,7 @@ public static class RecordWrites
                 Rank => await PlaceAsync(db, type, merged, current, ct),
                 Compute => await ComputeAsync(services, db, type, merged, userName, ct),   // SCRUM-35: the computed fields follow the changed values
                 Rules => null,
-                Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct)),
+                Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct, current)),
                 Update => await WriteChangesAsync(db, type, id, current, changes, userName, parameters, expectedVersion, ct),
                 Rollups => await RollupsAsync(services, db, type, [current, merged], userName, ct),   // SCRUM-35: the parent before and after
                 Index => Indexed(services, db, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id }),
@@ -449,7 +449,7 @@ public static class RecordWrites
 
     /// <summary>The unique fields of the record type, its unique rules and the action's: no other row may have the same values (text compared trimmed and without case).</summary>
     internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row,
-        int? self, string? userName, CancellationToken ct)
+        int? self, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? before = null)
     {
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
@@ -459,6 +459,7 @@ public static class RecordWrites
         var taken = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var (fields, rule) in rules)
         {
+            if (before is not null && On(rule?["whenChanged"]) && fields.All(f => Same(row, before, f))) continue;   // the row had these values already
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
             var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;

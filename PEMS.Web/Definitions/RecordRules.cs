@@ -518,9 +518,22 @@ public static class RecordRules
     public static IReadOnlyDictionary<string, object?>? Unsaved(RecordType type) => type.Fields.All(f => f.Default is null) ? null
         : type.Fields.ToDictionary(f => f.Name, f => RecordWrites.Fitting(RecordValues.Default(f, f.Default, null)), StringComparer.Ordinal);
 
+    /// <summary>A setting that always has a value: a required field with a default.</summary>
+    private static bool Settled(RecordField field) => field is { Required: true, Default: not null };
+
+    /// <summary>The saved <paramref name="row"/> of a settings model, with the default of each required field it has no value for: a setting that came after the row was saved. Pure.</summary>
+    public static IReadOnlyDictionary<string, object?> Filled(RecordType type, IReadOnlyDictionary<string, object?> row)
+    {
+        var late = type.Fields.Where(f => Settled(f) && row.GetValueOrDefault(f.Name) is null or DBNull).ToList();
+        if (late.Count == 0) return row;
+        var filled = new Dictionary<string, object?>(row, StringComparer.Ordinal);
+        foreach (var f in late) filled[f.Name] = RecordWrites.Fitting(RecordValues.Default(f, f.Default, null));
+        return filled;
+    }
+
     /// <summary>
     /// The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules, the computed fields (SCRUM-1027) and the expressions of sources
-    /// and actions. SCRUM-1420: a singleton that nobody has saved yet is read as the defaults of its fields, when it has any: the shipped limits stand in the model and need no row.
+    /// and actions. SCRUM-1420: a singleton that nobody has saved yet is read as the defaults of its fields, when it has any: the shipped limits stand in the model and need no row. Of another model without a row, only the required fields with a default have a value.
     /// </summary>
     internal static async Task<Dictionary<string, IReadOnlyDictionary<string, object?>>> SettingsAsync(IServiceProvider services, PEMSDbContext db, IEnumerable<string?> keys, CancellationToken ct)
     {
@@ -534,8 +547,8 @@ public static class RecordRules
             var newest = $"SELECT TOP (1) {columns} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY {RecordSql.Sys(st, "id")} DESC;";
             // without SQL Server there is no table of a model, so nobody has saved these settings
             var found = db.Database.IsSqlServer() ? await RecordDb.RowsAsync(db, newest, [], names, ct) : [];
-            if (found.Count == 1) settings[key] = found[0];
-            else if (st.Singleton && Unsaved(st) is { } shipped) settings[key] = shipped;
+            if (found.Count == 1) settings[key] = Filled(st, found[0]);
+            else if ((st.Singleton ? Unsaved(st) : st.Fields.Any(Settled) ? Filled(st, new Dictionary<string, object?>()) : null) is { } shipped) settings[key] = shipped;
         }
         return settings;
     }

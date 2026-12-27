@@ -223,7 +223,7 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>SCRUM-1250 (T3): the address of one record: the model's detail page with its id, else null (the caller's own address).</summary>
     public string? DetailOf(int id) => DetailPage?.Replace(ModelAddresses.IdSlot, id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-    /// <summary>SCRUM-1233: unique rules of the record type, the shape of an action's <c>unique</c> (<c>{ fields, message, ignoreEmpty, where }</c>); every record write checks them, after the field-level unique.</summary>
+    /// <summary>SCRUM-1233: unique rules of the record type, the shape of an action's <c>unique</c> (<c>{ fields, message, ignoreEmpty, whenChanged, where }</c>); every record write checks them, after the field-level unique.</summary>
     public IReadOnlyList<JsonObject>? UniqueRules { get; init; }
 
     /// <summary>SCRUM-1233: defaults of the record type (field to value: a literal, "$now", "$utcnow" or "$user") for what a create leaves empty, after the action's own defaults and before the field defaults.</summary>
@@ -496,7 +496,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     }
 
     /// <summary>
-    /// SCRUM-1233: the unique rules of a record type, <c>[ { fields, message, ignoreEmpty, where } ]</c>, each over fields (system columns included) of <paramref name="type"/>. SCRUM-1284: the model
+    /// SCRUM-1233: the unique rules of a record type, <c>[ { fields, message, ignoreEmpty, whenChanged, where } ]</c>, each over fields (system columns included) of <paramref name="type"/>. SCRUM-1284: the model
     /// kind checks its root <c>unique</c> with the same rule, and a message names a model or a record type, in en and fa.
     /// </summary>
     internal static void ValidateUnique(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
@@ -508,7 +508,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         {
             if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0)
             {
-                errors.WrongType($"/unique/{i}", Both("A unique rule is { fields, message, ignoreEmpty, where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, where } است، با یک فیلد یا بیشتر."));
+                errors.WrongType($"/unique/{i}", Both("A unique rule is { fields, message, ignoreEmpty, whenChanged, where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."));
                 continue;
             }
             foreach (var n in EntityJson.Names(rule["fields"]))
@@ -516,6 +516,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             errors.Expect(rule["where"], w => w is JsonObject, $"/unique/{i}/where", Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار."));
             if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است."));
+            errors.Expect(rule["whenChanged"], IsYesNo, $"/unique/{i}/whenChanged", Both("whenChanged is true or false.", "whenChanged درست یا نادرست است."));
             // SCRUM-1250 (wave 2, P22): (A, B) is the same pair as (B, A)
             if (rule["symmetric"] is { } sym && (!IsYesNo(sym) || EntityJson.Names(rule["fields"]).Count != 2))
                 errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", Both("symmetric is true or false, on a rule of exactly two fields.", "symmetric درست یا نادرست است، روی قاعده‌ای با دقیقاً دو فیلد.")));

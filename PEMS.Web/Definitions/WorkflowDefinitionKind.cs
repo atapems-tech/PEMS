@@ -13,7 +13,7 @@ public sealed class WorkflowDefinitionKind : IDefinitionKind
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
         => JsonNode.Parse(payloadJson) is not JsonObject root ? [new("", "wrong-type", "Def_Err_Type", "A workflow is an object.")]
-            : SlugWorkflowShape.IsSlugShape(root) ? SlugWorkflowShape.Validate(root)
+            : SlugWorkflowShape.IsSlugShape(root) ? SlugWorkflowShape.Validate((JsonObject)ParameterSettings.Filled(root, (_, _) => 1))
             : [new("/statuses", "required", "Def_Err_Required", "A workflow has its statuses and transitions by slug.")];
 
     /// <summary>SCRUM-1255: the models the effects of a workflow create records of.</summary>

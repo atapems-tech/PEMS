@@ -193,7 +193,7 @@ public sealed class ModelFieldLines
     {
         if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Word(f["type"]) ?? "text";
-        var listed = f["choices"] is JsonArray { Count: > 0 };   // SCRUM-1420: a field with its own choices offers them (m.x.f.options)
+        var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // SCRUM-1420: a field with choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && IsTrue(f["multiline"]);
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;

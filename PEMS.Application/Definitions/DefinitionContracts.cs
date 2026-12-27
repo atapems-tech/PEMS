@@ -171,6 +171,9 @@ public sealed record PublishedDefinition(string Kind, string Key, string AppKey,
 {
     /// <summary>SCRUM-1417: the module the definition belongs to (<see cref="ModuleContents"/>); null when no container holds it.</summary>
     public string? Module { get; init; }
+
+    /// <summary>The payload as it is stored, where <see cref="PayloadJson"/> has the parts written out that it takes from other definitions; null when it takes none.</summary>
+    public string? StoredJson { get; init; }
 }
 
 /// <summary>Read side for the runtime (page host, renderers): the published version only, cached and refreshed by the per-kind stamp.</summary>

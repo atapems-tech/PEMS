@@ -9,6 +9,7 @@ public static partial class EngineRegistrations
         services.AddSingleton(_ => PEMS.Persistence.Definitions.FixedModels.Shipped);   // SCRUM-1398: the models with fixed access, and what a draft may not say about them
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, FixedModelCheck>();
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, OwnColumnCheck>();   // SCRUM-1418
+        services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, BorrowedPartsCheck>();
         services.AddScoped<PEMS.Application.Interfaces.IFieldTypeChanges, FieldTypeChanges>();
         foreach (var kind in FixedPartCheck.Kinds)
             services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck>(sp => new FixedPartCheck(kind, sp.GetRequiredService<PEMS.Persistence.Definitions.FixedModels>()));

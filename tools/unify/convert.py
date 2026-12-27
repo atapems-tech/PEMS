@@ -80,7 +80,7 @@ HEAD_MAP = {
               "changed": ("storage", "changed"),   # SCRUM-1418: the fields whose type changed after they were published
               "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
               "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
-              "everyone": ("access", "everyone"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
+              "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # SCRUM-1398: who reads a few fields, and the roles that come with the product
               "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
               "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # SCRUM-1420: the permissions the model names itself, and its list
