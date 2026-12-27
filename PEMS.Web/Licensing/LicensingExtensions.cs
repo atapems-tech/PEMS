@@ -34,10 +34,11 @@ public static class LicensingExtensions
         var directory = settings.ResolveSealDirectory();
         services.AddSingleton<IInstallKeyStore>(OperatingSystem.IsWindows() ? new CngInstallKeyStore() : new FileInstallKeyStore(directory));
         services.AddSingleton(sp => new SealService(
-            new ISealStore[] { new DbSealStore(sp.GetRequiredService<IServiceScopeFactory>()), new FileSealStore(directory) },
+            new ISealStore[] { new DbSealStore(sp.GetRequiredService<IServiceScopeFactory>(), sp.GetRequiredService<TimeProvider>()),
+                new FileSealStore(directory) },
             // The file sink is first on purpose: it is authoritative and works before the database exists (design 4.4).
             new ILicenseEventSink[] { new FileEventSink(directory), new DbEventSink(sp.GetRequiredService<IServiceScopeFactory>()) },
-            sp.GetRequiredService<IInstallKeyStore>(), TimeProvider.System));
+            sp.GetRequiredService<IInstallKeyStore>(), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton(sp => new LicenseManager(settings, sp.GetRequiredService<SealService>(), sp.GetRequiredService<IInstallKeyStore>(),
             () => OperatingSystem.IsWindows() ? new WindowsSignalSource() : new LinuxSignalSource("/", settings.HostMachineIdPath),
             sp.GetRequiredService<TrustedKeySet>()));

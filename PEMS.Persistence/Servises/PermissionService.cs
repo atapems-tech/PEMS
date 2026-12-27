@@ -53,7 +53,7 @@ public class PermissionService : IPermissionService
         {
             if (!existingByModule.TryGetValue(input.ModuleName, out var existing))
             {
-                existing = new RolePermission { RoleName = roleName, ModuleName = input.ModuleName, CreatedDate = DateTime.Now };
+                existing = new RolePermission { RoleName = roleName, ModuleName = input.ModuleName };
                 _context.RolePermissions.Add(existing);
             }
 

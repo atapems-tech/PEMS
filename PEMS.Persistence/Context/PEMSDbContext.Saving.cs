@@ -6,16 +6,49 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Context;
 
-/// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a row in the audit log.</summary>
+/// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a
+/// row in the audit log.</summary>
 public partial class PEMSDbContext
 {
+    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
+    // پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود Persistence، تا وابستگی اضافه به
+    // پکیج‌های ASP.NET Core در این لایه اضافه نشود).
+    public int? CurrentUserId { get; set; }
+    public string? CurrentUserName { get; set; }
+
+    public override int SaveChanges()
+    {
+        var pending = BeforeSave();
+        var result = base.SaveChanges();
+        if (pending.Count > 0)
+        {
+            FinalizeAuditEntries(pending);
+            base.SaveChanges();
+        }
+        return result;
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var pending = BeforeSave();
+        var result = await base.SaveChangesAsync(cancellationToken);
+        if (pending.Count > 0)
+        {
+            FinalizeAuditEntries(pending);
+            await base.SaveChangesAsync(cancellationToken);
+        }
+        return result;
+    }
+
     // SCRUM-1250: public, the record engine (RecordAudit) leaves out the same properties in its audit rows
-    public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
-    private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment", "RolePermissionGrant", "ApplicationRole" };
+    public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp",
+        "RowVersion", "PayloadJson" };
+    private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment",
+        "RolePermissionGrant", "ApplicationRole" };
 
     /// <summary>
-    /// An audit row in the making. <c>AfterSave</c> (SCRUM-553): a changed foreign key that points at a row inserted in the same save holds EF's temporary key until the save, so its new value is read
-    /// after it (name, old value). The key and the values of an inserted row likewise.
+    /// An audit row in the making. <c>AfterSave</c> (SCRUM-553): a changed foreign key that points at a row inserted in the same save holds EF's temporary
+    /// key until the save, so its new value is read after it (name, old value). The key and the values of an inserted row likewise.
     /// </summary>
     private sealed record PendingAudit(EntityEntry Entry, string Action, string? Summary, string? Key, List<(string Name, string Old)> AfterSave);
 
@@ -58,7 +91,7 @@ public partial class PEMSDbContext
         foreach (var entry in ChangeTracker.Entries())
         {
             if (entry.State == EntityState.Added && entry.Entity.GetType().GetProperty("CreatedDate")?.PropertyType == typeof(DateTime))
-                entry.Property("CreatedDate").CurrentValue = DateTime.Now;
+                entry.Property("CreatedDate").CurrentValue = _clock.GetLocalNow().LocalDateTime;
 
             // BaseEntity: CreatedBy / ModifiedBy خودکار از کاربر جاری (CurrentUserName) پر می‌شود
             if (entry.Entity is BaseEntity)
@@ -110,7 +143,7 @@ public partial class PEMSDbContext
                 ChangedFieldsSummary = p.Action == "Insert" && IsSensitive(p.Entry) ? Values(p.Entry, v => v.CurrentValue) : summary,
                 UserId = CurrentUserId,
                 UserName = ActorName.Resolve(CurrentUserName),
-                Timestamp = DateTime.Now
+                Timestamp = _clock.GetLocalNow().LocalDateTime
             });
         }
     }

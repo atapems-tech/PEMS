@@ -3,17 +3,21 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>Stage 2 of the pipeline with the product's permission service: a definition names its permission as "Module.Action" (or several with | between them: any one is enough); none named means no extra right is needed.</summary>
+/// <summary>Stage 2 of the pipeline with the product's permission service: a definition names its permission as "Module.Action" (or several with | between
+/// them: any one is enough); none named means no extra right is needed.</summary>
 public sealed class PermissionDefinitionAccess(IPermissionService permissions, IDefinitionGrantStore? grants = null) : IDefinitionAccess
 {
     /// <summary>SCRUM-591: the permission's answer, then the grants of the definition for the user's roles (a deny wins, an allow adds).</summary>
-    public Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => CanOpenAsync(kind, [key], permission, roles, ct);
+    public Task<bool> CanOpenAsync(string kind, string key, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+        => CanOpenAsync(kind, [key], permission, roles, ct);
 
     /// <inheritdoc/>
-    public async Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
+    public async Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles,
+        CancellationToken ct = default)
     {
         var byPermission = await CanOpenAsync(permission, roles, ct);
-        if (RoleRights.For(roles) is { } read) return DefinitionGrantRules.Decide(byPermission, roles, keys.SelectMany(key => read.GrantsOf(kind, key)));   // SCRUM-1387
+        // SCRUM-1387
+        if (RoleRights.For(roles) is { } read) return DefinitionGrantRules.Decide(byPermission, roles, keys.SelectMany(key => read.GrantsOf(kind, key)));
         if (grants is null) return byPermission;
         var given = new List<DefinitionGrantRecord>();
         foreach (var key in keys) given.AddRange(await grants.ForAsync(kind, key, ct));

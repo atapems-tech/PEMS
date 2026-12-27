@@ -114,7 +114,8 @@ public sealed class LinuxSignalSource : ISignalSource
         foreach (var d in Directory.GetDirectories(blockDir).OrderBy(x => x, StringComparer.Ordinal))
         {
             var n = Path.GetFileName(d);
-            if (n.StartsWith("loop", StringComparison.Ordinal) || n.StartsWith("ram", StringComparison.Ordinal) || n.StartsWith("dm-", StringComparison.Ordinal)) continue;
+            if (n.StartsWith("loop", StringComparison.Ordinal) || n.StartsWith("ram", StringComparison.Ordinal)
+                || n.StartsWith("dm-", StringComparison.Ordinal)) continue;
             var serial = ReadFile(Path.Combine(d, "device", "serial"));
             if (serial is not null) return serial;
         }

@@ -20,7 +20,8 @@ public static class PemsTrace
         return string.IsNullOrEmpty(trace) || trace == "00000000000000000000000000000000" ? http.TraceIdentifier : trace;
     }
 
-    /// <summary>Puts the trace id on the response and on every log line of the request. Register before the exception handler so the error pages carry it too.</summary>
+    /// <summary>Puts the trace id on the response and on every log line of the request. Register before the exception handler so the error pages carry it
+    /// too.</summary>
     public static IApplicationBuilder UsePemsTraceId(this IApplicationBuilder app) => app.Use(async (context, next) =>
     {
         var id = Current(context);
@@ -30,7 +31,8 @@ public static class PemsTrace
     });
 }
 
-/// <summary>Adds <c>traceId</c> to every problem+json body the API writes (guideline chapter 08), so the body and the header carry the same reference.</summary>
+/// <summary>Adds <c>traceId</c> to every problem+json body the API writes (guideline chapter 08), so the body and the header carry the same
+/// reference.</summary>
 public sealed class ProblemTraceIdFilter : IAlwaysRunResultFilter
 {
     public void OnResultExecuting(ResultExecutingContext context)

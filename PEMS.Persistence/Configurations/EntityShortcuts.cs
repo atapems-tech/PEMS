@@ -9,8 +9,8 @@ namespace PEMS.Persistence.Configurations;
 internal static class EntityShortcuts
 {
     /// <summary>
-    /// Each reference refuses the delete of the row it points at. Its foreign key is the name of the reference and "Id"; the other side has no collection for it. A reference with another key, a
-    /// collection or another delete rule is written out.
+    /// Each reference refuses the delete of the row it points at. Its foreign key is the name of the reference and "Id"; the other side has no collection
+    /// for it. A reference with another key, a collection or another delete rule is written out.
     /// </summary>
     public static EntityTypeBuilder<T> Restrict<T>(this EntityTypeBuilder<T> entity, params Expression<Func<T, object?>>[] references) where T : class
     {
@@ -41,7 +41,8 @@ internal static class EntityShortcuts
     }
 
     /// <summary>The database type of the columns.</summary>
-    public static EntityTypeBuilder<T> Stored<T>(this EntityTypeBuilder<T> entity, string type, params Expression<Func<T, object?>>[] properties) where T : class
+    public static EntityTypeBuilder<T> Stored<T>(this EntityTypeBuilder<T> entity, string type, params Expression<Func<T, object?>>[] properties) where T
+        : class
     {
         foreach (var property in properties) entity.Property(property.GetMemberAccess().Name).HasColumnType(type);
         return entity;

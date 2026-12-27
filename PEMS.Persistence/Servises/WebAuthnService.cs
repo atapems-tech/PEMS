@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -17,15 +18,15 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class WebAuthnService : IWebAuthnService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
-    public WebAuthnService(IFido2 fido2, PEMSDbContext context)
+    public WebAuthnService(IFido2 fido2, PEMSDbContext context, TimeProvider? clock = null)
     {
         _fido2 = fido2;
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<string> GetRegistrationOptionsJsonAsync(int userId, string username, string displayName)
@@ -85,8 +86,7 @@ public class WebAuthnService : IWebAuthnService
                 SignCount = result.SignCount,
                 AAGUID = result.AaGuid.ToString(),
                 Nickname = nickname,
-                IsActive = true,
-                CreatedDate = DateTime.Now
+                IsActive = true
             };
 
             await _context.WebAuthnCredentials.AddAsync(credential);
@@ -137,7 +137,8 @@ public class WebAuthnService : IWebAuthnService
 
             var storedCredential = await _context.WebAuthnCredentials
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.IsActive && x.CredentialId == assertionResponse.RawId);
-            if (storedCredential == null) return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
+            if (storedCredential == null)
+                return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
 
             var result = await _fido2.MakeAssertionAsync(new MakeAssertionParams
             {
@@ -150,7 +151,7 @@ public class WebAuthnService : IWebAuthnService
             });
 
             storedCredential.SignCount = result.SignCount;
-            storedCredential.LastUsedDate = DateTime.Now;
+            storedCredential.LastUsedDate = _clock.GetLocalNow().LocalDateTime;
             await _context.SaveChangesAsync();
 
             return (true, null, storedCredential.WebAuthnCredentialId);

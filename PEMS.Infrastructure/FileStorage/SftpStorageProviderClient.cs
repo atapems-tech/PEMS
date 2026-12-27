@@ -4,6 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using Renci.SshNet;
 using Renci.SshNet.Common;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -15,8 +16,6 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class SftpStorageProviderClient : IStorageProviderClient
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly string _host;
     private readonly int _port;
     private readonly string _username;
@@ -97,7 +96,8 @@ public class SftpStorageProviderClient : IStorageProviderClient
             var remotePath = ResolveRemotePath(relativePath);
 
             if (!client.Exists(remotePath))
-                throw new StorageException(StorageErrorCodes.StorageReadFailed, T("فایل درخواستی روی SFTP یافت نشد.", "The requested file was not found on SFTP."));
+                throw new StorageException(StorageErrorCodes.StorageReadFailed,
+                    T("فایل درخواستی روی SFTP یافت نشد.", "The requested file was not found on SFTP."));
 
             await using (var tempStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write))
                 await client.DownloadFileAsync(remotePath, tempStream, cancellationToken);
@@ -171,14 +171,16 @@ public class SftpStorageProviderClient : IStorageProviderClient
         catch (SshAuthenticationException)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false,
+                Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
             result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
             result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
             return result;
         }
         catch (Exception)
         {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false,
+                Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
             result.OverallStatus = StorageHealthStatuses.Offline;
             result.Message = T("اتصال به سرور SFTP ناموفق بود.", "Connecting to the SFTP server failed.");
             return result;

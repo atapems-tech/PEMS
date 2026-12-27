@@ -8,15 +8,17 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
 {
     private const int MaxDepth = 12;
     private readonly PEMSDbContext _ctx;
+    private readonly TimeProvider _clock;
 
-    public OrganizationSubordinateResolver(PEMSDbContext ctx) => _ctx = ctx;
+    public OrganizationSubordinateResolver(PEMSDbContext ctx, TimeProvider? clock = null) => (_ctx, _clock) = (ctx, clock ?? TimeProvider.System);
 
-    public async Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null,
+        CancellationToken ct = default)
         => (await GetRelationsAsync(employeeId, asOf, ct)).Subordinates.Where(s => includeIndirect || s.Depth == 1).ToList();
 
     public async Task<OrgRelations> GetRelationsAsync(int employeeId, DateTime? asOf = null, CancellationToken ct = default)
     {
-        var now = asOf ?? DateTime.Now;
+        var now = asOf ?? _clock.GetLocalNow().LocalDateTime;
         var positions = await _ctx.Positions.AsNoTracking().Where(p => p.IsActive)
             .Select(p => new { p.PositionId, p.Title, p.ParentPositionId }).ToListAsync(ct);
         var byId = positions.ToDictionary(p => p.PositionId);
@@ -46,7 +48,8 @@ public class OrganizationSubordinateResolver : IOrganizationSubordinateResolver
         }
 
         // زیردستان: BFS روی سمت‌های فرزند
-        var children = positions.Where(p => p.ParentPositionId.HasValue).GroupBy(p => p.ParentPositionId!.Value).ToDictionary(g => g.Key, g => g.Select(x => x.PositionId).ToList());
+        var children = positions.Where(p => p.ParentPositionId.HasValue).GroupBy(p => p.ParentPositionId!.Value)
+            .ToDictionary(g => g.Key, g => g.Select(x => x.PositionId).ToList());
         var subs = new List<SubordinateInfo>();
         var visited = new HashSet<int> { mine.PositionId };
         var frontier = new List<int> { mine.PositionId };

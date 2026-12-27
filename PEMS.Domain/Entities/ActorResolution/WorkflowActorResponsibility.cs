@@ -33,7 +33,8 @@ public class WorkflowActorResponsibility : BaseEntity
     /// <summary>نقش Identity اختیاری که کارمند (از طریق حساب کاربری) باید داشته باشد؛ AND با Position.</summary>
     public string? RoleName { get; set; }
 
-    /// <summary>محدوده‌ی سازمانی: None | Department | Discipline، یا محدوده‌ای که یک مدل منبع آن است (storage.persons). ScopeValue فهرست Idها با کاما.</summary>
+    /// <summary>محدوده‌ی سازمانی: None | Department | Discipline، یا محدوده‌ای که یک مدل منبع آن است (storage.persons). ScopeValue فهرست Idها با
+    /// کاما.</summary>
     public string ScopeType { get; set; } = ActorResponsibilityScopes.None;
     public string? ScopeValue { get; set; }
 
@@ -64,7 +65,8 @@ public static class ActorResponsibilityKinds
 {
     public const string PositionScope = "PositionScope";
     public const string RequesterManager = "RequesterManager";
-    /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact record.{field}).</summary>
+    /// <summary>SCRUM-1019: the user named in a user field of the record behind the workflow; the field is the part of the key after "record-field." (fact
+    /// record.{field}).</summary>
     public const string RecordField = "RecordField";
 }
 

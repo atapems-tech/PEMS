@@ -3,7 +3,8 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>The catalogue of maintenance activities (for example "Vibration Measurement"), under a maintenance group and one main maintenance type.
-/// Which equipment class, strategy or standard an activity fits is data, in the join tables below. Not a JobPlan or MaintenanceTask, which are templates to carry out a work order.</summary>
+/// Which equipment class, strategy or standard an activity fits is data, in the join tables below. Not a JobPlan or MaintenanceTask, which are templates to
+/// carry out a work order.</summary>
 public class MaintenanceActivity : BaseEntity
 {
     public int MaintenanceActivityId { get; set; }

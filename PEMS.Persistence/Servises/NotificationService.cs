@@ -11,11 +11,13 @@ public class NotificationService : INotificationService
 {
     private readonly PEMSDbContext _context;
     private readonly INotificationBroadcaster _broadcaster;
+    private readonly TimeProvider _clock;
 
-    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster)
+    public NotificationService(PEMSDbContext context, INotificationBroadcaster broadcaster, TimeProvider? clock = null)
     {
         _context = context;
         _broadcaster = broadcaster;
+        _clock = clock ?? TimeProvider.System;
     }
 
     private IQueryable<Notification> Active(int userId) =>
@@ -37,7 +39,8 @@ public class NotificationService : INotificationService
     public Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
         string? relatedType = null, int? relatedId = null) => CreateManyAsync([userId], title, message, linkUrl, relatedType, relatedId);
 
-    public async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    public async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null,
+        string? relatedType = null, int? relatedId = null)
     {
         foreach (var chunk in userIds.Chunk(500))   // one write and one count for each 500
         {
@@ -50,8 +53,7 @@ public class NotificationService : INotificationService
                 LinkUrl = linkUrl,
                 RelatedType = relatedType,
                 RelatedId = relatedId,
-                IsRead = false,
-                CreatedDate = DateTime.Now
+                IsRead = false
             }).ToList();
             _context.Notifications.AddRange(created);
             await _context.SaveChangesAsync();
@@ -62,7 +64,8 @@ public class NotificationService : INotificationService
             {
                 var unread = await _context.Notifications.Where(x => some.Contains(x.UserId) && x.DismissedDate == null && !x.IsRead)
                     .GroupBy(x => x.UserId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
-                foreach (var entity in created) await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
+                foreach (var entity in created)
+                    await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
             }
             catch
             {
@@ -85,26 +88,14 @@ public class NotificationService : INotificationService
         pageSize = DataGridPageSize.Normalize(pageSize);
 
         var total = await query.CountAsync();
-        var items = await query
+        var items = await query.AsNoTracking()
             .OrderByDescending(x => x.CreatedDate)
             .ThenByDescending(x => x.NotificationId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new NotificationDto
-            {
-                NotificationId = x.NotificationId,
-                Title = x.Title,
-                Message = x.Message,
-                LinkUrl = x.LinkUrl,
-                RelatedType = x.RelatedType,
-                RelatedId = x.RelatedId,
-                IsRead = x.IsRead,
-                DismissedDate = x.DismissedDate,
-                CreatedDate = x.CreatedDate
-            })
             .ToListAsync();
 
-        return new PagedResult<NotificationDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = total };
+        return new PagedResult<NotificationDto> { Items = items.Select(Map).ToList(), Page = page, PageSize = pageSize, TotalCount = total };
     }
 
     public async Task<int> GetUnreadCountAsync(int userId)
@@ -121,7 +112,7 @@ public class NotificationService : INotificationService
         if (!n.IsRead)
         {
             n.IsRead = true;
-            n.ReadDate = DateTime.Now;
+            n.ReadDate = _clock.GetLocalNow().LocalDateTime;
             await _context.SaveChangesAsync();
             await SyncCountAsync(userId);
         }
@@ -134,7 +125,7 @@ public class NotificationService : INotificationService
         var items = await Active(userId).Where(x => !x.IsRead).ToListAsync();
         if (items.Count == 0) return;
 
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         foreach (var n in items)
         {
             n.IsRead = true;
@@ -154,7 +145,7 @@ public class NotificationService : INotificationService
         if (!n.IsRead)
         {
             n.IsRead = true;
-            n.ReadDate = DateTime.Now;
+            n.ReadDate = _clock.GetLocalNow().LocalDateTime;
             await _context.SaveChangesAsync();
             await SyncCountAsync(userId);
         }
@@ -170,7 +161,7 @@ public class NotificationService : INotificationService
 
         if (n.DismissedDate == null)
         {
-            var now = DateTime.Now;
+            var now = _clock.GetLocalNow().LocalDateTime;
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }
             n.DismissedDate = now;
             await _context.SaveChangesAsync();
@@ -185,7 +176,7 @@ public class NotificationService : INotificationService
         var items = await Active(userId).ToListAsync();
         if (items.Count == 0) return;
 
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         foreach (var n in items)
         {
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }
@@ -203,7 +194,7 @@ public class NotificationService : INotificationService
             .ToListAsync();
         if (items.Count == 0) return;
 
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         foreach (var n in items) { n.IsRead = true; n.ReadDate = now; }
 
         await _context.SaveChangesAsync();
@@ -219,7 +210,7 @@ public class NotificationService : INotificationService
         var items = await query.ToListAsync();
         if (items.Count == 0) return;
 
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         foreach (var n in items)
         {
             if (!n.IsRead) { n.IsRead = true; n.ReadDate = now; }

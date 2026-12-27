@@ -30,7 +30,8 @@ public class RichTextSanitizerService : IRichTextSanitizerService
         }
 
         _sanitizer.AllowedAttributes.Clear();
-        foreach (var attr in new[] { "style", "class", "href", "target", "rel", "dir", "align", "color", "size", "face", "colspan", "rowspan", "src", "alt", "width", "height" })
+        foreach (var attr in new[] { "style", "class", "href", "target", "rel", "dir", "align", "color", "size", "face", "colspan", "rowspan", "src",
+            "alt", "width", "height" })
         {
             _sanitizer.AllowedAttributes.Add(attr);
         }

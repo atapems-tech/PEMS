@@ -77,7 +77,8 @@ public static class PemsErrorMapper
     /// <summary>The problem+json answer for a mapped failure; 503 carries Retry-After.</summary>
     public static Microsoft.AspNetCore.Mvc.ObjectResult Problem(PemsErrorInfo info, HttpResponse? response = null)
     {
-        if (info.RetryAfterSeconds is { } seconds && response is not null) response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (info.RetryAfterSeconds is { } seconds && response is not null)
+            response.Headers.RetryAfter = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
         return ApiProblem.Build(info.Status, info.Code, info.Title);
     }
 }

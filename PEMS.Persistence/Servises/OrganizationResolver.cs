@@ -13,7 +13,8 @@ public static class OrganizationResolver
         var department = await db.Employees.AsNoTracking().Where(e => e.EmployeeId == employeeId).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync(ct);
         for (var depth = 0; department is not null && depth < MaxDepth; depth++)
         {
-            var row = await db.Departments.AsNoTracking().Where(d => d.DepartmentId == department).Select(d => new { d.OrganizationDomain, d.ParentDepartmentId }).FirstOrDefaultAsync(ct);
+            var row = await db.Departments.AsNoTracking().Where(d => d.DepartmentId == department)
+                .Select(d => new { d.OrganizationDomain, d.ParentDepartmentId }).FirstOrDefaultAsync(ct);
             if (!string.IsNullOrWhiteSpace(row?.OrganizationDomain)) return row.OrganizationDomain;
             department = row?.ParentDepartmentId;
         }

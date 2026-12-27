@@ -5,18 +5,20 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Initialization;
 
-/// <summary>What a part of the install did: a few words for the report, and what it could not do (<see cref="InstallNote"/> tells which of it is only a note).</summary>
+/// <summary>What a part of the install did: a few words for the report, and what it could not do (<see cref="InstallNote"/> tells which of it is only a
+/// note).</summary>
 public sealed record InstallPartResult(string? Applied, IReadOnlyList<string> Problems)
 {
     public static InstallPartResult Done(string? applied = null) => new(applied, []);
 }
 
-/// <summary>One part of the install, in the order of registration. A part is idempotent and only adds or updates what is the product's: a run that stopped is repeated as a whole.</summary>
+/// <summary>One part of the install, in the order of registration. A part is idempotent and only adds or updates what is the product's: a run that stopped
+/// is repeated as a whole.</summary>
 public sealed record InstallPart(string Name, Func<IServiceProvider, CancellationToken, Task<InstallPartResult>> RunAsync);
 
 /// <summary>
-/// SCRUM-1397: a line a part reports about something of the customer that stays as it is (a row, a list, a column). Running the part again gives the same line, so a note never keeps an install open;
-/// every other line is a problem, and the next run tries again.
+/// SCRUM-1397: a line a part reports about something of the customer that stays as it is (a row, a list, a column). Running the part again gives the same
+/// line, so a note never keeps an install open; every other line is a problem, and the next run tries again.
 /// </summary>
 public static class InstallNote
 {
@@ -27,17 +29,22 @@ public static class InstallNote
 }
 
 /// <summary>
-/// SCRUM-1397 (docs/guidelines/04 section 7): everything the shipped definitions bring into the database, as one recorded step: the definitions, and the tables, roles, permissions, lists, workflows,
-/// help and menus that follow from them. The start, the database update page and an install or update package all run it through <see cref="Services.DatabaseUpdateService"/>.
-/// The record (<see cref="InstallRecord"/>) holds the hash of the content (<see cref="InstallContent"/>). It is written before the work and closed after it: the same content is one query and nothing
-/// else; a run that stopped, or told a problem, is taken up by the next one. SCRUM-1415: a first install, told by a database without any account (they are made after it), does not go on with a
-/// problem: it throws, so nobody works in half a system; an update tells it and goes on. One instance at a time (<see cref="StartLock"/>): the one that waited finds the record of the other.
+/// SCRUM-1397 (docs/guidelines/04 section 7): everything the shipped definitions bring into the database, as one recorded step: the definitions, and the
+/// tables, roles, permissions, lists, workflows, help and menus that follow from them. The start, the database update page and an install or update package
+/// all run it through <see cref="Services.DatabaseUpdateService"/>. The record (<see cref="InstallRecord"/>) holds the hash of the content
+/// (<see cref="InstallContent"/>). It is written before the work and closed after it: the same content is one query and nothing else; a run that stopped,
+/// or told a problem, is taken up by the next one. SCRUM-1415: a first install, told by a database without any account (they are made after it), does not
+/// go on with a
+/// problem: it throws, so nobody works in half a system; an update tells it and goes on. One instance at a time (<see cref="StartLock"/>): the one that
+/// waited finds the record of the other.
 /// </summary>
-public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log)
+public sealed class DefinitionInstall(IServiceScopeFactory scopes,
+    IEnumerable<InstallPart> parts, InstallContent content, StartLockOptions wait, ILogger<DefinitionInstall> log)
 {
     public const string Unchanged = "The definitions of this version are installed.";
 
-    /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record stays open.</summary>
+    /// <summary>Installs the content of this version when it is not installed; returns what it did, for the report. Throws when a part throws: the record
+    /// stays open.</summary>
     public async Task<string> RunAsync(string? actor, CancellationToken ct = default)
     {
         using var scope = scopes.CreateScope();
@@ -58,7 +65,9 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
             throw;
         }
         var problems = lines.Where(l => !InstallNote.Is(l)).ToList();
-        if (problems.Count > 0) log.LogWarning("Install: {Count} problem(s), these parts were NOT updated and the next start tries again: {Problems}", problems.Count, string.Join(" | ", problems));
+        if (problems.Count > 0)
+            log.LogWarning("Install: {Count} problem(s), these parts were NOT updated and the next start tries again: {Problems}", problems.Count,
+            string.Join(" | ", problems));
         var summary = Told(problems, lines.Count - problems.Count) + report.Summary();
         await InstallRecord.CloseAsync(db, record, problems.Count == 0, summary, ct);
         return first && problems.Count > 0 ? throw new InvalidOperationException("The first install is not complete. " + summary) : summary;
@@ -80,5 +89,6 @@ public sealed class DefinitionInstall(IServiceScopeFactory scopes, IEnumerable<I
     }
 
     private static string Told(IReadOnlyList<string> problems, int notes)
-        => (problems.Count == 0 ? "" : $"{problems.Count} problem(s): {string.Join(" | ", problems.Take(3))}. ") + (notes == 0 ? "" : $"{notes} thing(s) of the customer kept. ");
+        => (problems.Count == 0 ? "" : $"{problems.Count} problem(s): {string.Join(" | ", problems.Take(3))}. ")
+            + (notes == 0 ? "" : $"{notes} thing(s) of the customer kept. ");
 }

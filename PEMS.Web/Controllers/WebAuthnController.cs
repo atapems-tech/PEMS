@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Interfaces;
 using PEMS.Web.Security;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Controllers;
 
@@ -13,8 +14,6 @@ namespace PEMS.Web.Controllers;
 [Authorize]
 public class WebAuthnController : Controller
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly IWebAuthnService _webAuthnService;
     private readonly ICurrentUserService _currentUser;
 

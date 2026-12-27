@@ -52,7 +52,8 @@ public static class DisciplineMergePatch
                     else errors.Add(new ApiFieldError("/isActive", p.Value.ValueKind == JsonValueKind.Null ? "null-not-allowed" : "wrong-type"));
                     break;
                 default:
-                    errors.Add(new ApiFieldError("/" + p.Name, "unknown-property", "Api_Err_UnknownProperty", $"'{p.Name}' is not a property of a discipline."));
+                    errors.Add(new ApiFieldError("/" + p.Name, "unknown-property", "Api_Err_UnknownProperty",
+                        $"'{p.Name}' is not a property of a discipline."));
                     break;
             }
         }

@@ -51,19 +51,18 @@ public class EngineRegistrationsTests
         services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
     }
 
-    /// <summary>The seam calls, each as Program.cs makes it.</summary>
+    /// <summary>The seam calls, each as the start makes it (PEMS.Web/Configuration/Start*.cs).</summary>
     private static readonly (string Call, string After, string? Before)[] Anchors =
     [
-        ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngines(builder.Services);",
-            "builder.Services.AddSingleton<PEMS.Web.Definitions.FormLoader>();",
-            "builder.Services.AddSingleton(PEMS.Web.Definitions.OperationCatalog.Scan("),
-        ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineSearch(builder.Services);",
-            "builder.Services.AddScoped<PEMS.Application.Interfaces.ICurrentUserContext, PEMS.Web.Security.CurrentUserContext>();",
-            null),
-        ("PEMS.Web.Definitions.EngineRegistrations.AddModelEngineJobs(builder.Services, builder.Configuration);",
-            "});",   // the end of AddRateLimiter
-            "builder.Services.AddScoped<PEMS.Application.Organization.IOrganizationSubordinateResolver"),
+        ("services.AddModelEngines();", "services.AddSingleton<FormLoader>();", "services.AddSingleton(OperationCatalog.Scan("),
+        ("services.AddModelEngineSearch();", "services.AddScoped<ICurrentUserContext, CurrentUserContext>();", null),
+        ("services.AddModelEngineJobs(builder.Configuration);", "services.AddRecoveryServices(", "services.AddScoped<IOrganizationSubordinateResolver"),
     ];
+
+    /// <summary>The code of the start: Program.cs and the steps it calls.</summary>
+    private static string StartCode() => string.Join('\n',
+        Directory.GetFiles(Path.GetDirectoryName(RepoFile("PEMS.Web", "Configuration", "StartDefinitions.cs"))!, "Start*.cs")
+            .Append(RepoFile("PEMS.Web", "Program.cs")).Select(File.ReadAllText));
 
     private static IConfiguration Config(string runAt = "06:30") =>
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -144,39 +143,39 @@ public class EngineRegistrationsTests
     [Fact]
     public void Program_calls_the_seam_where_the_moved_lines_were_and_registers_none_of_them_itself()
     {
-        var program = File.ReadAllText(RepoFile("PEMS.Web", "Program.cs"));
+        var program = StartCode();
         var code = program.Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0 && !l.StartsWith("//", StringComparison.Ordinal)).ToList();
 
         foreach (var (call, after, before) in Anchors)
         {
             var at = code.FindIndex(l => l.StartsWith(call, StringComparison.Ordinal));
-            Assert.True(at > 0, $"Program.cs does not call {call}");
+            Assert.True(at > 0, $"The start does not call {call}");
             Assert.Single(code, l => l.StartsWith(call, StringComparison.Ordinal));
             Assert.StartsWith(after, code[at - 1], StringComparison.Ordinal);
             if (before is not null) Assert.StartsWith(before, code[at + 1], StringComparison.Ordinal);
         }
 
-        // the moved registrations are made by the seam only (once), not again by Program.cs
+        // the moved registrations are made by the seam only (once), not again by the start
         var moved = new ServiceCollection();
         BeforeEngines(moved);
         BeforeSearch(moved);
         BeforeJobs(moved, Config());
         foreach (var type in moved.Select(d => d.ImplementationType).OfType<Type>().Where(t => t.Namespace == "PEMS.Web.Definitions").Distinct())
-            Assert.DoesNotContain("PEMS.Web.Definitions." + type.Name + ">", program, StringComparison.Ordinal);
+            Assert.DoesNotContain(", " + type.Name + ">", program, StringComparison.Ordinal);
         Assert.DoesNotContain("RecordReminderOptions", program, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Every_grid_provider_and_action_key_is_registered_once()
     {
-        // the app's providers and handlers: the seam's, and the ones Program.cs still registers itself
+        // the app's providers and handlers: the seam's, and the ones the start registers itself
         var services = new ServiceCollection();
         EngineRegistrations.AddModelEngines(services);
-        var program = File.ReadAllText(RepoFile("PEMS.Web", "Program.cs"));
+        var program = StartCode();
         var web = typeof(EngineRegistrations).Assembly;
         foreach (var contract in new[] { typeof(IGridDataProvider), typeof(IActionHandler), typeof(IDataSourceProvider) })
         {
-            var pattern = $@"<PEMS\.Web\.Definitions\.{contract.Name}(?:, |>\(sp => new )PEMS\.Web\.Definitions\.(\w+)[>(]";
+            var pattern = $@"<{contract.Name}(?:, |>\(sp => new )(\w+)[>(]";
             foreach (Match m in Regex.Matches(program, pattern))
                 services.AddSingleton(contract, web.GetType("PEMS.Web.Definitions." + m.Groups[1].Value, throwOnError: true)!);
         }

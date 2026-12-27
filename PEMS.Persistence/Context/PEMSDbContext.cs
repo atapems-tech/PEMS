@@ -13,10 +13,10 @@ public partial class PEMSDbContext
     /// <summary>Assembly that holds the migrations (project PEMS.Migrations), so this assembly changes only with its own code.</summary>
     public const string MigrationsAssemblyName = "PEMS.Migrations";
 
-    public PEMSDbContext(DbContextOptions<PEMSDbContext> options)
-        : base(options)
-    {
-    }
+    private readonly TimeProvider _clock;
+
+    public PEMSDbContext(DbContextOptions<PEMSDbContext> options, TimeProvider? clock = null)
+        : base(options) => _clock = clock ?? TimeProvider.System;
 
     /// <summary>
     /// Points every relational provider configuration (host, tests, tools) at the migrations assembly unless the caller already chose one,
@@ -28,12 +28,6 @@ public partial class PEMSDbContext
         if (relational is { MigrationsAssembly: null })
             ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(relational.WithMigrationsAssembly(MigrationsAssemblyName));
     }
-
-    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
-    // پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود Persistence، تا وابستگی اضافه به
-    // پکیج‌های ASP.NET Core در این لایه اضافه نشود).
-    public int? CurrentUserId { get; set; }
-    public string? CurrentUserName { get; set; }
 
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<DatabaseUpdateRun> DatabaseUpdateRuns { get; set; }
@@ -357,7 +351,8 @@ public partial class PEMSDbContext
     public DbSet<LetterContactGroupMember> LetterContactGroupMembers { get; set; }
     public DbSet<Tag> Tags { get; set; }
 
-    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity here)
+    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity
+    // here)
 
     public DbSet<Letter> Letters { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }
@@ -387,30 +382,6 @@ public partial class PEMSDbContext
 
     /// <summary>Replaced password hashes for the password-history rule (SCRUM-412); hashes only.</summary>
     public DbSet<PasswordHistoryEntry> PasswordHistory { get; set; }
-
-    public override int SaveChanges()
-    {
-        var pending = BeforeSave();
-        var result = base.SaveChanges();
-        if (pending.Count > 0)
-        {
-            FinalizeAuditEntries(pending);
-            base.SaveChanges();
-        }
-        return result;
-    }
-
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        var pending = BeforeSave();
-        var result = await base.SaveChangesAsync(cancellationToken);
-        if (pending.Count > 0)
-        {
-            FinalizeAuditEntries(pending);
-            await base.SaveChangesAsync(cancellationToken);
-        }
-        return result;
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

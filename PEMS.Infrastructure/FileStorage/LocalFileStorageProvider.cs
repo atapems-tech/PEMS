@@ -1,13 +1,13 @@
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>IFileStorageService on the local disk, with its root outside wwwroot on purpose: UseStaticFiles serves only wwwroot, so no direct URL can reach a file.
-/// Older rows of DocumentAttachment.FilePath hold a public URL ("/uploads/vdr/comments/x.pdf"): the prefix "/uploads/" is ignored in every method, so those rows need no update.</summary>
+/// <summary>IFileStorageService on the local disk, with its root outside wwwroot on purpose: UseStaticFiles serves only wwwroot, so no direct URL can reach
+/// a file. Older rows of DocumentAttachment.FilePath hold a public URL ("/uploads/vdr/comments/x.pdf"): the prefix "/uploads/" is ignored in every method,
+/// so those rows need no update.</summary>
 public class LocalFileStorageProvider : IFileStorageService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly string _rootPath;
 
     public LocalFileStorageProvider(string rootPath)
@@ -74,7 +74,8 @@ public class LocalFileStorageProvider : IFileStorageService
         var rootFull = Path.GetFullPath(_rootPath);
 
         if (!combined.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-            throw new UnauthorizedAccessException(T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
+            throw new UnauthorizedAccessException(
+                T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
 
         return combined;
     }

@@ -8,7 +8,8 @@ public sealed class DatabaseInitializationOptions
 {
     public const string SectionName = "Database";
 
-    /// <summary>Create the database named in the connection string when it does not exist (needs CREATE DATABASE rights; skipped with a warning otherwise).</summary>
+    /// <summary>Create the database named in the connection string when it does not exist (needs CREATE DATABASE rights; skipped with a warning
+    /// otherwise).</summary>
     public bool CreateIfMissing { get; set; } = true;
 
     /// <summary>

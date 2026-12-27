@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>A formal package of engineering documents sent to a receiver. Once it is no longer Draft, its number, date, documents, receivers and purpose cannot be edited:
-/// it is cancelled and issued again as a new record, and the old one keeps its history. RowVersion stops two users from saving over each other.</summary>
+/// <summary>A formal package of engineering documents sent to a receiver. Once it is no longer Draft, its number, date, documents, receivers and purpose
+/// cannot be edited: it is cancelled and issued again as a new record, and the old one keeps its history. RowVersion stops two users from saving over each
+/// other.</summary>
 public class Transmittal
 {
     public int TransmittalId { get; set; }
