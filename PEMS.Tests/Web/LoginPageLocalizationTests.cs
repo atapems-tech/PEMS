@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -71,7 +72,7 @@ public class LoginPageLocalizationTests
     {
         var login = Read(LoginPage);
         var layout = Read(AuthLayout);
-        var css = Read("wwwroot/css/auth.css");
+        var css = StyleSheets.Text("auth.css");
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
         Assert.Contains("\"frame\": \"showcase\"", login);

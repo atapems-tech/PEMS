@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -20,7 +21,7 @@ public class ThemeContrastTests
     private static string Web(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root(), "PEMS.Web" }.Concat(parts).ToArray()));
     private static string Css(string file) => StripComments(file == "tokens.css"
         ? File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "tokens.css"))   // Light/Dark tokens live in PEMS.UI (SCRUM-29)
-        : Web("wwwroot", "css", file));
+        : StyleSheets.WithColours(file));   // the sheet with its parts, palette tokens as colours (SCRUM-1473)
 
     private static string StripComments(string css) => Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline);
 

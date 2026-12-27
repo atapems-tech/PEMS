@@ -8,7 +8,7 @@
 }
 .ts-wrapper:is(.form-select, .pems-input).focus {
     border-color: var(--pems-primary);
-    box-shadow: 0 0 0 .2rem var(--pems-focus, rgba(13, 110, 253, .25));
+    box-shadow: 0 0 0 .2rem var(--pems-focus, var(--pems-color-0d6efd-a25));
 }
 .ts-wrapper:is(.form-select, .pems-input) .ts-control,
 .ts-wrapper:is(.form-select, .pems-input).single.input-active .ts-control,
@@ -39,7 +39,7 @@
     background: var(--pems-surface);
     color: var(--pems-text);
     border: 1px solid var(--pems-surface-border);
-    box-shadow: var(--pems-elev-menu, var(--pems-elev-2, 0 .5rem 1rem rgba(0, 0, 0, .15)));
+    box-shadow: var(--pems-elev-menu, var(--pems-elev-2, 0 .5rem 1rem var(--pems-color-000000-a15)));
     z-index: 1090;   /* above modals (1055) and sticky headers when the list lives in <body> */
     text-align: start;
 }
@@ -61,7 +61,7 @@
 .pems-tree-select__panel {
     position: absolute; inset-inline: 0; z-index: 1090; margin-block-start: .25rem; padding: .5rem;
     background: var(--pems-surface); color: var(--pems-text); border: 1px solid var(--pems-surface-border);
-    border-radius: .375rem; box-shadow: var(--pems-elev-menu, var(--pems-elev-2, 0 .5rem 1rem rgba(0, 0, 0, .15)));
+    border-radius: .375rem; box-shadow: var(--pems-elev-menu, var(--pems-elev-2, 0 .5rem 1rem var(--pems-color-000000-a15)));
 }
 .pems-tree-select__panel[hidden] { display: none; }
 .pems-tree-select__tree, .pems-tree-select__group { list-style: none; margin: 0; padding: 0; }
@@ -69,7 +69,7 @@
 .pems-tree-select__group { padding-inline-start: 1.25rem; }
 .pems-tree-select__item { outline: none; }
 .pems-tree-select__row { display: flex; align-items: baseline; gap: .35rem; padding: .25rem .4rem; border-radius: .25rem; cursor: pointer; }
-.pems-tree-select__row:hover, .pems-tree-select__item:focus > .pems-tree-select__row { background: var(--pems-hover, rgba(127, 127, 127, .15)); }
+.pems-tree-select__row:hover, .pems-tree-select__item:focus > .pems-tree-select__row { background: var(--pems-hover, var(--pems-color-7f7f7f-a15)); }
 .pems-tree-select__item:focus-visible > .pems-tree-select__row { outline: 2px solid var(--pems-primary); outline-offset: -2px; }
 .pems-tree-select__item[aria-selected="true"] > .pems-tree-select__row { font-weight: 600; }
 .pems-tree-select__toggle, .pems-tree-select__spacer { inline-size: 1rem; flex: none; text-align: center; }

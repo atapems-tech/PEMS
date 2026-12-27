@@ -61,9 +61,7 @@ public sealed class FilePreviewTests
     [Fact]
     public void Styles_use_the_theme_tokens()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PEMS.UI", "PEMS.UI.csproj"))) dir = dir.Parent;
-        var css = File.ReadAllText(Path.Combine(dir!.FullName, "PEMS.UI", "wwwroot", "pems-ui.css"));
+        var css = StyleSheets.Text("pems-ui.css");
         Assert.Contains(".pems-file-preview { border: 1px solid var(--pems-surface-border);", css);
         Assert.Contains(".pems-file-preview__frame {", css);
     }

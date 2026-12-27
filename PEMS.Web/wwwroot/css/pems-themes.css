@@ -14,7 +14,7 @@
 :is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
         .admin-page-shell .btn-pems-solid) {
     background: linear-gradient(135deg, var(--pems-cta-start), var(--pems-cta-end));
-    border: 1px solid rgba(0, 0, 0, .10);
+    border: 1px solid var(--pems-color-000000-a10);
     color: var(--pems-on-accent);
     font-weight: 700;
 }
@@ -85,10 +85,10 @@
 [data-theme="dark"] :is(.dropdown-menu, .modal-content) {
     background: var(--pems-elev-menu);
     border-color: var(--pems-color-34425a);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+    box-shadow: 0 16px 40px var(--pems-color-000000-a50);
     --bs-dropdown-link-color: var(--pems-text);
     --bs-dropdown-link-hover-color: var(--pems-color-fff);
-    --bs-dropdown-link-hover-bg: rgba(91, 156, 248, .16);
+    --bs-dropdown-link-hover-bg: var(--pems-color-5b9cf8-a16);
     --bs-dropdown-header-color: var(--pems-text-muted);
     --bs-dropdown-divider-bg: var(--pems-color-34425a);
 }
@@ -97,7 +97,7 @@
 
 /* chip/دکمه‌ی خطر: #ba1a1a (۲.۵:۱ روی تیره) → رنگ متنی AA */
 [data-theme="dark"] .btn-outline-danger {
-    --bs-btn-color: var(--pems-color-ff8f84); --bs-btn-border-color: rgba(255, 143, 132, .55);
+    --bs-btn-color: var(--pems-color-ff8f84); --bs-btn-border-color: var(--pems-color-ff8f84-a55);
     --bs-btn-hover-bg: var(--pems-color-b42318); --bs-btn-hover-color: var(--pems-color-fff); --bs-btn-hover-border-color: var(--pems-color-b42318);
     --bs-btn-active-bg: var(--pems-color-912018); --bs-btn-active-color: var(--pems-color-fff); --bs-btn-active-border-color: var(--pems-color-912018);
 }

@@ -242,5 +242,7 @@
 .pems-org-swatch[data-kind="Group"] { border-inline-start: 4px solid var(--pems-chart-primary); }
 .pems-org-swatch[data-kind="Team"] { border-inline-start: 4px solid var(--pems-chart-secondary); }
 .pems-org-swatch[data-kind="Shift"] { border-inline-start: 4px solid var(--pems-chart-tertiary); }
-.pems-org-swatch[data-kind="Position-Occupied"] { border-inline-start: 4px solid var(--pems-chart-positive); background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface)); }
-.pems-org-swatch[data-kind="Position-Vacant"] { border-inline-start: 4px dashed var(--pems-chart-warning); background: color-mix(in srgb, var(--pems-chart-warning) 12%, var(--pems-surface)); }
+.pems-org-swatch[data-kind="Position-Occupied"] { border-inline-start: 4px solid var(--pems-chart-positive);
+    background: color-mix(in srgb, var(--pems-chart-positive) 6%, var(--pems-surface)); }
+.pems-org-swatch[data-kind="Position-Vacant"] { border-inline-start: 4px dashed var(--pems-chart-warning);
+    background: color-mix(in srgb, var(--pems-chart-warning) 12%, var(--pems-surface)); }

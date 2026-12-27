@@ -127,8 +127,10 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     /// <summary>The style sheets of the product a page needs to look as it will; <c>{dir}</c> is the right-to-left mark.</summary>
     private static readonly IReadOnlyList<string> Sheets =
     [
-        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css", "/_content/PEMS.UI/tokens.css",
-            "/_content/PEMS.UI/pems-ui.css", "/css/site.css", "/css/admin.css",
+        "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css",
+        "/_content/PEMS.UI/tokens.css", "/_content/PEMS.UI/palette-tokens.css",
+        "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-ui-minimal.css", "/_content/PEMS.UI/pems-ui-detail.css", "/_content/PEMS.UI/pems-ui-floating.css",
+        "/css/site.css", "/css/site-sidebar.css", "/css/site-content.css", "/css/admin.css", "/css/admin-cards.css",
         "/css/pems-workspace.css", "/css/pems-themes.css", "/_content/PEMS.UI/pems-select.css",
     ];
 
