@@ -79,6 +79,55 @@
         }
       }
     },
+    "list": {
+      "task-backlog-sprints": {
+        "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "name" },
+          { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
+          "period",
+          { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
+          { "key": "goal", "width": 300 }
+        ],
+        "width": 200,
+        "buttons": [
+          { "key": "start", "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canStart == true", "label": { "en": "Start", "fa": "شروع" } },
+          {
+            "key": "complete",
+            "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+            "showWhen": "row.canComplete == true",
+            "label": { "en": "Complete", "fa": "تکمیل" }
+          },
+          { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canManage == true" }
+        ],
+        "buttonsWidth": 360,
+        "args": { "id": "task-backlog-sprints", "title": null },
+        "rows": {
+          "permission": "Task.View",
+          "fields": ["name", "goal", "start-date", "end-date", "status"],
+          "where": { "work-space.key": "param:key", "status": { "ne": "closed" } },
+          "sort": ["status", "start-date"],
+          "counts": [
+            { "name": "toDoCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
+            { "name": "inProgressCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
+            { "name": "doneCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
+          ],
+          "computed": [
+            { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
+            {
+              "name": "period",
+              "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
+            },
+            { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
+            { "name": "canStart", "gate": "start" },
+            { "name": "canComplete", "gate": "complete" },
+            { "name": "canManage", "gate": "manage" }
+          ],
+          "as": { "stateCode": "status", "state": "stateLabel" }
+        }
+      }
+    },
     "form": {
       "tm-create-sprint": {
         "title": { "fa": "اسپرینت جدید", "en": "New sprint" },
@@ -212,30 +261,6 @@
       }
     },
     "sources": {
-      "task-backlog-sprints": {
-        "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
-        "permission": "Task.View",
-        "fields": ["name", "goal", "start-date", "end-date", "status"],
-        "where": { "work-space.key": "param:key", "status": { "ne": "closed" } },
-        "sort": ["status", "start-date"],
-        "counts": [
-          { "name": "toDoCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "open" } },
-          { "name": "inProgressCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": "in-progress" } },
-          { "name": "doneCount", "recordType": "tasks.item", "parent": "sprint", "where": { "is-active": true, "status": { "in": ["completed", "cancelled"] } } }
-        ],
-        "computed": [
-          { "name": "stateLabel", "expression": "row.stateCode", "texts": "tasks.sprint.status" },
-          {
-            "name": "period",
-            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))"
-          },
-          { "name": "counts", "expression": "'' + text(row.toDoCount) + ' / ' + text(row.inProgressCount) + ' / ' + text(row.doneCount)" },
-          { "name": "canStart", "gate": "start" },
-          { "name": "canComplete", "gate": "complete" },
-          { "name": "canManage", "gate": "manage" }
-        ],
-        "as": { "stateCode": "status", "state": "stateLabel" }
-      },
       "tm-sprint-options-opts": {
         "title": { "fa": "اسپرینت‌های باز یک فضا", "en": "Open sprints of a space" },
         "permission": "Task.Create",

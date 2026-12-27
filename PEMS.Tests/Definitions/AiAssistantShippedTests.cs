@@ -54,10 +54,10 @@ public sealed class AiAssistantShippedTests
     {
         var total = Assert.Single(Delays().Read("ai-insights-delay-totals"));
         Assert.Equal((3d, 6d), (Convert.ToDouble(total["totalDelayedDocuments"]), Convert.ToDouble(total["averageDelayDays"])));
-        Assert.Equal(["Piping", "نامشخص"], Delays().Read("ai-insights-delay-discipline").Select(r => (string?)r["groupName"]));
+        Assert.Equal(["Piping", "Unknown"], Delays().Read("ai-insights-delay-discipline").Select(r => (string?)r["groupName"]));
         Assert.Equal(6.5, Convert.ToDouble(Delays().Read("ai-insights-delay-stage")[0]["avgDelayDays"]));
         var vendor = Assert.Single(Delays().Read("ai-insights-delay-vendor"));
-        Assert.Equal(("نامشخص", 3d), (vendor["groupName"], Convert.ToDouble(vendor["avgDelayDays"])));
+        Assert.Equal(("Unknown", 3d), (vendor["groupName"], Convert.ToDouble(vendor["avgDelayDays"])));
     }
 
     [Fact]

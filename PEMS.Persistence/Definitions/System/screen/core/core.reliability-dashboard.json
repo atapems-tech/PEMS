@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
-  "description": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
   "payload": {
     "screen": { "module": "core", "slug": "reliability-dashboard" },
     "menu": { "in": "sec.cmms", "order": 190, "key": "cmms.reliability", "title": { "en": "Reliability", "fa": "قابلیت اطمینان" }, "icon": "bi-graph-up-arrow" },

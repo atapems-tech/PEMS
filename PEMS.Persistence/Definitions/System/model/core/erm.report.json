@@ -162,22 +162,7 @@
                 { "href": "/p/erm-report", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "report-line",
-              "table": "/d/erm-report-line-grid?f.reportId={{params.id|url}}",
-              "inputId": "erm-report-report-line",
-              "title": { "fa": "عکس فوری ثبت ریسک در گزارش", "en": "Report register snapshot" },
-              "columns": [
-                { "key": "code", "header": { "fa": "کد ثبت", "en": "Register code" } },
-                "unitName",
-                { "key": "entryType", "header": { "fa": "نوع", "en": "Type" } },
-                { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
-                { "key": "rpn", "header": { "fa": "عدد اولویت", "en": "RPN" }, "type": "number" },
-                "level",
-                "strategy",
-                { "key": "entryStatus", "header": { "fa": "وضعیت در ثبت", "en": "Register status" } }
-              ]
-            },
+            { "id": "report-line", "component": "def:erm-report-line-grid", "inputs": { "asked": "?f.reportId={{params.id|url}}" } },
             {
               "id": "report-line-new",
               "blocks": [{ "href": "/f/erm-report-line?reportId={{params.id|url}}", "text": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" } }]

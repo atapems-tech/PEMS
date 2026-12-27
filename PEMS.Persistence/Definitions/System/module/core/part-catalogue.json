@@ -41,7 +41,7 @@
         "part-catalogue.type-designation"
       ],
       "flows": ["part-catalogue.request"],
-      "screens": ["core.pc-admin", "core.pc-admin-diagnose", "core.pc-report", "core.pc-request-details"]
+      "screens": ["core.pc-admin", "core.pc-admin-diagnose", "core.pc-report"]
     },
     "menu": { "title": { "en": "Part Catalogue", "fa": "کاتالوگ قطعه" }, "icon": "bi-journal-plus", "order": 505, "hidden": true },
     "permissions": {

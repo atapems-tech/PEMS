@@ -87,7 +87,7 @@ public sealed class TenderShippedTests
     public void The_pages_call_no_tender_query_and_no_function()
     {
         Assert.DoesNotContain("supply.", ShippedDefinitions.Text("page", "tenders"));
-        var details = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", "core.tender-details.json"));
+        var details = ShippedDefinitions.Text("page", "tender-details");
         Assert.DoesNotContain("\"query\"", details);
         Assert.DoesNotContain("\"function\"", details);
     }

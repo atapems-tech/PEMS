@@ -142,7 +142,7 @@ public sealed class LostLinksShippedTests
     [Fact]
     public void A_returned_letter_is_edited_and_sent_again_by_its_author()
     {
-        var button = ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["detail"]!["letter-details"]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options);
+        var button = ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["list"]!["letter-head-actions"]!.ToJsonString(PEMS.UI.Abstractions.PemsJson.Options);
         Assert.Contains("/f/letter-resubmit/{id}", button);
         Assert.Contains("row.canResubmit == true", button);
         var computed = ShippedDefinitions.Payload("data-source", "letter-head-actions")["parameters"]!["computed"]!.AsArray();

@@ -28,11 +28,11 @@
                   "label": { "en": "Discipline", "fa": "دیسیپلین" },
                   "kind": "select",
                   "options": [],
-                  "source": "/d/dw-disciplines",
                   "valueField": "disciplineId",
+                  "source": "/d/dw-disciplines",
                   "labelField": "name"
                 },
-                { "name": "projectId", "kind": "select", "options": [], "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" }
+                { "name": "projectId", "kind": "select", "options": [], "valueField": "projectId", "source": "/d/dw-projects", "labelField": "projectName" }
               ],
               "inputId": "dw-filters",
               "settings": { "variant": "minimal" },
@@ -84,28 +84,9 @@
             },
             {
               "id": "documents",
-              "grid": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
               "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true },
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
-              "idField": "documentId",
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
-                { "key": "title", "width": 320 },
-                {
-                  "key": "status",
-                  "type": "badge",
-                  "tones": {
-                    "Draft": "info",
-                    "Submitted": "warning",
-                    "IDC Review": "warning",
-                    "Approved": "success",
-                    "Issued": "success",
-                    "Client Approved": "success",
-                    "Rejected": "danger"
-                  }
-                },
-                { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
-              ]
+              "component": "def:dw-documents",
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {
               "id": "equipment",
@@ -115,16 +96,9 @@
             },
             {
               "id": "vdr",
-              "grid": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
               "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true },
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
-              "idField": "vdrItemId",
-              "columns": [
-                { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
-                { "key": "vendor", "width": 240 },
-                { "key": "status", "type": "badge", "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" } },
-                { "width": 110, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
-              ]
+              "component": "def:dw-vdr-items",
+              "inputs": { "asked": "?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {
               "id": "mrs",
@@ -139,14 +113,6 @@
       }
     },
     "sources": {
-      "dw-documents": {
-        "title": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },
-        "recordType": "documents.item",
-        "fields": ["document-no", "title", "status", "created-at"],
-        "as": { "documentNo": "document-no", "createdDate": "created-at", "documentId": "id" },
-        "sort": ["-created-at"],
-        "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" }
-      },
       "dw-summary": {
         "title": { "en": "Discipline workspace totals", "fa": "جمع‌های فضای کاری دیسیپلین" },
         "permission": "DisciplineWorkspace.View",
@@ -185,23 +151,6 @@
         "where": { "is-active": true },
         "lookups": { "projectText": "project.project-name", "responsible": "responsible-employee.{first-name} {last-name}" },
         "computed": [{ "name": "overdue", "expression": "if(row.status != \"Completed\" and diffDays(row['due-date'], today()) <= 0, \"Yes\", \"\")" }]
-      },
-      "dw-vdr-items": {
-        "title": { "en": "Discipline workspace VDR items", "fa": "اقلام VDR فضای کاری دیسیپلین" },
-        "permission": "DisciplineWorkspace.View",
-        "parameters": {
-          "recordType": "vdr.item",
-          "permission": "DisciplineWorkspace.View",
-          "fields": ["id", "document-number", "workflow-status", { "name": "vendor", "hidden": true }],
-          "where": {
-            "is-active": true,
-            "project": "param:projectId?",
-            "$or": [{ "discipline": "param:id" }, { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }]
-          },
-          "sort": ["id"],
-          "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name", "labelAccess": "grid" }],
-          "as": { "vdrItemId": "id", "documentNumber": "document-number", "vendor": "vendorName", "status": "workflow-status" }
-        }
       }
     },
     "actions": {

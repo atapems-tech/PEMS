@@ -84,7 +84,7 @@
           "title": { "en": "Add required material", "fa": "افزودن متریال موردنیاز" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The required material was added.", "fa": "متریال موردنیاز اضافه شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {
@@ -146,7 +146,7 @@
           "title": { "en": "Set the supply code of a material", "fa": "کد تأمین متریال" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The supply code was saved.", "fa": "کد تأمین ذخیره شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {
@@ -195,7 +195,7 @@
           "title": { "en": "Remove required material", "fa": "حذف متریال موردنیاز" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The required material was removed.", "fa": "متریال موردنیاز حذف شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {

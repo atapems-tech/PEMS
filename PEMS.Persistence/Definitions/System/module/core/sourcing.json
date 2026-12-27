@@ -33,7 +33,7 @@
         "supply.supplier-level"
       ],
       "flows": ["supply.annual-plan", "supply.award", "supply.blocked-supplier", "supply.opening-minutes", "supply.purchase-route", "supply.supplier-evaluation"],
-      "screens": ["supply.audit", "supply.dashboard", "supply.opening", "supply.plan"]
+      "screens": ["supply.dashboard"]
     },
     "menu": { "title": { "en": "Procurement and supply", "fa": "تأمین و تدارکات" }, "icon": "bi-truck", "order": 760, "hidden": true },
     "permissions": {

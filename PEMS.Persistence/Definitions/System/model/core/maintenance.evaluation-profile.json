@@ -30,6 +30,9 @@
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "تاریخ اثر" }, "default": "$now" },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } }
     ],
+    "rules": {
+      "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -102,7 +105,6 @@
             "operatingCondition": "operating-condition",
             "effectiveFrom": "effective-from"
           },
-          "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",

@@ -38,6 +38,18 @@
           "lookups": { "fromObjectiveName": "from-objective.title", "toObjectiveName": "to-objective.title" },
           "as": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-map-link-grid": {
+        "title": { "fa": "پیوند نقشه‌ی استراتژی (از هدف)", "en": "Strategy map link (From objective)" },
+        "table": "def:related-table",
+        "columns": [{ "key": "toObjectiveName", "header": { "fa": "به هدف", "en": "To objective" }, "width": 160 }],
+        "args": { "id": "corp-strategy-objective-map-link-fromObjectiveId" }
+      },
+      "corp-strategy-objective-details-map-link-toObjectiveId": {
+        "title": { "fa": "پیوند نقشه‌ی استراتژی (به هدف)", "en": "Strategy map link (To objective)" },
+        "table": "def:related-table",
+        "columns": [{ "key": "fromObjectiveName", "header": { "fa": "از هدف", "en": "From objective" }, "width": 160 }],
+        "args": { "url": "/d/corp-strategy-map-link-grid", "id": "corp-strategy-objective-map-link-toObjectiveId" }
       }
     },
     "form": {

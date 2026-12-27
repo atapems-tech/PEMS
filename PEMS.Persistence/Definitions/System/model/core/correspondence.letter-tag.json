@@ -58,6 +58,36 @@
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
         "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
       }
+    },
+    "components": {
+      "letter-details-tags": {
+        "version": 1,
+        "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
+        "payload": {
+          "parameters": { "asked": { "type": "string" } },
+          "instances": [
+            {
+              "id": "table",
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/letter-tags${asked}",
+                "density": "compact",
+                "id": "tags",
+                "columns": [
+                  { "key": "name", "width": 220, "header": { "en": "Tag", "fa": "برچسب" } },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "remove", "url": "/f/letter-detach-tag?letterId={{params.id}}&tagId={raw.tagId}", "tone": "danger" }]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }
