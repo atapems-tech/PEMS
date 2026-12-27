@@ -41,8 +41,8 @@ public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSo
             || map.Any(a => Str(a.Value) is not { } text || !text.StartsWith("param:", StringComparison.Ordinal)
             && !text.StartsWith("literal:", StringComparison.Ordinal))))
             errors.WrongType("/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-        if (p["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows))
-            errors.WrongType("/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+        errors.Expect(p["maxRows"], n => WholeNumber(n) is >= 1 and <= MaxRows, "/maxRows",
+            $"maxRows is a whole number from 1 to {MaxRows}.");
         errors.Expect(p["first"], IsYesNo, "/first", "first is true or false.");
         if (p["texts"] is { } texts && (texts is not JsonObject named
             || named.Any(t => !Name.IsMatch(t.Key) || Str(t.Value) is not { Length: > 0 and <= 300 })))

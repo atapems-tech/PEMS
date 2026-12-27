@@ -209,7 +209,7 @@ public static class RecordWhere
         return op switch
         {
             "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain) || RecordWhereLists.IsShape(operand),
-            WhereWords.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
+            WhereWords.IsNull => IsYesNo(operand),
             RecordThreads.Key => !inOr && only && RecordThreads.IsShape(operand),
             RecordDateRange.Key => !inOr && only && RecordDateRange.IsShape(operand),
             LinkedFrom or LinkedTo => only && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))

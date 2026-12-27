@@ -31,7 +31,7 @@ public static class EffectTexts
     {
         if (effect["texts"] is not { } node) return;
         if (node is not JsonObject { Count: > 0 and <= 20 } texts
-            || texts.Any(p => !RecordLookups.IsName(p.Key) || !(KindChecks.IsText(p.Value) || ParameterSettings.IsNamed(Str(ListOf(p.Value))))))
+            || texts.Any(p => !RecordLookups.IsName(p.Key) || !(IsInBoth(p.Value) || ParameterSettings.IsNamed(Str(ListOf(p.Value))))))
             errors.WrongType(at + "/texts",
                 "texts is 1 to 20 names, each a text in fa and en or { \"texts\": \"module.model.field\" }, read as step.texts.name.");
     }

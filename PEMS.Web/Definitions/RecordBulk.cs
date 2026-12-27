@@ -40,7 +40,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
             if (!IsValueName(Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
-        if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax))
+        if (parameters["max"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxMax))
             errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
         if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions
             || actions.Any(a => !IsValueName(a.Key) || Str(a.Value) is not { Length: > 0 and <= 200 })))
@@ -97,7 +97,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         var p = invocation.Parameters;
         if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);
         if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.NotSetUp;
-        var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
+        var max = WholeNumber(p["max"]) is { } m and >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(Str(p["ids"]) ?? ""));
         if (ids is null || ids.Count == 0) return ActionOutcome.Refused(EngineText("record.selectAtLeastOneRow"));
         if (ids.Count > max) return ActionOutcome.Refused(EngineText("record.atMostRowsCanChanged", max));

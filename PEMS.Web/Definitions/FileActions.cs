@@ -64,7 +64,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     private static readonly Regex Folder = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
     internal static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", RegexOptions.Compiled);
 
-    private static readonly IReadOnlyDictionary<string, UploadProfile> Profiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
+    internal static readonly IReadOnlyDictionary<string, UploadProfile> Profiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
     {
         ["attachment"] = UploadProfile.Attachment,
         ["image"] = UploadProfile.Image,

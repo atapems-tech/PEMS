@@ -21,9 +21,9 @@ public static class RecordThreads
     public const int MaxLevels = 12;
 
     public static bool IsShape(JsonNode? operand) => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.thread").Contains(p.Key))
-        && RecordSql.IsName(Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || o["up"] is JsonValue u && u.TryGetValue<bool>(out _));
+        && RecordSql.IsName(Str(o["parent"])) && o["of"] is JsonValue && (o["up"] is null || IsYesNo(o["up"]));
 
-    public static bool On(JsonObject count) => count[Key] is JsonValue v && v.TryGetValue<bool>(out var on) && on;
+    public static bool On(JsonObject count) => JsonText.On(count[Key]);
 
     /// <summary>The rows of each asked row's thread (the first row included), given the reads up (id to parent) and down (the active children of some rows).
     /// Pure over the two reads.</summary>
@@ -109,8 +109,7 @@ public static class RecordThreads
                 of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
             if (IsShape(thread) && Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && RecordLookups.Id(of) is { } row)
-                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, thread["up"] is JsonValue up
-                    && up.TryGetValue<bool>(out var above) && above))[row].Order().ToList();
+                ids = (await ReadAsync(services.GetRequiredService<PEMSDbContext>(), type, parent, [row], ct, JsonText.On(thread["up"])))[row].Order().ToList();
             resolved[name] = new JsonObject { ["in"] = new JsonArray(ids.Select(i => (JsonNode)JsonValue.Create(i)).ToArray()) };
         }
         return resolved;

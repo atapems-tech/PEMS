@@ -88,7 +88,7 @@ public static class RecordRowsIn
     {
         if (value is not JsonObject { Count: 1 } entry || !entry.ContainsKey(Key)) return false;
         if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-        if ((entry[Key] as JsonObject)?[Slot] is not JsonValue slot || !slot.TryGetValue<int>(out var at) || at < 0 || at >= filter.RowsIn.Count)
+        if (WholeNumber((entry[Key] as JsonObject)?[Slot]) is not { } at || at < 0 || at >= filter.RowsIn.Count)
             { filter.Add("1 = 0"); return true; }
         var rows = filter.RowsIn[at];
         if (rows.None) { filter.Add("1 = 0"); return true; }

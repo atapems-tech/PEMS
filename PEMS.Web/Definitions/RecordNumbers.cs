@@ -282,7 +282,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (parameters["scheme"] is { } scheme && !IsScheme(Str(scheme)))
             errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
         if (parameters["require"] is { } require
-            && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
+            && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !IsInBoth(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
         return errors;
     }

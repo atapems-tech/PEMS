@@ -65,7 +65,7 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
         if (parameters?["mode"] is { } mode && Str(mode) is not ("sod" or "strict"))
             errors.WrongType("/mode", "mode is sod (only a separation-of-duties refusal stops the step) or strict (anything but an explicit allow stops it).");
         foreach (var name in new[] { "sod", "denied" })
-            if (parameters?[name] is { } text && !KindChecks.IsText(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
+            if (parameters?[name] is { } text && !IsInBoth(text)) errors.WrongType("/" + name, name + " is a text in fa and en.");
     }
 
     /// <summary>The refusal of a decision, or null when the step goes on. Pure, so the rule is tested without a database.</summary>

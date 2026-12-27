@@ -181,7 +181,7 @@ public static class StagedImportFiles
     public static TranslatableText StatusText(string status) => Statuses.TryGetValue(status, out var t) ? t : TranslatableText.Literal(status);
 
     private static int HeaderRow(JsonObject p)
-        => WholeNumber((p["header"] as JsonObject)?["row"]) is >= 1 and var row ? row : WholeNumber(p["skipRows"]) is >= 1 and var skip ? skip : 1;
+        => WholeNumber((p["header"] as JsonObject)?["row"]) is { } row and >= 1 ? row : WholeNumber(p["skipRows"]) is { } skip and >= 1 ? skip : 1;
 
     private static string? Text(JsonValue v) =>
         v.TryGetValue<string>(out var s) ? s

@@ -109,23 +109,16 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (name is not ("upload" or "recordType"))
-                errors.Unknown("/" + name, $"'{name}' is not a setting of editor.image; it takes upload and recordType.");
+        errors.ExpectOnly(parameters, CatalogInputs.Of("action:editor.image"), "", "a setting of editor.image");
         if (parameters?["recordType"] is { } recordType && !IsModelName(recordType))
             errors.WrongType("/recordType", "recordType is the address of the model (m.x) whose create or edit permission adds a picture.");
         if (parameters?["upload"] is not { } upload) return;
         if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
-        foreach (var (name, node) in u)
-        {
-            if (name == "profile")
-                { if (Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures "
-                    + "only.")); }
-            else if (name == "maxFileMb")
-                { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.OutOfRange("/upload/maxFileMb",
-                    $"maxFileMb is a whole number from 1 to {MaxFileMb}."); }
-            else errors.Unknown("/upload/" + name, "upload has profile and maxFileMb.");
-        }
+        errors.ExpectOnly(u, CatalogInputs.Of("action:editor.image.upload"), "/upload", "a setting of upload");
+        if (u.ContainsKey("profile") && Str(u["profile"]) != "image")
+            errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only."));
+        if (u.ContainsKey("maxFileMb") && WholeNumber(u["maxFileMb"]) is not (>= 1 and <= MaxFileMb))
+            errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
     }
 
     /// <summary>Whether the user holds the create or the edit permission of the model <paramref name="recordType"/>.</summary>

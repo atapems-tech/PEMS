@@ -12,7 +12,7 @@ public static partial class SlugWorkflowShape
         if (node is not JsonArray) { errors.WrongType(at, "effects is a list."); return; }
         foreach (var (effect, e) in errors.EachObject(node, at, "An effect is an object."))
         {
-            KindChecks.UnknownProperties(effect, e, Effect, errors);
+            errors.ExpectOnly(effect, Effect, e);
             EffectTexts.Check(effect, e, errors);
             if (effect["when"] is { } only && Str(effect["kind"]) != "notify")
             {
@@ -40,7 +40,7 @@ public static partial class SlugWorkflowShape
                     Roles(effect["roles"], e + "/roles", errors);
                     if (effect["roles"] is null && effect["to"] is null) errors.Required(e + "/roles", "A notify effect names the roles it tells.");
                     RecordNotify.Check(effect, e, errors);
-                    if (effect["text"] is { } text && !KindChecks.IsText(text)) errors.WrongType(e + "/text", "text is a text in fa and en.");
+                    if (effect["text"] is { } text && !IsInBoth(text)) errors.WrongType(e + "/text", "text is a text in fa and en.");
                     break;
                 case "resolve-notifications":   // marks the notifications linked to the record (these related types) as resolved
                     if (!RecordNotify.CheckTypes(effect["types"])) errors.Required(e + "/types", "types is a list of 1 to 5 related types of notifications.");

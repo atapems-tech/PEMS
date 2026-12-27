@@ -278,9 +278,9 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             if (pi is null || !entity.Writable.Contains(property))
                 return (null, EngineText("stagedImport.notWritableProperty", property, entity.Name));
             object? value;
-            if (template is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.String)
+            if (Str(template) is { } written)
             {
-                var typed = Expand((string?)v ?? "", token);
+                var typed = Expand(written, token);
                 value = typed is null ? null : pi.PropertyType.IsInstanceOfType(typed) ? typed : EntityJson.Convert(pi.PropertyType, EntityJson.Show(typed));
             }
             else value = EntityJson.Convert(pi.PropertyType, template);

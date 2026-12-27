@@ -35,10 +35,9 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
             errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1))
             errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
-        if (parameters["maxTokens"] is { } m && !(m is JsonValue mv && mv.TryGetValue<int>(out var tokens) && tokens is >= 16 and <= 4000))
+        if (parameters["maxTokens"] is { } m && WholeNumber(m) is not (>= 16 and <= 4000))
             errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
-        if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _)))
-            errors.WrongType("/optional", "optional is true or false.");
+        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false.");
         foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
     }
 
@@ -55,14 +54,14 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
             return ActionOutcome.NotSetUp;
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, invocation.Values), p["temperature"] is JsonValue tv
             && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2,
-            p["maxTokens"] is JsonValue mv && mv.TryGetValue<int>(out var tokens) ? tokens : null), ct);
+            WholeNumber(p["maxTokens"])), ct);
         if (result.Answer is { } answer)
             return ActionOutcome.Done(null, null,
                 new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = answer, ["answered"] = "true", ["model"] = result.Model });
         var text = p[result.Unreachable ? "failure" : "noAnswer"]?.Deserialize<TranslatableText>(PemsJson.Options)
             ?? (result.Unreachable ? EngineText("ai.aiEngineCurrentlyUnreachableDetail") : EngineText("ai.noResponseReceivedFromAi"));
         var told = RefusalTexts.Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["detail"] = result.FailureDetail ?? "" });
-        return p["optional"] is JsonValue ov && ov.TryGetValue<bool>(out var optional) && optional
+        return On(p["optional"])
             ? ActionOutcome.Done(null, null,
                 new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = told.Resolve(CultureInfo.GetCultureInfo(invocation.Culture)),
                 ["answered"] = "false", ["model"] = result.Model })

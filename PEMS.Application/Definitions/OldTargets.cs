@@ -74,8 +74,8 @@ public static partial class OldTargets
     {
         var tables = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>())
-            if ((Word(field["slug"]) ?? Word(field["name"])) is { } name)
-                tables[name] = Word(field["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal) ? target[Old.Length..] : null;
+            if ((Str(field["slug"]) ?? Str(field["name"])) is { } name)
+                tables[name] = Str(field["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal) ? target[Old.Length..] : null;
         if (!Holds(payload)) return payload;
         var read = payload.DeepClone().AsObject();
         new Reader(tables).Change(read, null, within: false);
@@ -88,20 +88,18 @@ public static partial class OldTargets
             && (p.Key is "linkTexts" or "follows" || p.Key.StartsWith(Old, StringComparison.Ordinal) || Path().IsMatch(p.Key) || p.Key == "lookups"
             && OldLookups(p.Value) || Holds(p.Value))),
         JsonArray list => list.Any(Holds),
-        _ => Word(node) is { } text && (text.StartsWith(Old, StringComparison.Ordinal) || Path().IsMatch(text)),
+        _ => Str(node) is { } text && (text.StartsWith(Old, StringComparison.Ordinal) || Path().IsMatch(text)),
     };
 
     private static bool OldLookups(JsonNode? lookups)
         => (lookups switch { JsonArray list => list, JsonObject o => o.Select(p => p.Value), _ => [] })
-            .Any(l => l is JsonObject one ? Shown(one["label"]).Concat(Shown(one["columns"])).Any(Names) : Word(l) is { } text
+            .Any(l => l is JsonObject one ? Shown(one["label"]).Concat(Shown(one["columns"])).Any(Names) : Str(l) is { } text
                 && text.Contains('.', StringComparison.Ordinal) && Names(text[(text.IndexOf('.', StringComparison.Ordinal) + 1)..]));
 
-    private static IEnumerable<string> Shown(JsonNode? node) => node is JsonObject o ? o.Select(p => Word(p.Value)).OfType<string>() : Word(node) is { } text
+    private static IEnumerable<string> Shown(JsonNode? node) => node is JsonObject o ? o.Select(p => Str(p.Value)).OfType<string>() : Str(node) is { } text
         ? [text] : [];
 
     private static bool Names(string label) => IsColumn(label) || Part().Matches(label).Any(m => IsColumn(m.Groups[1].Value));
-
-    private static string? Word(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
     /// <summary>One read of a payload. <paramref name="tables"/>: the lookups of its own fields and the table each names (null: a model).</summary>
     private sealed class Reader(Dictionary<string, string?> tables)
@@ -111,30 +109,30 @@ public static partial class OldTargets
             if (node is JsonArray list)
             {
                 for (var i = 0; i < list.Count; i++)
-                    if (Word(list[i]) is { } text) { if (within && Text(text) is var read && read != text) list[i] = read; }
+                    if (Str(list[i]) is { } text) { if (within && Text(text) is var read && read != text) list[i] = read; }
                     else Change(list[i], name, within);
                 return;
             }
             if (node is not JsonObject o || name == "import") return;   // an import maps columns by their names
-            if (Word(o["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal)) Pointing(o, target[Old.Length..]);
-            if (o["targets"] is JsonArray targets) for (var i = 0; i < targets.Count; i++) targets[i] = Model(Word(targets[i]));
+            if (Str(o["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal)) Pointing(o, target[Old.Length..]);
+            if (o["targets"] is JsonArray targets) for (var i = 0; i < targets.Count; i++) targets[i] = Model(Str(targets[i]));
             if (o["targets"] is JsonArray) o.Remove("targetLabel");   // a row of many models is labelled by its model
-            if (name == "linkTexts" && Word(o["entity"]) is { } linked && Model(Old + linked) is { } model && model.Contains('.', StringComparison.Ordinal))
+            if (name == "linkTexts" && Str(o["entity"]) is { } linked && Model(Old + linked) is { } model && model.Contains('.', StringComparison.Ordinal))
             {
                 Rename(o, "entity", "model");
                 o["model"] = model;
                 foreach (var column in new[] { "label", "second", "active" }) Relabel(o, column, linked);
             }
-            if (name == "follows" && Word(o["entity"]) is { } followed && o["values"] is JsonObject values)
+            if (name == "follows" && Str(o["entity"]) is { } followed && o["values"] is JsonObject values)
             {
                 o.Remove("entity");   // the lookup says it
                 foreach (var column in values.Select(v => v.Key).ToList())
-                    if (Word(values[column]) is { } value && value.Contains('{', StringComparison.Ordinal)) values[column] = Label(followed, value);
+                    if (Str(values[column]) is { } value && value.Contains('{', StringComparison.Ordinal)) values[column] = Label(followed, value);
             }
             foreach (var (key, value) in o.ToList())
             {
                 if (key == "lookups") Lookups(value);
-                if (Word(value) is { } text) { if (key == "model" || Texts.Contains(key) || within) o[key] = key == "model" ? Model(text) : Text(text); }
+                if (Str(value) is { } text) { if (key == "model" || Texts.Contains(key) || within) o[key] = key == "model" ? Model(text) : Text(text); }
                 else Change(value, key, Texts.Contains(key));
                 if (key.StartsWith(Old, StringComparison.Ordinal) && Model(key) is { } kind) Rename(o, key, kind);   // the kinds of a reference
                 if (within && name == "require" && Text(key) is var renamed && renamed != key) Rename(o, key, renamed);
@@ -150,7 +148,7 @@ public static partial class OldTargets
             if (o["field"] is null) Relabel(o, "label", table);
             if ((o["mustExist"] as JsonObject)?["where"] is JsonObject where)
                 foreach (var column in where.Select(w => w.Key).ToList()) Rename(where, column, Field(table, column));
-            if ((o["typed"] as JsonObject)?["by"] is JsonArray by) for (var i = 0; i < by.Count; i++) by[i] = Label(table, Word(by[i]) ?? "");
+            if ((o["typed"] as JsonObject)?["by"] is JsonArray by) for (var i = 0; i < by.Count; i++) by[i] = Label(table, Str(by[i]) ?? "");
         }
 
         private void Lookups(JsonNode? node)
@@ -159,13 +157,13 @@ public static partial class OldTargets
             if (node is not JsonObject named) return;
             foreach (var (name, value) in named.ToList())
                 if (value is JsonObject one) Lookup(one);
-                else if (Word(value) is { } text && text.IndexOf('.', StringComparison.Ordinal) is > 0 and var dot)
+                else if (Str(value) is { } text && text.IndexOf('.', StringComparison.Ordinal) is > 0 and var dot)
                     named[name] = text[..(dot + 1)] + Label(TableOf(text[..dot]), text[(dot + 1)..]);
         }
 
         private void Lookup(JsonObject one)
         {
-            var table = Word(one["target"]) is { } target ? OldTargets.TableOf(target) : TableOf(Word(one["field"]) ?? "");
+            var table = Str(one["target"]) is { } target ? OldTargets.TableOf(target) : TableOf(Str(one["field"]) ?? "");
             Relabel(one, "label", table);
             if (one["columns"] is JsonObject columns) foreach (var name in columns.Select(c => c.Key).ToList()) Relabel(columns, name, table);
         }
@@ -173,7 +171,7 @@ public static partial class OldTargets
         private static void Relabel(JsonObject o, string name, string? table)
         {
             if (o[name] is JsonObject byLanguage) foreach (var language in byLanguage.Select(l => l.Key).ToList()) Relabel(byLanguage, language, table);
-            else if (Word(o[name]) is { } label) o[name] = Label(table, label);
+            else if (Str(o[name]) is { } label) o[name] = Label(table, label);
         }
 
         /// <summary>The fields a text names through a lookup of the model itself, or of the model a part reads.</summary>

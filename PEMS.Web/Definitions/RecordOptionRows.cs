@@ -13,7 +13,7 @@ public static class RecordOptionRows
     /// <summary>The definition check: a whole number from 1 to <see cref="Most"/>.</summary>
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Key] is { } node && !(node is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= Most))
+        if (parameters?[Key] is { } node && WholeNumber(node) is not (>= 1 and <= Most))
             errors.Add(new("/" + Key, "out-of-range", "Def_Err_Type", $"maxRows is a whole number from 1 to {Most}."));
     }
 

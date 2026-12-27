@@ -248,7 +248,7 @@ public static class StagedImportRelations
             if (g["existing"] is not { } existing) continue;
             if (existing is not JsonObject e || EntityJson.Names(e["match"]).Count == 0)
                 { errors.WrongType(at + "/existing", "existing is { where, match, keepWhenBlank, message }."); continue; }
-            foreach (var extra in ExistingProperties.Unknown(e)) errors.Unknown($"{at}/existing/{extra}", $"'{extra}' is not a part of existing.");
+            errors.ExpectOnly(e, ExistingProperties, at + "/existing", "a part of existing");
             if (e["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType(at + "/existing/where", RecordFilter.WhereShape);
             DataSourceDefinitionKind.CheckLabel(e["message"], at + "/existing/message", errors);
@@ -263,8 +263,7 @@ public static class StagedImportRelations
                 || sheet["columns"] is not JsonArray { Count: > 0 } columns
                     || columns.Any(c => c is not JsonObject column || Str(column["field"]) is null || Str(column["header"]) is null))
             { errors.WrongType($"/template/references/{i}", "A reference is { name, source, columns: [{ field, header }] }."); continue; }
-            foreach (var extra in ReferenceProperties.Unknown(sheet))
-                errors.Unknown($"/template/references/{i}/{extra}", $"'{extra}' is not a part of a reference.");
+            errors.ExpectOnly(sheet, ReferenceProperties, $"/template/references/{i}", "a part of a reference");
         }
     }
 }

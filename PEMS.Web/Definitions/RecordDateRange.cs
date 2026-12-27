@@ -17,7 +17,7 @@ public static class RecordDateRange
 
     public static bool IsShape(JsonNode? operand)
         => operand is JsonObject o && o.All(p => CatalogInputs.Of("where.range").Contains(p.Key)) && Param(o["from"]) is not null && Param(o["to"]) is not null
-            && new[] { "days", "max" }.All(k => o[k] is null || o[k] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= 3660);
+            && new[] { "days", "max" }.All(k => o[k] is null || WholeNumber(o[k]) is >= 1 and <= 3660);
 
     private static string? Param(JsonNode? node) => Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)
         ? text[WhereWords.ParamPrefix.Length..].TrimEnd('?') : null;

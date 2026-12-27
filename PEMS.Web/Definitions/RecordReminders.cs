@@ -109,8 +109,8 @@ public static partial class RecordReminders
                     if (type.Field(Str(o[k])) is not { Type: "datetime" })
                         errors.UnknownField($"{at}/{k}",
                             "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
-            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || Str(dv) is { Length: > 0 and <= 100 } setting
-                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.WrongType($"{at}/daily",
+            if (o["daily"] is { } daily && !IsYesNo(daily) && !(Str(daily) is { Length: > 0 and <= 100 } setting
+                    && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_'))) errors.WrongType($"{at}/daily",
                         "daily is true, false or the name of an app setting.");
             if (o["time"] is { } time && (ReminderSchedule.Time(Str(time)) is null || o["at"] is not null))
                 errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");

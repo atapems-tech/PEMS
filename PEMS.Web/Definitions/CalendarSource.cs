@@ -22,8 +22,8 @@ public sealed class CalendarProvider() : DefinitionHandler(ProviderKey, CatalogI
         if (Str(parameters?["unit"]) is not ("period" or "month")) errors.Required("/unit", "unit is period or month.");
         if (parameters?["preset"] is { } preset && !(Str(preset) is { } named && named != Custom && Presets.Contains(named)))
             errors.WrongType("/preset", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + ".");
-        if (parameters?["openMonths"] is { } open && WholeNumber(open) is not (>= 1 and <= MaxMonths))
-            errors.WrongType("/openMonths", $"openMonths is a whole number from 1 to {MaxMonths}.");
+        errors.Expect(parameters?["openMonths"], n => WholeNumber(n) is >= 1 and <= MaxMonths, "/openMonths",
+            $"openMonths is a whole number from 1 to {MaxMonths}.");
     }
 
     /// <summary>The period as [start, end): the end is the first day after it; null is an open side.</summary>

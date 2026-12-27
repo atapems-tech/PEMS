@@ -51,7 +51,7 @@ public static class FormModes
     /// <summary>False when the form's <c>modes</c> set <paramref name="mode"/> to <c>false</c> (the form does not offer it); true otherwise, a form without
     /// modes included.</summary>
     public static bool Offers(JsonNode? payload, string mode)
-        => !(payload is JsonObject o && o[Property] is JsonObject modes && modes[mode] is JsonValue v && v.GetValueKind() == JsonValueKind.False);
+        => !(payload is JsonObject o && o[Property] is JsonObject modes && Off(modes[mode]));
 
     /// <summary>The modes <paramref name="payload"/> offers, of create and edit (both for a form without modes).</summary>
     public static IReadOnlyList<string> Offered(JsonNode? payload) => new[] { Create, Edit }.Where(m => Offers(payload, m)).ToList();
@@ -78,7 +78,7 @@ public static class FormModes
         if (patch is null || form["fields"] is not JsonArray fields) return;
         for (var i = fields.Count - 1; i >= 0; i--)
         {
-            if (fields[i] is not JsonObject field || field["name"] is not JsonValue nameValue || !nameValue.TryGetValue<string>(out var name)
+            if (fields[i] is not JsonObject field || Str(field["name"]) is not { } name
                 || !patch.TryGetPropertyValue(name, out var fieldPatch)) continue;
             if (fieldPatch is null) { fields.RemoveAt(i); continue; }
             if (fieldPatch is JsonObject p) foreach (var (k, v) in p) Merge(field, k, v);
@@ -110,7 +110,7 @@ public static class FormModes
         {
             var at = "/modes/" + mode;
             if (!IsMode(mode)) { errors.Add((at, "A mode is create or edit.")); continue; }
-            if (value is JsonValue off && off.GetValueKind() == JsonValueKind.False) continue;   // the form does not offer this mode
+            if (Off(value)) continue;   // the form does not offer this mode
             if (value is not JsonObject patch)
                 { errors.Add((at, "A mode is an object of the properties it changes, or false when the form does not offer it.")); continue; }
             foreach (var (name, v) in patch)

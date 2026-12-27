@@ -107,7 +107,7 @@ public sealed class ModelFieldLines
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? OwnChoices(Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, FormField, "name");
-        if (requiredText is not null && IsTrue(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
+        if (requiredText is not null && On(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {
                 ["required"] = new JsonObject(requiredText.Select(t => KeyValuePair.Create(t.Key,
@@ -231,7 +231,7 @@ public sealed class ModelFieldLines
         var second = names.GetValueOrDefault(name);
         var slug = second is null || _fields.ContainsKey(name) ? name : second;
         if (_fields.GetValueOrDefault(slug) is { } field)
-            return (TitleOf(slug, field), ShownType(Word(field["type"])), IsTrue(field["multiline"]));
+            return (TitleOf(slug, field), ShownType(Word(field["type"])), On(field["multiline"]));
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
@@ -288,14 +288,14 @@ public sealed class ModelFieldLines
             return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Word(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // a field with choices offers them (m.x.f.options)
-        var wide = type == "text" && !listed && IsTrue(f["multiline"]);
+        var wide = type == "text" && !listed && On(f["multiline"]);
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
             ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = choices is null ? null
-                : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = IsTrue(f["required"]) ? true : null,
+                : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = On(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };
     }
@@ -310,5 +310,4 @@ public sealed class ModelFieldLines
         _ => new() { ["key"] = name, ["method"] = "get" },
     };
 
-    private static bool IsTrue(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 }

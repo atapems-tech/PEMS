@@ -33,7 +33,7 @@ public static partial class DefinitionParts
     public static string FieldName(string type, string property) => $"{Prefix}{type}-{property}";
 
     /// <summary>A list of plain texts only (an empty one too): it is written as lines, not opened as parts.</summary>
-    public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => i is JsonValue v && v.GetValueKind() == JsonValueKind.String);
+    public static bool IsPlain(JsonNode? node) => node is JsonArray list && list.All(i => Str(i) is not null);
 
     /// <summary>The property a plain text stands for in the list at (or around) <paramref name="pointer"/> of a definition, as the catalog says (its
     /// <c>short</c>); null when a text is only a text there.</summary>
@@ -53,8 +53,8 @@ public static partial class DefinitionParts
         for (var i = 1; i < segments.Count; i++)
         {
             var at = JsonPointer.Of(segments.Take(i));
-            if (JsonPointer.Resolve(root, at) is JsonValue text && text.GetValueKind() == JsonValueKind.String && ShortOf(kind, root, at) is { } name)
-                Put(root, at, new JsonObject { [name] = text.DeepClone() });
+            if (Str(JsonPointer.Resolve(root, at)) is { } text && ShortOf(kind, root, at) is { } name)
+                Put(root, at, new JsonObject { [name] = text });
         }
     }
 

@@ -49,7 +49,7 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
             Facts = (persons["facts"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(),
             Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Str(w.Value) ?? "", StringComparer.Ordinal),
             GroupModel = named.GetValueOrDefault("group") is { } group ? Str(fields.FirstOrDefault(f => Str(f["slug"]) == group)?["target"]) : null,
-            Tree = Str(fields.FirstOrDefault(f => f["tree"] is JsonValue v && v.TryGetValue<bool>(out var tree) && tree)?["slug"]),
+            Tree = Str(fields.FirstOrDefault(f => On(f["tree"]))?["slug"]),
         };
     }
 }

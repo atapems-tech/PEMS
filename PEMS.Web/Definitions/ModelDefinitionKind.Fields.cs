@@ -14,7 +14,7 @@ public sealed partial class ModelDefinitionKind
     {
         var at = $"/fields/{i}";
         if (fields[i] is not JsonObject f) { errors.WrongType(at, "A field is an object."); return; }
-        KindChecks.UnknownProperties(f, at, FieldProperties, errors);
+        errors.ExpectOnly(f, FieldProperties, at);
         var slug = Str(f["slug"]);
         if (!Slug.IsValid(slug)) errors.Add(new(at + "/slug", "slug", "Def_Err_Type", SlugRule));
         else if (Slug.IsReserved(SlugKinds.Field, slug!))
@@ -23,9 +23,9 @@ public sealed partial class ModelDefinitionKind
         var type = Str(f["type"]);
         if (type is null || !Types.Contains(type))
             errors.Add(new(at + "/type", "unknown-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types.Order(StringComparer.Ordinal)) + "."));
-        if (!KindChecks.IsText(f["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
-        errors.Expect(f["help"], KindChecks.IsText, at + "/help", "help is a text in fa and en.");
-        errors.Expect(f["shortTitle"], KindChecks.IsText, at + "/shortTitle", "shortTitle is a text in fa and en: the header of the field's list column.");
+        if (!IsInBoth(f["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
+        errors.Expect(f["help"], IsInBoth, at + "/help", "help is a text in fa and en.");
+        errors.Expect(f["shortTitle"], IsInBoth, at + "/shortTitle", "shortTitle is a text in fa and en: the header of the field's list column.");
         var maxLength = WholeNumber(f["maxLength"]);
         if (f["maxLength"] is not null && maxLength is not (>= 1 and <= 4000))
             errors.Add(new(at + "/maxLength", "range", "Def_Err_Type", "maxLength is a whole number from 1 to 4000."));
@@ -89,7 +89,7 @@ public sealed partial class ModelDefinitionKind
     /// <summary><c>mustExist</c>, on a lookup: <c>{ "where": { "is-active": true }, "message": { "fa", "en" } }</c> (RecordWrites.MissingAsync).</summary>
     private static bool IsMustExist(JsonNode node)
     {
-        if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !KindChecks.IsText(rule["message"])) return false;
+        if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !IsInBoth(rule["message"])) return false;
         return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => RecordSql.IsName(v.Key) && v.Value is JsonValue);
     }
 
@@ -151,12 +151,12 @@ public sealed partial class ModelDefinitionKind
         var (slugs, values) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
         foreach (var (choice, here) in errors.EachObject(choices, $"{at}/choices", "A choice is an object."))
         {
-            KindChecks.UnknownProperties(choice, here, ChoiceProperties, errors);
+            errors.ExpectOnly(choice, ChoiceProperties, here);
             var own = Str(choice["slug"]);
             if (!Slug.IsValid(own)) errors.Add(new(here + "/slug", "slug", "Def_Err_Type", SlugRule));
             else if (!slugs.Add(own!)) errors.Duplicate(here + "/slug", $"Two choices have the slug '{own}'.", "Def_Err_Type");
             ValidateChoiceValue(choice["value"], own, type, mapped, values, here + "/value", errors);
-            if (!KindChecks.IsText(choice["title"])) errors.Required(here + "/title", "title is a text in fa and en.");
+            if (!IsInBoth(choice["title"])) errors.Required(here + "/title", "title is a text in fa and en.");
         }
     }
 

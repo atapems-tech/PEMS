@@ -18,7 +18,7 @@ public static class RecordNumberText
     {
         if (node is null) return;
         if (node is not JsonObject { Count: > 0 } numbers
-            || numbers.Any(n => (map as JsonObject)?.ContainsKey(n.Key) != true || n.Value is not JsonValue v || !v.TryGetValue<int>(out var decimals)
+            || numbers.Any(n => (map as JsonObject)?.ContainsKey(n.Key) != true || WholeNumber(n.Value) is not { } decimals
             || decimals is < 0 or > 6))
             errors.WrongType(at + "/" + Key, "numbers is an object: an input of map to its number of decimals (0 to 6).");
     }

@@ -21,7 +21,7 @@ public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : Defini
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (Str(parameters?["text"]) is not { Length: > 0 and <= 64 }) errors.Required("/text", "text is the name of the filter with the text.");
-        if (parameters?["top"] is { } top && !(top is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxTop))
+        if (parameters?["top"] is { } top && WholeNumber(top) is not (>= 1 and <= MaxTop))
             errors.Add(new("/top", "out-of-range", "Def_Err_Range", $"top is a whole number from 1 to {MaxTop}."));
         if (parameters?["least"] is { } least && !(least is JsonValue share && share.TryGetValue<double>(out var part) && part is >= 0 and <= 1))
             errors.Add(new("/least", "out-of-range", "Def_Err_Range", "least is a number from 0 to 1."));

@@ -57,8 +57,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
             && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
-        if (parameters?["max"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxIds))
-            errors.OutOfRange("/max", $"max is a whole number from 1 to {MaxIds}.");
+        errors.ExpectRange(parameters?["max"], 1, MaxIds, "/max", $"max is a whole number from 1 to {MaxIds}.");
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>
@@ -132,7 +131,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         }
         var leftOut = EntityJson.Names(p["except"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).ToHashSet();
         ids.RemoveAll(leftOut.Contains);
-        var most = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var max) ? max : MaxIds;
+        var most = WholeNumber(p["max"]) ?? MaxIds;
         if (ids.Count > most)
             return ActionOutcome.Refused(EngineText("engine.atMostItemsCanChosen", most));
 

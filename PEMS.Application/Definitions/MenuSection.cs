@@ -174,7 +174,7 @@ public static class MenuSection
             if (own.Select(p => p.Key).FirstOrDefault(n => n is not ("key" or "kind")
                 && (Around.Contains(n) || !SectionProperties.Contains(n))) is { } misplaced)
                 return (null, $"'{misplaced}' is not a property of the section of a module.");
-            Copy(own, next, n => n is not ("key" or "kind") && !Off(n, own[n]));
+            Copy(own, next, n => n is not ("key" or "kind") && !Hidden(n, own[n]));
         }
         var list = new JsonArray();
         foreach (var item in entries.Skip(titled ? 1 : 0))
@@ -182,7 +182,7 @@ public static class MenuSection
             if (titled && Word(item["parent"]) is null)
                 return (null, $"The item '{Word(item["key"])}' has no parent: in the menu of a module only the module's own section has none.");
             var brief = new JsonObject();
-            Copy(item, brief, n => !(Off(n, item[n]) || n switch
+            Copy(item, brief, n => !(Hidden(n, item[n]) || n switch
             {
                 "key" => JsonNode.DeepEquals(item[n], KeyOfPage(item, next)),
                 "parent" => titled && Word(item[n]) == module,
@@ -206,14 +206,14 @@ public static class MenuSection
             var place = new JsonObject();
             if (item["parent"] is { } submenu) place["in"] = submenu.DeepClone();
             var (target, opened) = OwnTarget(kind, key, container);
-            Copy(item, place, n => n is not ("parent" or "kind") && !Off(n, item[n]) && !(n == target && Word(item[n]) == opened)
+            Copy(item, place, n => n is not ("parent" or "kind") && !Hidden(n, item[n]) && !(n == target && Word(item[n]) == opened)
                 && !(n == "key" && Targets.Any(t => t != "url" && Word(item[t]) == Word(item[n]))));
             places.Add((JsonNode)place);
         }
         return (places.Count == 1 ? (JsonObject)places[0]!.DeepClone() : new JsonObject { [Links] = places }, null);
     }
 
-    private static bool Off(string name, JsonNode? value) => name == "hidden" && value is JsonValue v && v.TryGetValue<bool>(out var hidden) && !hidden;
+    private static bool Hidden(string name, JsonNode? value) => name == "hidden" && Off(value);
 
     /// <summary>A pointer into the menu document as a pointer into the container: <c>/items/0/order</c> is <c>/menu/order</c> when the first item is the
     /// section itself.</summary>

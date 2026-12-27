@@ -85,7 +85,7 @@ public static class ModelAttachments
             return null;
         var profile = Str(o["profile"]) ?? DefaultProfile;
         if (!FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal)) return null;
-        int? limit = o["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
+        int? limit = WholeNumber(o["maxFileMb"]) is { } mb and >= 1 and <= MaxFileMb ? mb : null;
         return new ModelAttachmentSpec(link.Name, folder, profile, limit, o[AccessProperty] as JsonObject);
     }
 

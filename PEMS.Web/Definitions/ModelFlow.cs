@@ -51,7 +51,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         return new FlowStatus(slug, en, fa, On(s["initial"]), On(s["final"]), On(s["retired"]))
         {
             Responsible = s["responsible"] is JsonObject or JsonArray,
-            SlaHours = WholeNumber(s["slaHours"]) is > 0 and var hours ? hours : null,
+            SlaHours = WholeNumber(s["slaHours"]) is { } hours and > 0 ? hours : null,
             EscalationRole = Str(s["escalationRole"]),
             Aside = On(s["aside"]),
             Vote = VoteOf(s["vote"] as JsonObject),
@@ -93,7 +93,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
             ByVote = votes.Count > 0, PerRoleVote = votes.Any(v => v.PerRole),
             RequirePermission = On(t["requirePermission"]),
             Lifecycle = Str(t["lifecycle"]),
-            Inbox = !ModelFlowRouting.ByStep(t) && (t["inbox"] is not JsonValue inbox || !inbox.TryGetValue<bool>(out var listed) || listed),
+            Inbox = !ModelFlowRouting.ByStep(t) && !Off(t["inbox"]),
             Guards = RecordRules.Parse(t["guards"]) ?? [],
             Gate = Str(t["gate"]),
             Deny = t["deny"] as JsonArray,
@@ -109,7 +109,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     {
         var (status, after, where) = (Str(t["status"]), WholeNumber(t["afterHours"]) ?? 0, t["where"] as JsonObject);
         if ((status is null || after <= 0) && where is null) return null;
-        return new FlowTimer(status ?? "", after, WholeNumber(t["repeatHours"]) is > 0 and var repeat ? repeat
+        return new FlowTimer(status ?? "", after, WholeNumber(t["repeatHours"]) is { } repeat and > 0 ? repeat
             : null, Names(t["notify"]?["roles"]), t["notify"]?["text"] as JsonObject, Str(t["transition"]))
         {
             Where = where, AgeSetting = Str(t["age"]?["setting"]), AgeUnit = Str(t["age"]?["unit"]) ?? "days",

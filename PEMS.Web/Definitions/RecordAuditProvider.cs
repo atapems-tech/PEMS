@@ -30,8 +30,8 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(Str(n) ?? ""))))
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side "
                 + "table).");
-        if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
-            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
+        errors.Expect(parameters?["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
+            $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         // "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else
         // there is no history
         if (parameters?["fields"] is { } only

@@ -66,7 +66,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/legacy", "legacy is an object { recordType, columns, choices }."); return; }
-        KindChecks.UnknownProperties(o, "/legacy", LegacyProperties, errors);
+        errors.ExpectOnly(o, LegacyProperties, "/legacy");
         if (Str(o["recordType"]) is not { } rt || !RecordSql.TypeKey.IsMatch(rt))
             errors.Required("/legacy/recordType", "recordType is the key of the record type the model was converted from.");
         if (o["columns"] is { } cols)
@@ -90,7 +90,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
             if (vs is not JsonArray views) errors.WrongType("/legacy/views", "views is a list of { key, columns }.");
             else foreach (var (v, at) in errors.EachObject(views, "/legacy/views", "A view move is { key, columns }."))
             {
-                KindChecks.UnknownProperties(v, at, ViewProperties, errors);
+                errors.ExpectOnly(v, ViewProperties, at);
                 if (Str(v["key"]) is not { } key || !ViewsKey.IsMatch(key)) errors.Required(at + "/key", "key is the views key of the old list.");
                 if (v["columns"] is null) continue;
                 if (v["columns"] is not JsonObject map)
@@ -105,7 +105,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
             if (ch is not JsonArray list) { errors.WrongType("/legacy/choices", "choices is a list."); return; }
             foreach (var (c, at) in errors.EachObject(list, "/legacy/choices", "A choice fill is { column, field, recordType, value }."))
             {
-                KindChecks.UnknownProperties(c, at, ChoiceProperties, errors);
+                errors.ExpectOnly(c, ChoiceProperties, at);
                 if (Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col))
                     errors.Required(at + "/column", "column is the old field that held the id of a value list row.");
                 if (Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice")

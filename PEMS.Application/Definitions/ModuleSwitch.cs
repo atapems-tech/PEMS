@@ -64,11 +64,11 @@ public sealed class ModuleSwitch
     /// setting is exactly true the module is on, so an upgrade keeps it on.
     /// </summary>
     public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules, Func<string, string?>? setting = null)
-        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on
+        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && Off(o["enabled"])
             && !SwitchedOn(o["enabledFrom"], setting)).Select(d => d.Key));
 
     /// <summary>Whether a value is the name of a feature switch.</summary>
-    public static bool IsSettingName(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var name) && name.Length > SettingPrefix.Length
+    public static bool IsSettingName(JsonNode? node) => Str(node) is { } name && name.Length > SettingPrefix.Length
         && name.StartsWith(SettingPrefix, StringComparison.Ordinal);
 
     private static bool SwitchedOn(JsonNode? name, Func<string, string?>? setting) => setting is not null && IsSettingName(name)

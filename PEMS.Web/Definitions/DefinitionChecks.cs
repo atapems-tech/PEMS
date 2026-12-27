@@ -52,11 +52,7 @@ internal static class DefinitionChecks
     /// <summary>The value names a model: <c>module.model</c>.</summary>
     public static bool IsModelName(JsonNode? node) => RecordSql.IsModel(Str(node));
 
-    public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
-
     public static decimal? Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var number) ? number : null;
-
-    public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
 
     public static bool IsTextList(JsonNode? node) => node is JsonArray a && a.All(x => !string.IsNullOrWhiteSpace(Str(x)));
 
@@ -120,7 +116,8 @@ internal static class DefinitionChecks
 
     /// <summary>Refuses every property of <paramref name="node"/> that the catalog does not declare; <paramref name="what"/> names what it is not ("a property
     /// of a page").</summary>
-    public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at, string what)
+    public static void ExpectOnly(this List<DefinitionFieldError> errors, JsonObject? node, CatalogInputs declared, string at,
+        string what = "a property here")
     {
         foreach (var name in declared.Unknown(node ?? [])) errors.Unknown($"{at}/{name}", $"'{name}' is not {what}.");
     }

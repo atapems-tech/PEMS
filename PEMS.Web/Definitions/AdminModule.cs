@@ -31,7 +31,7 @@ public static class AdminModule
             if (!Slug.TryParseKey(SlugKinds.Model, key, out var module, out _, out _) || module != Slug.AdminModule) continue;
             var payloadJson = payload.ToJsonString();
             if (kind.Validate(payloadJson, new DefinitionLimits()).Count > 0) continue;
-            var version = root["version"] is JsonValue v && v.TryGetValue<int>(out var n) && n > 0 ? n : 1;
+            var version = WholeNumber(root["version"]) is { } n and > 0 ? n : 1;
             var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();
             found.Add(new PublishedDefinition(SlugKinds.Model, key, "core", version, payloadJson, hash, root["title"]?.ToJsonString()));
         }

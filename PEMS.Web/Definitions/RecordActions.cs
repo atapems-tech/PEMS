@@ -52,7 +52,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (rule["where"] is { } w && w is not JsonObject) errors.WrongType($"/unique/{i}/where", "where is an object: field to value.");
                 if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
                 RecordListUnique.Check(rule, $"/unique/{i}", errors);
-                if (rule["symmetric"] is { } sym && (!(sym is JsonValue sv && sv.TryGetValue<bool>(out _)) || EntityJson.Names(rule["fields"]).Count != 2))
+                if (rule["symmetric"] is { } sym && (!IsYesNo(sym) || EntityJson.Names(rule["fields"]).Count != 2))
                     errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type",
                         "symmetric is true or false, on a rule of exactly two fields: (A, B) is the same pair as (B, A)."));
             }
@@ -281,13 +281,13 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(Str(parent)))
             errors.InvalidName("/parent", "parent is the child's lookup field to the parent record.");
-        if (parameters["limit"] is { } l && !(l is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MostRows))
+        if (parameters["limit"] is { } l && WholeNumber(l) is not (>= 1 and <= MostRows))
             errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MostRows}."));
         return errors;
     }
 
     /// <summary>The most rows the step copies: <c>limit</c>, else <see cref="MaxRows"/>.</summary>
-    public static int Limit(JsonObject p) => p["limit"] is JsonValue v && v.TryGetValue<int>(out var l) && l is >= 1 and <= MostRows ? l : MaxRows;
+    public static int Limit(JsonObject p) => WholeNumber(p["limit"]) is { } l and >= 1 and <= MostRows ? l : MaxRows;
 
     /// <summary>One child row from one source row through <c>map</c> (source field to child field); null in <paramref name="row"/> and the source field name
     /// when a value does not fit its child field.</summary>

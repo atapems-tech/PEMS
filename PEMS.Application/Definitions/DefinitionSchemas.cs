@@ -66,7 +66,7 @@ public static class DefinitionValueTypes
 
     /// <summary>A language map: at least one of <c>fa</c>, <c>en</c>, and every value a text (the rule of the translation report).</summary>
     public static bool IsTexts(JsonObject o)
-        => o.Count > 0 && o.Any(p => p.Key is "fa" or "en") && o.All(p => p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String);
+        => o.Count > 0 && o.Any(p => p.Key is "fa" or "en") && o.All(p => Str(p.Value) is not null);
 
     /// <summary>The editor type of a JSON Schema node (a type word or a list of them, a oneOf/anyOf of a text and a language map is <c>texts</c>).</summary>
     public static string OfSchema(JsonNode? schema)
@@ -188,7 +188,7 @@ public static class DefinitionSchemas
                         : DefinitionValueTypes.Object;
                 if (value is JsonValue && s.Examples.Count < MaxExamples)
                 {
-                    var text = value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
+                    var text = AsText(value);
                     if (text.Length <= 80 && !s.Examples.Contains(text)) s.Examples.Add(text);
                 }
                 stats[name] = (s.Present + 1, s.Types, s.Examples, s.Order);
@@ -219,8 +219,7 @@ public static class DefinitionSchemas
     {
         if (like is not JsonObject mine || discriminators is null) return true;
         foreach (var name in discriminators)
-            if (mine[name] is JsonValue m && m.GetValueKind() == JsonValueKind.String
-                && !(example[name] is JsonValue e && e.GetValueKind() == JsonValueKind.String && e.GetValue<string>() == m.GetValue<string>())) return false;
+            if (Str(mine[name]) is { } m && Str(example[name]) != m) return false;
         return true;
     }
 
@@ -274,7 +273,7 @@ public static class DefinitionSchemas
         {
             var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples)
-                .Select(e => e!.GetValueKind() == JsonValueKind.String ? e.GetValue<string>() : e.ToJsonString()).ToList() ?? new List<string>();
+                .Select(e => AsText(e)!).ToList() ?? new List<string>();
             var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
             string? Hint(string name) => ((p.Value as JsonObject)?[name] ?? ps?[name])?.ToString();
             return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema")
@@ -314,9 +313,8 @@ public static class DefinitionSchemas
     /// <summary>Follows a local <c>$ref</c> (<c>#</c> or <c>#/a/b</c>) within the root schema, at most eight times.</summary>
     private static JsonNode? Deref(JsonNode? root, JsonNode? node)
     {
-        for (var hop = 0; hop < 8 && node is JsonObject o && o["$ref"] is JsonValue r && r.GetValueKind() == JsonValueKind.String; hop++)
+        for (var hop = 0; hop < 8 && node is JsonObject o && Str(o["$ref"]) is { } reference; hop++)
         {
-            var reference = r.GetValue<string>();
             if (!reference.StartsWith('#')) return node;
             node = JsonPointer.Resolve(root, reference[1..]);
         }

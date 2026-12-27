@@ -20,7 +20,7 @@ public static class WhereSql
         "eq" or "ne" => p.Value is null or JsonValue,
         "gt" or "gte" or "lt" or "lte" => p.Value is JsonValue,
         "in" or "notIn" => p.Value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue),
-        WhereWords.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
+        WhereWords.IsNull => IsYesNo(p.Value),
         _ => false,
     });
 

@@ -19,8 +19,7 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
     protected override void Check(System.Text.Json.Nodes.JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
-                errors.WrongType("/" + flag, flag + " is true or false.");
+            errors.Expect(parameters?[flag], IsYesNo, "/" + flag, flag + " is true or false.");
         if (parameters?["firstWithPermission"] is { } right && !(Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
             errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
         if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))

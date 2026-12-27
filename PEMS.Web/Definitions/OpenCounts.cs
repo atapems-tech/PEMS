@@ -39,8 +39,8 @@ public static class OpenCounts
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (!(node is JsonValue v && v.TryGetValue<bool>(out var on))) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
-        if (!on) return;
+        if (!IsYesNo(node)) { errors.WrongType("/" + Key, "openCounts is true or false."); return; }
+        if (Off(node)) return;
         if (!Allowed(parameters["measures"], parameters["where"]))
             errors.WrongType("/" + Key, "Open counts give counts of a fixed condition only: each measure is count (or expr over them), and no condition reads "
                 + "a parameter of the request.");

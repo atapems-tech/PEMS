@@ -64,7 +64,7 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
                 foreach (var payload in await PayloadsAsync(SlugKinds.Model, module!, model!, ct))
                 {
                     var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>()
-                        .FirstOrDefault(f => f["slug"] is JsonValue v && v.TryGetValue<string>(out var s) && s == parent);
+                        .FirstOrDefault(f => Str(f["slug"]) is { } s && s == parent);
                     taken.UnionWith(Slug.SlugsIn(field?["choices"]));
                 }
                 break;

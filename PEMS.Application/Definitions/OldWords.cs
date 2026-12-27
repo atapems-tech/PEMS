@@ -54,7 +54,7 @@ public static class OldWords
                 inTree.Where(p => p.Key is not ("entity" or "parent"))));
         if (entry["treeOf"] is JsonObject own)
             return ("id", Lines.Over(new() { ["of"] = own["id"]?.DeepClone(), ["side"] = "all", ["parent"] = name }, own.Where(p => p.Key != "id")));
-        return entry["endless"] is JsonValue on && on.TryGetValue<bool>(out var endless) && endless ? ("id", new() { ["side"] = "loop", ["parent"] = name })
+        return On(entry["endless"]) ? ("id", new() { ["side"] = "loop", ["parent"] = name })
             : null;
     }
 }

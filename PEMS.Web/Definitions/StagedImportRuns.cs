@@ -59,12 +59,6 @@ public static class StagedImportRuns
         if ((p["commit"] as JsonObject)?[Action] is { } action) CheckAction(p, action, "/commit/action", errors);
     }
 
-    /// <summary>Checks that a part has only the properties the catalog declares for it.</summary>
-    private static void CheckOnly(JsonObject part, CatalogInputs inputs, string at, List<DefinitionFieldError> errors)
-    {
-        foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Unknown(at + "/" + x.Key, $"'{x.Key}' is not a property here.");
-    }
-
     private static void CheckSource(JsonObject part, string at, List<DefinitionFieldError> errors)
     {
         var found = new List<DefinitionFieldError>();
@@ -82,7 +76,7 @@ public static class StagedImportRuns
             var at = "/find/" + field;
             RecordFields.CheckNames([field], at, errors);
             if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
-            CheckOnly(spec, FindInputs, at, errors);
+            errors.ExpectOnly(spec, FindInputs, at);
             CheckSource(spec, at, errors);
             if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
             if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !IsNames(w)))
@@ -103,7 +97,7 @@ public static class StagedImportRuns
         }
         foreach (var (one, at) in errors.EachObject(checks, "/check", "A check is { source, args, match, refuse }."))
         {
-            CheckOnly(one, CheckInputs, at, errors);
+            errors.ExpectOnly(one, CheckInputs, at);
             CheckSource(one, at, errors);
             if (!IsNames(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");
             if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals)
@@ -124,7 +118,7 @@ public static class StagedImportRuns
     private static void CheckAction(JsonObject p, JsonNode action, string at, List<DefinitionFieldError> errors)
     {
         if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
-        CheckOnly(run, ActionInputs, at, errors);
+        errors.ExpectOnly(run, ActionInputs, at);
         if (!IsSlug(run["key"])) errors.Required(at + "/key", "key is the key of an action.");
         if (!IsNames(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
         foreach (var name in new[] { "id", "done" })

@@ -34,11 +34,11 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         if (parameters["require"] is { } require
             && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(Str(n)))))
             errors.WrongType("/require", $"require is a list of 1 to {MaxPass} request parameter names that must hold a text.");
-        if (parameters["min"] is { } min && !(min is JsonValue mv && mv.TryGetValue<int>(out var least) && least is >= 1 and <= 20))
-            errors.WrongType("/min", "min is the least number of characters of a required parameter, 1 to 20.");
+        errors.Expect(parameters["min"], n => WholeNumber(n) is >= 1 and <= 20, "/min",
+            "min is the least number of characters of a required parameter, 1 to 20.");
         if (parameters["distinct"] is { } distinct && !RecordSql.IsName(Str(distinct))) errors.InvalidName("/distinct", "distinct is a column of the rows.");
-        if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
-            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
+        errors.Expect(parameters["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
+            $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         RowsUnionList.Check(parameters, errors);   // "sort": the whole list, sorted and paged as a grid
     }
 

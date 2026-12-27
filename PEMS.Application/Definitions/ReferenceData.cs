@@ -31,7 +31,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     /// <summary>The record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
     public static (string? RecordType, bool Sample) Target(string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), root["sample"] is JsonValue v && v.TryGetValue<bool>(out var b) && b)
+        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), On(root["sample"]))
             : (null, false);
 
     /// <summary>The field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field. Record types key their rows by
@@ -56,12 +56,12 @@ public sealed class ReferenceDataKind : IDefinitionKind
     {
         var root = JsonNode.Parse(payloadJson) as JsonObject ?? [];
         static IReadOnlyDictionary<string, string?> Texts(JsonNode? node)
-            => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var t) ? t
-            : p.Value?.ToJsonString(), StringComparer.Ordinal);
+            => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value)
+            ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
         var retire = root["retire"] as JsonObject;
         var legacy = root["legacy"] as JsonObject;
         return new SeedOptions(
-            Str(retire?["field"]), retire?["value"] is { } rv ? (rv is JsonValue rj && rj.TryGetValue<string>(out var rt) ? rt : rv.ToJsonString()) : null,
+            Str(retire?["field"]), retire?["value"] is { } rv ? (Str(rv) ?? rv.ToJsonString()) : null,
             Texts(root["defaults"]),
             (root["ensure"] as JsonArray ?? []).OfType<JsonObject>()
                 .Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
@@ -69,7 +69,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
                 ?? "", Texts(legacy["names"])!, (legacy["keys"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()),
             root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null)
         {
-            OnlyEmpty = root["onlyEmpty"] is JsonValue oe && oe.TryGetValue<bool>(out var only) && only,
+            OnlyEmpty = On(root["onlyEmpty"]),
             File = root["file"] is JsonObject file
                 ? new SeedFile(Str(file["name"]) ?? "", (file["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()) : null,
         };
@@ -151,9 +151,9 @@ public sealed class ReferenceDataKind : IDefinitionKind
         if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
             errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key",
                 "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
-        if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _)))
+        if (root["sample"] is { } sample && !IsYesNo(sample))
             errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
-        if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null)
+        if (On(root["sample"]) && root["recordType"] is null)
             errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80)
@@ -230,7 +230,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         if (root["addMissing"] is { } add && (add is not JsonArray fields || fields.Count == 0 || fields.Any(f => Str(f) is not { } fs || !Slug.IsValid(fs))))
             errors.Add(new(prefix + "/addMissing", "wrong-type", "Def_Err_Type",
                 "addMissing is the list of field slugs that identify a row (a row whose values of them match a stored row is skipped)."));
-        if (root["onlyEmpty"] is { } onlyEmpty && !(onlyEmpty is JsonValue oev && oev.TryGetValue<bool>(out _)))
+        if (root["onlyEmpty"] is { } onlyEmpty && !IsYesNo(onlyEmpty))
             errors.Add(new(prefix + "/onlyEmpty", "wrong-type", "Def_Err_Type", "onlyEmpty is true or false."));
         if (root["file"] is { } file && (file is not JsonObject fo || Str(fo["name"]) is not { Length: > 0 }
             || fo["columns"] is not JsonArray { Count: > 0 } fileColumns || fileColumns.Any(c => Str(c) is not { } cs || !Slug.IsValid(cs))
@@ -264,12 +264,12 @@ public sealed class ReferenceDataKind : IDefinitionKind
         {
             var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
             foreach (var v in (JsonObject)row["values"]!)
-                values[v.Key] = v.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : v.Value?.ToJsonString();
+                values[v.Key] = Str(v.Value) ?? v.Value?.ToJsonString();
             result.Add(new ShippedRow(Str(row["key"])!, Str(row["owner"]) ?? listOwner, values)
             {
                 Fill = (row["fill"] as JsonObject ?? [])
-                    .ToDictionary(p => p.Key, p => p.Value is JsonValue fv && fv.TryGetValue<string>(out var ft) ? ft
-                    : p.Value?.ToJsonString(), StringComparer.Ordinal),
+                    .ToDictionary(p => p.Key, p => Str(p.Value)
+                    ?? p.Value?.ToJsonString(), StringComparer.Ordinal),
                 Links = (row["links"] as JsonObject ?? [])
                     .ToDictionary(p => p.Key, p => (IReadOnlyList<string>)((JsonArray)p.Value!).Select(Str).OfType<string>().ToList(), StringComparer.Ordinal),
             });

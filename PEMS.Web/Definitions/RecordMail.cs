@@ -59,28 +59,23 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
                 + "sentAt are optional).");
         else
         {
-            foreach (var (key, node) in fields)
-            {
-                if (!FieldKeys.Contains(key)) errors.Unknown("/fields/" + key, $"'{key}' is not a mail field.");
-                else if (!RecordSql.IsName(Str(node))) errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
-            }
+            errors.ExpectOnly(fields, FieldKeys, "/fields", "a mail field");
+            foreach (var key in FieldKeys.Where(k => fields.ContainsKey(k) && !RecordSql.IsName(Str(fields[k]))))
+                errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
             foreach (var key in FieldKeys.Where(k => k is not ("toName" or "sentAt") && fields[k] is null))
                 errors.Required("/fields/" + key, $"fields.{key} is required.");
         }
         if (p["states"] is not JsonObject states) errors.Required("/states", "states is { queued, sent, failed }: the values the status field holds.");
         else
         {
-            foreach (var (key, node) in states)
-            {
-                if (!StateKeys.Contains(key)) errors.Unknown("/states/" + key, $"'{key}' is not a mail state.");
-                else if (Str(node) is not { Length: > 0 and <= 50 })
-                    errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
-            }
+            errors.ExpectOnly(states, StateKeys, "/states", "a mail state");
+            foreach (var key in StateKeys.Where(k => states.ContainsKey(k) && Str(states[k]) is not { Length: > 0 and <= 50 }))
+                errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
             foreach (var key in StateKeys.Where(k => states[k] is null)) errors.Required("/states/" + key, $"states.{key} is required.");
             if (StateKeys.Select(k => Str(states[k])).Where(v => v is not null).GroupBy(v => v, StringComparer.Ordinal).Any(g => g.Count() > 1))
                 errors.Duplicate("/states", "The three mail states are different values.");
         }
-        if (p["maxAttempts"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 10))
+        if (p["maxAttempts"] is { } max && WholeNumber(max) is not (>= 1 and <= 10))
             errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));
     }
 

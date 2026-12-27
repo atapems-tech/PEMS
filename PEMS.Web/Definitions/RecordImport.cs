@@ -70,7 +70,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
             errors.WrongType("/header", "header lists the words a heading row starts with.");
         void Range(string name, int from,
             int to) { if (parameters[name] is { } n
-            && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.OutOfRange("/" + name,
+            && !(WholeNumber(n) is { } number && number >= from && number <= to)) errors.OutOfRange("/" + name,
             $"{name} is a whole number from {from} to {to}."); }
         Range("skipRows", 0, 10);
         Range("maxRows", 1, AbsoluteMaxRows);

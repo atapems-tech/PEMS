@@ -85,8 +85,8 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
                 return;
             }
             CheckSource(key, part["args"], at, "rows", errors);
-            if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows))
-                errors.WrongType(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
+            errors.Expect(part["maxRows"], n => WholeNumber(n) is >= 1 and <= MaxRows, at + "/maxRows",
+                $"maxRows is a whole number from 1 to {MaxRows}.");
             if (part["columns"] is not { } columns) return;
             if (columns is not JsonObject { Count: > 0 } named || named.Any(c => !Name.IsMatch(c.Key)))
                 { errors.WrongType(at + "/columns", "columns maps a name to an expression over row."); return; }

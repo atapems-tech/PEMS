@@ -161,7 +161,7 @@ public static class RuleTableRun
         {
             if (JsonNode.Parse(action.PayloadJson) is not JsonObject root || Str(root["handler"]) != ApplyRulesAction.HandlerKey
                 || root["parameters"] is not JsonObject p) continue;
-            if (p["start"] is not JsonValue start || !start.TryGetValue<bool>(out var on) || !on || RuleTable.Of(p) is not { } table) continue;
+            if (!On(p["start"]) || RuleTable.Of(p) is not { } table) continue;
             try
             {
                 var (filled, suggested, problems) = await RunAsync(services, table, "system:rules", ct);
@@ -199,7 +199,7 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         }
 
         errors.ExpectOnly(parameters, Properties, "", "an input here");
-        if (parameters["start"] is { } start && !IsYesNo(start)) errors.WrongType("/start", "start is true or false.");
+        errors.Expect(parameters["start"], IsYesNo, "/start", "start is true or false.");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where names the rows still to be decided. " + RecordFilter.WhereShape);
         if (parameters["result"] is not JsonObject result || !RecordSql.IsTypeKey(Str(result["recordType"])) || !RecordSql.IsName(Str(result["code"])))

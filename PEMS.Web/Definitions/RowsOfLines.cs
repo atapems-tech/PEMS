@@ -15,7 +15,7 @@ public static class RowsOfLines
     public static void Check(JsonNode? node, int most, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject lines || Properties.Unknown(lines).Any() || Str(lines["of"]) is not { Length: > 0 }
-            || lines["limit"] is { } limit && !(limit is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)
+            || lines["limit"] is { } limit && !(WholeNumber(limit) is { } number && number >= 1 && number <= most)
             || (lines["cells"] is null) != (lines["separator"] is null))
             errors.WrongType("/lines", "lines is { of, limit, separator, cells }: the step value whose lines are the rows, the most lines taken, and the cells "
                 + "of a line (both or none).");
@@ -39,7 +39,7 @@ public static class RowsOfLines
             ? RecordLines.Parse(text, [.. cells.Select(c => Str(c)!)], Str(lines["separator"])!)
             : (text ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(line => new Dictionary<string, object?>(StringComparer.Ordinal) { ["text"] = line }).ToList();
-        if (lines["limit"] is JsonValue v && v.TryGetValue<int>(out var limit)) rows = rows.Take(limit).ToList();
+        if (WholeNumber(lines["limit"]) is { } limit) rows = rows.Take(limit).ToList();
         for (var i = 0; i < rows.Count; i++) rows[i][Index] = i + 1;
         return rows;
     }

@@ -16,7 +16,7 @@ public static class RowsInBatches
 {
     public const string Parameter = "all";
 
-    public static bool Asked(JsonObject? parameters) => parameters?[Parameter] is JsonValue v && v.TryGetValue<bool>(out var all) && all;
+    public static bool Asked(JsonObject? parameters) => On(parameters?[Parameter]);
 
     public static void Check(JsonObject parameters, List<DefinitionFieldError> errors)
     {

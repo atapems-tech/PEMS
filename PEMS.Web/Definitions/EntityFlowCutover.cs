@@ -106,9 +106,9 @@ public static partial class EntityFlowCutover
 
     /// <summary>The cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
     private static IReadOnlyList<EntityCase> CasesOf(JsonNode? node)
-        => Objects(node).Where(c => Slug(c["status"]) is not null)
+        => Objects(node).Where(c => Word(c["status"]) is not null)
             .Select(c => new EntityCase(Str(c["value"]), !c.ContainsKey("value"), Str(c["stage"]), !c.ContainsKey("stage"),
-                (c["open"] as JsonArray)?.Select(role => Str(role) ?? "").ToList(), Slug(c["status"])!))
+                (c["open"] as JsonArray)?.Select(role => Str(role) ?? "").ToList(), Word(c["status"])!))
             .ToList();
 
     /// <summary>The first case that holds for a row (its stored value, its running instance's stage or null, the roles of that stage's open lines); null when
@@ -153,11 +153,9 @@ public static partial class EntityFlowCutover
         => stored is not null && ValueOf(legacy, stored).Mapped ? Decide(legacy, stored, null, null)
             : new EntityDecision(true, legacy.Stages[before], false, null);
 
-    private static string? Slug(JsonNode? node) => Str(node) is { } s && !string.IsNullOrWhiteSpace(s) ? s : null;
-
     private static IReadOnlyDictionary<string, string> Map(JsonNode? node)
-        => (node as JsonObject ?? []).Where(entry => Slug(entry.Value) is not null)
-            .ToDictionary(entry => entry.Key, entry => Slug(entry.Value)!, StringComparer.Ordinal);
+        => (node as JsonObject ?? []).Where(entry => Word(entry.Value) is not null)
+            .ToDictionary(entry => entry.Key, entry => Word(entry.Value)!, StringComparer.Ordinal);
 
     /// <summary>The <c>legacy.stages</c> key of an old stage row: its <c>BusinessStatus</c> when that is a key, else its <c>Name</c> (C2's match, as the
     /// shipper's own Diff matches stages).</summary>

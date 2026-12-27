@@ -113,10 +113,10 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
     {
         if (node is JsonObject o) return new JsonObject(o.Select(p => KeyValuePair.Create(p.Key, AsData(p.Value, values))));
         if (node is JsonArray a) return new JsonArray(a.Select(x => AsData(x, values)).ToArray());
-        if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.String || !((string)v!).Contains("{{", StringComparison.Ordinal))
+        if (Str(node) is not { } v || !v.Contains("{{", StringComparison.Ordinal))
             return node?.DeepClone();
         var name = "given_" + values.Count;
-        values[name] = (string)v!;
+        values[name] = v;
         return "{{params." + name + "}}";
     }
 }

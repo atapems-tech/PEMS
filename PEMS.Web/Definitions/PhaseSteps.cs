@@ -183,7 +183,7 @@ public static class PhaseColumns
         const string at = "/" + Property;
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType(at, "phase is { recordType, record, columns }."); return; }
-        KindChecks.UnknownProperties(o, at, PhaseInputs.Columns, errors);
+        errors.ExpectOnly(o, PhaseInputs.Columns, at);
         if (!IsModelName(o["recordType"]))
             errors.Required(at + "/recordType", "recordType is the address of the model with the phase access (module.model).");
         if (Str(o["record"]) is not { } record || record != "id" && !fields.Contains(record, StringComparer.Ordinal))

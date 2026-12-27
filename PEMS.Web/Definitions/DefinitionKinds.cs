@@ -321,8 +321,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         if (inst["row"] is not null && inst["col"] is null) errors.Overlap(at + "/row", "row needs col.");
         if (inst["card"] is not { } node) return;
         if (node is not JsonObject card) { errors.WrongType(at + "/card", "card is an object: { title }."); return; }
-        foreach (var extra in card.Select(x => x.Key).Where(k => k != "title"))
-            errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
+        errors.ExpectOnly(card, CatalogInputs.Of("page.instance.card"), at + "/card", "a property of a card");
         errors.Expect(card["title"], title => IsWord(title) || IsTextMap(title), at + "/card/title", "title is a text: { \"en\": ..., \"fa\": ... }.");
     }
 

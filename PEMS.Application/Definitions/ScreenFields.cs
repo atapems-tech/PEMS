@@ -45,7 +45,7 @@ public static partial class ScreenFields
             if (!IsPath(path))
                 errors.Add(new(pointer, "field-path", "Def_Err_Type",
                     $"'{path}' is not a field: a screen names a field of its model by slug, or follows lookups with dots (project.code)."));
-        if (screen["columns"] is { } columns && !(columns is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4))
+        if (screen["columns"] is { } columns && WholeNumber(columns) is not (>= 1 and <= 4))
             errors.Add(new("/columns", "wrong-type", "Def_Err_Type", "columns is a whole number from 1 to 4."));
         if (screen["view"] is { } view) ViewShape(view, errors);
         return errors;
@@ -87,7 +87,7 @@ public static partial class ScreenFields
                 if (field is null)
                     { errors.Add(new(pointer, "unknown-field", "Def_Err_UnknownField",
                         $"'{steps[i]}' is not a field of the model {at}" + (i > 0 ? $" (in '{path}')." : "."))); break; }
-                if (field["retired"] is JsonValue r && r.TryGetValue<bool>(out var retired) && retired)
+                if (On(field["retired"]))
                 {
                     errors.Add(new(pointer, "retired-field", "Def_Err_UnknownField",
                         $"The field '{steps[i]}' of the model {at} is retired; a screen no longer shows it."));

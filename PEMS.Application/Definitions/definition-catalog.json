@@ -332,6 +332,9 @@
       "href": { "type": "string", "description": { "en": "A path of this site; {field} is a value of the row.", "fa": "مسیری از همین سایت؛ {field} مقداری از ردیف است." } },
       "actionLabel": { "description": { "en": "The text of the link of a row.", "fa": "متن پیوند ردیف." } }
     } },
+    "binding.workflowHistory": { "type": "object", "description": { "en": "The timeline of a flow.", "fa": "خط زمانی یک گردش‌کار." }, "properties": {
+      "source": { "type": "string", "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } }
+    } },
     "binding.each": { "type": "object", "description": { "en": "The part once per row.", "fa": "بخش، یک بار برای هر ردیف." }, "properties": {
       "source": { "type": "string", "required": true, "description": { "en": "The key of the grid data source.", "fa": "کلید منبع داده‌ی جدولی." } },
       "map": { "type": "object", "required": true, "description": { "en": "Option of the component to a property of the row, or a text with {field}.", "fa": "گزینه‌ی مؤلفه به ویژگی ردیف، یا متنی با {field}." } },
@@ -713,6 +716,9 @@
       "grant": { "description": { "en": "A row grant: who gets access through a value of the row.", "fa": "اعطای ردیفی: چه کسی از راه مقداری در ردیف دسترسی می‌گیرد." } },
       "frame": { "enum": ["card", "showcase"], "description": { "en": "The frame around the page: card (a small card alone on the screen) or showcase (the card beside the name and features of the product); left out, the main frame with the menu.", "fa": "قاب صفحه: card (یک کارت کوچک تنها روی صفحه) یا showcase (کارت در کنار نام و ویژگی‌های محصول)؛ بدون آن، قاب اصلی با منو." } }
     } },
+    "page.instance.card": { "type": "object", "description": { "en": "The card around a part.", "fa": "کارت دور یک بخش." }, "properties": {
+      "title": { "description": { "en": "The title of the card: a word or a text in each language.", "fa": "عنوان کارت: یک واژه یا متنی به هر زبان." } }
+    } },
     "page.instance": { "type": "object", "description": { "en": "The inputs of page.instance.", "fa": "ورودی‌های page.instance." }, "properties": {
       "id": { "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
       "component": { "description": { "en": "The key of the registered component, or def:<key> of a component definition.", "fa": "کلید مؤلفه ثبت‌شده، یا def:<key> برای یک تعریف مؤلفه." } },
@@ -742,6 +748,14 @@
       "sort": { "type": "string", "description": { "en": "The field the rows are ordered by, with - for descending.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند، با - برای نزولی." } },
       "limit": { "type": "integer", "description": { "en": "The largest number of rows.", "fa": "بیشترین تعداد ردیف." } },
       "map": { "type": "object", "description": { "en": "Field of the new row to its value: from, value, input or text. A text shows {field}, {field:format}, {lookup.field} and, for a status or choice, {field.stored} as the table keeps it.", "fa": "فیلد ردیف جدید به مقدار آن: from، value، input یا text. متن {field}، {field:format}، {lookup.field} و برای وضعیت یا گزینه {field.stored} را همان‌طور که جدول نگه می‌دارد نشان می‌دهد." } }
+    } },
+    "action:editor.image": { "type": "object", "description": { "en": "The parameters of the action handler editor.image.", "fa": "پارامترهای هندلر کنش editor.image." }, "properties": {
+      "upload": { "type": "object", "description": { "en": "The limits of a picture.", "fa": "محدودیت‌های یک تصویر." } },
+      "recordType": { "type": "string", "description": { "en": "The model whose create or edit permission adds a picture.", "fa": "مدلی که مجوز ایجاد یا ویرایش آن تصویر می‌افزاید." } }
+    } },
+    "action:editor.image.upload": { "type": "object", "description": { "en": "The limits of a picture.", "fa": "محدودیت‌های یک تصویر." }, "properties": {
+      "profile": { "type": "string", "description": { "en": "Always image: the editor shows pictures only.", "fa": "همیشه image: ویرایشگر فقط تصویر نشان می‌دهد." } },
+      "maxFileMb": { "type": "number", "description": { "en": "The largest file, in megabytes.", "fa": "بیشترین اندازه فایل به مگابایت." } }
     } },
     "action:file.upload": { "type": "object", "description": { "en": "The parameters of the action handler file.upload.", "fa": "پارامترهای هندلر کنش file.upload." }, "properties": {
       "field": { "type": "string", "description": { "en": "The field this part reads or writes.", "fa": "فیلدی که این بخش می‌خواند یا می‌نویسد." } },
@@ -794,6 +808,9 @@
     "action:file.download.authorizeBy": { "type": "object", "description": { "en": "The inputs of action:file.download.authorizeBy.", "fa": "ورودی‌های action:file.download.authorizeBy." }, "properties": {
       "dataSource": { "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده جدولی." } },
       "filter": { "description": { "en": "A filter: the field compared, or the condition on the options.", "fa": "پالایه: فیلدی که مقایسه می‌شود، یا شرط روی گزینه‌ها." } }
+    } },
+    "layout": { "type": "object", "description": { "en": "A layout: the containers of a page.", "fa": "یک چیدمان: ظرف‌های یک صفحه." }, "properties": {
+      "root": { "type": "object", "description": { "en": "The outermost container.", "fa": "بیرونی‌ترین ظرف." } }
     } },
     "layout.node": { "type": "object", "description": { "en": "The inputs of layout.node.", "fa": "ورودی‌های layout.node." }, "properties": {
       "tag": { "description": { "en": "The HTML tag of the container.", "fa": "برچسب HTML این ظرف." } },
@@ -2615,6 +2632,24 @@
       "field": { "type": "string", "description": { "en": "The field that holds the value.", "fa": "فیلدی که مقدار را دارد." } },
       "lookup": { "type": "string", "description": { "en": "The lookup field whose row holds the field; none: the record itself.", "fa": "فیلد ارجاعی که ردیف آن فیلد را دارد؛ بدون آن: خود رکورد." } },
       "none": { "description": { "en": "The value when there is nothing to read.", "fa": "مقدار وقتی چیزی برای خواندن نیست." } }
+    } },
+    "flow.legacy.case": { "type": "object", "description": { "en": "One case of the carry-over of an old status: the first that holds decides.", "fa": "یک حالت از انتقال وضعیت قدیمی: نخستین حالت برقرار تصمیم می‌گیرد." }, "properties": {
+      "value": { "description": { "en": "The stored status; null for an empty one.", "fa": "وضعیت ذخیره‌شده؛ null برای خالی." } },
+      "stage": { "description": { "en": "The old stage of the running instance; null for none.", "fa": "مرحله‌ی قدیمی نمونه‌ی در حال اجرا؛ null برای هیچ." } },
+      "open": { "type": "array", "description": { "en": "The roles of the open lines of that stage, one per line.", "fa": "نقش‌های سطرهای باز آن مرحله، هر سطر یکی." } },
+      "status": { "type": "string", "description": { "en": "The status of the flow the row gets.", "fa": "وضعیتی از گردش‌کار که ردیف می‌گیرد." } }
+    } },
+    "flow.legacy.unstarted": { "type": "object", "description": { "en": "How a row without a running instance is taken up.", "fa": "ردیفی بدون نمونه‌ی در حال اجرا چگونه وارد می‌شود." }, "properties": {
+      "initiator": { "type": "string", "description": { "en": "The field with the employee who started the record.", "fa": "فیلدی با کارمندی که رکورد را آغاز کرد." } },
+      "otherwise": { "type": "string", "description": { "en": "The status of a row whose step nobody can take.", "fa": "وضعیت ردیفی که هیچ‌کس نمی‌تواند گام آن را بردارد." } },
+      "set": { "type": "object", "description": { "en": "Fields that then get a text or null.", "fa": "فیلدهایی که سپس متن یا null می‌گیرند." } },
+      "assigned": { "type": "object", "description": { "en": "Where the person the open step was assigned to stands.", "fa": "کسی که گام باز به او سپرده شده کجا آمده است." } }
+    } },
+    "flow.legacy.unstarted.assigned": { "type": "object", "description": { "en": "Who the open step was assigned to.", "fa": "گام باز به چه کسی سپرده شده است." }, "properties": {
+      "model": { "type": "string", "description": { "en": "The model of the old steps.", "fa": "مدل گام‌های قدیمی." } },
+      "match": { "type": "string", "description": { "en": "Its field with the record.", "fa": "فیلد آن با رکورد." } },
+      "employee": { "type": "string", "description": { "en": "Its field with the employee.", "fa": "فیلد آن با کارمند." } },
+      "where": { "type": "object", "description": { "en": "Which row is the open step.", "fa": "کدام ردیف گام باز است." } }
     } },
     "flow.route": { "type": "object", "description": { "en": "The check of a flow's whole route before a move.", "fa": "بررسی کل مسیر گردش‌کار پیش از یک جابه‌جایی." }, "properties": {
       "otherwise": { "type": "string", "description": { "en": "The transition taken instead when only the named states stand in the way.", "fa": "گذاری که وقتی فقط حالت‌های نام‌برده مانع‌اند به‌جای آن انجام می‌شود." } },

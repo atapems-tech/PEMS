@@ -44,7 +44,7 @@ public sealed partial class StepsAction
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var steps = invocation.Parameters?["steps"] as JsonArray ?? [];
-        var useTransaction = invocation.Parameters?["transaction"] is not JsonValue tv || !tv.TryGetValue<bool>(out var flag) || flag;
+        var useTransaction = !Off(invocation.Parameters?["transaction"]);
         var handlers = Handlers();
         var kept = new List<Func<Task>>();
 

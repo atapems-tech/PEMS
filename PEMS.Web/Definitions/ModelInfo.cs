@@ -176,7 +176,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         {
             var node = nodes[field.Name].First();
             // "derived": false - only the definitions that name the field read it
-            if (node["derived"] is JsonValue shown && shown.TryGetValue<bool>(out var onPages) && !onPages) continue;
+            if (Off(node["derived"])) continue;
             var fieldKey = key + "." + field.Name;
             var choices = (field.Choices ?? [])
                 .Select(c => (c.Value, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();

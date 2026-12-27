@@ -56,7 +56,7 @@ public static class RecordCreateManySources
             yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
         if (source["sort"] is { } sort && !RecordSql.IsName(Str(sort)?.TrimStart('-')))
             yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
-        if (source["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1)
+        if (source["limit"] is { } limit && WholeNumber(limit) is not >= 1)
             yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
         if (source["map"] is not JsonObject { Count: > 0 } map)
             { yield return new($"{at}/map", "required", "Def_Err_Required", "map is required: field of the new row to its value."); yield break; }

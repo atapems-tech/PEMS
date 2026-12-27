@@ -35,8 +35,7 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
     }
 
     /// <summary>How often a run that broke is started; 1 when left out, 0 for a value that is not a number.</summary>
-    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : node is JsonValue v && v.TryGetValue<int>(out var tries)
-        ? tries : 0;
+    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : WholeNumber(node) ?? 0;
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {

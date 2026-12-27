@@ -42,7 +42,7 @@ public static partial class ModelSections
         {
             var title = (kind is "page" or "form" or TableKind ? null : written["title"]) ?? fallback;
             var description = written.ContainsKey("description") ? written["description"] : title;
-            var version = written["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
+            var version = WholeNumber(written["version"]) ?? 1;
             _given.Add(new(kind, name, document.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at));
         }
 

@@ -53,9 +53,8 @@ public static partial class RecordPosting
     public static void Check(JsonNode? node, string at, List<DefinitionFieldError> errors, bool action)
     {
         if (node is not JsonObject spec) { errors.Required(at, "A posting is an object { refuse, each, legs }."); return; }
-        foreach (var p in spec)
-            if (!Properties.Contains(p.Key) || (p.Key == "recordType" && !action))
-                errors.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of a posting.");
+        errors.ExpectOnly(spec, Properties, at, "a property of a posting");
+        if (!action && spec.ContainsKey("recordType")) errors.Unknown(at + "/recordType", "Only the posting of an action names recordType.");
         if (action && spec["recordType"] is { } rt && !RecordSql.IsTypeKey(Str(rt)))
             errors.InvalidName(at + "/recordType", "recordType is the model of the record the posted id names.");
         var hasLine = spec["each"] is not null;

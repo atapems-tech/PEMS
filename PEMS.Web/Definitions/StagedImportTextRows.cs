@@ -29,7 +29,7 @@ public static class StagedImportTextRows
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/textRows", "textRows is { field, pattern, upper }."); return; }
-        foreach (var x in o) if (!Allowed.Contains(x.Key)) errors.Unknown("/textRows/" + x.Key, $"'{x.Key}' is not a property of textRows.");
+        errors.ExpectOnly(o, Allowed, "/textRows", "a property of textRows");
         if (Str(o["field"]) is not { } field) errors.Required("/textRows/field", "textRows names the field a found text fills.");
         else RecordFields.CheckNames([field], "/textRows/field", errors);
         if (Str(o["pattern"]) is not { Length: > 0 and <= 300 } pattern || !Compiles(pattern))

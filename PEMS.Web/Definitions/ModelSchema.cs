@@ -230,7 +230,7 @@ public static partial class ModelSchemaApplier
             if ((await RecordDb.ScalarAsync(db, ModelSql.ReadType, [$"SELECT o.[value] FROM ({FieldRetype.OldValues(model.Store!, field.Slug)}) o"],
                 ct)) is string read) oldTypes[field.Slug] = read;
             var payload = model.Payload!["adopt"] as JsonObject;
-            if (payload?["write"] is not JsonValue w || !w.TryGetValue<bool>(out var write) || !write) continue;   // the engine adds no rows there
+            if (!On(payload?["write"])) continue;   // the engine adds no rows there
             foreach (var (table, column) in OldColumns(model.Store!, field.Slug))
                 foreach (var row in await Rows(ModelSql.RequiredColumn, [table, column[1..^1].Replace("]]", "]", StringComparison.Ordinal)], "type", "keyed"))
                     required.Add(new(field.Slug, table, column, (string)row["type"]!, Convert.ToInt32(row["keyed"], CultureInfo.InvariantCulture) == 1));

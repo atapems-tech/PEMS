@@ -24,8 +24,7 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
+        errors.ExpectOnly(parameters, CatalogInputs.Of("source:" + ProviderKey), "", "a setting of " + ProviderKey);
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
     }
@@ -68,10 +67,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name))
-                errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, "
-                    + "maxFiles, role, official and hash.");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of " + HandlerKey);
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })
             errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
         if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 })
@@ -105,7 +101,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         // "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
-        if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)
+        if (WholeNumber(p["maxFiles"]) is { } most && files.Count > most)
             return ActionOutcome.Refused(fileField, EngineText("model.atMostFilesAllowed", most));
         var names = new List<string>();
         foreach (var file in files)

@@ -31,7 +31,7 @@ public sealed class DefinitionPolicyTableTests
     // workbench operation (model Definition) -> permission
     private static readonly Dictionary<string, string> Workbench = new(StringComparer.Ordinal)
     {
-        ["Create"] = "Definitions.Create", ["SaveDraft"] = "Definitions.Edit", ["Validate"] = "Definitions.Edit", ["Publish"] = "Definitions.Approve", ["Rollback"] = "Definitions.Approve", ["DiscardDraft"] = "Definitions.Edit",
+        ["Create"] = "Definitions.Create", ["SaveDraft"] = "Definitions.Edit", ["Validate"] = "Definitions.Edit", ["Publish"] = "Definitions.Approve", ["DiscardDraft"] = "Definitions.Edit",
         ["Draft"] = "Definitions.View", ["ResetToShipped"] = "Definitions.Approve",   // SCRUM-1201
     };
 

@@ -27,13 +27,12 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
     {
         if (Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$"))
             errors.Required("/action", "action is the key of the action to run.");
-        if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _)))
-            errors.WrongType("/" + AskWhenRun, "askWhenRun is true or false.");
+        errors.Expect(parameters?[AskWhenRun], IsYesNo, "/" + AskWhenRun, "askWhenRun is true or false.");
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters?[AskWhenRun] is JsonValue late && late.TryGetValue<bool>(out var asksLater) && asksLater) return true;
+        if (On(invocation.Parameters?[AskWhenRun])) return true;
         if (Inside.Value || Str(invocation.Parameters?["action"]) is not { } key) return false;
         using var scope = ActionScope.Open(scopes);
         Inside.Value = true;

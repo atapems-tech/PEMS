@@ -105,7 +105,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         {
             if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name))
                 errors.WrongType(at + "/as", "as is the name of the fact, each once.");
-            if (fact["count"] is { } count && !IsYesNo(count)) errors.WrongType(at + "/count", "count is true or false.");
+            errors.Expect(fact["count"], IsYesNo, at + "/count", "count is true or false.");
             if (fact["source"] is not null)
             {
                 RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors);

@@ -67,7 +67,7 @@ public sealed partial class FileExportAction
     private static string? NameOf(object record, string field, string? suffix)
     {
         var held = (JsonSerializer.SerializeToNode(record, Web) as JsonObject)?[field];
-        var value = held is JsonValue v && v.TryGetValue<string>(out var s) ? s : held?.ToJsonString().Trim('"');
+        var value = Str(held) ?? held?.ToJsonString().Trim('"');
         return string.IsNullOrWhiteSpace(value) ? null : FileNamePart(value) + (suffix ?? "");
     }
 

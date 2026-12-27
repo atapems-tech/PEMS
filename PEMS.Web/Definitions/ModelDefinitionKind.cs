@@ -43,7 +43,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A model is an object.")];
         var errors = new List<DefinitionFieldError>();
-        KindChecks.UnknownProperties(root, "", Properties, errors);
+        errors.ExpectOnly(root, Properties, "");
         if (root["fields"] is not JsonArray fields) { errors.Required("/fields", "fields is the list of the model's fields."); return errors; }
 
         var slugs = new HashSet<string>(StringComparer.Ordinal);
@@ -151,7 +151,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         foreach (var (index, at) in errors.EachObject(indexes, "/indexes", "An index is an object."))
         {
-            KindChecks.UnknownProperties(index, at, IndexProperties, errors);
+            errors.ExpectOnly(index, IndexProperties, at);
             var names = (index["fields"] as JsonArray ?? []).Select(Str).ToList();
             if (names.Count == 0) errors.Required(at + "/fields", "An index names one field or more.");
             foreach (var name in names)

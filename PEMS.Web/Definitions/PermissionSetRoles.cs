@@ -52,7 +52,7 @@ public static class PermissionSetRoles
         role.Description = Or(role.Description, PermissionSetApplier.Text(r["description"], system ? "en" : "fa"));
         role.Domain = Or(role.Domain, Str(r["domain"]));
         role.Category = Or(role.Category, Str(r["category"]) ?? "Functional");
-        if (role.SortOrder == 0 && r["sortOrder"] is JsonValue order && order.TryGetValue<int>(out var sort)) role.SortOrder = sort;
+        if (role.SortOrder == 0 && WholeNumber(r["sortOrder"]) is { } sort) role.SortOrder = sort;
         role.IsSystemRole |= system;
     }
 

@@ -72,7 +72,7 @@ public static class RecordNotify
         { Key: "permission", Value: var right } => Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],
         { Key: "employee" or "user", Value: var field } => RecordSql.IsName(Str(field)),   // user, a field that holds a user id
         { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => Str(r) is { Length: > 0 }),
-        { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,
+        { Key: "candidates", Value: JsonValue on } => On(on),
         { Key: "department" or "discipline", Value: var named } => Str(named) is { Length: > 0 and <= 100 },
         { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null)
             && RecordSql.IsName(Str(m["employee"] ?? m["user"]))

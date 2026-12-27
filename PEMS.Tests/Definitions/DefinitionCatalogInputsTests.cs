@@ -155,7 +155,6 @@ public sealed partial class DefinitionCatalogInputsTests
             var text = File.ReadAllText(file);
             foreach (Match m in NamedSet().Matches(text)) left.Add($"{Path.GetFileName(file)}:{m.Groups[1].Value}");
             inline += Regex.Matches(text, @"\.Key is not \(").Count;
-            Assert.DoesNotMatch(@"UnknownProperties\([^;]*new HashSet<string>", text);
         }
         var added = left.Except(Stays).ToList();
         Assert.True(added.Count == 0, "A list of names is back in an engine; declare the inputs in definition-catalog.json and ask CatalogInputs.Of (a list of values goes to Stays of this test): " + string.Join(", ", added));

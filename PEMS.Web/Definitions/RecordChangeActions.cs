@@ -116,7 +116,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         }
         // without an id and without "key", a save on a singleton model is the save of its one active row (none yet: a create).
         // Not where the action turns the create off ("create": false): that save needs the id it is posted, and is refused below before anything is read.
-        else if (!update && !(invocation.Parameters?["create"] is JsonValue off && off.TryGetValue<bool>(out var creates) && !creates)
+        else if (!update && !Off(invocation.Parameters?["create"])
             && Str(invocation.Parameters?["recordType"]) is { } singleton)
         {
             using var scope = ActionScope.Open(_scopes);
@@ -134,7 +134,7 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
     {
         var p = invocation.Parameters;
         var own = p?[update ? "update" : "create"];
-        if (own is JsonValue v && v.TryGetValue<bool>(out var offered) && !offered)
+        if (Off(own))
             return Task.FromResult(ActionOutcome.Refused(update
                 ? EngineText("record.recordCannotChangedHere")
                 : EngineText("record.recordCannotAddedHere")));
@@ -159,8 +159,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (parameters?["deactivate"] is { } d && !(d is JsonValue v && v.TryGetValue<bool>(out _)))
-            errors.WrongType("/deactivate", "deactivate is true or false.");
+        errors.Expect(parameters?["deactivate"], IsYesNo, "/deactivate", "deactivate is true or false.");
         RecordCascade.Check(parameters, errors);
         return errors;
     }
@@ -178,7 +177,7 @@ public sealed class RecordDeleteAction(IServiceScopeFactory scopes) : RecordWrit
         // the rules "on": "delete" (a count of the rows that still use the record, a state in which it stays)
         if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, id, invocation.UserName, ct, current,
             deleting: true)) is { } kept) return kept;
-        if (p["deactivate"] is JsonValue dv && dv.TryGetValue<bool>(out var deactivate) && deactivate)
+        if (On(p["deactivate"]))
         {
             if (ModelAdoptions.LacksActive(type)) return ActionOutcome.Refused(ModelAdoptions.NoActive);
             await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, "is-active")} = 0{ModelAdoptions.Stamp(type, "@p0")}",

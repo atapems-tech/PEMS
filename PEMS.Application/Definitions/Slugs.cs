@@ -192,6 +192,6 @@ public static class Slug
     /// <summary>The slugs of the objects of a list in a payload (<c>fields</c>, <c>statuses</c>, <c>transitions</c>, <c>choices</c>): the <c>slug</c> of each
     /// item.</summary>
     public static IReadOnlyList<string> SlugsIn(JsonNode? list)
-        => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => o["slug"] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null).OfType<string>()
+        => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => Str(o["slug"])).OfType<string>()
             .ToList();
 }

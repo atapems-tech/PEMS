@@ -110,7 +110,7 @@ public sealed partial class PageRenderer
         if (tab.Instances.Any(i => i["col"] is JsonObject)) { await WriteInstanceListAsync(tab.Instances, render, html); return; }
         foreach (var instance in tab.Instances)
         {
-            var skipCount = instance["tab"]!["countInTab"] is JsonValue counted && counted.GetValueKind() == JsonValueKind.False;
+            var skipCount = Off(instance["tab"]!["countInTab"]);
             if (skipCount) html.Append("<div data-skip-tab-count=\"1\">");
             await WriteInstanceAsync(instance, render, html, 0);
             if (skipCount) html.Append("</div>");
@@ -126,9 +126,8 @@ public sealed partial class PageRenderer
     private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
-        if (root["template"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String)
+        if (Str(root["template"]) is { } key)
         {
-            var key = (string)tv!;
             var definition = await store.GetPublishedAsync("component", key, appKey, ct);
             if (definition is null) problems.Add($"The template \"{key}\" does not exist.");
             else

@@ -21,8 +21,8 @@ public static partial class EntityFlowCutover
                 errors.Required(Root + "/entity", "legacy.businessObjectType needs legacy.entity, the adopted entity whose status column is cut over.");
             return errors;
         }
-        if (Slug(o["entity"]) is null) errors.Required(Root + "/entity", "legacy.entity is a non-empty entity name.");
-        errors.Expect(o["businessObjectType"], name => Slug(name) is not null, Root + "/businessObjectType",
+        if (Word(o["entity"]) is null) errors.Required(Root + "/entity", "legacy.entity is a non-empty entity name.");
+        errors.Expect(o["businessObjectType"], name => Word(name) is not null, Root + "/businessObjectType",
             "legacy.businessObjectType is a non-empty string.");
         if (!hasType && (o["stages"] is not null || o["workflow"] is not null))
             errors.Required(Root + "/businessObjectType",
@@ -51,7 +51,7 @@ public static partial class EntityFlowCutover
         foreach (var (stored, node) in values)
         {
             var at = Root + "/values/" + JsonPointer.Escape(stored);
-            if (Slug(node) is not { } slug) { errors.WrongType(at, $"legacy.values '{stored}' maps to a status slug."); continue; }
+            if (Word(node) is not { } slug) { errors.WrongType(at, $"legacy.values '{stored}' maps to a status slug."); continue; }
             covered.Add(slug);
             if (!flow.Contains(slug)) UnknownStatus(errors, at, $"legacy.values '{stored}' maps to '{slug}', which is not a status of the flow.");
         }
@@ -64,7 +64,7 @@ public static partial class EntityFlowCutover
     {
         errors.Expect(node, n => n is JsonObject, Root + "/stages", "legacy.stages is an object: old stage to flow status.");
         foreach (var (stage, status) in node as JsonObject ?? [])
-            if (Slug(status) is not { } slug || !flow.Contains(slug))
+            if (Word(status) is not { } slug || !flow.Contains(slug))
                 UnknownStatus(errors, Root + "/stages/" + JsonPointer.Escape(stage), $"legacy.stages '{stage}' maps to a status that is not in the flow.");
     }
 
@@ -77,9 +77,8 @@ public static partial class EntityFlowCutover
         foreach (var (entry, at) in Entries(node, Root + "/cases"))
         {
             if (entry is not JsonObject c) { errors.WrongType(at, "A case is an object."); continue; }
-            foreach (var (name, _) in c)
-                if (name is not ("value" or "stage" or "open" or "status")) errors.Unknown(at + "/" + name, $"'{name}' is not a property of a case.");
-            if (Slug(c["status"]) is not { } status || !flow.Contains(status))
+            errors.ExpectOnly(c, CatalogInputs.Of("flow.legacy.case"), at, "a property of a case");
+            if (Word(c["status"]) is not { } status || !flow.Contains(status))
                 UnknownStatus(errors, at + "/status", "A case names the flow status the row gets.");
             foreach (var name in new[] { "value", "stage" })
                 errors.Expect(c[name], n => Str(n) is not null, at + "/" + name, $"'{name}' is a text, or null.");

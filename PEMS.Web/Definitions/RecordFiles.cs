@@ -59,7 +59,7 @@ public static class RecordFiles
 
     /// <summary>The field's <c>maxFileMb</c> when it is a whole number from 1 to 500; null otherwise (no limit of its own: the setting's).</summary>
     public static int? LimitOf(JsonObject field)
-        => field["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
+        => WholeNumber(field["maxFileMb"]) is { } mb and >= 1 and <= MaxFileMb ? mb : null;
 
     /// <summary>
     /// The parameters of the <c>file.upload</c> step that stores the file of <paramref name="field"/>: the form field is the slug, the profile the field's

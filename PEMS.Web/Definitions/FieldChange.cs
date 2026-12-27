@@ -63,7 +63,7 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             if (value is not JsonObject entry)
                 { errors.Add(new(here, "wrong-type", "Def_Err_Type", "A changed field is { from, values }.", "فیلدِ تغییرکرده به شکل ‎{ from, values }‎ است."));
                     continue; }
-            KindChecks.UnknownProperties(entry, here, Allowed, errors);
+            errors.ExpectOnly(entry, Allowed, here);
             if (Str(entry["values"]) is not (ConvertValues or EmptyValues))
                 errors.Add(new(here + "/values", "required", "Def_Err_Required",
                     "values is convert (what fits the new type is taken over) or "

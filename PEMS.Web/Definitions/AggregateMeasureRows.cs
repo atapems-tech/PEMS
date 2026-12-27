@@ -90,8 +90,7 @@ public static class AggregateMeasureRows
 
     private static bool IsColumnName(JsonNode? node) => Str(node) is { } name && ColumnName.IsMatch(name);
 
-    private static bool IsFlag(JsonNode? node) => node is null
-        || (node is JsonValue v && (v.GetValueKind() == JsonValueKind.True || v.GetValueKind() == JsonValueKind.False));
+    private static bool IsFlag(JsonNode? node) => node is null || IsYesNo(node);
 
     private static bool IsText(JsonNode node)
         => Str(node) is { Length: > 0 } || (node is JsonObject { Count: > 0 } texts && texts.All(t => Str(t.Value) is { Length: > 0 }));

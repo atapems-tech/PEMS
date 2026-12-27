@@ -97,7 +97,7 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     {
         if (screen is null) return None;
         var fields = screen["fields"] is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
-        var columns = screen["columns"] is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4 ? n : (int?)null;
+        var columns = WholeNumber(screen["columns"]) is { } n and >= 1 and <= 4 ? n : (int?)null;
         return new ScreenArrangement(fields, Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject,
             screen["form"] as JsonObject)
         {

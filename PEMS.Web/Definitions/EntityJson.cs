@@ -32,7 +32,7 @@ public static class EntityJson
 
     /// <summary>A form value or a default converted to the type of a property: null for empty, <see cref="NotConvertible"/> when it does not fit.</summary>
     public static object? Convert(Type type, JsonNode? json) => json is null ? null
-        : Convert(type, json is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : json.ToJsonString());
+        : Convert(type, Str(json) ?? json.ToJsonString());
 
     public static object? Convert(Type type, string? text)
     {

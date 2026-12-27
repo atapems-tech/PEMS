@@ -38,7 +38,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(parameters, Allowed, "", "a setting of file.download");
-        if (parameters is not null && parameters.ContainsKey("inline") && !(parameters["inline"] is JsonValue iv && iv.TryGetValue<bool>(out _)))
+        if (parameters is not null && parameters.ContainsKey("inline") && !IsYesNo(parameters["inline"]))
             errors.WrongType("/inline", "inline is true or false.");
         if (parameters?["field"] is { } f && !(Str(f) is { } fs && FileUploadAction.FieldName.IsMatch(fs)))
             errors.Add(new("/field", "invalid-field", "Def_Err_Type", "field is the name of the posted value that holds the file key."));

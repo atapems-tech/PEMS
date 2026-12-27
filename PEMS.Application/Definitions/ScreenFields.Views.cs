@@ -80,7 +80,7 @@ public static partial class ScreenFields
         if (v["span"] is { } span && kind.Allowed.Contains("span") && Str(span) is null)
             errors.Add(new("/view/span", "wrong-type", "Def_Err_Type", "span is day, week or month, or a value of the page ({{params.span}})."));
         foreach (var name in new[] { "height", "pageSize" })
-            if (v[name] is { } n && kind.Allowed.Contains(name) && !(n is JsonValue nv && nv.TryGetValue<int>(out var number) && number is >= 1 and <= 2000))
+            if (v[name] is { } n && kind.Allowed.Contains(name) && WholeNumber(n) is not (>= 1 and <= 2000))
                 errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a whole number from 1 to 2000."));
         if (v["move"] is { } move && kind.Allowed.Contains("move")) MoveShape(move, errors);
         if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)
@@ -103,7 +103,7 @@ public static partial class ScreenFields
     /// <summary>What a drag in a view does: nothing, or the action a move posts to.</summary>
     private static void MoveShape(JsonNode move, List<DefinitionFieldError> errors)
     {
-        if (move is JsonValue mv && mv.TryGetValue<bool>(out var on) && !on) return;   // read only
+        if (Off(move)) return;   // read only
         if (move is not JsonObject mo)
         {
             errors.Add(new("/view/move", "wrong-type", "Def_Err_Type", "move is false (read only) or { \"action\": \"<the key of an action>\" }."));

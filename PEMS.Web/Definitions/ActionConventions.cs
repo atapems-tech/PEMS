@@ -136,7 +136,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         {
             var title = recordTypeTitleJson is null ? null : JsonNode.Parse(recordTypeTitleJson);
             if (title is JsonObject t) { en = Str(t["en"]); fa = Str(t["fa"]); }
-            else if (title is JsonValue v && v.TryGetValue<string>(out var s)) en = fa = s;
+            else if (Str(title) is { } s) en = fa = s;
         }
         catch (System.Text.Json.JsonException) { }
         return string.IsNullOrWhiteSpace(en) || string.IsNullOrWhiteSpace(fa) ? Std("success.saved") : Std("success.created", Msg(en, fa));

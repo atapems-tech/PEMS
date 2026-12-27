@@ -46,7 +46,7 @@ public static class ModelFlowAuthority
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject a) { errors.WrongType(at, "authority is { model, where, order, range, equal, role, none, noMatch, notHolder }."); return; }
-        KindChecks.UnknownProperties(a, at, Properties, errors);
+        errors.ExpectOnly(a, Properties, at);
         if (!IsModelName(a["model"])) errors.Required(at + "/model", "authority names the model of the rule rows as module.model (slugs).");
         if (!IsSlug(a["role"])) errors.Required(at + "/role", "role is the field of a rule row that names the role the actor must hold.");
         if (a["order"] is { } order && !IsSlug(order)) errors.InvalidName(at + "/order", "order is a field of the rule rows (the smallest is asked first).");
@@ -54,12 +54,12 @@ public static class ModelFlowAuthority
         if (a["none"] is { } none && Str(none) is not ("allow" or "refuse"))
             errors.WrongType(at + "/none", "none is allow (with no rule row the step is not limited) or refuse.");
         foreach (var name in new[] { "noMatch", "notHolder" })
-            if (a[name] is { } text && !KindChecks.IsText(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
+            if (a[name] is { } text && !IsInBoth(text)) errors.WrongType($"{at}/{name}", name + " is a text in fa and en.");
         if (a["equal"] is { } equal && (equal is not JsonObject pairs || pairs.Count > 5 || pairs.Any(p => !Slug.IsValid(p.Key) || !IsSlug(p.Value))))
             errors.WrongType(at + "/equal", "equal is an object of at most 5 pairs: a field of the rule row to a field of the record.");
         if (a["range"] is not { } rangeNode) return;
         if (rangeNode is not JsonObject range) { errors.WrongType(at + "/range", "range is { value, min, max }."); return; }
-        KindChecks.UnknownProperties(range, at + "/range", RangeProperties, errors);
+        errors.ExpectOnly(range, RangeProperties, at + "/range");
         if (Str(range["value"]) is not { Length: > 0 and <= 2000 } value)
             errors.Required(at + "/range/value", "value is an expression over record: the number the ranges are asked for.");
         else

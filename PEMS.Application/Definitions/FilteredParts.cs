@@ -48,7 +48,7 @@ public static class FilteredParts
         Ask(part, names);
     }
 
-    private static bool IsSaid(JsonNode? node) => node is JsonArray || node is JsonValue said && said.TryGetValue<bool>(out _);
+    private static bool IsSaid(JsonNode? node) => node is JsonArray || IsYesNo(node);
 
     private static IEnumerable<JsonObject> Parts(JsonNode? regions)
         => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();

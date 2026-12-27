@@ -167,7 +167,7 @@ public static partial class DefinitionSections
                         + "of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
                     problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of a held definition."));
-                int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
+                int? version = entry["version"] is null ? null : WholeNumber(entry["version"]) is { } n and > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
                 var appKey = entry["appKey"] is null ? null : Word(entry["appKey"]);
                 if (entry["appKey"] is not null && appKey is null)

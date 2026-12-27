@@ -28,7 +28,7 @@ public sealed partial record RecordPhaseAccess
 
         public void Run(RecordType type)
         {
-            KindChecks.UnknownProperties(o, At, PhaseInputs.PhaseAccess, errors);
+            errors.ExpectOnly(o, PhaseInputs.PhaseAccess, At);
             if (Str(o["status"]) is not { } status || RecordFields.Of(type, status) is not { } statusField
                 || statusField.Type is not ("text" or "choice" or "status"))
                 errors.UnknownField(At + "/status", "status is the text, choice or status field of the model that holds the status of a record.");
@@ -41,7 +41,7 @@ public sealed partial record RecordPhaseAccess
         }
 
         private void Texts(JsonNode? text,
-            string where) { if (!KindChecks.IsText(text)) errors.Add(new(where, "missing-translation", "Def_Err_Translation", "A text needs both fa and en."));
+            string where) { if (!IsInBoth(text)) errors.Add(new(where, "missing-translation", "Def_Err_Translation", "A text needs both fa and en."));
             }
         private void Permission(JsonNode? permission, string where)
         { if (Str(permission) is not { } name || !RecordSql.Permission.IsMatch(name)) errors.Required(where, "A permission is named Resource.Action."); }
@@ -67,7 +67,7 @@ public sealed partial record RecordPhaseAccess
         private void Phase(JsonNode? node, string here, HashSet<string> taken)
         {
             if (node is not JsonObject p) { errors.WrongType(here, "A phase is an object."); return; }
-            KindChecks.UnknownProperties(p, here, PhaseInputs.Phases, errors);
+            errors.ExpectOnly(p, PhaseInputs.Phases, here);
             if (Str(p["key"]) is not { } key || !IsName(key))
                 errors.InvalidName(here + "/key", "A phase has a key: letters, digits, - and _, starting with a letter.");
             else if (!_keys.Add(key)) errors.Add(new(here + "/key", "duplicate", "Def_Err_Type", $"The phase '{key}' is listed twice."));
@@ -99,7 +99,7 @@ public sealed partial record RecordPhaseAccess
                 var here = $"{At}/parts/{key}";
                 if (!IsName(key)) errors.InvalidName(here, "A part has a key: letters, digits, - and _, starting with a letter.");
                 if (value is not JsonObject p) { errors.WrongType(here, "A part is { title, permission, access, default }."); continue; }
-                KindChecks.UnknownProperties(p, here, PhaseInputs.Parts, errors);
+                errors.ExpectOnly(p, PhaseInputs.Parts, here);
                 Texts(p["title"], here + "/title");
                 Permission(p["permission"], here + "/permission");
                 if (Level(Str(p["default"])) is not { } other)
@@ -122,7 +122,7 @@ public sealed partial record RecordPhaseAccess
         {
             if (o["correct"] is JsonObject correct)
             {
-                KindChecks.UnknownProperties(correct, At + "/correct", PhaseInputs.Correct, errors);
+                errors.ExpectOnly(correct, PhaseInputs.Correct, At + "/correct");
                 Permission(correct["permission"], At + "/correct/permission");
             }
             else if (o["correct"] is not null || corrects)
@@ -137,7 +137,7 @@ public sealed partial record RecordPhaseAccess
                     var here = $"{At}/flags/{name}";
                     if (!IsName(name)) errors.InvalidName(here, "A flag has a name: letters, digits, - and _, starting with a letter.");
                     if (value is not JsonObject f) { errors.WrongType(here, "A flag is { phases, permission }."); continue; }
-                    KindChecks.UnknownProperties(f, here, PhaseInputs.Flags, errors);
+                    errors.ExpectOnly(f, PhaseInputs.Flags, here);
                     Permission(f["permission"], here + "/permission");
                     var named = EntityJson.Names(f["phases"]);
                     if (named.Count == 0) errors.Required(here + "/phases", "A flag names the phases it is on in.");
@@ -151,12 +151,12 @@ public sealed partial record RecordPhaseAccess
         private void Messages()
         {
             var messages = o["messages"] as JsonObject ?? [];
-            KindChecks.UnknownProperties(messages, At + "/messages", PhaseInputs.Messages, errors);
+            errors.ExpectOnly(messages, PhaseInputs.Messages, At + "/messages");
             foreach (var name in Cases)
             {
                 var here = $"{At}/messages/{name}";
                 if (messages[name] is not JsonObject message) { errors.Required(here, "Each refusal has a message: { code, text }."); continue; }
-                KindChecks.UnknownProperties(message, here, PhaseInputs.Message, errors);
+                errors.ExpectOnly(message, PhaseInputs.Message, here);
                 if (!IsName(Str(message["code"]))) errors.InvalidName(here + "/code", "A code is one word: letters, digits, - and _.");
                 Texts(message["text"], here + "/text");
                 foreach (var language in new[] { "en", "fa" })
@@ -168,7 +168,7 @@ public sealed partial record RecordPhaseAccess
         {
             if (o["log"] is JsonObject log)
             {
-                KindChecks.UnknownProperties(log, At + "/log", PhaseInputs.Log, errors);
+                errors.ExpectOnly(log, PhaseInputs.Log, At + "/log");
                 if (!Tables.Value.TryGetValue(Str(log["entity"]) ?? "", out var entity))
                     errors.Add(new(At + "/log/entity", "unknown-entity", "Def_Err_UnknownEntity", "entity is the entity of the change log."));
                 var map = log["map"] as JsonObject ?? [];
@@ -193,7 +193,7 @@ public sealed partial record RecordPhaseAccess
         {
             if (o["denial"] is JsonObject denial)
             {
-                KindChecks.UnknownProperties(denial, At + "/denial", PhaseInputs.Denial, errors);
+                errors.ExpectOnly(denial, PhaseInputs.Denial, At + "/denial");
                 foreach (var name in new[] { "resource", "action", "reason" })
                 {
                     if (Str(denial[name]) is not { Length: > 0 } text)

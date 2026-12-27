@@ -221,8 +221,7 @@ public static partial class ModelAdoptions
             errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.storedValues"), at, "a property of a stored-values column map (column, values, empty)");
             if (!Named(Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
                 errors.Unknown(at + "/column", EngineBoth("model.columnTextPropertyHoldsField", Label, slug));
-            errors.Expect(map["empty"], none => none is JsonValue text
-                && text.TryGetValue<string>(out _), at + "/empty", "empty is the text the column stores for no value.");
+            errors.Expect(map["empty"], none => Str(none) is not null, at + "/empty", "empty is the text the column stores for no value.");
             if (map["values"] is null && map["empty"] is not null) return;   // only what an empty value is stored as
             if (map["values"] is not JsonObject { Count: > 0 } listed)
             {

@@ -98,9 +98,8 @@ public sealed class RouteDefinitionKind : IDefinitionKind
             var bad = PatternProblem(pattern, hostAddress: true);
             if (bad is not null) errors.Add(new(at + "/pattern", "invalid-pattern", "Def_Err_Pattern", bad));
         }
-        var oldAddress = root["oldAddress"] is JsonValue ov && ov.GetValueKind() == JsonValueKind.True;
-        if (root["oldAddress"] is { } oa && !(oa is JsonValue oav && oav.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
-            errors.WrongType(at + "/oldAddress", "oldAddress is true or false.");
+        var oldAddress = On(root["oldAddress"]);
+        errors.Expect(root["oldAddress"], IsYesNo, at + "/oldAddress", "oldAddress is true or false.");
         if (string.IsNullOrWhiteSpace(target)) errors.Required(at + "/target", "A route needs a target.");
         else if (oldAddress ? !IsOldAddress(target) : !HostPrefixes.Any(h => target.StartsWith(h, StringComparison.Ordinal))
             && !IsSlugAddress(target.Split('?', 2)[0]))
@@ -117,10 +116,8 @@ public sealed class RouteDefinitionKind : IDefinitionKind
                     errors.Add(new(at + "/target", "unknown-placeholder", "Def_Err_Placeholder",
                         $"'{{{m.Groups[1].Value}}}' is not a parameter of the pattern."));
         }
-        if (root["permanent"] is { } perm && !(perm is JsonValue pv && pv.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
-            errors.WrongType(at + "/permanent", "permanent is true or false.");
-        if (root["filters"] is { } filters && !(filters is JsonValue fiv && fiv.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
-            errors.WrongType(at + "/filters", "filters is true or false.");
+        errors.Expect(root["permanent"], IsYesNo, at + "/permanent", "permanent is true or false.");
+        errors.Expect(root["filters"], IsYesNo, at + "/filters", "filters is true or false.");
         if (root["fromQuery"] is { } fq && (fq is not JsonArray fql || fql.Count == 0 || fql.Any(n => Str(n) is not { } q || !QueryName.IsMatch(q))))
             errors.WrongType(at + "/fromQuery", "fromQuery is a list of query parameter names.");
     }
@@ -271,20 +268,18 @@ public sealed class RouteTable(IDefinitionStore store, IConfiguration? settings 
             if (JsonNode.Parse(r.PayloadJson) is not JsonObject root) continue;
             foreach (var o in RouteDefinitionKind.Rows(root))   // a single route, or the rows of a route list in their order
             {
-                if (o["pattern"] is not JsonValue pj || pj.GetValueKind() != JsonValueKind.String || o["target"] is not JsonValue tj
-                    || tj.GetValueKind() != JsonValueKind.String) continue;
-                var pattern = (string)pj!; var target = (string)tj!;
+                if (Str(o["pattern"]) is not { } pattern || Str(o["target"]) is not { } target) continue;
                 if (RouteDefinitionKind.PatternProblem(pattern, hostAddress: true) is not null) continue;
                 entries.Add(new Entry(pattern, new TemplateMatcher(TemplateParser.Parse(pattern), new RouteValueDictionary()), target,
-                    o["permanent"] is JsonValue pv && pv.GetValueKind() == JsonValueKind.True, r.Key,
-                    RouteDefinitionKind.FromQuery(o), o["filters"] is JsonValue fv && fv.GetValueKind() == JsonValueKind.True));
+                    On(o["permanent"]), r.Key,
+                    RouteDefinitionKind.FromQuery(o), On(o["filters"])));
             }
         }
         // a page may declare its own public route: /{route} shows /p/{key}
         foreach (var p in pages)
         {
-            if (JsonNode.Parse(p.PayloadJson) is not JsonObject o || o["route"] is not JsonValue rv || rv.GetValueKind() != JsonValueKind.String) continue;
-            var pattern = ((string)rv!).Trim('/');
+            if (JsonNode.Parse(p.PayloadJson) is not JsonObject o || Str(o["route"]) is not { } rv) continue;
+            var pattern = rv.Trim('/');
             // a row of a route definition wins over a page's route of the same pattern in any case (the template matcher ignores case), as the endpoint it
             // replaced did
             if (pattern.Length == 0 || RouteDefinitionKind.PatternProblem(pattern) is not null

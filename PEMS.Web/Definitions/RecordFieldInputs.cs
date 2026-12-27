@@ -39,7 +39,7 @@ public static class FieldNormalize
         foreach (var item in list)
         {
             if (Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
-            else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut)
+            else if (item is JsonObject o && o.Count == 1 && WholeNumber(o["cut"]) is { } n and >= 1 and <= MaxCut)
                 steps.Add(new NormalizeStep("cut", n));
             else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && Str(pair[0]) is { Length: >= 1 and <= 20 } find
                 && pair[1] is JsonValue && Str(pair[1]) is { Length: <= 20 } put)
@@ -75,13 +75,13 @@ public static class FieldNormalize
                 + $"[from, to] }} or {{ \"list\": \",\" }}.");
         if (f["sanitize"] is { } sanitize && (type != "text" || Str(sanitize) != RichText))
             errors.WrongType(at + "/sanitize", $"sanitize is \"{RichText}\", on a text field.");
-        if (f["derived"] is { } derived && !IsYesNo(derived))
-            errors.WrongType(at + "/derived", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
+        errors.Expect(f["derived"], IsYesNo, at + "/derived",
+            "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
         if (f["clampInsteadOfRefuse"] is { } clamp
-            && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
+            && (type is not ("number" or "decimal") || !IsYesNo(clamp) || f["min"] is null && f["max"] is null))
             errors.WrongType(at + "/clampInsteadOfRefuse", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max.");
         if (f["defaultInsteadOfRefuse"] is { } fallback
-            && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
+            && (!IsYesNo(fallback) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
             errors.WrongType(at + "/defaultInsteadOfRefuse",
                 "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse.");
         if (f["numberingWhen"] is { } cases
@@ -300,7 +300,7 @@ public sealed class NodeEdgeLinesCodec : IFieldCodec
         try { root = JsonNode.Parse(stored) as JsonObject; }
         catch (System.Text.Json.JsonException) { return ""; }
         if (root is null) return "";
-        static string S(JsonNode? o, string name) => o is JsonObject obj && obj[name] is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+        static string S(JsonNode? o, string name) => Str((o as JsonObject)?[name]) ?? "";
         var lines = new List<string>();
         foreach (var n in root["Nodes"] as JsonArray ?? []) lines.Add($"NODE|{S(n, "Id")}|{S(n, "LabelEn")}|{S(n, "LabelFa")}|{S(n, "IconCssClass")}");
         foreach (var e in root["Edges"] as JsonArray ?? [])

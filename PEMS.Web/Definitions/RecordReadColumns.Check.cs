@@ -67,8 +67,8 @@ public static partial class RecordReadColumns
             New(c, at);
             CheckComputed(c, at, names, errors);
         }
-        if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
-            errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
+        errors.Expect(parameters["limit"], n => WholeNumber(n) is >= 1 and <= MaxLimit, "/limit",
+            $"limit is a whole number from 1 to {MaxLimit}: the most rows the grid can reach.");
     }
 
     private static void CheckCount(JsonObject c, string at, HashSet<string> own, List<DefinitionFieldError> errors)

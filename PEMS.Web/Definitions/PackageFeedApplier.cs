@@ -42,8 +42,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         foreach (var node in rows)
         {
             if (node is not JsonObject o) throw new PackageRefusedException("A row is an object.");
-            list.Add(o.ToDictionary(p => p.Key, p => p.Value is null ? null : p.Value is JsonValue v
-                && v.GetValueKind() == System.Text.Json.JsonValueKind.String ? (string?)v : p.Value.ToJsonString(), StringComparer.Ordinal));
+            list.Add(o.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal));
         }
         return (keys, list);
     }

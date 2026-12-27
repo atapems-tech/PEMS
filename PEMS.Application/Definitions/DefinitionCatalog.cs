@@ -78,8 +78,7 @@ public static class DefinitionCatalog
         return new CatalogInputs(k, (entry["properties"] as JsonObject ?? new JsonObject()).Select(p =>
         {
             var line = p.Value as JsonObject;
-            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(Resolve(line)), required.Contains(p.Key) || line?["required"] is JsonValue rv
-                && rv.TryGetValue<bool>(out var must) && must,
+            return new CatalogInput(p.Key, DefinitionValueTypes.OfSchema(Resolve(line)), required.Contains(p.Key) || On(line?["required"]),
                 line?["default"]?.DeepClone(), Text(line?["description"], "en") ?? "", Text(line?["description"], "fa") ?? "");
         }));
     });
@@ -87,8 +86,7 @@ public static class DefinitionCatalog
     // follows a local $ref inside the catalog, at most eight times
     private static JsonNode? Resolve(JsonNode? node)
     {
-        for (var hop = 0; hop < 8 && node is JsonObject o && o["$ref"] is JsonValue r && r.GetValueKind() == JsonValueKind.String
-            && r.GetValue<string>() is { Length: > 0 } reference && reference[0] == '#'; hop++)
+        for (var hop = 0; hop < 8 && node is JsonObject o && Str(o["$ref"]) is { Length: > 0 } reference && reference[0] == '#'; hop++)
             node = JsonPointer.Resolve(Loaded.Value, reference[1..]);
         return node;
     }
@@ -117,8 +115,8 @@ public static class DefinitionCatalog
             var target = line;
             var replaced = false;
             if (Resolve(line) is JsonObject l && l["select"] is JsonObject select && select["by"]?.ToString() is { Length: > 0 } by
-                && values[by] is JsonValue chosen && chosen.GetValueKind() == JsonValueKind.String
-                && (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen.GetValue<string>()] is JsonObject entry)
+                && Str(values[by]) is { } chosen
+                && (Loaded.Value["inputs"] as JsonObject)?[select["in"]?.ToString() + chosen] is JsonObject entry)
             {
                 target = entry;
                 replaced = true;
@@ -211,9 +209,7 @@ public static class DefinitionCatalog
     /// <summary>A description of the catalog in the language asked: a <c>{ fa, en }</c> map (the language, then en, then fa) or a plain text.</summary>
     public static string? Text(JsonNode? node, string? culture) => node switch
     {
-        JsonObject o => new[] { culture, "en", "fa" }.Where(c => c is not null).Select(c => o[c!]).OfType<JsonValue>()
-            .Select(v => v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t)),
-        JsonValue v when v.GetValueKind() == JsonValueKind.String => v.GetValue<string>(),
-        _ => null,
+        JsonObject o => new[] { culture, "en", "fa" }.OfType<string>().Select(c => Word(o[c])).FirstOrDefault(t => t is not null),
+        _ => Str(node),
     };
 }

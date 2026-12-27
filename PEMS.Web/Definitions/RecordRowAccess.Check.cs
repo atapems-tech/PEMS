@@ -75,7 +75,7 @@ public static partial class RecordRowAccess
         }
         else if (rule["everyone"] is { } everyoneNode)
         {
-            if (everyoneNode is not JsonValue ev || !ev.TryGetValue<bool>(out var every) || !every)
+            if (!On(everyoneNode))
                 errors.WrongType($"{at}/everyone", "everyone is true: the rule is for every signed-in user.");
         }
         else if (rule["roles"] is not JsonArray roles || roles.Count == 0 || roles.Any(r => string.IsNullOrWhiteSpace(Str(r))))

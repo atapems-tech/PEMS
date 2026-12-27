@@ -222,9 +222,7 @@ public static class StagedImportUse
                         { errors.WrongType(at, "A match rule is { field, how }."); continue; }
                     RecordFields.CheckNames([field], at + "/field", errors);
                     if (rule["how"] is { } how && Str(how) is not ("same" or "near")) errors.WrongType(at + "/how", "how is same or near.");
-                    foreach (var x in rule)
-                        if (!CatalogInputs.Of("import.profile.matchRule").Contains(x.Key))
-                            errors.Unknown($"{at}/{x.Key}", $"'{x.Key}' is not a property of a match rule.");
+                    errors.ExpectOnly(rule, CatalogInputs.Of("import.profile.matchRule"), at, "a property of a match rule");
                 }
         }
         if (p["post"] is { } post) RecordPosting.Check(post, "/post", errors, action: false);

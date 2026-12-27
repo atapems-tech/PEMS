@@ -20,7 +20,6 @@ public sealed record EntityAssigned(string Model, string Match, string Employee,
 public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadOnlyDictionary<string, string?> Set, EntityAssigned? Assigned = null)
 {
     private const string Root = "/legacy/unstarted";
-    private static readonly string[] Inputs = ["initiator", "otherwise", "set", "assigned"], AssignedInputs = ["model", "match", "employee", "where"];
 
     public static EntityUnstarted? Parse(JsonNode? node)
         => node is JsonObject o && Str(o["otherwise"]) is { } otherwise
@@ -39,8 +38,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         if (node is null) return;
         void Wrong(string at, string code, string key, string text) => errors.Add(new(Root + at, code, key, text));
         if (node is not JsonObject o) { Wrong("", "wrong-type", "Def_Err_Type", "legacy.unstarted is { initiator, otherwise, set, assigned }."); return; }
-        foreach (var name in o.Select(p => p.Key).Except(Inputs))
-            errors.Unknown(Root + "/" + JsonPointer.Escape(name), $"'{name}' is not a property of legacy.unstarted.");
+        errors.ExpectOnly(o, CatalogInputs.Of("flow.legacy.unstarted"), Root, "a property of legacy.unstarted");
         if (Str(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise))
             Wrong("/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take.");
         if (o["initiator"] is { } initiator && !RecordSql.IsName(Str(initiator)))
@@ -54,7 +52,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
     }
 
     private static bool IsAssigned(JsonNode node)
-        => node is JsonObject a && a.All(p => AssignedInputs.Contains(p.Key)) && RecordSql.IsModelKey(Str(a["model"]), out _, out _)
+        => CatalogInputs.Of("flow.legacy.unstarted.assigned").Fit(node) is { } a && RecordSql.IsModelKey(Str(a["model"]), out _, out _)
             && RecordSql.IsName(Str(a["match"]))
            && RecordSql.IsName(Str(a["employee"])) && (a["where"] is null || RecordWhere.IsWhere(a["where"], requireEntry: true));
 

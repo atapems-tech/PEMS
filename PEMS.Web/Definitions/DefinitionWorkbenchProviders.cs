@@ -103,7 +103,7 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : Defin
     /// <summary>The texts of a title in every language it has (a title inside a container may be stored with escapes, so its JSON cannot be
     /// searched).</summary>
     private static IEnumerable<string> Titles(string titleJson)
-        => ServedDefinitions.Parse(titleJson) is { } texts ? texts.Select(t => t.Value is JsonValue v && v.TryGetValue<string>(out var s) ? s : "")
+        => ServedDefinitions.Parse(titleJson) is { } texts ? texts.Select(t => Str(t.Value) ?? "")
             : [WorkbenchRows.Title(titleJson, "en")];
 }
 

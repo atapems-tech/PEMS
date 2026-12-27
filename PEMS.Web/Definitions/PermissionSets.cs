@@ -87,8 +87,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 Label(role, at);
                 foreach (var word in new[] { "domain", "category" })
                     if (system && Str(role[word]) is null) Add($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}.");
-                Errors.Expect(role["sortOrder"], n => n is JsonValue number
-                    && number.TryGetValue<int>(out _), $"{at}/sortOrder", "sortOrder is a whole number.");
+                Errors.Expect(role["sortOrder"], n => WholeNumber(n) is not null, $"{at}/sortOrder", "sortOrder is a whole number.");
             }
         }
 

@@ -74,7 +74,7 @@ public static class ModelFlowRouting
                 var at = "/facts/" + name;
                 if (!FactName.IsMatch(name)) errors.InvalidName(at, "A fact name has letters, digits and -.");
                 if (node is not JsonObject fact) { errors.WrongType(at, "A fact is { field, lookup, none }."); continue; }
-                KindChecks.UnknownProperties(fact, at, FactProperties, errors);
+                errors.ExpectOnly(fact, FactProperties, at);
                 if (!IsSlug(fact["field"])) errors.Required(at + "/field", "field is the field that holds the value.");
                 if (fact["lookup"] is { } lookup && !IsSlug(lookup)) errors.InvalidName(at + "/lookup", "lookup is a lookup field of the model.");
                 if (fact["none"] is { } none && none is not JsonValue) errors.WrongType(at + "/none", "none is a text, a number, true or false.");
@@ -89,7 +89,7 @@ public static class ModelFlowRouting
                 errors.WrongType(at + "/by", "by is \"gate\", on a transition that names its gate, or \"step\".");
             if (transitions[i]["route"] is not { } route) continue;
             if (route is not JsonObject r) { errors.WrongType(at + "/route", "route is { otherwise, states, reason, explain }."); continue; }
-            KindChecks.UnknownProperties(r, at + "/route", RouteProperties, errors);
+            errors.ExpectOnly(r, RouteProperties, at + "/route");
             var leaves = EntityJson.Names(transitions[i]["from"]);
             if (r["otherwise"] is not null
                 && (transitions.FirstOrDefault(t => Str(t["slug"]) == Str(r["otherwise"])) is not { } other

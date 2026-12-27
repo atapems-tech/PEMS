@@ -114,7 +114,7 @@ public sealed partial class PageRenderer
         var record = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var (name, node) in values)
         {
-            var text = node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : node?.ToJsonString();
+            var text = Str(node) ?? node?.ToJsonString();
             record[name] = string.IsNullOrEmpty(text) ? null
                 : text is "true" or "True" ? true : text is "false" or "False" ? false
                 : double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d : text;

@@ -184,8 +184,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         if (parameters?["steps"] is not JsonArray steps || steps.Count == 0) { errors.Required("/steps", "steps is a list of at least one step."); return; }
         if (steps.Count > MaxSteps) errors.Add(new("/steps", "too-many", "Def_Err_Range", $"An action has at most {MaxSteps} steps."));
         if (parameters[Failure] is { } failure) DataSourceDefinitionKind.CheckLabel(failure, "/" + Failure, errors);
-        if (parameters["transaction"] is { } t && !(t is JsonValue tv && tv.TryGetValue<bool>(out _)))
-            errors.WrongType("/transaction", "transaction is true or false.");
+        errors.Expect(parameters["transaction"], IsYesNo, "/transaction", "transaction is true or false.");
 
         var handlers = Handlers();
         // step name -> the before./after. keys it returns, null = not checked
@@ -212,9 +211,8 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
                 foreach (var (target, source) in values) CheckSource($"{at}/values/{target}", Str(source) ?? "", earlier, errors);
             else if (step["values"] is not null) errors.WrongType($"{at}/values", "values is an object.");
             if (step["when"] is { } when) CheckWhen($"{at}/when", when, errors);
-            if (step[AfterRefusal] is { } keptFlag && !(keptFlag is JsonValue kv && kv.TryGetValue<bool>(out _)))
-                errors.WrongType($"{at}/{AfterRefusal}",
-                    "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone.");
+            errors.Expect(step[AfterRefusal], IsYesNo, $"{at}/{AfterRefusal}",
+                "afterRefusal is true or false: the step runs only when a later step refuses, after everything else was undone.");
 
             if (step["as"] is { } alias)
             {

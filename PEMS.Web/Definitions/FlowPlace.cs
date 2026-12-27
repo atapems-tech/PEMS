@@ -28,7 +28,7 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject beside) { errors.WrongType(at, "beside is an object: { flow, status }."); return; }
-        KindChecks.UnknownProperties(beside, at, Inputs, errors);
+        errors.ExpectOnly(beside, Inputs, at);
         if (!RecordSql.IsModelKey(Str(beside["flow"]), out _, out _))
             errors.Required(at + "/flow", "flow is the address (module.flow) of the flow beside the record.");
         if (beside["status"] is { } status && !(status is JsonArray { Count: > 0 } list && list.All(s => IsSlug(s))))

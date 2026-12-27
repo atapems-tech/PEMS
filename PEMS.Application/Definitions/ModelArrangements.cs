@@ -105,7 +105,7 @@ public static class ModelArrangements
             if ((entry["title"] ?? (entry["create"] as JsonObject)?["title"]) is not JsonObject title)
                 throw new FormatException("title is required as a text in fa and en.");
             var description = entry.ContainsKey("description") ? entry["description"] : title;
-            var version = entry["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
+            var version = WholeNumber(entry["version"]) ?? 1;
             return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at),
                 .. Actions(title)];
         }

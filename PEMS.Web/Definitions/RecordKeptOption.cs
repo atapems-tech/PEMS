@@ -20,7 +20,7 @@ public static class RecordKeptOption
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Key] is not { } node) return;
-        if (Known.Fit(node) is not { } keep || Param(keep) is null || !KindChecks.IsText(keep["suffix"])
+        if (Known.Fit(node) is not { } keep || Param(keep) is null || !IsInBoth(keep["suffix"])
             || !IsModelName(keep["model"]) || !RecordSql.IsName(Str(keep["field"])))
             errors.WrongType("/" + Key, "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose "
                 + "value stays among the options.");

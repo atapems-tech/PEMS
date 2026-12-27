@@ -66,7 +66,7 @@ public static partial class SlugWorkflowShape
     public static IReadOnlyList<DefinitionFieldError> Validate(JsonObject root)
     {
         var errors = new List<DefinitionFieldError>();
-        KindChecks.UnknownProperties(root, "", Root, errors);
+        errors.ExpectOnly(root, Root, "");
         if (!IsSlug(root["slug"]))
             errors.Add(new("/slug", "slug", "Def_Err_Type",
                 "slug is the workflow's slug: lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
@@ -143,7 +143,7 @@ public static partial class SlugWorkflowShape
     private static void CheckStatus(JsonObject s, string at, Found found, List<DefinitionFieldError> errors)
     {
         var slug = Str(s["slug"]) ?? "";
-        KindChecks.UnknownProperties(s, at, Status, errors);
+        errors.ExpectOnly(s, Status, at);
         Named(s, at, "statuses", found.Statuses, errors);
         if (s["enter"] is { } enter) Effects(enter, at + "/enter", errors);
         Flags(s, at, errors, "initial", "final", "retired", "aside");
@@ -172,7 +172,7 @@ public static partial class SlugWorkflowShape
 
     private static void CheckTransition(JsonObject t, string at, Found found, List<DefinitionFieldError> errors)
     {
-        KindChecks.UnknownProperties(t, at, Transition, errors);
+        errors.ExpectOnly(t, Transition, at);
         Named(t, at, "transitions", found.Transitions, errors);
         var from = t["from"] as JsonArray ?? [];
         if (from.Count == 0) errors.Required(at + "/from", "from lists the statuses the transition leaves (one or more).");
@@ -223,7 +223,7 @@ public static partial class SlugWorkflowShape
     private static void Owner(JsonNode node, string at, string status, List<(string Status, string Step, string At)> skips, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject r) { errors.WrongType(at, "responsible is an object: { kind, level or field, skip }."); return; }
-        KindChecks.UnknownProperties(r, at, Responsible, errors);
+        errors.ExpectOnly(r, Responsible, at);
         var kind = Str(r["kind"]);
         if (kind is null || !ResponsibleKinds.Contains(kind))
             errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ResponsibleKinds) + "."));
@@ -289,7 +289,7 @@ public static partial class SlugWorkflowShape
             errors.Add(new(at + "/slug", "slug", "Def_Err_Type",
                 "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
         else if (!seen.Add(slug!)) errors.Duplicate(at + "/slug", $"Two {what} of the workflow have the slug '{slug}'.", "Def_Err_Type");
-        if (!KindChecks.IsText(item["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
+        if (!IsInBoth(item["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
     }
 
     private static void Roles(JsonNode? node, string at, List<DefinitionFieldError> errors)

@@ -21,7 +21,7 @@ public sealed class ModuleContents
         if (payload["contents"] is not JsonObject contents) return;
         foreach (var (list, kind) in Lists)
             foreach (var item in contents[list] as JsonArray ?? [])
-                if (item is JsonValue value && value.TryGetValue<string>(out var key)) _listed.TryAdd((kind, key), module);
+                if (Str(item) is { } key) _listed.TryAdd((kind, key), module);
     }
 
     /// <summary>The module of a container.</summary>

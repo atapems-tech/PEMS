@@ -42,8 +42,7 @@ public static class OptionInputs
     {
         if (parameters?["first"] is not { } node) return;
         if (node is not JsonArray list || list.Count is 0 or > MaxFirst
-            || list.Any(o => o is not JsonObject option || option.Count != 2 || option["value"] is not JsonValue value
-                || !value.TryGetValue<string>(out var text) || text.Length > 200 || !KindChecks.IsText(option["label"])))
+            || list.Any(o => o is not JsonObject option || option.Count != 2 || Str(option["value"]) is not { } text || text.Length > 200 || !IsInBoth(option["label"])))
             errors.WrongType("/first", $"first is a list of 1 to {MaxFirst} options {{ value (a text, may be empty), label (a text in fa and en) }}, put "
                 + "before the rows.");
         else if (list.Select(o => Str(o!["value"])).Distinct(StringComparer.Ordinal).Count() != list.Count)

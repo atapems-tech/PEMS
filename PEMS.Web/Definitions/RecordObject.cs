@@ -77,7 +77,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                 if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(Str(list["linkedFrom"]))
                     || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
                     || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit
-                        && !(limit is JsonValue lv && lv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxListRows))
+                        && WholeNumber(limit) is not (>= 1 and <= MaxListRows))
                 { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
             }

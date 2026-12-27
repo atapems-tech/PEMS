@@ -40,8 +40,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         RowsInBatches.Check(parameters, errors);
         if (RowsInBatches.Asked(parameters) && (parameters["texts"] as JsonObject ?? []).Any(t => t.Value?["limit"] is not null))
             errors.Add(new("/texts", "overlap", "Def_Err_Type", "With all a text is made of every row; leave its limit out."));
-        if (parameters["optional"] is { } optional && !(optional is JsonValue o && o.TryGetValue<bool>(out _)))
-            errors.WrongType("/optional", "optional is true or false.");
+        errors.Expect(parameters["optional"], IsYesNo, "/optional", "optional is true or false.");
         var names = new HashSet<string>(StringComparer.Ordinal) { "count" };
         foreach (var section in new[] { "first", "counts", "texts" })
         {
@@ -57,7 +56,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
                 if (section == "texts" && value is JsonObject composed)
                 {
                     if (composed["where"] is { } where) Condition(where, at + "/where", errors);
-                    if (composed["limit"] is { } limit && !(limit is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows))
+                    if (composed["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxRows))
                         errors.Add(new(at + "/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
                     if (composed["more"] is { } more && (Str(more) is not { Length: > 0 } || composed["limit"] is null))
                         errors.WrongType(at + "/more", "more is the text after a list that limit cut.");
@@ -93,14 +92,14 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6
             || text.StartsWith("literal:", StringComparison.Ordinal)))))
             errors.WrongType("/args", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's.");
-        if (parameters["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most))
+        if (parameters["maxRows"] is { } max && !(WholeNumber(max) is { } number && number >= 1 && number <= most))
             errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {most}."));
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return Optional(invocation.Parameters) || Str(invocation.Parameters?["source"]) is not { } source
+        return On(invocation.Parameters?["optional"]) || Str(invocation.Parameters?["source"]) is not { } source
             || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>()
                 .AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
@@ -112,7 +111,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         var p = invocation.Parameters!;
         if (p[RowsOfLines.Parameter] is JsonObject lines) return (RowsOfLines.Read(lines, invocation.Values), null);
         if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) return ([], null);
-        var maxRows = p["maxRows"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
+        var maxRows = WholeNumber(p["maxRows"]) ?? defaultRows;
         return await GuardedAsync(() => RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), Str(p["source"])!, filters, maxRows,
             invocation.Culture, invocation.Roles, invocation.UserName, ct));
     }
@@ -126,8 +125,6 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message),
             ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند؛ شاید درخواست ردیف‌های زیادی می‌خواهد.")))); }
     }
-
-    private static bool Optional(JsonObject? parameters) => parameters?["optional"] is JsonValue o && o.TryGetValue<bool>(out var optional) && optional;
 
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
 
@@ -159,7 +156,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
         {
             var kept = Kept(Str(text?["where"]));
-            var shown = text?["limit"] is JsonValue v && v.TryGetValue<int>(out var limit) ? kept.Take(limit).ToList() : kept;
+            var shown = WholeNumber(text?["limit"]) is { } limit ? kept.Take(limit).ToList() : kept;
             returned[name] = string.Join(Separator(text), shown.Select(row => Fill(Str(text?["row"]) ?? "", row)))
                 + (shown.Count < kept.Count ? (Str(text?["more"]) ?? "")
                     .Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
@@ -187,7 +184,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         Dictionary<string, string?>? returned = null;
         await foreach (var (rows, refused) in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, DefaultRows, ct))
         {
-            if (refused is not null && !Optional(p)) return refused;
+            if (refused is not null && !On(p["optional"])) return refused;
             var part = Returned(p, rows, invocation.Values);
             returned = returned is null ? part : Together(p, returned, part);
         }

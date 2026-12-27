@@ -60,7 +60,7 @@ public sealed record AdoptedValues(string Column, IReadOnlyDictionary<string, st
         => node is JsonObject o && Str(o["column"]) is { } column && o["child"] is null   // { child, ... column } is a side row, not a value map
             ? new AdoptedValues(column, (o["values"] as JsonObject ?? []).Where(p => Str(p.Value) is not null)
                 .ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal))
-                { Empty = o["empty"] is JsonValue none && none.TryGetValue<string>(out var text) ? text : null }
+                { Empty = Str(o["empty"]) }
             : null;
 
     /// <summary>The value stored for <paramref name="value"/>: the listed stored value of a slug, <see cref="Empty"/> for none, anything else as

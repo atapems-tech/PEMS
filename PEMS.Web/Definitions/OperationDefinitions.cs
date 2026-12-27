@@ -32,12 +32,12 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
 
-    /// <summary>The upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
-    internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
-    {
-        ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv,
-        ["pdf"] = UploadProfile.Pdf, ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
-    };
+    /// <summary>The upload profiles an operation file argument may name: those of <c>file.upload</c> and two of the administration.</summary>
+    internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles
+        = new Dictionary<string, UploadProfile>(FileUploadAction.Profiles, StringComparer.Ordinal)
+        {
+            ["licenceFile"] = UploadProfile.LicenceFile, ["migrationPackage"] = UploadProfile.MigrationPackage
+        };
 
     private static readonly HashSet<string> ContextNames = new(StringComparer.OrdinalIgnoreCase) { "employeeId", "roles", "userName", "culture", "ip",
         "userAgent", "userId", "disciplineId" };

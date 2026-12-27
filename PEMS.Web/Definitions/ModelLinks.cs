@@ -41,7 +41,7 @@ public static class ModelLinks
             { errors.WrongType(at, "A palette is a list of at most 20 actions: { url, icon, title, permission }."); return; }
         foreach (var (action, here) in errors.EachObject(list, at, "An action is { url, icon, title, permission }."))
         {
-            KindChecks.UnknownProperties(action, here, CatalogInputs.Of("model.palette.action"), errors);
+            errors.ExpectOnly(action, CatalogInputs.Of("model.palette.action"), here);
             errors.ExpectLink(action, here);
             if (action["permission"] is { } permission
                 && !System.Text.RegularExpressions.Regex.IsMatch(Str(permission)
@@ -86,7 +86,7 @@ public static class ModelLinks
             foreach (var entry in entries)
             {
                 if (entry is not JsonObject e) { errors.WrongType(here, "An entry is { address | model, id, when }."); continue; }
-                KindChecks.UnknownProperties(e, here, CatalogInputs.Of("module.documentTarget"), errors);
+                errors.ExpectOnly(e, CatalogInputs.Of("module.documentTarget"), here);
                 var hasAddress = e["address"] is not null;
                 if (hasAddress == (e["model"] is not null)) errors.Required(here, "An entry names an address or a model, not both.");
                 else if (hasAddress && (!IsAddress(e["address"]) || (Str(e["address"]) ?? "").Split("{id}").Length != 2))

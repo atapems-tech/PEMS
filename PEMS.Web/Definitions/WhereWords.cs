@@ -41,8 +41,7 @@ public static class WhereWords
     /// name.</summary>
     public static (string Name, bool Optional)? ParamOf(JsonNode? node)
     {
-        if (node is not JsonValue v || v.GetValueKind() != JsonValueKind.String || (string)v! is not { } s
-            || !s.StartsWith(ParamPrefix, StringComparison.Ordinal)) return null;
+        if (Str(node) is not { } s || !s.StartsWith(ParamPrefix, StringComparison.Ordinal)) return null;
         var name = s[ParamPrefix.Length..];
         var optional = name.EndsWith(OptionalParamSuffix, StringComparison.Ordinal);
         if (optional) name = name[..^OptionalParamSuffix.Length];

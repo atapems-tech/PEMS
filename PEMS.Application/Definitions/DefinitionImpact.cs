@@ -94,11 +94,11 @@ public static class DefinitionCompatibility
                 if (oldKind != newKind)
                     items.Add(new ImpactItem("warning", $"/fields/{name}/kind",
                         $"The type changed from '{oldKind}' to '{newKind}'; stored values may not fit."));
-                if (IsTrue(now["required"]) && !IsTrue(old["required"]))
+                if (On(now["required"]) && !On(old["required"]))
                     items.Add(new ImpactItem("warning", $"/fields/{name}/required", "The field became required; older records may be empty."));
             }
             foreach (var (name, added) in after.Where(a => !before.ContainsKey(a.Key)))
-                if (IsTrue(added["required"])) items.Add(new ImpactItem("warning", $"/fields/{name}", "A new required field; existing records have no value."));
+                if (On(added["required"])) items.Add(new ImpactItem("warning", $"/fields/{name}", "A new required field; existing records have no value."));
         }
         else
         {
@@ -120,7 +120,7 @@ public static class DefinitionCompatibility
             var mapped = (adopt?["columns"] as JsonObject)?.ContainsKey(slug) == true;
             if (!before.TryGetValue(slug, out var old))
             {
-                if (adopt is not null && !mapped && !IsTrue(adopt["write"]))
+                if (adopt is not null && !mapped && !On(adopt["write"]))
                     yield return new("warning", $"/fields/{slug}", $"'{slug}' gets a column of its own in a table this model only reads, "
                         + "so nothing fills it.", $"«{slug}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند.");
                 continue;
@@ -144,8 +144,6 @@ public static class DefinitionCompatibility
             yield return new("warning", $"/fields/{slug}/type", $"{en} {then}", $"{fa} {thenFa}");
         }
     }
-
-    private static bool IsTrue(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
     private static Dictionary<string, JsonObject> ByName(JsonArray fields, string property = "name")
     {

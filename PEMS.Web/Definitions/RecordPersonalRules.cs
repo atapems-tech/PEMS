@@ -34,7 +34,7 @@ public static class RecordPersonalRules
             errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
-        KindChecks.UnknownProperties(rules, at + "/rules", Properties, errors);
+        errors.ExpectOnly(rules, Properties, at + "/rules");
         if (!Slug.IsValid(Str(rules["owner"]))) errors.Required(at + "/rules/owner", "owner is the field of a rule that holds the user id of its owner.");
         if (rules["order"] is { } order && !Slug.IsValid(Str(order))) errors.InvalidName(at + "/rules/order", "order is a field of a rule.");
         if (rules["to"] is null) errors.Required(at + "/rules/to", "to names whose rules run (the targets of a notify effect).");

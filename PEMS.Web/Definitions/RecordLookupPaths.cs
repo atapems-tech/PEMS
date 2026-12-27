@@ -37,7 +37,7 @@ public static class RecordLookupPaths
 
     private static bool IsShape(JsonNode node)
         => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own)
-            && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _))
+            && (o[Own] is null || IsYesNo(o[Own]))
             && (o["separator"] is null || Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
 
     /// <summary>The check of <c>path</c> on one lookup of a record grid.</summary>
