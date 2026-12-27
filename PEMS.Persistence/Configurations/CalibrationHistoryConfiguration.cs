@@ -7,8 +7,5 @@ public sealed class CalibrationHistoryConfiguration() : Mapping<CalibrationHisto
 {
     builder.Restrict(x => x.Instrument);
 
-    builder.HasOne(x => x.Technician)
-        .WithMany()
-        .HasForeignKey(x => x.TechnicianEmployeeId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.Technician, x => x.TechnicianEmployeeId);
 });

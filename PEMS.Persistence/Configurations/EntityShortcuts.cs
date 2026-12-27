@@ -19,6 +19,14 @@ internal static class EntityShortcuts
         return entity;
     }
 
+    /// <summary>As <see cref="Restrict"/>, for a reference whose foreign key has another name.</summary>
+    public static EntityTypeBuilder<T> RestrictBy<T, TOwner>(this EntityTypeBuilder<T> entity, Expression<Func<T, TOwner?>> reference,
+        Expression<Func<T, object?>> key) where T : class where TOwner : class
+    {
+        entity.HasOne(reference).WithMany().HasForeignKey(key).OnDelete(DeleteBehavior.Restrict);
+        return entity;
+    }
+
     /// <summary>The reference to the row whose collection holds this one, as <see cref="Restrict"/>: that row is not deleted while this one is there.</summary>
     public static EntityTypeBuilder<T> RowOf<T, TOwner>(this EntityTypeBuilder<T> entity, Expression<Func<T, TOwner?>> owner,
         Expression<Func<TOwner, IEnumerable<T>?>> rows) where T : class where TOwner : class
