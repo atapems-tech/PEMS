@@ -23,8 +23,8 @@
       {
         "slug": "employee",
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "کارمند یافت نشد.", "en": "Employee not found." } }

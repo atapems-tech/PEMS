@@ -26,7 +26,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "strategy", "type": "lookup", "title": { "en": "Strategy", "fa": "استراتژی" }, "target": "maintenance.strategy", "required": true },
       { "slug": "decision", "type": "lookup", "title": { "en": "RCM decision", "fa": "تصمیم RCM" }, "target": "reliability.rcm-decision" },
       {
@@ -163,7 +163,7 @@
             ],
             "sort": ["-generated-date"],
             "lookups": [
-              { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
+              { "name": "equipmentTagNumber", "field": "equipment", "label": "tag-number" },
               {
                 "name": "maintenanceStrategyType",
                 "field": "strategy",

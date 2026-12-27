@@ -133,7 +133,7 @@ public static class RecordReminders
     /// <summary>Whether <paramref name="name"/> names somebody a reminder can go to: a user or number field, a lookup to a user or an employee, or a field of the row a lookup to a model points to.</summary>
     private static bool IsPerson(RecordType type, string name) => name.Split('.') is [var lookup, var there]
         ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) && RecordSql.IsName(there)
-        : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup" && RecordEntityLookups.EntityName(f.Target) is EmployeeEntity or "ApplicationUser");
+        : type.Field(name) is { } f && (f.Type is "user" or "number" || f.Type == "lookup" && OldTargets.TableOf(f.Target) is EmployeeEntity or "ApplicationUser");
 
     private const string EmployeeEntity = "Employee";
 
@@ -324,7 +324,7 @@ public static class RecordReminders
             var field = to.Split('.') is [var lookup, var there]
                 ? type.Field(lookup)?.Target is { } key && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } target ? target.Field(there) : null
                 : type.Field(to);
-            if (field?.Type != "lookup" || RecordEntityLookups.EntityName(field.Target) != EmployeeEntity) continue;
+            if (field?.Type != "lookup" || OldTargets.TableOf(field.Target) != EmployeeEntity) continue;
             var employees = rows.Select(r => RecordLookups.Id(r.GetValueOrDefault(to))).OfType<int>().Distinct().ToList();
             var users = (await db.Users.AsNoTracking().Where(u => u.IsActive && u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)).Select(u => new { u.Id, Employee = u.EmployeeId!.Value }).ToListAsync(ct))
                 .GroupBy(u => u.Employee).ToDictionary(g => g.Key, g => (IReadOnlyList<int>)g.Select(u => u.Id).ToList());

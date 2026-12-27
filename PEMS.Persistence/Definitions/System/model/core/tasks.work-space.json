@@ -29,8 +29,8 @@
         "slug": "owner-department",
         "type": "lookup",
         "title": { "fa": "واحد مالک", "en": "Owner department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "واحد نامعتبر است.", "en": "Invalid department." } }
       }
@@ -173,7 +173,7 @@
               ]
             },
             "sort": ["key"],
-            "lookups": { "ownerDepartment": "owner-department.Name" },
+            "lookups": { "ownerDepartment": "owner-department.name" },
             "counts": [
               {
                 "name": "openItems",
@@ -235,7 +235,7 @@
           "permission": "tasks.work-space.write",
           "fields": ["key", "name", "owner-department", "is-active"],
           "sort": ["key"],
-          "lookups": { "department": "owner-department.Name" },
+          "lookups": { "department": "owner-department.name" },
           "counts": [
             { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true },
             {
@@ -874,7 +874,7 @@
               "spaceKey": "work-space.{key}",
               "typeName": "type.{name}",
               "statusName": "work-item-status.{name}",
-              "assigneeName": "assigned-to.{FirstName} {LastName}",
+              "assigneeName": "assigned-to.{first-name} {last-name}",
               "sprintName": "sprint.{name}"
             },
             "computed": [
@@ -1036,7 +1036,7 @@
               "$or": [{ "sprint.status": "active" }, { "notExists": { "model": "tasks.sprint", "match": { "work-space": "work-space" }, "where": { "status": "active" } } }]
             },
             "lookups": [
-              { "name": "assigneeName", "field": "assigned-to", "label": "{FirstName} {LastName}" },
+              { "name": "assigneeName", "field": "assigned-to", "label": "{first-name} {last-name}" },
               { "name": "statusName", "field": "work-item-status", "label": "{name}", "columns": { "statusCategory": "category" } }
             ],
             "counts": [

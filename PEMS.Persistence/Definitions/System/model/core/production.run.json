@@ -40,17 +40,17 @@
       { "slug": "start-date", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-date", "type": "datetime", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "status", "type": "status" },
-      { "slug": "work-center", "type": "lookup", "target": "entity:ProductionWorkCenter", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "work-center", "type": "lookup", "target": "production.work-center", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       {
         "slug": "operator",
         "type": "lookup",
         "title": { "fa": "اپراتور", "en": "Operator" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
-      { "slug": "shift", "type": "lookup", "target": "entity:ShiftDefinition", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "shift", "type": "lookup", "target": "production.shift", "targetLabel": "name", "labelWith": "model" },
       { "slug": "notes", "maxLength": 1000, "multiline": true },
       { "slug": "hold-reason", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 },
       { "slug": "cancellation-reason", "maxLength": 1000 }
@@ -593,10 +593,10 @@
         "lookups": [
           { "name": "orderNumber", "field": "order", "label": "order-number" },
           { "name": "statusName", "field": "status" },
-          { "name": "workCenterCode", "field": "work-center", "label": "Code" },
-          { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-          { "name": "operatorName", "field": "operator", "label": "{FirstName} {LastName}" },
-          { "name": "shiftName", "field": "shift", "label": "Name" }
+          { "name": "workCenterCode", "field": "work-center", "label": "code" },
+          { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+          { "name": "operatorName", "field": "operator", "label": "{first-name} {last-name}" },
+          { "name": "shiftName", "field": "shift", "label": "name" }
         ],
         "counts": [
           { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },

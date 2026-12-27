@@ -223,7 +223,7 @@
         "recordType": "ai.file",
         "fields": ["id", "file-name", "project", "ai-status", "ai-error", "intake-stage", "routed-module"],
         "where": { "$all": [{ "id": "param:id" }, { "intake-stage": { "null": false } }] },
-        "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }]
+        "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }]
       },
       "intake-classification": {
         "title": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },

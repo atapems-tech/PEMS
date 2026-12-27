@@ -21,13 +21,14 @@
     "fields": [
       { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
-      { "slug": "employee-id", "type": "number" }
+      { "slug": "employee-id", "type": "lookup", "target": "organization.employee" }
     ],
     "access": {
       "everyone": ["read"],
       "derived": "none",
       "fixed": {
         "read": ["SystemAdmin"],
+        "labels": ["user-name", "full-name", "employee-id"],
         "owns": [
           "AspNetUserClaims",
           "AspNetUserLogins",

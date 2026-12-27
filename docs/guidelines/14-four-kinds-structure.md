@@ -565,9 +565,11 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
   `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
   (`ModelDerivedOff`). **`"transition"`** turns off the derived step action `m.x.transition` (and `POST /api/m/x/{id}/{transition}`) and the step buttons of the derived detail page, so the
   flow moves only through the model's own actions with their writes and checks (moc.change).
-- **A field's `"labelWith": "model"`**, on a lookup to a platform entity with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the model's read right
-  instead of the entity's (`ModelLabelWith`; `entity-options` takes `model` and `field` for it).
-- **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup to a model or an entity: `MOC-{field:project.id}-{seq:4}` counts per project.
+- **A lookup names a model**: `"target": "organization.employee"`, and `targetLabel` a field of it, a template (`"{first-name} {last-name}"`) or a field one lookup further (`{employee-id.job-title}`);
+  without `targetLabel` the title of the target. A definition never names a table or its columns; one of an earlier version is read as the model over that table (`OldTargets.cs`, `old-targets.json`).
+- **A field's `"labelWith": "model"`**, on a lookup with `targetLabel`: that one label and the derived choices `m.x.f.options` are read with the read right of the model that has the field, not of the
+  target (`ModelLabelWith`). A target with fixed access gives only the fields it lists in `access.fixed.labels`. A count takes `"labelAccess": "grid"` for the looked-up fields in its `text`.
+- **Numbering `{field:x.id}`**: the id of the looked-up row (the lookup's own value), for a lookup: `MOC-{field:project.id}-{seq:4}` counts per project.
 - **`search.project`** (a lookup or number field the search's project narrows by) and **`search.subLabel` as a list** of up to 5 fields (joined by ` — `, a choice or status by its title).
 - **A record-aggregate measure's `where`** (and any record `where`) takes the operator form of the entity grammar: `{ "status": { "notIn": ["closed", "rejected"] } }`.
 - **A record grid's `as`**: `{ "mocNumber": "moc-number", "mocId": "id" }` copies a field, `id` or a lookup name to a second column name; sort and filters may use the second name.

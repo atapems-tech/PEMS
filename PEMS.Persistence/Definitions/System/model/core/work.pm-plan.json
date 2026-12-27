@@ -42,19 +42,19 @@
         "slug": "plan-number",
         "title": { "fa": "شماره برنامه", "en": "Plan number" },
         "maxLength": 50,
-        "numbering": "PM-{field:equipment.TagNumber}-{counter:MaintenancePlan:{field:equipment.TagNumber}:3}"
+        "numbering": "PM-{field:equipment.tag-number}-{counter:MaintenancePlan:{field:equipment.tag-number}:3}"
       },
       { "slug": "title", "required": true, "maxLength": 200 },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
       { "slug": "strategy-assignment", "type": "lookup", "title": { "fa": "تخصیص استراتژی", "en": "Strategy assignment" }, "target": "maintenance.strategy-assignment" },
       {
         "slug": "job-plan",
         "type": "lookup",
-        "target": "entity:JobPlan",
-        "targetLabel": "JobPlanNumber",
+        "target": "work.job-plan",
+        "targetLabel": "job-plan-number",
         "labelWith": "model",
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.", "en": "The job plan was not found or is inactive." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "دستورالعمل اجرا یافت نشد یا غیرفعال است.", "en": "The job plan was not found or is inactive." } }
       },
       {
         "slug": "trigger-type",
@@ -165,7 +165,7 @@
           "where": { "is-active": true },
           "sort": ["next-due-date"],
           "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentName": "Name" } },
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentName": "name" } },
             { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" }
           ],
           "counts": [
@@ -233,7 +233,7 @@
           "allRows": true,
           "sort": ["plan-number"],
           "lookups": [
-            { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "planVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" },
             { "name": "assignmentStatus", "field": "strategy-assignment", "label": "status", "labelAccess": "grid", "columns": { "currentStrategy": "strategy" } }
           ],

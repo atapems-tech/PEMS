@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "request-number", "title": { "en": "Request number", "fa": "شماره درخواست" } },
       { "slug": "status" },
-      { "slug": "requester", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "requester", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "reason", "title": { "en": "Reason", "fa": "علت" } },
       { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],
@@ -47,7 +47,7 @@
           "where": { "is-active": true, "status": "OrgResolution" },
           "sort": ["submitted-date"],
           "as": { "requestId": "id", "requestNumber": "request-number", "submittedDate": "submitted-date" },
-          "lookups": { "requesterName": "requester.{FirstName} {LastName}" },
+          "lookups": { "requesterName": "requester.{first-name} {last-name}" },
           "computed": [{ "name": "module", "expression": "'PartCatalogue'" }]
         }
       },

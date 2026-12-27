@@ -66,7 +66,7 @@
             "isActive": "is-active",
             "jobPlanId": "id"
           },
-          "lookups": { "equipmentClass": "equipment-class.Name" },
+          "lookups": { "equipmentClass": "equipment-class.name" },
           "permission": "JobPlan.View"
         }
       }

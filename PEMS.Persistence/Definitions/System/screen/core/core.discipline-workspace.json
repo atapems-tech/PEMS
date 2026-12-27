@@ -206,7 +206,7 @@
             "$or": [{ "discipline": "param:id" }, { "exists": { "model": "organization.discipline", "match": { "code": "discipline-code" }, "where": { "id": "param:id" } } }]
           },
           "sort": ["id"],
-          "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name", "labelAccess": "grid" }],
+          "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name", "labelAccess": "grid" }],
           "as": { "vdrItemId": "id", "documentNumber": "document-number", "vendor": "vendorName", "status": "workflow-status" }
         }
       }

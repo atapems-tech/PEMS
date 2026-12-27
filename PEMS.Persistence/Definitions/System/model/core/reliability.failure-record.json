@@ -20,13 +20,13 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       {
         "slug": "work-order",
         "type": "lookup",
         "title": { "en": "Work order", "fa": "دستورکار" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
+        "target": "work.work-order",
+        "targetLabel": "work-order-number",
         "labelWith": "model"
       },
       { "slug": "failure-date", "type": "datetime", "title": { "en": "Failure date", "fa": "تاریخ خرابی" }, "required": true },
@@ -471,7 +471,7 @@
             "fields": ["id", { "name": "job-plan", "hidden": true }, { "name": "equipment", "hidden": true }],
             "where": { "is-active": true, "equipment": { "null": false } },
             "sort": ["id"],
-            "lookups": [{ "name": "jobPlanTitle", "field": "job-plan", "label": "Title", "columns": { "permitRequired": "PermitRequired", "lotoRequired": "LOTORequired" } }],
+            "lookups": [{ "name": "jobPlanTitle", "field": "job-plan", "label": "title", "columns": { "permitRequired": "permit-required", "lotoRequired": "loto-required" } }],
             "as": { "equipmentId": "equipment" }
           }
         }
@@ -1426,10 +1426,10 @@
         "where": { "is-active": true },
         "sort": ["failure-date"],
         "lookups": [
-          { "name": "tagNumber", "field": "equipment", "label": "TagNumber", "columns": { "equipmentType": "EquipmentType", "equipmentClassId": "EquipmentClassId" } },
+          { "name": "tagNumber", "field": "equipment", "label": "tag-number", "columns": { "equipmentType": "equipment-type", "equipmentClassId": "equipment-class" } },
           { "name": "modeName", "field": "mode", "label": "name", "columns": { "modeCode": "code" }, "permission": "Reliability.View" },
           { "name": "causeName", "field": "cause", "label": "name", "permission": "Reliability.View" },
-          { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "columns": { "workStart": "StartDate", "workEnd": "CompletionDate" } }
+          { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "columns": { "workStart": "start-date", "workEnd": "completion-date" } }
         ],
         "as": {
           "failureRecordId": "id",
@@ -1897,7 +1897,7 @@
           "permission": "Reliability.View",
           "as": { "equipmentId": "equipment", "dueDate": "due-date", "completionDate": "completion-date", "workOrderId": "id" },
           "where": { "maintenance-plan": { "null": false } },
-          "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "EquipmentClassId", "labelAccess": "grid" }]
+          "lookups": [{ "name": "equipmentClassId", "field": "equipment", "label": "equipment-class", "labelAccess": "grid" }]
         }
       },
       "pm-work-states": {

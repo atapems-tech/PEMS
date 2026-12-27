@@ -26,8 +26,8 @@ public static class RecordLookupTree
         return (type with { Fields = [.. type.Fields.Where(f => f.Name != source.Name), source with { Target = target }] }, over);
     }
 
-    /// <summary>Whether an id of <paramref name="own"/> (what the field points to) is an id of the model <paramref name="target"/>: the same model, or the entity whose table the model adopts.</summary>
+    /// <summary>Whether an id of <paramref name="own"/> (what the field points to) is an id of the model <paramref name="target"/>: the same model, or one over the same table.</summary>
     private static bool SameRows(string? own, string target)
-        => own == target || RecordEntityLookups.EntityName(own) is { } entity && RecordWhere.EntityKeyTable(entity) is { } table && ModelAdoptions.TableOf(target) is { } adopted
-            && string.Equals(table.Table, adopted.Table, StringComparison.OrdinalIgnoreCase) && string.Equals(table.Key, adopted.Columns.GetValueOrDefault("id"), StringComparison.OrdinalIgnoreCase);
+        => own == target || ModelAdoptions.TableOf(own) is { } table && ModelAdoptions.TableOf(target) is { } adopted
+            && string.Equals(table.Table, adopted.Table, StringComparison.OrdinalIgnoreCase) && string.Equals(table.Columns.GetValueOrDefault("id"), adopted.Columns.GetValueOrDefault("id"), StringComparison.OrdinalIgnoreCase);
 }

@@ -26,8 +26,8 @@
         "slug": "work-order",
         "type": "lookup",
         "title": { "en": "Work order", "fa": "دستورکار" },
-        "target": "entity:WorkOrder",
-        "targetLabel": "WorkOrderNumber",
+        "target": "work.work-order",
+        "targetLabel": "work-order-number",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "Work Order انتخاب‌شده یافت نشد." } }
       }
@@ -57,7 +57,7 @@
           "fields": ["code", "name", "work-order"],
           "where": { "is-active": true },
           "sort": ["name"],
-          "lookups": { "workOrderNumber": "work-order.WorkOrderNumber" },
+          "lookups": { "workOrderNumber": "work-order.work-order-number" },
           "counts": [
             { "name": "memberCount", "recordType": "organization.crew-member", "parent": "crew", "where": { "is-active": true } },
             {
@@ -65,7 +65,7 @@
               "recordType": "organization.crew-member",
               "parent": "crew",
               "measure": "list",
-              "text": "{employee.FirstName} {employee.LastName} ({role.Name})",
+              "text": "{employee.first-name} {employee.last-name} ({role.name})",
               "separator": ", ",
               "where": { "is-active": true }
             }
@@ -92,7 +92,7 @@
                 "permission": "WorkOrder.View",
                 "parent": "crew",
                 "measure": "list",
-                "text": "{employee.FirstName} {employee.LastName}",
+                "text": "{employee.first-name} {employee.last-name}",
                 "separator": ", ",
                 "where": { "is-active": true }
               }

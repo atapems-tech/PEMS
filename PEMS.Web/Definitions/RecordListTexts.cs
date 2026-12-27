@@ -17,35 +17,23 @@ public static partial class RecordListTexts
 {
     public const int MaxText = 300;
 
-    [GeneratedRegex(@"\{([a-z][a-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9]*))?)?\}")]
+    [GeneratedRegex(@"\{([a-z][a-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9-]*)(?:\.([A-Za-z][A-Za-z0-9-]*))?)?\}")]
     private static partial Regex Part();
 
     [GeneratedRegex(@"\[([^\[\]]*)\]")]
     private static partial Regex Group();
 
-    /// <summary>The SQL value of a placeholder over the child row: its own column, a property of the entity row its lookup points to, or a property of the row a key property of that one points to.</summary>
+    /// <summary>The SQL value of a placeholder over the child row: its own column, a field of the row its lookup points to, or of the row a lookup of that one points to.</summary>
     private static string? Value(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
     {
         var name = part.Groups[1].Value;
         if (!part.Groups[2].Success) return RecordFields.Of(child, name) is null ? null : RecordSql.Column(child, name);
-        if (child.Field(name) is { Type: "lookup", Target: { } key } && models?.GetValueOrDefault(key) is { } model)   // SCRUM-1082
-        {
-            if (RecordFields.Of(model, part.Groups[2].Value) is null) return null;
-            var value = RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
-            if (!part.Groups[3].Success) return value;
-            // SCRUM-1420: a lookup of that model ({post.team.Name})
-            return RecordEntityLookups.EntityName(model.Field(part.Groups[2].Value)?.Target) is { } pointed ? Of(RecordWhere.EntityKeyTable(pointed), part, value) : null;
-        }
-        var first = RecordGridProvider.EntityLabelOrderSql(child, name, part.Groups[2].Value);
-        if (!part.Groups[3].Success) return first;
-        // a reference of the entity by its name ({buyer.Department.Name})
-        if (first is null) return RelatedSql(child, name, part.Groups[2].Value, part.Groups[3].Value);
-        return RecordEntityLookups.EntityName(child.Field(name)?.Target) is { } entity ? Of(RecordWhere.PointedTable(entity, part.Groups[2].Value), part, first) : null;
+        if (child.Field(name) is not { Type: "lookup", Target: { } key } || models?.GetValueOrDefault(key) is not { } model || RecordFields.Of(model, part.Groups[2].Value) is null) return null;   // SCRUM-1082
+        var value = RecordGridProvider.LabelOrderSql(child, name, model, part.Groups[2].Value, null);
+        if (!part.Groups[3].Success) return value;
+        // SCRUM-1420: a lookup of that model ({post.team.name})
+        return LookupTargets.Sql(model.Field(part.Groups[2].Value)?.Target, part.Groups[3].Value, value);
     }
-
-    /// <summary>The third name of a placeholder: a property of the row of <paramref name="table"/> with the key <paramref name="id"/>.</summary>
-    private static string? Of((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? table, Match part, string id)
-        => table is { } next && next.Columns.TryGetValue(part.Groups[3].Value, out var column) ? $"(SELECT TOP (1) n_s.{column} FROM {next.Table} n_s WHERE n_s.{next.Key} = {id})" : null;
 
     /// <summary>SCRUM-1364: the placeholder as a text, empty for nothing. A date of the child as yyyy-MM-dd; its long texts (no length, or one above 400) whole, everything else in 400 characters.</summary>
     private static string Shown(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
@@ -73,7 +61,7 @@ public static partial class RecordListTexts
             errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
     }
 
-    /// <summary>The first placeholder of <paramref name="text"/> the child cannot give: neither a field of it nor a property of the entity a lookup of it points to. Null when all are known.</summary>
+    /// <summary>The first placeholder of <paramref name="text"/> the child cannot give: neither a field of it nor of the row a lookup of it points to. Null when all are known.</summary>
     public static string? Unknown(RecordType child, string text, IReadOnlyDictionary<string, RecordType>? models = null)
         => Part().Matches(text).FirstOrDefault(m => Value(child, m, models) is null)?.Value;
 
@@ -83,22 +71,15 @@ public static partial class RecordListTexts
             .GroupBy(m => m.Target!, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
     /// <summary>SCRUM-1082: the models of <see cref="Models"/> whose named fields the reader may read.</summary>
-    public static async Task<Dictionary<string, RecordType>> ReadableAsync(IServiceProvider services, RecordType child, string text, IReadOnlyCollection<string> roles, CancellationToken ct)
+    /// <param name="open"><c>labelAccess: "grid"</c> on the count: the texts are read with the right of the source.</param>
+    public static async Task<Dictionary<string, RecordType>> ReadableAsync(IServiceProvider services, RecordType child, string text, bool open, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var found = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         foreach (var (key, fields) in Models(child, text))
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } model && await RecordAccess.CanReadAsync(services, model, roles, ct) && !model.HiddenFrom(roles).Intersect(fields).Any())
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is { } model && !model.HiddenFrom(roles).Intersect(fields).Any()
+                && (open && !model.Fixed || child.Fields.Any(f => ModelLabelWith.Covers(f, model, fields)) || await RecordAccess.CanReadAsync(services, model, roles, ct)))
                 found[key] = model;
         return found;
-    }
-
-    /// <summary>SCRUM-1111: a property of the row a reference of the looked-up entity points to; null when a part is unknown.</summary>
-    private static string? RelatedSql(RecordType child, string lookup, string navigation, string property)
-    {
-        if (child.Field(lookup) is not { Type: "lookup", Target: { } target } || RecordEntityLookups.EntityName(target) is not { } entityName || RecordWhere.EntityKeyTable(entityName) is not { } entity
-            || RecordWhere.EntityReference(entityName, navigation) is not { } reference || RecordWhere.EntityKeyTable(reference.Entity) is not { } related || !related.Columns.TryGetValue(property, out var column)) return null;
-        var own = RecordSql.Column(child, lookup);
-        return $"(SELECT TOP (1) r_s.{column} FROM {entity.Table} e_s INNER JOIN {related.Table} r_s ON r_s.{related.Key} = e_s.{reference.Column} WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(child.Key) + "." : "")}{own})";
     }
 
     /// <summary>The SQL text of one child row: the fixed parts of the template as parameters, each placeholder as the column or the looked-up property, empty for nothing; trimmed. Pure.</summary>

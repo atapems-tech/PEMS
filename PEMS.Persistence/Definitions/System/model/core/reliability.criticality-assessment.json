@@ -44,7 +44,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "framework-version", "title": { "en": "Framework", "fa": "چارچوب" }, "maxLength": 50, "default": "PEMS-CRIT-1.0" },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "assessment-date", "type": "datetime", "title": { "en": "Assessment date", "fa": "تاریخ ارزیابی" } },
@@ -181,7 +181,7 @@
             ],
             "where": { "is-active": true },
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",
@@ -790,7 +790,7 @@
               { "name": "equipment", "hidden": true }
             ],
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",
@@ -827,7 +827,7 @@
               { "name": "equipment", "hidden": true }
             ],
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",

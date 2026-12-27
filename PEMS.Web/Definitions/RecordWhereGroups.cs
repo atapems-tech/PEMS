@@ -43,22 +43,17 @@ public static class RecordWhereGroups
             && (u["levels"] is null || u["levels"] is JsonValue l && l.TryGetValue<int>(out var n) && n is >= 1 and <= MaxLevels);
     }
 
-    private static string? Column(string modelKey, string? slug)
-        => !Slug.IsValid(slug) ? null : ModelAdoptions.TableOf(modelKey) is { } adopted ? adopted.Columns.GetValueOrDefault(slug!) : ModelSql.Name(slug!);
-
-    private static string? IdColumn(string modelKey) => ModelAdoptions.TableOf(modelKey) is { } adopted ? adopted.Columns.GetValueOrDefault("id") : "[id]";
-
     /// <summary>The condition on the users <c>w_u</c> a user column may name: the reader, or with <c>onBehalf</c> those who handed their work to the reader. Null when it is not set up.</summary>
     public static string? UserCondition(JsonObject exists, string userName, Func<object?, string> param)
     {
         if (exists[OnBehalf] is not JsonObject behalf) return $"w_u.[UserName] = {param(userName)}";
-        if (Str(behalf["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, Str(behalf["giver"])) is not { } giver || Column(model, Str(behalf["taker"])) is not { } taker)
+        if (Str(behalf["model"]) is not { } model || !RecordSql.IsModel(model) || LookupTargets.Column(model, Str(behalf["giver"])) is not { } giver || LookupTargets.Column(model, Str(behalf["taker"])) is not { } taker)
             return null;
         var held = "";
         if (Str(behalf["expr"]) is { } text)
         {
             if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;
-            try { held = " AND (" + compiled.ToSql(n => Column(model, n) is { } c ? ("w_d." + c, false) : null, Clock.Now).Item1 + ")"; }
+            try { held = " AND (" + compiled.ToSql(n => LookupTargets.Column(model, n) is { } c ? ("w_d." + c, false) : null, Clock.Now).Item1 + ")"; }
             catch (ExpressionException) { return null; }
         }
         return $"w_u.[Id] IN (SELECT w_d.{giver} FROM {RecordSql.Quoted(model)} w_d WHERE w_d.{taker} IN (SELECT w_t.[Id] FROM [AspNetUsers] w_t WHERE w_t.[UserName] = {param(userName)}){held})";
@@ -70,17 +65,17 @@ public static class RecordWhereGroups
     /// </summary>
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
-        if (Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id)
+        if (Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || LookupTargets.Column(model, Str(under["parent"])) is not { } parent || LookupTargets.IdColumn(model) is not { } id)
             return "1 = 0";
         if (RecordLookups.Id(Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)
         {
-            if (Column(model, Str(under["owner"])) is not { } ownerColumn) return "1 = 0";
+            if (LookupTargets.Column(model, Str(under["owner"])) is not { } ownerColumn) return "1 = 0";
             owner = ownerColumn;
             me = userName is null ? null : param(userName);
         }
-        var active = Column(model, "is-active");
+        var active = LookupTargets.Column(model, "is-active");
         var levels = under["levels"] is JsonValue l && l.TryGetValue<int>(out var n) ? Math.Clamp(n, 1, MaxLevels) : 4;
         var table = RecordSql.Quoted(model);
         var node = param(root);

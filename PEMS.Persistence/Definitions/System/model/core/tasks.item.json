@@ -65,8 +65,8 @@
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 4000 },
       {
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "slug": "assigned-to",
         "title": { "fa": "مسئول", "en": "Assignee" }
@@ -106,8 +106,8 @@
       { "slug": "work-item-status", "type": "lookup", "title": { "fa": "وضعیت", "en": "Status" }, "target": "tasks.status" },
       {
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "slug": "reporter",
         "title": { "fa": "گزارش‌دهنده", "en": "Reporter" }
@@ -349,7 +349,7 @@
           ],
           "sort": ["due-date"],
           "where": { "assigned-by-user": "$userId", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+          "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}", "statusName": "work-item-status.{name}" },
           "computed": [
             { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
             { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
@@ -463,7 +463,7 @@
               { "name": "updated-at", "hidden": true },
               { "name": "description", "hidden": true }
             ],
-            "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{FirstName} {LastName}" },
+            "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{first-name} {last-name}" },
             "computed": [
               { "name": "keyText", "expression": "coalesce(row['item-key'], '#' + text(row.id))" },
               { "name": "spaceText", "expression": "coalesce(row.spaceKey, '@personal')", "texts": { "@personal": { "fa": "شخصی", "en": "Personal" } } },
@@ -604,7 +604,7 @@
             "is-active"
           ],
           "sort": ["due-date"],
-          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}", "statusName": "work-item-status.{name}" },
+          "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}", "statusName": "work-item-status.{name}" },
           "computed": [
             { "name": "statusWord", "expression": "row.status", "texts": "tasks.item.status" },
             { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
@@ -1492,8 +1492,8 @@
               { "name": "typeName", "field": "type", "label": "{name}" },
               { "name": "statusName", "field": "work-item-status", "label": "{name}", "columns": { "statusCat": "category" } },
               { "name": "sprintName", "field": "sprint", "label": "{name}" },
-              { "name": "assigneeName", "field": "assigned-to", "label": "{FirstName} {LastName}" },
-              { "name": "reporterName", "field": "reporter", "label": "{FirstName} {LastName}" }
+              { "name": "assigneeName", "field": "assigned-to", "label": "{first-name} {last-name}" },
+              { "name": "reporterName", "field": "reporter", "label": "{first-name} {last-name}" }
             ],
             "counts": [
               { "name": "watching", "recordType": "tasks.watcher", "parent": "item", "where": { "employee": "$userEmployee" } },
@@ -1615,7 +1615,7 @@
           },
           "task-subtasks": {
             "permission": "Task.View",
-            "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{FirstName} {LastName}" },
+            "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{first-name} {last-name}" },
             "computed": [
               { "name": "keyText", "expression": "coalesce(row['item-key'], '#' + text(row.id))" },
               { "name": "spaceText", "expression": "coalesce(row.spaceKey, '@personal')", "texts": { "@personal": { "fa": "شخصی", "en": "Personal" } } },

@@ -1,15 +1,14 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1350 (ERP round 1, e08): the user's filter and sort of a record grid by a lookup column whose label is a template, by its name:
-//   "lookups": [ { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}" } ]      a filter requestedBy contains "Ali", a sort by requestedBy
+//   "lookups": [ { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}" } ]      a filter requestedBy contains "Ali", a sort by requestedBy
 // It is RecordLabelColumns for the labels that file leaves out. The value compared is the text the column shows (an empty part drops itself and its joining text, as EntityLabel.Format), so every
-// part must be a text of the target. Refused, as before, for a label the reader may not see: a target model whose read right, field right or row access keeps something from the reader, and an
-// entity the lookup field does not label itself (labelWith: model) unless the column is read under the source (labelAccess: grid).
+// part must be a text of the target. Refused, as before, for a label the reader may not see: a target model whose read right, field right or row access keeps something from the reader, unless
+// the lookup field labels itself (labelWith: model) or the column is read under the source (labelAccess: grid).
 public static class RecordLabelTemplates
 {
     private static readonly Regex Part = new(@"\{([^{}]*)\}", RegexOptions.CultureInvariant);
@@ -28,17 +27,8 @@ public static class RecordLabelTemplates
             return null;
         var names = RecordLookups.Names(column.Label);
         var own = RecordSql.Column(type, column.Field);
-        if (RecordEntityLookups.EntityName(targetKey) is { } entity)
-        {
-            if (!RecordLookups.UnderGrid(column.Lookup) && !ModelLabelWith.Covers(lookup, entity, names)) return null;
-            if (RecordWhere.EntityKeyTable(entity) is not { } table || names.Any(n => !table.Columns.ContainsKey(n))) return null;
-            var mapped = services.GetRequiredService<PEMSDbContext>().Model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entity);
-            if (mapped is null || names.Any(n => mapped.FindProperty(n)?.ClrType != typeof(string))) return null;
-            var row = own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." + own : own;
-            return $"(SELECT TOP (1) {Text(column.Label, n => "e_s." + table.Columns[n])} FROM {table.Table} e_s WHERE e_s.{table.Key} = {row})";
-        }
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
-            || await RecordAccess.ReaderAsync(services, model, Str(column.Lookup[RecordAccess.Permission]), roles, ct) is not { RowAccess: null } target
+            || await LookupTargets.SeenAsync(services, lookup, model, column.Lookup, names, roles, ct) is not { RowAccess: null } target
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";
         var read = string.Join(", ", names.Select((n, i) => RecordFields.Shown(target, n, culture) + " AS " + Value(i)));

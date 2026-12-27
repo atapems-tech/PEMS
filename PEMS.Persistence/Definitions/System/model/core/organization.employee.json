@@ -42,20 +42,20 @@
       {
         "slug": "department",
         "type": "lookup",
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true,
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "The department is unknown or inactive.", "fa": "دپارتمان نامعتبر یا غیرفعال است." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "The department is unknown or inactive.", "fa": "دپارتمان نامعتبر یا غیرفعال است." } }
       },
       {
         "slug": "discipline",
         "type": "lookup",
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true,
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "The discipline is unknown or inactive.", "fa": "دیسیپلین نامعتبر یا غیرفعال است." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "The discipline is unknown or inactive.", "fa": "دیسیپلین نامعتبر یا غیرفعال است." } }
       },
       {
         "slug": "legacy-position",
@@ -96,8 +96,8 @@
       {
         "slug": "vendor",
         "type": "lookup",
-        "target": "entity:Vendor",
-        "targetLabel": "Name",
+        "target": "core.vendor",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": { "message": { "en": "The vendor was not found.", "fa": "فروشنده یافت نشد." } },
         "read": ["SystemAdmin", "EngineeringManager"],
@@ -538,7 +538,7 @@
       "fields": ["personnel-code", "first-name", "last-name", "email"],
       "weights": [1, 0.8, 0.8, 0.5],
       "label": "{first-name} {last-name}",
-      "subLabel": ["job-title", "department.Name", "discipline.Name"],
+      "subLabel": ["job-title", "department.name", "discipline.name"],
       "palette": false,
       "pick": true,
       "near": true
@@ -620,7 +620,7 @@
           "vendor": "vendorName",
           "isActive": "is-active"
         },
-        "lookups": { "departmentName": "department.Name", "disciplineName": "discipline.Name", "vendorName": "vendor.Name" },
+        "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
         "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
         "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" }]
       },
@@ -655,7 +655,7 @@
         "where": { "id": "param:id" },
         "limit": 1,
         "as": { "personnelCode": "personnel-code", "position": "job-title", "homeAddress": "home-address" },
-        "lookups": { "departmentName": "department.Name", "disciplineName": "discipline.Name", "vendorName": "vendor.Name" },
+        "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
         "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
         "counts": [
           {

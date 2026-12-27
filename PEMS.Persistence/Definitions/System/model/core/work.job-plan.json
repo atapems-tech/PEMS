@@ -32,7 +32,7 @@
       { "slug": "scope", "title": { "fa": "محدوده", "en": "Scope" }, "multiline": true, "maxLength": 2000 },
       { "precision": 9, "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت تخمینی", "en": "Estimated hours" } },
       { "slug": "safety-requirements", "title": { "fa": "الزامات ایمنی", "en": "Safety requirements" }, "multiline": true, "maxLength": 2000 },
-      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name", "labelWith": "model" },
       { "slug": "permit-required", "type": "bool", "title": { "fa": "نیازمند مجوز کار", "en": "Permit required" }, "default": false },
       { "slug": "loto-required", "type": "bool", "title": { "fa": "نیازمند LOTO", "en": "LOTO required" }, "default": false }
     ],
@@ -90,7 +90,7 @@
             },
             "sort": ["job-plan-number"],
             "where": { "is-active": true },
-            "lookups": { "equipmentClass": "equipment-class.Name" },
+            "lookups": { "equipmentClass": "equipment-class.name" },
             "counts": [
               { "name": "taskCount", "recordType": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
               { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }

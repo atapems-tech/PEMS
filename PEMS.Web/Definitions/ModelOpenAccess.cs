@@ -12,8 +12,8 @@ namespace PEMS.Web.Definitions;
 //       the derived parts (DerivedModelStore) offer none of the listed verbs: no derived delete, export or toggle action (so DELETE /api/m/x/{id} and GET /api/m/x/export are 404), the derived
 //       save and form offer no listed mode (POST or PUT /api/m/x is refused), and the derived list and detail pages show no button for them. Stored definitions are not touched.
 //   a lookup field's "labelWith": "model"   (in fields)
-//       the label of the platform entity the lookup points to (its targetLabel, nothing else) and its derived choices m.x.f.options are read with the model's read right instead of the
-//       entity's, so a reader of the model sees the name of a discipline or project without the right of those tables.
+//       the label of the row the lookup points to (its targetLabel, nothing else) and its derived choices m.x.f.options are read with the model's read right instead of the
+//       target's, so a reader of the model sees the name of a discipline or project without the right of those tables.
 // Nothing here names a module.
 
 /// <summary>SCRUM-1250 (E6): the verbs of a model any signed-in user may use (<c>everyone</c>).</summary>
@@ -152,26 +152,16 @@ public static class ModelLabelWith
     /// <summary>True when the field object asks for it.</summary>
     public static bool Of(JsonObject field) => Str(field[Property]) == Model;
 
-    /// <summary>The definition check of a field: <c>labelWith</c> is <c>model</c>, on a lookup to a platform entity (<c>entity:Name</c>) with its <c>targetLabel</c>.</summary>
+    /// <summary>The definition check of a field: <c>labelWith</c> is <c>model</c>, on a lookup with its <c>targetLabel</c>.</summary>
     public static void Validate(JsonObject field, string at, List<DefinitionFieldError> errors)
-    {
-        if (field[Property] is not { } node) return;
-        if (Str(node) != Model || Str(field["type"]) != "lookup" || RecordEntityLookups.EntityName(Str(field["target"])) is null || Str(field["targetLabel"]) is null)
-            errors.WrongType(at + "/" + Property, "labelWith is model, on a lookup to a platform entity (entity:Name) with its targetLabel: the label and the choices are read with the model's read right.");
-    }
+        => errors.Expect(field[Property], word => Str(word) == Model && Str(field["type"]) == "lookup" && Str(field["targetLabel"]) is not null, at + "/" + Property,
+            "labelWith is model, on a lookup with its targetLabel: the label and the choices are read with the model's read right.");
 
     /// <summary>
-    /// Whether a reader of <paramref name="type"/> may read the <paramref name="label"/> of <paramref name="entityName"/> through the lookup <paramref name="field"/>: the field is a lookup to that entity
-    /// that asks for it, the label is the field's own targetLabel, and the reader may read the model (the caller's gate).
+    /// Whether a reader of the model may read <paramref name="names"/> of the row <paramref name="field"/> points to: the field asks for it and its own targetLabel reads each of them, so a lookup never
+    /// reads more of the target than the model's definition names. A target with a fixed access gives only the fields it names for labels (<c>fixed.labels</c>).
     /// </summary>
-    public static bool Covers(RecordField? field, string entityName, string label)
-        => field is { Type: "lookup", LabelByModel: true } && RecordEntityLookups.EntityName(field.Target) == entityName && field.TargetLabel is { } own && (own == label || RecordLookups.WithoutPaths(own) == label);
-
-    /// <summary>
-    /// SCRUM-1250 (wave 2, P6): the same for a label that reads several properties (a template, or one template per language): covered when each property is one the field's own targetLabel
-    /// reads, so a lookup never reads more of the entity than the model's definition names.
-    /// </summary>
-    public static bool Covers(RecordField? field, string entityName, IReadOnlyList<string> properties)
-        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && RecordEntityLookups.EntityName(field.Target) == entityName
-           && properties.Count > 0 && properties.All(RecordLookups.Names(own).Contains);
+    public static bool Covers(RecordField? field, RecordType target, IReadOnlyCollection<string> names)
+        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && field.Target == target.Key && names.Count > 0 && names.All(RecordLookups.Names(own).Contains)
+           && (!target.Fixed || names.All(n => target.FixedLabels.Contains(n.Split('.')[0])));
 }

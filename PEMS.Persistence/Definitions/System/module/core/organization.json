@@ -171,7 +171,7 @@
         "kind": "provider",
         "provider": "record-options",
         "recordType": "organization.maintenance-group",
-        "label": "{name} ({discipline.Name})",
+        "label": "{name} ({discipline.name})",
         "order": "name"
       },
       "team-organization-tree": {

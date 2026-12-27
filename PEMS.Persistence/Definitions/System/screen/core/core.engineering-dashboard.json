@@ -330,7 +330,7 @@
             ]
           },
           "sort": ["id"],
-          "lookups": { "disciplineName": "discipline.Name", "vendorName": "vendor.Name" },
+          "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
           "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
           "as": { "documentNo": "document-no" }
         }

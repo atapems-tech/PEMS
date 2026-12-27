@@ -30,8 +30,8 @@
         "slug": "acknowledged-by",
         "type": "lookup",
         "title": { "fa": "تاییدکننده", "en": "Acknowledged by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
@@ -113,7 +113,7 @@
         "fields": ["id", "name", "recipient-type", "organization", "response-required", "acknowledged-at", "acknowledgement-note", { "name": "acknowledged-by", "hidden": true }],
         "where": { "transmittal": "param:id", "is-active": true },
         "sort": ["id"],
-        "lookups": { "ackBy": "acknowledged-by.{FirstName} {LastName}" },
+        "lookups": { "ackBy": "acknowledged-by.{first-name} {last-name}" },
         "computed": [
           { "name": "responseRequiredText", "expression": "row['response-required'] == true ? 'x' : null", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
           {

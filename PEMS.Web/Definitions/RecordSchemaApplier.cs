@@ -44,11 +44,10 @@ public static class RecordSchemaApplier
         }
         // SCRUM-1258: a data source or action may name a model m.x
         problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));
-        // SCRUM-1006: a lookup to a platform entity names an entity of the catalog with a whole-number key; SCRUM-1302 (E1-A9 part a): a model's too, and its targetLabel is readable; SCRUM-1080: the targets of the link lists
-        if (catalog is not null) problems.AddRange(all.SelectMany(t => RecordEntityLookups.Problems(t, catalog).Concat(RecordLinkTargets.Problems(t, catalog))));
         // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
         var typesByKey = all.ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
         problems.AddRange(all.SelectMany(t => RecordRules.Problems(t, typesByKey)));
+        problems.AddRange(all.SelectMany(t => LookupTargets.Problems(t, typesByKey)));   // the labels and conditions of the lookups and link lists
         problems.AddRange(all.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // SCRUM-1302 (E1-A2): the member models of exists
         problems.AddRange(all.SelectMany(t => RecordTrees.Problems(t)));   // SCRUM-1302 (A11): a tree lookup points to its own model
         // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has

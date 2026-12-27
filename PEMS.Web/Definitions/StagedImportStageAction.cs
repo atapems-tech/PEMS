@@ -111,8 +111,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     /// SCRUM-1305: the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that type's own
     /// read right (a user who may not read the list cannot import by its text). <c>code</c> (default the field <c>code</c>), <c>name</c> (default the title field), <c>aliases</c>
     /// (a text field, values separated by , ; or a new line) and <c>parent</c> (for <c>within</c>) name its fields.
-    /// SCRUM-1250 (wave 2, E1-a, E1-b): a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to a platform
-    /// entity (<c>entity:Name</c>) is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity properties <c>code</c>, <c>name</c>, <c>aliases</c>,
+    /// SCRUM-1250 (wave 2, E1-a, E1-b): a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the model
+    /// over a platform table is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity properties <c>code</c>, <c>name</c>, <c>aliases</c>,
     /// <c>parent</c> and the <c>scope</c> (entity property to a context field).
     /// </summary>
     internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups, TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
@@ -130,7 +130,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         {
             var field = StagedImportEntities.FieldOf(type, name, spec);   // a lookup the profile names without a field of the target (entity) is read as a platform entity
             if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
-            if (RecordEntityLookups.EntityName(listKey) is not null)
+            if (OldTargets.TableOf(listKey) is not null)
             {
                 if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates) return (null, Unreadable(name));
                 result[key] = StagedImportUse.Normalised(candidates, spec);

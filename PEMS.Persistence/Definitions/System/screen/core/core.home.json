@@ -352,7 +352,7 @@
         "recordType": "documents.item",
         "where": { "discipline": { "null": false } },
         "groupBy": "discipline",
-        "lookups": { "name": "discipline.Name" },
+        "lookups": { "name": "discipline.name" },
         "sort": ["-total"],
         "limit": 8,
         "measures": [

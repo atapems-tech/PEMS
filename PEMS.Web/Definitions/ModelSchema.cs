@@ -99,10 +99,9 @@ public static partial class ModelSchemaApplier
         var targets = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
         foreach (var field in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null && model.Changed.GetValueOrDefault(f.Slug) is { Convert: true }))
         {
-            var adopted = ModelAdoptions.TableOf(field.Target);
-            (string Table, string Key)? target = RecordEntityLookups.EntityName(field.Target) is { } entity ? RecordWhere.EntityKeyTable(entity) is { } e ? (e.Table, e.Key) : null
-                : RecordSql.IsModelKey(field.Target, out _, out _) ? (RecordSql.Quoted(field.Target!), adopted?.Columns["id"] ?? "[id]") : null;
-            if (target is { } to && await ExistsAsync(db, to.Table, ct)) targets[field.Slug] = to;
+            if (!RecordSql.IsModel(field.Target) || LookupTargets.IdColumn(field.Target!) is not { } id) continue;
+            var table = RecordSql.Quoted(field.Target!);
+            if (await ExistsAsync(db, table, ct)) targets[field.Slug] = (table, id);
         }
         return targets.Count == 0 ? model : model with { Targets = targets };
     }

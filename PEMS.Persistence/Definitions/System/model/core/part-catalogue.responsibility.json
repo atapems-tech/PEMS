@@ -147,7 +147,7 @@
               "recordType": "part-catalogue.responsibility-position",
               "parent": "responsibility",
               "measure": "list",
-              "text": "{position.title}[ ({position.team.Name})] ({priority})",
+              "text": "{position.title}[ ({position.team.name})] ({priority})",
               "order": "priority",
               "separator": ", "
             }

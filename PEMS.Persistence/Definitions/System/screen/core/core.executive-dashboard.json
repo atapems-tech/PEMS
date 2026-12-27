@@ -69,7 +69,7 @@
         "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
         "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
         "groupBy": "discipline",
-        "lookups": { "name": "discipline.Name" },
+        "lookups": { "name": "discipline.name" },
         "sort": ["-total"],
         "limit": 10,
         "measures": [
@@ -90,7 +90,7 @@
         },
         "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
         "groupBy": "project",
-        "lookups": { "name": "project.ProjectName", "code": "project.ProjectCode" },
+        "lookups": { "name": "project.project-name", "code": "project.project-code" },
         "sort": ["-total"],
         "measures": [{ "name": "total", "fn": "count" }, { "name": "approved", "fn": "count", "where": { "status": { "in": ["Approved", "Issued", "Client Approved"] } } }]
       },

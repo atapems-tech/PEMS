@@ -69,7 +69,7 @@
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item" },
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter" },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model" },
       { "slug": "file-name", "title": { "en": "File name", "fa": "نام فایل" }, "maxLength": 500, "required": true },
       { "slug": "file-extension", "title": { "en": "Extension", "fa": "پسوند" }, "maxLength": 200 },
       { "slug": "file-path", "title": { "en": "Path", "fa": "مسیر" } },
@@ -79,8 +79,8 @@
         "slug": "uploaded-by",
         "type": "lookup",
         "title": { "en": "Uploaded by", "fa": "بارگذارنده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       },

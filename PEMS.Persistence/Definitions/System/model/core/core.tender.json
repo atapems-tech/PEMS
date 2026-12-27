@@ -55,8 +55,8 @@
         "slug": "awarded-bid",
         "type": "lookup",
         "title": { "fa": "پیشنهاد برنده", "en": "Awarded bid" },
-        "target": "entity:Bid",
-        "targetLabel": "{BidNumber} - {FinalValue} {Currency}",
+        "target": "core.bid",
+        "targetLabel": "{bid-number} - {final-value} {currency}",
         "labelWith": "model"
       },
       { "slug": "awarded-date", "type": "datetime", "title": { "fa": "تاریخ انتخاب برنده", "en": "Awarded" } },
@@ -64,8 +64,8 @@
         "slug": "awarded-by",
         "type": "lookup",
         "title": { "fa": "انتخاب‌کننده", "en": "Awarded by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "contract", "type": "number" }
@@ -207,8 +207,14 @@
             "sort": ["-id"],
             "lookups": [
               { "name": "packageNumber", "field": "package", "label": "package-number", "labelAccess": "grid" },
-              { "name": "bidNumber", "field": "awarded-bid", "label": "BidNumber", "columns": { "bidStatus": "Status", "bidVendor": "VendorId" }, "labelAccess": "grid" },
-              { "name": "winnerVendor", "from": "bidVendor", "target": "entity:Vendor", "label": "Name", "labelAccess": "grid" }
+              {
+                "name": "bidNumber",
+                "field": "awarded-bid",
+                "label": "bid-number",
+                "columns": { "bidStatus": "bid-status", "bidVendor": "vendor" },
+                "labelAccess": "grid"
+              },
+              { "name": "winnerVendor", "from": "bidVendor", "target": "core.vendor", "label": "name", "labelAccess": "grid" }
             ],
             "counts": [
               {
@@ -644,8 +650,8 @@
           {
             "name": "awardedBidNumber",
             "field": "awarded-bid",
-            "label": "BidNumber",
-            "columns": { "awardedVendor": "VendorId.Name", "awardedValue": "FinalValue", "awardedCurrency": "Currency" },
+            "label": "bid-number",
+            "columns": { "awardedVendor": "vendor.name", "awardedValue": "final-value", "awardedCurrency": "currency" },
             "permission": "Tender.View"
           }
         ],

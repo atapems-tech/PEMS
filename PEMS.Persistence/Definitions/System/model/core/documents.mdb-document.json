@@ -40,8 +40,8 @@
         "slug": "document",
         "type": "lookup",
         "title": { "fa": "مدرک پیوندشده", "en": "Linked document" },
-        "target": "entity:Document",
-        "targetLabel": "DocumentNo",
+        "target": "documents.document",
+        "targetLabel": "document-no",
         "labelWith": "model"
       },
       { "slug": "title", "maxLength": 500 },

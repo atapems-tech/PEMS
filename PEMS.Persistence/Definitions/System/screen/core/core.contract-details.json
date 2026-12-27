@@ -213,15 +213,15 @@
           "contractId": "id"
         },
         "lookups": [
-          { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
-          { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
+          { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
+          { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
         ],
         "counts": [
           { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" },
           { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
           { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
           { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
-          { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "list", "text": "{package.package-number}" }
+          { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "list", "text": "{package.package-number}", "labelAccess": "grid" }
         ],
         "computed": [
           {

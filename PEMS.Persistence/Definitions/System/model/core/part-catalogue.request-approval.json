@@ -28,8 +28,8 @@
         "slug": "actor",
         "type": "lookup",
         "title": { "fa": "اقدام‌کننده", "en": "Actor" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "required": true
       },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000, "multiline": true },
@@ -57,7 +57,7 @@
           "fields": ["action-date", "step-key", "action", "comment", "to-status", { "name": "actor", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["action-date", "id"],
-          "lookups": { "actorName": "actor.{FirstName} {LastName}" },
+          "lookups": { "actorName": "actor.{first-name} {last-name}" },
           "as": { "actionDate": "action-date", "stepKey": "step-key", "toStatus": "to-status", "actor": "actorName" }
         }
       }

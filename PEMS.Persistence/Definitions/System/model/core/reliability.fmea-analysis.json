@@ -23,7 +23,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "title", "maxLength": 200, "normalize": ["trim"] },
       { "slug": "description", "multiline": true, "maxLength": 4000 },
       { "slug": "revision", "type": "number", "default": { "next": { "scope": ["equipment-class"] } } },

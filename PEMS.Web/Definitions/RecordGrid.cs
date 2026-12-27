@@ -130,22 +130,12 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
     public static string LabelOrderSql(RecordType type, string lookup, RecordType target, string field, string? culture)
         => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM {RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
-    /// <summary>SCRUM-1250 (wave 2): the order by a property of the entity row the lookup field points to; null when the field is no lookup to an entity or the property is unknown.</summary>
-    public static string? EntityLabelOrderSql(RecordType type, string lookup, string property)
-    {
-        if (type.Field(lookup) is not { Type: "lookup", Target: { } target } || RecordEntityLookups.EntityName(target) is not { } entityName
-            || RecordWhere.EntityKeyTable(entityName) is not { } entity || !entity.Columns.TryGetValue(property, out var column)) return null;
-        var own = RecordSql.Column(type, lookup);
-        return $"(SELECT TOP (1) e_s.{column} FROM {entity.Table} e_s WHERE e_s.{entity.Key} = {(own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{own})";
-    }
-
     /// <summary>
-    /// SCRUM-1250 (G5): the SQL value of <paramref name="field"/> of the row a lookup field points to (a property of the entity row, or a text field of the target model that the reader may read), for a
+    /// SCRUM-1250 (G5): the SQL value of <paramref name="field"/> of the row a lookup field points to (a text field of the target model that the reader may read), for a
     /// search over <c>lookup.property</c>; null when the lookup or the property does not fit. Shared by a grid's quick search and the global search of a record type.
     /// </summary>
     public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (EntityLabelOrderSql(type, lookup, field) is { } viaEntity) return viaEntity;
         return type.Field(lookup) is { Type: "lookup", Target: { } viaKey } && RecordSql.IsModel(viaKey)
             && await services.GetRequiredService<RecordTypeRegistry>().GetAsync(viaKey, ct) is { } viaTarget && RecordFields.Of(viaTarget, field) is { IsText: true } && !viaTarget.HiddenFrom(roles).Contains(field)
             ? LabelOrderSql(type, lookup, viaTarget, field, null) : null;

@@ -120,7 +120,6 @@ public static class ModelRecords
     private static RecordField Field(string slug, string type, JsonObject f)
     {
         var (text, lookup, number, file) = (type == "text", type == "lookup", type is "number" or "decimal", type == RecordFiles.FileType);
-        var toEntity = lookup && RecordEntityLookups.EntityName(Str(f["target"])) is not null;
         var html = text && RecordHtml.IsHtml(Str(f["format"]));
         var numbering = text ? Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
@@ -157,9 +156,9 @@ public static class ModelRecords
             DefaultForInvalid = On(f["defaultInsteadOfRefuse"]),
             NextScope = number ? FieldNormalize.NextScope(f["default"]) : null,
             RequireActive = lookup && On(f["requireActive"]),   // SCRUM-1302 (E1-A1)
-            MustExist = toEntity ? (f["mustExist"] as JsonObject)?.DeepClone() as JsonObject : null,
-            TargetLabel = toEntity || type == ModelReferences.Type ? Str(f["targetLabel"]) : null,   // SCRUM-1302 (E1-A9 part a, A8)
-            LabelByModel = toEntity && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
+            MustExist = lookup ? (f["mustExist"] as JsonObject)?.DeepClone() as JsonObject : null,
+            TargetLabel = lookup ? Str(f["targetLabel"]) : null,
+            LabelByModel = lookup && ModelLabelWith.Of(f),   // SCRUM-1250 (E6b)
             Targets = ModelReferences.TargetsOf(f),   // SCRUM-1302 (A8)
             TreeDepth = lookup && On(f["tree"]) ? WholeNumber(f["maxDepth"]) ?? RecordTrees.DefaultDepth : null,   // SCRUM-1302 (A11)
             // SCRUM-1302 (E1-A8): a cascading lookup (target field to own field); that the own fields exist is checked by Parse

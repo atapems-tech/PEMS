@@ -10,7 +10,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // SCRUM-1250 (wave 2, E1-b): the lookups of a staged import to platform entities, and the rows a commit creates when a lookup finds none. A model's lookup field that points to a catalog entity
-// ("target": "entity:Vendor") is resolved at stage by the entity's own properties (the profile's code, name, aliases and scope), and with "missing": "create" the commit finds or creates the row:
+// (a model over its table) is resolved at stage by the entity's own properties (the profile's code, name, aliases and scope), and with "missing": "create" the commit finds or creates the row:
 // the profile's lookup names the entity properties to set (<c>create.values</c>, templates over the row's fields), the ones that must exist first (<c>requires</c>) and the scope of the match
 // (<c>scope</c>: entity property to a field of the row, the project of a document register). Rights decision: the stage runs with the profile's stage permission and the commit with its commit
 // permission; neither asks the entity's own read or create right, because the import is the one place the profile's permission stands for them (as the old import services did), but only the
@@ -32,18 +32,21 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// <summary>SCRUM-1250 (MDR): a lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model when it has one.</summary>
     public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
         => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
-            ? new RecordField(name, "lookup", null, false, 0, 0, false, false, "entity:" + entity, null, null, null, null, null) { TargetLabel = Str(spec?["label"]) ?? Str(spec?["name"]) }
+            ? new RecordField(name, "lookup", null, false, 0, 0, false, false, OldTargets.Model(ModelTargets.Platform + entity), null, null, null, null, null) { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }
             : null);
+
+    /// <summary>The property behind the field that labels the lookup; null when the label is a template or none.</summary>
+    private static string? LabelOf(EntityRegistration entity, RecordField field) => entity.Readable.FirstOrDefault(p => OldTargets.Field(entity.Name, p) == field.TargetLabel);
 
     // ---- stage: the candidates of a lookup field
 
     /// <summary>The rows a lookup of an entity can resolve to, within the scope of the profile's <c>scope</c> (entity property to a context value); null when the entity is not in the catalog.</summary>
     public async Task<IReadOnlyList<StagedImportClassifier.LookupCandidate>?> CandidatesAsync(RecordField field, JsonObject spec, IReadOnlyDictionary<string, object?> context, CancellationToken ct)
     {
-        if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return null;
+        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return null;
         string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && entity.Readable.Contains(name) ? name : null;
         var code = Named("code", null);
-        var title = Named("name", field.TargetLabel);
+        var title = Named("name", LabelOf(entity, field));
         var aliases = Named("aliases", null);
         var parent = Named("parent", null);
         var active = entity.Readable.Contains("IsActive") ? "IsActive" : null;
@@ -110,7 +113,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// <summary>The problem of a profile lookup of an entity (an unknown or unreadable property), or null.</summary>
     public string? Problem(RecordField field, JsonObject spec)
     {
-        if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return $"'{field.Target}' is not an entity of the catalog.";
+        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity) return $"'{field.Target}' is not an entity of the catalog.";
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
             if (Str(spec[key]) is { } n && !entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
         foreach (var n in StagedImportConfirm.AgreeNames(spec))
@@ -169,12 +172,12 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// </summary>
     public async Task<(int? Id, TranslatableText? Refusal)> EnsureAsync(RecordField field, JsonObject spec, string text, Func<string, object?> token, CancellationToken ct)
     {
-        if (RecordEntityLookups.EntityName(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity || spec["create"] is not JsonObject create)
+        if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity || spec["create"] is not JsonObject create)
             return (null, Msg($"The lookup {field.Name} cannot create rows.", $"فیلد {field.Name} نمی‌تواند ردیف بسازد."));
         foreach (var required in EntityJson.Names(create["requires"]))
             if (Blank(token(required))) return (null, null);
         var match = EntityJson.Names(spec["match"]);
-        var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? field.TargetLabel;
+        var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? LabelOf(entity, field);
         if (keyProperty is null || !entity.Readable.Contains(keyProperty)) return (null, Msg($"The lookup {field.Name} has no key property.", $"فیلد {field.Name} ویژگی کلید ندارد."));
         if (ScopeOf(entity, spec, token) is not { } scope) return (null, null);   // a scope field is empty: the field stays empty, as for a blank required field, and no row is searched or made outside the scope
         var cacheKey = entity.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));

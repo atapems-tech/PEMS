@@ -111,7 +111,7 @@
         "parameters": {
           "recordType": "core.tender-invited-vendor",
           "value": "vendor",
-          "label": "{vendor.Name}",
+          "label": "{vendor.name}",
           "activeOnly": false,
           "where": { "tender": "param:tenderId", "is-active": true },
           "permission": "Tender.View"

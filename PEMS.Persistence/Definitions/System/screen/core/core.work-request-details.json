@@ -164,12 +164,12 @@
         ],
         "lookups": [
           { "name": "statusName", "field": "status" },
-          { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-          { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-          { "name": "assetNumber", "field": "asset", "label": "AssetNumber", "labelAccess": "grid" },
+          { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "assetNumber", "field": "asset", "label": "asset-number", "labelAccess": "grid" },
           { "name": "location", "field": "functional-location", "target": "assets.functional-location", "label": "code", "path": true, "permission": "WorkRequest.View" },
-          { "name": "failureModeName", "field": "failure-mode", "label": "{Code} - {Name}", "labelAccess": "grid" },
-          { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "Name", "labelAccess": "grid" },
+          { "name": "failureModeName", "field": "failure-mode", "label": "{code} - {name}", "labelAccess": "grid" },
+          { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
           { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
         ],
         "counts": [

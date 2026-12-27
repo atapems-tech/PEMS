@@ -94,13 +94,10 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// </summary>
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
 
-    /// <summary>
-    /// SCRUM-1302 (E1-A9 part a): the property of the platform entity a model lookup points to (<c>"target": "entity:Order"</c>) that labels its rows in the lists, the detail and the options
-    /// (<c>Title</c>); null for a lookup to a model or a record type (a record type names the label in its data source).
-    /// </summary>
+    /// <summary>The field or template of its target that labels a lookup in the lists, the detail and the options (<c>{first-name} {last-name}</c>); null: the title of the target.</summary>
     public string? TargetLabel { get; init; }
 
-    /// <summary>SCRUM-1250 (E6b): a model's lookup to a platform entity whose <see cref="TargetLabel"/> and choices are read with the model's read right (<c>"labelWith": "model"</c>, <see cref="ModelLabelWith"/>).</summary>
+    /// <summary>SCRUM-1250 (E6b): the <see cref="TargetLabel"/> and the choices of a lookup are read with the read right of its model (<c>"labelWith": "model"</c>, <see cref="ModelLabelWith"/>).</summary>
     public bool LabelByModel { get; init; }
 
     /// <summary>
@@ -108,11 +105,11 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
     /// (<see cref="RecordWrites.LookupProblem"/>); a value left as it is keeps a parent deactivated later. Record types do not have it.
     /// </summary>
     public bool RequireActive { get; init; }
-    /// <summary>SCRUM-1250 (wave 2): <c>"mustExist": { "where": { "IsActive": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup to an entity: the row a new or changed value
-    /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.EntityLookupProblemAsync"/>). A value left as it is is kept.</summary>
+    /// <summary>SCRUM-1250 (wave 2): <c>"mustExist": { "where": { "is-active": true }, "message": { "fa": "...", "en": "..." } }</c> on a lookup: the row a new or changed value
+    /// points to must exist and hold the where values, else the save is refused with the message (<see cref="RecordWrites.Holds"/>). A value left as it is is kept.</summary>
     public System.Text.Json.Nodes.JsonObject? MustExist { get; init; }
 
-    /// <summary>SCRUM-1302 (A8): the targets of a polymorphic reference (models m.x and platform entities entity:Name; <see cref="ModelReferences"/>); null for every other field.</summary>
+    /// <summary>The targets of a polymorphic reference (models m.x; <see cref="ModelReferences"/>); null for every other field.</summary>
     public IReadOnlyList<string>? Targets { get; init; }
 
     /// <summary>SCRUM-1302 (A11): the most levels of a <c>tree</c> lookup (its parent field; <see cref="RecordTrees"/>); null for every other field.</summary>
@@ -249,6 +246,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
 
     /// <summary>SCRUM-1398: the read and write roles come with the product and nothing another definition names lifts them (<see cref="FixedAccess"/>).</summary>
     public bool Fixed { get; init; }
+
+    /// <summary>The fields of a model with fixed access that another model may show as the label of its lookup (<c>fixed.labels</c>).</summary>
+    public IReadOnlyList<string> FixedLabels { get; init; } = [];
 
     /// <summary>SCRUM-1398: this copy passed the write roles of its model in a record action; the only one that writes a model with fixed access.</summary>
     public bool Admitted { get; init; }
@@ -402,9 +402,8 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// <summary>What the value of a field comes from: the target of a lookup, the list of a choice, the workflow of a status, or an expression (SCRUM-35).</summary>
     private static void CheckSource(JsonObject f, string type, string at, RecordType model, List<DefinitionFieldError> errors)
     {
-        // SCRUM-1006: or a platform entity of the catalog, "entity:Department"; SCRUM-1302 (G-LK): or a model (m.x), read by the same engine through the registry
-        if (type == "lookup" && (Str(f["target"]) is not { } target || !(RecordSql.IsTypeKey(target) || RecordEntityLookups.EntityTarget.IsMatch(target))))
-            errors.Required($"{at}/target", "A lookup field names the record type or model (module.model) it points to, or entity:{Name} for a platform entity (target).");
+        if (type == "lookup" && (Str(f["target"]) is not { } target || !RecordSql.IsTypeKey(target)))
+            errors.Required($"{at}/target", "A lookup field names the record type or model (module.model) it points to (target).");
         errors.Expect(f["target"], _ => type == "lookup", $"{at}/target", "target is for a lookup field.");
         if (type == "choice" && Str(f["list"]) is not { Length: > 0 and <= 80 })
             errors.Required($"{at}/list", "A choice field names its value list (list).");
@@ -430,7 +429,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         foreach (var f in fields.OfType<JsonObject>())
         {
             // SCRUM-1302 (G-LK): a model target
-            if (Str(f["target"]) is { } target && RecordEntityLookups.EntityName(target) is null) refs.Add(new(RecordSql.IsModel(target) ? SlugKinds.Model : "record-type", target, "lookup"));
+            if (Str(f["target"]) is { } target) refs.Add(new(RecordSql.IsModel(target) ? SlugKinds.Model : "record-type", target, "lookup"));
             if (Str(f["workflow"]) is { } workflow) refs.Add(new("workflow", workflow, "status"));
             if (Str(f["list"]) is { } list) refs.Add(new("reference-data", list, "choice"));
         }

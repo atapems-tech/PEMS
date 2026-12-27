@@ -27,7 +27,7 @@ public static class RecordTreeWhere
     public static bool IsShape(JsonNode? operand)
         => Known.Fit(operand) is { } tree && Str(tree[Side] ?? "up") is "up" or "down" or "all" or Loop
            && (IsLoop(tree) ? tree[Of] is null : tree[Of] is JsonValue || IsRowField(tree[Of]))
-           && (tree[Model] is null || IsModelName(tree[Model]) || RecordEntityLookups.EntityName(Str(tree[Model])) is not null)
+           && (tree[Model] is null || IsModelName(tree[Model]))
            && (tree[Parent] is null || RecordSql.IsName(Str(tree[Parent]))) && IsFlag(tree[OrEmpty]) && IsFlag(tree[Active]);
 
     private static bool IsLoop(JsonObject tree) => Str(tree[Side]) == Loop;
@@ -76,7 +76,7 @@ public static class RecordTreeWhere
         var target = named ?? (name == "id" ? type.Key : type.Field(name)?.Target);
         var types = services.GetRequiredService<RecordTypeRegistry>();
         if (target == type.Key) return type;
-        return RecordEntityLookups.EntityName(target) is { } entity ? (await types.ModelsAsync(ct)).FirstOrDefault(m => m.Adopt?.Entity == entity) : await types.GetAsync(target, ct);
+        return await types.GetAsync(target, ct);
     }
 
     /// <summary>The lookup of the model to itself that makes the tree: the named one, else the only one.</summary>

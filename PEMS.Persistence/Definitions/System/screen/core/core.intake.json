@@ -66,7 +66,7 @@
         "fields": ["id", "file-name", "project", "ai-status", "intake-stage", "routed-module", "ai-confidence", "created-at"],
         "where": { "intake-stage": "param:stage?", "$all": [{ "intake-stage": { "null": false } }] },
         "sort": ["-created-at"],
-        "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }],
+        "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }],
         "counts": [
           { "name": "predictedCategory", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
           { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }

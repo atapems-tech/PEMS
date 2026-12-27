@@ -432,7 +432,7 @@
           "discipline": { "null": false, "eq": "param:disciplineId?" },
           "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
         },
-        "lookups": { "name": "discipline.Name" },
+        "lookups": { "name": "discipline.name" },
         "measures": [{ "name": "number", "fn": "count" }],
         "sort": ["-number"]
       }

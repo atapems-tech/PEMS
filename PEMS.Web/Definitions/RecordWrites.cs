@@ -338,38 +338,26 @@ public static class RecordWrites
             var targetRow = target is not null && RecordLookups.Id(value) is { } targetId ? await RecordFields.RowAsync(db, target, targetId, ct) : null;
             if (LookupProblem(field, value, old, targetRow) is { } problem) return Refusal(parameters, field.Name, problem);
         }
-        // SCRUM-1250 (wave 2): a lookup to an entity that must exist; its own message, for the form (as the check it replaces answered)
+        // SCRUM-1250 (wave 2): a lookup whose row must exist; its own message, for the form (as the check it replaces answered)
         foreach (var field in type.Fields.Where(f => f.MustExist is not null && row.ContainsKey(f.Name)))
-            if (await EntityLookupProblemAsync(db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing)
+            if (await MissingAsync(services, db, field, row[field.Name], current?.GetValueOrDefault(field.Name), ct) is { } missing)
                 return ActionOutcome.Refused(missing);
         return null;
     }
 
-    /// <summary>The select that finds the row of a <c>mustExist</c> lookup: the entity's row with the key <paramref name="id"/> that holds the where values; null when the entity or one of
-    /// the named properties is unknown (then nothing is found: fail closed).</summary>
-    public static string? EntityLookupSql((string Table, string Key, IReadOnlyDictionary<string, string> Columns)? entity, JsonObject mustExist, int id, List<object?> parameters)
-    {
-        if (entity is not { } e) return null;
-        var conditions = new List<string> { $"{e.Key} = {RecordDb.Param(parameters, id)}" };
-        foreach (var (property, value) in mustExist["where"] as JsonObject ?? [])
-        {
-            if (!e.Columns.TryGetValue(property, out var column) || value is not JsonValue) return null;
-            conditions.Add($"{column} = {RecordDb.Param(parameters, ModelFlowRouting.Plain(value))}");
-        }
-        return $"SELECT TOP (1) {e.Key} FROM {e.Table} WHERE {string.Join(" AND ", conditions)};";
-    }
-
-    /// <summary>SCRUM-1250 (wave 2): what is wrong with the new value of a <c>mustExist</c> lookup: nothing for an empty or unchanged value; else its message unless the row is found.</summary>
-    public static async Task<TranslatableText?> EntityLookupProblemAsync(PEMSDbContext db, RecordField field, object? newValue, object? oldValue, CancellationToken ct)
+    /// <summary>What is wrong with the new value of a <c>mustExist</c> lookup: nothing for an empty or unchanged value; else its message unless its row is there and holds the <c>where</c> values.</summary>
+    private static async Task<TranslatableText?> MissingAsync(IServiceProvider services, PEMSDbContext db, RecordField field, object? newValue, object? oldValue, CancellationToken ct)
     {
         if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
         var own = mustExist["message"] as JsonObject;
         var message = Str(own?["en"]) is { } en && Str(own?["fa"]) is { } fa ? Msg(en, fa) : NoSuchRow(field);
-        if (RecordLookups.Id(newValue) is not { } id || RecordEntityLookups.EntityName(field.Target) is not { } entityName) return message;
-        var parameters = new List<object?>();
-        if (EntityLookupSql(RecordWhere.EntityKeyTable(entityName), mustExist, id, parameters) is not { } sql) return message;
-        return (await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct)).Count == 0 ? message : null;
+        if (RecordLookups.Id(newValue) is not { } id || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(field.Target, ct) is not { } target) return message;
+        return Holds(await RecordFields.RowAsync(db, target, id, ct), mustExist) ? null : message;
     }
+
+    /// <summary>Whether a row is there and holds the <c>where</c> values of <paramref name="mustExist"/>; a field it does not have holds nothing. Pure.</summary>
+    public static bool Holds(IReadOnlyDictionary<string, object?>? row, JsonObject mustExist)
+        => row is not null && (mustExist["where"] as JsonObject ?? []).All(w => w.Value is JsonValue value && row.TryGetValue(w.Key, out var stored) && RecordWriteAction.Same(stored, ModelFlowRouting.Plain(value)));
 
     /// <summary>
     /// The required fields (of the record type and of the action) that have no value; refused on the form field that carries it, else for the form. A numbered field (filled at insert, SCRUM-35)

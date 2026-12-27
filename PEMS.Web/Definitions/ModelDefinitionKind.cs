@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 /// The model owns every fact about the data; a screen only arranges it. SCRUM-1259: a field may also carry <c>formula</c> (a computed field) and <c>read</c> and <c>write</c> (the roles that may read or
 /// write it), edited by the model designer. SCRUM-1270: a field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>).
 /// SCRUM-1284: a field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.
-/// SCRUM-1302 (E1-A9 part a): a lookup may point to a platform entity, <c>"target": "entity:Name"</c>, with <c>targetLabel</c>, the entity property that labels it.
+/// A lookup names the model it points to, <c>"target": "module.model"</c>, and with <c>targetLabel</c> the field or template that labels it.
 /// SCRUM-1302 (E1-A8): a lookup's <c>filter</c>, <c>{ "&lt;target-field&gt;": "&lt;own-field&gt;" }</c> (1 to 3): the looked-up row must match the record's own fields (a cascading lookup).
 /// </summary>
 public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
@@ -82,14 +82,12 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         ValidateChoices(root, f, type, slug, at, errors);
     }
 
-    /// <summary>What a field points to and how it is shown: the target of a lookup or a reference, a tree, the format of a text, the label of a platform entity and the Persian twin.</summary>
+    /// <summary>What a field points to and how it is shown: the target of a lookup or a reference, a tree, the format of a text, the label of the target and the Persian twin.</summary>
     private static void ValidateTarget(JsonObject f, string? type, string? slug, string at, JsonArray fields, List<DefinitionFieldError> errors)
     {
-        // SCRUM-1302 (E1-A9 part a): or a platform entity of the catalog, entity:{Name}, labelled by one of its readable properties (targetLabel); the catalog is checked at start
-        var toEntity = type == "lookup" && RecordEntityLookups.EntityTarget.IsMatch(Str(f["target"]) ?? "");
-        var toModel = type == "lookup" && !toEntity;
+        var toModel = type == "lookup";
         if (toModel && !IsModelName(f["target"]))
-            errors.Required(at + "/target", Both("A lookup names the model it points to as module.model (slugs), or a platform entity as entity:{Name}.", "فیلد ارجاعی مدل مقصد را به شکل module.model، یا موجودیت سامانه را به شکل entity:{Name} نام می‌برد."));
+            errors.Required(at + "/target", Both("A lookup names the model it points to as module.model (slugs).", "فیلد ارجاعی مدل مقصد را به شکل module.model نام می‌برد."));
         // SCRUM-1302 (A13): the formats of stream E's components: profile and maxFileMb on a file (RecordFiles), format html and images on a text (RecordHtml), rank on a decimal (after the loop)
         errors.AddRange(RecordFiles.Check(f, at));
         ModelLabelWith.Validate(f, at, errors);   // SCRUM-1250 (E6b)
@@ -110,14 +108,10 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1302 (E1-A1): requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
         errors.Expect(f["requireActive"], active => toModel && IsYesNo(active), at + "/requireActive",
             Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل."));
-        errors.Expect(f["mustExist"], rule => toEntity && IsMustExist(rule), at + "/mustExist",
-            Both("mustExist is { where, message } on a lookup to an entity: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی به یک موجودیت است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ message متن رد به فارسی و انگلیسی است."));
-        // SCRUM-1302 (A8): or a reference with an entity target
-        var labelled = toEntity || ModelReferences.TargetsOf(f)?.Any(t => RecordEntityLookups.EntityName(t) is not null) == true;
-        if (toEntity && f["targetLabel"] is null)
-            errors.Required(at + "/targetLabel", Both("A lookup to a platform entity names the property that labels it (targetLabel).", "ارجاع به موجودیت سامانه ویژگی برچسب آن را نام می‌برد (targetLabel)."));
-        errors.Expect(f["targetLabel"], label => labelled && IsTargetLabel(Str(label), type), at + "/targetLabel",
-            Both("targetLabel is a property name of the platform entity a lookup points to (entity:{Name}), or a template of property names such as \"{FirstName} {LastName}\".", "targetLabel نام ویژگی موجودیت سامانه‌ای است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از نام ویژگی‌ها مانند \"{FirstName} {LastName}\"."));
+        errors.Expect(f["mustExist"], rule => toModel && IsMustExist(rule), at + "/mustExist",
+            Both("mustExist is { where, message } on a lookup: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ message متن رد به فارسی و انگلیسی است."));
+        errors.Expect(f["targetLabel"], label => toModel && RecordLookups.IsLabel(Str(label)), at + "/targetLabel",
+            Both("targetLabel is a field of the model a lookup points to, or a template of its fields such as \"{first-name} {last-name}\".", "targetLabel فیلدی از مدلی است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از فیلدهای آن مانند \"{first-name} {last-name}\"."));
         // SCRUM-1250 (wave 2, P6): the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
         errors.Expect(f["twin"], twin => type == "text" && Str(twin) != slug && IsSlug(twin) && Named(fields, Str(twin), IsTextWithoutTwin) is not null, at + "/twin",
             Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی نباشد."));
@@ -129,19 +123,11 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
 
     private static bool IsTextWithoutTwin(JsonObject field) => Str(field["type"]) == "text" && field["twin"] is null;
 
-    /// <summary>SCRUM-1250 (wave 2): <c>mustExist</c>, on a lookup to an entity: <c>{ "where": { "IsActive": true }, "message": { "fa", "en" } }</c> (RecordWrites.EntityLookupProblemAsync).</summary>
+    /// <summary>SCRUM-1250 (wave 2): <c>mustExist</c>, on a lookup: <c>{ "where": { "is-active": true }, "message": { "fa", "en" } }</c> (RecordWrites.MissingAsync).</summary>
     private static bool IsMustExist(JsonNode node)
     {
         if (node is not JsonObject rule || CatalogInputs.Of("model.field.mustExist").Unknown(rule).Any() || !KindChecks.IsText(rule["message"])) return false;
-        return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => RecordSql.IsProperty(v.Key) && v.Value is JsonValue);
-    }
-
-    /// <summary>A property name of the platform entity or, SCRUM-1250 (wave 2, P6), on a lookup a template of property names (<c>{FirstName} {LastName}</c>).</summary>
-    private static bool IsTargetLabel(string? label, string? type)
-    {
-        if (RecordLookups.Label.IsMatch(label ?? "")) return true;
-        return type == "lookup" && EntityLabel.IsTemplate(label) && RecordLookups.IsLabel(label)
-            && RecordLookups.Names(label!).All(n => RecordLookups.Label.IsMatch(n) || RecordLookups.IsPath(n));
+        return rule["where"] is not { } where || where is JsonObject { Count: > 0 } values && values.All(v => RecordSql.IsName(v.Key) && v.Value is JsonValue);
     }
 
     /// <summary>The values a field takes: normalized, numbered, worked out by a formula or summed up, and the roles that read or write it.</summary>
@@ -209,8 +195,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         {
             var parts = path.Split('.');
             var lookup = Named(fields, parts[0]);
-            var toEntity = RecordEntityLookups.EntityName(Str(lookup?["target"])) is not null;
-            if (Str(lookup?["type"]) != "lookup" || toEntity && parts[1] != RecordNumbering.IdToken)   // SCRUM-1250 (E10): {field:x.id} on any lookup
+            if (Str(lookup?["type"]) != "lookup")   // SCRUM-1250 (E10): {field:x.id} on any lookup
                 errors.UnknownField(at, Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."));
         }
     }
@@ -224,7 +209,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         RecordRules.Validate(ParameterSettings.WithChoices(root["rules"], parsed.Fields), parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
         RecordReminders.Validate(root["reminders"], parsed, errors);
-        RecordFollows.Validate(root["follows"], parsed, entities, errors);   // SCRUM-1130
+        RecordFollows.Validate(root["follows"], parsed, errors);   // SCRUM-1130
         ModelPersons.Validate(root, parsed, errors);   // SCRUM-1415
         RecordIndex.Validate(root["index"], parsed, errors);   // SCRUM-1250 (wave 2f)
         // SCRUM-1270: the rows each role sees (as a record type's rowAccess), and the record type the model was converted from (its table moves once, ModelSchemaApplier)
@@ -329,7 +314,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
     /// </summary>
     private static void ValidateFilter(JsonObject field, JsonNode node, string at, IReadOnlySet<string> slugs, List<DefinitionFieldError> errors)
     {
-        var toModel = Str(field["type"]) == "lookup" && RecordEntityLookups.EntityName(Str(field["target"])) is null;
+        var toModel = Str(field["type"]) == "lookup";
         if (!toModel || node is not JsonObject { Count: > 0 } filter)
         {
             errors.WrongType(at, Both("filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."));
@@ -347,12 +332,12 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         }
     }
 
-    /// <summary>The models the lookups point to (SCRUM-1302: a platform entity, entity:{Name}, is no definition) and the value lists of the choice fields (SCRUM-1425).</summary>
+    /// <summary>The models the lookups point to and the value lists of the choice fields (SCRUM-1425).</summary>
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
         var fields = Objects(root["fields"]).ToList();
-        var models = fields.SelectMany(TargetsOf).OfType<string>().Where(target => RecordEntityLookups.EntityName(target) is null).Select(target => new DefinitionRef(Kind, target, "lookup"));
+        var models = fields.SelectMany(TargetsOf).OfType<string>().Select(target => new DefinitionRef(Kind, target, "lookup"));
         var lists = fields.Select(f => Str(f["list"])).OfType<string>().Select(list => new DefinitionRef("reference-data", list, "choice"));
         var taken = BorrowedModelParts.ModelsOf(root).Select(model => new DefinitionRef(Kind, model, "part"));
         return models.Concat(lists).Concat(taken).Distinct().ToList();

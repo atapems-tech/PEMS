@@ -20,7 +20,13 @@
       { "slug": "category", "title": { "fa": "دسته‌ی تخصصی (انگلیسی)", "en": "Specialist category (English)" }, "maxLength": 200, "twin": "category-fa" },
       { "slug": "category-fa", "title": { "fa": "دسته‌ی تخصصی (فارسی)", "en": "Specialist category (Persian)" }, "maxLength": 200 },
       { "slug": "specialist-owner", "type": "user", "title": { "fa": "مالک تخصصی", "en": "Specialist owner" } },
-      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "title": { "fa": "واحد سازمانی", "en": "Organization department" } }
+      {
+        "slug": "department",
+        "type": "lookup",
+        "target": "organization.department",
+        "targetLabel": "name",
+        "title": { "fa": "واحد سازمانی", "en": "Organization department" }
+      }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
     "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
@@ -34,7 +40,7 @@
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "category", "title-fa"],
           "sort": ["code"],
-          "lookups": { "departmentName": "department.Name" },
+          "lookups": { "departmentName": "department.name" },
           "as": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department", "isActive": "is-active" }
         }
       }

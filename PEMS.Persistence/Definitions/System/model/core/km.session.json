@@ -80,7 +80,7 @@
           "fields": ["code", "meeting", "topic", "presenter", "category", "unit", "attendee-count", "feedback-score", "follow-up-owner", "is-active"],
           "search": ["code", "topic", "unit"],
           "sort": ["-code"],
-          "lookups": { "meetingTitle": "meeting.Title", "categoryLabel": "category.title" },
+          "lookups": { "meetingTitle": "meeting.title", "categoryLabel": "category.title" },
           "as": {
             "meetingId": "meeting",
             "categoryId": "category",

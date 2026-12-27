@@ -82,14 +82,11 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>SCRUM-1302 (E1-A8): a cascading lookup, target field to own field (<see cref="RecordField.Filter"/>); null = not filtered.</summary>
     public IReadOnlyDictionary<string, string>? Filter { get; init; }
 
-    /// <summary>SCRUM-1302 (E1-A9 part a): the property that labels a lookup to a platform entity (<c>entity:Name</c>, <see cref="RecordField.TargetLabel"/>); null otherwise.</summary>
+    /// <summary>The field or template that labels the row a lookup points to (<see cref="RecordField.TargetLabel"/>); null: the title of its model.</summary>
     public string? TargetLabel { get; init; }
 
-    /// <summary>SCRUM-1250 (E6b): the label and choices of the entity are read with the model's read right (<c>"labelWith": "model"</c>).</summary>
+    /// <summary>SCRUM-1250 (E6b): the label and choices of the target are read with the model's read right (<c>"labelWith": "model"</c>).</summary>
     public bool LabelByModel { get; init; }
-
-    /// <summary>SCRUM-1302: the platform entity a lookup points to (<c>entity:Name</c>); null for a lookup to a model.</summary>
-    public string? TargetEntity => RecordEntityLookups.EntityName(Target);
 
     /// <summary>SCRUM-1302 (A13): the format of a text field (<c>html</c>: rich text, <see cref="RecordField.Format"/>) and whether its editor embeds pictures.</summary>
     public string? Format { get; init; }

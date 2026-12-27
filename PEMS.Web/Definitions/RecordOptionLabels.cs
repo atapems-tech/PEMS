@@ -26,8 +26,7 @@ public static class RecordOptionLabels
             .Select(n => $"{where}: '{n}' of the label is not a label of a lookup of {type.Key}.");
 
     private static bool Fits(RecordField? lookup, string label, IReadOnlyDictionary<string, RecordType> types)
-        => lookup is { Type: "lookup", Target: { } target } && (RecordEntityLookups.EntityName(target) is { } entity
-            ? ModelLabelWith.Covers(lookup, entity, label) : types.TryGetValue(target, out var row) && RecordFields.Of(row, label) is not null);
+        => lookup is { Type: "lookup", Target: { } target } && types.TryGetValue(target, out var row) && RecordFields.Of(row, label) is not null;
 
     /// <summary>The SQL of each name of a label as the reader sees it.</summary>
     public static async Task<IReadOnlyDictionary<string, string>> SqlAsync(IServiceProvider services, RecordType type, string label, IReadOnlySet<string> hidden, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)

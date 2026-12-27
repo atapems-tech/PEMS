@@ -180,7 +180,7 @@
         "recordType": "documents.item",
         "fields": ["id", "document-no", "title", "description", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "document-type": { "contains": "param:documentType?" }, "status": "param:status?" },
-        "lookups": { "disciplineName": "discipline.{Name}" },
+        "lookups": { "disciplineName": "discipline.{name}" },
         "sort": ["id"]
       },
       "ai-search-files": {

@@ -24,16 +24,16 @@
         "slug": "certification",
         "type": "lookup",
         "title": { "fa": "گواهینامه", "en": "Certification" },
-        "target": "entity:Certification",
-        "targetLabel": "Name",
+        "target": "maintenance.certification",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
         "slug": "qualification",
         "type": "lookup",
         "title": { "fa": "صلاحیت", "en": "Qualification" },
-        "target": "entity:Qualification",
-        "targetLabel": "Name",
+        "target": "maintenance.qualification",
+        "targetLabel": "name",
         "labelWith": "model"
       }
     ],

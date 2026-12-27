@@ -8,16 +8,16 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080: values.ids (a step): one list of the ids of an entity out of several posted ones and a typed or imported list of names, for the write steps after it (a link list of a model).
+// SCRUM-1080: values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link list of a model).
 //   { "as": "to", "handler": "values.ids", "values": { "group": "step:group.employees" },
-//     "parameters": { "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": [ "toEmployeeIds", "group" ],
-//       "typed": { "file": "recipientList", "by": [ "PersonnelCode", "Email", "{FirstName} {LastName}" ], "unmatched": { "fa": "...{count}...{names}", "en": "..." } },
+//     "parameters": { "target": "plant.person", "targetLabel": "{first-name} {last-name}", "from": [ "toEmployeeIds", "group" ],
+//       "typed": { "file": "recipientList", "by": [ "personnel-code", "email", "{first-name} {last-name}" ], "unmatched": { "fa": "...{count}...{names}", "en": "..." } },
 //       "except": [ "ownerId" ], "notIn": [ "ccEmployeeIds" ], "repeated": { "fa": "...{names}", "en": "..." }, "max": 500 } }
 // from: the values that hold ids ("3,7"), each id once, in that order. typed: a posted text file with one name a line (also ; , and tab part them); a name is a row when exactly one active row has it
 // in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}: the first twenty). except: other posted lists whose ids are left out. notIn: other posted lists that may not hold one of the ids
 // (repeated, {names}). Every id is an active row of the target. The step returns ids, count, first (the first id) and names (the labels, in order). It writes nothing and has no right of its own.
 
-public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler, IStepResultKeys
+public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "values.ids";
     public const int MaxFrom = 10, MaxIds = 1000, MaxNames = 1000, Shown = 20, MaxFileBytes = 1024 * 1024;
@@ -30,10 +30,9 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
     {
         void Readable(string? label, string at)
         {
-            if (label is null || !RecordLookups.IsLabel(label) || RecordEntityLookups.EntityName(Str(parameters?["target"])) is not { } name || RecordEntityLookups.Problem(catalog, name, label) is not null)
-                errors.UnknownField(at, "A readable property of the target, or a template of them, is expected.");
+            if (!RecordLookups.IsLabel(label)) errors.UnknownField(at, "A field of the target, or a template of its fields, is expected.");
         }
-        if (RecordEntityLookups.EntityName(Str(parameters?["target"])) is null) errors.Required("/target", "target is a platform entity (entity:Name).");
+        if (!IsModelName(parameters?["target"])) errors.Required("/target", "target is a model (module.model).");
         else Readable(Str(parameters?["targetLabel"]), "/targetLabel");
         if (EntityJson.Names(parameters?["from"]).Count is 0 or > MaxFrom) errors.Required("/from", $"from names 1 to {MaxFrom} values that hold ids.");
         if (parameters?["typed"] is { } typedNode)
@@ -84,16 +83,15 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
         if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var name = RecordEntityLookups.EntityName(Str(p!["target"]))!;
-        var entity = catalog.Get(name)!;
-        var label = Str(p["targetLabel"])!;
-        if (RecordRowAccess.EntityTable(db.Model, name) is not { } table || table.Columns.GetValueOrDefault(entity.KeyProperty) is not { } key) return ActionOutcome.Refused(Unknown);
-        var active = table.Columns.GetValueOrDefault("IsActive") is { } flag ? $"{flag} = 1" : "1 = 1";
+        var label = Str(p!["targetLabel"])!;
+        if (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["target"]), ct) is not { } target) return ActionOutcome.Refused(Unknown);
+        var key = RecordSql.Sys(target, "id");
+        var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
 
-        async Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> properties, string where, IReadOnlyList<object?> values)
+        async Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, IReadOnlyList<object?> values)
         {
-            var columns = properties.Where(table.Columns.ContainsKey).Distinct(StringComparer.Ordinal).ToList();
-            var rows = await RecordDb.RowsAsync(db, $"SELECT {key}{string.Concat(columns.Select(c => ", " + table.Columns[c]))} FROM {table.Table} WHERE {active}{where};", values.ToList(), ["id", .. columns], ct);
+            var columns = fields.Where(f => RecordFields.Of(target, f) is not null).Distinct(StringComparer.Ordinal).ToList();
+            var rows = await RecordDb.RowsAsync(db, $"SELECT {key}{string.Concat(columns.Select(c => ", " + RecordSql.Column(target, c)))} FROM {RecordSql.Quoted(target.Key)} WHERE {active}{where};", values.ToList(), ["id", .. columns], ct);
             return rows.Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
         }
         static string? Form(string form, Dictionary<string, object?> row)

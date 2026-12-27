@@ -355,7 +355,7 @@
         "recordType": "maintenance.activity",
         "fields": ["code", "name", { "name": "group", "hidden": true }],
         "where": { "is-active": true },
-        "lookups": { "maintenanceGroupName": "group.Name" }
+        "lookups": { "maintenanceGroupName": "group.name" }
       },
       "failure-mode-names": { "title": { "en": "Failure modes", "fa": "مدهای خرابی" }, "recordType": "maintenance.failure-mode", "fields": ["code", "name"], "where": { "is-active": true } },
       "standard-names": {

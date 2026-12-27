@@ -128,17 +128,17 @@
         "slug": "requester",
         "type": "lookup",
         "title": { "fa": "درخواست‌کننده", "en": "Requester" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "required": true
       },
       {
         "slug": "unit-of-measure",
         "type": "lookup",
         "title": { "fa": "واحد سنجش", "en": "Unit of measure" },
-        "target": "entity:MaterialUOM",
-        "targetLabel": "Code",
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
+        "target": "warehouse.unit",
+        "targetLabel": "code",
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
       },
       { "slug": "manufacturer", "type": "lookup", "target": "part-catalogue.manufacturer", "requireActive": true },
       {
@@ -540,7 +540,7 @@
             "sectionCode": "section.code",
             "technicalClassCode": "technical-class.code",
             "technicalClassDescription": "technical-class.description",
-            "requesterName": "requester.{FirstName} {LastName}"
+            "requesterName": "requester.{first-name} {last-name}"
           },
           "as": {
             "requestNumber": "request-number",
@@ -908,7 +908,7 @@
                   "OldManufacturerPartNumber": "old-manufacturer-part-number"
                 },
                 "texts": { "Description": "free-format-text" },
-                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }, { "name": "unitCode", "field": "unit-of-measure", "label": "Code" }],
+                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }, { "name": "unitCode", "field": "unit-of-measure", "label": "code" }],
                 "order": "completed-date",
                 "descending": true,
                 "columns": {
@@ -929,7 +929,7 @@
                 "code": "material-code",
                 "codes": { "PartNumber": "material-code", "ManufacturerPartNumber": "manufacturer-part-number" },
                 "texts": { "Description": "description", "LongDescription": "long-description" },
-                "lookups": [{ "name": "unitCode", "field": "uom", "label": "Code" }],
+                "lookups": [{ "name": "unitCode", "field": "uom", "label": "code" }],
                 "order": "material-code",
                 "columns": {
                   "partNumber": "material-code",

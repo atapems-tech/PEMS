@@ -227,12 +227,19 @@
                 "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))"
               }
             },
-            { "as": "owner", "handler": "values.ids", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["ownerEmployeeId"], "max": 1 },
+            {
+              "as": "owner",
+              "handler": "values.ids",
+              "target": "organization.employee",
+              "targetLabel": "{first-name} {last-name}",
+              "from": ["ownerEmployeeId"],
+              "max": 1
+            },
             {
               "as": "cc",
               "handler": "values.ids",
-              "target": "entity:Employee",
-              "targetLabel": "{FirstName} {LastName}",
+              "target": "organization.employee",
+              "targetLabel": "{first-name} {last-name}",
               "from": ["ccEmployeeIds"],
               "except": ["ownerEmployeeId"],
               "max": 20

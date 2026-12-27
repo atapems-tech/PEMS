@@ -130,7 +130,7 @@
           "permission": "Barcode.Approve",
           "where": { "is-active": true, "discipline": { "null": false } },
           "groupBy": "discipline",
-          "lookups": [{ "name": "label", "field": "discipline", "label": "Name", "labelAccess": "grid" }],
+          "lookups": [{ "name": "label", "field": "discipline", "label": "name", "labelAccess": "grid" }],
           "measures": [{ "name": "count", "fn": "count" }]
         }
       },

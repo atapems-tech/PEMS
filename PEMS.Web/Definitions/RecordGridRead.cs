@@ -223,12 +223,11 @@ internal sealed class RecordGridRead
         return RecordGridProvider.WithId(order, RecordSql.Sys(_type, "id"));
     }
 
-    /// <summary>The order by a field of the row a lookup points to: a property of an entity row ("employee.FirstName") or a field of a model; null when the reader may not read that field.</summary>
+    /// <summary>The order by a field of the row a lookup points to ("employee.first-name"); null when the reader may not read that field.</summary>
     private async Task<string?> TargetOrderAsync(string asked, string lookup, string field)
     {
         if (_open.Contains(lookup))
         {
-            if (RecordGridProvider.EntityLabelOrderSql(_type, lookup, field) is { } entityOrder) return entityOrder;
             if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
                 && await _services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
                 return target.HiddenFrom(_request.Roles).Contains(field) ? null : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);

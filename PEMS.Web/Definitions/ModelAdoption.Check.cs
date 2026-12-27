@@ -132,8 +132,8 @@ public static partial class ModelAdoptions
             errors.Expect(map["order"], IsColumn, at + "/order", "order is the property that keeps the place of a linked id in the list (1 for the first).");
             // SCRUM-1080: what the ids are and how one is named
             var (target, label) = (map["target"], map["targetLabel"]);
-            if ((target is not null || label is not null) && (!RecordEntityLookups.EntityTarget.IsMatch(Str(target) ?? "") || !RecordLookups.IsLabel(Str(label))))
-                errors.WrongType(at + "/target", "target is a platform entity (entity:Name) and comes with its targetLabel, a readable property or a template of them.");
+            if ((target is not null || label is not null) && (!IsModelName(target) || !RecordLookups.IsLabel(Str(label))))
+                errors.WrongType(at + "/target", "target is a model (module.model) and comes with its targetLabel, a field of it or a template of its fields.");
             errors.Expect(map["max"], most => target is not null && WholeNumber(most) is > 0, at + "/max", "max is a whole number above zero, on a link list with a target.");   // SCRUM-1080
             errors.Expect(map["table"], IsColumn, at + "/table", "table is the plain name of the join table (instead of a mapped entity).");
             if (!IsColumn(map["links"]) || !IsColumn(map["key"]) || !IsColumn(map["value"]) || Str(map["key"]) == Str(map["value"]))

@@ -25,7 +25,7 @@
       { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
       { "slug": "action", "maxLength": 50 },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
-      { "slug": "by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" }
+      { "slug": "by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" }
     ],
     "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] } },
     "sources": {
@@ -48,7 +48,7 @@
           "limit": 30,
           "lookups": [
             { "name": "documentNo", "field": "document", "label": "document-no" },
-            { "name": "byName", "field": "by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+            { "name": "byName", "field": "by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
           ],
           "computed": [
             { "name": "key", "expression": "'import-' + text(row.id)" },

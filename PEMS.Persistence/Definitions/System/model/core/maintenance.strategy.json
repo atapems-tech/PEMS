@@ -79,7 +79,7 @@
       },
       { "slug": "version-number", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version number" }, "default": 1 },
       { "slug": "status", "required": true, "maxLength": 20, "default": "Draft" },
-      { "slug": "failure-mode", "type": "lookup", "target": "entity:FailureMode", "targetLabel": "Name" },
+      { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "targetLabel": "name" },
       {
         "slug": "recommended-trigger-type",
         "title": { "fa": "نوع محرک پیشنهادی", "en": "Recommended trigger type" },
@@ -90,8 +90,8 @@
       { "slug": "default-interval-days", "type": "number", "title": { "fa": "بازه‌ی پیش‌فرض (روز)", "en": "Default interval (days)" } },
       { "slug": "inspection-interval-days", "type": "number", "title": { "fa": "بازه‌ی بازرسی (روز)", "en": "Inspection interval (days)" } },
       { "slug": "title", "maxLength": 200 },
-      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name" },
-      { "slug": "equipment", "type": "lookup", "title": { "fa": "تگ قدیمی", "en": "Legacy tag" }, "target": "entity:Equipment", "targetLabel": "TagNumber" },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name" },
+      { "slug": "equipment", "type": "lookup", "title": { "fa": "تگ قدیمی", "en": "Legacy tag" }, "target": "assets.equipment", "targetLabel": "tag-number" },
       { "slug": "failure-mode-code", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 100 },
       { "slug": "functional-failure", "title": { "fa": "خرابی کارکردی", "en": "Functional failure" }, "maxLength": 500 },
       { "slug": "failure-effect", "maxLength": 500 },
@@ -136,7 +136,13 @@
           { "slug": "overhaul", "value": "Overhaul" }
         ]
       },
-      { "slug": "owner-discipline", "type": "lookup", "title": { "fa": "رشته‌ی مسئول", "en": "Owner discipline" }, "target": "entity:Discipline", "targetLabel": "Name" },
+      {
+        "slug": "owner-discipline",
+        "type": "lookup",
+        "title": { "fa": "رشته‌ی مسئول", "en": "Owner discipline" },
+        "target": "organization.discipline",
+        "targetLabel": "name"
+      },
       {
         "slug": "source",
         "choices": [
@@ -162,24 +168,24 @@
       { "slug": "condition-point", "type": "lookup", "title": { "en": "Monitoring point", "fa": "نقطه‌ی پایش" }, "target": "reliability.condition-point" },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
       { "slug": "start-date", "type": "datetime" },
-      { "slug": "failure-cause", "type": "lookup", "target": "entity:FailureCause", "targetLabel": "Name" },
+      { "slug": "failure-cause", "type": "lookup", "target": "maintenance.failure-cause", "targetLabel": "name" },
       { "slug": "required-skills", "title": { "fa": "مهارت‌های لازم", "en": "Required skills" }, "maxLength": 500 },
       { "precision": 9, "slug": "estimated-duration-hours", "type": "decimal", "title": { "fa": "ساعت برآوردی", "en": "Estimated hours" } },
-      { "slug": "author-employee", "type": "lookup", "title": { "fa": "نویسنده", "en": "Author" }, "target": "entity:Employee", "targetLabel": "PersonnelCode" },
+      { "slug": "author-employee", "type": "lookup", "title": { "fa": "نویسنده", "en": "Author" }, "target": "organization.employee", "targetLabel": "personnel-code" },
       {
         "slug": "submitted-by-employee",
         "type": "lookup",
         "title": { "fa": "ارسال‌کننده", "en": "Submitted by" },
-        "target": "entity:Employee",
-        "targetLabel": "PersonnelCode"
+        "target": "organization.employee",
+        "targetLabel": "personnel-code"
       },
       { "slug": "submitted-at", "type": "datetime", "title": { "fa": "زمان ارسال", "en": "Submitted at" } },
       {
         "slug": "approved-by-employee",
         "type": "lookup",
         "title": { "fa": "تأییدکننده (کارمند)", "en": "Approved by (employee)" },
-        "target": "entity:Employee",
-        "targetLabel": "PersonnelCode"
+        "target": "organization.employee",
+        "targetLabel": "personnel-code"
       },
       { "slug": "supersedes", "type": "lookup", "title": { "fa": "جایگزین نسخه‌ی", "en": "Replaces version" }, "target": "maintenance.strategy" }
     ],
@@ -544,22 +550,22 @@
             { "name": "failure-mode", "hidden": true }
           ],
           "where": { "is-active": true, "status": { "ne": "Superseded" } },
-          "sort": ["equipment.TagNumber", "equipment-class.Name", "failure-mode-code"],
+          "sort": ["equipment.tag-number", "equipment-class.name", "failure-mode-code"],
           "search": [
             "title",
             "failure-mode-code",
             "justification",
-            "equipment.TagNumber",
-            "equipment-class.Name",
-            "equipment-class.Code",
-            "failure-mode.Name",
-            "failure-mode.NameFa"
+            "equipment.tag-number",
+            "equipment-class.name",
+            "equipment-class.code",
+            "failure-mode.name",
+            "failure-mode.name-fa"
           ],
           "lookups": [
-            { "name": "equipmentClass", "field": "equipment-class", "label": "Name", "labelAccess": "grid" },
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "modeShown", "field": "failure-mode", "label": { "fa": "{NameFa}", "en": "{Name}" }, "labelAccess": "grid" },
-            { "name": "modeName", "field": "failure-mode", "label": "Name", "labelAccess": "grid" }
+            { "name": "equipmentClass", "field": "equipment-class", "label": "name", "labelAccess": "grid" },
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "modeShown", "field": "failure-mode", "label": { "fa": "{name-fa}", "en": "{name}" }, "labelAccess": "grid" },
+            { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [{ "name": "assignedTags", "recordType": "maintenance.strategy-assignment", "parent": "strategy", "where": { "is-active": true, "status": "Active" } }],
           "computed": [
@@ -674,11 +680,11 @@
             { "name": "equipment", "hidden": true }
           ],
           "lookups": [
-            { "name": "equipmentClass", "field": "equipment-class", "label": "Name", "labelAccess": "grid" },
-            { "name": "modeShown", "field": "failure-mode", "label": { "fa": "{NameFa}", "en": "{Name}" }, "labelAccess": "grid" },
-            { "name": "modeName", "field": "failure-mode", "label": "Name", "labelAccess": "grid" },
-            { "name": "ownerDiscipline", "field": "owner-discipline", "label": "Name", "labelAccess": "grid" },
-            { "name": "legacyTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }
+            { "name": "equipmentClass", "field": "equipment-class", "label": "name", "labelAccess": "grid" },
+            { "name": "modeShown", "field": "failure-mode", "label": { "fa": "{name-fa}", "en": "{name}" }, "labelAccess": "grid" },
+            { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" },
+            { "name": "ownerDiscipline", "field": "owner-discipline", "label": "name", "labelAccess": "grid" },
+            { "name": "legacyTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }
           ],
           "computed": [
             { "name": "titleText", "expression": "isEmpty(row.title) ? '?' : row.title", "texts": { "?": { "fa": "استراتژی", "en": "Strategy" } } },
@@ -1029,7 +1035,7 @@
             "fields": ["equipment"],
             "where": { "strategy": "param:strategyId", "is-active": true },
             "allRows": true,
-            "lookups": [{ "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }]
+            "lookups": [{ "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }]
           }
         },
         "fields": [

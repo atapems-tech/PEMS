@@ -37,8 +37,8 @@
         "slug": "point",
         "type": "lookup",
         "title": { "fa": "نقطه‌ی پایش", "en": "Monitoring point" },
-        "target": "entity:ConditionMonitoringPoint",
-        "targetLabel": "Tag",
+        "target": "reliability.condition-point",
+        "targetLabel": "tag",
         "labelWith": "model",
         "required": true
       },
@@ -60,8 +60,8 @@
         "slug": "evaluation-profile",
         "type": "lookup",
         "title": { "fa": "پروفایل ارزیابی", "en": "Evaluation profile" },
-        "target": "entity:EvaluationProfile",
-        "targetLabel": "Name",
+        "target": "maintenance.evaluation-profile",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "evaluation-profile-version", "type": "number", "title": { "fa": "نسخه‌ی پروفایل ارزیابی", "en": "Evaluation profile version" } },
@@ -84,7 +84,7 @@
         ]
       },
       { "slug": "notes", "multiline": true },
-      { "slug": "instrument", "type": "lookup", "target": "entity:Instrument", "targetLabel": "LoopNumber", "labelWith": "model" },
+      { "slug": "instrument", "type": "lookup", "target": "assets.instrument", "targetLabel": "loop-number", "labelWith": "model" },
       { "slug": "recorded-by", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
     ],
     "access": {

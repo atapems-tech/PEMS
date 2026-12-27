@@ -232,7 +232,7 @@ public static class RecordReadColumns
             foreach (var n in RecordWhere.FieldNames(c["where"] as JsonObject).Where(n => RecordFields.Of(child, n) is null))
                 yield return $"{at}: '{n}' of where is not a field of {child.Key}.";
             if (Str(c["text"]) is { } text && RecordListTexts.Unknown(child, text, types) is { } part)
-                yield return $"{at}: '{part}' of text is not a field of {child.Key}, nor a property of the row one of its lookups points to.";
+                yield return $"{at}: '{part}' of text is not a field of {child.Key}, nor of the row one of its lookups points to.";
         }
     }
 
@@ -484,7 +484,7 @@ public static class RecordReadColumns
         if (probe.Sql.Length > 0) return values;
         var bound = new JsonObject(c.Where(p => p.Key != "where").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = where?.DeepClone() };
         var p = new List<object?>();
-        var models = Str(c["text"]) is { } text ? await RecordListTexts.ReadableAsync(services, child, text, roles, ct) : null;   // SCRUM-1082
+        var models = Str(c["text"]) is { } text ? await RecordListTexts.ReadableAsync(services, child, text, RecordLookups.UnderGrid(c), roles, ct) : null;   // SCRUM-1082
         foreach (var found in await RecordDb.RowsAsync(db, CountSql(child, bound, keys, roles, userName, p, probe.Targets, between, own, models), p, ["k", "v"], ct))
             if (RecordLookups.Id(found["k"]) is { } parent) values[parent] = RecordValues.Shown(found["v"]);
         return values;

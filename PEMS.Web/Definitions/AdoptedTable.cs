@@ -150,7 +150,7 @@ public sealed record AdoptedLinks(string Links, string Key, string Value, bool E
         return lines;
     }
 
-    /// <summary>SCRUM-1080: what the linked ids are, an entity of the catalog (<c>entity:Employee</c>), and the label of one; null: plain numbers (<see cref="RecordLinkTargets"/>).</summary>
+    /// <summary>What the linked ids are, a model (<c>organization.employee</c>), and the label of one; null: plain numbers (<see cref="RecordLinkTargets"/>).</summary>
     public string? Target { get; init; }
 
     public string? TargetLabel { get; init; }

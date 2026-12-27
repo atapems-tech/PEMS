@@ -25,12 +25,12 @@
         "slug": "employee",
         "type": "lookup",
         "title": { "en": "Person", "fa": "فرد" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true
       },
-      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "role", "type": "lookup", "target": "maintenance.role", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "تاریخ عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "تاریخ خروج" } }
     ],
@@ -81,7 +81,7 @@
           "fields": ["crew", "employee", "role"],
           "where": { "is-active": true, "crew.is-active": true },
           "sort": ["crew.name"],
-          "lookups": { "crewName": "crew.name", "employeeName": "employee.{FirstName} {LastName}", "roleName": "role.Name" },
+          "lookups": { "crewName": "crew.name", "employeeName": "employee.{first-name} {last-name}", "roleName": "role.name" },
           "as": { "crew": "crewName", "employee": "employeeName", "role": "roleName" }
         }
       }

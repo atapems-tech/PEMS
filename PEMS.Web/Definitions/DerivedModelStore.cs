@@ -63,12 +63,12 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     private async Task<PublishedDefinition?> DeriveAsync(string kind, string key, string appKey, CancellationToken ct)
     {
         var parts = key.Split('.');
-        // SCRUM-1302 (E1-A9 part a): m.x.f.options, the options of the lookup f of m.x to a platform entity; SCRUM-1420: of its choices, or of its status
+        // m.x.f.options, the options of the lookup f of m.x with a label of its own; SCRUM-1420: of its choices, or of its status
         if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
         {
             if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
-            if (field.TargetEntity is null) return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner, owner.Title);
-            return Make(kind, key, field.Type == "lookup" && !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.EntityOptions(field, Catalog, owner) : null, owner, owner.Title);
+            if (field is not { Type: "lookup", TargetLabel: not null }) return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner, owner.Title);
+            return Make(kind, key, !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.TargetOptions(field, owner) : null, owner, owner.Title);
         }
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
         var last = parts.Length == 3 ? parts[2] : null;
@@ -238,7 +238,7 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     private async Task<Dictionary<string, string?>> TitlesAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f.Target is not null && f.TargetEntity is null).Select(f => f.Target!).Distinct(StringComparer.Ordinal))   // SCRUM-1302: an entity is labelled by targetLabel
+        foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f is { Target: not null, TargetLabel: null }).Select(f => f.Target!).Distinct(StringComparer.Ordinal))   // SCRUM-1302: an entity is labelled by targetLabel
             titles[target] = RecordSql.IsModelKey(target, out var tm, out var tx) && await ModelAsync(tm, tx, appKey, ct) is { } t ? t.TitleField : null;
         return titles;
     }

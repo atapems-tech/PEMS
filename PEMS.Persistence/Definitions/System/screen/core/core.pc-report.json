@@ -759,12 +759,12 @@
         "where": { "is-active": true, "section": "param:sectionId?", "request-type": "param:requestType?", "status": "param:status?" },
         "sort": ["id"],
         "lookups": {
-          "requesterName": "requester.{FirstName} {LastName}",
+          "requesterName": "requester.{first-name} {last-name}",
           "technicalClass": "technical-class.{code} - {description}",
           "makerName": "manufacturer.name",
           "supplierName": "supplier.name",
           "commodityGroup": "commodity-group-1.{code} - {description}",
-          "unitOfMeasure": "unit-of-measure.Code"
+          "unitOfMeasure": "unit-of-measure.code"
         },
         "counts": [
           {
@@ -808,7 +808,7 @@
         "recordType": "part-catalogue.request-approval",
         "fields": ["request", "actor", "action", "action-date", "step-key"],
         "sort": ["id"],
-        "lookups": { "employeeName": "actor.{FirstName} {LastName}" },
+        "lookups": { "employeeName": "actor.{first-name} {last-name}" },
         "as": { "employeeId": "actor", "date": "action-date", "stepKey": "step-key" }
       },
       "pc-report-lines": {
@@ -818,7 +818,7 @@
         "fields": ["request", "equipment", "equipment-text", "installed-quantity"],
         "where": { "equipment": "param:equipmentId?" },
         "sort": ["id"],
-        "lookups": { "tagNumber": "equipment.TagNumber", "equipmentName": "equipment.Name" },
+        "lookups": { "tagNumber": "equipment.tag-number", "equipmentName": "equipment.name" },
         "as": { "equipmentId": "equipment", "equipmentText": "equipment-text", "installedQuantity": "installed-quantity" }
       },
       "pc-report-scope": {

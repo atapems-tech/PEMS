@@ -61,11 +61,9 @@ public static class RecordFormInputs
         return null;
     }
 
-    /// <summary>Whether the user may edit the owner row: a model by its edit permission, the row and its row access; a platform entity by its edit permission.</summary>
+    /// <summary>Whether the user may edit the owner row: its edit permission, the row and its row access.</summary>
     public static async Task<bool> MayEditAsync(IServiceProvider services, PEMSDbContext db, ReferenceValue owner, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
-        if (RecordEntityLookups.EntityName(owner.Target) is { } entityName)
-            return services.GetRequiredService<EntityCatalog>().Get(entityName) is { } entity && await EntityAccess.CanWriteAsync(services, entity, entity.EditPermission, roles, ct);
         return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(owner.Target, ct) is { } target
             && await RecordAccess.CanWriteAsync(services, target, target.EditPermission, roles, ct)
             && await RecordFields.RowAsync(db, target, owner.Id, ct) is not null

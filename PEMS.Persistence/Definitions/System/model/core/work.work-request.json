@@ -80,19 +80,19 @@
       {
         "slug": "requested-by",
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model",
         "required": true,
         "default": "$employee",
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is invalid." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "کارمند درخواست‌دهنده نامعتبر است.", "en": "The requesting employee is invalid." } }
       },
       { "slug": "requested-date", "type": "datetime", "title": { "fa": "تاریخ درخواست", "en": "Requested date" }, "formula": "coalesce(values['requested-date'], now())" },
       {
         "slug": "equipment",
         "type": "lookup",
-        "target": "entity:Equipment",
-        "targetLabel": "TagNumber",
+        "target": "assets.equipment",
+        "targetLabel": "tag-number",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "تجهیز انتخاب‌شده یافت نشد.", "en": "The selected equipment was not found." } }
       },
@@ -100,8 +100,8 @@
         "slug": "asset",
         "type": "lookup",
         "title": { "fa": "دارایی", "en": "Asset" },
-        "target": "entity:Asset",
-        "targetLabel": "AssetNumber",
+        "target": "assets.asset",
+        "targetLabel": "asset-number",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "Asset انتخاب‌شده یافت نشد.", "en": "The selected asset was not found." } }
       },
@@ -109,8 +109,8 @@
         "slug": "functional-location",
         "type": "lookup",
         "title": { "fa": "مکان عملکردی", "en": "Functional location" },
-        "target": "entity:FunctionalLocation",
-        "targetLabel": "Code",
+        "target": "assets.functional-location",
+        "targetLabel": "code",
         "labelWith": "model",
         "mustExist": { "message": { "fa": "Functional Location انتخاب‌شده یافت نشد.", "en": "The selected functional location was not found." } }
       },
@@ -130,8 +130,8 @@
         "slug": "suggested-discipline",
         "type": "lookup",
         "title": { "fa": "دیسیپلین پیشنهادی", "en": "Suggested discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "status", "type": "status" },
@@ -181,19 +181,19 @@
       {
         "slug": "failure-mode",
         "type": "lookup",
-        "target": "entity:FailureMode",
-        "targetLabel": "Name",
+        "target": "maintenance.failure-mode",
+        "targetLabel": "name",
         "labelWith": "model",
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "fa": "حالت خرابی انتخاب‌شده در کاتالوگ فعال نیست.", "en": "The selected failure mode is not an active catalog entry." }
         }
       },
       { "slug": "failure-effect", "maxLength": 500 },
       { "precision": 9, "slug": "reported-downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف گزارش‌شده", "en": "Reported downtime hours" }, "min": 0 },
-      { "slug": "reviewed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "reviewed-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "reviewed-date", "type": "datetime", "title": { "fa": "تاریخ بازبینی", "en": "Reviewed on" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
       { "slug": "rejection-reason", "multiline": true },
       { "slug": "linked-work-order", "type": "lookup", "title": { "fa": "دستور کار", "en": "Work order" }, "target": "work.work-order" }
@@ -270,10 +270,10 @@
           "fields": ["request-number", "title", "status", "priority", "requested-date", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
           "where": { "is-active": true, "status": "param:status?" },
           "sort": ["-requested-date"],
-          "search": ["request-number", "title", "equipment.TagNumber"],
+          "search": ["request-number", "title", "equipment.tag-number"],
           "lookups": [
-            { "name": "requestedBy", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "statusName", "field": "status" }
           ],
           "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date", "status": "statusName" }

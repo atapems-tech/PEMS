@@ -322,14 +322,14 @@
         ],
         "where": { "id": "param:id", "is-active": true },
         "lookups": {
-          "requesterName": "requester.{FirstName} {LastName}",
+          "requesterName": "requester.{first-name} {last-name}",
           "sectionCode": "section.code",
           "technicalClass": "technical-class.{code} - {description}",
           "classDefinition": "technical-class.long-description",
           "commodityGroup1": "commodity-group-1.{description}-{code}",
           "commodityGroup2": "commodity-group-2.{description}-{code}",
           "productFamily": "product-family.{description}-{code}",
-          "unit": "unit-of-measure.Code",
+          "unit": "unit-of-measure.code",
           "manufacturerName": "manufacturer.name",
           "supplierName": "supplier.name",
           "currencyCode": "currency.code",
@@ -393,7 +393,7 @@
         "fields": ["step-order", "step-key", "status", "skip-reason", "decided-date", { "name": "assigned-employee", "hidden": true }],
         "where": { "request": "param:id" },
         "sort": ["step-order"],
-        "lookups": { "assignedTo": "assigned-employee.{FirstName} {LastName}" },
+        "lookups": { "assignedTo": "assigned-employee.{first-name} {last-name}" },
         "as": { "order": "step-order", "stepKey": "step-key", "skipReason": "skip-reason", "decidedDate": "decided-date" }
       },
       "pc-step-kinds": {
