@@ -206,7 +206,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
-- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`AdoptedColumns.cs`).
+- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`LegacyShapes.cs`). `recordType`, and `workflow` of a flow,
+  is written only when the old name was not `shop-order` for `shop.order`; `"legacy": true` says that nothing else changed. A view is its key (`"views": ["orders"]`), and `"stages": ["planned"]` of a flow lists the stages that kept their name.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record,
   and gets every field of the form under its own name. An object says what differs: `{ "take": "reject", "comment": "reason", "values": { "note": null } }`; `"take": "field:decision"` is the step the user chose in that field.
   Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
