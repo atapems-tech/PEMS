@@ -123,7 +123,8 @@ def signed(n: Names, record: str, name: str) -> str:
 
 def measure(n: Names, record: str, m: dict, at: str) -> dict:
     only(m, {"name", "fn", "field", "of", "by", "expr", "settings", "where"}, at + ": a measure")
-    return {k: n.field(record, v) if k == "field" else n.where(v, record) if k == "where" else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v
+    return {k: n.field(record, v) if k == "field" else n.where(v, record) if k == "where"
+        else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v
         for k, v in m.items()}
 
 
