@@ -173,7 +173,7 @@ public sealed class EngineeringDocumentFlowShippedTests
         var steps = Steps("eng-doc-client-response");
         Assert.Equal("Document.RecordClientResponse", (string?)ShippedDefinitions.Payload("action", "eng-doc-client-response")["permission"]);
         var refusals = steps.Single(s => s["parameters"]?["refuse"] is not null)["parameters"]!["refuse"]!.AsArray().Select(r => (string)r!["when"]!).ToArray();
-        Assert.Equal(["values.type != 'Incoming'", "!isEmpty(values.of) and text(values.of) != text(values.id)", "!(upper(trim(values.code)) in ['A', 'B', 'C', 'D'])"], refusals);
+        Assert.Equal(["values.type != 'Incoming'", "not isEmpty(values.of) and text(values.of) != text(values.id)", "not (upper(trim(values.code)) in ['A', 'B', 'C', 'D'])"], refusals);
         foreach (var slug in new[] { "client-approve", "client-return" })
         {
             var revision = Transitions[slug]["effects"]!.AsArray().Single(e => (string?)e!["model"] == "documents.revision")!;
