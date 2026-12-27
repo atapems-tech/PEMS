@@ -26,6 +26,15 @@
         }
       }
     },
+    "shared": {
+      "score-choices": [
+        { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
+        { "slug": "level-2", "value": "2", "title": { "fa": "۲", "en": "2" } },
+        { "slug": "level-3", "value": "3", "title": { "fa": "۳", "en": "3" } },
+        { "slug": "level-4", "value": "4", "title": { "fa": "۴", "en": "4" } },
+        { "slug": "level-5", "value": "5", "title": { "fa": "۵", "en": "5" } }
+      ]
+    },
     "menu": { "in": "km", "order": 20, "icon": "bi-diagram-3" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KN-{seq:4}" },
@@ -55,13 +64,7 @@
         "required": true,
         "min": 1,
         "max": 5,
-        "choices": [
-          { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
-          { "slug": "level-2", "value": "2", "title": { "fa": "۲", "en": "2" } },
-          { "slug": "level-3", "value": "3", "title": { "fa": "۳", "en": "3" } },
-          { "slug": "level-4", "value": "4", "title": { "fa": "۴", "en": "4" } },
-          { "slug": "level-5", "value": "5", "title": { "fa": "۵", "en": "5" } }
-        ]
+        "choices": [{ "use": "score-choices" }]
       },
       {
         "slug": "loss-probability",
@@ -70,13 +73,7 @@
         "required": true,
         "min": 1,
         "max": 5,
-        "choices": [
-          { "slug": "level-1", "value": "1", "title": { "fa": "۱", "en": "1" } },
-          { "slug": "level-2", "value": "2", "title": { "fa": "۲", "en": "2" } },
-          { "slug": "level-3", "value": "3", "title": { "fa": "۳", "en": "3" } },
-          { "slug": "level-4", "value": "4", "title": { "fa": "۴", "en": "4" } },
-          { "slug": "level-5", "value": "5", "title": { "fa": "۵", "en": "5" } }
-        ]
+        "choices": [{ "use": "score-choices" }]
       },
       {
         "slug": "loss-risk",
