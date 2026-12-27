@@ -325,6 +325,14 @@
 
 .pems-file-preview--empty:empty { display: none !important; }
 
+/* SCRUM-1478: keep side preview panels sticky in 2-column forms while scrolling long sections */
+@media (min-width: 992px) {
+    .pems-form .pems-form__panels {
+        position: sticky;
+        inset-block-start: calc(var(--pems-topbar-h, 58px) + 1rem);
+    }
+}
+
 /* SCRUM-1249: full-height flex chain for detail, list, and mailbox pages so the last data-grid fills remaining vertical space cleanly */
 .vs-page,
 .lp-page {

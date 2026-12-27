@@ -4581,6 +4581,7 @@
       "dcc-register-incoming": {
         "title": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
         "submitLabel": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" },
+        "cancelUrl": "/p/letters",
         "layout": { "breakpoint": "lg", "gap": 3, "regions": [{ "key": "main", "span": 7 }, { "key": "aside", "span": 5 }] },
         "sections": [
           {
@@ -5088,7 +5089,7 @@
           { "field": "discipline", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "optionsFrom": "dcc-incoming-disciplines-opts" },
           {
             "field": "parent-letter",
-            "label": { "en": "In reply to (letter id)", "fa": "در پاسخ به (شناسه نامه)" },
+            "label": { "en": "In reply to", "fa": "در پاسخ به" },
             "searchSource": "Letter",
             "helpText": { "en": "Search the letter this one answers.", "fa": "نامه‌ای که این نامه پاسخ آن است را جستجو کنید." },
             "optionsFrom": null
@@ -5121,7 +5122,7 @@
             "span": 2,
             "searchSource": "EngineeringDocument"
           },
-          { "name": "linkVdrItemIds", "kind": "multiSelect", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
+          { "name": "linkVdrItemIds", "kind": "multiSelect", "searchable": true, "label": { "en": "VDR items", "fa": "اقلام VDR" }, "span": 2, "optionsFrom": "vdr.item.options" },
           {
             "name": "linkRequisitionIds",
             "kind": "multiSelect",
