@@ -50,7 +50,7 @@ public static class ModelImportSection
             if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9]*(-[a-z0-9]+)*$")) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An import key is lowercase words joined by '-'.")); continue; }
             if (value is not JsonObject entry) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName }.")); continue; }
             var bad = false;
-            foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p))) { problems.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of an import.")); bad = true; }
+            foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p))) { problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of an import.")); bad = true; }
             if (entry["label"] is not JsonObject label || Str(label["fa"]) is not { } fa || Str(label["en"]) is not { } en) { problems.Add(new(at + "/label", "required", "Def_Err_Required", "label is the import's name as a text in fa and en.")); continue; }
             if (entry["stage"] is not JsonObject stage || stage.Count == 0) { problems.Add(new(at + "/stage", "required", "Def_Err_Required", "stage holds the parameters of the staging (file, folder, sheets, columns, ...).")); continue; }
             if (stage.Any(p => p.Key is "profile" or "recordType" or "redirect")) { problems.Add(new(at + "/stage", "overlap", "Def_Err_Overlap", "profile, recordType and redirect are given by the engine (key, model, review).")); continue; }

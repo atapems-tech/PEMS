@@ -11,7 +11,11 @@ public sealed class DefinitionLimits
 }
 
 /// <param name="MessageFa">SCRUM-767: the same text in fa, where the check has one (the workbench and the change sets show it); null: only <paramref name="Message"/>.</param>
-public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null);
+public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null)
+{
+    /// <summary>A property nobody reads stands at <paramref name="pointer"/>.</summary>
+    public static DefinitionFieldError Unknown(string pointer, string message) => new(pointer, "unknown-property", "Def_Err_UnknownProperty", message);
+}
 
 /// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>
 public interface IDefinitionKind

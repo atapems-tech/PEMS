@@ -277,7 +277,7 @@ public static class ScreenFields
         }
         foreach (var (name, _) in v)
             if (name != "kind" && !kind.Allowed.Contains(name))
-                errors.Add(new("/view/" + name, "unknown-property", "Def_Err_UnknownProperty", $"A {kindName} view has no {name}; it takes " + string.Join(", ", kind.Allowed) + "."));
+                errors.Add(DefinitionFieldError.Unknown("/view/" + name, $"A {kindName} view has no {name}; it takes " + string.Join(", ", kind.Allowed) + "."));
         foreach (var name in kind.Required)
             if (v[name] is null) errors.Add(new("/view/" + name, "required", "Def_Err_Required", $"A {kindName} view needs {name}."));
         foreach (var name in Shown.Concat(ViewOwnFields))
@@ -304,7 +304,7 @@ public static class ScreenFields
             {
                 if (Str(mo["action"]) is not { Length: > 0 }) errors.Add(new("/view/move/action", "required", "Def_Err_Required", "action is the key of the action a move posts to."));
                 foreach (var (name, _) in mo)
-                    if (name != "action") errors.Add(new("/view/move/" + name, "unknown-property", "Def_Err_UnknownProperty", "move has action only."));
+                    if (name != "action") errors.Add(DefinitionFieldError.Unknown("/view/move/" + name, "move has action only."));
             }
         }
         if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)   // SCRUM-1294 IB8b
@@ -334,7 +334,7 @@ public static class ScreenFields
                 if (node is not JsonObject where || where.Any(w => Str(w.Value) is null))
                     errors.Add(new("/view/summary/where", "wrong-type", "Def_Err_Type", "where is { field: value }: the values a counted row has."));
             }
-            else errors.Add(new("/view/summary/" + part, "unknown-property", "Def_Err_UnknownProperty", "summary has vacant, active and where."));
+            else errors.Add(DefinitionFieldError.Unknown("/view/summary/" + part, "summary has vacant, active and where."));
         }
     }
 
@@ -344,7 +344,7 @@ public static class ScreenFields
         foreach (var (name, flag) in flagList)
         {
             var at = "/view/flags/" + name;
-            if (!ViewFlags.Contains(name)) { errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", "flags has " + string.Join(" and ", ViewFlags) + ".")); continue; }
+            if (!ViewFlags.Contains(name)) { errors.Add(DefinitionFieldError.Unknown(at, "flags has " + string.Join(" and ", ViewFlags) + ".")); continue; }
             if (name == "overdue") { if (Str(flag) is null) errors.Add(new(at, "wrong-type", "Def_Err_Type", "overdue is the slug of the field that says a row is overdue.")); continue; }
             if (flag is not JsonObject conflict) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "conflict is { overlap, start, end, except }.")); continue; }
             if (Str(conflict["overlap"]) is null) errors.Add(new(at + "/overlap", "required", "Def_Err_Required", "conflict needs overlap: the field whose rows may not overlap in time (the assignee)."));
@@ -356,7 +356,7 @@ public static class ScreenFields
                     if (node is not JsonObject except || except.Any(e => e.Value is not JsonArray))
                         errors.Add(new(at + "/except", "wrong-type", "Def_Err_Type", "except is { field: [ values ] }: rows with those values neither get nor cause a conflict."));
                 }
-                else errors.Add(new($"{at}/{part}", "unknown-property", "Def_Err_UnknownProperty", "conflict has overlap, start, end and except."));
+                else errors.Add(DefinitionFieldError.Unknown($"{at}/{part}", "conflict has overlap, start, end and except."));
             }
         }
     }
@@ -396,7 +396,7 @@ public static class ScreenFields
                         errors.Add(new(at + "/where", "wrong-type", "Def_Err_Type", "where is { field: { \"eq\" | \"eq-ci\" | \"not\": value } }."));
                 }
                 else if (part == "pins" && name == "label") { if (Str(node) is null) errors.Add(new(at + "/label", "wrong-type", "Def_Err_Type", "label is a text with {field} places ({comment-no}: {comment-text}).")); }
-                else errors.Add(new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
+                else errors.Add(DefinitionFieldError.Unknown($"{at}/{name}", $"{part} has model, " + string.Join(", ", names) + (part == "file" ? " and where." : " and label.")));
             }
         }
         if (v["save"] is { } save)
@@ -405,7 +405,7 @@ public static class ScreenFields
             foreach (var (name, node) in so)
                 if (name == "permission") { if (Str(node) is not { } p || !PreviewSavePermissions.Contains(p)) errors.Add(new("/view/save/permission", "wrong-type", "Def_Err_Type", "permission is owner-edit: the write right of the record the file belongs to.")); }
                 else if (name == "action") { if (Str(node) is not { Length: > 0 }) errors.Add(new("/view/save/action", "wrong-type", "Def_Err_Type", "action is the key of the action a pin is saved by.")); }
-                else errors.Add(new("/view/save/" + name, "unknown-property", "Def_Err_UnknownProperty", "save has permission and action."));
+                else errors.Add(DefinitionFieldError.Unknown("/view/save/" + name, "save has permission and action."));
         }
     }
 

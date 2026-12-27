@@ -123,7 +123,7 @@ public sealed class MailCheckStep(IServiceScopeFactory scopes) : DefinitionHandl
     public static readonly TranslatableText Off = Msg("Email is switched off on this server.", "ایمیل روی این سرور خاموش است.");
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
+        => (parameters ?? []).Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
 
     public Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

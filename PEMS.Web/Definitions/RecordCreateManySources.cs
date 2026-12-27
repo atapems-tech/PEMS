@@ -40,7 +40,7 @@ public static class RecordCreateManySources
     {
         var lines = IsLines(source);
         var inputs = lines ? CatalogInputs.Of("action:record.createMany.lines") : CatalogInputs.Of("action:record.createMany.source");
-        foreach (var p in source) if (!inputs.Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of this source.");
+        foreach (var p in source) if (!inputs.Contains(p.Key)) yield return DefinitionFieldError.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of this source.");
         if (lines ? string.IsNullOrWhiteSpace(EntityJson.Str(source["lines"])) : !RecordSql.IsTypeKey(EntityJson.Str(source[Property])))
             yield return new($"{at}/{Property}", "required", "Def_Err_Required", "A source is recordType, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become rows.");
         if (source["where"] is { } where && !RecordFilter.IsWhere(where))

@@ -80,7 +80,7 @@ internal static class DefinitionChecks
 
     public static void OutOfRange(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "range", "Def_Err_Range", message));
 
-    public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", message));
+    public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(DefinitionFieldError.Unknown(at, message));
 
     public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
 

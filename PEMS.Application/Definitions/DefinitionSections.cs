@@ -179,7 +179,7 @@ public static class DefinitionSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
                 if (entry["title"] is not (null or JsonObject)) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en; without it the definition has the title of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
-                    problems.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a held definition."));
+                    problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of a held definition."));
                 int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
                 var appKey = entry["appKey"] is null ? null : Str(entry["appKey"]);
@@ -243,7 +243,7 @@ public static class DefinitionSections
             return true;
         }
         foreach (var prop in props ?? new List<string>())
-            if (!Take(prop)) problems.Add(new("/" + kind + "/origin/props", "unknown-property", "Def_Err_UnknownProperty", $"'{prop}' has no section for a {oldKind} (the mapping table of chapter 14)."));
+            if (!Take(prop)) problems.Add(DefinitionFieldError.Unknown("/" + kind + "/origin/props", $"'{prop}' has no section for a {oldKind} (the mapping table of chapter 14)."));
         if (rows is null)
             foreach (var (prop, _) in head) Take(prop);
         else
