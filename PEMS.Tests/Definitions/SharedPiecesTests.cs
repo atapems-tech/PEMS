@@ -94,6 +94,58 @@ public class SharedPiecesTests
         Assert.Equal("Shop.Edit", (string?)flat["gates"]?["create"]?["permission"]);   // the check of a flow asks the model for its gates
     }
 
+    private const string ModuleWithAccess = """
+        { "module": { "slug": "access-of-test" }, "contents": { "models": [ "access-of-test.a", "access-of-test.b" ] },
+          "access": { "view": { "models": [ "access-of-test.a" ], "permissions": { "read": "Shop.View" }, "derived": "read" } } }
+        """;
+
+    private static JsonObject ModelOf(string slug, string? access = null)
+    {
+        var payload = O($$"""{ "model": { "module": "access-of-test", "slug": "{{slug}}" }, "fields": [ { "slug": "name" } ] }""");
+        if (access is not null) payload["access"] = O(access);
+        return payload;
+    }
+
+    private static ModulePieces AccessPieces()
+    {
+        var pieces = new ModulePieces();
+        pieces.Add("access-of-test", O(ModuleWithAccess));
+        return pieces;
+    }
+
+    [Fact]
+    public void A_model_without_an_access_has_the_one_its_module_gives_it()
+    {
+        JsonObject Whole(JsonObject payload) => SharedPieces.Whole(payload, [], AccessPieces());
+        Assert.True(JsonNode.DeepEquals(O("""{ "permissions": { "read": "Shop.View" }, "derived": "read" }"""), Whole(ModelOf("a"))["access"]));
+        Assert.Null(Whole(ModelOf("b"))["access"]);   // no group names it: nothing is opened
+        Assert.Empty(Whole(ModelOf("a", "{}"))["access"]!.AsObject());   // an empty access is an access of its own
+        Assert.Equal("none", (string?)Whole(ModelOf("a", """{ "derived": "none" }"""))["access"]!["derived"]);
+    }
+
+    [Fact]
+    public void An_edit_leaves_the_access_to_the_module_until_it_changes_it()
+    {
+        AccessPieces().Ship();
+        var payload = ModelOf("a");
+        Assert.Null(DefinitionSections.Edit("model", "access-of-test.a", payload, "model", "access-of-test.a", flat => { flat["titleField"] = "name"; return null; }));
+        Assert.False(payload.ContainsKey("access"));
+        Assert.Null(DefinitionSections.Edit("model", "access-of-test.a", payload, "model", "access-of-test.a", flat => { flat["derived"] = "none"; return null; }));
+        Assert.True(JsonNode.DeepEquals(O("""{ "permissions": { "read": "Shop.View" }, "derived": "none" }"""), payload["access"]), payload.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData("""{ "view": { "models": [ "other.a" ], "derived": "read" } }""", "/access/view/models")]
+    [InlineData("""{ "view": { "models": [ "access-of-test.a" ] } }""", "/access/view")]
+    [InlineData("""{ "x": { "models": [ "access-of-test.a" ], "derived": "read" }, "y": { "models": [ "access-of-test.a" ], "derived": "none" } }""", "/access/y/models")]
+    public void A_module_gives_an_access_once_and_to_its_own_models_only(string access, string at)
+    {
+        var module = O(ModuleWithAccess);
+        module["access"] = O(access);
+        Assert.Equal(at, Assert.Single(DefinitionSections.Expand("module", "access-of-test", module).Problems).Pointer);
+        Assert.Empty(DefinitionSections.Unread("module", module));
+    }
+
     [Fact]
     public void A_container_without_shared_words_is_left_as_it_is()
     {

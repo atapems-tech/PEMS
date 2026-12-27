@@ -209,11 +209,13 @@ public static partial class ModelSections
                 form["modes"] = modes;
             }
             else if (Save(entry.Where(p => p.Key == "actionKey"), key, entry["save"])["actionKey"] is { } action) form["actionKey"] = action.DeepClone();
-            if (entry["fields"] is not JsonArray lines)
+            var record = FormSteps.RecordOf(said);
+            if ((entry["fields"] ?? (record is null ? null : new JsonArray())) is not JsonArray lines)
                 throw new FormatException("The fields of a form are a list of names or objects with 'name' or 'field'.");
             var shown = lines.Select(l => fields.FormLine(l, entry["requiredText"] as JsonObject)).ToList();
             foreach (var (line, given) in lines.Zip(shown))
                 if (Word((line as JsonObject)?[Lines.Fills]) is { } slug && Word(given["name"]) is { } name) _filled[slug] = name;
+            if (record is not null && shown.All(line => Word(line["name"]) != record)) shown.Insert(0, Lines.RecordLine(record));
             form["fields"] = new JsonArray(shown.ToArray<JsonNode?>());
             return form;
         }
@@ -231,6 +233,7 @@ public static partial class ModelSections
             if (parameters["lookups"] is JsonObject texts)
                 parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Word(t.Value))).ToArray());
             parameters = Lines.Over(fields.Asked(Word(source["provider"])), parameters);
+            fields.WriteNames(parameters, Word(source["provider"]));
             if (parameters.Count > 0) source["parameters"] = parameters;
             return source;
         }
@@ -251,9 +254,8 @@ public static partial class ModelSections
             if (handler?.StartsWith("record.", StringComparison.Ordinal) == true) parameters = Lines.Over(fields.Named(), parameters);
             if (handler == "file.export" && parameters["columns"] is JsonArray columns)
                 parameters["columns"] = Lines.Lines(columns, n => fields.ExportColumn(n, _names), "field");
-            if (parameters["map"] is JsonArray same)
-                parameters["map"] = new JsonObject(same.Select(n => Word(n) ?? throw new FormatException("map is a list of names, or an object.")).Distinct()
-                    .Select(n => KeyValuePair.Create(n, (JsonNode?)n)));
+            fields.WriteMap(parameters);
+            if (parameters["map"] is JsonArray) throw new FormatException("map is a list of names, or an object.");
             if (parameters["steps"] is JsonArray steps) parameters["steps"] = new JsonArray(steps.Select(s => Step(s, filled)).ToArray());
             if (parameters.Count > 0) action["parameters"] = parameters;
             return action;
