@@ -128,7 +128,7 @@
         ]
       }
     },
-    "detail": {
+    "views": {
       "production-work-center-help": {
         "title": { "en": "Work Center Guide", "fa": "راهنمای کامل مرکز کار (Work Center)" },
         "description": {
@@ -136,6 +136,7 @@
           "fa": "راهنمای جامع مراکز کار تولید، کاربرد آن‌ها در برنامه‌ریزی تولید و OEE، و توضیح کامل فیلدها"
         },
         "permission": "Production.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

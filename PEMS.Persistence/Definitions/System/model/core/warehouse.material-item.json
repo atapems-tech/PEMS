@@ -550,7 +550,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "views": {
       "mrs-import": {
         "title": { "en": "MRS Import", "fa": "ورود MRS" },
         "description": {
@@ -558,6 +560,7 @@
           "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
         },
         "permission": "MrsImport.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

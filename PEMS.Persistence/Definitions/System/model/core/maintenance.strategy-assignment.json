@@ -538,10 +538,11 @@
         ]
       }
     },
-    "detail": {
+    "views": {
       "strategy-tag": {
         "title": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
         "permission": "MaintenanceStrategy.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

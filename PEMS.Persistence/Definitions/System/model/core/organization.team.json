@@ -452,10 +452,13 @@
             "steps": [{ "as": "off", "handler": "record.update", "gate": "scope", "map": { "isActive": "is-active" }, "values": { "isActive": "literal:false" } }]
           }
         }
-      },
+      }
+    },
+    "views": {
       "team-org-chart": {
         "title": { "en": "Maintenance organization chart", "fa": "نمودار سازمانی تعمیرونگهداری" },
         "permission": "Team.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

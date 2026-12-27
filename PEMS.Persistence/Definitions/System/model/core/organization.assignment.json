@@ -401,12 +401,12 @@
         ]
       },
       "organization-issue-assignment-early": {
+        "title": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
         "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
@@ -415,12 +415,12 @@
         ]
       },
       "organization-issue-holder-inactive": {
+        "title": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -433,12 +433,12 @@
         ]
       },
       "organization-issue-primary-inactive": {
+        "title": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
         "where": {
           "is-active": true,
           "is-primary": true,

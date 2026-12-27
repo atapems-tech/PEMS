@@ -99,10 +99,11 @@
         "columns": 1
       }
     },
-    "detail": {
+    "views": {
       "classification-coverage": {
         "title": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" },
         "permission": "MaintenanceMasterData.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

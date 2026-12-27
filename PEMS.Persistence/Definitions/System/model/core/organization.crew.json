@@ -162,11 +162,12 @@
         ]
       }
     },
-    "detail": {
+    "views": {
       "crews": {
         "title": { "en": "Crews", "fa": "گروه‌های کاری" },
         "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
         "permission": "Crew.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             { "id": "actions", "blocks": [{ "href": "/f/crew-create", "text": { "en": "New crew", "fa": "گروه جدید" } }] },

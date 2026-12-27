@@ -534,7 +534,7 @@
         ]
       }
     },
-    "detail": {
+    "views": {
       "barcode-scan": {
         "title": { "en": "Scan a barcode", "fa": "اسکن بارکد" },
         "description": {
@@ -542,6 +542,7 @@
           "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود (تعریف صفحه)"
         },
         "permission": "Barcode.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             { "id": "filters", "filters": [{ "name": "code", "kind": "text" }], "inputId": "scan-filters", "resetUrl": "/p/barcode-scan" },
@@ -567,6 +568,7 @@
         "title": { "en": "Verify a barcode", "fa": "تطبیق بارکد" },
         "description": { "en": "Check a code against the record the label should be on (page definition)", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید (تعریف صفحه)" },
         "permission": "Barcode.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {
@@ -857,8 +859,8 @@
         "permission": "Barcode.Approve",
         "parameters": {
           "recordType": "assets.equipment",
-          "permission": "Barcode.Approve",
           "fields": ["id", "tag-number", "name", "equipment-type"],
+          "permission": "Barcode.Approve",
           "where": { "id": { "in": "param:ids" } },
           "sort": ["tag-number"],
           "counts": [
@@ -878,8 +880,8 @@
         "title": { "en": "Active barcodes of the chosen equipment", "fa": "بارکدهای فعال تجهیزات انتخاب‌شده" },
         "permission": "Barcode.Approve",
         "parameters": {
-          "permission": "Barcode.Approve",
           "fields": ["id"],
+          "permission": "Barcode.Approve",
           "where": { "target-type": "Equipment", "status": "Active", "target-id": { "in": "param:targetIds" } },
           "sort": ["id"]
         }
