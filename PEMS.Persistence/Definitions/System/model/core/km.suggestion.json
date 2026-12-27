@@ -134,7 +134,7 @@
       { "slug": "hr-answer", "title": { "fa": "پاسخ منابع انسانی (پاداش)", "en": "HR answer (reward)" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "access": {
       "permissions": { "read": "Knowledge.SuggestionView", "create": "Knowledge.SuggestionCreate", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" },
       "derived": "read"
@@ -266,15 +266,7 @@
         "edit": {
           "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
           "fields": { "code": null },
-          "save": {
-            "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
-            "deny": [
-              {
-                "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
-                "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
-              }
-            ]
-          }
+          "save": { "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" }, "deny": [{ "use": "km.finished-record" }] }
         },
         "fields": [
           "code",

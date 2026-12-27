@@ -15,7 +15,7 @@
         "table": { "name": "FunctionalFailures", "key": "FunctionalFailureId" },
         "same": ["functional-requirement", "code", "title", "failure-definition"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "reliability.system-columns" }
       }
     },
     "fields": [

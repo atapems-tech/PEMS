@@ -182,7 +182,9 @@
         "Comment": { "en": "Commented", "fa": "نظر" },
         "Reject": { "en": "Rejected", "fa": "رد" },
         "Return": { "en": "Returned", "fa": "بازگشت" }
-      }
+      },
+      "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+      "of-the-period": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
     },
     "menu": {
       "links": [
@@ -1043,7 +1045,7 @@
           "title": { "en": "Top projects", "fa": "پروژه‌های برتر" },
           "description": { "en": "The ten projects with the most active documents", "fa": "ده پروژه با بیشترین مدارک فعال" },
           "permission": "EngineeringDocuments.View",
-          "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+          "where": { "use": "of-the-period" },
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "groupBy": "project",
@@ -1058,7 +1060,7 @@
               "fa": "مدارک فعالی که فیلترها را می‌گذرانند: کل، تأییدشده، در انتظار، ردشده، معوق و میانگین روز تا تأیید"
             },
             "permission": "EngineeringDocuments.View",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "where": { "use": "of-the-period" },
             "measures": [
               { "name": "TotalDocuments", "fn": "count" },
               { "name": "ApprovedCount", "fn": "count", "where": { "status": { "in": ["Approved", "Issued"] } } },
@@ -1098,7 +1100,7 @@
             "title": { "en": "Documents by status", "fa": "مدارک به تفکیک وضعیت" },
             "description": { "en": "The active documents by status", "fa": "مدارک فعال به تفکیک وضعیت" },
             "permission": "EngineeringDocuments.View",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "where": { "use": "of-the-period" },
             "groupBy": "status",
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
@@ -1122,7 +1124,7 @@
             "title": { "en": "Documents created by month", "fa": "مدارک ایجادشده در هر ماه" },
             "description": { "en": "The active documents created in each of the last 12 months", "fa": "مدارک فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
             "permission": "EngineeringDocuments.View",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+            "where": { "use": "of-the-period" },
             "measures": [{ "name": "number", "fn": "count" }],
             "groupBy": "created-at",
             "bucket": "month",
@@ -3997,7 +3999,7 @@
             "title": { "en": "Management attention queue", "fa": "صف توجه مدیریت" },
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-quality",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+            "args": { "use": "asked" },
             "maxRows": 50000,
             "stages": [
               { "where": "row.rejections > 0 or row.revisions >= settings['documents.settings']['quality-revisions-from']" },
@@ -4041,7 +4043,7 @@
             "title": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" },
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-quality",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+            "args": { "use": "asked" },
             "maxRows": 50000,
             "stages": [
               { "where": "row.discipline != '-'" },
@@ -4077,7 +4079,7 @@
             "title": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" },
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-quality",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+            "args": { "use": "asked" },
             "maxRows": 50000,
             "stages": [{ "where": "row.rejections > 0" }, { "sort": ["-rejections", "id"] }, { "limit": 10 }, { "use": "rejection-fields" }]
           },
@@ -4085,7 +4087,7 @@
             "title": { "en": "Documents under revision pressure", "fa": "مدارک تحت فشار بازنگری" },
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-quality",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+            "args": { "use": "asked" },
             "maxRows": 50000,
             "stages": [{ "where": "row.revisions > 0" }, { "sort": ["-revisions", "id"] }, { "limit": 10 }, { "use": "rejection-fields" }]
           },
@@ -4094,14 +4096,7 @@
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-counts",
             "stages": [
-              {
-                "join": {
-                  "source": "eng-dash-quality-totals",
-                  "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
-                  "columns": ["documents", "atRisk", "known", "passed"],
-                  "default": 0
-                }
-              },
+              { "join": { "source": "eng-dash-quality-totals", "args": { "use": "asked" }, "columns": ["documents", "atRisk", "known", "passed"], "default": 0 } },
               {
                 "compute": {
                   "let": {
@@ -4157,7 +4152,7 @@
             "title": { "en": "Quality totals of the documents", "fa": "جمع کیفیت مدارک" },
             "permission": "EngineeringDocuments.View",
             "source": "eng-dash-quality",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
+            "args": { "use": "asked" },
             "maxRows": 50000,
             "stages": [
               {

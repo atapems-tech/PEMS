@@ -13,7 +13,7 @@
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "max-score", "type": "number", "title": { "fa": "حداکثر امتیاز", "en": "Maximum score" }, "min": 0, "max": 100 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-criterion-list",
       "km-criterion-list": {

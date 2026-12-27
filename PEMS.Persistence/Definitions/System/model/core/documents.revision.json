@@ -46,7 +46,7 @@
           "client-review-letter"
         ],
         "columns": { "created-by-employee": "CreatedById" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "documents.system-columns" },
         "write": true
       }
     },

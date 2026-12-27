@@ -41,7 +41,7 @@
       },
       { "slug": "status", "type": "status", "title": { "fa": "وضعیت تصویب", "en": "Approval status" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-objective": {
         "columns": [

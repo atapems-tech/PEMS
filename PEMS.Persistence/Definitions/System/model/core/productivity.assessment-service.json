@@ -30,7 +30,7 @@
       },
       { "slug": "last-result", "title": { "en": "Last result", "fa": "آخرین نتیجه" }, "maxLength": 300 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.assessment-service.list": {
         "title": { "fa": "سرویس‌های ارزیابی", "en": "Assessment services" },

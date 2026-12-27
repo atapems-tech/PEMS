@@ -133,7 +133,7 @@
           }
         }
       ],
-      "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }]
+      "unique": [{ "use": "corp-strategy.unique-code" }]
     },
     "list": {
       "corp-strategy-factor": {

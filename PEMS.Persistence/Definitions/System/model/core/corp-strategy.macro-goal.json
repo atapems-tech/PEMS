@@ -15,7 +15,7 @@
       { "slug": "start-year", "type": "number", "title": { "fa": "سال شروع", "en": "Start year" } },
       { "slug": "end-year", "type": "number", "title": { "fa": "سال پایان", "en": "End year" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-macro-goal": {
         "columns": [{ "key": "code" }, "perspectiveName", "title", { "key": "titleFa" }, "startYear", "endYear", { "key": "isActive", "width": 90 }],

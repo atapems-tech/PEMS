@@ -811,6 +811,7 @@
           ]
         }
       }
-    }
+    },
+    "shared": { "unique-code": { "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } } }
   }
 }

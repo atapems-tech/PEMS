@@ -27,7 +27,7 @@
       "adopt": {
         "table": { "name": "TableExtractionBatches", "key": "TableExtractionBatchId" },
         "columns": { "file": "SourceAttachmentId", "file-name": "SourceFileName", "method": "ExtractionMethod", "total-rows": "TotalRows", "staged-by": "CreatedById" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },

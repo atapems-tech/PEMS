@@ -1210,7 +1210,12 @@
         { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
         { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
         { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
-      ]
+      ],
+      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true },
+      "finished-record": {
+        "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+        "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
+      }
     }
   }
 }

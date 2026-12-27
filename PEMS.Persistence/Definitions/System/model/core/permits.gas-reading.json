@@ -13,7 +13,7 @@
         "table": { "name": "GasReadings", "key": "GasReadingId" },
         "same": ["gas-test", "parameter", "value", "unit", "result"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [

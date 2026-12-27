@@ -90,7 +90,8 @@
         "to": "draft",
         "gate": "reject",
         "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "user" }]
-      }
+      },
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
     },
     "permissions": {
       "reliability-defaults": {

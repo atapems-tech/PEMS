@@ -15,7 +15,7 @@
         "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
         "same": ["equipment-class", "code", "title", "description", "required-function"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "reliability.system-columns" }
       }
     },
     "fields": [

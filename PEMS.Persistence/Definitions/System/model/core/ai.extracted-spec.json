@@ -33,7 +33,7 @@
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
         "same": ["field-name", "field-value", "unit", "confidence", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },

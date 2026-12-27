@@ -12,7 +12,7 @@
         "table": { "name": "LetterRecipients", "key": "LetterRecipientId" },
         "same": ["letter", "employee", "department", "external-name", "is-read", "read-date"],
         "columns": { "type": "RecipientType" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },

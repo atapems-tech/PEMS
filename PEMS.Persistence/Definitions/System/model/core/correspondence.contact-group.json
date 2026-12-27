@@ -110,12 +110,7 @@
         "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",

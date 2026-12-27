@@ -60,7 +60,7 @@
         "rollup": { "recordType": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-action": {
         "columns": [

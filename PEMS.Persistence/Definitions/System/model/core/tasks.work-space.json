@@ -44,7 +44,7 @@
         "entity": "WorkSpace",
         "table": { "name": "WorkSpaces", "key": "WorkSpaceId" },
         "same": ["key", "name", "name-fa", "description", "owner-department"],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "tasks.system-columns" },
         "write": true
       }
     },

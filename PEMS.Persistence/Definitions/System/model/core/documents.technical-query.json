@@ -51,7 +51,7 @@
           "responded-by",
           "responded-date"
         ],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "documents.system-columns" },
         "write": true
       },
       "attachments": { "link": "TechnicalQueryId", "folder": "technical-queries", "profile": "attachment", "maxFileMb": 20 }

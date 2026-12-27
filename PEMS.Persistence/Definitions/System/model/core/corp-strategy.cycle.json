@@ -87,7 +87,7 @@
       },
       { "slug": "zone-fa", "title": { "fa": "راهبرد خانه (فارسی)", "en": "Cell strategy (Persian)" }, "maxLength": 60, "formula": "choices.zone.fa" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-cycle": {
         "columns": [{ "key": "code" }, "title", { "key": "titleFa" }, "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],

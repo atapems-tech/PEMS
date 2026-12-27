@@ -21,7 +21,7 @@
       { "slug": "secretary", "type": "user", "title": { "en": "Secretary", "fa": "دبیر" } },
       { "slug": "member-units", "title": { "en": "Member units", "fa": "واحدهای عضو" }, "maxLength": 500 }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.working-group.list": {
         "title": { "fa": "کارگروه‌های تعالی", "en": "Excellence working groups" },

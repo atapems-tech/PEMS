@@ -12,7 +12,7 @@
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm.entry-type.list": { "title": { "fa": "نوع ردیف", "en": "Entry types" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },

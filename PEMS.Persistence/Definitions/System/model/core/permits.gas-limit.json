@@ -16,7 +16,7 @@
         "table": { "name": "GasParameterLimits", "key": "GasParameterLimitId" },
         "same": ["parameter", "unit", "min-value", "max-value", "permit-type"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [

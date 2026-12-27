@@ -51,7 +51,7 @@
         "formula": "choices['transfer-status'].fa"
       }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-key-employees",
       "km-key-employees": {

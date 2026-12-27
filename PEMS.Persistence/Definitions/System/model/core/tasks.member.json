@@ -15,7 +15,7 @@
         "entity": "WorkSpaceMember",
         "table": { "name": "WorkSpaceMembers", "key": "WorkSpaceMemberId" },
         "same": ["work-space", "employee", "role"],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "tasks.system-columns" },
         "write": true
       }
     },

@@ -44,7 +44,8 @@
         { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
         { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
         { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-      ]
+      ],
+      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
     },
     "permissions": {
       "ai-defaults": {

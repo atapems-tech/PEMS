@@ -36,7 +36,15 @@
           "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
           "link": "/p/letter-details?id={id}"
         }
-      ]
+      ],
+      "system-columns": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+      "back-to-letters": {
+        "id": "back",
+        "component": "button",
+        "settings": { "tone": "neutral", "css": "w-100" },
+        "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
+      },
+      "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" }
     },
     "contents": {
       "models": [

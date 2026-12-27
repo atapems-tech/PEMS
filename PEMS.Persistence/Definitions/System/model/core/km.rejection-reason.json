@@ -12,7 +12,7 @@
       { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-rejection-reason-list",
       "km-rejection-reason-list": {

@@ -51,7 +51,7 @@
       { "slug": "due-date", "type": "date", "title": { "fa": "موعد", "en": "Due date" } },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy-corrective-action": {
         "columns": [{ "key": "code" }, "levelName", "objectiveName", "unitCode", "caOwner", "dueDate", { "key": "status" }, { "key": "isActive", "width": 90 }],

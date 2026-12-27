@@ -43,7 +43,7 @@
           "instruction": "ReferInstruction",
           "last-matched": "LastMatchedDate"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -170,12 +170,7 @@
         "args": { "idField": "letterRoutingRuleId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",

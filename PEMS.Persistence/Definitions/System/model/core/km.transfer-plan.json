@@ -22,7 +22,7 @@
       },
       { "slug": "plan-status-fa", "maxLength": 60, "title": { "fa": "وضعیت برنامه (فارسی)", "en": "Plan status (Persian)" }, "formula": "choices['plan-status'].fa" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-transfer-plans",
       "km-transfer-plans": {

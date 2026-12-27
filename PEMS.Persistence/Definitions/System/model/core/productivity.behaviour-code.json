@@ -19,7 +19,7 @@
       { "slug": "statement-fa", "title": { "en": "Behaviour (Persian)", "fa": "رفتار (فارسی)" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
+    "rules": { "unique": [{ "use": "productivity.unique-code" }] },
     "list": {
       "productivity.behaviour-code.list": {
         "title": { "fa": "کدهای رفتاری", "en": "Behaviour codes" },

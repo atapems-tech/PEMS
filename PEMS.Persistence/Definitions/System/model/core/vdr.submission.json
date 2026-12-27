@@ -13,7 +13,8 @@
     "shared": {
       "submission-id": { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
       "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-      "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }
+      "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } },
+      "kept-file": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } }
     },
     "storage": {
       "adopt": {
@@ -322,7 +323,7 @@
               "as": "csatt",
               "handler": "record.create",
               "when": "not isEmpty(steps.csup.key)",
-              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+              "parameters": { "use": "kept-file" },
               "values": {
                 "id": "literal:",
                 "fileName": "step:csup.fileName",
@@ -355,7 +356,7 @@
               "as": "rsatt",
               "handler": "record.create",
               "when": "not isEmpty(steps.rsup.key)",
-              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+              "parameters": { "use": "kept-file" },
               "values": {
                 "id": "literal:",
                 "fileName": "step:rsup.fileName",
@@ -397,7 +398,7 @@
               "as": "Mainatt",
               "handler": "record.create",
               "when": "(values.kind == 'Main') and (not isEmpty(steps.Mainup.key))",
-              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+              "parameters": { "use": "kept-file" },
               "values": {
                 "id": "literal:",
                 "fileName": "step:Mainup.fileName",
@@ -427,7 +428,7 @@
               "as": "CommentSheetatt",
               "handler": "record.create",
               "when": "(values.kind == 'CommentSheet') and (not isEmpty(steps.CommentSheetup.key))",
-              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+              "parameters": { "use": "kept-file" },
               "values": {
                 "id": "literal:",
                 "fileName": "step:CommentSheetup.fileName",
@@ -457,7 +458,7 @@
               "as": "ReplySheetatt",
               "handler": "record.create",
               "when": "(values.kind == 'ReplySheet') and (not isEmpty(steps.ReplySheetup.key))",
-              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
+              "parameters": { "use": "kept-file" },
               "values": {
                 "id": "literal:",
                 "fileName": "step:ReplySheetup.fileName",

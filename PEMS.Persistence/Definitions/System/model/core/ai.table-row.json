@@ -42,7 +42,7 @@
           "instrument": "ResultInstrumentId",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },

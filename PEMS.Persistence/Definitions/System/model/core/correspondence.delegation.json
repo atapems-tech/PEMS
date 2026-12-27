@@ -26,7 +26,7 @@
         "table": { "name": "LetterDelegations", "key": "LetterDelegationId" },
         "same": ["from-date", "to-date", "note"],
         "columns": { "delegator": "DelegatorUserId", "delegate": "DelegateUserId", "active": "IsActive", "revoked-at": "RevokedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -253,12 +253,7 @@
         "permission": "Correspondence.View",
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",

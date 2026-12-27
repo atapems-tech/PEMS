@@ -13,7 +13,7 @@
         "table": { "name": "PermitExecutionRequirements", "key": "PermitExecutionRequirementId" },
         "write": true,
         "columns": { "permit-type": "PermitType", "require-isolation": "RequireIsolationVerified", "require-gas-test": "RequireValidGasTest" },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [

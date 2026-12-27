@@ -36,10 +36,7 @@
           "submitLabel": { "fa": "ثبت", "en": "Submit" },
           "save": {
             "title": { "fa": "ثبت: بازرسی اسکان", "en": "Create: Accommodation inspection" },
-            "success": {
-              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
-              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
-            },
+            "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/accommodation-inspection",
             "steps": [
               {

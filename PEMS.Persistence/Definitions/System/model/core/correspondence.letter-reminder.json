@@ -16,7 +16,7 @@
         "table": { "name": "LetterReminders", "key": "LetterReminderId" },
         "same": ["letter", "remind-at", "note", "is-done"],
         "columns": { "owner": "OwnerUserId", "notified-at": "NotifiedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -101,12 +101,7 @@
         "args": { "idField": "letterReminderId" },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",

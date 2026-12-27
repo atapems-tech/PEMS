@@ -12,7 +12,7 @@
         "table": { "name": "LetterApprovalSteps", "key": "LetterApprovalStepId" },
         "same": ["letter", "step-order", "status", "decided-date", "comment"],
         "columns": { "approver": "ApproverUserId" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },

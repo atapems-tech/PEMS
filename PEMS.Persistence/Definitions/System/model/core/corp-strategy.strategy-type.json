@@ -12,7 +12,7 @@
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
+    "rules": { "unique": [{ "use": "corp-strategy.unique-code" }] },
     "list": {
       "corp-strategy.strategy-type.list": {
         "title": { "fa": "نوع استراتژی", "en": "Strategy type" },

@@ -114,7 +114,7 @@
       { "slug": "follow-up-owner", "type": "user", "title": { "fa": "مسئول پیگیری (نام کاربری)", "en": "Follow-up owner (user name)" } },
       { "slug": "status", "type": "status" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-lessons",
       "km-lesson-review": {
@@ -201,15 +201,7 @@
         "edit": {
           "title": { "fa": "ویرایش درس‌آموخته", "en": "Edit lesson learned" },
           "fields": { "code": null },
-          "save": {
-            "title": { "fa": "ویرایش درس‌آموخته", "en": "Edit lesson learned" },
-            "deny": [
-              {
-                "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
-                "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
-              }
-            ]
-          }
+          "save": { "title": { "fa": "ویرایش درس‌آموخته", "en": "Edit lesson learned" }, "deny": [{ "use": "km.finished-record" }] }
         },
         "fields": [
           "code",

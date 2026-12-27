@@ -30,7 +30,7 @@
       { "slug": "actions-fa", "title": { "fa": "اقدام‌های پیگیری (فارسی)", "en": "Follow-up actions (Persian)" }, "multiline": true },
       { "slug": "follow-up-owner", "type": "user", "title": { "fa": "مسئول پیگیری", "en": "Follow-up owner" } }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
+    "rules": { "unique": [{ "use": "km.unique-code" }] },
     "list": {
       "page": "/p/km-sessions",
       "km-sessions": {

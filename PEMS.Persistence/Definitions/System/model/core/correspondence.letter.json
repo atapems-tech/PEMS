@@ -195,12 +195,7 @@
           { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "department": "department", "where": { "employee": null } } },
           { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" } }
         ],
-        "notExists": {
-          "model": "correspondence.letter-user-state",
-          "match": { "letter": "id" },
-          "userId": "user",
-          "expr": "row.trashed == true or row.purged == true or row.archived == true"
-        }
+        "notExists": { "use": "put-away" }
       },
       "to-me-unread": {
         "$all": [
@@ -211,16 +206,7 @@
       "sent-by-me": {
         "name": "sent",
         "fn": "count",
-        "where": {
-          "registered-by": "$userId",
-          "status": { "notIn": ["Draft", "ReturnedForRevision"] },
-          "notExists": {
-            "model": "correspondence.letter-user-state",
-            "match": { "letter": "id" },
-            "userId": "user",
-            "expr": "row.trashed == true or row.purged == true or row.archived == true"
-          }
-        }
+        "where": { "registered-by": "$userId", "status": { "notIn": ["Draft", "ReturnedForRevision"] }, "notExists": { "use": "put-away" } }
       },
       "to-me-in-period": {
         "is-active": true,
@@ -232,12 +218,7 @@
           { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "department": "department", "where": { "employee": null } } },
           { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" } }
         ],
-        "notExists": {
-          "model": "correspondence.letter-user-state",
-          "match": { "letter": "id" },
-          "userId": "user",
-          "expr": "row.trashed == true or row.purged == true or row.archived == true"
-        }
+        "notExists": { "use": "put-away" }
       },
       "my-state-of-the-letter": {
         "as": "state",
@@ -425,7 +406,13 @@
       },
       "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
       "letter-not-found": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." },
-      "nothing-to-change": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
+      "nothing-to-change": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+      "put-away": {
+        "model": "correspondence.letter-user-state",
+        "match": { "letter": "id" },
+        "userId": "user",
+        "expr": "row.trashed == true or row.purged == true or row.archived == true"
+      }
     },
     "menu": {
       "links": [
@@ -1497,18 +1484,7 @@
             "confidentiality": "param:confidentiality?",
             "letter-date": { "gte": "param:fromDate?", "lte": "param:toDate?" },
             "$when": [
-              {
-                "param": "folder",
-                "not": ["all", "trash", "archive"],
-                "where": {
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
-              },
+              { "param": "folder", "not": ["all", "trash", "archive"], "where": { "notExists": { "use": "put-away" } } },
               {
                 "param": "folder",
                 "equals": "all",
@@ -1670,43 +1646,18 @@
               {
                 "name": "shared",
                 "fn": "count",
-                "where": {
-                  "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" },
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
+                "where": { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" }, "notExists": { "use": "put-away" } }
               },
               { "use": "sent-by-me" },
               {
                 "name": "drafts",
                 "fn": "count",
-                "where": {
-                  "registered-by": "$userId",
-                  "status": { "in": ["Draft", "ReturnedForRevision"] },
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
+                "where": { "registered-by": "$userId", "status": { "in": ["Draft", "ReturnedForRevision"] }, "notExists": { "use": "put-away" } }
               },
               {
                 "name": "starred",
                 "fn": "count",
-                "where": {
-                  "exists": { "model": "correspondence.letter-star", "match": { "letter": "id" }, "userId": "user" },
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
+                "where": { "exists": { "model": "correspondence.letter-star", "match": { "letter": "id" }, "userId": "user" }, "notExists": { "use": "put-away" } }
               },
               {
                 "name": "delegated",
@@ -1714,12 +1665,7 @@
                 "where": {
                   "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
                   "$or": [{ "use": "to-one-who-delegated" }],
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
+                  "notExists": { "use": "put-away" }
                 }
               },
               { "name": "archive", "fn": "count", "where": { "use": "archived-by-me" } },
@@ -1735,45 +1681,9 @@
                 "fn": "count",
                 "where": { "notExists": { "model": "correspondence.letter-user-state", "match": { "letter": "id" }, "userId": "user", "expr": "row.purged == true" } }
               },
-              {
-                "name": "pendingApproval",
-                "fn": "count",
-                "where": {
-                  "status": "PendingApproval",
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
-              },
-              {
-                "name": "returnedForRevision",
-                "fn": "count",
-                "where": {
-                  "status": "ReturnedForRevision",
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
-              },
-              {
-                "name": "approved",
-                "fn": "count",
-                "where": {
-                  "status": "Approved",
-                  "notExists": {
-                    "model": "correspondence.letter-user-state",
-                    "match": { "letter": "id" },
-                    "userId": "user",
-                    "expr": "row.trashed == true or row.purged == true or row.archived == true"
-                  }
-                }
-              },
+              { "name": "pendingApproval", "fn": "count", "where": { "status": "PendingApproval", "notExists": { "use": "put-away" } } },
+              { "name": "returnedForRevision", "fn": "count", "where": { "status": "ReturnedForRevision", "notExists": { "use": "put-away" } } },
+              { "name": "approved", "fn": "count", "where": { "status": "Approved", "notExists": { "use": "put-away" } } },
               {
                 "name": "referredToMe",
                 "fn": "count",
@@ -6220,15 +6130,9 @@
           "report-correspondence-grid": {
             "title": { "en": "Correspondence report rows", "fa": "ردیف‌های گزارش مکاتبات" },
             "source": "report-correspondence-letters",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+            "args": { "use": "correspondence.asked" },
             "stages": [
-              {
-                "join": {
-                  "source": "report-correspondence-referrals",
-                  "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-                  "columns": ["OverdueReferrals", "average"]
-                }
-              },
+              { "join": { "source": "report-correspondence-referrals", "args": { "use": "correspondence.asked" }, "columns": ["OverdueReferrals", "average"] } },
               {
                 "compute": {
                   "AvgReferralCompletionDays": "if(row.average == null, null, if(contains(text(round(row.average, 1)), '.'), text(round(row.average, 1)), text(round(row.average, 1)) + '.0'))"
@@ -6252,7 +6156,7 @@
               {
                 "join": {
                   "source": "report-correspondence-volume",
-                  "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+                  "args": { "use": "correspondence.asked" },
                   "match": { "key": "letter-date" },
                   "columns": { "number": "incoming", "number2": "outgoing" },
                   "default": 0
@@ -6264,19 +6168,19 @@
           "report-correspondence-chart-by-status": {
             "title": { "en": "Correspondence chart: By status", "fa": "نمودار correspondence: بر اساس وضعیت" },
             "source": "report-correspondence-chart-by-status-counts",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+            "args": { "use": "correspondence.asked" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "status", "number": "count" } }]
           },
           "report-correspondence-chart-by-discipline": {
             "title": { "en": "Correspondence chart: By discipline", "fa": "نمودار correspondence: بر اساس دیسیپلین" },
             "source": "report-correspondence-chart-by-discipline-counts",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+            "args": { "use": "correspondence.asked" },
             "stages": [{ "sort": ["-count"] }, { "select": { "name": "disciplineName", "number": "count" } }]
           },
           "report-correspondence-top-senders": {
             "title": { "en": "Top Senders", "fa": "فرستندگان برتر" },
             "source": "report-correspondence-top-senders-counts",
-            "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+            "args": { "use": "correspondence.asked" },
             "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "sender", "number": "count" } }]
           },
           "report-correspondence-letters": {
