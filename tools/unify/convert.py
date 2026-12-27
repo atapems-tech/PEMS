@@ -29,6 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import derived_words
+import shared_pieces
 import grant_shapes
 import model_sections
 import step_shapes
@@ -58,11 +59,11 @@ KIND_MEMBER = {"page": "pages", "form": "forms", "data-source": "sources", "acti
                "route": "routes", "reference-data": "seed", "component": "components"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
-    "model": ["model", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
+    "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
-    "flow": ["flow", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
-    "screen": ["screen", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
+    "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
+    "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
+    "module": ["module", "shared", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
@@ -711,7 +712,7 @@ def origin_is_spare(container: dict) -> bool:
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(container))))
+    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(shared_pieces.whole(container)))))
     kind, payload = container["kind"], model_sections.whole(container["payload"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")

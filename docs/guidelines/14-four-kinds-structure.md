@@ -207,6 +207,13 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
+- **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
+  - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
+  - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
+  - `"with": { "word": value }` fills `{word}` in the piece;
+  - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
+  - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
+  - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
