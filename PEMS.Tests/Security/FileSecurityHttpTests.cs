@@ -61,6 +61,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
     [InlineData("/uploads/letters/anything.pdf")]
     [InlineData("/uploads/mrs-import/anything.xlsx")]
     [InlineData("/uploads/intake/anything.pdf")]
+    [InlineData("/uploads/any-other-folder/anything.pdf")]
     public async Task DirectUploadsUrl_ForMigratedBusinessFolders_ReturnsNotFound_EvenAnonymously(string path)
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -71,8 +72,7 @@ public class FileSecurityHttpTests : IClassFixture<WebApplicationFactory<Program
 
         var response = await client.GetAsync(path);
 
-        // طبق Middleware اضافه‌شده در Program.cs (قبل از UseStaticFiles) - این مسیرها باید همیشه
-        // ۴۰۴ بدهند، حتی اگر (فرضاً) یک فایل واقعی هنوز آن‌جا فیزیکی باشد
+        // Not found, also when a real file still lies there
         Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
     }
     // ==================== SCRUM-202: upload guard in the real pipeline ====================

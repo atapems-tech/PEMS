@@ -91,10 +91,10 @@ public sealed class StatusPageTests
     [Fact]
     public void The_page_ends_the_request_before_the_sign_in_and_the_routes()
     {
-        var program = File.ReadAllText(Path.Combine(RepositoryRoot(), "PEMS.Web", "Program.cs"));
-        Assert.Contains("UseExceptionHandler(PEMS.Web.Diagnostics.StatusPage.Address)", program);
-        var page = program.IndexOf("StatusPage.UseStatusPage(app)", StringComparison.Ordinal);
-        Assert.InRange(page, program.IndexOf("app.UseRequestLocalization(", StringComparison.Ordinal), program.IndexOf("app.UseRouting()", StringComparison.Ordinal));
+        var program = File.ReadAllText(Path.Combine(RepositoryRoot(), "PEMS.Web", "Configuration", "StartPipeline.cs"));
+        Assert.Contains("UseExceptionHandler(StatusPage.Address)", program);
+        var page = program.IndexOf("app.UseStatusPage()", StringComparison.Ordinal);
+        Assert.InRange(page, program.IndexOf("app.UsePemsLanguages()", StringComparison.Ordinal), program.IndexOf("app.UseRouting()", StringComparison.Ordinal));
         Assert.True(page < program.IndexOf("app.UseAuthentication()", StringComparison.Ordinal));
     }
 

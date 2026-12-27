@@ -92,10 +92,12 @@ public class UploadGuardTests
     [Fact]
     public void TheGuardFilter_IsRegisteredForEveryMvcAction_AndStaticFilesNeverServeUploads()
     {
-        var program = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "Program.cs"));
-        Assert.Contains("options.Filters.Add<PEMS.Web.Security.Uploads.UploadGuardFilter>();", program);
-        Assert.Matches(@"app\.UseWhen\(ctx => !ctx\.Request\.Path\.StartsWithSegments\(""/uploads""[^)]*\),\s*branch => branch\.UseStaticFiles\(\)\);", program);
-        Assert.DoesNotMatch(@"(?m)^app\.UseStaticFiles\(\);", program);
+        var start = Path.Combine(RepoRoot(), "PEMS.Web", "Configuration");
+        var pipeline = File.ReadAllText(Path.Combine(start, "StartPipeline.cs"));
+        Assert.Contains("options.Filters.Add<UploadGuardFilter>();", File.ReadAllText(Path.Combine(start, "StartMvc.cs")));
+        Assert.Matches(@"app\.UseWhen\(ctx => !ctx\.Request\.Path\.StartsWithSegments\(Uploads[^)]*\),\s*branch => branch\.UseStaticFiles\(\)\);", pipeline);
+        Assert.Contains("Uploads = \"/uploads\";", pipeline);
+        Assert.DoesNotMatch(@"(?m)^\s*app\.UseStaticFiles\(\);", pipeline);
     }
 
     [Fact]

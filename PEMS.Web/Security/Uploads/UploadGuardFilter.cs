@@ -26,7 +26,7 @@ public sealed class UploadPolicyAttribute : Attribute
 public sealed class DefinitionUploadPolicyAttribute : Attribute;
 
 /// <summary>
-/// Global MVC filter (registered in Program.cs): every file of every multipart request goes through
+/// Global MVC filter (registered in StartMvc.cs): every file of every multipart request goes through
 /// <see cref="IUploadGuard"/> before model binding, so no controller can skip the allowlist, size limit, content check
 /// and malware-scan hook. It runs after authentication and antiforgery (resource filters follow authorization filters).
 /// A rejected request never reaches the action: a page post gets the message as TempData["Error"] and goes back to the
