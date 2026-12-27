@@ -759,3 +759,20 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | PP4 | Improvement | The preview of the next numbers opened only by its address | The page Document numbering has a link to it | Administration, Document numbering |
 | PP5 | Improvement | The sign-in page said "Secure & Encrypted Connection (SSL)" also without one | The sentence stands there only on a secure connection | Sign-in page |
 | PP6 | Limitation | The menu entries "Contract Milestones" and "Claims" led to a page that said "Coming soon" | The two entries and the page are gone | Menu, Procurement & Supply Chain, Contracts |
+
+## Simpler code and definitions (SCRUM-1479 to SCRUM-1483)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SI1 | Improvement | The content of a page or form in a dialog or the reading pane stood in the margin of the menu until a script had run | It has its place from the start | Every dialog, reading pane |
+| SI2 | Improvement | The headings of the columns of a board inside a dialog were hidden by accident | They are shown | Boards in a dialog |
+| SI3 | Improvement | An edit form refused to save because another record already had the same code or name, also when that field was not touched | It refuses only when the field is changed to a value that exists | Edit of departments, disciplines, employees, maintenance groups, positions, storage locations, vendors |
+| SI4 | Improvement | The permission sets of a module that is switched off were applied at start | They are applied when the module is on | Modules that are switched off |
+| SI5 | Improvement | A form opened from a record whose action reads no record answered "not found" | It opens with its start values | Reset of a password, document numbers, help pictures |
+| SI6 | Improvement | Eight lists of the risk register gave an error when they were asked for as data | They answer | Risk register, choices |
+| SI7 | Improvement | An expression of a definition could lose a name that another name still used, when a field was saved in the editor | The name stays as long as anything uses it | Model designer, fields with a formula |
+| SI8 | Limitation | A form to create a warehouse with its location and a form to make a finding from an inspection opened by their address; no page led to them | The two forms are gone | Warehouses, Condition monitoring |
+| SI9 | Limitation | A record type of the old kind that an administrator had made and no model took over was read | It is not read any more; its table and rows stay and the installation names it | Old definitions of an installed database |
+| SI10 | Limitation | A page changed by an administrator could name a table under a row, chips in a field, or an own look of a button | The page opens without that part, and the next publish asks to take the line out | Pages an administrator changed |
+| SI11 | Improvement | The column "Job Plan" was English also for a Persian reader | It is "برنامه کار" | Classification coverage |
+| SI12 | Limitation | A list page an administrator changed and that names no look had wide rows | It has compact rows and the minimal look of the other lists; the look can be named in the page | List pages an administrator changed |

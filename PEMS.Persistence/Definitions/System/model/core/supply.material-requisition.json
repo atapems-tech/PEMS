@@ -201,7 +201,7 @@
       "dw-mrs": {
         "title": { "en": "Discipline workspace MR/MRQ", "fa": "MR/MRQ فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
         "columns": [
           { "key": "mrNumber", "header": { "en": "MR No", "fa": "شماره MR" }, "width": 200 },
           {

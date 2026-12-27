@@ -548,7 +548,7 @@
       "mrs-import-batches-grid": {
         "title": { "fa": "دسته‌های ورود MRS", "en": "MRS import batches" },
         "table": "data-grid",
-        "settings": { "fit": "viewport" },
+        "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "label": { "fa": "بررسی", "en": "Review" }, "url": "/p/staged-import-review?batchId={id}&import=mrs-import" }],
@@ -566,7 +566,7 @@
       "organization-import-batches": {
         "title": { "en": "Organization import batches", "fa": "دسته‌های ایمپورت ساختار سازمانی" },
         "table": "data-grid",
-        "settings": { "fit": "viewport" },
+        "settings": { "variant": "minimal", "fit": "viewport" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
           { "key": "status", "width": 110 },

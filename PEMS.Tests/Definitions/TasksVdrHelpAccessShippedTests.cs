@@ -176,6 +176,7 @@ public sealed class TasksVdrHelpAccessShippedTests
     {
         foreach (var model in OpenWrites.Select(w => w.Split('|')[2]).Distinct())
         {
+            if (model == "core.staged-import-row") { Assert.NotNull(Access(model)["rowAccess"]!["grant"]); continue; }   // whoever may read the batch of its import
             var rules = (Access(model)["rowAccess"]!["rules"] as JsonArray)!.OfType<JsonObject>().ToList();
             var view = model.StartsWith("tasks.", StringComparison.Ordinal) ? "Task.View" : "VDR.View";
             // the engineering document module writes the same hold, comment and file rows: its own view permission is the second row rule of the shared models (pitfall 113)

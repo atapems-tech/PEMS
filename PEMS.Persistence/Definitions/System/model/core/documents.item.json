@@ -1572,7 +1572,7 @@
       "dw-documents": {
         "title": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
         "columns": [
           { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
           { "key": "title", "width": 320 },

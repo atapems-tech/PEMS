@@ -26,6 +26,8 @@ public static partial class ModelDefaults
             ["url"] = "/d/" + model.Key,
             ["idField"] = "id",
             ["viewsKey"] = model.Key,
+            ["variant"] = "default",
+            ["density"] = "comfortable",
             ["columns"] = columns,
         };
         if (arrangement.Offers("new") && form.Create)

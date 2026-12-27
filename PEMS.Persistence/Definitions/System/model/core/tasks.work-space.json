@@ -700,7 +700,7 @@
                 "url": "/d/task-board-cards?f.key={{params.key|url}}",
                 "fields": { "id": "id", "title": "title", "subtitle": "subtitle", "badge": "badge", "group": "status" },
                 "texts": {
-                  "loading": { "en": "Loading...", "fa": "در حال بارگذاری" },
+                  "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
                   "empty": { "en": "Nothing here", "fa": "موردی نیست" },
                   "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
                   "more": { "en": "More", "fa": "بیشتر" },

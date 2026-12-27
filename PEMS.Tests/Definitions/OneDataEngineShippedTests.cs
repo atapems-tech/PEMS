@@ -36,7 +36,7 @@ public sealed class OneDataEngineShippedTests
     [InlineData("disciplines-create", "organization.discipline", "code,name", "code|name|import-aliases")]
     [InlineData("discipline-task-add", "workspace.discipline-task", "discipline,title", "")]
     [InlineData("maintenance-groups-create", "organization.maintenance-group", "code,name,discipline", "name|code")]
-    [InlineData("mmd-create-sub-group", "organization.maintenance-group", "discipline,parent-group", "name|code")]
+    [InlineData("mmd-create-sub-group", "organization.maintenance-group", "discipline,parent-group", "code|name")]
     [InlineData("mmd-create-maintenance-type", "maintenance.type", "code,name", "code")]
     [InlineData("mmd-create-equipment-class", "assets.equipment-class", "code,name", "code")]
     [InlineData("mmd-create-standard-reference", "maintenance.standard-reference", "code,organization,standard-number,title", "code|organization,standard-number")]

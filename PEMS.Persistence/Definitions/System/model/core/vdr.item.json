@@ -848,7 +848,7 @@
       "dw-vdr-items": {
         "title": { "en": "Discipline workspace VDR items", "fa": "اقلام VDR فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
         "columns": [
           { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
           { "key": "vendor", "width": 240 },
