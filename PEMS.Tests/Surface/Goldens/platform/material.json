@@ -3037,96 +3037,6 @@
         "fa": "دسته‌بندی‌های مواد"
       }
     },
-    "/p/material-categories-details": {
-      "key": "material-categories-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/material-categories"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/material-categories/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "code",
-            "name",
-            "description",
-            "parentCategoryId",
-            "isActive"
-          ],
-          "fields": {
-            "code": {
-              "key": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              }
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            },
-            "parentCategoryId": {
-              "key": "parentCategoryId",
-              "label": {
-                "en": "Parent",
-                "fa": "والد"
-              },
-              "type": "number"
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Material categories details",
-        "fa": "جزئیات دسته‌بندی‌های مواد"
-      }
-    },
     "/p/material-item-details": {
       "key": "material-item-details",
       "kind": "page",
@@ -5115,8 +5025,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5126,11 +5035,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5148,8 +5052,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5159,11 +5062,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5181,8 +5079,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5192,11 +5089,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5214,8 +5106,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5225,11 +5116,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5247,8 +5133,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5258,11 +5143,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5280,8 +5160,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5291,11 +5170,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5313,8 +5187,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5324,11 +5197,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5346,8 +5214,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5357,11 +5224,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5379,8 +5241,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5390,11 +5251,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5412,8 +5268,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5423,11 +5278,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5445,8 +5295,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5456,11 +5305,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5478,8 +5322,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5489,11 +5332,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5511,8 +5349,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5522,11 +5359,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5545,7 +5377,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-requisitions": true
       },
       "menu": {
@@ -5558,11 +5389,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-requisitions": {
           "go": true,
@@ -5590,8 +5416,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5601,11 +5426,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5644,7 +5464,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true,
         "/p/material-requisitions": true
@@ -5660,11 +5479,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -5737,7 +5551,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true
       },
@@ -5751,11 +5564,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -5797,8 +5605,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5808,11 +5615,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5830,8 +5632,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5841,11 +5642,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5863,8 +5659,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5874,11 +5669,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5896,8 +5686,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5907,11 +5696,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5929,8 +5713,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5940,11 +5723,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5962,8 +5740,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -5973,11 +5750,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5995,8 +5767,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6006,11 +5777,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6028,8 +5794,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6039,11 +5804,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6061,8 +5821,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6072,11 +5831,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6094,8 +5848,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6105,11 +5858,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6127,8 +5875,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6138,11 +5885,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6160,8 +5902,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6171,11 +5912,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6193,8 +5929,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6204,11 +5939,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6226,8 +5956,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6237,11 +5966,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6259,8 +5983,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6270,11 +5993,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6292,8 +6010,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6303,11 +6020,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6325,8 +6037,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6336,11 +6047,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6358,8 +6064,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6369,11 +6074,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6391,8 +6091,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6402,11 +6101,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6424,8 +6118,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6435,11 +6128,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6457,8 +6145,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6468,11 +6155,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6490,8 +6172,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6501,11 +6182,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6523,8 +6199,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6534,11 +6209,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6556,8 +6226,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6567,11 +6236,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6589,8 +6253,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6600,11 +6263,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6643,7 +6301,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true
       },
@@ -6657,11 +6314,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -6703,8 +6355,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6714,11 +6365,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6736,8 +6382,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6747,11 +6392,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6769,8 +6409,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6780,11 +6419,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6803,7 +6437,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-requisitions": true
       },
       "menu": {
@@ -6816,11 +6449,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-requisitions": {
           "go": true,
@@ -6849,7 +6477,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-requisitions": true
       },
       "menu": {
@@ -6862,11 +6489,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-requisitions": {
           "go": true,
@@ -6894,8 +6516,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6905,11 +6526,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6927,8 +6543,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6938,11 +6553,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6960,8 +6570,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -6971,11 +6580,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6993,8 +6597,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7004,11 +6607,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7026,8 +6624,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7037,11 +6634,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7059,8 +6651,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7070,11 +6661,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7092,8 +6678,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7103,11 +6688,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7125,8 +6705,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7136,11 +6715,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7158,8 +6732,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7169,11 +6742,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7191,8 +6759,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7202,11 +6769,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7224,8 +6786,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7235,11 +6796,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7257,8 +6813,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7268,11 +6823,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7290,8 +6840,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7301,11 +6850,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7323,8 +6867,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7334,11 +6877,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7356,8 +6894,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7367,11 +6904,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7389,8 +6921,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7400,11 +6931,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7422,8 +6948,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7433,11 +6958,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7455,8 +6975,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7466,11 +6985,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7488,8 +7002,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7499,11 +7012,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7521,8 +7029,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7532,11 +7039,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7554,8 +7056,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7565,11 +7066,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7587,8 +7083,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7598,11 +7093,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7620,8 +7110,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7631,11 +7120,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7653,8 +7137,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7664,11 +7147,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7686,8 +7164,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7697,11 +7174,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7719,8 +7191,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7730,11 +7201,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7752,8 +7218,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7763,11 +7228,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7785,8 +7245,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7796,11 +7255,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7818,8 +7272,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7829,11 +7282,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7851,8 +7299,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7862,11 +7309,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7884,8 +7326,7 @@
         "/f/material-stock-receive/{id}": true,
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
-        "/p/material-categories": true,
-        "/p/material-categories-details": true
+        "/p/material-categories": true
       },
       "menu": {},
       "shows": {
@@ -7895,11 +7336,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7938,7 +7374,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true,
         "/p/material-requisitions": true
@@ -7954,11 +7389,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -8022,7 +7452,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true
       },
@@ -8036,11 +7465,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -8100,7 +7524,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true
       },
@@ -8114,11 +7537,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,
@@ -8181,7 +7599,6 @@
         "/f/material-stock-transfer": true,
         "/f/material-stock-transfer/{id}": true,
         "/p/material-categories": true,
-        "/p/material-categories-details": true,
         "/p/material-item-details": true,
         "/p/material-items": true
       },
@@ -8195,11 +7612,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/material-categories-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/material-item-details": {
           "actions": true,

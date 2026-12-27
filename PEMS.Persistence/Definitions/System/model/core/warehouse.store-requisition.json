@@ -826,50 +826,45 @@
         "permission": "StoreRequisition.View",
         "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "deny": { "use": "only-employees" },
-            "values": { "transition": "literal:issue", "reason": "field:reason", "comment": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
-          }
-        ]
+        "step": {
+          "take": "issue",
+          "comment": "reason",
+          "deny": { "use": "only-employees" },
+          "values": { "reason": "field:reason", "line": "field:lineId", "quantity": "field:quantity" }
+        }
       },
       "store-requisition-set-approved": {
         "title": { "fa": "تعیین مقدار تأییدشده", "en": "Set the approved quantity" },
         "permission": "StoreRequisition.View",
         "success": { "fa": "مقدار تأییدشده ذخیره شد.", "en": "The approved quantity was saved." },
         "redirect": "/p/store-requisition-details?id={id}",
-        "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "deny": [
-              {
-                "when": "isEmpty(user.employee)",
-                "message": {
-                  "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                  "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                }
-              },
-              {
-                "when": "row.state != 'submitted'",
-                "message": {
-                  "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
-                  "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
-                }
-              },
-              {
-                "when": "user.employee == row['requested-by']",
-                "message": {
-                  "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
-                  "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
-                }
+        "step": {
+          "take": "set-approved",
+          "deny": [
+            {
+              "when": "isEmpty(user.employee)",
+              "message": {
+                "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+                "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
               }
-            ],
-            "values": { "transition": "literal:set-approved", "line": "field:lineId", "approved": "field:approved" }
-          }
-        ]
+            },
+            {
+              "when": "row.state != 'submitted'",
+              "message": {
+                "fa": "مقدار تأییدشده فقط در وضعیت Submitted قابل تعیین است و پس از تأیید تغییر نمی‌کند.",
+                "en": "The approved quantity can only be set while the requisition is Submitted; it does not change after approval."
+              }
+            },
+            {
+              "when": "user.employee == row['requested-by']",
+              "message": {
+                "fa": "تفکیک وظایف: درخواست‌دهنده نمی‌تواند مقدار تأییدشده‌ی درخواست خودش را تعیین کند.",
+                "en": "Separation of duties: the requester cannot set the approved quantity of their own requisition."
+              }
+            }
+          ],
+          "values": { "line": "field:lineId", "approved": "field:approved" }
+        }
       }
     }
   }

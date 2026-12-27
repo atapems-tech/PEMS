@@ -471,87 +471,6 @@
         "fa": "صلاحیت‌ها"
       }
     },
-    "/p/qualifications-details": {
-      "key": "qualifications-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/qualifications"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/qualifications/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "name",
-            "discipline",
-            "description",
-            "isActive"
-          ],
-          "fields": {
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "discipline": {
-              "key": "discipline",
-              "label": {
-                "en": "Discipline",
-                "fa": "دیسیپلین"
-              }
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Qualifications details",
-        "fa": "جزئیات صلاحیت‌ها"
-      }
-    },
     "redirect /qualifications": {
       "declared": "/p/qualifications",
       "definition": "qualifications",
@@ -588,8 +507,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -599,11 +517,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -611,8 +524,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -622,11 +534,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -634,8 +541,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -645,11 +551,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -657,8 +558,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -668,11 +568,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -680,8 +575,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -691,11 +585,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -703,8 +592,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -714,11 +602,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -726,8 +609,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -737,11 +619,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -749,8 +626,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -760,11 +636,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -772,8 +643,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -783,11 +653,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -795,8 +660,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -806,11 +670,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -818,8 +677,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -829,11 +687,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -841,8 +694,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -852,11 +704,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -864,8 +711,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -875,11 +721,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -887,8 +728,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -898,11 +738,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -910,8 +745,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -921,11 +755,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -937,8 +766,7 @@
         "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -948,11 +776,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -964,8 +787,7 @@
         "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -975,11 +797,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -987,8 +804,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -998,11 +814,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1010,8 +821,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1021,11 +831,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1033,8 +838,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1044,11 +848,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1056,8 +855,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1067,11 +865,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1079,8 +872,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1090,11 +882,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1102,8 +889,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1113,11 +899,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1125,8 +906,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1136,11 +916,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1148,8 +923,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1159,11 +933,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1171,8 +940,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1182,11 +950,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1194,8 +957,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1205,11 +967,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1217,8 +974,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1228,11 +984,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1240,8 +991,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1251,11 +1001,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1263,8 +1008,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1274,11 +1018,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1286,8 +1025,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1297,11 +1035,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1309,8 +1042,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1320,11 +1052,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1332,8 +1059,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1343,11 +1069,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1355,8 +1076,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1366,11 +1086,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1378,8 +1093,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1389,11 +1103,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1401,8 +1110,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1412,11 +1120,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1424,8 +1127,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1435,11 +1137,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1447,8 +1144,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1458,11 +1154,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1470,8 +1161,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1481,11 +1171,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1493,8 +1178,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1504,11 +1188,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1516,8 +1195,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1527,11 +1205,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1539,8 +1212,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1550,11 +1222,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1566,8 +1233,7 @@
         "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1577,11 +1243,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1589,8 +1250,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1600,11 +1260,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1612,8 +1267,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1623,11 +1277,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1635,8 +1284,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1646,11 +1294,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1658,8 +1301,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1669,11 +1311,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1681,8 +1318,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1692,11 +1328,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1704,8 +1335,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1715,11 +1345,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1727,8 +1352,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1738,11 +1362,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1750,8 +1369,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1761,11 +1379,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1773,8 +1386,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1784,11 +1396,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1796,8 +1403,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1807,11 +1413,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1819,8 +1420,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1830,11 +1430,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1842,8 +1437,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1853,11 +1447,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1865,8 +1454,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1876,11 +1464,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1888,8 +1471,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1899,11 +1481,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1911,8 +1488,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1922,11 +1498,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1934,8 +1505,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1945,11 +1515,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1957,8 +1522,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1968,11 +1532,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1980,8 +1539,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -1991,11 +1549,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2003,8 +1556,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2014,11 +1566,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2026,8 +1573,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2037,11 +1583,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2049,8 +1590,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2060,11 +1600,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2072,8 +1607,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2083,11 +1617,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2095,8 +1624,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2106,11 +1634,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2118,8 +1641,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2129,11 +1651,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2141,8 +1658,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2152,11 +1668,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2164,8 +1675,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2175,11 +1685,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2187,8 +1692,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2198,11 +1702,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2210,8 +1709,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2221,11 +1719,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2233,8 +1726,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2244,11 +1736,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2256,8 +1743,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2267,11 +1753,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2279,8 +1760,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2290,11 +1770,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2302,8 +1777,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2313,11 +1787,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2325,8 +1794,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2336,11 +1804,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2348,8 +1811,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2359,11 +1821,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2371,8 +1828,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2382,11 +1838,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2394,8 +1845,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2405,11 +1855,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2421,8 +1866,7 @@
         "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2432,11 +1876,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2445,8 +1884,7 @@
         "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2456,11 +1894,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2468,8 +1901,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2479,11 +1911,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2491,8 +1918,7 @@
       "may": {
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
-        "/p/qualifications": true,
-        "/p/qualifications-details": true
+        "/p/qualifications": true
       },
       "menu": {},
       "shows": {
@@ -2502,11 +1928,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/qualifications-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

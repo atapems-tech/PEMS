@@ -33,8 +33,8 @@
         "required": true
       },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000, "multiline": true },
-      { "slug": "from-status", "maxLength": 20 },
-      { "slug": "to-status", "maxLength": 20 },
+      { "slug": "from-status", "choices": "part-catalogue.request.status", "maxLength": 20 },
+      { "slug": "to-status", "choices": "part-catalogue.request.status", "maxLength": 20 },
       { "slug": "action-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true }
     ],
     "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] } },
@@ -54,11 +54,12 @@
         "args": { "id": "approvals", "idField": "actionDate", "texts": { "empty": { "en": "No history yet.", "fa": "هنوز سابقه‌ای ثبت نشده است." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["action-date", "step-key", "action", "comment", "to-status", { "name": "actor", "hidden": true }],
+          "fields": ["action-date", "step-key", "action", "comment", { "name": "to-status", "hidden": true }, { "name": "actor", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["action-date", "id"],
           "lookups": { "actorName": "actor.{first-name} {last-name}" },
-          "as": { "actionDate": "action-date", "stepKey": "step-key", "toStatus": "to-status", "actor": "actorName" }
+          "computed": [{ "name": "toStatus", "expression": "row['to-status']", "texts": "part-catalogue.request.status" }],
+          "as": { "actionDate": "action-date", "stepKey": "step-key", "actor": "actorName" }
         }
       }
     }

@@ -201,9 +201,6 @@ public sealed class LostLinksShippedTests
             .Where(r => (string?)r?["source"] == "/d/organization-readiness-rows").Select(r => (string)r!["map"]!["value"]!).ToHashSet(StringComparer.Ordinal);
         Assert.Equal(9, tiles.Count);
         Assert.Subset(given, tiles);
-        var list = ShippedDefinitions.Payload("page", "organization-readiness").ToJsonString();
-        Assert.Contains("/d/organization-readiness-rows", list);
-        Assert.All(given, figure => Assert.Contains($"\"{figure}\"", list));
     }
 
     [Fact]

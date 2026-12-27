@@ -4432,114 +4432,6 @@
         "fa": "سطوح اختیار سفارش خرید"
       }
     },
-    "/p/po-authority-details": {
-      "key": "po-authority-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/po-authority"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/po-authority/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "level",
-            "currency",
-            "minAmount",
-            "maxAmount",
-            "approverRole",
-            "description",
-            "isActive"
-          ],
-          "fields": {
-            "approverRole": {
-              "key": "approverRole",
-              "label": {
-                "en": "Approver role",
-                "fa": "نقش تأییدکننده"
-              }
-            },
-            "currency": {
-              "key": "currency",
-              "label": {
-                "en": "Currency",
-                "fa": "ارز"
-              }
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "level": {
-              "key": "level",
-              "label": {
-                "en": "Level",
-                "fa": "سطح"
-              },
-              "type": "number"
-            },
-            "maxAmount": {
-              "key": "maxAmount",
-              "label": {
-                "en": "To",
-                "fa": "تا مبلغ"
-              },
-              "type": "number"
-            },
-            "minAmount": {
-              "key": "minAmount",
-              "label": {
-                "en": "From",
-                "fa": "از مبلغ"
-              },
-              "type": "number"
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "PO authority levels details",
-        "fa": "جزئیات سطوح اختیار سفارش خرید"
-      }
-    },
     "redirect /Admin/PurchaseOrderAuthority/{*rest}": {
       "declared": "/p/po-authority",
       "definition": "legacy-redirects",
@@ -4653,8 +4545,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4664,11 +4555,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4698,8 +4584,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4709,11 +4594,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4743,8 +4623,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4754,11 +4633,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4788,8 +4662,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4799,11 +4672,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4833,8 +4701,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4844,11 +4711,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4892,8 +4754,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4903,11 +4764,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4937,8 +4793,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4948,11 +4803,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -4982,8 +4832,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -4993,11 +4842,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5027,8 +4871,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5038,11 +4881,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5072,8 +4910,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5083,11 +4920,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5117,8 +4949,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5128,11 +4959,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5162,8 +4988,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5173,11 +4998,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5207,8 +5027,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5218,11 +5037,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5252,8 +5066,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5263,11 +5076,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5297,8 +5105,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5308,11 +5115,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5342,8 +5144,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5353,11 +5154,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5387,8 +5183,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5398,11 +5193,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5432,8 +5222,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5443,11 +5232,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5477,8 +5261,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5488,11 +5271,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5522,8 +5300,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5533,11 +5310,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5567,8 +5339,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5578,11 +5349,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5612,8 +5378,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5623,11 +5388,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5657,8 +5417,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5668,11 +5427,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5702,8 +5456,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5713,11 +5466,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5747,8 +5495,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5758,11 +5505,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5792,8 +5534,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5803,11 +5544,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5837,8 +5573,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5848,11 +5583,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5882,8 +5612,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5893,11 +5622,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5927,8 +5651,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5938,11 +5661,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -5972,8 +5690,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -5983,11 +5700,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6017,8 +5729,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6028,11 +5739,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6062,8 +5768,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6073,11 +5778,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6107,8 +5807,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6118,11 +5817,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6152,8 +5846,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6163,11 +5856,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6197,8 +5885,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6208,11 +5895,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6242,8 +5924,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6253,11 +5934,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6287,8 +5963,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6298,11 +5973,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6332,8 +6002,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6343,11 +6012,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6377,8 +6041,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6388,11 +6051,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6422,8 +6080,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6433,11 +6090,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6467,8 +6119,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6478,11 +6129,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6512,8 +6158,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6523,11 +6168,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6557,8 +6197,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6568,11 +6207,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6602,8 +6236,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6613,11 +6246,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6647,8 +6275,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6658,11 +6285,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6692,8 +6314,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6703,11 +6324,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6751,8 +6367,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6762,11 +6377,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6801,8 +6411,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6812,11 +6421,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6846,8 +6450,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6857,11 +6460,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6891,8 +6489,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6902,11 +6499,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6936,8 +6528,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6947,11 +6538,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -6981,8 +6567,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -6992,11 +6577,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7026,8 +6606,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7037,11 +6616,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7071,8 +6645,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7082,11 +6655,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7116,8 +6684,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7127,11 +6694,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7161,8 +6723,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7172,11 +6733,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7206,8 +6762,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7217,11 +6772,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7251,8 +6801,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7262,11 +6811,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7296,8 +6840,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7307,11 +6850,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7341,8 +6879,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7352,11 +6889,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7386,8 +6918,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7397,11 +6928,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7431,8 +6957,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7442,11 +6967,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7476,8 +6996,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7487,11 +7006,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7521,8 +7035,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7532,11 +7045,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7566,8 +7074,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7577,11 +7084,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7611,8 +7113,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7622,11 +7123,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7656,8 +7152,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7667,11 +7162,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7701,8 +7191,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7712,11 +7201,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7746,8 +7230,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7757,11 +7240,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7791,8 +7269,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7802,11 +7279,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7836,8 +7308,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7847,11 +7318,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7881,8 +7347,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7892,11 +7357,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7926,8 +7386,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7937,11 +7396,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -7971,8 +7425,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -7982,11 +7435,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8016,8 +7464,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8027,11 +7474,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8061,8 +7503,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8072,11 +7513,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8106,8 +7542,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8117,11 +7552,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8151,8 +7581,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8162,11 +7591,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8196,8 +7620,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8207,11 +7630,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8261,8 +7679,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {
         "admin.poauthority": true
@@ -8274,11 +7691,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8312,8 +7724,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8323,11 +7734,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8357,8 +7763,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8368,11 +7773,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -8402,8 +7802,7 @@
         "/f/po-submit/{id}": true,
         "/f/po-update-line": true,
         "/f/po-update-line/{id}": true,
-        "/p/po-authority": true,
-        "/p/po-authority-details": true
+        "/p/po-authority": true
       },
       "menu": {},
       "shows": {
@@ -8413,11 +7812,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/po-authority-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

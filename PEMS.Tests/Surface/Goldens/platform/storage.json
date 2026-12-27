@@ -2196,94 +2196,6 @@
         "fa": "محل‌های نگهداری"
       }
     },
-    "/p/storage-locations-details": {
-      "key": "storage-locations-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/storage-locations"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/storage-locations/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "code",
-            "name",
-            "warehouse",
-            "parent",
-            "isActive"
-          ],
-          "fields": {
-            "code": {
-              "key": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              }
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            },
-            "parent": {
-              "key": "parent",
-              "label": {
-                "en": "Parent location",
-                "fa": "محل والد"
-              }
-            },
-            "warehouse": {
-              "key": "warehouse",
-              "label": {
-                "en": "Warehouse",
-                "fa": "انبار"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Storage locations details",
-        "fa": "جزئیات محل‌های نگهداری"
-      }
-    },
     "/p/storage-providers": {
       "key": "storage-providers",
       "kind": "page",
@@ -3118,7 +3030,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3132,11 +3043,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3182,7 +3088,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3196,11 +3101,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3246,7 +3146,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3260,11 +3159,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3310,7 +3204,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3324,11 +3217,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3374,7 +3262,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3388,11 +3275,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3438,7 +3320,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3452,11 +3333,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3502,7 +3378,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3516,11 +3391,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3566,7 +3436,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3580,11 +3449,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3630,7 +3494,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3644,11 +3507,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3694,7 +3552,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3708,11 +3565,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3758,7 +3610,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3772,11 +3623,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3822,7 +3668,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3836,11 +3681,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3886,7 +3726,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3900,11 +3739,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -3950,7 +3784,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -3964,11 +3797,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4014,7 +3842,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4028,11 +3855,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4081,7 +3903,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4095,11 +3916,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4148,7 +3964,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4162,11 +3977,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4212,7 +4022,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4226,11 +4035,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4276,7 +4080,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4290,11 +4093,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4340,7 +4138,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4354,11 +4151,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4404,7 +4196,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4418,11 +4209,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4468,7 +4254,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4482,11 +4267,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4532,7 +4312,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4546,11 +4325,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4596,7 +4370,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4610,11 +4383,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4660,7 +4428,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4674,11 +4441,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4724,7 +4486,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4738,11 +4499,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4788,7 +4544,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4802,11 +4557,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4852,7 +4602,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4866,11 +4615,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4916,7 +4660,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4930,11 +4673,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -4980,7 +4718,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -4994,11 +4731,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5044,7 +4776,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5058,11 +4789,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5108,7 +4834,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5122,11 +4847,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5172,7 +4892,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5186,11 +4905,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5236,7 +4950,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5250,11 +4963,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5300,7 +5008,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5314,11 +5021,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5364,7 +5066,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5378,11 +5079,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5428,7 +5124,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5442,11 +5137,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5492,7 +5182,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5506,11 +5195,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5556,7 +5240,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5570,11 +5253,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5620,7 +5298,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5634,11 +5311,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5684,7 +5356,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5698,11 +5369,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5748,7 +5414,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5762,11 +5427,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5815,7 +5475,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5829,11 +5488,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5879,7 +5533,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5893,11 +5546,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -5943,7 +5591,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -5957,11 +5604,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6007,7 +5649,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6021,11 +5662,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6071,7 +5707,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6085,11 +5720,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6135,7 +5765,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6149,11 +5778,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6199,7 +5823,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6213,11 +5836,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6263,7 +5881,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6277,11 +5894,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6327,7 +5939,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6341,11 +5952,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6391,7 +5997,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6405,11 +6010,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6455,7 +6055,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6469,11 +6068,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6519,7 +6113,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6533,11 +6126,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6583,7 +6171,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6597,11 +6184,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6647,7 +6229,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6661,11 +6242,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6711,7 +6287,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6725,11 +6300,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6775,7 +6345,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6789,11 +6358,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6839,7 +6403,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6853,11 +6416,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6903,7 +6461,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6917,11 +6474,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -6967,7 +6519,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -6981,11 +6532,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7031,7 +6577,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7045,11 +6590,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7095,7 +6635,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7109,11 +6648,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7159,7 +6693,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7173,11 +6706,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7223,7 +6751,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7237,11 +6764,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7287,7 +6809,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7301,11 +6822,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7351,7 +6867,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7365,11 +6880,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7415,7 +6925,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7429,11 +6938,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7479,7 +6983,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7493,11 +6996,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7543,7 +7041,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7557,11 +7054,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7607,7 +7099,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7621,11 +7112,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7671,7 +7157,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7685,11 +7170,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7735,7 +7215,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7749,11 +7228,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7799,7 +7273,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7813,11 +7286,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7863,7 +7331,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7877,11 +7344,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7927,7 +7389,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -7941,11 +7402,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -7991,7 +7447,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8005,11 +7460,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8055,7 +7505,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8069,11 +7518,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8119,7 +7563,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8133,11 +7576,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8199,7 +7637,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8213,11 +7650,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8263,7 +7695,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8277,11 +7708,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8329,7 +7755,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8343,11 +7768,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {
@@ -8396,7 +7816,6 @@
         "/f/storage-routing": true,
         "/f/storage-routing/{id}": true,
         "/p/storage-locations": true,
-        "/p/storage-locations-details": true,
         "/p/storage-providers": true,
         "/p/storage-providers-details": true,
         "/p/storage-routing": true,
@@ -8410,11 +7829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/storage-locations-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         },
         "/p/storage-providers": {
           "grid": {

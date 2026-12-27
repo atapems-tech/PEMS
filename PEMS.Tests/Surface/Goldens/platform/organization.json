@@ -6536,194 +6536,6 @@
         "fa": "سمت‌های سازمانی"
       }
     },
-    "/p/organization-readiness": {
-      "key": "organization-readiness",
-      "kind": "page",
-      "layout": "list-page",
-      "partOrder": [
-        "grid"
-      ],
-      "parts": {
-        "grid": {
-          "columnOrder": [
-            "activePositions",
-            "positionsWithParent",
-            "rootPositions",
-            "vacantPositions",
-            "activePositionsWithoutDepartment",
-            "activeEmployees",
-            "activeEmployeesWithPrimaryPosition",
-            "activeEmployeesWithoutPersonnelCode",
-            "activeUsersWithoutPrimaryPosition"
-          ],
-          "columns": {
-            "activeEmployees": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active employees",
-                "fa": "کارمندان فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployees",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "activeEmployeesWithPrimaryPosition": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "With a primary position",
-                "fa": "دارای سمت اصلی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployeesWithPrimaryPosition",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 170
-            },
-            "activeEmployeesWithoutPersonnelCode": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "No personnel code",
-                "fa": "بدون کد پرسنلی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeEmployeesWithoutPersonnelCode",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 150
-            },
-            "activePositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Active positions",
-                "fa": "سمت‌های فعال"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activePositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 140
-            },
-            "activePositionsWithoutDepartment": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "No department",
-                "fa": "بدون دپارتمان"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activePositionsWithoutDepartment",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "activeUsersWithoutPrimaryPosition": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Users without a position",
-                "fa": "کاربران بدون سمت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "activeUsersWithoutPrimaryPosition",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 170
-            },
-            "positionsWithParent": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "With a parent",
-                "fa": "دارای مافوق"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "positionsWithParent",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 130
-            },
-            "rootPositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Roots",
-                "fa": "ریشه"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "rootPositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 90
-            },
-            "vacantPositions": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Vacant",
-                "fa": "بدون دارنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "vacantPositions",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "number",
-              "width": 110
-            }
-          },
-          "component": "data-grid",
-          "links": {
-            "url": "/d/organization-readiness-rows"
-          }
-        }
-      },
-      "route": "organization-readiness",
-      "template": "entity-list",
-      "title": {
-        "en": "Organization readiness",
-        "fa": "آمادگی ساختار سازمانی"
-      }
-    },
     "/p/organization.assignment": {
       "found": false,
       "kind": "page"
@@ -6926,13 +6738,6 @@
       "goesTo": "/p/organization-positions",
       "kind": "redirect",
       "sample": "/organization-positions"
-    },
-    "redirect /organization-readiness": {
-      "declared": "/p/organization-readiness",
-      "definition": "organization-readiness",
-      "goesTo": "/p/organization-readiness",
-      "kind": "redirect",
-      "sample": "/organization-readiness"
     }
   },
   "appliers": {},
@@ -7018,8 +6823,7 @@
       "organization-import-review",
       "organization-issues",
       "organization-legacy-positions",
-      "organization-positions",
-      "organization-readiness"
+      "organization-positions"
     ],
     "permission-set": [
       "organization-defaults",
@@ -7736,8 +7540,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -7809,9 +7612,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -7839,8 +7639,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -7912,9 +7711,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -7943,8 +7739,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8032,9 +7827,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8063,8 +7855,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8152,9 +7943,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8183,8 +7971,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8272,9 +8059,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8302,8 +8086,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8375,9 +8158,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8405,8 +8185,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8478,9 +8257,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8508,8 +8284,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8581,9 +8356,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8611,8 +8383,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8684,9 +8455,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8714,8 +8482,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8787,9 +8554,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8817,8 +8581,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8890,9 +8653,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -8920,8 +8680,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -8993,9 +8752,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9023,8 +8779,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9096,9 +8851,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9127,8 +8879,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9216,9 +8967,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9247,8 +8995,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9336,9 +9083,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9367,8 +9111,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9456,9 +9199,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9487,8 +9227,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9576,9 +9315,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9606,8 +9342,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9679,9 +9414,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9709,8 +9441,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9782,9 +9513,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9812,8 +9540,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9885,9 +9612,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -9915,8 +9639,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -9988,9 +9711,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10018,8 +9738,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10091,9 +9810,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10121,8 +9837,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10194,9 +9909,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10224,8 +9936,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10297,9 +10008,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10327,8 +10035,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10400,9 +10107,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10430,8 +10134,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10503,9 +10206,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10533,8 +10233,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10606,9 +10305,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10636,8 +10332,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10709,9 +10404,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10739,8 +10431,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10812,9 +10503,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10842,8 +10530,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -10915,9 +10602,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -10945,8 +10629,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11018,9 +10701,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11048,8 +10728,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11121,9 +10800,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11151,8 +10827,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11224,9 +10899,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11254,8 +10926,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11327,9 +10998,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11357,8 +11025,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11430,9 +11097,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11460,8 +11124,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11533,9 +11196,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11563,8 +11223,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11636,9 +11295,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11666,8 +11322,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11739,9 +11394,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11769,8 +11421,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11842,9 +11493,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11872,8 +11520,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -11945,9 +11592,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -11975,8 +11619,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12048,9 +11691,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12078,8 +11718,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12151,9 +11790,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12182,8 +11818,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12271,9 +11906,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12301,8 +11933,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12374,9 +12005,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12404,8 +12032,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12477,9 +12104,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12507,8 +12131,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12580,9 +12203,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12610,8 +12230,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12683,9 +12302,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12713,8 +12329,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12786,9 +12401,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12816,8 +12428,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12889,9 +12500,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -12919,8 +12527,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -12992,9 +12599,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13022,8 +12626,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13095,9 +12698,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13125,8 +12725,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13198,9 +12797,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13228,8 +12824,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13301,9 +12896,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13331,8 +12923,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13404,9 +12995,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13434,8 +13022,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13507,9 +13094,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13537,8 +13121,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13610,9 +13193,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13640,8 +13220,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13713,9 +13292,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13743,8 +13319,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13816,9 +13391,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13846,8 +13418,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -13919,9 +13490,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -13949,8 +13517,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14022,9 +13589,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14052,8 +13616,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14125,9 +13688,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14155,8 +13715,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14228,9 +13787,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14258,8 +13814,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14331,9 +13886,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14361,8 +13913,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14434,9 +13985,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14464,8 +14012,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14537,9 +14084,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14567,8 +14111,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14640,9 +14183,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14670,8 +14210,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14743,9 +14282,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14773,8 +14309,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14846,9 +14381,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14876,8 +14408,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -14949,9 +14480,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -14979,8 +14507,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15052,9 +14579,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15082,8 +14606,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15155,9 +14678,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15185,8 +14705,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15258,9 +14777,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15288,8 +14804,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15361,9 +14876,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15391,8 +14903,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15464,9 +14975,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15494,8 +15002,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15567,9 +15074,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15597,8 +15101,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15670,9 +15173,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15700,8 +15200,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15773,9 +15272,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15803,8 +15299,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15876,9 +15371,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -15906,8 +15398,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -15979,9 +15470,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16053,8 +15541,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {
         "admin.org": true,
@@ -16145,9 +15632,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16176,8 +15660,7 @@
         "/p/organization-import-review": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16265,9 +15748,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16295,8 +15775,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16368,9 +15847,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     },
@@ -16398,8 +15874,7 @@
         "/p/organization-import": true,
         "/p/organization-issues": true,
         "/p/organization-legacy-positions": true,
-        "/p/organization-positions": true,
-        "/p/organization-readiness": true
+        "/p/organization-positions": true
       },
       "menu": {},
       "shows": {
@@ -16471,9 +15946,6 @@
           "list.new": true,
           "note": true,
           "tree": true
-        },
-        "/p/organization-readiness": {
-          "grid": true
         }
       }
     }

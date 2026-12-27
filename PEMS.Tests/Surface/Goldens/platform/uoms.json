@@ -495,96 +495,6 @@
         "fa": "واحدهای اندازه‌گیری"
       }
     },
-    "/p/uoms-details": {
-      "key": "uoms-details",
-      "kind": "page",
-      "layout": "detail-page",
-      "partOrder": [
-        "back",
-        "edit",
-        "record"
-      ],
-      "parts": {
-        "back": {
-          "component": "button",
-          "label": {
-            "en": "Back to the list",
-            "fa": "بازگشت به فهرست"
-          },
-          "links": {
-            "href": "/p/uoms"
-          }
-        },
-        "edit": {
-          "component": "button",
-          "label": {
-            "en": "Edit",
-            "fa": "ویرایش"
-          },
-          "links": {
-            "href": "/f/uoms/{{params.id|url}}"
-          }
-        },
-        "record": {
-          "component": "record-view",
-          "fieldOrder": [
-            "code",
-            "name",
-            "description",
-            "conversionFactor",
-            "isActive"
-          ],
-          "fields": {
-            "code": {
-              "key": "code",
-              "label": {
-                "en": "Code",
-                "fa": "کد"
-              }
-            },
-            "conversionFactor": {
-              "key": "conversionFactor",
-              "label": {
-                "en": "Conversion factor",
-                "fa": "ضریب تبدیل"
-              },
-              "type": "number"
-            },
-            "description": {
-              "key": "description",
-              "label": {
-                "en": "Description",
-                "fa": "توضیحات"
-              },
-              "wide": true
-            },
-            "isActive": {
-              "key": "isActive",
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "type": "bool"
-            },
-            "name": {
-              "key": "name",
-              "label": {
-                "en": "Name",
-                "fa": "نام"
-              }
-            }
-          }
-        }
-      },
-      "problems": {
-        "Instance \"record\": the record cannot be read here.": true
-      },
-      "template": "entity-details",
-      "title": {
-        "en": "Units of measure details",
-        "fa": "جزئیات واحدهای اندازه‌گیری"
-      }
-    },
     "redirect /uoms": {
       "declared": "/p/uoms",
       "definition": "uoms",
@@ -622,8 +532,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -633,11 +542,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -646,8 +550,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -657,11 +560,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -670,8 +568,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -681,11 +578,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -694,8 +586,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -705,11 +596,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -718,8 +604,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -729,11 +614,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -742,8 +622,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -753,11 +632,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -766,8 +640,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -777,11 +650,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -790,8 +658,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -801,11 +668,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -814,8 +676,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -825,11 +686,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -838,8 +694,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -849,11 +704,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -862,8 +712,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -873,11 +722,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -886,8 +730,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -897,11 +740,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -910,8 +748,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -921,11 +758,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -934,8 +766,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -945,11 +776,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -958,8 +784,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -969,11 +794,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -985,8 +805,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -996,11 +815,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1012,8 +826,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1023,11 +836,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1036,8 +844,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1047,11 +854,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1060,8 +862,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1071,11 +872,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1084,8 +880,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1095,11 +890,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1108,8 +898,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1119,11 +908,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1132,8 +916,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1143,11 +926,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1156,8 +934,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1167,11 +944,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1180,8 +952,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1191,11 +962,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1204,8 +970,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1215,11 +980,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1228,8 +988,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1239,11 +998,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1252,8 +1006,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1263,11 +1016,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1276,8 +1024,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1287,11 +1034,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1300,8 +1042,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1311,11 +1052,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1324,8 +1060,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1335,11 +1070,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1348,8 +1078,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1359,11 +1088,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1372,8 +1096,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1383,11 +1106,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1396,8 +1114,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1407,11 +1124,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1420,8 +1132,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1431,11 +1142,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1444,8 +1150,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1455,11 +1160,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1468,8 +1168,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1479,11 +1178,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1492,8 +1186,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1503,11 +1196,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1516,8 +1204,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1527,11 +1214,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1540,8 +1222,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1551,11 +1232,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1564,8 +1240,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1575,11 +1250,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1588,8 +1258,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1599,11 +1268,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1612,8 +1276,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1623,11 +1286,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1639,8 +1297,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1650,11 +1307,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1663,8 +1315,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1674,11 +1325,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1687,8 +1333,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1698,11 +1343,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1711,8 +1351,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1722,11 +1361,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1735,8 +1369,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1746,11 +1379,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1759,8 +1387,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1770,11 +1397,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1783,8 +1405,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1794,11 +1415,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1807,8 +1423,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1818,11 +1433,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1831,8 +1441,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1842,11 +1451,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1855,8 +1459,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1866,11 +1469,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1879,8 +1477,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1890,11 +1487,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1903,8 +1495,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1914,11 +1505,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1927,8 +1513,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1938,11 +1523,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1951,8 +1531,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1962,11 +1541,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1975,8 +1549,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -1986,11 +1559,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -1999,8 +1567,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2010,11 +1577,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2023,8 +1585,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2034,11 +1595,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2047,8 +1603,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2058,11 +1613,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2071,8 +1621,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2082,11 +1631,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2095,8 +1639,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2106,11 +1649,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2119,8 +1657,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2130,11 +1667,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2143,8 +1675,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2154,11 +1685,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2167,8 +1693,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2178,11 +1703,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2191,8 +1711,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2202,11 +1721,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2215,8 +1729,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2226,11 +1739,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2239,8 +1747,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2250,11 +1757,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2263,8 +1765,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2274,11 +1775,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2287,8 +1783,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2298,11 +1793,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2311,8 +1801,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2322,11 +1811,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2335,8 +1819,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2346,11 +1829,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2359,8 +1837,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2370,11 +1847,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2383,8 +1855,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2394,11 +1865,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2407,8 +1873,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2418,11 +1883,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2431,8 +1891,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2442,11 +1901,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2455,8 +1909,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2466,11 +1919,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2479,8 +1927,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2490,11 +1937,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2503,8 +1945,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2514,11 +1955,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2530,8 +1966,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2541,11 +1976,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2554,8 +1984,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2565,11 +1994,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2580,8 +2004,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2591,11 +2014,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     },
@@ -2607,8 +2025,7 @@
         "/d/uoms-grid": true,
         "/f/uoms": true,
         "/f/uoms/{id}": true,
-        "/p/uoms": true,
-        "/p/uoms-details": true
+        "/p/uoms": true
       },
       "menu": {},
       "shows": {
@@ -2618,11 +2035,6 @@
             "toggle": true
           },
           "new": true
-        },
-        "/p/uoms-details": {
-          "back": true,
-          "edit": true,
-          "record": true
         }
       }
     }

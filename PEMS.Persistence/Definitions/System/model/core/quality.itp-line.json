@@ -138,15 +138,9 @@
                 "id": "field:lineItemId",
                 "map": { "notifiedDate": "notified-date", "notifiedBy": "notified-by" },
                 "values": { "notifiedDate": "literal:$now", "notifiedBy": "context:employeeId" }
-              },
-              {
-                "as": "move",
-                "handler": "workflow.transition",
-                "when": "steps.line.status == 'pending'",
-                "id": "field:lineItemId",
-                "values": { "transition": "literal:notify" }
               }
-            ]
+            ],
+            "step": { "take": "notify", "id": "lineItemId", "when": "steps.line.status == 'pending'" }
           }
         }
       }
