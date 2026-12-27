@@ -82,7 +82,7 @@ public sealed class ChatPanelTests
             Assert.Contains($"data-pems-template=\"{name}\"", razor);
         }
         Assert.Contains("pems-chat.js", Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
-        Assert.Contains("align-self: flex-end;", StyleSheets.Rule(StyleSheets.Main, ".pems-chat__msg.is-user"));
+        Assert.Contains(".pems-chat__msg.is-user { align-self: flex-end;", UiScripts.Sheets());
     }
 
     [Fact]

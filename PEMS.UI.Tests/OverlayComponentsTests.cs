@@ -109,7 +109,7 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
         var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-dialog.js"));
         Assert.DoesNotContain("http", js); Assert.DoesNotContain("onclick", js); Assert.DoesNotContain("alert(", js);
         Assert.Contains("dataset.pemsInit", js);
-        var css = StyleSheets.Text("pems-ui.css");
+        var css = UiScripts.Sheets("pems-ui");
         Assert.DoesNotContain("z-index: 9", css);
     }
 

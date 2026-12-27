@@ -199,10 +199,8 @@ public static class ComponentSamples
         ["tab"] = """{"target":"tab-info","active":true,"css":"px-3"}""",
         ["tab-pane"] = """{"fade":true,"active":true,"css":"pt-2"}""",
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
-        ["form"] = """
-            {"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}],
-            "submitLabel":{"en":"Save","fa":"ذخیره"}}}
-            """
+        ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
+            + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""
     };
 
     public static JsonNode? Get(string key) => Json.TryGetValue(key, out var j) ? JsonNode.Parse(j) : null;

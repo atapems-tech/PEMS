@@ -44,7 +44,7 @@ public sealed class FramedPageTests
     public void A_framed_page_is_marked_and_the_sheet_leaves_only_its_content()
     {
         Assert.Contains("data-framed=\"@(framed ? \"\" : null)\"", Layout);
-        var shell = StyleSheets.Text("pems-shell.css");
+        var shell = UiScripts.Sheets("pems-shell");
         Assert.Contains("[data-framed] :is(.pems-topbar, .pems-sidebar) { display: none !important; }", shell);
         Assert.Contains("[data-framed] .pems-content { margin: 0;", shell);
         Assert.Contains("setAttribute('data-framed', '')", UiScripts.Read("pems-dialog"));   // a browser that did not tell the server

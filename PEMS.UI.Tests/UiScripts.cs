@@ -1,8 +1,9 @@
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>The browser scripts of PEMS.UI as text, for the tests that hold a rule of a component's script whichever of its files keeps it.</summary>
+/// <summary>The browser scripts and the style sheets of PEMS.UI as text, for the tests that hold a rule of a component whichever of its files keeps it.</summary>
 internal static class UiScripts
 {
     private static string Here([CallerFilePath] string path = "") => path;
@@ -19,4 +20,8 @@ internal static class UiScripts
 
     /// <summary>The main frame of the pages.</summary>
     public static string Layout() => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+
+    /// <summary>Sheets as one text without comments; without a name every sheet of the library.</summary>
+    public static string Sheets(string name = "*") => string.Join('\n', Directory.GetFiles(Folder, name + ".css").Order(StringComparer.Ordinal)
+        .Select(f => Regex.Replace(File.ReadAllText(f).Replace("\r\n", "\n"), @"/\*.*?\*/", "", RegexOptions.Singleline)));
 }

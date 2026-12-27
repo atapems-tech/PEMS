@@ -23,9 +23,6 @@ public static class StyleSheets
     /// <summary>Sheets of the component library as one text.</summary>
     public static string Text(params string[] sheets) => string.Join('\n', sheets.Select(s => Read(Path.Combine(Root, "PEMS.UI", "wwwroot", s))));
 
-    /// <summary>The sheets of the data grid.</summary>
-    public static string Grid => Text("pems-grid.css", "pems-grid-toolbar.css", "pems-grid-strips.css", "pems-grid-cells.css");
-
     /// <summary>The declarations a sheet text gives this very selector, alone or in a list, of all its rules, white space made one blank.</summary>
     public static string Rule(string css, string selector)
         => string.Join(' ', Rules(css).Where(r => r.Selector == selector).Select(r => r.Body));
