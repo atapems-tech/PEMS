@@ -203,7 +203,7 @@ public sealed class DefinitionPipeline(IDefinitionStore store, IDefinitionAccess
             payload = FormModes.Apply(payload, mode);   // the form as it is in this mode, before authorize and hydrate
         }
         clock.Restart();
-        var permission = payload is JsonObject o && Str(o["permission"]);
+        var permission = payload is JsonObject o ? Str(o["permission"]) : null;
         // the grants of the definition found (the merged form for an old key)
         var allowed = await access.CanOpenAsync(request.Kind, await GrantedKeysAsync(published, mode, ct), permission, request.Roles, ct);
         if (allowed) allowed = await GatesAllowAsync(request.Kind, published.Key, payload, request.Roles, ct);

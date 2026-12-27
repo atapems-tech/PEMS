@@ -55,7 +55,7 @@ public static class ConvertedKeys
     public static string? RecordTypeOf(string payloadJson)
     {
         if (!payloadJson.Contains("\"legacy\"", StringComparison.Ordinal)) return null;
-        try { return JsonNode.Parse(payloadJson) is JsonObject o && o["legacy"] is JsonObject legacy && Str(legacy["recordType"]); }
+        try { return JsonNode.Parse(payloadJson) is JsonObject o && o["legacy"] is JsonObject legacy ? Str(legacy["recordType"]) : null; }
         catch (System.Text.Json.JsonException) { return null; }
     }
 }
