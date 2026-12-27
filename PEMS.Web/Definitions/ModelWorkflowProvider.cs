@@ -206,7 +206,12 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
     }
 
     private static string? TextOf(string? json, string culture)
-        => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(CultureInfo.GetCultureInfo(culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en"));
+        => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(ShownIn(culture));
+
+    /// <summary>The language of the reader's culture: Persian or English.</summary>
+    private static string LanguageOf(string culture) => culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en";
+
+    private static CultureInfo ShownIn(string culture) => CultureInfo.GetCultureInfo(LanguageOf(culture));
 
     /// <summary>SCRUM-1350: the roles, else the permission of the gate, of the steps out of <paramref name="status"/> that make a row in the inbox (the forward steps), each once.</summary>
     public static IReadOnlyList<string> WaitingFor(RecordType type, ModelFlow flow, string status)
@@ -228,66 +233,90 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null, DateTime? now = null,
         FlowInfo? info = null)
     {
-        var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var current = flow.Current(stored);
-        string? TitleOf(object? slug) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
         var rows = new List<object>();
-        if (part is null or "instance")
-            rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []),
-                ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries ?? [], now ?? Clock.UtcNow).Select(w => w.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")))) });
-        if (part is null or "stages")
-        {
-            var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string }).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            var order = 0;
-            foreach (var s in flow.Statuses)
-            {
-                order++;
-                if ((s.Retired || s.Aside) && s.Slug != current && !visited.Contains(s.Slug)) continue;
-                if (info?.Shown is { } shown && s.Slug != current && !visited.Contains(s.Slug) && !shown.Contains(s.Slug)) continue;   // SCRUM-1350: a status of the other lifecycle
-                var state = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming";
-                // SCRUM-1304 (E1-B3): the SLA of the stage, its due and overdue on the current one (the old WorkflowSlaView)
-                var due = s.Slug == current ? ModelFlow.Due(s, openEntries ?? []) : null;
-                rows.Add(new Dictionary<string, object?>
-                {
-                    ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture), ["state"] = state, ["order"] = order,
-                    ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
-                    ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
-                    ["overdue"] = ModelFlow.Overdue(due, now ?? Clock.UtcNow),
-                    ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",   // SCRUM-1350
-                });
-            }
-        }
-        if (part is null or "actions")
-            foreach (var (t, check) in checks.Where(c => c.Check.Offered))
-                rows.Add(new Dictionary<string, object?>
-                {
-                    ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture), ["tone"] = t.Action is { } act ? WorkflowComponents.Tone(act) : flow.Status(t.To) is { Final: true } ? "success" : "primary",
-                    ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")), ["target"] = TitleOf(t.To),
-                    ["requireComment"] = t.CommentRequired || WorkflowActionRules.ActionRequiresReason(t.Action), ["confirm"] = WorkflowComponents.Question(t.Action)?.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")),   // SCRUM-1350: "comment": "required"
-                });
-        if (part is null or "history")
-            foreach (var h in history)
-            {
-                var transition = h.GetValueOrDefault("transition") as string;
-                var from = TitleOf(h.GetValueOrDefault("from-status"));
-                var to = TitleOf(h.GetValueOrDefault("to-status"));
-                var by = h.GetValueOrDefault("created-by") as string;
-                // SCRUM-1287 (ruling 2): a row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip, ...); it is no start
-                // SCRUM-1399: so does a step that names its act; both are titled and toned by it
-                var act = transition is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
-                    : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
-                var taken = act is null ? default : WorkflowComponents.Taken(act, fa);
-                rows.Add(new Dictionary<string, object?>
-                {
-                    ["part"] = "history", ["instanceId"] = id,
-                    ["title"] = act is not null ? taken.Title : (transition is null ? DefaultTexts.In(DefaultTexts.Text("workflow.started"), fa ? "fa" : "en") : flow.Transitions.FirstOrDefault(x => x.Slug == transition)?.Title(culture) ?? transition),
-                    ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
-                    ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
-                    ["comment"] = h.GetValueOrDefault("comment") as string,
-                    ["when"] = h.GetValueOrDefault("created-at") is DateTime at ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
-                    ["tone"] = act is not null ? taken.Tone : transition is null ? "info" : flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral",
-                });
-            }
+        if (part is null or "instance") rows.Add(InstanceRow(flow, id, current, culture, openEntries ?? [], now, info));
+        if (part is null or "stages") rows.AddRange(StageRows(flow, id, current, culture, history, openEntries ?? [], now, info));
+        if (part is null or "actions") rows.AddRange(checks.Where(c => c.Check.Offered).Select(c => ActionRow(flow, id, c.Transition, c.Check, culture)));
+        if (part is null or "history") rows.AddRange(history.Select(h => HistoryRow(flow, id, h, culture, actors)));
         return rows;
+    }
+
+    private static string? TitleOf(ModelFlow flow, object? slug, string culture) => slug is string s ? flow.Status(s)?.Title(culture) ?? s : null;
+
+    private static Dictionary<string, object?> InstanceRow(ModelFlow flow, int id, string? current, string culture, IReadOnlyList<DateTime> openEntries,
+        DateTime? now, FlowInfo? info)
+        => new()
+        {
+            ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(flow, current, culture),
+            ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []),
+            ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries, now ?? Clock.UtcNow).Select(w => w.Resolve(ShownIn(culture)))),
+        };
+
+    /// <summary>
+    /// The statuses of the flow in their order, without the ones that say nothing of this record: retired, aside or of its other lifecycle, and never
+    /// visited.
+    /// </summary>
+    private static IEnumerable<Dictionary<string, object?>> StageRows(ModelFlow flow, int id, string? current, string culture,
+        IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyList<DateTime> openEntries, DateTime? now, FlowInfo? info)
+    {
+        var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string })
+            .OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var order = 0;
+        foreach (var s in flow.Statuses)
+        {
+            order++;
+            if (s.Slug != current && !visited.Contains(s.Slug) && (s.Retired || s.Aside || info?.Shown is { } shown && !shown.Contains(s.Slug))) continue;
+            // the SLA of the stage, its due and overdue on the current one
+            var due = s.Slug == current ? ModelFlow.Due(s, openEntries) : null;
+            yield return new()
+            {
+                ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture),
+                ["state"] = s.Slug == current ? "current" : visited.Contains(s.Slug) ? "done" : "upcoming", ["order"] = order,
+                ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
+                ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+                ["overdue"] = ModelFlow.Overdue(due, now ?? Clock.UtcNow),
+                ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",
+            };
+        }
+    }
+
+    private static Dictionary<string, object?> ActionRow(ModelFlow flow, int id, FlowTransition t, FlowCheck check, string culture)
+        => new()
+        {
+            ["part"] = "action", ["instanceId"] = id, ["actionType"] = t.Slug, ["label"] = t.Title(culture),
+            ["tone"] = t.Action is { } act ? WorkflowComponents.Tone(act) : flow.Status(t.To) is { Final: true } ? "success" : "primary",
+            ["allowed"] = check.Allowed, ["deniedReason"] = check.Allowed ? null : check.Reason?.Resolve(ShownIn(culture)),
+            ["target"] = TitleOf(flow, t.To, culture),
+            ["requireComment"] = t.CommentRequired || WorkflowActionRules.ActionRequiresReason(t.Action),
+            ["confirm"] = WorkflowComponents.Question(t.Action)?.Resolve(ShownIn(culture)),
+        };
+
+    private static Dictionary<string, object?> HistoryRow(ModelFlow flow, int id, Dictionary<string, object?> h, string culture,
+        IReadOnlyDictionary<string, string>? actors)
+    {
+        var slug = h.GetValueOrDefault("transition") as string;
+        var transition = slug is null ? null : flow.Transitions.FirstOrDefault(x => x.Slug == slug);
+        var from = TitleOf(flow, h.GetValueOrDefault("from-status"), culture);
+        var to = TitleOf(flow, h.GetValueOrDefault("to-status"), culture);
+        var by = h.GetValueOrDefault("created-by") as string;
+        // a row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip, ...); it is no start.
+        // So does a step that names its act; both are titled and toned by it
+        var act = slug is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
+            : transition?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
+        var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture) == "fa")
+            : slug is null ? (DefaultTexts.In(DefaultTexts.Text("workflow.started"), LanguageOf(culture)), "info")
+            : (transition?.Title(culture) ?? slug, flow.Status(h.GetValueOrDefault("to-status") as string) is { Final: true } ? "success" : "neutral");
+        return new()
+        {
+            ["part"] = "history", ["instanceId"] = id,
+            ["title"] = title,
+            ["detail"] = from is null ? to : to is null ? from : from + " → " + to,
+            ["actor"] = by is not null && actors is not null && actors.TryGetValue(by, out var name) && name.Length > 0 ? name : by,
+            ["comment"] = h.GetValueOrDefault("comment") as string,
+            ["when"] = h.GetValueOrDefault("created-at") is DateTime at
+                ? DateTime.SpecifyKind(at, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
+            ["tone"] = tone,
+        };
     }
 }

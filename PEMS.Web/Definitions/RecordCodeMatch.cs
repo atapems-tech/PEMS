@@ -240,6 +240,44 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         return typedHolder;
     }
 
+    /// <summary>One source as its definition sets it up, its code and text maps without the fields hidden from the reader.</summary>
+    private sealed record CodeSource(JsonObject Spec, RecordType Type, IReadOnlySet<string> Hidden,
+        List<(string Name, string Field)> Codes, List<(string Name, string Field)> Texts)
+    {
+        public string CodeField { get; } = Str(Spec["code"])!;
+        public Dictionary<string, IReadOnlyCollection<string>>? Compare { get; }
+            = (Spec["compare"] as JsonObject)?.ToDictionary(c => c.Key, c => NamesOf(c.Value), StringComparer.Ordinal);
+        public List<JsonObject> Lookups { get; } = Objects(Spec["lookups"]).ToList();
+        public List<string> Holder { get; } = Names(Spec["holder"]) ?? [];
+        public Dictionary<string, List<string>> Columns { get; }
+            = (Spec["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
+
+        /// <summary>The columns that join their names, with their separator.</summary>
+        public Dictionary<string, string> Joins { get; } = (Spec["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject)
+            .ToDictionary(c => c.Key, c => Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);
+
+        /// <summary>The fields read: the codes, the texts, the lookup fields and every field a column or the holder names.</summary>
+        public List<string> Fields()
+        {
+            var lookupNames = Lookups.Select(l => Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            var lookupFields = Lookups.Select(l => Str(l["field"])).OfType<string>();
+            var shownFields = Holder.Concat(Columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n));
+            return Codes.Concat(Texts).Select(c => c.Field).Prepend(CodeField).Concat(lookupFields).Concat(shownFields)
+                .Distinct(StringComparer.Ordinal).ToList();
+        }
+    }
+
+    private static IReadOnlyCollection<string> NamesOf(JsonNode? list)
+        => (list as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
+    private static CodeSource SourceOf(JsonObject s, RecordType type, IReadOnlyCollection<string> roles, bool withTexts)
+    {
+        var hidden = type.HiddenFrom(roles);
+        List<(string Name, string Field)> Shown(string map)
+            => (s[map] as JsonObject ?? []).Select(c => (Name: c.Key, Field: Str(c.Value)!)).Where(c => !hidden.Contains(c.Field)).ToList();
+        return new CodeSource(s, type, hidden, Shown("codes"), withTexts ? Shown("texts") : []);
+    }
+
     /// <summary>The rows of one source that match; a source the reader may not read gives none, the others still answer.</summary>
     private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
         List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
@@ -247,36 +285,35 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = Str(s["recordType"]), ["allRows"] = On(s["allRows"]) ? "true" : null };
         var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);
         if (type is null) throw new GridQueryException("unknown record type");
-        if (!may) return;   // a source the reader may not read gives no row; the others still answer
-        var hidden = type.HiddenFrom(request.Roles);
-        List<(string Name, string Field)> Shown(string map)
-            => (s[map] as JsonObject ?? []).Select(c => (Name: c.Key, Field: Str(c.Value)!)).Where(c => !hidden.Contains(c.Field)).ToList();
-        IReadOnlyCollection<string> NamesOf(JsonNode? list) => (list as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var codes = Shown("codes");
-        var texts = look.Has ? Shown("texts") : [];
-        var compare = (s["compare"] as JsonObject)?.ToDictionary(c => c.Key, c => NamesOf(c.Value), StringComparer.Ordinal);
-        var codeField = Str(s["code"])!;
-        var lookups = (s["lookups"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-        var lookupNames = lookups.Select(l => Str(l["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var rowHolder = Names(s["holder"]) ?? [];
-        var columns = (s["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
-        // SCRUM-1067: the columns that join their names, with their separator
-        var joined = (s["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject)
-            .ToDictionary(c => c.Key, c => Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);
-        // the fields read: the codes, the texts, the lookup fields and every field a column or the holder names
-        var lookupFields = lookups.Select(l => Str(l["field"])).OfType<string>();
-        var shownFields = rowHolder.Concat(columns.Values.SelectMany(n => n)).Where(n => !lookupNames.Contains(n));
-        var fields = codes.Concat(texts).Select(c => c.Field).Prepend(codeField).Concat(lookupFields).Concat(shownFields).Distinct(StringComparer.Ordinal).ToList();
+        if (!may) return;
+        var source = SourceOf(s, type, request.Roles, look.Has);
+        var fields = source.Fields();
         if (fields.FirstOrDefault(f => RecordFields.Of(type, f) is null) is { } unknown)
             throw new GridQueryException($"'{unknown}' is not a field of {type.Key}.");
-        if (hidden.Contains(codeField)) return;
+        if (source.Hidden.Contains(source.CodeField)) return;
+        var own = new List<string>();
+        foreach (var row in await ReadAsync(services, db, request, source, fields, look, ct))
+        {
+            var code = Text(row, source.CodeField) ?? "";
+            var ownCode = code.Trim().ToUpperInvariant();
+            own.Add(ownCode);
+            if (ownCode.Length > 0 && seen.Contains(ownCode)) continue;
+            if (Answer(source, row, code, look) is { } answer) rows.Add(answer);
+        }
+        seen.UnionWith(own.Where(c => c.Length > 0));
+    }
 
+    /// <summary>The rows of a source the reader may see that may match, in its order, with the labels of its lookups.</summary>
+    private static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request,
+        CodeSource source, List<string> fields, Look look, CancellationToken ct)
+    {
+        var (s, type, hidden) = (source.Spec, source.Type, source.Hidden);
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        if (gateParameters["allRows"] is null) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
+        if (!On(s["allRows"])) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         await filter.WhereAsync(services, s["where"] as JsonObject, request.Asked, request.UserName, ct);
-        var narrow = Narrow(filter, type, codes, texts, compare, look);
-        if (narrow.Count == 0) return;
+        var narrow = Narrow(filter, source, look);
+        if (narrow.Count == 0) return [];
         filter.Add("(" + string.Join(" OR ", narrow) + ")");
         if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
         var order = Str(s["order"]) is { } orderField && RecordFields.Of(type, orderField) is not null && !hidden.Contains(orderField)
@@ -286,36 +323,41 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {selected} "
             + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order}{RecordSql.Sys(type, "id")};";
         var read = (await RecordDb.RowsAsync(db, sql, parameters, ["id", .. fields], ct)).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
-        if (lookups.Count > 0) await RecordLookups.ApplyAsync(services, db, type, read, s["lookups"]!.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
-        var own = new List<string>();
-        foreach (var row in read)
+        if (source.Lookups.Count > 0)
+            await RecordLookups.ApplyAsync(services, db, type, read, s["lookups"]!.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
+        return read;
+    }
+
+    /// <summary>The answer a row gives, with what it matched on; null when none of its codes and texts match.</summary>
+    private static Dictionary<string, object?>? Answer(CodeSource source, Dictionary<string, object?> row, string code, Look look)
+    {
+        var codes = source.Codes.Select(c => (c.Name, Text(row, c.Field))).ToList();
+        var texts = source.Texts.Select(t => (t.Name, Text(row, t.Field))).ToList();
+        if (CodeMatches.Classify(look.Has, codes, look.Forms, source.Compare, texts, look.Text) is not { } hit) return null;
+        var answer = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            var code = Text(row, codeField) ?? "";
-            var ownCode = code.Trim().ToUpperInvariant();
-            own.Add(ownCode);
-            if (ownCode.Length > 0 && seen.Contains(ownCode)) continue;
-            var rowCodes = codes.Select(c => (c.Name, Text(row, c.Field))).ToList();
-            var rowTexts = texts.Select(t => (t.Name, Text(row, t.Field))).ToList();
-            if (CodeMatches.Classify(look.Has, rowCodes, look.Forms, compare, rowTexts, look.Text) is not { } hit) continue;
-            var answer = new Dictionary<string, object?>(StringComparer.Ordinal)
-                { ["source"] = Str(s["name"]), ["id"] = RecordLookups.Id(row["id"]), ["code"] = code, ["matchedOn"] = hit.On, ["match"] = hit.Match };
-            if (look.Holds) answer["holder"] = CodeMatches.Holder(look.Holder, First(row, rowHolder));
-            foreach (var (column, names) in columns)
-                answer[column] = joined.TryGetValue(column, out var separator) ? Joined(row, names, separator) : First(row, names)?.Trim() ?? "";
-            rows.Add(answer);
-        }
-        seen.UnionWith(own.Where(c => c.Length > 0));
+            ["source"] = Str(source.Spec["name"]), ["id"] = RecordLookups.Id(row["id"]), ["code"] = code, ["matchedOn"] = hit.On, ["match"] = hit.Match,
+        };
+        if (look.Holds) answer["holder"] = CodeMatches.Holder(look.Holder, First(row, source.Holder));
+        foreach (var (column, names) in source.Columns)
+            answer[column] = source.Joins.TryGetValue(column, out var separator) ? Joined(row, names, separator) : First(row, names)?.Trim() ?? "";
+        return answer;
     }
 
     /// <summary>The conditions that find a row by one of its codes or, for a typed text, by one of its texts.</summary>
-    private static List<string> Narrow(RecordFilter filter, RecordType type, List<(string Name, string Field)> codes, List<(string Name, string Field)> texts, Dictionary<string, IReadOnlyCollection<string>>? compare, Look look)
+    private static List<string> Narrow(RecordFilter filter, CodeSource source, Look look)
     {
         var narrow = new List<string>();
-        foreach (var (name, field) in codes)
+        foreach (var (name, field) in source.Codes)
             foreach (var (probe, form) in look.Forms)
-                if (compare is null || !compare.TryGetValue(probe, out var compared) || compared.Contains(name))
-                    narrow.Add($"{CodeMatches.Stored(RecordSql.Column(type, field))} {(look.Has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
-        if (look.Text is not null) foreach (var (_, field) in texts) narrow.Add($"UPPER({RecordSql.Column(type, field)}) LIKE {filter.Param(RecordSql.Like(look.Text, true, true))} ESCAPE '\\'");
+                if (source.Compare is null || !source.Compare.TryGetValue(probe, out var compared) || compared.Contains(name))
+                {
+                    var stored = CodeMatches.Stored(RecordSql.Column(source.Type, field));
+                    narrow.Add($"{stored} {(look.Has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
+                }
+        if (look.Text is not null)
+            foreach (var (_, field) in source.Texts)
+                narrow.Add($"UPPER({RecordSql.Column(source.Type, field)}) LIKE {filter.Param(RecordSql.Like(look.Text, true, true))} ESCAPE '\\'");
         return narrow;
     }
 

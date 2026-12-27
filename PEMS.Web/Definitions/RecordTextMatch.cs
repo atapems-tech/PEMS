@@ -107,8 +107,41 @@ public sealed class TextRowMatcher
         var text = Normalize(typed);
         if (text.Length == 0) return None();
         if (text.Length > MaxTextLength) text = text[..MaxTextLength];
+        var found = CodedRows(text);
+        var flatText = Flat(text);
+        var (name, several) = NameAtStart(text, flatText);
 
         // 1) a code
+        if (found.Count > 1) return Ambiguous("CodeAmbiguous", found);
+        if (found.Count == 1)
+        {
+            // the code and the name at the start must agree; when they do not, the user picks
+            var named = name is null ? several : [name];
+            if (named.Count > 0 && named.All(e => e.Row.Id != found[0].Id))
+                return Ambiguous("CodeNameConflict", new[] { found[0] }.Concat(named.Select(e => e.Row)).ToList());
+            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "Code", Resolved = found[0] };
+        }
+
+        // 2) the name
+        if (several.Count > 0) return Ambiguous("NameAmbiguous", several.Select(e => e.Row).ToList());
+        if (name is not null)
+        {
+            var children = PartialChildren(flatText, name);
+            if (children.Count > 0) return Ambiguous("PartialChild", new[] { name.Row }.Concat(children).ToList());
+            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "NamePrefix", Resolved = name.Row };
+        }
+
+        // 3) the words of a name: suggestions only
+        var textTokens = new HashSet<string>(Tokens.Matches(text).Select(m => m.Value), StringComparer.Ordinal);
+        var keyword = _entries.Where(e => e.Tokens.Length >= 2 && e.Tokens.All(textTokens.Contains))
+            .OrderByDescending(e => e.Tokens.Length).ThenByDescending(e => e.Name.Length).ThenBy(e => e.Row.Code, StringComparer.Ordinal)
+            .Select(e => e.Row).Take(_max).ToList();
+        return keyword.Count > 0 ? Ambiguous("Keywords", keyword) : None();
+    }
+
+    /// <summary>The rows whose code stands in the text, in brackets or in the form of the free codes, in the order of the text.</summary>
+    private List<TextRow> CodedRows(string text)
+    {
         var coded = BracketCode.Matches(text).Select(x => (x.Index, Code: x.Groups[1].Value));
         if (_freeCode is not null)
         {
@@ -118,50 +151,19 @@ public sealed class TextRowMatcher
         var found = new List<TextRow>();
         foreach (var m in coded.OrderBy(x => x.Index))
             if (_byCode.TryGetValue(m.Code, out var hit) && found.All(f => f.Id != hit.Id)) found.Add(hit);
+        return found;
+    }
 
-        // the name at the start of the text (the longest, at a word boundary)
-        var flatText = Flat(text);
-        var flatPrefix = _entries.Where(e => StartsWithWord(flatText, e.Flat)).ToList();
-        List<Entry>? nameGroup = null;
-        List<Entry>? nameAmbiguous = null;
-        if (flatPrefix.Count > 0)
-        {
-            var longest = flatPrefix.Max(e => e.Flat.Length);
-            var f = flatPrefix.Where(e => e.Flat.Length == longest).ToList();
-            if (f.Count == 1) nameGroup = f;
-            else
-            {
-                var exact = f.Where(e => StartsWithWord(text, e.Name)).ToList();
-                if (exact.Count == 1) nameGroup = exact; else nameAmbiguous = f;
-            }
-        }
-
-        if (found.Count > 1) return Ambiguous("CodeAmbiguous", found);
-        if (found.Count == 1)
-        {
-            // the code and the name at the start must agree; when they do not, the user picks
-            var named = nameGroup ?? nameAmbiguous;
-            if (named != null && named.All(e => e.Row.Id != found[0].Id))
-                return Ambiguous("CodeNameConflict", new[] { found[0] }.Concat(named.Select(e => e.Row)).ToList());
-            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "Code", Resolved = found[0] };
-        }
-
-        // 2) the name
-        if (nameAmbiguous != null) return Ambiguous("NameAmbiguous", nameAmbiguous.Select(e => e.Row).ToList());
-        if (nameGroup != null)
-        {
-            var matched = nameGroup[0];
-            var children = PartialChildren(flatText, matched);
-            if (children.Count > 0) return Ambiguous("PartialChild", new[] { matched.Row }.Concat(children).ToList());
-            return new TextMatch { Status = TextMatchStatus.Resolved, Reason = "NamePrefix", Resolved = matched.Row };
-        }
-
-        // 3) the words of a name: suggestions only
-        var textTokens = new HashSet<string>(Tokens.Matches(text).Select(m => m.Value), StringComparer.Ordinal);
-        var keyword = _entries.Where(e => e.Tokens.Length >= 2 && e.Tokens.All(textTokens.Contains))
-            .OrderByDescending(e => e.Tokens.Length).ThenByDescending(e => e.Name.Length).ThenBy(e => e.Row.Code, StringComparer.Ordinal)
-            .Select(e => e.Row).Take(_max).ToList();
-        return keyword.Count > 0 ? Ambiguous("Keywords", keyword) : None();
+    /// <summary>The name at the start of the text (the longest, at a word boundary): the one entry, or the several that fit it equally well.</summary>
+    private (Entry? One, List<Entry> Several) NameAtStart(string text, string flatText)
+    {
+        var prefixes = _entries.Where(e => StartsWithWord(flatText, e.Flat)).ToList();
+        if (prefixes.Count == 0) return (null, []);
+        var longest = prefixes.Max(e => e.Flat.Length);
+        var fits = prefixes.Where(e => e.Flat.Length == longest).ToList();
+        if (fits.Count == 1) return (fits[0], []);
+        var exact = fits.Where(e => StartsWithWord(text, e.Name)).ToList();
+        return exact.Count == 1 ? (exact[0], []) : (null, fits);
     }
 
     /// <summary>The text starts with the name and the next character is no letter or digit.</summary>

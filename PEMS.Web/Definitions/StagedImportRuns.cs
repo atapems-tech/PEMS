@@ -49,68 +49,87 @@ public static class StagedImportRuns
     /// <summary>Checks <c>find</c>, <c>rules</c>, <c>check</c> and <c>commit.action</c> of a profile, each problem at its pointer.</summary>
     public static void Validate(JsonObject p, List<DefinitionFieldError> errors)
     {
-        void Unknown(JsonObject part, CatalogInputs inputs, string at)
-        {
-            foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Unknown(at + "/" + x.Key, $"'{x.Key}' is not a property here.");
-        }
-        void Source(JsonObject part, string at)
-        {
-            var found = new List<DefinitionFieldError>();
-            RowsReadStep.CheckSource(part, MaxRows, found);
-            errors.AddRange(found.Select(e => e with { Pointer = at + e.Pointer }));
-        }
-        bool Names(JsonNode? node) => node is JsonObject { Count: > 0 } o && o.All(x => !string.IsNullOrWhiteSpace(Str(x.Value)));
-
         RecordRules.CheckSetParameter(p, errors);
-        if (p[Find] is { } find)
+        if (p[Find] is { } find) CheckFind(p, find, errors);
+        if (p[Check] is { } check) CheckSources(check, errors);
+        if ((p["commit"] as JsonObject)?[Action] is { } action) CheckAction(p, action, "/commit/action", errors);
+    }
+
+    /// <summary>Checks that a part has only the properties the catalog declares for it.</summary>
+    private static void CheckOnly(JsonObject part, CatalogInputs inputs, string at, List<DefinitionFieldError> errors)
+    {
+        foreach (var x in part) if (!inputs.Contains(x.Key)) errors.Unknown(at + "/" + x.Key, $"'{x.Key}' is not a property here.");
+    }
+
+    private static void CheckSource(JsonObject part, string at, List<DefinitionFieldError> errors)
+    {
+        var found = new List<DefinitionFieldError>();
+        RowsReadStep.CheckSource(part, MaxRows, found);
+        errors.AddRange(found.Select(e => e with { Pointer = at + e.Pointer }));
+    }
+
+    private static bool IsNames(JsonNode? node) => node is JsonObject { Count: > 0 } o && o.All(x => !string.IsNullOrWhiteSpace(Str(x.Value)));
+
+    private static void CheckFind(JsonObject p, JsonNode find, List<DefinitionFieldError> errors)
+    {
+        if (find is not JsonObject fields) { errors.WrongType("/find", "find maps a lookup field to { source, by }."); return; }
+        foreach (var (field, node) in fields)
         {
-            if (find is not JsonObject fields) errors.WrongType("/find", "find maps a lookup field to { source, by }.");
-            else
-                foreach (var (field, node) in fields)
-                {
-                    var at = "/find/" + field;
-                    RecordFields.CheckNames([field], at, errors);
-                    if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
-                    Unknown(spec, FindInputs, at);
-                    Source(spec, at);
-                    if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
-                    if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !Names(w))) errors.WrongType(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
-                    if (spec["value"] is { } value && string.IsNullOrWhiteSpace(Str(value))) errors.WrongType(at + "/value", "value names a column of the source.");
-                    if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value)))) errors.WrongType(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
-                    else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
-                }
+            var at = "/find/" + field;
+            RecordFields.CheckNames([field], at, errors);
+            if (node is not JsonObject spec) { errors.WrongType(at, "A field is found by { source, by }."); continue; }
+            CheckOnly(spec, FindInputs, at, errors);
+            CheckSource(spec, at, errors);
+            if (p["lookups"] is JsonObject lookups && lookups.ContainsKey(field)) errors.Overlap(at, "A field is found by find or by lookups, not by both.");
+            if (spec["by"] is not JsonArray { Count: > 0 and <= MaxWays } ways || ways.Any(w => !IsNames(w)))
+                errors.WrongType(at + "/by", $"by lists 1 to {MaxWays} ways, each a map of a column of the file to a column of the source.");
+            if (spec["value"] is { } value && string.IsNullOrWhiteSpace(Str(value))) errors.WrongType(at + "/value", "value names a column of the source.");
+            if (spec["messages"] is { } messages && (messages is not JsonObject texts || texts.Any(t => !FoundTexts.Contains(t.Key) || !IsText(t.Value))))
+                errors.WrongType(at + "/messages", "messages is { blank, none, many }, each { fa, en }.");
+            else foreach (var text in spec["messages"] as JsonObject ?? []) RefusalTexts.Check(text.Value, at + "/messages/" + text.Key, ["values"], errors);
         }
-        if (p[Check] is { } check)
+    }
+
+    private static void CheckSources(JsonNode check, List<DefinitionFieldError> errors)
+    {
+        if (check is not JsonArray { Count: > 0 and <= MaxChecks } checks)
         {
-            if (check is not JsonArray { Count: > 0 and <= MaxChecks } checks) errors.WrongType("/check", $"check lists 1 to {MaxChecks} data sources to ask.");
-            else
-                foreach (var (one, at) in errors.EachObject(checks, "/check", "A check is { source, args, match, refuse }."))
-                {
-                    Unknown(one, CheckInputs, at);
-                    Source(one, at);
-                    if (!Names(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");
-                    if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals) { errors.WrongType(at + "/refuse", $"refuse lists 1 to {MaxRefusals} of {{ when, message }}."); continue; }
-                    for (var r = 0; r < refusals.Count; r++)
-                    {
-                        var into = $"{at}/refuse/{r}";
-                        if (Str(refusals[r]?["when"]) is not { Length: > 0 } when) errors.Required(into + "/when", "when is an expression over row and values.");
-                        else errors.CheckExpression(when, CheckRoots, into + "/when");
-                        if (!IsText(refusals[r]?["message"])) errors.Required(into + "/message", "message is { fa, en }.");
-                    }
-                }
+            errors.WrongType("/check", $"check lists 1 to {MaxChecks} data sources to ask.");
+            return;
         }
-        if ((p["commit"] as JsonObject)?[Action] is { } action)
+        foreach (var (one, at) in errors.EachObject(checks, "/check", "A check is { source, args, match, refuse }."))
         {
-            const string at = "/commit/action";
-            if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
-            Unknown(run, ActionInputs, at);
-            if (!IsSlug(run["key"])) errors.Required(at + "/key", "key is the key of an action.");
-            if (!Names(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
-            foreach (var name in new[] { "id", "done" }) if (run[name] is { } given && string.IsNullOrWhiteSpace(Str(given))) errors.WrongType(at + "/" + name, name + " names a value the action returns.");
-            if (run["id"] is null && Str(p["commit"]!["mode"]) != StagedImportCommit.Group) errors.Required(at + "/id", "id names the returned value that is the record a row made.");
-            foreach (var other in new[] { "groups", "links", "post", "taken", "fill", "split", "existing" })
-                if (p[other] is not null) errors.Overlap("/" + other, $"'{other}' is work of the engine's own write; an import that runs an action leaves it to the action.");
+            CheckOnly(one, CheckInputs, at, errors);
+            CheckSource(one, at, errors);
+            if (!IsNames(one["match"])) errors.WrongType(at + "/match", "match maps a column of the source to a field of the row.");
+            if (one["refuse"] is not JsonArray { Count: > 0 and <= MaxRefusals } refusals)
+            {
+                errors.WrongType(at + "/refuse", $"refuse lists 1 to {MaxRefusals} of {{ when, message }}.");
+                continue;
+            }
+            for (var r = 0; r < refusals.Count; r++)
+            {
+                var into = $"{at}/refuse/{r}";
+                if (Str(refusals[r]?["when"]) is not { Length: > 0 } when) errors.Required(into + "/when", "when is an expression over row and values.");
+                else errors.CheckExpression(when, CheckRoots, into + "/when");
+                if (!IsText(refusals[r]?["message"])) errors.Required(into + "/message", "message is { fa, en }.");
+            }
         }
+    }
+
+    private static void CheckAction(JsonObject p, JsonNode action, string at, List<DefinitionFieldError> errors)
+    {
+        if (action is not JsonObject run) { errors.WrongType(at, "commit.action is { key, values, id, done }."); return; }
+        CheckOnly(run, ActionInputs, at, errors);
+        if (!IsSlug(run["key"])) errors.Required(at + "/key", "key is the key of an action.");
+        if (!IsNames(run["values"])) errors.Required(at + "/values", "values maps a posted name to a field of the row.");
+        foreach (var name in new[] { "id", "done" })
+            if (run[name] is { } given && string.IsNullOrWhiteSpace(Str(given))) errors.WrongType(at + "/" + name, name + " names a value the action returns.");
+        if (run["id"] is null && Str(p["commit"]!["mode"]) != StagedImportCommit.Group)
+            errors.Required(at + "/id", "id names the returned value that is the record a row made.");
+        foreach (var other in new[] { "groups", "links", "post", "taken", "fill", "split", "existing" })
+            if (p[other] is not null)
+                errors.Overlap("/" + other, $"'{other}' is work of the engine's own write; an import that runs an action leaves it to the action.");
     }
 
     // ---- find

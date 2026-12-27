@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -212,44 +211,14 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         object? target = null;
         if (row is not null)
         {
-            var user = await EntityUser.OfAsync(db, invocation.UserName, ct);
-            var id = Str(row["user"]) == "user" ? user.UserId : user.EmployeeId;
-            var ownRow = typeof(ImageSaveAction).GetMethod(nameof(OwnRowAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity!.ClrType);
-            target = id is null ? null : await (Task<object?>)ownRow.Invoke(null, [db, Str(row["owner"])!, id.Value, ct])!;
+            target = await OwnRowAsync(db, entity!.ClrType, row, invocation.UserName, ct);
             if (target is null)
                 return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
                     ?? Msg("No record of yours was found to save the image on.", "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد."));
         }
 
-        byte[] bytes;
-        string name;
-        if (drawn)
-        {
-            var value = invocation.Values.GetValueOrDefault(field);
-            var bad = Msg("The drawing is empty or not valid; draw it again.", "امضا خالی است یا معتبر نیست؛ دوباره امضا کنید.");
-            if (string.IsNullOrWhiteSpace(value) || !value.StartsWith(PngPrefix, StringComparison.Ordinal)) return ActionOutcome.Refused(field, bad);
-            try { bytes = System.Convert.FromBase64String(value[PngPrefix.Length..]); }
-            catch (FormatException) { return ActionOutcome.Refused(field, bad); }
-            // SCRUM-202: a drawn image is not a form file, so it is checked here with the same allow-list (PNG bytes)
-            if (bytes.Length == 0 || !UploadPolicy.SignatureMatches(".png", bytes.AsSpan(0, Math.Min(bytes.Length, UploadPolicy.HeadLength))))
-                return ActionOutcome.Refused(field, bad);
-            name = "signature.png";
-        }
-        else
-        {
-            var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
-            if (file is null || file.Length == 0) return ActionOutcome.Refused(field, Msg("Choose an image.", "یک تصویر انتخاب کنید."));
-            var limitMb = WholeNumber(p["maxFileMb"]) ?? 10;
-            if (file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(field, Msg($"The image is larger than {limitMb} MB.", $"حجم تصویر بیش از {limitMb} مگابایت است."));
-            var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok) return ActionOutcome.Refused(field, Msg("This image type is not supported or its content does not match.", "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد."));
-            await using var stream = file.Open();
-            using var copy = new MemoryStream();
-            await stream.CopyToAsync(copy, ct);
-            bytes = copy.ToArray();
-            name = check.FileName ?? UploadPolicy.SafeFileName(file.FileName);
-        }
-
+        var (bytes, name, refused) = drawn ? Drawn(invocation, field) : await UploadedAsync(p, invocation, field, ct);
+        if (refused is not null) return refused;
         var images = scope.ServiceProvider.GetRequiredService<IProtectedImageStore>();
         using var content = new MemoryStream(bytes);
         var url = await images.SaveAsync(folder, name, content);
@@ -261,8 +230,49 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["url"] = url });
     }
 
+    /// <summary>The bytes of the drawing the form sent as a PNG data URL.</summary>
+    private static (byte[] Bytes, string Name, ActionOutcome? Refused) Drawn(ActionInvocation invocation, string field)
+    {
+        var value = invocation.Values.GetValueOrDefault(field);
+        var bad = ActionOutcome.Refused(field, Msg("The drawing is empty or not valid; draw it again.", "امضا خالی است یا معتبر نیست؛ دوباره امضا کنید."));
+        if (string.IsNullOrWhiteSpace(value) || !value.StartsWith(PngPrefix, StringComparison.Ordinal)) return ([], "", bad);
+        byte[] bytes;
+        try { bytes = System.Convert.FromBase64String(value[PngPrefix.Length..]); }
+        catch (FormatException) { return ([], "", bad); }
+        // a drawn image is not a form file, so it is checked here with the same allow-list (PNG bytes)
+        if (bytes.Length == 0 || !UploadPolicy.SignatureMatches(".png", bytes.AsSpan(0, Math.Min(bytes.Length, UploadPolicy.HeadLength)))) return ([], "", bad);
+        return (bytes, "signature.png", null);
+    }
+
+    /// <summary>The bytes of the image file the form sent, within its size and past the upload guard.</summary>
+    private async Task<(byte[] Bytes, string Name, ActionOutcome? Refused)> UploadedAsync(JsonObject p, ActionInvocation invocation, string field,
+        CancellationToken ct)
+    {
+        (byte[], string, ActionOutcome?) No(string en, string fa) => ([], "", ActionOutcome.Refused(field, Msg(en, fa)));
+        var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
+        if (file is null || file.Length == 0) return No("Choose an image.", "یک تصویر انتخاب کنید.");
+        var limitMb = WholeNumber(p["maxFileMb"]) ?? 10;
+        if (file.Length > limitMb * 1024L * 1024L) return No($"The image is larger than {limitMb} MB.", $"حجم تصویر بیش از {limitMb} مگابایت است.");
+        var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
+        if (!check.Ok)
+            return No("This image type is not supported or its content does not match.", "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد.");
+        await using var stream = file.Open();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy, ct);
+        return (copy.ToArray(), check.FileName ?? UploadPolicy.SafeFileName(file.FileName), null);
+    }
+
+    /// <summary>The row of the signed-in user that <c>row</c> describes; null when the user has none.</summary>
+    private static async Task<object?> OwnRowAsync(PEMSDbContext db, Type entity, JsonObject row, string? userName, CancellationToken ct)
+    {
+        var user = await EntityUser.OfAsync(db, userName, ct);
+        if ((Str(row["user"]) == "user" ? user.UserId : user.EmployeeId) is not { } id) return null;
+        var ownedBy = typeof(ImageSaveAction).GetMethod(nameof(OwnedByAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity);
+        return await (Task<object?>)ownedBy.Invoke(null, [db, Str(row["owner"])!, id, ct])!;
+    }
+
     /// <summary>The row whose owner property is the user's id (tracked, to be written).</summary>
-    private static async Task<object?> OwnRowAsync<T>(PEMSDbContext db, string owner, int id, CancellationToken ct) where T : class
+    private static async Task<object?> OwnedByAsync<T>(PEMSDbContext db, string owner, int id, CancellationToken ct) where T : class
     {
         var x = System.Linq.Expressions.Expression.Parameter(typeof(T), "x");
         var member = System.Linq.Expressions.Expression.Property(x, owner);
@@ -281,7 +291,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
 /// values and the rights of the user, gives <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused
 /// (a GET answers not found), so a record the user may not read gives no file at all.
 /// </summary>
-public sealed class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
+public sealed partial class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>SCRUM-1283: the run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden: refused).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -406,104 +416,6 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : DefinitionHa
             records.Add(record);
         }
         return PdfLayoutRenderer.Render(layout, new Dictionary<string, JsonArray> { ["rows"] = records }, rtl ? CultureInfo.GetCultureInfo("fa") : CultureInfo.InvariantCulture);
-    }
-
-    public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
-    {
-        var p = invocation.Parameters;
-        var key = Str(p?["dataSource"]);
-        var format = Str(p?["format"]);
-        var columns = (p?["columns"] as JsonArray)?.OfType<JsonObject>().ToList() ?? [];
-        if (key is null || format is null || columns.Count == 0) return ActionOutcome.NotSetUp;
-        var maxRows = WholeNumber(p?["maxRows"]) ?? format switch { "pdf" => DefaultMaxRows, "xlsx" => ExportFiles.SheetRows, _ => int.MaxValue };
-
-        using var scope = ActionScope.Open(scopes);
-        var data = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
-        var culture = CultureInfo.GetCultureInfo(invocation.Culture);
-        var narrowing = invocation.Values.Where(v => v.Key is not ("page" or "pageSize")).ToList();
-
-        // SCRUM-1250: the file is named after the record it is about
-        string? named = null;
-        if (p?["fileNameFrom"] is JsonObject nameFrom && Str(nameFrom["dataSource"]) is { } fromKey && Str(nameFrom["field"]) is { } fromField)
-        {
-            var head = await data.QueryAsync(fromKey, Page(narrowing, 1, 1), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
-            if (head.Status != DataStatus.Ok || head.Items is not { Count: > 0 } found)
-                return ActionOutcome.Refused(RefusalTexts.Gone);
-            var held = (JsonSerializer.SerializeToNode(found[0], Web) as JsonObject)?[fromField];
-            var value = held is JsonValue v && v.TryGetValue<string>(out var s) ? s : held?.ToJsonString().Trim('"');
-            if (!string.IsNullOrWhiteSpace(value)) named = FileNamePart(value) + (Str(nameFrom["suffix"]) ?? "");
-        }
-
-        // SCRUM-1268: without the columns the user may not read
-        if (scope.ServiceProvider.GetService<HiddenFields>() is { } unreadable && await unreadable.OfAsync(key, invocation.Roles, ct) is { Count: > 0 } hidden)
-            columns.RemoveAll(c => Str(c["field"]) is { } field && hidden.Contains(field));
-        if (columns.Count == 0) return ActionOutcome.Refused(Msg("You may not read any column of this export.", "اجازه خواندن هیچ ستونی از این خروجی را ندارید."));
-        var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? Str(c["field"])!).ToList();
-        ActionOutcome? refused = null;
-        var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
-        Stream content;
-        if (format == "pdf")   // the pages of a PDF are laid out together, so its rows are held (maxRows)
-        {
-            var rows = new List<IReadOnlyList<string>>();
-            await foreach (var page in pages) rows.AddRange(page);
-            var landscape = !IsYesNo(p?["landscape"]) || On(p?["landscape"]);
-            var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
-            content = new MemoryStream(refused is null ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft, landscape) : []);
-        }
-        else
-        {
-            content = ExportFiles.Temporary();
-            try
-            {
-                if (format == "csv") await ExportFiles.CsvAsync(content, headers, pages);
-                else await ExportFiles.XlsxAsync(content, headers, pages, culture.TextInfo.IsRightToLeft);
-            }
-            catch { await content.DisposeAsync(); throw; }
-        }
-        if (refused is not null) { await content.DisposeAsync(); return refused; }
-        content.Position = 0;
-        var date = Clock.Now.ToString(Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture);
-        named ??= (Str(p?["fileName"]) ?? "export") + (Str(p?["dateSeparator"]) ?? "-") + date;
-        var contentType = format switch
-        {
-            "csv" => "text/csv; charset=utf-8",
-            "pdf" => "application/pdf",
-            _ => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        };
-        return ActionOutcome.Download(new FileResult(content, $"{named}.{format}", contentType));
-    }
-
-    /// <summary>The query of one page of a data source.</summary>
-    private static IEnumerable<KeyValuePair<string, string?>> Page(IEnumerable<KeyValuePair<string, string?>> narrowing, int page, int size)
-        => narrowing.Append(new("page", page.ToString(CultureInfo.InvariantCulture))).Append(new("pageSize", size.ToString(CultureInfo.InvariantCulture)));
-
-    /// <summary>The cells of the rows, a page of the data source at a time; when the source is refused, or holds more rows than <paramref name="maxRows"/>, <paramref name="refuse"/> is told and there are no more pages.</summary>
-    private static async IAsyncEnumerable<List<IReadOnlyList<string>>> PagesAsync(DataSourceExecutor data, string key, ActionInvocation invocation, List<KeyValuePair<string, string?>> narrowing, List<JsonObject> columns,
-        CultureInfo culture, int maxRows, Action<ActionOutcome> refuse, [EnumeratorCancellation] CancellationToken ct)
-    {
-        const int size = PEMS.Application.Grids.GridRequest.MaxPageSize;
-        static string Number(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
-        for (var page = 1; ; page++)
-        {
-            var result = await data.QueryAsync(key, Page(narrowing, page, size), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
-            var refused = result.Status switch
-            {
-                DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
-                DataStatus.Forbidden => RefusalTexts.NotPermitted,
-                DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
-                // SCRUM-1250 (wave 2d): a filter that matches more rows than maxRows is refused, never cut silently (the message the exports had before)
-                _ when result.Total > maxRows => Msg($"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.", $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."),
-                _ => null,
-            };
-            if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }
-            var items = result.Items ?? [];
-            yield return items.Select(item =>
-            {
-                var node = JsonSerializer.SerializeToNode(item, Web) as JsonObject ?? [];
-                return (IReadOnlyList<string>)columns.Select(c => CellText(node[Str(c["field"])!], culture, Str(c["format"]))).ToList();
-            }).ToList();
-            if (items.Count < size || page * size >= result.Total) yield break;
-        }
     }
 }
 

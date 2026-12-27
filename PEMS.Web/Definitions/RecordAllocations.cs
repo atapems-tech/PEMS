@@ -25,7 +25,7 @@ namespace PEMS.Web.Definitions;
 // The balance row is the ONE row its match and where find: several refuse the step (text `ambiguous`, {ids}); the part never creates a balance row. The balance changes by one conditional
 // UPDATE (a delta with its floor in the WHERE), so two users at once cannot take the same quantity. Expressions read record, line, allocation, balance, user, posted and quantity.
 // Texts (all optional, {line} {item} {quantity} {held} {cap} {ids}): short, ambiguous, noBalance, insufficient, negative, overHeld, overCap, nothing, notLine, orphan.
-public static class RecordAllocations
+public static partial class RecordAllocations
 {
     public static readonly IReadOnlyList<string> Kinds = ["allocate", "consume", "release", "settle"];
     public static readonly string[] Roots = ["record", "line", "allocation", "balance", "user", "posted", "quantity"];
@@ -99,72 +99,6 @@ public static class RecordAllocations
             fa = fa.Replace("{" + name + "}", value ?? "", StringComparison.Ordinal);
         }
         return Msg(en, fa);
-    }
-
-    /// <summary>The definition check of one effect of these kinds (shape only; the models and fields are checked when it runs: not set up refuses the step).</summary>
-    public static void Validate(JsonObject effect, string at, List<DefinitionFieldError> errors)
-    {
-        void Required(string message, string pointer) => errors.Required(at + pointer, message);
-        bool Model(JsonNode? node) => IsModelName(node);
-        void Expression(JsonNode? node, string pointer)
-        {
-            if (Str(node) is not { Length: > 0 } text) { Required("An expression over " + string.Join(", ", Roots) + ".", pointer); return; }
-            try { ExpressionCompiler.Compile(text, Roots); }
-            catch (ExpressionException e) { errors.Add(new(at + pointer, "expression", "Def_Err_Expression", "Not a valid expression over " + string.Join(", ", Roots) + ": " + e.Message)); }
-        }
-        void Values(JsonNode? node, string pointer)
-        {
-            if (node is null) return;
-            if (node is not JsonObject values) { errors.WrongType(at + pointer, "An object: a field of the written row to an expression."); return; }
-            foreach (var (slug, value) in values)
-            {
-                if (!Slug.IsValid(slug)) errors.InvalidName($"{at}{pointer}/{slug}", "A value names a field by its slug.");
-                Expression(value, $"{pointer}/{slug}");
-            }
-        }
-        void Lines(JsonObject? lines, string pointer, bool quantity)
-        {
-            if (lines is null || !Model(lines["model"])) Required("The child model as module.model.", pointer + "/model");
-            if (!Slug.IsValid(Str(lines?["parent"]))) Required("The child's lookup to this record (a slug).", pointer + "/parent");
-            if (lines?["where"] is not (null or JsonObject)) errors.WrongType(at + pointer + "/where", "where is an object of fixed values.");
-            if (quantity) Expression(lines?["quantity"], pointer + "/quantity");
-        }
-
-        var kind = Str(effect["kind"]);
-        if (kind == "settle")
-        {
-            if (!Slug.IsValid(Str(effect["to"]))) Required("settle names the status the record lands in (a slug).", "/to");
-            var none = effect["none"] as JsonObject;
-            Lines(none, "/none", false);
-            Expression(none?["when"], "/none/when");
-            return;
-        }
-        if (kind != "release") Lines(effect["lines"] as JsonObject, "/lines", true);
-        if (effect["balance"] is not JsonObject balance) Required("balance names the balance model, its match and its on-hand and reserved fields.", "/balance");
-        else
-        {
-            if (!Model(balance["model"])) Required("The balance model as module.model.", "/balance/model");
-            if (balance["match"] is not JsonObject { Count: > 0 } match) Required("match: a field of the balance row to an expression.", "/balance/match");
-            else Values(match, "/balance/match");
-            foreach (var name in new[] { "onHand", "reserved" })
-                if (!Slug.IsValid(Str(balance[name]))) Required($"{name} names a number field of the balance model.", "/balance/" + name);
-        }
-        if (effect["allocation"] is not JsonObject allocation) Required("allocation names the allocation model and its fields.", "/allocation");
-        else
-        {
-            if (!Model(allocation["model"])) Required("The allocation model as module.model.", "/allocation/model");
-            foreach (var name in new[] { "line", "parent", "quantity", "consumed", "status" })
-                if (!Slug.IsValid(Str(allocation[name]))) Required($"{name} names a field of the allocation model.", "/allocation/" + name);
-            foreach (var name in new[] { "active", "partial", "full", "released" })
-                if (Str(allocation["statuses"]?[name]) is not { Length: > 0 }) Required($"statuses.{name} is the stored text of that allocation status.", "/allocation/statuses/" + name);
-            Values(allocation["values"], "/allocation/values");
-        }
-        if (effect["ledger"] is JsonObject ledger)
-        {
-            if (!Model(ledger["model"])) Required("The ledger model as module.model.", "/ledger/model");
-            Values(ledger["values"], "/ledger/values");
-        }
-        if (kind == "consume" && !Slug.IsValid(Str(effect["lines"]?["issued"]))) Required("lines.issued names the line's field that counts what was taken.", "/lines/issued");
     }
 
     // ------------------------------------------------------------------ the run
@@ -417,78 +351,6 @@ public static class RecordAllocations
         }
         return null;
     }
-
-    private static async Task<ActionOutcome?> ConsumeAsync(Run run)
-    {
-        var linesSpec = run.Effect["lines"] as JsonObject;
-        if (await LinesAsync(run, linesSpec) is not { } lines || await LinesAsync(run, linesSpec, false) is not { } every || await AllocationAsync(run) is not { } spec) return NotSetUp;
-        if (Str(linesSpec?["quantity"]) is not { } quantity || FieldOf(lines.Model, linesSpec, "issued") is not { } issuedName) return NotSetUp;
-        var live = await AllocationsAsync(run, spec, every.Rows.Select(l => Whole(l["id"]) ?? 0).ToList(), true, [spec.Statuses["active"], spec.Statuses["partial"]], false);
-
-        // an allocation from before the lines were tracked goes to the one line with the same values; none or several: refused, never guessed
-        if (run.Effect["orphans"] is JsonObject orphans)
-            foreach (var orphan in live.Where(a => a.GetValueOrDefault(spec.Line) is null))
-            {
-                bool Fits(Dictionary<string, object?> line)
-                    => orphans.All(o => Shown(orphan.GetValueOrDefault(o.Key)) == Shown(line.GetValueOrDefault(Str(o.Value) ?? "")));
-                var fits = lines.Rows.Where(Fits).ToList();
-                if (fits.Count != 1) return run.Refuse("orphan", ("item", orphan.GetValueOrDefault(orphans.First().Key)));
-                var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Line] = Whole(fits[0]["id"]) };
-                if (await ChangeAsync(run, spec.Model, orphan, changes) is { } notLinked) return notLinked;
-                orphan[spec.Line] = changes[spec.Line];
-            }
-
-        int? only = null;
-        decimal amount = 0m;
-        if (Posted(run, "only") is { } onlyText)
-        {
-            if (!int.TryParse(onlyText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var onlyId) || every.Rows.All(l => Whole(l["id"]) != onlyId))
-                return run.Refuse("notLine", ("line", onlyText));
-            if (!decimal.TryParse(Posted(run, "amount") ?? "", NumberStyles.Number, CultureInfo.InvariantCulture, out amount))
-                return run.Refuse("negative", ("line", onlyText));
-            only = onlyId;
-        }
-
-        var any = false;
-        foreach (var line in lines.Rows)
-        {
-            var lineId = Whole(line["id"]) ?? 0;
-            if (only is not null && only != lineId) continue;
-            var held = live.Where(a => Whole(a.GetValueOrDefault(spec.Line)) == lineId).ToList();
-            var cap = Number(Evaluate(quantity, run.Context(line, null, null, null)));
-            var issued = Number(line.GetValueOrDefault(issuedName));
-            var asked = only is null ? held.Select(spec.Of).Sum(h => h.Left) : amount;
-            var (takes, problem) = Plan(asked, cap, issued, held.Select(spec.Of).ToList());
-            if (problem is not null) return run.Refuse(problem, ("line", lineId), ("quantity", asked), ("held", held.Select(spec.Of).Sum(h => h.Left)), ("cap", cap));
-            if (takes.Count == 0) continue;
-            foreach (var (taken, take) in takes)
-            {
-                var allocation = held.First(a => Whole(a["id"]) == taken.Id);
-                var (balanceModel, balance, refused) = await BalanceAsync(run, run.Context(line, allocation, null, take), lineId);
-                if (refused is not null) return refused;
-                if (balance is null) return run.Refuse("noBalance", ("line", lineId));
-                if (!await MoveAsync(run, balanceModel!, balance, -take, -take, false)) return run.Refuse("insufficient", ("line", lineId), ("quantity", take));
-                var consumed = taken.Consumed + take;
-                var changes = new Dictionary<string, object?>(StringComparer.Ordinal)
-                {
-                    [spec.Consumed] = consumed,
-                    [spec.Status] = spec.Statuses[StatusKey(taken.Quantity, consumed, false)],
-                };
-                if (await ChangeAsync(run, spec.Model, allocation, changes) is { } notCounted) return notCounted;
-                foreach (var (name, value) in changes) allocation[name] = value;
-                if (await LedgerAsync(run, run.Context(line, allocation, balance, take)) is { } notWritten) return notWritten;
-            }
-            var lineChanges = new Dictionary<string, object?>(StringComparer.Ordinal) { [issuedName] = issued + asked };
-            if (await ChangeAsync(run, lines.Model, line, lineChanges) is { } notIssued) return notIssued;
-            any = true;
-        }
-        return any ? null : run.Refuse("nothing");
-    }
-
-    /// <summary>The posted value an effect names as <c>"only": "param:line"</c> / <c>"amount": "param:quantity"</c>; null when it names none or nothing was posted.</summary>
-    private static string? Posted(Run run, string property)
-        => Str(run.Effect[property]) is { } named && named.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
-            && run.Invocation.Values.GetValueOrDefault(named[ModelFlows.PostedPrefix.Length..]) is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
 
     private static async Task<ActionOutcome?> ReleaseAsync(Run run)
     {

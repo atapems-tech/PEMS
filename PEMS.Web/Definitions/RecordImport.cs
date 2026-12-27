@@ -4,6 +4,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Uploads;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -86,64 +87,97 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var columns = EntityJson.Names(p["columns"]).ToList();
         var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
         if (unread is not null) return unread;
-
-        var key = Str(p["key"])!;
-        var keyAt = columns.IndexOf(key);
-        var required = EntityJson.Names(p["required"]);
-        var existing = Str(p["existing"]);
-        var keyOptional = On(p["keyOptional"]);
         var (lists, unreadable) = await RecordImportLookups.ReadAsync(services, db, type, p, invocation.Roles, ct);
         if (unreadable is not null) return ActionOutcome.Refused(posted, unreadable);
-        var worked = (p["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => ExpressionCompiler.Compile(Str(v.Value)!, Roots), StringComparer.Ordinal);
-        Dictionary<string, object?> Fixed(string name) => (p[name] as JsonObject ?? []).ToDictionary(v => v.Key, v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, Str(v.Value) ?? v.Value?.ToJsonString(), invocation.UserName), StringComparer.Ordinal);
-        var restore = Fixed("restore");
-        var settle = Fixed("settle");
-        var read = columns.Where(c => c != RecordImportLookups.Unread).Concat(worked.Keys).Concat(restore.Keys).Concat(settle.Keys).Append("id").Distinct(StringComparer.Ordinal).ToList();
-        var held = new Dictionary<string, Dictionary<string, object?>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", read.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};", [], read, ct))
-            held.TryAdd(EntityJson.Show(RecordValues.Shown(row[key])).Trim(), new Dictionary<string, object?>(row, StringComparer.Ordinal));
+        var import = new Import(services, db, type, p, invocation, columns, lists);
+        await ReadHeldAsync(import, ct);
 
-        int added = 0, updated = 0, unchanged = 0, skipped = 0;
+        var counts = Enum.GetValues<LineEnd>().ToDictionary(e => e, _ => 0);
         var errors = new List<string>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
         async Task<ActionOutcome> Write()
         {
             foreach (var (number, written) in lines)
             {
-                var (cells, unknown) = RecordImportLookups.Resolve(columns, written, lists);
-                if (unknown is not null) { skipped++; errors.Add($"{number}: {unknown.Resolve(CultureInfo.CurrentUICulture)}"); continue; }
-                var keyless = cells[keyAt].Length == 0;
-                if (required.Any(r => cells[columns.IndexOf(r)].Length == 0) || (keyless ? !keyOptional : !seen.Add(cells[keyAt]))) { skipped++; continue; }
-                var (values, wrong) = ValuesOf(type, columns, written, cells, worked, invocation.UserName);
-                if (wrong is not null) { skipped++; errors.Add($"{number}: {wrong}"); continue; }
-
-                ActionOutcome? refused;
-                if (!keyless && held.TryGetValue(cells[keyAt], out var row))
-                {
-                    if (existing == "keep") { unchanged++; continue; }
-                    var wanted = (existing == "fill" ? RecordImportLookups.Missing(row, values) : values).Where(v => v.Key != key).Concat(restore).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
-                    var changes = ChangedValues(row, wanted, settle);
-                    if (changes.Count == 0) { unchanged++; continue; }
-                    var id = RecordLookups.Id(row["id"])!.Value;
-                    if (await RecordFields.RowAsync(db, type, id, ct) is not { } current) { skipped++; continue; }
-                    refused = await RecordWrites.UpdateAsync(services, db, type, id, current, changes, invocation.UserName, ct);
-                    if (refused is null) updated++;
-                }
-                else
-                {
-                    refused = await RecordWrites.CreateAsync(services, db, type, values, invocation.UserName, invocation.Roles, null, ct);
-                    if (refused is null) added++;
-                }
-                if (refused is null) continue;
-                skipped++;
-                var reason = refused.Reason ?? refused.Message;
-                errors.Add($"{number}: {reason?.Resolve(CultureInfo.CurrentUICulture)}");
+                var (end, error) = await WriteLineAsync(import, written, ct);
+                counts[end]++;
+                if (error is not null) errors.Add($"{number}: {error}");
             }
-            return Summary(posted, added, updated, unchanged, skipped, errors);
+            return Summary(posted, counts[LineEnd.Added], counts[LineEnd.Updated], counts[LineEnd.Unchanged], counts[LineEnd.Skipped], errors);
         }
         return await RecordTransaction.RunAsync(db, Write, ct);
     }
+
+    /// <summary>What became of a line of the sheet.</summary>
+    private enum LineEnd { Added, Updated, Unchanged, Skipped }
+
+    /// <summary>What every line is written with: the settings of the action, the lists its lookups read and the rows that are held.</summary>
+    private sealed record Import(IServiceProvider Services, PEMSDbContext Db, RecordType Type, JsonObject P, ActionInvocation Invocation, List<string> Columns,
+        IReadOnlyDictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> Lists)
+    {
+        public string Key { get; } = Str(P["key"])!;
+        public int KeyAt { get; } = Columns.IndexOf(Str(P["key"])!);
+        public bool KeyOptional { get; } = On(P["keyOptional"]);
+        public IReadOnlyList<string> Required { get; } = EntityJson.Names(P["required"]);
+        public string? Existing { get; } = Str(P["existing"]);
+        public Dictionary<string, CompiledExpression> Worked { get; }
+            = (P["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => ExpressionCompiler.Compile(Str(v.Value)!, Roots), StringComparer.Ordinal);
+        public Dictionary<string, object?> Restore { get; } = FixedValues(Type, P["restore"], Invocation.UserName);
+        public Dictionary<string, object?> Settle { get; } = FixedValues(Type, P["settle"], Invocation.UserName);
+
+        /// <summary>The rows of the model by the text of their key.</summary>
+        public Dictionary<string, Dictionary<string, object?>> Held { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>The keys of the lines read so far: a key that comes twice is read once.</summary>
+        public HashSet<string> Seen { get; } = new(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static Dictionary<string, object?> FixedValues(RecordType type, JsonNode? values, string? userName)
+        => (values as JsonObject ?? []).ToDictionary(v => v.Key,
+            v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, Str(v.Value) ?? v.Value?.ToJsonString(), userName), StringComparer.Ordinal);
+
+    private static async Task ReadHeldAsync(Import import, CancellationToken ct)
+    {
+        var type = import.Type;
+        var read = import.Columns.Where(c => c != RecordImportLookups.Unread).Concat(import.Worked.Keys).Concat(import.Restore.Keys).Concat(import.Settle.Keys)
+            .Append("id").Distinct(StringComparer.Ordinal).ToList();
+        var columns = string.Join(", ", read.Select(n => RecordSql.Column(type, n)));
+        var sql = $"SELECT {columns} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};";
+        foreach (var row in await RecordDb.RowsAsync(import.Db, sql, [], read, ct))
+            import.Held.TryAdd(EntityJson.Show(RecordValues.Shown(row[import.Key])).Trim(), new Dictionary<string, object?>(row, StringComparer.Ordinal));
+    }
+
+    /// <summary>Writes one line of the sheet; a line that is left out for a reason the user has to know has its text.</summary>
+    private static async Task<(LineEnd End, string? Error)> WriteLineAsync(Import import, string[] written, CancellationToken ct)
+    {
+        var (columns, keyAt, invocation) = (import.Columns, import.KeyAt, import.Invocation);
+        var (cells, unknown) = RecordImportLookups.Resolve(columns, written, import.Lists);
+        if (unknown is not null) return (LineEnd.Skipped, Said(unknown));
+        var keyless = cells[keyAt].Length == 0;
+        if (import.Required.Any(r => cells[columns.IndexOf(r)].Length == 0) || (keyless ? !import.KeyOptional : !import.Seen.Add(cells[keyAt])))
+            return (LineEnd.Skipped, null);
+        var (values, wrong) = ValuesOf(import.Type, columns, written, cells, import.Worked, invocation.UserName);
+        if (wrong is not null) return (LineEnd.Skipped, wrong);
+        if (!keyless && import.Held.TryGetValue(cells[keyAt], out var row)) return await WriteHeldAsync(import, row, values, ct);
+        var refused = await RecordWrites.CreateAsync(import.Services, import.Db, import.Type, values, invocation.UserName, invocation.Roles, null, ct);
+        return refused is null ? (LineEnd.Added, null) : (LineEnd.Skipped, Said(refused.Reason ?? refused.Message));
+    }
+
+    /// <summary>Brings a held row up to date with its line, as <c>existing</c> says; a row without a difference is not written.</summary>
+    private static async Task<(LineEnd End, string? Error)> WriteHeldAsync(Import import, Dictionary<string, object?> row,
+        Dictionary<string, object?> values, CancellationToken ct)
+    {
+        if (import.Existing == "keep") return (LineEnd.Unchanged, null);
+        var wanted = (import.Existing == "fill" ? RecordImportLookups.Missing(row, values) : values).Where(v => v.Key != import.Key).Concat(import.Restore)
+            .ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+        var changes = ChangedValues(row, wanted, import.Settle);
+        if (changes.Count == 0) return (LineEnd.Unchanged, null);
+        var id = RecordLookups.Id(row["id"])!.Value;
+        if (await RecordFields.RowAsync(import.Db, import.Type, id, ct) is not { } current) return (LineEnd.Skipped, null);
+        var refused = await RecordWrites.UpdateAsync(import.Services, import.Db, import.Type, id, current, changes, import.Invocation.UserName, ct);
+        return refused is null ? (LineEnd.Updated, null) : (LineEnd.Skipped, Said(refused.Reason ?? refused.Message));
+    }
+
+    private static string Said(TranslatableText? text) => text?.Resolve(CultureInfo.CurrentUICulture) ?? "";
 
     /// <summary>The lines of the posted spreadsheet, or why it is refused: missing, too large, no spreadsheet or too many rows.</summary>
     private async Task<(List<(int Row, string[] Cells)> Lines, ActionOutcome? Refused)> SheetAsync(JsonObject p, string posted, int columns, ActionInvocation invocation, CancellationToken ct)

@@ -51,9 +51,7 @@ public static class RecordNumbers
             if (lookup?.Type == "lookup" && RecordLookups.Id(row.GetValueOrDefault(group.Key)) is { } id)
             {
                 if (names.All(n => n == RecordNumbering.IdToken)) target = new Dictionary<string, object?> { [RecordNumbering.IdToken] = id };
-                else if (RecordEntityLookups.EntityName(lookup.Target) is { } entityName)
-                    // a number is worked out by the engine for the record, not shown to a reader: the catalog says what may be read (a readable property), the writer's own rights are not asked
-                    target = (await RecordEntityLookups.ValuesAsync(services, entityName, names.Where(n => n != RecordNumbering.IdToken).ToList(), [id], [], ct, byModel: true))?.GetValueOrDefault(id);
+                // a number is worked out by the engine for the record, not shown to a reader: the writer's own rights are not asked
                 else if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(lookup.Target, ct) is { } model && names.All(n => n == RecordNumbering.IdToken || RecordFields.Of(model, n) is not null))
                     target = await RecordFields.RowAsync(db, model, id, ct);
                 if (target is not null && !target.ContainsKey(RecordNumbering.IdToken)) target = new Dictionary<string, object?>(target) { [RecordNumbering.IdToken] = id };
@@ -75,21 +73,25 @@ public static class RecordNumbers
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2f): the text of a <c>{user:department.Code}</c> part: the property of the department of the employee of <paramref name="userName"/>, made a code (<see cref="NumberTokens.UserCode"/>);
+    /// SCRUM-1250 (wave 2f): the text of a <c>{user:department.code}</c> part: the field of the department of the employee of <paramref name="userName"/>, made a code (<see cref="NumberTokens.UserCode"/>);
     /// the part's fallback when the user has no employee, no department or no text; null (the number is refused) when there is no fallback either.
     /// </summary>
-    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, NumberPart part, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? row = null)
+    internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, NumberPart part, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? row = null)
     {
-        string? raw = null;
-        var (property, named) = NumberTokens.UserPath(part.Text);
-        var department = named is null ? null : RecordLookups.Id(row?.GetValueOrDefault(named));   // SCRUM-1080: the record's own department first
-        if (department is null && await ModelFlowActors.EmployeeOfAsync(db, userName, ct) is { } employee)
-            department = await db.Employees.Where(e => e.EmployeeId == employee).Select(e => (int?)e.DepartmentId).FirstOrDefaultAsync(ct);
-        if (department is { } of)
-        {
-            raw = (await RecordEntityLookups.ValuesAsync(services, "Department", [property], [of], [], ct, byModel: true))?.GetValueOrDefault(of)?.GetValueOrDefault(property) is { } value ? EntityJson.Show(value) : null;
-        }
+        var (field, named) = NumberTokens.UserPath(part.Text);
+        // SCRUM-1080: the record's own department first
+        var raw = named is not null && type.Field(named) is { Target: { } own } && RecordLookups.Id(row?.GetValueOrDefault(named)) is { } given ? await OfRowAsync(services, db, own, given, field, ct) : null;
+        if (raw is null && (named is null || RecordLookups.Id(row?.GetValueOrDefault(named)) is null) && await ModelFlowActors.EmployeeOfAsync(db, userName, ct) is { } employee)
+            raw = await OfRowAsync(services, db, OldTargets.Model(ModelTargets.Platform + "Employee")!, employee, part.Text.Split('@')[0], ct);
         return NumberTokens.UserCode(raw, part.Mode);
+    }
+
+    /// <summary>The text of a field, or of <c>lookup.field</c>, of the row of a model; null when there is none.</summary>
+    private static async Task<string?> OfRowAsync(IServiceProvider services, PEMSDbContext db, string model, int id, string path, CancellationToken ct)
+    {
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(model, ct) is not { } type || await RecordFields.RowAsync(db, type, id, ct) is not { } row) return null;
+        if (path.Split('.') is not [var lookup, var field]) return row.GetValueOrDefault(path) is { } value ? EntityJson.Show(value) : null;
+        return type.Field(lookup)?.Target is { } next && RecordLookups.Id(row.GetValueOrDefault(lookup)) is { } to ? await OfRowAsync(services, db, next, to, field, ct) : null;
     }
 
     private static async Task<(string? Number, TranslatableText? Refusal)> ComposedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, string pattern,
@@ -105,22 +107,9 @@ public static class RecordNumbers
             if (values.GetValueOrDefault(path) is null or "") return (null, text?.Deserialize<TranslatableText>(PemsJson.Options) ?? Empty(path));
 
         var resolved = new Dictionary<NumberPart, string>();
-        var matcher = services.GetService<ICodeListMatcher>();
-        foreach (var part in parts.Where(p => p.Kind == "code"))
-        {
-            if (matcher is null || !await matcher.IsDefinedAsync(part.Text, ct)) return (null, NotSetUp);
-            // the first path that has a value
-            var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));
-            if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
-            {
-                // SCRUM-1118: the first letters of the text itself
-                if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }
-                return (null, Msg($"No code of the list '{part.Text}' fits '{raw}'.", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست."));
-            }
-            resolved[part] = match.Code;
-        }
+        if (await FindCodesAsync(services, parts, values, resolved, ct) is { } noCode) return (null, noCode);
         foreach (var part in NumberTokens.UserParts(parts))   // SCRUM-1250 (wave 2f): the code of the user's department, whole pattern and counter scopes
-            if (await UserCodeAsync(services, db, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
+            if (await UserCodeAsync(services, db, type, part, userName, ct, row) is { } userCode) resolved[part] = userCode;
             else return (null, NotSetUp);
         // SCRUM-1374: from the generator of the system for keys, so a printed code cannot be guessed from another one
         foreach (var part in parts.Where(p => p.Kind == "random"))
@@ -157,6 +146,29 @@ public static class RecordNumbers
                 await lifting.RaiseValueAsync(part.Text, scopes[part], await ExistingMaxAsync(db, type, field, parts, part, Clock.Now, id, values, resolved, ct));
         }
         return (null, NotSetUp);
+    }
+
+    /// <summary>
+    /// The code of each <c>code</c> part, from its code list, into <paramref name="resolved"/>; the refusal when a list is not set up or no code fits.
+    /// </summary>
+    private static async Task<TranslatableText?> FindCodesAsync(IServiceProvider services, IReadOnlyList<NumberPart> parts, Dictionary<string, string> values,
+        Dictionary<NumberPart, string> resolved, CancellationToken ct)
+    {
+        var matcher = services.GetService<ICodeListMatcher>();
+        foreach (var part in parts.Where(p => p.Kind == "code"))
+        {
+            if (matcher is null || !await matcher.IsDefinedAsync(part.Text, ct)) return NotSetUp;
+            // the first path that has a value
+            var raw = part.Mode!.Split('|').Select(path => values.GetValueOrDefault(path)).FirstOrDefault(v => !string.IsNullOrEmpty(v));
+            if (await matcher.MatchAsync(part.Text, raw, ct) is not { Code.Length: > 0 } match)
+            {
+                // the first letters of the text itself
+                if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }
+                return Msg($"No code of the list '{part.Text}' fits '{raw}'.", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.");
+            }
+            resolved[part] = match.Code;
+        }
+        return null;
     }
 
     private const int MaxSchemeSkips = 500;

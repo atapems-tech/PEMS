@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 // edited, and a stored definition of the same kind and key always wins.
 
 /// <summary>The derived definitions of a model, as payloads. Pure, so it is tested without a database.</summary>
-public static class ModelDefaults
+public static partial class ModelDefaults
 {
     public const string DetailSuffix = "_detail";
     public const string OptionsSuffix = "options";
@@ -71,8 +71,6 @@ public static class ModelDefaults
         foreach (var f in model.Fields.Where(HasLabel))
         {
             var lookup = new JsonObject { ["name"] = LabelColumn(f.Slug), ["field"] = f.Slug };
-            // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity is labelled by its targetLabel, read through the catalog with the entity's own read rights (RecordLookups)
-            if (f.Type == ModelReferences.Type && f.TargetLabel is { } entityLabel) lookup["label"] = entityLabel;   // SCRUM-1302 (A8): a model target is labelled by its own title field
             if (f.Type == "lookup") lookup["label"] = f.TargetLabel ?? (f.Target is not null && targetTitles?.GetValueOrDefault(f.Target) is { } title ? title : null) ?? "id";
             lookups.Add(lookup);
         }
@@ -96,17 +94,14 @@ public static class ModelDefaults
     }
 
     /// <summary>
-    /// SCRUM-1302 (E1-A9 part a): the option source <c>m.x.f.options</c> of the lookup <paramref name="field"/> to a platform entity (<c>entity:Name</c>): provider <c>entity-options</c>, value the
-    /// entity's key in the catalog, label the field's <c>targetLabel</c>, active rows only when the entity has a readable <c>IsActive</c>. Null when the catalog has no such entity.
+    /// The option source <c>m.x.f.options</c> of a lookup with a <c>targetLabel</c>: the active rows of its target, labelled as the field is, and with <c>labelWith: "model"</c> read with the read
+    /// right of <paramref name="owner"/> (<see cref="RecordChoicesOf"/>).
     /// </summary>
-    /// <param name="owner">SCRUM-1250 (E6b): the model of the field; a field with <c>"labelWith": "model"</c> names it (<c>model</c>, <c>field</c>), so the choices are read with the model's read right.</param>
-    public static JsonObject? EntityOptions(ModelFieldInfo field, EntityCatalog catalog, ModelInfo? owner = null)
+    public static JsonObject TargetOptions(ModelFieldInfo field, ModelInfo owner)
     {
-        if (field.TargetEntity is not { } name || catalog.Get(name) is not { } entity || field.TargetLabel is not { } label) return null;
-        var parameters = new JsonObject { ["entity"] = entity.Name, ["value"] = entity.KeyProperty, ["label"] = RecordLookups.WithoutPaths(label) };
-        if (entity.Readable.Contains("IsActive")) parameters["active"] = "IsActive";
-        if (field.LabelByModel && owner is not null) { parameters[EntityOptionsProvider.ModelParameter] = owner.Key; parameters[EntityOptionsProvider.FieldParameter] = field.Slug; }
-        return new JsonObject { ["kind"] = "provider", ["provider"] = "entity-options", ["parameters"] = parameters };
+        var parameters = new JsonObject { ["recordType"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };
+        if (field.LabelByModel) { parameters[RecordChoicesOf.Model] = owner.Key; parameters[RecordChoicesOf.Field] = field.Slug; }
+        return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
     /// <summary>
@@ -140,74 +135,6 @@ public static class ModelDefaults
         if (label != "id") parameters["sort"] = new JsonArray((JsonNode?)label);
         if (model.Field(label) is { Type: "text" }) parameters["search"] = new JsonArray((JsonNode?)label);
         return Source(model, parameters);
-    }
-
-    /// <summary>
-    /// The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the export. SCRUM-1270: each button carries the
-    /// permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so the page engine shows it only to who may use it; new and edit only
-    /// while the model's form (<paramref name="form"/>, the modes the form <c>m.x</c> really offers) offers create and edit. Open carries the permission of the detail screen it leads to
-    /// (<paramref name="detail"/>: a whole page names its own, else <c>m.x.read</c>).
-    /// </summary>
-    public static JsonObject ListPage(ModelInfo model, ScreenArrangement? arrangement = null, FormOffer? form = null, ScreenArrangement? detail = null)
-    {
-        arrangement ??= ScreenArrangement.None;
-        form ??= FormOffer.All;
-        var read = model.ReadPermission;
-        var open = Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
-        var columns = new JsonArray();
-        foreach (var f in arrangement.Pick(model, f => !f.Multiline, system: true))
-        {
-            var column = new JsonObject { ["key"] = HasLabel(f) ? LabelColumn(f.Slug) : f.Slug, ["header"] = (f.ShortLabel ?? f.Label).DeepClone(), ["type"] = ColumnType(f.Type) };   // SCRUM-1270: the short title
-            if (HasLabel(f)) { column["sortable"] = false; column["filterable"] = false; }
-            columns.Add(column);
-        }
-        // SCRUM-1270: the row buttons the list screen offers (buttons), all three by default
-        var rowActions = new JsonArray();
-        void Link(string key, string address, string? permission, JsonObject? label = null)
-        {
-            var link = new JsonObject { ["key"] = key, ["url"] = model.Address + address, ["method"] = "get" };
-            if (label is not null) link["label"] = label.DeepClone();
-            link["permission"] = permission;
-            rowActions.Add(link);
-        }
-        if (arrangement.Offers("open")) Link("open", "/{id}", open, arrangement.OpenLabel);   // SCRUM-1270: the screen's label of the open button
-        if (arrangement.Offers("edit") && form.Edit) Link("edit", "/{id}/edit", model.EditPermission);   // SCRUM-1302 (G-CE)
-        if (arrangement.Offers(ToggleSuffix) && !model.System)   // SCRUM-1302: the active switch of a row, when the list screen names it
-            rowActions.Add(new JsonObject
-            {
-                ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
-                ["confirm"] = Lines.ToggleQuestion(), ["permission"] = model.EditPermission,
-            });
-        if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
-            rowActions.Add(new JsonObject
-            {
-                ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
-                ["confirm"] = T($"Delete this {Lang(model.Title, "en")} row?", $"این ردیف «{Lang(model.Title, "fa")}» حذف شود؟"),
-                ["permission"] = model.DeletePermission,
-            });
-        if (rowActions.Count > 0) columns.Add(Lines.Over(Lines.ButtonsColumn(null, rowActions), []));
-        var args = new JsonObject
-        {
-            ["id"] = model.Key,
-            ["url"] = "/d/" + model.Key,
-            ["idField"] = "id",
-            ["viewsKey"] = model.Key,
-            ["columns"] = columns,
-        };
-        if (arrangement.Offers("new") && form.Create)
-        {
-            args["newUrl"] = model.Address + "/new";
-            args["newLabel"] = arrangement.NewLabel?.DeepClone() ?? DefaultTexts.Json(DefaultTexts.Text("new"));   // SCRUM-1270: the screen's label of the new button
-            args["newPermission"] = model.CreatePermission;   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may add
-        }
-        if (arrangement.Offers("export")) args["exportUrl"] = "/api" + model.Address + "/export";   // the export needs m.x.read, as the page itself
-        return new JsonObject
-        {
-            ["layout"] = "list-page",
-            ["permission"] = read,
-            ["template"] = "entity-list",
-            ["args"] = args,
-        };
     }
 
     /// <summary>
@@ -324,8 +251,8 @@ public static class ModelDefaults
             case "bool": field["kind"] = "switch"; break;
             case "lookup":
                 field["kind"] = "select";
-                // SCRUM-1302 (E1-A9 part a): a lookup to a platform entity takes its options from the derived source m.x.<field>.options (entity-options, EntityOptions)
-                field["optionsFrom"] = f.TargetEntity is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
+                // a lookup with a label of its own has its own options, m.x.<field>.options (TargetOptions)
+                field["optionsFrom"] = f.TargetLabel is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
                 // SCRUM-1302 (E1-A8): a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
                 if (f.Filter is { Count: > 0 } filter)
                 {

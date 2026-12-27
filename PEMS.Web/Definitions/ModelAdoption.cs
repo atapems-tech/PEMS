@@ -18,7 +18,7 @@ namespace PEMS.Web.Definitions;
 // mapped system column is the property's column. A model maps is-active and created-at (the derived list reads them); a writable one (write: true) maps every system column, and
 // may not adopt an entity the catalog itself writes (one writer per table). A read-only adoption refuses every write (RecordWrites.ReadOnly).
 // SCRUM-1302 (A8): a reference field may map to the entity's two columns, its key column and (where the entity has one) its type or module column with the value each target holds:
-//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "entity:Letter": "Letter", "sales.order": "Order" } } }
+//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "post.letter": "Letter", "sales.order": "Order" } } }
 // A read composes the value target/id from them (a type value no target names reads empty); a write splits it into the two columns. With one target the type column may be left out.
 // SCRUM-1323 (G-WA, writable adoption of a table without every system column): a writable adoption names every system column, each mapped to a property or to null when the table has no such
 // column ("system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }); is-active and created-at are always
@@ -323,79 +323,6 @@ public static partial class ModelAdoptions
     private static string Bracket(string name) => "[" + name.Replace("]", "]]") + "]";
 
     private static string TableName(IEntityType t) => $"{Bracket(t.GetSchema() ?? "dbo")}.{Bracket(t.GetTableName()!)}";
-
-    /// <summary>SCRUM-1250 (P3, P4): the side tables of the fields stored outside the row, by the name of their mapped entity (not required in the catalog: nothing of them is read but the named columns).</summary>
-    private static void ResolveSides(ModelAdoption adopt, IModel model, string where, Dictionary<string, string> columns, List<string> problems,
-        out Dictionary<string, AdoptedChild> children, out Dictionary<string, AdoptedLinks> linkLists)
-    {
-        (IEntityType Type, Func<string, string?> Column)? Side(string entityName, string slug)
-        {
-            var side = model.GetEntityTypes().FirstOrDefault(t => !t.IsOwned() && t.ClrType.Name == entityName && t.GetTableName() is not null);
-            if (side is null) { problems.Add($"{where}: '{entityName}' (the field '{slug}') is not a mapped entity with a table."); return null; }
-            var sideStore = StoreObjectIdentifier.Table(side.GetTableName()!, side.GetSchema());
-            return (side, name =>
-            {
-                if (side.FindProperty(name)?.GetColumnName(sideStore) is { } found) return Bracket(found);
-                problems.Add($"{where}: '{name}' is not a mapped column of {entityName} (the field '{slug}').");
-                return null;
-            });
-        }
-        children = new Dictionary<string, AdoptedChild>(StringComparer.Ordinal);
-        linkLists = new Dictionary<string, AdoptedLinks>(StringComparer.Ordinal);
-        if (columns.TryGetValue("id", out var ownKey))
-        {
-            foreach (var (slug, map) in adopt.Children)
-            {
-                if (map.Table is { } plainTable)   // SCRUM-1250 (wave 2f): a plain table, no EF entity
-                {
-                    var names = map.Where.Keys.Append(map.Key).Append(map.Column).Concat(map.New.Keys).Append(map.RowKeyColumn ?? map.Key).Append(plainTable);
-                    if (names.Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the side table of '{slug}' names something that is not a plain identifier."); continue; }
-                    var plain = new AdoptedChild($"[dbo].{Bracket(plainTable)}", Bracket(map.Key), map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Bracket(map.Column))
-                    {
-                        Entity = map.Child, RowKey = Bracket(map.RowKeyColumn ?? map.Key), Table = plainTable,
-                        Defaults = () => map.New.Select(n => (Bracket(n.Key), n.Value == "{now}" ? (object?)Clock.Now : n.Value)).ToList(),
-                    };
-                    children[slug] = plain;
-                    columns[slug] = ChildReadSql(plain, ownKey);
-                    continue;
-                }
-                if (Side(map.Child, slug) is not { } side) continue;
-                var fixedValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
-                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Column) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var resolved = new AdoptedChild(TableName(side.Type), keyColumn, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal), valueColumn)
-                {
-                    Entity = side.Type.ClrType.Name,
-                    RowKey = side.Type.FindPrimaryKey()?.Properties is [var rowKey] && rowKey.GetColumnName(StoreObjectIdentifier.Table(side.Type.GetTableName()!, side.Type.GetSchema())) is { } rk ? Bracket(rk) : null,
-                    Defaults = NewRowDefaults(side.Type),
-                };
-                children[slug] = resolved;
-                columns[slug] = ChildReadSql(resolved, ownKey);
-            }
-            foreach (var (slug, map) in adopt.Links)
-            {
-                if (map.Table is { } joinTable)   // SCRUM-1250 (wave 2f): a plain join table, no EF entity
-                {
-                    if (new[] { joinTable, map.Key, map.Value }.Concat(map.Set.Keys).Concat(map.Where.Keys).Append(map.Order ?? map.Key).Append(map.Text ?? map.Key).Any(n => !AdoptedStore.IsIdentifier(n))) { problems.Add($"{where}: the join table of '{slug}' names something that is not a plain identifier."); continue; }
-                    var plain = new AdoptedLinks($"[dbo].{Bracket(joinTable)}", Bracket(map.Key), Bracket(map.Value), map.ExceptSelf, map.Set.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal)) { Table = joinTable, Where = map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = map.Order is null ? null : Bracket(map.Order), Text = map.Text is null ? null : Bracket(map.Text), Separator = map.Separator, Always = map.Always };
-                    linkLists[slug] = plain;
-                    columns[slug] = LinksReadSql(plain, ownKey);
-                    continue;
-                }
-                if (Side(map.Links, slug) is not { } side) continue;
-                var fixedValues = map.Set.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();
-                if (side.Column(map.Key) is not { } keyColumn || side.Column(map.Value) is not { } valueColumn || fixedValues.Any(w => w.Column is null)) continue;
-                var onlyValues = map.Where.Select(w => (Column: side.Column(w.Key), w.Value)).ToList();   // SCRUM-1080
-                if (onlyValues.Any(w => w.Column is null)) continue;
-                var orderColumn = map.Order is null ? null : side.Column(map.Order);
-                if (map.Order is not null && orderColumn is null) continue;
-                var textColumn = map.Text is null ? null : side.Column(map.Text);
-                if (map.Text is not null && textColumn is null) continue;
-                var resolved = new AdoptedLinks(TableName(side.Type), keyColumn, valueColumn, map.ExceptSelf, fixedValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal)) { Where = onlyValues.ToDictionary(w => w.Column!, w => w.Value, StringComparer.Ordinal), Target = map.Target, TargetLabel = map.TargetLabel, Max = map.Max, Order = orderColumn, Text = textColumn, Separator = map.Separator, Always = map.Always };
-                linkLists[slug] = resolved;
-                columns[slug] = LinksReadSql(resolved, ownKey);
-            }
-        }
-    }
 
     /// <summary>
     /// SCRUM-1250 (wave 2f): the table of a table-only adoption, read from the definition (no EF entity, no catalog row): the bracketed names of the table, the key and every mapped column; a

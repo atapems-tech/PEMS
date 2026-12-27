@@ -214,7 +214,7 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
 /// The user needs the read permission of the source and the create permission of the child; each row gets the defaults, computed fields, required and unique checks and numbering of record.create; all rows
 /// are written in one transaction (the steps' one, else its own) and more than <c>limit</c> rows (500 when left out, at most 5000) refuse the whole step. Returns <c>count</c>.
 /// </summary>
-public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.createFrom")
+public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.createFrom")
 {
     public const int MaxRows = 500;
     /// <summary>SCRUM-1350: the most rows a definition may ask for with <c>limit</c>; without it the step copies at most <see cref="MaxRows"/>.</summary>
@@ -278,69 +278,6 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
         if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(Str(m.Value)) is { } dst && !dst.CanWrite(invocation.Roles)))
             return GateResult.Deny(ActionOutcome.NotPermitted);
         return GateResult.Pass;
-    }
-
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
-    {
-        // the gate (GateMoreAsync) has checked the source, the map and the rights
-        var source = (JsonObject)p["source"]!;
-        var map = (JsonObject)p["map"]!;
-        var sourceType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(source["recordType"]), ct))!;
-        // SCRUM-1364: bound to the reader (a rule for a permission lets no row of an unbound type through), or under the permission the source names
-        if (await RecordAccess.RowsForAsync(services, sourceType, Str(source[RecordAccess.Permission]), invocation.Roles, ct) is not { } readable) return ActionOutcome.NotSetUp;
-        sourceType = readable;
-
-        object? parentId = null;
-        if (Str(p["parent"]) is { } parentName)
-        {
-            if (type.Field(parentName) is not { Type: "lookup" } parentField) return ActionOutcome.NotSetUp;
-            parentId = RecordValues.Convert(parentField, invocation.Values.GetValueOrDefault("parentId") ?? invocation.Values.GetValueOrDefault("id"), invocation.UserName);
-            if (parentId is null or EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The parent record is missing.", "رکورد اصلی مشخص نیست."));
-        }
-
-        // the template rows: active only, the fixed where, the match on the step's values, in the source's order
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(sourceType, parameters);
-        RecordRowAccess.Apply(filter, sourceType, invocation.Roles, invocation.UserName);   // SCRUM-1005
-        filter.Add(RecordSql.Sys(sourceType, "isActive") + " = 1");
-        // SCRUM-1350: the where is prepared, so it may hold a value of the step (param:name), exists / notExists and paths
-        await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
-        foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
-        {
-            var value = RecordValues.Convert(RecordFields.Of(sourceType, name)!, invocation.Values.GetValueOrDefault(Str(valueName) ?? ""), invocation.UserName);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(Msg("The value that selects the template rows is not valid.", "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست."));
-            filter.Add(value is null ? RecordSql.Column(sourceType, name) + " IS NULL" : RecordSql.Column(sourceType, name) + " = " + filter.Param(value));
-        }
-        // SCRUM-1350: a step that works its rows out reads every field of the source (its expressions name them), else only the mapped ones
-        var names = RecordCreateFromValues.Has(p) ? sourceType.Fields.Select(f => f.Name).Prepend("id").ToList() : map.Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
-        var limit = Limit(p);
-        var order = Str(source["order"]) is { } o ? RecordSql.Column(sourceType, o) + ", " + RecordSql.Sys(sourceType, "id") : RecordSql.Sys(sourceType, "id");
-        var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => n == "id" ? RecordSql.Sys(sourceType, "id") : RecordSql.Column(sourceType, n)))} FROM {RecordSql.Quoted(sourceType.Key)}{filter.Sql} ORDER BY {order};";
-        var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
-        if (rows.Count > limit) return ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد."));
-        if (rows.Count == 0 && RecordCreateFromValues.EmptyText(p) is { } empty) return ActionOutcome.Refused(empty);
-        if (source[RecordCreateFromValues.Lookups] is JsonArray sourceLookups)
-            await RecordLookups.ApplyAsync(services, db, sourceType, rows, sourceLookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
-
-        return await RecordTransaction.RunAsync(db, async () =>
-        {
-            var written = new List<IReadOnlyDictionary<string, object?>>();
-            var flow = await ModelFlows.ForAsync(services, type, ct);   // SCRUM-1264: a model with a workflow starts each row in its initial status
-            foreach (var source1 in rows)
-            {
-                var row = new Dictionary<string, object?>(StringComparer.Ordinal);
-                if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
-                    return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
-                if (RecordCreateFromValues.Work(type, p, source1, invocation.Values, invocation.UserName, row, Clock.Now) is { } unworked)
-                    return ActionOutcome.Refused(Msg($"The value of '{unworked}' could not be worked out for the record.", $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
-                if (Str(p["parent"]) is { } parent) row[parent] = parentId;
-                // SCRUM-1302 (E1-A5): the steps of record.create for each row (no gate: createFrom has no deny); the rollups once for all the rows below
-                if (await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct) is { } refused) return refused;
-                written.Add(row);
-            }
-            await RecordWrites.RollupsAsync(services, db, type, written, invocation.UserName, ct);   // SCRUM-35: once for all the rows, inside the transaction
-            return ActionOutcome.Done(null, null, new Dictionary<string, string?> { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) });
-        }, ct);
     }
 }
 

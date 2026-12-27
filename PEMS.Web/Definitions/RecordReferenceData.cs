@@ -22,7 +22,7 @@ namespace PEMS.Web.Definitions;
 // empty fields) and links (link-list fields, added after every list is applied). A field with sanitize: rich-text is cleaned before it is compared or written. An adopted model is written through
 // the record engine's insert (stamps, side rows, links), its side-row fields through RecordSideRows.
 
-public static class RecordReferenceDataApplier
+public static partial class RecordReferenceDataApplier
 {
     public const string SamplesSetting = "Definitions:Samples:Apply";
 
@@ -40,77 +40,6 @@ public static class RecordReferenceDataApplier
         var dash = recordTypeKey.IndexOf('-');
         var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
-    }
-
-    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
-    {
-        var log = services.GetService<ILoggerFactory>()?.CreateLogger("RecordReferenceDataApplier");
-        var db = services.GetRequiredService<PEMSDbContext>();
-        var problems = new List<string>();
-        if (!db.Database.IsSqlServer()) return problems;
-        var samplesOn = string.Equals(services.GetService<IConfiguration>()?[SamplesSetting], "true", StringComparison.OrdinalIgnoreCase);
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
-        var published = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync("reference-data", "core", ct);
-        var lists = (await ReferenceDataCatalog.EffectiveAsync(db, published, problems, ct))
-            .Select(d => (Definition: d, Target: ReferenceDataKind.Target(d.PayloadJson))).Where(l => l.Target.RecordType is not null && (samplesOn || !l.Target.Sample))
-            .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!)).ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
-        int inserted = 0, updated = 0, retired = 0, added = 0, filled = 0;
-        var sanitizer = services.GetService<PEMS.Application.Interfaces.IRichTextSanitizerService>();
-        var pending = new List<PendingLinks>();
-        foreach (var (definition, (recordTypeKey, _)) in lists)
-        {
-            var type = await registry.GetAsync(recordTypeKey, ct);
-            if (type is null) { problems.Add($"reference-data {definition.Key}: the record type '{recordTypeKey}' does not exist."); continue; }
-            if (type.Fixed) { problems.Add($"reference-data {definition.Key}: the access of {type.Key} is fixed; no list writes it."); continue; }   // SCRUM-1398
-            var options = ReferenceDataKind.Options(definition.PayloadJson);
-            var key = KeyName(type, ReferenceDataKind.KeyField(definition.PayloadJson));
-            if (key is null && options.AddMissing is null)
-            { problems.Add($"reference-data {definition.Key}: {type.Key} has no unique field to key the rows by (name one with keyField)."); continue; }
-            if (options.OnlyEmpty && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) 1 FROM {RecordSql.Quoted(type.Key)};", [], ct) is not null) continue;   // SCRUM-1070
-            var rows = options.File is { } file ? SeedFiles.Rows(file) : ReferenceDataKind.Rows(definition.PayloadJson);
-            if (rows is null) { problems.Add($"reference-data {definition.Key}: the data file '{options.File!.Name}' is not shipped."); continue; }
-            if (Unfit(type, key, rows, options) is { } unfit) { problems.Add($"reference-data {definition.Key}: {unfit}"); continue; }
-            try
-            {
-                foreach (var ensure in options.Ensure) await EnsureAsync(db, registry, ensure, problems, definition.Key, ct);
-                var shipped = new List<ShippedRow>();
-                foreach (var r in rows)
-                {
-                    var values = Clean(type, sanitizer, await CanonicalAsync(db, registry, type, r, problems, definition.Key, ct));
-                    shipped.Add(r with { Values = values, Fill = await CanonicalFillAsync(db, registry, type, r.Fill, r.Key, problems, definition.Key, ct) });
-                }
-                var defaults = (await CanonicalFillAsync(db, registry, type, options.Defaults, "defaults", problems, definition.Key, ct)).ToDictionary(v => v.Key, v => v.Value);
-                if (options.AddMissing is { } identity)
-                {
-                    added += await AddMissingAsync(db, type, identity, shipped, defaults, ct);
-                    continue;
-                }
-                var names = shipped.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).ToList();
-                var stored = await StoredAsync(db, registry, type, key!, definition.Key, names, options, shipped.Select(r => r.Key).ToHashSet(StringComparer.Ordinal), ct);
-                var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == definition.Key).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
-                foreach (var step in ReferenceDataSync.Plan(shipped, stored))
-                {
-                    var row = shipped.FirstOrDefault(r => r.Key == step.Key);
-                    await StepAsync(db, type, key!, definition.Key, step, row, defaults, options, states, problems, ct);
-                    if (step.Action == RowAction.Insert) inserted++;
-                    if (step.Action == RowAction.Update) updated++;
-                    if (step.Action == RowAction.Retire) retired++;
-                    // fill: the fields of an existing row that are still empty (a row just inserted got them with its insert)
-                    if (row is { Fill.Count: > 0 } && step.Action != RowAction.Insert && await FillAsync(db, type, key!, row, ct) > 0) filled++;
-                    if (row is { Links.Count: > 0 }) pending.Add(new PendingLinks(type, key!, row.Key, definition.Key, row.Links));
-                }
-                if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
-            }
-            catch (Exception ex) when (ex is System.Data.Common.DbException or GridQueryException or ArgumentException) { problems.Add($"reference-data {definition.Key}: {ex.Message}"); }
-        }
-        // links go in after every list is applied: a row may link to a row of another list
-        var linked = 0;
-        foreach (var batch in pending.GroupBy(p => p.Type.Key))
-            try { linked += await LinkAsync(db, batch.ToList(), problems, ct); }
-            catch (Exception ex) when (ex is System.Data.Common.DbException or GridQueryException or ArgumentException) { problems.Add($"reference-data {batch.Key}: links: {ex.Message}"); }
-        log?.LogInformation("Record reference data: {Lists} lists, {Inserted} rows added, {Updated} updated, {Retired} retired, {Added} added by identity, {Filled} filled, {Linked} links added (samples {Samples}).", lists.Count, inserted, updated, retired, added, filled, linked, samplesOn ? "on" : "off");
-        foreach (var p in problems) log?.LogWarning("Record reference data: {Problem}", p);
-        return problems;
     }
 
     /// <summary>What keeps the rows of a list from being written to the type: a field it does not have, or a text without its Persian twin; null when nothing does.</summary>

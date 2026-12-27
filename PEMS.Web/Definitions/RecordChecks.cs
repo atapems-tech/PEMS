@@ -42,73 +42,103 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
-        var errors = new List<DefinitionFieldError>();
-        void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));
-        void Expression(JsonNode? node, string at)
-        {
-            errors.ExpectExpression(node, Roots, at, "An expression over record, facts, user and case is expected.", int.MaxValue);
-        }
-        void Text(JsonNode? node, string at)
-        {
-            DataSourceDefinitionKind.CheckLabel(node, at, errors);
-            foreach (var part in (node as JsonObject ?? []).Select(l => Str(l.Value)).OfType<string>().SelectMany(l => Worked.Matches(l)))
-                Expression(JsonValue.Create(part.Groups[1].Value), at);
-        }
-        List<(JsonObject Item, string At)> List(string key, CatalogInputs inputs)
-        {
-            var items = new List<(JsonObject, string)>();
-            if (parameters![key] is not { } node) return items;
-            if (node is not JsonArray { Count: > 0 and <= MaxParts } list || list.Any(i => i is not JsonObject)) { Wrong("/" + key, $"{key} is a list of 1 to {MaxParts} objects."); return items; }
-            for (var i = 0; i < list.Count; i++) { items.Add(((JsonObject)list[i]!, $"/{key}/{i}")); errors.ExpectOnly((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here"); }
-            return items;
-        }
-
         if (parameters is null) return [new("/checks", "required", "Def_Err_Required", "checks is required.")];
+        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Parameters, "", "an input here");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
-        if (parameters["list"] is { } listed) { if (!Slug.IsValid(Str(listed))) Wrong("/list", "list is the key of a record-checks data source."); }
+        if (parameters["list"] is { } listed) { if (!Slug.IsValid(Str(listed))) errors.WrongType("/list", "list is the key of a record-checks data source."); }
         else
         {
             RecordFields.CheckKey(parameters, errors);
             if (parameters["checks"] is null) errors.Required("/checks", "checks is a list of checks, or list names the source that has them.");
         }
-        if (parameters["when"] is { } asked) Expression(asked, "/when");
-        var names = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (fact, at) in List("facts", FactInputs))
-        {
-            if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name)) Wrong(at + "/as", "as is the name of the fact, each once.");
-            if (fact["count"] is { } count && !IsYesNo(count)) Wrong(at + "/count", "count is true or false.");
-            if (fact["source"] is not null) { RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors); if (fact["recordType"] is not null) Wrong(at + "/recordType", "A fact reads a record type or a source, not both."); continue; }
-            if (!RecordSql.IsTypeKey(Str(fact["recordType"])))
-                errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
-            errors.ExpectWhere(fact["where"], at + "/where");
-            if (fact["order"] is { } order && !RecordSql.IsName(Str(order))) Wrong(at + "/order", "order is a field of the record type.");
-        }
-        names.Clear();
-        foreach (var (one, at) in List("cases", CaseInputs))
-        {
-            if (Str(one["key"]) is not { } key || !RecordSql.IsName(key) || !names.Add(key)) Wrong(at + "/key", "key is the name of the case, each once.");
-            if (one["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
-            RecordAccess.CheckPermission(one["permission"], at + "/permission", errors);
-            if (one["when"] is { } when) Expression(when, at + "/when");
-        }
-        foreach (var (check, at) in List("checks", CheckInputs))
-        {
-            DataSourceDefinitionKind.CheckLabel(check["name"], at + "/name", errors);
-            if (check["when"] is { } when) Expression(when, at + "/when");
-            Expression(check["pass"], at + "/pass");
-            if (check["passed"] is { } passed) Text(passed, at + "/passed");
-            if (check["failed"] is not JsonArray { Count: > 0 } reasons) Text(check["failed"], at + "/failed");
-            else
-                for (var i = 0; i < reasons.Count; i++)
-                {
-                    if (reasons[i]?["when"] is { } holds) Expression(holds, $"{at}/failed/{i}/when");
-                    Text(reasons[i]?["text"], $"{at}/failed/{i}/text");
-                }
-        }
+        if (parameters["when"] is { } asked) CheckExpression(asked, "/when", errors);
+        CheckFacts(ItemsOf(parameters, "facts", FactInputs, errors), errors);
+        CheckCases(ItemsOf(parameters, "cases", CaseInputs, errors), errors);
+        CheckChecks(ItemsOf(parameters, "checks", CheckInputs, errors), errors);
         errors.Expect(parameters["summary"], s => s is JsonObject, "/summary", "summary is { line, join, lines }.");
         errors.ExpectOnly(parameters["summary"] as JsonObject, SummaryInputs, "/summary", "an input here");
         return errors;
+    }
+
+    private static void CheckExpression(JsonNode? node, string at, List<DefinitionFieldError> errors)
+        => errors.ExpectExpression(node, Roots, at, "An expression over record, facts, user and case is expected.", int.MaxValue);
+
+    /// <summary>Checks a text in both languages and the expressions worked out in it.</summary>
+    private static void CheckText(JsonNode? node, string at, List<DefinitionFieldError> errors)
+    {
+        DataSourceDefinitionKind.CheckLabel(node, at, errors);
+        foreach (var part in (node as JsonObject ?? []).Select(l => Str(l.Value)).OfType<string>().SelectMany(l => Worked.Matches(l)))
+            CheckExpression(JsonValue.Create(part.Groups[1].Value), at, errors);
+    }
+
+    /// <summary>The objects of the list <paramref name="key"/>, each with its place; none when the list is left out or is not one.</summary>
+    private static List<(JsonObject Item, string At)> ItemsOf(JsonObject parameters, string key, CatalogInputs inputs, List<DefinitionFieldError> errors)
+    {
+        var items = new List<(JsonObject, string)>();
+        if (parameters[key] is not { } node) return items;
+        if (node is not JsonArray { Count: > 0 and <= MaxParts } list || list.Any(i => i is not JsonObject))
+        {
+            errors.WrongType("/" + key, $"{key} is a list of 1 to {MaxParts} objects.");
+            return items;
+        }
+        for (var i = 0; i < list.Count; i++)
+        {
+            items.Add(((JsonObject)list[i]!, $"/{key}/{i}"));
+            errors.ExpectOnly((JsonObject)list[i]!, inputs, $"/{key}/{i}", "an input here");
+        }
+        return items;
+    }
+
+    private static void CheckFacts(List<(JsonObject Item, string At)> facts, List<DefinitionFieldError> errors)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (fact, at) in facts)
+        {
+            if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name))
+                errors.WrongType(at + "/as", "as is the name of the fact, each once.");
+            if (fact["count"] is { } count && !IsYesNo(count)) errors.WrongType(at + "/count", "count is true or false.");
+            if (fact["source"] is not null)
+            {
+                RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors);
+                if (fact["recordType"] is not null) errors.WrongType(at + "/recordType", "A fact reads a record type or a source, not both.");
+                continue;
+            }
+            if (!RecordSql.IsTypeKey(Str(fact["recordType"])))
+                errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
+            errors.ExpectWhere(fact["where"], at + "/where");
+            if (fact["order"] is { } order && !RecordSql.IsName(Str(order))) errors.WrongType(at + "/order", "order is a field of the record type.");
+        }
+    }
+
+    private static void CheckCases(List<(JsonObject Item, string At)> cases, List<DefinitionFieldError> errors)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (one, at) in cases)
+        {
+            if (Str(one["key"]) is not { } key || !RecordSql.IsName(key) || !names.Add(key))
+                errors.WrongType(at + "/key", "key is the name of the case, each once.");
+            if (one["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
+            RecordAccess.CheckPermission(one["permission"], at + "/permission", errors);
+            if (one["when"] is { } when) CheckExpression(when, at + "/when", errors);
+        }
+    }
+
+    private static void CheckChecks(List<(JsonObject Item, string At)> checks, List<DefinitionFieldError> errors)
+    {
+        foreach (var (check, at) in checks)
+        {
+            DataSourceDefinitionKind.CheckLabel(check["name"], at + "/name", errors);
+            if (check["when"] is { } when) CheckExpression(when, at + "/when", errors);
+            CheckExpression(check["pass"], at + "/pass", errors);
+            if (check["passed"] is { } passed) CheckText(passed, at + "/passed", errors);
+            if (check["failed"] is not JsonArray { Count: > 0 } reasons) { CheckText(check["failed"], at + "/failed", errors); continue; }
+            for (var i = 0; i < reasons.Count; i++)
+            {
+                if (reasons[i]?["when"] is { } holds) CheckExpression(holds, $"{at}/failed/{i}/when", errors);
+                CheckText(reasons[i]?["text"], $"{at}/failed/{i}/text", errors);
+            }
+        }
     }
 
     /// <summary>One asked check: its place, its case, its answer and its text.</summary>
