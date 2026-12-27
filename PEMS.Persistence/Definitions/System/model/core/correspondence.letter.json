@@ -6484,7 +6484,8 @@
             "compute": {
               "let": {
                 "whatElse": "if(row.views != null, 'viewed', if(not isEmpty(row.action), 'action', 'created'))",
-                "categoryOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(not isEmpty(row.referral), 'Referral', if(row.views != null, 'View', if(not isEmpty(row.action), 'Audit', 'Created'))))",
+                "categoryElse": "if(row.views != null, 'View', if(not isEmpty(row.action), 'Audit', 'Created'))",
+                "categoryOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'Read', 'Recipient'), if(not isEmpty(row.referral), 'Referral', let.categoryElse))",
                 "whatOfPerson": "if(not isEmpty(row.recipient), if(row.event == 'read-date', 'read', 'added'), if(not isEmpty(row.referral), if(row.event == 'created-at', 'referred', 'completed'), let.whatElse))"
               },
               "category": "if(row.version != null, 'Version', if(not isEmpty(row.decision), 'Review', if(row.step != null, 'ApprovalStep', let.categoryOfPerson)))",

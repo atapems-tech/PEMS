@@ -1213,8 +1213,9 @@
               },
               {
                 "compute": {
+                  "let": { "open-window": "row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null" },
                   "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', if(row.sameEquipment, 'Same Equipment', 'Same Functional Location'))",
-                  "timeWindow": "if(row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null, 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))",
+                  "timeWindow": "if(let.open-window, 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))",
                   "hasConflict": "row.conflict != null"
                 }
               },

@@ -93,7 +93,8 @@
         "title": { "fa": "نتیجه (انگلیسی)", "en": "Result (English)" },
         "maxLength": 40,
         "settings": "corp-strategy.settings",
-        "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')))",
+        "let": { "near": "if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')" },
+        "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', let.near))",
         "twin": "result-fa",
         "choices": [
           { "slug": "achieved", "value": "Achieved", "title": { "fa": "محقق", "en": "Achieved" } },
