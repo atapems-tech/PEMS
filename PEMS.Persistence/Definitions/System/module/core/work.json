@@ -10,6 +10,20 @@
   },
   "payload": {
     "module": { "slug": "work", "enabled": true },
+    "shared": {
+      "criticality-of-equipment": [
+        {
+          "name": "criticalityClass",
+          "recordType": "assets.equipment-criticality",
+          "parent": "equipment",
+          "on": "equipment",
+          "measure": "min",
+          "field": "criticality-class",
+          "where": { "is-active": true },
+          "everyRow": true
+        }
+      ]
+    },
     "contents": {
       "models": [
         "work.discipline-finding",

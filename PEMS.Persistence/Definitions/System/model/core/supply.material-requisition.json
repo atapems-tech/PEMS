@@ -723,15 +723,7 @@
         ],
         "sort": ["id"],
         "lookups": { "mrNumber": "requisition.mr-number" },
-        "as": {
-          "mrqId": "id",
-          "mrqNumber": "mrq-number",
-          "mrId": "requisition",
-          "vendor": "vendor-name",
-          "inquiryDate": "inquiry-date",
-          "quotedAmount": "quoted-amount",
-          "status": "quotation-status"
-        },
+        "as": { "use": "supply.quotation-names" },
         "where": { "requisition": "param:id" }
       }
     }

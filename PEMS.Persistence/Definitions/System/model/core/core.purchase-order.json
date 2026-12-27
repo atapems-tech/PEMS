@@ -200,15 +200,7 @@
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "PurchaseOrder.View" },
-          { "permission": "PurchaseOrder.Create" },
-          { "permission": "PurchaseOrder.Edit" },
-          { "permission": "PurchaseOrder.Approve" }
-        ]
-      },
+      "rowAccess": { "use": "supply.order-row-access" },
       "gates": {
         "create": { "permission": "PurchaseOrder.Create", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },
         "edit": { "permission": "PurchaseOrder.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } },

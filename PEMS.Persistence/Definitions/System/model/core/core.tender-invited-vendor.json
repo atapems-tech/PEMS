@@ -65,14 +65,7 @@
           "success": { "fa": "تامین‌کننده دعوت شد.", "en": "The vendor was invited." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "recordType": "core.tender",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "supply.read-tender" },
             {
               "as": "m",
               "handler": "record.measure",

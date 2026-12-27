@@ -218,18 +218,7 @@
             { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentName": "name" } },
             { "name": "strategyType", "field": "strategy", "label": "strategy-type", "labelAccess": "grid" }
           ],
-          "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "equipment",
-              "measure": "min",
-              "field": "criticality-class",
-              "where": { "is-active": true },
-              "everyRow": true
-            }
-          ],
+          "counts": { "use": "work.criticality-of-equipment" },
           "computed": [
             {
               "let": {

@@ -694,29 +694,7 @@
           "transient": ["strategy-id", "class-code", "strategy-type", "mode-code"],
           "skipRowWhen": { "allBlank": ["strategy-id", "class-code", "strategy-type", "mode-code", "equipment"] },
           "normalizers": { "strategy-type": "compact" },
-          "values": {
-            "strategy-type": {
-              "preventive": "Preventive",
-              "پیشگیرانه": "Preventive",
-              "pm": "Preventive",
-              "predictive": "Predictive",
-              "پیشبینانه": "Predictive",
-              "پیشبینی": "Predictive",
-              "pdm": "Predictive",
-              "cbm": "CBM",
-              "مبتنیبروضعیت": "CBM",
-              "پایشوضعیت": "CBM",
-              "corrective": "Corrective",
-              "اصلاحی": "Corrective",
-              "cm": "Corrective",
-              "runtofailure": "RunToFailure",
-              "rtf": "RunToFailure",
-              "اجراتاخرابی": "RunToFailure",
-              "failurefinding": "FailureFinding",
-              "redesign": "Redesign",
-              "بازطراحی": "Redesign"
-            }
-          },
+          "values": { "strategy-type": { "use": "maintenance.strategy-type-words" } },
           "lookups": { "equipment": { "match": ["code"], "code": "TagNumber", "name": "Name" } },
           "find": {
             "strategy": {

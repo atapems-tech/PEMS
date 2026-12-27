@@ -125,30 +125,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    },
+    "access": { "use": "production.access" },
     "list": {
       "production-orders": {
         "title": { "en": "Production Orders", "fa": "سفارش‌های تولید" },
@@ -329,26 +306,10 @@
           "sets": {
             "order": { "model": "production.order", "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" }, "where": { "id": "param:id" } },
             "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
-            "recipe": {
-              "model": "production.recipe",
-              "fields": { "id": "id", "code": "code", "product": "product-code", "version": "version-number", "base": "base-output-quantity" },
-              "where": { "is-active": true },
-              "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
-              "sort": ["-version", "code"],
-              "limit": 1
-            },
+            "recipe": { "use": "production.active-recipe" },
             "items": {
               "model": "production.recipe-item",
-              "fields": {
-                "id": "id",
-                "sequence": "sequence-no",
-                "material": "material-code",
-                "name": "material-name",
-                "unit": "unit",
-                "per": "standard-quantity-per-base",
-                "scrap": "scrap-allowance-percent",
-                "critical": "is-critical"
-              },
+              "fields": { "use": "production.recipe-item-fields" },
               "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
@@ -494,18 +455,7 @@
           "success": { "en": "The order was put on hold.", "fa": "سفارش معلق شد." },
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Hold",
-          "steps": [
-            {
-              "as": "reason",
-              "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
-                "map": { "reason": "hold-reason" }
-              },
-              "values": { "reason": "field:reason" }
-            }
-          ]
+          "steps": { "use": "production.hold-with-reason" }
         },
         "columns": 1,
         "fields": { "use": "id-and-reason" }
@@ -533,18 +483,7 @@
           "success": { "en": "The order was cancelled.", "fa": "سفارش لغو شد." },
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Delete",
-          "steps": [
-            {
-              "as": "reason",
-              "handler": "record.update",
-              "parameters": {
-                "gate": "delete",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
-                "map": { "reason": "cancellation-reason" }
-              },
-              "values": { "reason": "field:reason" }
-            }
-          ]
+          "steps": { "use": "production.cancel-with-reason" }
         },
         "columns": 1,
         "fields": { "use": "id-and-reason" }

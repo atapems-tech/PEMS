@@ -1170,16 +1170,7 @@
               "where": { "is-active": true }
             },
             { "name": "spareCost", "recordType": "work.spare-usage", "parent": "work-order", "measure": "sum", "field": "total-cost", "where": { "is-active": true } },
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "equipment",
-              "measure": "min",
-              "field": "criticality-class",
-              "where": { "is-active": true },
-              "everyRow": true
-            }
+            { "use": "work.criticality-of-equipment" }
           ],
           "phase": {
             "recordType": "work.work-order",
