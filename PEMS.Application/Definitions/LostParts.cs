@@ -122,7 +122,7 @@ public static partial class LostParts
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
         {
-            var message = $"The layout '{Str(root["layout"])}' has no region '{name}', so its parts are not shown. The layout has: {string.Join(", ", regions)}.";
+            var message = $"The layout '{Str(root["layout"])}' has no region '{name}', so its parts are not shown. It has: {string.Join(", ", regions)}.";
             var messageFa = $"چیدمان «{Str(root["layout"])}» ناحیه‌ی «{name}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {string.Join("، ", regions)}.";
             yield return new(page.Kind, page.Key, name,
                 new(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region", "Def_Err_UnknownField", message, messageFa));
