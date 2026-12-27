@@ -21,7 +21,7 @@
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
       { "slug": "released", "title": { "en": "Released", "fa": "آزادشده" } },
-      { "slug": "in-progress", "title": { "en": "InProgress", "fa": "در حال انجام" } },
+      { "slug": "in-progress", "title": { "en": "In progress", "fa": "در حال انجام" } },
       { "slug": "on-hold", "title": { "fa": "معلق", "en": "OnHold" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
       { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },

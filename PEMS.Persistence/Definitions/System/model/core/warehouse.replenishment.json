@@ -657,7 +657,7 @@
     },
     "views": {
       "replenishment": {
-        "title": { "en": "Replenishment Recommendations", "fa": "توصیه‌های تأمین" },
+        "title": { "en": "Replenishment recommendations", "fa": "توصیه‌های تأمین" },
         "description": {
           "en": "Stock shortages and what to order, read only until you hand one to procurement (page definition)",
           "fa": "کمبودهای موجودی و پیشنهاد سفارش؛ فقط خواندنی تا وقتی یکی را به خرید می‌سپارید (تعریف صفحه)"

@@ -44,7 +44,7 @@
         ]
       },
       { "slug": "condition-key", "title": { "fa": "شرط", "en": "Condition" }, "maxLength": 40 },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
@@ -61,7 +61,7 @@
           { "key": "approverSource", "header": { "en": "Source", "fa": "منبع" }, "width": 140 },
           "conditionKey",
           { "key": "isActive", "width": 90 },
-          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+          { "key": "needsConfirmation", "width": 140 }
         ],
         "width": 160,
         "buttons": [

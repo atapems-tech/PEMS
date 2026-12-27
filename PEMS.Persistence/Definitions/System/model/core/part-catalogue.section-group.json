@@ -28,7 +28,7 @@
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
@@ -37,7 +37,7 @@
         "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: Section commodity groups" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" } }],
+        "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation" }],
         "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-section-group?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "section-groups", "idField": "mapId" },

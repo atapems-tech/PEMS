@@ -129,7 +129,7 @@
       {
         "slug": "requester",
         "type": "lookup",
-        "title": { "fa": "درخواست‌کننده", "en": "Requester" },
+        "title": { "en": "Requester", "fa": "درخواست‌دهنده" },
         "target": "organization.employee",
         "targetLabel": "last-name",
         "required": true
@@ -137,7 +137,7 @@
       {
         "slug": "unit-of-measure",
         "type": "lookup",
-        "title": { "fa": "واحد سنجش", "en": "Unit of measure" },
+        "title": { "en": "Unit of measure", "fa": "واحد اندازه‌گیری" },
         "target": "warehouse.unit",
         "targetLabel": "code",
         "mustExist": { "where": { "is-active": true }, "message": { "en": "Invalid selection.", "fa": "انتخاب نامعتبر است." } }
@@ -145,7 +145,7 @@
       { "slug": "manufacturer", "type": "lookup", "target": "part-catalogue.manufacturer", "requireActive": true },
       {
         "slug": "new-manufacturer-name",
-        "title": { "fa": "نام سازنده‌ی جدید", "en": "New manufacturer name" },
+        "title": { "en": "New manufacturer name", "fa": "نام سازنده جدید" },
         "maxLength": 200,
         "normalize": ["trim", "collapse", "upper", "emptyNull"]
       },
@@ -426,7 +426,7 @@
           { "key": "section", "width": 110 },
           { "key": "technicalClassCode", "header": { "en": "Class", "fa": "کلاس" }, "width": 110 },
           { "key": "technicalClassDescription", "width": 240 },
-          { "key": "requester", "header": { "en": "Requester", "fa": "درخواست‌دهنده" }, "width": 180 },
+          { "key": "requester", "width": 180 },
           { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
           { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 120, "type": "date" }
@@ -1251,7 +1251,6 @@
           { "field": "product-family", "optionsFrom": "pc-form-families-opts" },
           {
             "field": "unit-of-measure",
-            "label": { "en": "Unit of measure", "fa": "واحد اندازه‌گیری" },
             "optionsFrom": "pc-form-units-opts",
             "helpText": { "en": "Unit of Measure is locked on a Change request.", "fa": "واحد اندازه‌گیری در درخواست Change قفل است." }
           },
@@ -1264,7 +1263,6 @@
           { "field": "is-new-manufacturer" },
           {
             "field": "new-manufacturer-name",
-            "label": { "en": "New manufacturer name", "fa": "نام سازنده جدید" },
             "placeholder": { "en": "Latin uppercase name", "fa": "نام با حروف بزرگ لاتین" },
             "check": {
               "source": "/d/pc-manufacturer-matches?name={value}",
@@ -1656,7 +1654,7 @@
                 },
                 { "key": "requestType", "label": { "en": "Type", "fa": "نوع" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 { "key": "status", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
-                { "key": "requester", "label": { "en": "Requester", "fa": "درخواست‌دهنده" }, "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
+                { "key": "requester", "section": { "en": "Request Information", "fa": "اطلاعات درخواست" } },
                 {
                   "key": "assignedPartNumber",
                   "label": { "en": "Part number", "fa": "شماره‌ی قطعه" },

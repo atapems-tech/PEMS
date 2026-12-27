@@ -712,7 +712,12 @@
               "fields": [],
               "chips": [
                 { "key": "documentsCount", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "tab": "documents" },
-                { "key": "vDRItemsCount", "label": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "icon": "bi-journal-check", "tab": "documents" },
+                {
+                  "key": "vDRItemsCount",
+                  "label": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" },
+                  "icon": "bi-journal-check",
+                  "tab": "documents"
+                },
                 { "key": "mRCount", "label": { "en": "MR", "fa": "MR" }, "icon": "bi-cart-check", "tab": "procurement" },
                 { "key": "workRequestsCount", "label": { "en": "Work Requests", "fa": "درخواست‌های کار" }, "icon": "bi-clipboard-plus", "tab": "maintenance" },
                 { "key": "workOrdersCount", "label": { "en": "Work Orders", "fa": "دستور کارها" }, "icon": "bi-tools", "tab": "maintenance" },

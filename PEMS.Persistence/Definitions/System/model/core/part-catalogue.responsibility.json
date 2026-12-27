@@ -87,7 +87,7 @@
           { "slug": "single-actor", "value": "SingleActor", "title": { "fa": "یک نفر", "en": "One person" } }
         ]
       },
-      { "slug": "positions", "title": { "fa": "سمت‌ها", "en": "Positions" }, "maxLength": 500 }
+      { "slug": "positions", "title": { "en": "Positions", "fa": "پست‌ها" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
@@ -140,7 +140,7 @@
           { "key": "scopeValue", "width": 130 },
           "managerLevel",
           { "key": "strategy", "header": { "en": "Strategy", "fa": "روش انتخاب" } },
-          { "key": "positions", "header": { "en": "Positions", "fa": "پست‌ها" }, "width": 240 },
+          { "key": "positions", "width": 240 },
           { "key": "isActive", "width": 90 }
         ],
         "width": 110,

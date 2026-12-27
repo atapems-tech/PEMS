@@ -108,7 +108,7 @@
         { "name": "spares", "recordType": "work.spare-usage", "where": { "work-order": "param:id", "is-active": true }, "measure": "sum", "expr": "row['total-cost']" }
       ],
       "calendar-texts": {
-        "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+        "loading": { "en": "Loading...", "fa": "در حال بارگذاری" },
         "empty": { "en": "Nothing here", "fa": "موردی نیست" },
         "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
         "more": { "en": "More", "fa": "بیشتر" },

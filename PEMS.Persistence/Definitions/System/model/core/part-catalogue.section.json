@@ -24,7 +24,7 @@
       { "slug": "name-fa", "maxLength": 100 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 },
       { "slug": "requires-spare-parts-review", "type": "bool", "title": { "fa": "نیازمند بررسی قطعات یدکی", "en": "Requires spare parts review" }, "default": true },
-      { "slug": "routing-needs-confirmation", "type": "bool", "title": { "fa": "مسیر نیازمند تایید", "en": "Routing needs confirmation" }, "default": false }
+      { "slug": "routing-needs-confirmation", "type": "bool", "title": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "default": false }
     ],
     "access": { "everyone": ["read", "edit"], "derived": "none" },
     "list": {
@@ -36,7 +36,7 @@
           { "key": "code" },
           { "key": "nameFa", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
           { "key": "requiresSparePartsReview", "header": { "en": "Spare parts review", "fa": "بررسی قطعات یدکی" } },
-          { "key": "routingNeedsConfirmation", "header": { "en": "Routing needs confirmation", "fa": "مسیر نیازمند تأیید" }, "width": 160 },
+          { "key": "routingNeedsConfirmation", "width": 160 },
           { "key": "isActive", "width": 90 }
         ],
         "buttons": [

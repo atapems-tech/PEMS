@@ -34,7 +34,7 @@
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
@@ -46,7 +46,7 @@
         "columns": [
           { "key": "parent", "header": { "en": "Group 1", "fa": "گروه ۱" } },
           { "key": "child", "header": { "en": "Group 2", "fa": "گروه ۲" } },
-          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+          { "key": "needsConfirmation", "width": 140 }
         ],
         "width": 260,
         "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-group-child?id={id}" }],

@@ -33,7 +33,7 @@
           "in": "admin.sub.org",
           "order": 50,
           "key": "admin.org",
-          "title": { "en": "Organization Structure", "fa": "ساختار سازمانی" },
+          "title": { "en": "Organization structure", "fa": "ساختار سازمانی" },
           "icon": "bi-diagram-3",
           "page": "organization-chart"
         },
@@ -327,7 +327,7 @@
                 "id": "organization-positions-links",
                 "blocks": [
                   { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
-                  { "href": "/p/organization-issues", "text": { "en": "Organization Diagnostics", "fa": "عیب‌یابی ساختار سازمانی" } },
+                  { "href": "/p/organization-issues", "text": { "en": "Organization diagnostics", "fa": "عیب‌یابی ساختار سازمانی" } },
                   { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } },
                   { "href": "/p/disciplines", "text": { "en": "Discipline Master Data", "fa": "داده‌های پایه دیسیپلین" } }
                 ]

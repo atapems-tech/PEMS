@@ -17,7 +17,7 @@
               "inputs": {
                 "id": "organization-issues-links",
                 "blocks": [
-                  { "href": "/p/organization-positions", "text": { "en": "Organization Structure", "fa": "ساختار سازمانی" } },
+                  { "href": "/p/organization-positions", "text": { "en": "Organization structure", "fa": "ساختار سازمانی" } },
                   { "href": "/p/organization-chart", "text": { "en": "Organization Chart", "fa": "نمودار سازمانی" } },
                   { "href": "/p/organization-import", "text": { "en": "Organization Import", "fa": "ورود ساختار سازمانی" } }
                 ]

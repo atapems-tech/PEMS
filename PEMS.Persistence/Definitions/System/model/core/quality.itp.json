@@ -51,7 +51,7 @@
       {
         "slug": "package",
         "type": "lookup",
-        "title": { "fa": "بسته خرید", "en": "Procurement package" },
+        "title": { "en": "Procurement package", "fa": "پکیج" },
         "target": "core.procurement-package",
         "targetLabel": "package-number",
         "labelWith": "model"
@@ -63,7 +63,7 @@
       { "slug": "status", "type": "status" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved" } },
       { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
-      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000, "multiline": true }
+      { "slug": "description", "title": { "en": "Description", "fa": "توضیحات" }, "maxLength": 2000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -225,7 +225,7 @@
           { "field": "contract", "optionsFrom": "qc-contract-options", "searched": true },
           "title",
           { "field": "reference-standard", "name": "referenceCodeStandard" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "span": null }
+          { "field": "description", "kind": "textArea", "span": null }
         ]
       },
       "qc-itp-approve": {
@@ -260,11 +260,11 @@
                 { "key": "revision", "type": null },
                 "discipline",
                 "equipment",
-                { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
+                { "key": "package", "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
                 { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
                 { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
                 { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
-                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+                { "key": "description" }
               ]
             },
             {

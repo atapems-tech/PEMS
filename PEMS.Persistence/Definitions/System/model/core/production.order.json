@@ -87,7 +87,7 @@
         "slug": "pre-hold-status",
         "type": "choice",
         "title": { "fa": "وضعیت پیش از تعلیق", "en": "Status before the hold" },
-        "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "InProgress" } }]
+        "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } }]
       },
       {
         "slug": "work-center",
