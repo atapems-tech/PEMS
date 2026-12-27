@@ -14,7 +14,8 @@ def written(node, room: int = 170, indent: str = "") -> str:
         return json.dumps(node, ensure_ascii=False)
     pairs = isinstance(node, dict)
     if indent.count("  ") >= 2 or indent and pairs and {*node} <= {"fa", "en"}:   # the envelope and the sections are always open, a text is not
-        items = [f"{json.dumps(k, ensure_ascii=False)}: {written(v, 10**9, '    ')}" for k, v in node.items()] if pairs else [written(v, 10**9, "    ") for v in node]
+        items = ([f"{json.dumps(k, ensure_ascii=False)}: {written(v, 10**9, '    ')}" for k, v in node.items()] if pairs
+            else [written(v, 10**9, "    ") for v in node])
         line = ", ".join(items)
         if len(indent) + len(line) + 4 <= room:
             return f"{{ {line} }}" if pairs else f"[{line}]"
@@ -54,7 +55,8 @@ def without_members(text: str, gone: set[tuple[str, str]]) -> str:
             found, end = decoder.raw_decode(text, hit.end())
             if found == value:
                 rest, head = text[end:], text[:hit.start()].rstrip()
-                text = head + (re.sub(r"^\s*,", "", rest) if re.match(r"\s*,", rest) else rest) if not head.endswith(",") or re.match(r"\s*,", rest) else head[:-1] + rest
+                text = (head + (re.sub(r"^\s*,", "", rest) if re.match(r"\s*,", rest) else rest) if not head.endswith(",") or re.match(r"\s*,", rest)
+                    else head[:-1] + rest)
                 return
         raise cv.ConvertError(f"{name} was not found in {doc['key']}")
 

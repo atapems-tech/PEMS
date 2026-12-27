@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""SCRUM-1420: writes models whose fields still stand under the `name` of a record type with the slugs of a model, and proves that their pages and forms stay as they were.
+"""SCRUM-1420: writes models whose fields still stand under the `name` of a record type with the slugs of a model, and proves that their pages and forms stay
+as they were.
 
     python tools/unify/slugs.py --convert supply.guarantee supply.code     # these models, and the seeds of their rows in the modules
     python tools/unify/slugs.py --left                                     # the models still to do, by module
 
-What people and other definitions use keeps its old name: the record type (`legacy.recordType`), the addresses, the permissions and the columns of a list (`as`, so saved views and links keep working).
-A model with a section or a property this script does not know is refused with its place; add the case here, do not edit the model by hand. Standard library only.
+What people and other definitions use keeps its old name: the record type (`legacy.recordType`), the addresses, the permissions and the columns of a list
+(`as`, so saved views and links keep working).
+A model with a section or a property this script does not know is refused with its place; add the case here, do not edit the model by hand. Standard library
+only.
 """
 from __future__ import annotations
 
@@ -18,6 +21,7 @@ import convert as cv
 import model_sections as ms
 import readable as rd
 from slug_names import Names, SYSTEM, Unknown, field, lookup, measure, only, reminder, row_access, searched, signed, slugs_of   # noqa: F401
+from slug_seeds import by_slug, proof, seeds
 
 KNOWN = {"model", "menu", "fields", "access", "list", "form", "detail", "views", "defaults", "sources", "actions", "rules", "search", "reminders"}
 CARRIED = ("rowAccess", "rules", "unique", "search", "reminders")   # the rest of a record type's own properties, as the model has them too
@@ -83,15 +87,18 @@ def source(n: Names, own: str, entry: dict, at: str) -> dict:
     if entry.get("provider") == "model-workflow":
         return {**entry, "recordType": n.key(entry["recordType"])}
     held = {k: v for k, v in entry.items() if k in ms.SOURCE_OWN}
-    rows = asked(n, own, {k: v for k, v in entry.items() if k not in ms.SOURCE_OWN}, at) if ms.provider_of(entry).startswith("record") else {k: v for k, v in entry.items() if k not in held}
+    rows = (asked(n, own, {k: v for k, v in entry.items() if k not in ms.SOURCE_OWN}, at) if ms.provider_of(entry).startswith("record")
+        else {k: v for k, v in entry.items() if k not in held})
     return held | rows
 
 
 def saved(n: Names, own: str, save: dict, page: str | None, title: dict, at: str) -> dict:
-    """What a save says besides the convention of its key (ActionConventions.cs): the same create with its files, without what the fields and the form already say."""
+    """What a save says besides the convention of its key (ActionConventions.cs): the same create with its files, without what the fields and the form already
+    say."""
     steps = save.get("steps")
     if steps is None:
-        return {**save, **({"unique": n.unique_rules(save["unique"], own)} if "unique" in save else {}), **({"deny": denied(n, own, save["deny"])} if "deny" in save else {})}
+        return {**save, **({"unique": n.unique_rules(save["unique"], own)} if "unique" in save else {}),
+            **({"deny": denied(n, own, save["deny"])} if "deny" in save else {})}
     if any(s["handler"] == "record.createFrom" for s in steps):
         return {**save, "steps": [step(n, own, s, at) for s in steps]}   # it also makes the rows below: no convention says that
     create = [s for s in steps if s["handler"] == "record.create"]
@@ -99,7 +106,8 @@ def saved(n: Names, own: str, save: dict, page: str | None, title: dict, at: str
         raise Unknown(f"{at}: the steps")
     only(create[0]["parameters"], {"recordType", "map", "required", "defaults", "unique"}, at)
     files = {f"{s['as']}Key": s["parameters"]["field"] for s in steps if s["handler"] == "file.upload"}
-    if (create[0].get("values") or {}) != {k: f"step:{k[:-3]}.key" for k in files} or any(b != files.get(a, a) for a, b in create[0]["parameters"]["map"].items()):
+    if (create[0].get("values") or {}) != {k: f"step:{k[:-3]}.key" for k in files} or any(b != files.get(a, a)
+            for a, b in create[0]["parameters"]["map"].items()):
         raise Unknown(f"{at}: the values")
     required = {f["name"] for f in n.fields[own] if f.get("required")}
     for name, value in (create[0]["parameters"].get("defaults") or {}).items():
@@ -135,7 +143,8 @@ def step(n: Names, own: str, s: dict, at: str) -> dict:
     record = p["recordType"]
     if s["handler"] == "record.create":
         only(p, {"recordType", "map", "required", "unique"}, at)
-        new = {"map": {names.get(a, a): n.field(record, b) for a, b in p["map"].items()}, "required": [n.field(record, x) for x in p["required"]], "unique": n.unique_rules(p["unique"], record)}
+        new = {"map": {names.get(a, a): n.field(record, b) for a, b in p["map"].items()}, "required": [n.field(record, x) for x in p["required"]],
+            "unique": n.unique_rules(p["unique"], record)}
     elif s["handler"] == "record.createFrom":
         only(p, {"recordType", "source", "map", "parent", "limit"}, at)
         only(p["source"], {"recordType", "where", "order"}, at)
@@ -147,15 +156,18 @@ def step(n: Names, own: str, s: dict, at: str) -> dict:
     return {**s, "parameters": {**p, **new, "recordType": n.key(record)}}
 
 
-IMPORT = {"identityKey": list, "required": list, "parentField": str, "contextMap": dict, "columns": "values", "normalizers": "keys", "defaults": "keys", "previewTitle": "text", "previewSubtitle": "text"}
+IMPORT = {"identityKey": list, "required": list, "parentField": str, "contextMap": dict, "columns": "values", "normalizers": "keys", "defaults": "keys",
+    "previewTitle": "text", "previewSubtitle": "text"}
 
 
 def staged(n: Names, own: str, p: dict) -> dict:
     """The parameters of record.import.*: which column of the file goes to which field."""
     def one(k, v):
         rule = IMPORT.get(k)
-        return ([n.field(own, x) for x in v] if rule is list else n.field(own, v) if rule is str else {n.field(own, a): n.field(own, b) for a, b in v.items()} if rule is dict
-                else {a: n.field(own, b) for a, b in v.items()} if rule == "values" else {n.field(own, a): b for a, b in v.items()} if rule == "keys" else n.template(v, own) if rule == "text" else v)
+        return ([n.field(own, x) for x in v] if rule is list else n.field(own, v) if rule is str else {n.field(own, a): n.field(own, b) for a, b in v.items()}
+            if rule is dict
+                else {a: n.field(own, b) for a, b in v.items()} if rule == "values" else {n.field(own, a): b for a, b in v.items()} if rule == "keys"
+                else n.template(v, own) if rule == "text" else v)
     return {k: one(k, v) for k, v in p.items()}
 
 
@@ -189,14 +201,9 @@ def form(n: Names, own: str, e: dict, page: str | None, title: dict, at: str) ->
     return out
 
 
-def by_slug(n: Names, own: str, fields: list) -> list:
-    """The lines of a record by the slugs of its fields."""
-    names = n.slugs[own]
-    return [names.get(f, f) if isinstance(f, str) else {**f, "key": names.get(f.get("key"), f.get("key"))} for f in fields]
-
-
 def page_part(n: Names, own: str, e: dict, headed: bool, at: str) -> dict:
-    """An entry of list, detail or views. Its columns and parts keep the names the sources give (as), so saved views stay; the lines of a record that takes no names from its list (`headed`) are slugs, which know their own titles."""
+    """An entry of list, detail or views. Its columns and parts keep the names the sources give (as), so saved views stay; the lines of a record that takes no
+    names from its list (`headed`) are slugs, which know their own titles."""
     out = dict(e)
     if "parts" in e and not headed:
         out["parts"] = ms.shown_parts(e["parts"], lambda fields: by_slug(n, own, fields))
@@ -238,7 +245,8 @@ def rules(n: Names, own: str, given: dict) -> dict:
         def looked(m):
             name = n.field(n.target(own, held[m[1]]), m[2])
             return f"lookups.{m[1]}['{name}']" if "-" in name else f"lookups.{m[1]}.{name}"
-        return {**r, "when": LOOKED.sub(looked, n.expression(r["when"], own)), "field": n.field(own, r["field"]), **({"lookups": {k: n.field(own, v) for k, v in held.items()}} if held else {})}
+        return {**r, "when": LOOKED.sub(looked, n.expression(r["when"], own)), "field": n.field(own, r["field"]),
+            **({"lookups": {k: n.field(own, v) for k, v in held.items()}} if held else {})}
     if "{" in str([r.get("message") for part in given.values() for r in part]).replace("{'", ""):
         raise Unknown(f"{own}.rules: a message with a field")
     return {k: n.unique_rules(v, own) if k == "unique" else [one(r) for r in v] for k, v in given.items()}
@@ -258,9 +266,11 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
     for section in ms.PAGES:
         if section in old:
             lists = old.get("list") or {}
-            p[section] = {k: page_part(n, own, e, "rows" in e or "rows" in (lists.get(ms.details_of(k)) or {}), f"{own}.{section}.{k}") if isinstance(e, dict) else e for k, e in old[section].items()}
+            p[section] = {k: page_part(n, own, e, "rows" in e or "rows" in (lists.get(ms.details_of(k)) or {}), f"{own}.{section}.{k}") if isinstance(e, dict)
+                else e for k, e in old[section].items()}
     if "sources" in old:
-        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": document(n, own, s["payload"], f"{own}.sources.{k}")}} for k, s in old["sources"].items()}
+        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": document(n, own, s["payload"], f"{own}.sources.{k}")}}
+            for k, s in old["sources"].items()}
     if old.get("actions"):
         raise Unknown(f"{own}: actions")
     for section, one in (("rules", rules), ("search", searched)):
@@ -281,69 +291,11 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
     p["access"] = access
     flow = {"workflow": flows[doc["key"]]} if doc["key"] in flows else {}
     renamed = {a: b for a, b in names.items() if a != b}
-    props = ["titleField", "fields", *flow, "legacy", "permissions", "derivedOff", *(["listPage"] if page else []), *(x for x in CARRIED if x in head["origin"].get("props", []))]
+    props = ["titleField", "fields", *flow, "legacy", "permissions", "derivedOff", *(["listPage"] if page else []),
+        *(x for x in CARRIED if x in head["origin"].get("props", []))]
     p["model"] = {"module": head["module"], "slug": head["slug"], **({"titleField": names[head["titleField"]]} if "titleField" in head else {}), **flow,
                   "legacy": {**head["legacy"], **({"columns": renamed} if renamed else {})}, "origin": {"kind": "model", "key": doc["key"], "props": props}}
     return {**doc, "payload": {k: p[k] for k in old if k in p}}
-
-
-def seeds(n: Names, node):
-    """The lists of rows (reference data) of the converted models, under their slugs; the rows keep their keys (record-key)."""
-    if isinstance(node, list):
-        return [seeds(n, x) for x in node]
-    if not isinstance(node, dict):
-        return node
-    if node.get("recordType") in n.slugs and isinstance(node.get("rows"), list) and "list" in node:
-        record = node["recordType"]
-        only(node, {"key", "list", "recordType", "owner", "sample", "rows"}, f"the seed {node['key']}")
-        out = {}
-        for k, v in node.items():
-            out[k] = n.model[record] if k == "recordType" else [{**r, "values": {n.field(record, a): b for a, b in r["values"].items()}} for r in v] if k == "rows" else v
-            if k == "recordType":
-                out["keyField"] = "record-key"
-        return out
-    return {k: seeds(n, v) for k, v in node.items()}
-
-
-# ------------------------------------------------------------------------------------------------------------------------------ the proof
-def proof(n: Names, before: dict, after: dict) -> list[str]:
-    """The pages of the model as they were, the forms as they were but for the names of their fields, and every name a source gave."""
-    own = before["payload"]["model"]["origin"]["key"]
-    names, wrong = SYSTEM | n.slugs[own], []
-    was, now = ({(d["kind"], d["key"]): d["payload"] for d in cv.unpack(x) if d["kind"] in ("page", "form", "data-source", "action")} for x in (before, after))
-    for at in sorted({*was, *now}):
-        a, b = was.get(at), now.get(at)
-        if at[0] == "action":
-            if b is None and not at[1].endswith("-create") or a is None or b is not None and b.get("kind") != "convention" and set(a) != set(b):   # a create the convention of its key says
-                wrong.append(f"{at}: the action")
-        elif a is None or b is None:
-            wrong.append(f"{at}: {'new' if a is None else 'gone'}")
-        elif at[0] == "data-source":
-            every = {*n.slugs[own].values()} if "fields" not in (b.get("parameters") or {}) and "fields" in (a.get("parameters") or {}) else set()   # a source that names no field gives them all
-            if missing := given(a) - given(b) - every:
-                wrong.append(f"{at}: no longer gives {sorted(missing)}")
-        elif at[0] == "form":
-            def renamed(p):
-                return {**p, "fields": [{**f, "name": names.get(f["name"], f["name"]), **({"optionsFrom": options(n, own, f)} if "optionsFrom" in f else {}),
-                                               **{k: n.expression(f[k], own) for k in ("visible", "readonlyWhen") if isinstance(f.get(k), str)}} for f in p["fields"]],
-                        **({"modes": {m: {**x, **({"fields": {names.get(k, k): v for k, v in x["fields"].items()}} if "fields" in x else {})} for m, x in p["modes"].items()}} if "modes" in p else {})}
-            if not ms.same(renamed(a), b):
-                wrong.append(f"{at}: the form")
-        elif not ms.same(*({**x, **({"regions": ms.shown_parts(x["regions"], lambda fields: by_slug(n, own, fields))} if "regions" in x else {})} for x in (a, b))):
-            wrong.append(f"{at}: the page")
-    return wrong
-
-
-def options(n: Names, own: str, f: dict) -> str:
-    """The derived choices of the record type a lookup points to, as the derived choices of its model; choices that are written out stay."""
-    key = f["optionsFrom"]
-    return n.model[key[:-8]] + ".options" if key not in n.stored and key == n.target(own, f["name"]) + "-options" and key[:-8] in n.model else key
-
-
-def given(payload: dict) -> set[str]:
-    p = payload.get("parameters") or {}
-    group = p.get("groupBy")
-    return {*(p.get("fields") or []), *ms.names_of(p), *(m["name"] for m in p.get("measures") or []), *([group] if isinstance(group, str) else group or [])}
 
 
 def old_style(docs: dict[str, dict]) -> dict[str, str]:
@@ -367,7 +319,8 @@ def run(keys: list[str]) -> int:
     outside = {path: cv.json.dumps(d) for path, d in {**docs, **new}.items()}
     for record in n.model:
         for path, text in outside.items():
-            if re.search(rf'"(recordType|target|model)": "{record}"', text) and not (path in new and docs[path]["kind"] == "model") and '"legacy": {"recordType": "%s"' % record not in text:
+            if re.search(rf'"(recordType|target|model)": "{record}"',
+                    text) and not (path in new and docs[path]["kind"] == "model") and '"legacy": {"recordType": "%s"' % record not in text:
                 print(f"STILL NAMED {record} in {path}")
     for path, doc in new.items():
         room = 170 if doc["kind"] == "model" else 0

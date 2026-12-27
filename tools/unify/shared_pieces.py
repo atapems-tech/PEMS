@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """What a container writes once and uses in several places, the same rules as PEMS.Application/Definitions/SharedPieces.cs.
 
-    python tools/unify/shared_pieces.py --blocks 10 [text]                       # the largest blocks that stand in several places of one container (whose file name holds the text)
-    python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every pointer with what differs there
+    python tools/unify/shared_pieces.py --blocks 10 [text]                       # the largest blocks that stand in several places of one container (whose
+    file name holds the text)
+    python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every
+    pointer with what differs there
 
 - `shared` gives a piece a name; `{ "use": "name" }` stands for it, a list goes into the list it is used in;
 - what stands beside `use` differs: an object goes into the object of the piece, another value takes its place, null takes a line away;

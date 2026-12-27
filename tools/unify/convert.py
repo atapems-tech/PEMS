@@ -34,7 +34,8 @@ MEMBER_KIND = {"pages": "page", "forms": "form", "sources": "data-source", "acti
                "routes": "route", "seed": "reference-data", "components": "component"}
 HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"}
 SECTION_ORDER = {
-    "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search", "index",
+    "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
+    "index",
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
@@ -57,16 +58,22 @@ HEAD_MAP = {
               "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # SCRUM-1398: who reads a few fields, and the roles that come with the product
-              "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),   # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
+              # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
+              "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),
               "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # SCRUM-1420: the permissions the model names itself, and its list
               "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
-              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None), "palette": ("palette", None)},   # SCRUM-1250 (E7): the files of a record (ModelAttachments)
+              # SCRUM-1250 (E7): the files of a record (ModelAttachments)
+              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None),
+              "palette": ("palette", None)},
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
-                 "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None), "statuses": ("statuses", None),
+                 "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None),
+                 "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
                  "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # SCRUM-1250 (N4): flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "license": ("module", "license"), "settings": ("settings", None)},   # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "license": ("module", "license"),
+    "settings": ("settings", None)},
 }
 
 
@@ -95,7 +102,8 @@ HEAD_OWN = {"module", "slug", "origin", "replaces"}
 
 
 def origin_of(container: dict) -> dict:
-    """What the head of a container was made from: its `origin`, or without one its own kind's document under its key (DefinitionSections.cs: Head); empty when that document has no property."""
+    """What the head of a container was made from: its `origin`, or without one its own kind's document under its key (DefinitionSections.cs: Head); empty
+    when that document has no property."""
     kind, payload = container["kind"], container["payload"]
     head = payload.get(HEAD[kind])
     if not isinstance(head, dict) or "origin" in head:
@@ -153,7 +161,8 @@ def unpack(container: dict) -> list[dict]:
             doc.update(member)
             out.append(doc)
     # SCRUM-1328: what the entries of list, detail, views and form give, and the short entries of the member sections
-    out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member} for section, key, member, _ in model_sections.expand(container["key"], container)]
+    out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member}
+        for section, key, member, _ in model_sections.expand(container["key"], container)]
     return out
 
 
@@ -165,7 +174,8 @@ def oversize(files: dict[str, bytes]) -> list[str]:
 
 
 # SCRUM-1250 (N1): a module's menu section is the source of its sidebar section (MenuSection.cs reads it); these are the properties it reads
-MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "servedAs", "linkSuffix", "items"}
+MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "servedAs", "linkSuffix",
+    "items"}
 MENU_ITEM_PROPS = {"key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers",
                    "activeArea", "hidden", "permission", "roles"}
 # SCRUM-1387: a model or a screen writes its place: { in, order }, or links with several places (MenuSection.PlaceProperties)
@@ -254,11 +264,13 @@ def contents_problems(files: dict[str, str]) -> list[str]:
             continue   # named by the checks above
     problems = [f"{of} {key}: {'in the contents of no module' if key_modules == [] else f'in the contents of {len(key_modules)} modules {key_modules}'}"
                 for (of, key) in sorted(there) if len(key_modules := listed.get((of, key), [])) != 1]
-    return problems + [f"module {', '.join(modules)}: lists the {of} {key}, which is not there" for (of, key), modules in sorted(listed.items()) if (of, key) not in there]
+    return problems + [f"module {', '.join(modules)}: lists the {of} {key}, which is not there" for (of, key), modules in sorted(listed.items())
+        if (of, key) not in there]
 
 
 def check_containers(files: dict[str, str]) -> list[str]:
-    """What is wrong with the containers (path relative to the definitions folder -> text): each file is a container of the four kinds at its path, with known sections; each
+    """What is wrong with the containers (path relative to the definitions folder -> text): each file is a container of the four kinds at its path, with known
+    sections; each
     (kind, key) is held by exactly one container; each menu is well formed; no file is over the size guard."""
     problems, held = [], defaultdict(list)
     for path, text in sorted(files.items()):
@@ -285,7 +297,9 @@ def check_containers(files: dict[str, str]) -> list[str]:
             members = payload.get(section)
             if members is None or section not in SECTION_ORDER[kind]:
                 continue
-            if not isinstance(members, dict) or not all(isinstance(m, dict) and isinstance(m.get("payload"), (dict, list)) or section in model_sections.HELD and isinstance(m, dict) and not {"payload", "appKey"} & {*m} for m in members.values()):
+            if not isinstance(members,
+                    dict) or not all(isinstance(m, dict) and isinstance(m.get("payload"), (dict, list)) or section in model_sections.HELD
+                    and isinstance(m, dict) and not {"payload", "appKey"} & {*m} for m in members.values()):
                 problems.append(f"{path}: the section '{section}' is not an object of old documents, or of short entries, by old key")
                 break
         else:

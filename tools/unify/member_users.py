@@ -10,7 +10,8 @@ URL_SECTION = {"p": "pages", "f": "forms", "d": "sources", "a": "actions", "x": 
 BUILT = re.compile(r"/(p|f|d|a|x)/\{\{params\.(\w+)[^}]*\}\}([A-Za-z0-9._-]*)")   # an address the page puts together from a parameter
 GIVEN = re.compile(r"[?&;](\w+)=([A-Za-z0-9][A-Za-z0-9._-]*)")   # a parameter an address hands over
 DEF = "def:"   # a component that is a definition
-NO_KEY = {"recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value"}   # properties that never hold the key of a source, an action or a form
+# properties that never hold the key of a source, an action or a form
+NO_KEY = {"recordType", "model", "slug", "field", "name", "id", "key", "type", "kind", "value"}
 MEMBERS = ["pages", "forms", "sources", "actions", ms.TABLES]
 
 

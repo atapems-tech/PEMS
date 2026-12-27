@@ -95,13 +95,15 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(cv.check_containers(self.files_of(out)), [])
         out[path]["payload"]["menu"] = {"links": [dict(place, colour="red"), {"in": "nowhere", "order": "x", "page": "gone"}, dict(place)]}
         found = "\n".join(cv.check_containers(self.files_of(out)))
-        for text in ("links[0].colour is not", "no module has the submenu nowhere", "order is a whole number", "no container holds the page gone", "is already in"):
+        for text in ("links[0].colour is not", "no module has the submenu nowhere", "order is a whole number", "no container holds the page gone",
+                "is already in"):
             self.assertIn(text, found)
 
     def test_the_check_applies_the_size_guard(self):
         out = containers()
         files = self.files_of(out)
-        files["module/core/misc.json"] = files["module/core/misc.json"].replace('"slug": "misc"', '"slug": "misc", "pad": "' + "x" * int(cv.MAX_BYTES * cv.MAX_SHARE) + '"')
+        files["module/core/misc.json"] = files["module/core/misc.json"].replace('"slug": "misc"',
+            '"slug": "misc", "pad": "' + "x" * int(cv.MAX_BYTES * cv.MAX_SHARE) + '"')
         self.assertTrue(any("over 70%" in p for p in cv.check_containers(files)))
 
     def test_a_container_over_70_percent_of_the_store_limit_is_a_problem(self):
@@ -125,7 +127,8 @@ class ConvertTests(unittest.TestCase):
             self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")
             self.assertLess(len(ms.norm(short["payload"])), len(ms.norm(long["payload"])))
             if "fields" in container:
-                self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")}, "each label a default gives is out again")
+                self.assertEqual({k: short["payload"][k] for k in ("fields", "views")}, {k: container["payload"][k] for k in ("fields", "views")},
+                    "each label a default gives is out again")
         old = copy.deepcopy(model)
         old["payload"] = {k: v for k, v in old["payload"].items() if k not in ms.SECTIONS}
         for name, member in example["gives"].items():
@@ -134,7 +137,8 @@ class ConvertTests(unittest.TestCase):
         new, stays = readable.convert_model(old, readable.users({"model/core/shop.order.json": old}))
         self.assertEqual(sorted((k, a) for k, a in readable.given({"model/core/shop.order.json": new}).items() if k[0] != "container"),
                          sorted((k, a) for k, a in readable.given({"model/core/shop.order.json": old}).items() if k[0] != "container"), "the same definitions")
-        self.assertEqual({s: sorted(new["payload"][s]) for s in ms.SECTIONS}, {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
+        self.assertEqual({s: sorted(new["payload"][s]) for s in ms.SECTIONS},
+            {s: sorted(k for k, e in model["payload"][s].items() if isinstance(e, dict)) for s in ms.SECTIONS})
         self.assertEqual(new["payload"]["list"]["shop-order"]["columns"], model["payload"]["list"]["shop-order"]["columns"])
 
     def test_a_label_is_left_out_only_where_a_default_gives_the_same(self):   # SCRUM-1443
@@ -142,7 +146,8 @@ class ConvertTests(unittest.TestCase):
                          [ms.STANDARD["status"], ms.STANDARD["status"], ms.STANDARD["project"], ms.STANDARD["titleFa"], None, None, None])
         for field in ({"slug": "status", "title": T("State", "وضعیت")}, {"slug": "caliber", "title": T("Size", "اندازه")}, {"slug": "status", "title": None}):
             self.assertEqual(shorten.bare_field(field), field)
-        self.assertEqual(shorten.bare_field({"slug": "status", "title": ms.STANDARD["status"], "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
+        self.assertEqual(shorten.bare_field({"slug": "status", "title": ms.STANDARD["status"],
+            "choices": [{"slug": "a", "value": "A", "title": T("A", "A")}, {"slug": "b", "title": T("b", "b")}]}),
                          {"slug": "status", "choices": [{"slug": "a", "value": "A"}, {"slug": "b", "title": T("b", "b")}]})
         kept = {"key": "status", "type": "badge"}   # a column without a header stays as it is: the grid heads it
         self.assertEqual(shorten.short_column(ms.Model("shop.x", doc("screen", "shop.x", {})), kept, None), kept)
@@ -150,24 +155,30 @@ class ConvertTests(unittest.TestCase):
     def test_a_page_leaves_the_texts_of_its_container_out_and_gets_them_back(self):   # SCRUM-1443
         screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines"}, "pages": {
             "same": {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه"), "layout": "x"}, "own": {"title": T("Mine", "من"), "layout": "x"},
-            "described": {"title": T("Lines", "ردیف‌ها"), "layout": "x"}}, "sources": {"rows": {"title": T("Lines", "ردیف‌ها"), "kind": "grid", "provider": "x"}}})
+            "described": {"title": T("Lines", "ردیف‌ها"), "layout": "x"}},
+            "sources": {"rows": {"title": T("Lines", "ردیف‌ها"), "kind": "grid", "provider": "x"}}})
         screen |= {"title": T("Lines", "ردیف‌ها"), "description": T("All lines", "همه")}
         short = shorten.untitled(screen)
         self.assertEqual({k: sorted(e) for s in ("pages", "sources") for k, e in short["payload"][s].items()},
-                         {"same": ["layout"], "own": ["layout", "title"], "described": ["layout", "title"], "rows": ["kind", "provider"]}, "a page described by its title keeps it")
+                         {"same": ["layout"], "own": ["layout", "title"], "described": ["layout", "title"], "rows": ["kind", "provider"]},
+                         "a page described by its title keeps it")
         self.assertEqual(ms.norm(cv.unpack(short)), ms.norm(cv.unpack(screen)))
 
     def test_a_table_beside_other_parts_goes_into_the_model_of_its_rows_and_the_page_names_it(self):   # SCRUM-1428
-        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
+        model = doc("model", "shop.line",
+            {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]})
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
         table = {"id": "lines", "component": "data-grid", "tab": "rows", "settings": {"pageSize": 5, "variant": "embedded", "density": "compact"},
                  "inputs": {"id": "order-lines", "url": "/d/shop-lines?f.order=eq:{{params.id|url}}", "columns": [{"key": "name", "width": 90}]}}
-        page = {"version": 1, "title": T("Order", "سفارش"), "payload": {"layout": "detail-page", "route": "shop-order-details", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}
-        screen = doc("screen", "shop.order-details", {"screen": {"module": "shop", "slug": "order-details"}, "pages": {"shop-order-details": page}, "sources": {"shop-lines": grid}})
+        page = {"version": 1, "title": T("Order", "سفارش"),
+            "payload": {"layout": "detail-page", "route": "shop-order-details", "regions": {"content": [{"id": "head", "component": "heading"}, table]}}}
+        screen = doc("screen", "shop.order-details",
+            {"screen": {"module": "shop", "slug": "order-details"}, "pages": {"shop-order-details": page}, "sources": {"shop-lines": grid}})
         docs = {"model/core/shop.line.json": model, "screen/core/shop.order-details.json": screen}
         before = readable.given(copy.deepcopy(docs))
         self.assertEqual(readable.bring_tables(docs, readable.record_names(docs), {"model/core/shop.line.json"}), {"screen/core/shop.order-details.json"})
-        self.assertEqual(page["payload"]["regions"]["content"][1], {"id": "lines", "component": "def:shop-lines", "tab": "rows", "inputs": {"asked": "?f.order=eq:{{params.id|url}}"}})
+        self.assertEqual(page["payload"]["regions"]["content"][1],
+            {"id": "lines", "component": "def:shop-lines", "tab": "rows", "inputs": {"asked": "?f.order=eq:{{params.id|url}}"}})
         readable.bring_members(docs, readable.record_names(docs), {"model/core/shop.line.json"})
         docs["model/core/shop.line.json"], stays = readable.convert_model(model, readable.users(docs))
         entry = docs["model/core/shop.line.json"]["payload"]["list"]["shop-lines"]
@@ -176,15 +187,19 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(readable.given(docs)[("page", "shop-order-details")], before[("page", "shop-order-details")], "the users see the same table")
 
     def test_a_screen_that_shows_one_model_moves_into_it_with_its_menu_place(self):   # SCRUM-1328
-        model = doc("model", "shop.line", {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}], "menu": {"in": "shop", "order": 1}})
+        model = doc("model", "shop.line",
+            {"model": {"module": "shop", "slug": "line"}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}],
+            "menu": {"in": "shop", "order": 1}})
         page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "list-page", "route": "shop-lines", "args": {"url": "/d/shop-lines-grid"}}}
         grid = {"version": 1, "title": T("Rows", "ردیف‌ها"), "payload": {"kind": "grid", "provider": "record", "parameters": {"recordType": "shop.line"}}}
-        screen = doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
+        screen = doc("screen", "shop.lines",
+            {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "menu": {"in": "shop", "order": 2},
                                               "pages": {"shop-lines": page}, "sources": {"shop-lines-grid": grid}})
         docs = {"model/core/shop.line.json": model, "screen/core/shop.lines.json": screen}
         self.assertEqual(readable.model_of(screen, readable.record_names(docs), readable.sources_of(docs)), "model/core/shop.line.json")
         readable.move_screen(screen, model)
-        self.assertEqual(model["payload"]["menu"], {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
+        self.assertEqual(model["payload"]["menu"],
+            {"links": [{"in": "shop", "order": 1, "model": "shop.line"}, {"in": "shop", "order": 2, "page": "shop-lines"}]})
         self.assertEqual(model["payload"]["pages"], {"shop-lines": page})
 
     def test_a_page_with_a_filter_beside_its_list_goes_to_the_model_of_the_list(self):   # SCRUM-1423
@@ -194,10 +209,12 @@ class ConvertTests(unittest.TestCase):
             return {"id": "lines", "component": "data-grid", "inputs": {"id": "lines", "url": url, "columns": [{"key": "name", "header": T("Name", "نام")}]}}
         def screen(*parts):
             page = {"version": 1, "title": T("Lines", "ردیف‌ها"), "payload": {"layout": "detail-page", "route": "shop-lines", "regions": {"content": [*parts]}}}
-            return doc("screen", "shop.lines", {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
+            return doc("screen", "shop.lines",
+                {"screen": {"module": "shop", "slug": "lines", "origin": {"kind": "page", "key": "shop-lines"}}, "pages": {"shop-lines": page},
                                                 "sources": {"lines-grid": grid("shop.line"), "units": grid("shop.unit")}})
         filters = {"id": "filters", "component": "page-filters", "bindings": {"filterOptions": [{"field": "unit", "source": "/d/units"}]}}
-        models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]}) for s in ("line", "unit")}
+        models = {f"model/core/shop.{s}.json": doc("model", f"shop.{s}",
+            {"model": {"module": "shop", "slug": s}, "fields": [{"slug": "name", "type": "text", "title": T("Name", "نام")}]}) for s in ("line", "unit")}
 
         def home(page):
             docs = {**models, "screen/core/shop.lines.json": page}
@@ -212,9 +229,11 @@ class ConvertTests(unittest.TestCase):
         entry = new["payload"]["list"]["shop-lines"]
         self.assertEqual((entry["columns"], entry["parts"]["content"][1]), (["name"], {"id": "lines", "list": "data-grid"}))
         hidden = copy.deepcopy(new)
-        hidden["payload"]["list"]["shop-lines"] = {k: v for k, v in entry.items() if k not in ("columns", "args")} | {"parts": listed["payload"]["pages"]["shop-lines"]["payload"]["regions"]}
+        hidden["payload"]["list"]["shop-lines"] = {k: v for k, v in entry.items()
+            if k not in ("columns", "args")} | {"parts": listed["payload"]["pages"]["shop-lines"]["payload"]["regions"]}
         readable.open_lists(hidden)
-        self.assertEqual(readable.convert_model(hidden, readable.users({"model/core/shop.line.json": hidden}))[0]["payload"]["list"], new["payload"]["list"], "a list hidden in a part gets its columns")
+        self.assertEqual(readable.convert_model(hidden, readable.users({"model/core/shop.line.json": hidden}))[0]["payload"]["list"], new["payload"]["list"],
+            "a list hidden in a part gets its columns")
 
     def test_a_form_goes_to_the_one_model_it_saves_and_leaves_the_text_beside_it(self):   # SCRUM-1423
         def saves(*records):
@@ -222,9 +241,11 @@ class ConvertTests(unittest.TestCase):
                     "parameters": {"steps": [{"handler": "record.create", "parameters": {"recordType": r, "map": {"name": "name"}}} for r in records]}}}
         form = {"version": 1, "title": T("Line", "ردیف"), "payload": {"id": "f", "fields": [{"name": "name"}]}}
         forms = {k: {**form, "payload": {**form["payload"], "actionKey": k}} for k in ("line-new", "both-new")}
-        module = doc("module", "shop", {"module": {"key": "shop"}, "forms": forms, "actions": {"line-new": saves("shop.line"), "both-new": saves("shop.line", "shop.unit")}})
+        module = doc("module", "shop",
+            {"module": {"key": "shop"}, "forms": forms, "actions": {"line-new": saves("shop.line"), "both-new": saves("shop.line", "shop.unit")}})
         text = cv.dump(module)
-        docs = {"module/core/shop.json": module, **{f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": []}) for s in ("line", "unit")}}
+        docs = {"module/core/shop.json": module,
+            **{f"model/core/shop.{s}.json": doc("model", f"shop.{s}", {"model": {"module": "shop", "slug": s}, "fields": []}) for s in ("line", "unit")}}
         left = readable.bring_members(docs, readable.record_names(docs), {"model/core/shop.line.json"})
         self.assertEqual(left, {"module/core/shop.json": {("forms", "line-new"), ("actions", "line-new")}})
         self.assertEqual(list(docs["model/core/shop.line.json"]["payload"]["forms"]), ["line-new"])
@@ -234,12 +255,15 @@ class ConvertTests(unittest.TestCase):
 
     def test_the_users_of_a_member_are_found_by_every_form_of_address(self):   # SCRUM-1328
         action = {"version": 1, "title": T("A", "الف"), "payload": {"kind": "handler", "handler": "record.toggle"}}
-        model = doc("model", "shop.line", {"actions": {k: action for k in ("goods-row-take", "tools-row-take", "other-row-take")}, "sources": {"line-label": action}})
+        model = doc("model", "shop.line",
+            {"actions": {k: action for k in ("goods-row-take", "tools-row-take", "other-row-take")}, "sources": {"line-label": action}})
         review = {"version": 1, "title": T("Review", "بازبینی"), "payload": {"url": "/a/{{params.import|url}}-row-take", "image": "/x/line-label?id={id}"}}
         start = {"version": 1, "title": T("Start", "شروع"), "payload": {"goods": "/p/review?id={id}&import=goods", "tools": "/p/review?import=tools"}}
-        used = readable.users({"model/core/shop.line.json": model, "screen/core/shop.review.json": doc("screen", "shop.review", {"pages": {"review": review, "start": start}})})
+        used = readable.users({"model/core/shop.line.json": model,
+            "screen/core/shop.review.json": doc("screen", "shop.review", {"pages": {"review": review, "start": start}})})
         by = {("pages", "review")}
-        self.assertEqual({k: v for k, v in used.items() if k[0] != "pages"}, {("actions", "goods-row-take"): by, ("actions", "tools-row-take"): by, ("sources", "line-label"): by})
+        self.assertEqual({k: v for k, v in used.items() if k[0] != "pages"},
+            {("actions", "goods-row-take"): by, ("actions", "tools-row-take"): by, ("sources", "line-label"): by})
 
 
 if __name__ == "__main__":

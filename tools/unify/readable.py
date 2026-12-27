@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""SCRUM-1328: writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py), and proves that nothing changed.
+"""SCRUM-1328: writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py), and proves that
+nothing changed.
 
-    python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules (or one model by its key), with the screens that show one of these models only
+    python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules (or one model by its key), with the screens that show one of
+    these models only
     python tools/unify/readable.py --compare <git revision>        # every definition and menu link now against that revision; answers 1 on a difference
     python tools/unify/readable.py --stays                         # tools/unify/old-members.md: every old member a model still has, with the reason
 
@@ -23,7 +25,11 @@ import model_sections as ms
 import model_targets
 import shared_pieces
 import step_shapes
-from folding import ASKED, LISTS, fold_action, fold_form, fold_line, fold_member, fold_page, fold_source, fold_table, list_url, open_lists, places, shown_list, without, written_records   # noqa: F401
+# noqa: F401
+from folding import (
+    ASKED, LISTS, fold_action, fold_form, fold_line, fold_member, fold_page, fold_source, fold_table, list_url, open_lists, places, shown_list, without,
+    written_records,
+)
 from file_text import as_before, without_members, without_screens, written
 from member_users import DEF, MEMBERS, members, named, split_details, users
 from moved_screens import model_of, record_names, sources_of
@@ -40,9 +46,11 @@ def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, di
     m, home = ms.Model(doc["key"], doc), {}
 
     def section_of(old: dict) -> str:
-        return "list" if shown_list(old["payload"].get("regions")) else next((s for s, layout in ms.PAGES.items() if layout == old["payload"].get("layout")), "views")
+        return ("list" if shown_list(old["payload"].get("regions"))
+            else next((s for s, layout in ms.PAGES.items() if layout == old["payload"].get("layout")), "views"))
 
-    places = sorted((("pages", k) for k in held["pages"]), key=lambda p: list(ms.PAGES).index(section_of(held["pages"][p[1]]))) + [(ms.TABLES, k) for k in held[ms.TABLES]] + [("forms", k) for k in held["forms"]]
+    places = sorted((("pages", k) for k in held["pages"]),
+        key=lambda p: list(ms.PAGES).index(section_of(held["pages"][p[1]]))) + [(ms.TABLES, k) for k in held[ms.TABLES]] + [("forms", k) for k in held["forms"]]
     for at in places:   # the rows of a list and the action a form saves with stand in it
         p = held[at[0]][at[1]]["payload"]
         asked = {("sources", list_url(p))} if at[0] != "forms" else set()
@@ -90,7 +98,8 @@ def convert_model(doc: dict, used: dict[tuple[str, str], set]) -> tuple[dict, di
             payload[s] = held[s]
         for k in held[s]:
             by = used.get((s, k), set()) - {(s, k)}
-            stays[(s, k)] = "not equal when folded" if s in ("pages", "forms", ms.TABLES) or (s, k) in home else "no definition names it" if not by else "named by another container"
+            stays[(s, k)] = "not equal when folded" if s in ("pages", "forms", ms.TABLES) or (s,
+                k) in home else "no definition names it" if not by else "named by another container"
     return new, stays
 
 
@@ -126,7 +135,8 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
         lines = {k: written((s, k)) for s, k in rest if s == kind}
         if lines:
             out[name] = lines
-    last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows", "reads", "actions"]
+    last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows",
+        "reads", "actions"]
     return {k: out[k] for k in sorted(out, key=lambda k: last.index(k) if k in last else -2 if k in ("name", "title", "description") else -1)}
 
 
@@ -145,7 +155,8 @@ def move_screen(screen: dict, model: dict) -> None:
 
 def bring_tables(docs: dict[str, dict], records: dict[str, str], chosen: set[str]) -> set[str]:
     """
-    A table a page shows beside other parts belongs to the model of its rows (chapter 14, section 2a): it becomes a table of that model and the page names it, with what it asks of the rows.
+    A table a page shows beside other parts belongs to the model of its rows (chapter 14, section 2a): it becomes a table of that model and the page names it,
+    with what it asks of the rows.
     A page that shows one record keeps its tabs and cards. Two pages with the same table name one. Answers the containers with a changed page.
     """
     sources, made, changed = sources_of(docs), {}, set()
@@ -167,7 +178,8 @@ def bring_tables(docs: dict[str, dict], records: dict[str, str], chosen: set[str
                 if home not in chosen or "${" in ms.norm(part):
                     continue
                 title = inputs.get("title") or next(e["title"] for e in cv.unpack(docs[source_of]) if (e["kind"], e["key"]) == ("data-source", key))
-                shown = {"id": ms.TABLE, "component": part["component"]} | ({"settings": part["settings"]} if part.get("settings") else {}) | {"inputs": {**inputs, "url": f"/d/{key}{ASKED}"}}
+                shown = ({"id": ms.TABLE, "component": part["component"]} | ({"settings": part["settings"]} if part.get("settings") else {})
+                    | {"inputs": {**inputs, "url": f"/d/{key}{ASKED}"}})
                 table = {"version": 1, "title": title, "description": title, "payload": {"parameters": {ms.ASKED: {"type": "string"}}, "instances": [shown]}}
                 name = next(n for n in (key, f"{page}-{part['id']}", f"{page}-{part['id']}-table") if n not in taken and ms.same(made.get(n, table), table))
                 if name not in made:
@@ -183,11 +195,13 @@ def bring_tables(docs: dict[str, dict], records: dict[str, str], chosen: set[str
 
 def bring_members(docs: dict[str, dict], records: dict[str, str], chosen: set[str]) -> dict[str, set[tuple[str, str]]]:
     """
-    The ownership rules (chapter 14, section 7) for what stands in a module or a screen: a form goes to the one model it saves, with its actions; the rows of a list go to the model of the list;
+    The ownership rules (chapter 14, section 7) for what stands in a module or a screen: a form goes to the one model it saves, with its actions; the rows of
+    a list go to the model of the list;
     what only one model names goes to that model. Answers what left each container.
     """
     left: dict[str, set[tuple[str, str]]] = {}
-    held = {(s, k): path for path, doc in docs.items() if doc["kind"] in ("module", "screen") for s in ("forms", "sources", "actions") for k in doc["payload"].get(s) or {}}
+    held = {(s, k): path for path, doc in docs.items() if doc["kind"] in ("module", "screen") for s in ("forms", "sources", "actions")
+        for k in doc["payload"].get(s) or {}}
 
     def bring(what: tuple[str, str], home: str) -> None:
         path = held.pop(what)
@@ -227,7 +241,8 @@ def lengthened(doc: dict) -> dict:
     payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member
-    return {**doc, "payload": {s: {k: v[k] for k in dict.fromkeys([*(doc["payload"].get(s) or {}), *v]) if k in v} if s in ms.HELD else v for s, v in payload.items()}}
+    return {**doc,
+        "payload": {s: {k: v[k] for k in dict.fromkeys([*(doc["payload"].get(s) or {}), *v]) if k in v} if s in ms.HELD else v for s, v in payload.items()}}
 
 
 def load(ref: str | None = None) -> dict[str, dict]:
@@ -241,8 +256,10 @@ def files(ref: str | None = None) -> dict[str, dict]:
     """The containers as their files say."""
     if ref is None:
         return {path: json.loads(text) for path, text in cv.read_containers(cv.ROOT).items()}
-    names = [n for n in cv.git("ls-tree", "-r", "--name-only", ref, cv.DEFS).split("\n") if n.endswith(".json") and n[len(cv.DEFS) + 1:].split("/")[0] in cv.NEW_KINDS]
-    raw = subprocess.run(["git", "cat-file", "--batch"], cwd=cv.ROOT, input="".join(f"{ref}:{n}\n" for n in names).encode(), capture_output=True, check=True).stdout
+    names = [n for n in cv.git("ls-tree", "-r", "--name-only", ref, cv.DEFS).split("\n") if n.endswith(".json")
+        and n[len(cv.DEFS) + 1:].split("/")[0] in cv.NEW_KINDS]
+    raw = subprocess.run(["git", "cat-file", "--batch"], cwd=cv.ROOT, input="".join(f"{ref}:{n}\n" for n in names).encode(), capture_output=True,
+        check=True).stdout
     out, at = {}, 0
     for name in names:
         line = raw.index(b"\n", at)
@@ -285,7 +302,8 @@ def convert_modules(modules: list[str]) -> None:
         if keys := [d["key"] for d in gone.values() if d["key"] in listed]:
             file = base / path
             file.write_text(without_screens(file.read_text(encoding="utf-8-sig"), keys), encoding="utf-8", newline="\n")
-    print(f"{count['models']} models written, {len(gone)} screens and {sum(map(len, left.values()))} members moved into their model, {count['members that stay']} members stay")
+    print(f"{count['models']} models written, {len(gone)} screens and {sum(map(len, left.values()))} members moved into their model, "
+          f"{count['members that stay']} members stay")
 
 
 # ------------------------------------------------------------------------------------------------------------------------- the comparison
@@ -301,8 +319,11 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
                                            "inputs": {**shown["inputs"], "url": shown["inputs"]["url"].removesuffix(ASKED) + asked}}
 
     for path, doc in containers.items():
-        held = [{**d, "payload": {**d["payload"], "regions": {n: [drawn(p) for p in parts] if isinstance(parts, list) else parts for n, parts in d["payload"]["regions"].items()}}}
-                if d["kind"] == "page" and isinstance(d["payload"].get("regions"), dict) else d for d in unpacked[path] if d["kind"] in ("page", "form", "data-source", "action")]
+        held = [{**d,
+            "payload": {**d["payload"],
+            "regions": {n: [drawn(p) for p in parts] if isinstance(parts, list) else parts for n, parts in d["payload"]["regions"].items()}}}
+                if d["kind"] == "page" and isinstance(d["payload"].get("regions"), dict) else d for d in unpacked[path]
+                if d["kind"] in ("page", "form", "data-source", "action")]
         pages = split_details({d["key"]: d for d in held if d["kind"] == "page"})
         for d in [*({**p, "kind": "page", "key": k, "appKey": doc.get("appKey", "core")} for k, p in pages.items()), *(d for d in held if d["kind"] != "page")]:
             if (d["kind"], d["key"]) in out:
@@ -318,10 +339,12 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
 
 
 def compare(ref: str) -> int:
-    """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a difference."""
+    """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a
+    difference."""
     from spare import lean   # it reads this module
     before, now = lean(given(load(ref))), lean(given(load()))
-    moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
+    moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
+        and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}
     for (kind, _), doc in before.items():
         if kind == "container" and doc["kind"] == "module" and (doc["payload"].get("contents") or {}).get("screens"):
@@ -341,10 +364,15 @@ def stays() -> None:
             continue
         for (section, key), reason in convert_model(doc, used)[1].items():
             by = sorted({u if isinstance(u, str) else f"{u[0][:-1]} {u[1]}" for u in used.get((section, key), set())})
-            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{': ' + ', '.join(by[:3]) + (f' and {len(by) - 3} more' if len(by) > 3 else '') if by else ''} |")
+            more = f" and {len(by) - 3} more" if len(by) > 3 else ""
+            users = ": " + ", ".join(by[:3]) + more if by else ""
+            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{users} |")
             count[(section, reason)] += 1
-    lines = ["# Old members the models still have (SCRUM-1328)", "", "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages and forms of that model use it.", "",
-             "| Section | Reason | Count |", "|---|---|---|", *(f"| {s} | {r} | {n} |" for (s, r), n in sorted(count.items())), "", "| Model | Section | Key | Reason |", "|---|---|---|---|", *rows]
+    lines = ["# Old members the models still have (SCRUM-1328)", "",
+        "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages "
+        "and forms of that model use it.", "",
+             "| Section | Reason | Count |", "|---|---|---|", *(f"| {s} | {r} | {n} |" for (s, r), n in sorted(count.items())), "",
+             "| Model | Section | Key | Reason |", "|---|---|---|---|", *rows]
     (cv.HERE / "old-members.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(dict(count))
 

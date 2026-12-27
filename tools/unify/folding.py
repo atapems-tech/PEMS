@@ -35,7 +35,9 @@ def fold_member(old: dict, title, description=None) -> dict:
 def short_lookups(given: dict) -> None:
     """The lookups as name: field.label, when each says only that. Names of two letters alone stay a list: such an object reads as a text by language."""
     rows = given.get("lookups")
-    if isinstance(rows, list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values()) and "." not in x["field"] for x in rows) \
+    if isinstance(rows,
+            list) and rows and all(isinstance(x, dict) and set(x) == {"name", "field", "label"} and all(isinstance(v, str) for v in x.values())
+            and "." not in x["field"] for x in rows) \
             and len({x["name"] for x in rows}) == len(rows) and any(len(x["name"]) != 2 for x in rows):
         given["lookups"] = {x["name"]: x["field"] + "." + x["label"] for x in rows}
 
@@ -69,7 +71,8 @@ def fold_action(m: ms.Model, p: dict, names: dict | None = None) -> dict | None:
 
 
 def shown_list(regions) -> dict | None:
-    """The part of a page that is its list: its one list page, else its one grid. None on a page of one record, or when the page is about rows of another record."""
+    """The part of a page that is its list: its one list page, else its one grid. None on a page of one record, or when the page is about rows of another
+    record."""
     parts = ms.parts_of(regions)
     if any(p.get("component") in ONE_RECORD for p in parts):
         return None

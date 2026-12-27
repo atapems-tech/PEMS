@@ -16,7 +16,8 @@ def doc(payload: dict, kind="model", key="desk.job") -> dict:
 def read(payload: dict) -> dict:
     """The payload of today, as a model with FIELDS beside a model that has a field `vendor`."""
     own = doc({"fields": FIELDS, **payload})
-    beside = doc({"fields": [{"slug": "vendor", "type": "lookup", "target": "entity:Vendor"}, {"slug": "job", "type": "lookup", "target": "desk.job"}]}, key="desk.bill")
+    beside = doc({"fields": [{"slug": "vendor", "type": "lookup", "target": "entity:Vendor"}, {"slug": "job", "type": "lookup", "target": "desk.job"}]},
+        key="desk.bill")
     return mt.whole(own, mt.Targets({"a": own, "b": beside}))["payload"]
 
 
@@ -26,7 +27,8 @@ class ModelTargets(unittest.TestCase):
         old = {"fields": [{"slug": "worker", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model",
                            "mustExist": {"where": {"IsActive": True}, "message": message}}]}
         before = json.dumps(old)
-        self.assertEqual({"fields": [{"slug": "worker", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model",
+        self.assertEqual({"fields": [{"slug": "worker", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}",
+            "labelWith": "model",
                                       "mustExist": {"where": {"is-active": True}, "message": message}}]}, read(old))
         self.assertEqual(before, json.dumps(old))
 
@@ -37,8 +39,10 @@ class ModelTargets(unittest.TestCase):
             ({"who": "worker.LastName", "where": "place.name"}, {"who": "worker.last-name", "where": "place.name"}),
             ([{"name": "unit", "from": "unitId", "target": "entity:Department", "label": {"fa": "NameFa", "en": "Name"}}],
              [{"name": "unit", "from": "unitId", "target": "organization.department", "label": {"fa": "name-fa", "en": "name"}}]),
-            ([{"name": "unit", "via": "place", "field": "department", "label": "Name"}], [{"name": "unit", "via": "place", "field": "department", "label": "name"}]),
-            ([{"name": "job", "field": "account", "label": "{EmployeeId.Position}"}], [{"name": "job", "field": "account", "label": "{employee-id.job-title}"}]),
+            ([{"name": "unit", "via": "place", "field": "department", "label": "Name"}],
+            [{"name": "unit", "via": "place", "field": "department", "label": "name"}]),
+            ([{"name": "job", "field": "account", "label": "{EmployeeId.Position}"}],
+            [{"name": "job", "field": "account", "label": "{employee-id.job-title}"}]),
         ]:
             with self.subTest(old=old):
                 self.assertEqual(today, read({"lookups": old})["lookups"])
@@ -62,9 +66,11 @@ class ModelTargets(unittest.TestCase):
 
     def test_link_texts_and_follows_name_no_table(self):
         self.assertEqual([{"name": "names", "field": "links", "model": "organization.discipline", "label": "name", "second": "name-fa", "active": "is-active"}],
-                         read({"linkTexts": [{"name": "names", "field": "links", "entity": "Discipline", "label": "Name", "second": "NameFa", "active": "IsActive"}]})["linkTexts"])
+                         read({"linkTexts": [{"name": "names", "field": "links", "entity": "Discipline", "label": "Name", "second": "NameFa",
+                         "active": "IsActive"}]})["linkTexts"])
         self.assertEqual({"field": "seller", "values": {"name": "{name}", "code": "{vendor-code}", "kind": "Vendor"}},
-                         read({"follows": {"entity": "Vendor", "field": "seller", "values": {"name": "{Name}", "code": "{VendorCode}", "kind": "Vendor"}}})["follows"])
+                         read({"follows": {"entity": "Vendor", "field": "seller",
+                         "values": {"name": "{Name}", "code": "{VendorCode}", "kind": "Vendor"}}})["follows"])
 
     def test_an_import_still_maps_columns(self):
         stage = {"stage": {"lookups": {"worker": {"code": "PersonnelCode", "name": "LastName"}}, "sort": ["worker.LastName"]}}
@@ -77,7 +83,8 @@ class ModelTargets(unittest.TestCase):
 
     def test_a_table_has_one_model_and_a_column_one_field(self):
         self.assertEqual(len(mt.MAP), len({words["model"] for words in mt.MAP.values()}))
-        for entity, column, field in [("WorkOrder", "Status", "stage"), ("Equipment", "TagNumber", "tag-number"), ("Employee", "EmployeeId", "id"), ("Employee", "DepartmentId", "department"),
+        for entity, column, field in [("WorkOrder", "Status", "stage"), ("Equipment", "TagNumber", "tag-number"), ("Employee", "EmployeeId", "id"),
+                ("Employee", "DepartmentId", "department"),
                                       ("ApplicationUser", "EmployeeId.Position", "employee-id.job-title")]:
             with self.subTest(entity=entity, column=column):
                 self.assertEqual(field, mt.slug(entity, column))

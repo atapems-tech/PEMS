@@ -25,7 +25,8 @@ def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, d
     """The one model whose rows every source of a screen reads; None when it reads another thing too, or its container says more than its page."""
     p = doc["payload"]
     head = p.get("screen") or {}
-    if cv.origin_of(doc).get("kind", "page") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen", "menu", *MEMBERS}:
+    if cv.origin_of(doc).get("kind", "page") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen",
+            "menu", *MEMBERS}:
         return None
     (page,) = p["pages"].values()
     found = set()

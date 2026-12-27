@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import re
 
-SYSTEM = {"id": "id", "recordKey": "record-key", "isActive": "is-active", "createdAt": "created-at", "createdAtUtc": "created-at", "createdBy": "created-by", "updatedAt": "updated-at", "updatedAtUtc": "updated-at", "updatedBy": "updated-by"}
+SYSTEM = {"id": "id", "recordKey": "record-key", "isActive": "is-active", "createdAt": "created-at", "createdAtUtc": "created-at", "createdBy": "created-by",
+    "updatedAt": "updated-at", "updatedAtUtc": "updated-at", "updatedBy": "updated-by"}
 DROPPED = {"searchable", "sortable", "workflow"}   # a list says its own search and sort; the model names its flow
 EXPRESSION = re.compile(r"\b(values|row|settings)\.([A-Za-z_]\w*)")
 TEMPLATE = re.compile(r"\{(\w+)\}")
@@ -98,11 +99,13 @@ def field(n: Names, record: str, f: dict, twins: dict, defaults: dict) -> dict:
             out[k] = n.key(v)
         elif k == "settings":
             only(v, {"recordType", "upTo", "of"}, f"{record}.{f['name']}.settings")
-            out[k] = {**v, "recordType": n.model.get(v["recordType"], v["recordType"])} | ({"upTo": n.field(v["recordType"], v["upTo"]), "of": n.field(record, v["of"])} if "upTo" in v else {})
+            out[k] = ({**v, "recordType": n.model.get(v["recordType"], v["recordType"])}
+                | ({"upTo": n.field(v["recordType"], v["upTo"]), "of": n.field(record, v["of"])} if "upTo" in v else {}))
         elif k == "rollup":
             only(v, {"recordType", "parent", "measure", "field", "where", "order"}, f"{record}.{f['name']}.rollup")
             child = v["recordType"]
-            out[k] = {**v, "recordType": n.key(child)} | {p: n.field(child, v[p]) for p in ("parent", "field", "order") if p in v} | ({"where": n.where(v["where"], child)} if "where" in v else {})
+            out[k] = ({**v, "recordType": n.key(child)} | {p: n.field(child, v[p]) for p in ("parent", "field", "order") if p in v}
+                | ({"where": n.where(v["where"], child)} if "where" in v else {}))
         elif k in {"type", "title", "maxLength", "multiline", "required", "unique", "numbering", "min", "max", "precision", "scale", "default", "list"}:
             out[k] = v
         else:
@@ -120,7 +123,8 @@ def signed(n: Names, record: str, name: str) -> str:
 
 def measure(n: Names, record: str, m: dict, at: str) -> dict:
     only(m, {"name", "fn", "field", "of", "by", "expr", "settings"}, at + ": a measure")
-    return {k: n.field(record, v) if k == "field" else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v for k, v in m.items()}
+    return {k: n.field(record, v) if k == "field" else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v
+        for k, v in m.items()}
 
 
 def lookup(n: Names, record: str, path: str) -> str:
@@ -131,12 +135,14 @@ def lookup(n: Names, record: str, path: str) -> str:
 
 def searched(n: Names, own: str, s: dict) -> dict:
     only(s, {"fields", "label", "subLabel", "where", "url", "title"}, own + ".search")
-    return {**s, "fields": [n.field(own, x) for x in s["fields"]], "label": n.field(own, s["label"]), "subLabel": n.field(own, s["subLabel"]), "where": n.where(s["where"], own), "url": n.template(s["url"], own)}
+    return {**s, "fields": [n.field(own, x) for x in s["fields"]], "label": n.field(own, s["label"]), "subLabel": n.field(own, s["subLabel"]),
+        "where": n.where(s["where"], own), "url": n.template(s["url"], own)}
 
 
 def reminder(n: Names, own: str, r: dict) -> dict:
     only(r, {"name", "when", "to", "title", "message", "url"}, own + ".reminders")
-    return {**r, "when": n.expression(r["when"], own), "to": [n.field(own, x) for x in r["to"]], "url": n.template(r["url"], own), **{k: {x: n.template(y, own) for x, y in r[k].items()} for k in ("title", "message")}}
+    return {**r, "when": n.expression(r["when"], own), "to": [n.field(own, x) for x in r["to"]], "url": n.template(r["url"], own),
+        **{k: {x: n.template(y, own) for x, y in r[k].items()} for k in ("title", "message")}}
 
 
 def row_access(n: Names, own: str, given):

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""A lookup names the model it points to, and the fields of that model, where an older definition names a table and its columns (the same words as PEMS.Application/Definitions/OldTargets.cs).
+"""A lookup names the model it points to, and the fields of that model, where an older definition names a table and its columns (the same words as
+PEMS.Application/Definitions/OldTargets.cs).
 
     python tools/unify/model_targets.py --check    # 1 when a definition still names a table
     python tools/unify/model_targets.py --write    # writes them as models
 
-`"target": "entity:Equipment", "targetLabel": "TagNumber"` becomes `"target": "assets.equipment", "targetLabel": "tag-number"`, and a list that shows `equipment.TagNumber` shows
+`"target": "entity:Equipment", "targetLabel": "TagNumber"` becomes `"target": "assets.equipment", "targetLabel": "tag-number"`, and a list that shows
+`equipment.TagNumber` shows
 `equipment.tag-number`. Which model and which field: PEMS.Application/Definitions/old-targets.json. Standard library only.
 """
 from __future__ import annotations
@@ -97,7 +99,8 @@ class Walk:
             out = self.pointing(node, node["target"][len(OLD):])
         if path[-1:] == ("linkTexts",) and node.get("entity") in MAP:
             entity = node["entity"]
-            out = {"model" if k == "entity" else k: MAP[entity]["model"] if k == "entity" else slug(entity, v) if k in ("label", "second", "active") else v for k, v in node.items()}
+            out = {"model" if k == "entity" else k: MAP[entity]["model"] if k == "entity" else slug(entity, v) if k in ("label", "second", "active") else v
+                for k, v in node.items()}
         if path[-1:] == ("follows",) and node.get("entity") in MAP and isinstance(node.get("values"), dict):   # the lookup says which model
             values = {k: label(node["entity"], v) if isinstance(v, str) and "{" in v else v for k, v in node["values"].items()}
             out = {k: values if k == "values" else v for k, v in node.items() if k != "entity"}

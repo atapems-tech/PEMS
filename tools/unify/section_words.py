@@ -20,7 +20,8 @@ TABLE = "table"   # the property of a list that is no page: the component it is 
 LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the settings of a table that says nothing else
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
-STANDARD = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]   # the texts a grid heads a known column with
+# the texts a grid heads a known column with
+STANDARD = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]
 ENDINGS = re.compile("(?<=.)(Text|Name|Id|Label)$")   # what a name says beside the field it shows: statusText, projectId
 
 
@@ -101,7 +102,8 @@ def names_of(parameters: dict) -> dict:
 def provider_of(entry: dict) -> str:
     """The provider of a source as it is written: one that names none works its `stages` out, counts its `measures`, or gives the rows of a model."""
     given = entry.get("parameters") if isinstance(entry.get("parameters"), dict) else entry
-    return entry.get("provider") or ("rows-pipeline" if given.get("stages") is not None else "record-aggregate" if given.get("measures") is not None else "record")
+    return (entry.get("provider")
+        or ("rows-pipeline" if given.get("stages") is not None else "record-aggregate" if given.get("measures") is not None else "record"))
 
 
 def parts_of(regions) -> list[dict]:
