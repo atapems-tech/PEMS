@@ -645,3 +645,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NS3 | Improvement | A customer who changed a default of a component (for example the rows on a page) saw it only on pages that left the value out, and most product pages wrote it | Product pages follow the changed default too | Lists, forms and other components with a changed default |
 | NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
 | NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |
+
+## Lookups that name a model (SCRUM-1463, 1464)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| LM1 | Improvement | A link to a cause of a failure mode showed no name when the cause was switched off | It shows the name | Causes of failure modes |
+| LM2 | Limitation | A list of all fields a table has could be shown through a lookup, also fields no model names | A lookup shows the fields of its model; stored definitions of a customer are read as before | Lookups changed in the database |
+| LM3 | Limitation | Inputs no definition used could be written: sheet name as a value of an import, import without a review, a portrait PDF list, a phase known by the start of a stage name | They are gone; the check of a definition names them | Definitions changed in the database |
