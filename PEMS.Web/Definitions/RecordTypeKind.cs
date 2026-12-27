@@ -211,8 +211,8 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0)
             {
                 errors.WrongType($"/unique/{i}",
-                    Both("A unique rule is { fields, message, ignoreEmpty, whenChanged, where }, with one field or more.",
-                    "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."));
+                    Both("A unique rule is { fields, message, ignoreEmpty, whenChanged, "
+                    + "where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."));
                 continue;
             }
             foreach (var n in EntityJson.Names(rule["fields"]))
@@ -256,8 +256,8 @@ public sealed class RecordTypeKind : IDefinitionKind
             && (tokens ? RecordNumbering.ModelPattern.IsMatch(pattern) || RecordNumbers.IsComposed(pattern) : RecordNumbering.Pattern.IsMatch(pattern));
         if (type != "text" || !fits)
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern",
-                Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (N 1 to 9).",
-                "numbering برای فیلد متنی است: حرف، رقم و - / . _ ثابت با {yyyy} {jyyyy} {mm} {jmm}، و در پایان {seq:N} (N از 1 تا 9).")));
+                Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending "
+                    + "with {seq:N} (1 to 9).", "numbering برای متن: حرف، رقم و - / . _ با {yyyy} {jyyyy} {mm} {jmm}، و پایان {seq:N} (N از 1 تا 9).")));
         else if (field[computedBy] is not null)
             errors.Overlap($"{at}/numbering", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو."));
     }

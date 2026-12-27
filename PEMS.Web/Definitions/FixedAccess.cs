@@ -58,16 +58,16 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
         if (root is null) return null;
         if (package.PayloadOf(key) is { } shipped)
             return JsonNode.DeepEquals(root, JsonNode.Parse(shipped)) ? null : new("", "fixed-access", "Def_Err_Type",
-                "The access of this model is fixed: it comes with the product and cannot be changed here.",
-                    "دسترسیِ این مدل ثابت است: همراه محصول می‌آید و اینجا تغییر نمی‌کند.");
+                "The access of this model is fixed: "
+                    + "it comes with the product and cannot be changed here.", "دسترسیِ این مدل ثابت است: همراه محصول می‌آید و اینجا تغییر نمی‌کند.");
         if (root[FixedModels.Property] is not null)
-            return new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.",
-                "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.");
+            return new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type",
+                "Only a model that comes with the product has a fixed access.", "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.");
         if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
             || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return null;
         var names = string.Join(", ", foreign);
-        return new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.",
-            $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.");
+        return new("/adopt", "owned-table", "Def_Err_Type",
+            $"These tables belong to a model with fixed access: {names}.", $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.");
     }
 }
 
@@ -96,8 +96,8 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
         if (node is not JsonObject part) return;
         if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.PayloadOf(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
-                errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type", $"The access of {model} is fixed: '{name}' cannot be given here.",
-                    $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
+                errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type",
+                    $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
         foreach (var (name, child) in part) Walk(child, $"{at}/{DefinitionSections.Escape(name)}", errors);
     }
 }

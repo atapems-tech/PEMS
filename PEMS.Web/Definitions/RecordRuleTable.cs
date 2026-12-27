@@ -86,9 +86,11 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 
     /// <summary>What was compared, in words: each field by its title, with its text (or the start the rule asks for). Pure.</summary>
     public static string Input(RuleTableTier tier, RuleTableRule rule, IReadOnlyDictionary<string, object?> row, Func<string, string> title, bool persian)
-        => string.Join(persian ? "، " : ", ",
-            tier.Match.Select((m, i) => m.Starts ? $"{title(m.Field)} {(persian ? "با این متن شروع می‌شود:" : "starts with")} \"{rule.When[i]}\""
-            : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+    {
+        var (comma, starts) = persian ? ("، ", "با این متن شروع می‌شود:") : (", ", "starts with");
+        return string.Join(comma, tier.Match.Select((m, i) => m.Starts
+            ? $"{title(m.Field)} {starts} \"{rule.When[i]}\"" : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+    }
 
     /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, code or literal:text. Pure.</summary>
     public static Dictionary<string, object?> Written(JsonObject set, int record, int result, RuleTableTier tier, RuleTableRule rule)
@@ -262,10 +264,10 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0)
-            return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; some were refused: {problems[0]}",
-                $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
-        return ActionOutcome.Done(Msg($"{filled} records were filled and {suggested} suggestions made.",
-            $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
+            return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; "
+                + $"some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
+        return ActionOutcome.Done(Msg(
+            $"{filled} records were filled and {suggested} suggestions made.", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
     }
 }
 

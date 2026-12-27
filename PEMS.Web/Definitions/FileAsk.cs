@@ -21,8 +21,8 @@ public static class FileAsk
             return FileReading.Failed($"A file of the type {ending} cannot be read.", $"فایل از نوع {ending} خوانده نمی‌شود.");
         var text = await extractor.ExtractAsync(path);
         if (!text.HasContent)
-            return FileReading.Failed("No text was found in the file (a poor scan, or an empty file).",
-                "متنی در فایل پیدا نشد (اسکن کم‌کیفیت یا فایل خالی).") with { UsedOcr = text.UsedOcr };
+            return FileReading.Failed("No text was found in the file (a poor scan, "
+                + "or an empty file).", "متنی در فایل پیدا نشد (اسکن کم‌کیفیت یا فایل خالی).") with { UsedOcr = text.UsedOcr };
 
         var pieces = Pieces(text.FullText, (int)ask["chars"]!, (bool?)ask["pieces"] == true);
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
@@ -42,8 +42,8 @@ public static class FileAsk
         {
             return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer
                 ? (answer, null)
-                : (null, FileReading.Say("the answer of the AI could not be read; a larger model may read it.",
-                    "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
+                : (null, FileReading.Say(
+                    "the answer of the AI could not be read; a larger model may read it.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {

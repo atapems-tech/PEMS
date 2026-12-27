@@ -22,8 +22,8 @@ public static class FileTable
     public static FileReading Read(string path, string ending, JsonObject table, FileAnswer answer)
     {
         if (!ending.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-            return FileReading.Failed($"A table is read without AI only from a PDF (this file: {ending}).",
-                $"استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {ending}).");
+            return FileReading.Failed(
+                $"A table is read without AI only from a PDF (this file: {ending}).", $"استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {ending}).");
         var heading = table["heading"]!;
         var found = PdfTableReader.Read(path,
             new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])));

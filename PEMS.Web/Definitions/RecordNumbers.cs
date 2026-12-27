@@ -314,8 +314,8 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
                     into[0], id);
             if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? RefusalTexts.NotSetUp);
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
-                return ActionOutcome.Refused(Msg($"The number '{number}' is longer than its field allows.",
-                    $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
+                return ActionOutcome.Refused(Msg(
+                    $"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
             var changes = into.ToDictionary(n => n, _ => (object?)number, StringComparer.Ordinal);
             var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id, number };
             await RecordAudit.UpdateAsync(db, type,

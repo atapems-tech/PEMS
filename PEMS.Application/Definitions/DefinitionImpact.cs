@@ -121,8 +121,8 @@ public static class DefinitionCompatibility
             if (!before.TryGetValue(slug, out var old))
             {
                 if (adopt is not null && !mapped && !IsTrue(adopt["write"]))
-                    yield return new("warning", $"/fields/{slug}", $"'{slug}' gets a column of its own in a table this model only reads, so nothing fills it.",
-                        $"«{slug}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند.");
+                    yield return new("warning", $"/fields/{slug}", $"'{slug}' gets a column of its own in a table this model only reads, "
+                        + "so nothing fills it.", $"«{slug}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند.");
                 continue;
             }
             var (was, type) = (old["type"]?.ToString() ?? "", now["type"]?.ToString() ?? "");
@@ -133,13 +133,13 @@ public static class DefinitionCompatibility
                 : ($"The type of '{slug}' changes from {was} to {type}.", $"نوع «{slug}» از {was} به {type} تغییر می‌کند.");
             var (then, thenFa) = change?["values"]?.ToString() switch
             {
-                "convert" => ("Every value that fits is taken over. A value that does not fit leaves the field empty; it stays in the old column and comes "
-                    + "back when the change is undone.",
-                    "هر مقداری که جا شود منتقل می‌شود. مقداری که جا نشود فیلد را خالی می‌گذارد؛ در ستون پیشین می‌ماند و با برگرداندنِ تغییر بازمی‌گردد."),
-                "empty" => ("The field starts empty in every record; the old values stay in the old column.",
-                    "فیلد در همه رکوردها خالی شروع می‌کند؛ مقدارهای پیشین در ستون پیشین می‌مانند."),
-                _ => ("The database keeps the old column until the model says what becomes of the values (convert or empty).",
-                    "پایگاه داده ستون پیشین را نگه می‌دارد تا مدل بگوید با مقدارها چه شود (convert یا empty)."),
+                "convert" => ("Every value that fits is taken over. A value that does not fit leaves the field empty; it stays in the old column "
+                    + "and comes back when "
+                    + "the change is undone.", "مقداری که جا شود منتقل می‌شود. وگرنه فیلد خالی می‌شود؛ مقدار در ستون پیشین می‌ماند و با برگرداندن بازمی‌گردد."),
+                "empty" => ("The field starts empty in every record; "
+                    + "the old values stay in the old column.", "فیلد در همه رکوردها خالی شروع می‌کند؛ مقدارهای پیشین در ستون پیشین می‌مانند."),
+                _ => ("The database keeps the old column until the model says what "
+                    + "becomes of the values (convert or empty).", "پایگاه داده ستون پیشین را نگه می‌دارد تا مدل بگوید با مقدارها چه شود (convert یا empty)."),
             };
             yield return new("warning", $"/fields/{slug}/type", $"{en} {then}", $"{fa} {thenFa}");
         }

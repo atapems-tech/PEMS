@@ -70,8 +70,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var textRows = StagedImportTextRows.Spec.From(p);   // a profile that finds its rows in the text of a PDF
         if (textRows is not null && ext != StagedImportTextRows.Extension) return Refused("Choose a PDF file.", "یک فایل PDF انتخاب کنید.");
         if (textRows is null && ext is not (".xlsx" or ".xlsm" or ".csv"))
-            return Refused("Only .xlsx, .xlsm or .csv files are accepted for staged import.",
-                "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
+            return Refused(
+                "Only .xlsx, .xlsm or .csv files are accepted for staged import.", "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
         var kind = textRows is not null ? UploadProfile.Pdf : ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
         var check = await guard.CheckAsync(kind, file.FileName, file.ContentType, file.Length, file.Open, ct);
         if (!check.Ok) return Refused("The uploaded file failed security validation.", "فایل بارگذاری‌شده در بررسی امنیتی رد شد.");

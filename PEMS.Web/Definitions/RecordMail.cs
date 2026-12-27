@@ -206,8 +206,8 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
             $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};",
             parameters, ["id"], ct);
         if (rows.Count > MaxRows)
-            return ActionOutcome.Refused(Msg($"This step would send more than {MaxRows} messages; it is refused.",
-                $"این گام بیش از {MaxRows} پیام می‌فرستاد؛ پذیرفته نشد."));
+            return ActionOutcome.Refused(Msg(
+                $"This step would send more than {MaxRows} messages; it is refused.", $"این گام بیش از {MaxRows} پیام می‌فرستاد؛ پذیرفته نشد."));
 
         var carried = RecordMailSpec.Carried(p);
         var key = type.Key;

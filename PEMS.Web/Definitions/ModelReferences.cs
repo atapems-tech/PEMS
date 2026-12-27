@@ -33,8 +33,8 @@ public static class ModelReferences
         if (!isReference)
         {
             if (field["targets"] is not null)
-                errors.Add(new(at + "/targets", "not-applicable", "Def_Err_Type",
-                    "targets belongs to a reference field. | targets متعلق به فیلد ارجاع چندگانه است."));
+                errors.Add(new(at + "/targets", "not-applicable",
+                    "Def_Err_Type", "targets belongs to a reference field. | targets متعلق به فیلد ارجاع چندگانه است."));
             return;
         }
         if (field["targets"] is not JsonArray targets || targets.Count is 0 or > MaxTargets)
@@ -46,8 +46,8 @@ public static class ModelReferences
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < targets.Count; i++)
             if (Str(targets[i]) is not { } target || !IsTarget(target) || !seen.Add(target))
-                errors.Add(new($"{at}/targets/{i}", "unknown-target", "Def_Err_Type",
-                    "A target is a model (module.model), named once. | مقصد یک مدل است و یک بار نام برده می‌شود."));
+                errors.Add(new($"{at}/targets/{i}", "unknown-target",
+                    "Def_Err_Type", "A target is a model (module.model), named once. | مقصد یک مدل است و یک بار نام برده می‌شود."));
     }
 
     /// <summary>The targets of a valid reference field node.</summary>

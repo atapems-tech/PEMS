@@ -119,10 +119,9 @@ public static class ModelSql
 
     /// <summary>The login may not alter an adopted table: what it means and what an administrator does.</summary>
     public static string NoAlterRight(string table)
-        => $"the database login may not alter {table}, so a new field has no column yet: the model works on without it, it reads empty and takes no value. "
-            + $"GRANT ALTER ON {table} TO [login-user]; the next start adds it."
-            + $" | کاربر پایگاه داده اجازه تغییر {table} را ندارد، پس فیلد تازه هنوز ستونی ندارد: مدل بدون آن کار می‌کند، فیلد خالی خوانده می‌شود و مقداری "
-            + $"نمی‌گیرد. دستور GRANT ALTER ON {table} TO [login-user] را اجرا کنید؛ شروع بعدی آن را می‌افزاید.";
+        => Both($"the database login may not alter {table}, so a new field has no column yet: the model works on without it, it reads empty and takes "
+            + $"no value. GRANT ALTER ON {table} TO [login-user]; the next "
+            + $"start adds it.", $"کاربر پایگاه داده اجازه تغییر {table} را ندارد؛ فیلد تازه خالی می‌ماند تا GRANT ALTER ON {table} TO [login-user] اجرا شود.");
 
     /// <summary>The indexes of the table @p0 and the columns each covers.</summary>
     public const string IndexColumns = "SELECT i.name, c.name FROM sys.indexes i INNER JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = "

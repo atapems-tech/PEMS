@@ -157,8 +157,8 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Is("Discarded")) return ActionOutcome.Refused(Msg("A discarded batch cannot be committed.", "دسته‌ی لغوشده قابل ثبت نهایی نیست."));
         if (batch.Is("Committed"))
-            return Done(Msg($"This batch was already committed ({batch.Committed} rows). No duplicates were created.",
-                $"این دسته قبلاً ثبت نهایی شده است ({batch.Committed} ردیف)؛ ردیف تکراری ایجاد نشد."),
+            return Done(Msg($"This batch was already committed ({batch.Committed} rows). "
+                + "No duplicates were created.", $"این دسته قبلاً ثبت نهایی شده است ({batch.Committed} ردیف)؛ ردیف تکراری ایجاد نشد."),
                 p, new() { ["id"] = Text(batchId), ["committed"] = "0", ["skipped"] = "0" });
 
         var selection = StagedImportCommit.Options.From(batch.Parameters).Partial ? StagedImportCommit.Selection.From(invocation.Values) : null;
@@ -204,11 +204,11 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
             Msg("You do not have permission to discard this import.", "اجازه‌ی لغو این ایمپورت را ندارید."), ct, StagedImportStageAction.BatchRecordType);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Is("Committed"))
-            return ActionOutcome.Refused(Msg("A committed batch is immutable and cannot be discarded.",
-                "دسته‌ی ثبت‌نهایی‌شده تغییرناپذیر است و قابل لغو نیست."));
+            return ActionOutcome.Refused(Msg(
+                "A committed batch is immutable and cannot be discarded.", "دسته‌ی ثبت‌نهایی‌شده تغییرناپذیر است و قابل لغو نیست."));
         if (batch.Is(StagedImportCommit.InReview))
-            return ActionOutcome.Refused(Msg("Some rows of this batch are committed, so it cannot be discarded. Reject the rows that are left.",
-                "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."));
+            return ActionOutcome.Refused(Msg("Some rows of this batch are committed, so it cannot be discarded. "
+                + "Reject the rows that are left.", "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."));
 
         await CloseAsync(scope.ServiceProvider, batchId, "Discarded", invocation.UserName, ct);
         return Done(Msg("Import batch discarded.", "دسته‌ی ایمپورت لغو شد."), p, new() { ["id"] = Text(batchId) });
@@ -233,8 +233,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
         if (StagedImportCommit.Selection.From(invocation.Values) is not { } selection)
             return ActionOutcome.Refused(Msg("Choose the rows to reject.", "ردیف‌هایی را که رد می‌شوند انتخاب کنید."));
         if (selection.Ids.Count > MaxRows)
-            return ActionOutcome.Refused(Msg($"Choose at most {MaxRows} rows, or reject by status.",
-                $"حداکثر {MaxRows} ردیف انتخاب کنید یا بر اساس وضعیت رد کنید."));
+            return ActionOutcome.Refused(Msg(
+                $"Choose at most {MaxRows} rows, or reject by status.", $"حداکثر {MaxRows} ردیف انتخاب کنید یا بر اساس وضعیت رد کنید."));
 
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
@@ -242,8 +242,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
             StagedImportStageAction.RowRecordType);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Status is "Committed" or "Discarded")
-            return ActionOutcome.Refused(Msg("Rows of a committed or discarded batch cannot be rejected.",
-                "ردیف‌های دسته‌ی ثبت‌نهایی‌شده یا لغوشده قابل رد نیستند."));
+            return ActionOutcome.Refused(Msg(
+                "Rows of a committed or discarded batch cannot be rejected.", "ردیف‌های دسته‌ی ثبت‌نهایی‌شده یا لغوشده قابل رد نیستند."));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var byId = selection.Ids.Count > 0;

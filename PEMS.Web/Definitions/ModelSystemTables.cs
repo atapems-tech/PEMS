@@ -11,8 +11,8 @@ public static class ModelSystemTables
 {
     public const string Property = "system";
 
-    private static readonly TranslatableText Refusal = Msg("These records are kept by the system; they can only be read.",
-        "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند.");
+    private static readonly TranslatableText Refusal = Msg(
+        "These records are kept by the system; they can only be read.", "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند.");
 
     /// <summary>Whether a model payload is kept by the engine.</summary>
     public static bool IsSystem(JsonObject? root) => On(root?[Property]);
@@ -22,8 +22,8 @@ public static class ModelSystemTables
     {
         var on = errors.ExpectFlag(root[Property], "/" + Property, Both("system is true or false.", "system مقدار true یا false است."));
         if (on && (root[ModelRights.Property] is not null || ModelSingletons.IsSingleton(root)))
-            errors.Overlap("/" + Property, Both("A system model has no user writes: no rights and no singleton.",
-                "مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."));
+            errors.Overlap("/" + Property, Both(
+                "A system model has no user writes: no rights and no singleton.", "مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."));
     }
 
     /// <summary>The refusal of a record action (create, update, delete, toggle) on a system model; null for any other.</summary>

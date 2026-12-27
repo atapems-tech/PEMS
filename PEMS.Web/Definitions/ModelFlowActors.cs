@@ -28,8 +28,8 @@ public static partial class ModelFlowActors
 
     /// <summary>The actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
     public static TranslatableText NotACandidate { get;
-        } = Msg("You do not have the role needed to act on the current stage of this workflow, or you have already acted.",
-        "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
+        } = Msg("You do not have the role needed to act on the current stage of this workflow, "
+        + "or you have already acted.", "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
 
     /// <summary>The most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
     public const int MaxSkips = 100;
@@ -66,8 +66,8 @@ public static partial class ModelFlowActors
 
     /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
-        Msg("Separation of duties: the workflow initiator cannot act on its approval stages.",
-            "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند.");
+        Msg("Separation of duties: "
+            + "the workflow initiator cannot act on its approval stages.", "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند.");
 
     /// <summary>
     /// The explicit rule: true (refused) when <paramref name="forbidInitiator"/> is set, the actor has an employee and it is the initiator's. No initiator

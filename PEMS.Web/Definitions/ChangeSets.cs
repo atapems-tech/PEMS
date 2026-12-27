@@ -22,10 +22,10 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
     ILogger<ChangeSetService> log, IConfiguration? configuration = null) : IDefinitionSetPublisher
 {
     private static readonly ChangeSetOutcome Missing = ChangeSetOutcome.Refused("The change set does not exist.", "بستهٔ تغییر وجود ندارد.");
-    private static readonly ChangeSetOutcome Nothing = ChangeSetOutcome.Refused("The change set holds no draft: there is nothing to publish.",
-        "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست.");
-    private static readonly ChangeSetOutcome Moved = ChangeSetOutcome.Refused("The change set was changed by someone else meanwhile; open it again.",
-        "بسته در این فاصله به دست کس دیگری تغییر کرد؛ دوباره بازش کنید.");
+    private static readonly ChangeSetOutcome Nothing = ChangeSetOutcome.Refused(
+        "The change set holds no draft: there is nothing to publish.", "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست.");
+    private static readonly ChangeSetOutcome Moved = ChangeSetOutcome.Refused(
+        "The change set was changed by someone else meanwhile; open it again.", "بسته در این فاصله به دست کس دیگری تغییر کرد؛ دوباره بازش کنید.");
 
     // ------------------------------------------------------------------ send and send back
 
@@ -39,8 +39,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         if (check.Drafts.Count == 0) return Nothing;
         if (check.Blocked) return BlockedBy(check);
         return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open], ChangeSetStatus.Ready, actor, ct)
-            ? ChangeSetOutcome.Done("The change set is ready to publish and waits in the administrators' queue.",
-                "بسته آمادهٔ انتشار است و در صف مدیران منتظر است.")
+            ? ChangeSetOutcome.Done(
+                "The change set is ready to publish and waits in the administrators' queue.", "بسته آمادهٔ انتشار است و در صف مدیران منتظر است.")
             : Moved;
     }
 
@@ -239,8 +239,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogError(ex, "Change set {Id}: the transaction failed and was rolled back.", id);
-            failure = ChangeSetOutcome.Refused("Nothing was changed: the program had an error; its details are in the log.",
-                "هیچ چیز تغییر نکرد: در برنامه خطایی رخ داد؛ جزئیات در گزارش برنامه است.");
+            failure = ChangeSetOutcome.Refused("Nothing was changed: "
+                + "the program had an error; its details are in the log.", "هیچ چیز تغییر نکرد: در برنامه خطایی رخ داد؛ جزئیات در گزارش برنامه است.");
         }
         finally
         {
@@ -282,13 +282,13 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         "add-column" => new("Adds a column (empty for the rows there are).", "ستونی می‌افزاید (برای ردیف‌های موجود خالی)."),
         "add-index" => new("Adds an index.", "نمایه‌ای می‌افزاید."),
         "widen-column" => new("Widens a column; no value is lost.", "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود."),
-        "drop-index" => new("Takes an index off a column whose type changes; it is made again on the new column.",
-            "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."),
+        "drop-index" => new("Takes an index off a column whose type changes; "
+            + "it is made again on the new column.", "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."),
         "rename-column" => new("Keeps the old column with all its values under an archive name.", "ستون پیشین را با همه مقدارهایش با نام بایگانی نگه می‌دارد."),
-        "add-default" => new("Gives an old column that must have a value a default, so new rows can be saved.",
-            "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."),
-        "fill-column" => new("Fills the new column with the values that fit the new type; the others stay in the old column.",
-            "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."),
+        "add-default" => new("Gives an old column that must have a value a default, "
+            + "so new rows can be saved.", "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."),
+        "fill-column" => new("Fills the new column with the values that fit the new type; "
+            + "the others stay in the old column.", "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."),
         _ => new(change, change),
     };
 

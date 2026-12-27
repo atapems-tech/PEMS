@@ -17,8 +17,8 @@ public static partial class RecordWrites
         // and the status row of a flow with rows
         var rowMoved = Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow)
             && !Equals(RecordLookups.Id(newRow), RecordLookups.Id(current.GetValueOrDefault(rowField)));
-        return moved || rowMoved ? ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.",
-            "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند.")) : null;
+        return moved || rowMoved ? ActionOutcome.Refused(Msg(
+            "The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند.")) : null;
     }
 
     /// <summary>
@@ -110,8 +110,8 @@ public static partial class RecordWrites
     }
 
     private static readonly TranslatableText NoColumnYet =
-        Msg("This field cannot be saved yet: its column is not in the database. Ask the administrator.",
-            "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
+        Msg("This field cannot be saved yet: "
+            + "its column is not in the database. Ask the administrator.", "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
 
     /// <summary>Works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the
     /// form).</summary>

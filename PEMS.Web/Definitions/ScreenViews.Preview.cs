@@ -54,8 +54,8 @@ public static partial class ScreenViews
     // ---- the preview of a record's file with its comment pins
 
     /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
-    public static readonly TranslatableText PinOffPreview = Msg("A pin is placed only on the previewed file of the record.",
-        "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
+    public static readonly TranslatableText PinOffPreview = Msg(
+        "A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
 
     /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
     public static readonly TranslatableText PinNotAllowed = Msg("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");

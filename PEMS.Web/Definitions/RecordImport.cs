@@ -248,8 +248,9 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                 Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
         string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
         var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
-        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, {skipped} skipped.{problems}",
-            $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"), null,
+        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, "
+            + $"{skipped} skipped.{problems}", $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"),
+            null,
             new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged),
                 ["skipped"] = Count(skipped) });
     }

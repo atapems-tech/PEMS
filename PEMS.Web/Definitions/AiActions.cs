@@ -128,8 +128,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         if (result.Answer is { } answer) return answer;
         return result.Unreachable
             ? (Text(p["failure"], culture)
-                ?? (fa ? "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. جزئیات فنی: {detail}"
-                : "The AI engine is currently unreachable. Technical detail: {detail}")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
+                ?? (fa ? "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. جزئیات فنی: {detail}" : "The AI engine is "
+                    + "currently unreachable. Technical detail: {detail}")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
             : Text(p["noAnswer"], culture)
                 ?? (fa ? "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید." : "No response was received from the AI engine. Please try again.");
     }
@@ -143,7 +143,7 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
             return ActionOutcome.Refused(questionField, p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                ?? Msg("Write a question.", "سؤال خود را بنویسید."));
+                ?? TranslatableText.Of(("en", "Write a question."), ("fa", "سؤال خود را بنویسید.")));
         var maxQuestion = WholeNumber(p["maxQuestion"]) ?? DefaultMaxQuestion;
         if (question.Length > maxQuestion)
             return ActionOutcome.Refused(questionField, Msg($"The question has at most {maxQuestion} characters.", $"سؤال حداکثر {maxQuestion} نویسه دارد."));

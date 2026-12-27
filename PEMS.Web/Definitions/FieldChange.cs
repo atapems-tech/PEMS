@@ -51,8 +51,8 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
         if (root[Property] is not { } node) return;
         const string at = "/" + Property;
         if (node is not JsonObject entries)
-            { errors.Add(new(at, "wrong-type", "Def_Err_Type", "changed maps a field to { from, values }.", "changed هر فیلد را به ‎{ from, values }‎ نگاشت "
-                + "می‌کند.")); return; }
+            { errors.Add(new(at, "wrong-type", "Def_Err_Type", 
+                "changed maps a field to { from, values }.", "changed هر فیلد را به ‎{ from, values }‎ نگاشت می‌کند.")); return; }
         var columns = (root["adopt"] as JsonObject)?["columns"] as JsonObject;
         foreach (var (field, value) in entries)
         {
@@ -66,20 +66,20 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
             KindChecks.UnknownProperties(entry, here, Allowed, errors);
             if (Str(entry["values"]) is not (ConvertValues or EmptyValues))
                 errors.Add(new(here + "/values", "required", "Def_Err_Required",
-                    "values is convert (what fits the new type is taken over) or empty (the field starts empty).",
-                    "values یا convert است (آنچه در نوع تازه جا می‌شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)."));
+                    "values is convert (what fits the new type is taken over) or "
+                    + "empty (the field starts empty).", "values یا convert است (آنچه در نوع تازه جا می‌شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)."));
             var change = Parse(entry);
             if (entry["type"] is { } type && !(Str(type) is { } named && ModelDefinitionKind.Types.Contains(named)))
-                errors.Add(new(here + "/type", "wrong-type", "Def_Err_Type", "type is the old type of the field, one of the field types.",
-                    "type نوعِ پیشینِ فیلد است، یکی از نوع‌های فیلد."));
+                errors.Add(new(here + "/type", "wrong-type", "Def_Err_Type",
+                    "type is the old type of the field, one of the field types.", "type نوعِ پیشینِ فیلد است، یکی از نوع‌های فیلد."));
             if ((entry["from"] is null || change.Column is not null) && !(root["adopt"] is JsonObject && IsColumn(change.Column)))
                 errors.Add(new(here + "/from", "wrong-type", "Def_Err_Type",
-                    "from is the old type of the field, or its old entry of adopt.columns when the model adopts a table.",
-                    "from نوعِ پیشینِ فیلد است، یا نگاشتِ پیشینِ آن در adopt.columns اگر مدل جدولی را می‌پذیرد."));
+                    "from is the old type of the field, or its old entry of adopt.columns "
+                    + "when the model adopts a table.", "from نوعِ پیشینِ فیلد است، یا نگاشتِ پیشینِ آن در adopt.columns اگر مدل جدولی را می‌پذیرد."));
             if (columns?.ContainsKey(field) == true)
                 errors.Add(new(here, "overlap", "Def_Err_Type",
-                    $"'{field}' still names its old column in adopt.columns; take that entry away, so the field gets a column of its new type.",
-                    $"«{field}» هنوز ستونِ پیشینش را در adopt.columns نام می‌برد؛ آن را بردارید تا فیلد ستونی از نوعِ تازه بگیرد."));
+                    $"'{field}' still names its old column in adopt.columns; take that entry away, so the field gets a column "
+                    + "of its new type.", $"«{field}» هنوز ستونِ پیشینش را در adopt.columns نام می‌برد؛ آن را بردارید تا فیلد ستونی از نوعِ تازه بگیرد."));
         }
     }
 

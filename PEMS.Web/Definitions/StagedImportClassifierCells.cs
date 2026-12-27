@@ -31,8 +31,8 @@ public static partial class StagedImportClassifier
             {
                 var shown = label(field.Name);
                 if (lenient.Contains(field.Name))
-                    messages.Say(shown.Path, "invalid", Levels.Warning, $"{shown.En}: invalid value '{text}'; the field is left empty.",
-                        $"{shown.Fa}: مقدار «{text}» معتبر نیست؛ این فیلد خالی می‌ماند.");
+                    messages.Say(shown.Path, "invalid", Levels.Warning,
+                        $"{shown.En}: invalid value '{text}'; the field is left empty.", $"{shown.Fa}: مقدار «{text}» معتبر نیست؛ این فیلد خالی می‌ماند.");
                 else messages.Say(shown.Path, "invalid", Levels.Error, $"{shown.En}: invalid value '{text}'", $"{shown.Fa}: مقدار «{text}» معتبر نیست");
             }
         }
@@ -70,13 +70,13 @@ public static partial class StagedImportClassifier
             if (hits is null) return;
             if (hits.Count == 1) Values[spec.Field] = hits[0].Id;
             else if (hits.Count > 1)
-                Fail(Outcomes.Ambiguous, spec, "ambiguous", $"{shown.En}: '{text}' matches more than one row.",
-                    $"{shown.Fa}: «{text}» با بیش از یک ردیف جور است.");
+                Fail(Outcomes.Ambiguous, spec, "ambiguous",
+                    $"{shown.En}: '{text}' matches more than one row.", $"{shown.Fa}: «{text}» با بیش از یک ردیف جور است.");
             else if (TakeFirst(spec, rows) || spec.Ignore) return;   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Create) Creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
             else if (spec.Soft)
-                messages.Say(spec.Field, "not-found", Levels.Warning, $"{shown.En}: '{text}' was not found; the field is left empty.",
-                    $"{shown.Fa}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند.");
+                messages.Say(spec.Field, "not-found", Levels.Warning,
+                    $"{shown.En}: '{text}' was not found; the field is left empty.", $"{shown.Fa}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند.");
             else Fail(Outcomes.Unresolved, spec, "not-found", $"{shown.En}: '{text}' was not found.", $"{shown.Fa}: «{text}» پیدا نشد.");
         }
 

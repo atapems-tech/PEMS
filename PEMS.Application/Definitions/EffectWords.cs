@@ -39,6 +39,6 @@ public sealed class EffectWords(JsonObject? model, string? culture)
     };
 
     private string Told(JsonObject effect)
-        => effect["roles"] is JsonArray { Count: > 0 } roles ? string.Join(Say(", ", "، "), roles.Select(Word).OfType<string>())
-            : Say("the people it names", "کسانی که نام برده است");
+        => effect["roles"] is JsonArray { Count: > 0 } roles
+            ? string.Join(Say(", ", "، "), roles.Select(Word).OfType<string>()) : Say("the people it names", "کسانی که نام برده است");
 }

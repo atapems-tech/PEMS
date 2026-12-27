@@ -175,8 +175,8 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             services.GetRequiredService<ILogger<FileAnalysisProvider>>().LogError(ex, "A stored file could not be read.");
-            return FileReading.Failed("The file could not be read; the administrator finds the reason in the log.",
-                "فایل خوانده نشد؛ مدیر سیستم دلیل آن را در گزارش برنامه می‌بیند.");
+            return FileReading.Failed("The file could not be read; "
+                + "the administrator finds the reason in the log.", "فایل خوانده نشد؛ مدیر سیستم دلیل آن را در گزارش برنامه می‌بیند.");
         }
         finally { File.Delete(copy); }
     }

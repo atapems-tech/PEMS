@@ -84,8 +84,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
             var parts = path.Split('.');
             var lookup = Named(fields, parts[0]);
             if (Str(lookup?["type"]) != "lookup")   // {field:x.id} on any lookup
-                errors.UnknownField(at, Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).",
-                    $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."));
+                errors.UnknownField(at, Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: "
+                    + "any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."));
         }
     }
 
@@ -173,8 +173,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         var toModel = Str(field["type"]) == "lookup";
         if (!toModel || node is not JsonObject { Count: > 0 } filter)
         {
-            errors.WrongType(at, Both("filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.",
-                "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."));
+            errors.WrongType(at, Both("filter is for a lookup field to a model: "
+                + "{ target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."));
             return;
         }
         if (filter.Count > MaxFilters)

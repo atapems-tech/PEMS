@@ -166,8 +166,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var count = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct);
         var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;
         if (!RowsInBatches.Asked(p) && top.Length == 0 && count > most)
-            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.",
-                $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
+            return ActionOutcome.Refused(Msg($"This step would change {count} records, "
+                + $"more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct))
             .Select(r => RecordDb.IdOf(r)).ToList();
         var changed = 0;

@@ -74,8 +74,8 @@ public sealed class DefinitionOwnership
         throw new InvalidOperationException(
             $"Definitions:Ownership sets {list} to files: reading definitions from files is for Development only; this environment reads them from the "
                 + $"database. Remove Definitions__Ownership__{{kind}}=files. "
-            + $"| تنظیم Definitions:Ownership نوع‌های {list} را از فایل می‌خواند: خواندن تعریف‌ها از فایل فقط در محیط توسعه مجاز است و این محیط آن‌ها را از "
-                + $"پایگاه داده می‌خواند. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
+           
+            + $"| خواندن تعریف‌ها ({list}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
     }
 }
 

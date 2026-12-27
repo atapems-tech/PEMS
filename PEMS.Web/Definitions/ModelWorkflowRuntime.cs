@@ -302,8 +302,8 @@ public static partial class ModelFlows
     }
 
     /// <summary>The message of a write whose step of the flow was left out (<see cref="FlowAsk.SkipUnavailable"/>).</summary>
-    private static readonly TranslatableText StaysOpen = Msg("Saved. The workflow task stays open: its action is not available to you.",
-        "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست.");
+    private static readonly TranslatableText StaysOpen = Msg(
+        "Saved. The workflow task stays open: its action is not available to you.", "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست.");
 
     /// <summary>The outcome of a step: the record and the status it is in now.</summary>
     private static ActionOutcome DoneAt(int id, string? status)

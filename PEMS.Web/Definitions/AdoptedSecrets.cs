@@ -18,8 +18,8 @@ public static class AdoptedSecrets
     {
         if (model is null || ModelAdoption.Parse(adopt) is not { } parsed || Of(parsed, catalog, model) is not { Count: > 0 } found) return;
         var names = string.Join(", ", found);
-        errors.Add(new("/adopt", "secret-column", "Def_Err_Type", $"A model cannot adopt a secret column: {names}.",
-            $"مدل نمی‌تواند ستونِ محرمانه را بپذیرد: {names}."));
+        errors.Add(new("/adopt", "secret-column", "Def_Err_Type",
+            $"A model cannot adopt a secret column: {names}.", $"مدل نمی‌تواند ستونِ محرمانه را بپذیرد: {names}."));
     }
 
     /// <summary>The secret columns an adoption names, as <c>table.column</c>.</summary>

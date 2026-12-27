@@ -17,8 +17,8 @@ public static class RecordTrees
     public const int MaxDepth = 50;
     public const int DefaultDepth = 10;
 
-    private static readonly TranslatableText Cycle = Msg("This choice makes a loop: the chosen parent sits under this record.",
-        "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است.");
+    private static readonly TranslatableText Cycle = Msg("This choice makes a loop: "
+        + "the chosen parent sits under this record.", "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است.");
 
     private static readonly TranslatableText Itself = Msg("A record cannot be its own parent.", "یک رکورد نمی‌تواند والد خودش باشد.");
 

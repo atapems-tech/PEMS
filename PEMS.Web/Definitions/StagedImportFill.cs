@@ -99,8 +99,8 @@ public static class StagedImportFill
             if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
-            catch (ExpressionException ex) { return Msg($"The value of '{name}' could not be worked out: {ex.Message}",
-                $"مقدار «{name}» به دست نیامد: {ex.Message}"); }
+            catch (ExpressionException ex) { return Msg(
+                $"The value of '{name}' could not be worked out: {ex.Message}", $"مقدار «{name}» به دست نیامد: {ex.Message}"); }
             var text = result switch
             {
                 null => null,

@@ -58,8 +58,8 @@ public sealed partial class ModelDefinitionKind
             Both("images is true or false, on a field of format html.", "images مقدار true یا false است، روی فیلد با format html."));
         errors.Expect(f[ConvertedKeys.FormerOptions], former => f["choices"] is not null
             && RecordSql.TypeKey.IsMatch(Str(former) ?? ""), $"{at}/{ConvertedKeys.FormerOptions}",
-            Both("formerOptions is the key of the choice list the choices of this field replaced.",
-                "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند."));
+            Both("formerOptions is the "
+                + "key of the choice list the choices of this field replaced.", "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند."));
         errors.Expect(f["rank"], _ => type == "decimal", at + "/rank",
             Both("rank belongs to a decimal field.", "rank متعلق به فیلد اعشاری است."));
         // tree (a bool on a lookup; the start check holds it to the model itself) and its maxDepth (2 to 50, with tree only)
@@ -67,24 +67,24 @@ public sealed partial class ModelDefinitionKind
             Both("tree is true or false, on a lookup of the model to itself.", "tree مقدار true یا false است، روی فیلد ارجاعیِ مدل به خودش."));
         if (f["maxDepth"] is { } maxDepth && !(On(f["tree"]) && WholeNumber(maxDepth) is >= RecordTrees.MinDepth and <= RecordTrees.MaxDepth))
             errors.Add(new(at + "/maxDepth", "out-of-range", "Def_Err_Range",
-                Both($"maxDepth is a whole number from {RecordTrees.MinDepth} to {RecordTrees.MaxDepth}, with tree.",
-                $"maxDepth عددی صحیح از {RecordTrees.MinDepth} تا {RecordTrees.MaxDepth} است، همراه tree.")));
+                Both($"maxDepth is a whole number from {RecordTrees.MinDepth} to {RecordTrees.MaxDepth}, "
+                + "with tree.", $"maxDepth عددی صحیح از {RecordTrees.MinDepth} تا {RecordTrees.MaxDepth} است، همراه tree.")));
         // requireActive, a bool on a lookup to a model (the target row must exist and be active when the value is set or changed)
         errors.Expect(f["requireActive"], active => toModel && IsYesNo(active), at + "/requireActive",
             Both("requireActive is true or false, on a lookup to a model.", "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل."));
         errors.Expect(f["mustExist"], rule => toModel && IsMustExist(rule), at + "/mustExist",
-            Both("mustExist is { where, message } on a lookup: the row must exist (and hold the where values) when the value is set or changed; message is the "
-                + "refusal in fa and en.", "mustExist به شکل { where, message } روی فیلد ارجاعی است: ردیف باید وجود داشته باشد (و مقادیر where را داشته باشد)؛ "
-                + "message متن رد به فارسی و انگلیسی است."));
+            Both("mustExist is { where, message } on a lookup: the row must exist (and hold the where values) when the value is set or changed; "
+                    + "message is the refusal in fa "
+                    + "and en.", "mustExist = { where, message } روی فیلد ارجاعی: ردیف (با مقادیر where) باید باشد؛ message متن رد به فارسی و انگلیسی است."));
         errors.Expect(f["targetLabel"], label => toModel && RecordLookups.IsLabel(Str(label)), at + "/targetLabel",
-            Both("targetLabel is a field of the model a lookup points to, or a template of its fields such as \"{first-name} {last-name}\".",
-                "targetLabel فیلدی از مدلی است که فیلد ارجاعی به آن اشاره می‌کند، یا الگویی از فیلدهای آن مانند \"{first-name} {last-name}\"."));
+            Both("targetLabel is a field of the model a lookup points to, "
+                    + "or a template of "
+                    + "its fields such as \"{first-name} {last-name}\".", "targetLabel فیلدی از مدل مقصد است، یا الگویی مانند \"{first-name} {last-name}\"."));
         // the Persian twin of a text field: another text field of the model, shown to a Persian reader when it is not empty
         errors.Expect(f["twin"], twin => type == "text" && Str(twin) != slug && IsSlug(twin)
             && Named(fields, Str(twin), IsTextWithoutTwin) is not null, at + "/twin",
-            Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is "
-                + "not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (که خودش twin ندارد)، روی فیلد متنی: خواننده فارسی‌زبان آن را می‌بیند اگر خالی "
-                + "نباشد."));
+            Both("twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it "
+                    + "when it is not empty.", "twin نامک فیلد متنی دیگری از همین مدل است (بدون twin خودش): خواننده فارسی آن را می‌بیند اگر خالی نباشد."));
     }
 
     /// <summary>The first field of the model with this slug that also <paramref name="fits"/>; null when there is none.</summary>
@@ -146,8 +146,8 @@ public sealed partial class ModelDefinitionKind
     {
         // a choice field may take its choices from a value list whose rows an administrator edits, as a record type's
         errors.Expect(f["list"], list => type == "choice" && f["choices"] is null && Str(list) is { Length: > 0 and <= 80 }, at + "/list",
-            Both("list is the key of a value list, for a choice field without its own choices.",
-                "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش."));
+            Both("list is the key of a value list, "
+                + "for a choice field without its own choices.", "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش."));
         if (f["choices"] is not { } node) return;
         // the choices of a text field are offered, not enforced
         // and those of a number (a level from 1 to 5), each with the number the row holds as its value
@@ -176,8 +176,8 @@ public sealed partial class ModelDefinitionKind
     {
         var word = Str(node);
         if (node is not null && (word is not { Length: <= 100 } || mapped))
-            errors.WrongType(at, Both("value is the text the table keeps, at most 100 characters, on a field without a map of values.",
-                "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values."));
+            errors.WrongType(at, Both("value is the text the table keeps, at most 100 characters, "
+                + "on a field without a map of values.", "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values."));
         else if (type is "number" or "decimal" && !decimal.TryParse(word, NumberStyles.Number, CultureInfo.InvariantCulture, out _))
             errors.WrongType(at, Both("A choice of a number field has the number as its value.", "گزینهٔ یک فیلد عددی، عدد را در value دارد."));
         else if ((word ?? slug) is { } kept && !taken.Add(kept))

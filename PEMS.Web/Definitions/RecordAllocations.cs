@@ -42,18 +42,18 @@ public static partial class RecordAllocations
     private static readonly IReadOnlyDictionary<string, (string En, string Fa)> DefaultTexts = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
     {
         ["short"] = ("There is not enough free quantity for line {line}.", "مقدار آزاد کافی برای ردیف {line} وجود ندارد."),
-        ["ambiguous"] = ("Several balance rows fit line {line} (rows {ids}); merge them first.",
-            "چند ردیف موجودی با ردیف {line} جور است (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید."),
+        ["ambiguous"] = ("Several balance rows fit line {line} (rows {ids}); "
+            + "merge them first.", "چند ردیف موجودی با ردیف {line} جور است (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید."),
         ["noBalance"] = ("The balance row of line {line} was not found.", "ردیف موجودی ردیف {line} یافت نشد."),
         ["insufficient"] = ("The balance of line {line} does not cover {quantity}.", "موجودی ردیف {line} برای {quantity} کافی نیست."),
         ["negative"] = ("The quantity of line {line} cannot be negative.", "مقدار ردیف {line} نمی‌تواند منفی باشد."),
-        ["overHeld"] = ("The quantity of line {line} ({quantity}) is more than what is held for it ({held}).",
-            "مقدار ردیف {line} ({quantity}) از مقدار نگه‌داشته‌شده ({held}) بیشتر است."),
+        ["overHeld"] = ("The quantity of line "
+            + "{line} ({quantity}) is more than what is held for it ({held}).", "مقدار ردیف {line} ({quantity}) از مقدار نگه‌داشته‌شده ({held}) بیشتر است."),
         ["overCap"] = ("Line {line} cannot go beyond {cap}.", "ردیف {line} نمی‌تواند از {cap} بیشتر شود."),
         ["nothing"] = ("There is nothing to take.", "مقداری برای برداشت وجود ندارد."),
         ["notLine"] = ("Line {line} does not belong to this record.", "ردیف {line} به این رکورد تعلق ندارد."),
-        ["orphan"] = ("An older allocation of {item} cannot be given to one line; correct or release it first.",
-            "یک تخصیص قدیمی {item} به یک ردیف یکتا قابل انتساب نیست؛ ابتدا آن را اصلاح یا آزاد کنید."),
+        ["orphan"] = ("An older allocation of {item} cannot be given to one line; "
+            + "correct or release it first.", "یک تخصیص قدیمی {item} به یک ردیف یکتا قابل انتساب نیست؛ ابتدا آن را اصلاح یا آزاد کنید."),
     };
 
     public static bool IsKind(string? kind) => kind is not null && Kinds.Contains(kind);

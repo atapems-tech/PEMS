@@ -230,8 +230,8 @@ public static partial class StagedImportClassifier
             var row = first.Row.ToString(CultureInfo.InvariantCulture);
             if (_run.ConflictOn.Any(f => Conflicts(f, first.Line, first.Groups, line, _children)))
             {
-                _messages.Say(null, "contradiction", Levels.Error, $"Row {row} of the file has the same key with other data.",
-                    $"ردیف {row} فایل همین کلید را با داده‌ی دیگری دارد.");
+                _messages.Say(null, "contradiction", Levels.Error,
+                    $"Row {row} of the file has the same key with other data.", $"ردیف {row} فایل همین کلید را با داده‌ی دیگری دارد.");
                 return Outcomes.Contradiction;
             }
             _messages.Say(null, "duplicate-in-file", InFileLevel, $"This row repeats row {row} of the file.", $"این ردیف تکرار ردیف {row} فایل است.");
@@ -252,16 +252,16 @@ public static partial class StagedImportClassifier
             {
                 case Modes.Skip:
                     if (Different(old).Count == 0) return Outcomes.Existing;
-                    _messages.Say(null, "conflict", Levels.Warning, "The record already exists with other data.",
-                        "این رکورد از قبل با داده‌ی دیگری وجود دارد.");
+                    _messages.Say(null, "conflict", Levels.Warning,
+                        "The record already exists with other data.", "این رکورد از قبل با داده‌ی دیگری وجود دارد.");
                     return Outcomes.Conflict;
                 case Modes.Confirm:
                     var changes = Different(old);
                     if (changes.Count == 0) return Outcomes.NoChange;
                     _changes = changes;
                     if (StagedImportConfirm.Fills(changes.Keys, old)) return Outcomes.Update;   // nothing is overwritten
-                    _messages.Say(null, "already-assigned", Levels.Warning, "The record already has another value; set replace to change it.",
-                        "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید.");
+                    _messages.Say(null, "already-assigned", Levels.Warning,
+                        "The record already has another value; set replace to change it.", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید.");
                     return Outcomes.AlreadyAssigned;
                 case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
                     return Outcomes.Update;
@@ -274,8 +274,8 @@ public static partial class StagedImportClassifier
                     _changes = updated;
                     return Outcomes.Update;
                 default:
-                    _messages.Say(null, "duplicate-existing", Levels.Warning, "A record with this key already exists.",
-                        "رکوردی با همین کلید از قبل وجود دارد.");
+                    _messages.Say(null, "duplicate-existing", Levels.Warning,
+                        "A record with this key already exists.", "رکوردی با همین کلید از قبل وجود دارد.");
                     return Outcomes.DuplicateExisting;
             }
         }

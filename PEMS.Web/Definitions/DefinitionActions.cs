@@ -41,8 +41,8 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         if (Str(root["permission"]) is not { } permission || permission.LastIndexOf('.') is not (> 0 and var dot)
             || await access.CanOpenAsync("action", key, permission, roles, ct)) return ActionOutcome.NotPermitted;
         var (module, right) = (permission[..dot], permission[(dot + 1)..]);
-        return ActionOutcome.Refused(Msg($"Your role does not have the right «{right}» of the module «{module}».",
-            $"نقش کاربر اجازه‌ی «{right}» روی ماژول «{module}» را ندارد."));
+        return ActionOutcome.Refused(Msg(
+            $"Your role does not have the right «{right}» of the module «{module}».", $"نقش کاربر اجازه‌ی «{right}» روی ماژول «{module}» را ندارد."));
     }
 
     /// <summary>

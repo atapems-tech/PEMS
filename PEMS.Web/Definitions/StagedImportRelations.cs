@@ -87,8 +87,11 @@ public static class StagedImportRelations
                 var seen = new HashSet<string>(StringComparer.Ordinal) { own };
                 for (var at = next.GetValueOrDefault(own); at is not null; at = next.GetValueOrDefault(at))
                     if (!seen.Add(at))
-                        { Add($"The chain of '{EntityJson.Show(row.Values.GetValueOrDefault(code))}' contains a cycle.",
-                            $"زنجیره‌ی «{EntityJson.Show(row.Values.GetValueOrDefault(code))}» دور دارد."); break; }
+                        {
+                        var start = EntityJson.Show(row.Values.GetValueOrDefault(code));
+                        Add($"The chain of '{start}' contains a cycle.", $"زنجیره‌ی «{start}» دور دارد.");
+                        break;
+                    }
             }
         }
         return errors;

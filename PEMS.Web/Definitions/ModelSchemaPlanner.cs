@@ -88,10 +88,9 @@ public static class ModelSchemaPlanner
                         changes.Add(new SchemaChange("widen-column", model.Module, model.Slug, $"{model.Table}.[{model.ColumnOf(field.Slug)}]",
                             ModelSql.WidenColumn(model, field)));
                     else
-                        problems.Add(InstallNote.Kept($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; narrowing or "
-                            + "changing a type waits until storage.changed says what becomes of the values, the column is kept."
-                            + $" | {where}: ستون «{field.Slug}» از نوع {declared} است و مدل {field.SqlType} می‌گوید؛ کوچک‌کردن یا تغییر نوع تا وقتی "
-                            + "storage.changed سرنوشت مقدارها را نگوید انجام نمی‌شود و ستون می‌ماند."));
+                        problems.Add(InstallNote.Kept(Both($"{where}: the column '{field.Slug}' is {declared}, the model says {field.SqlType}; "
+                            + "narrowing or changing a type waits until storage.changed says what becomes of the values, "
+                            + "the column is kept.", $"ستون «{field.Slug}» {declared} است و مدل {field.SqlType} می‌گوید؛ تا storage.changed نگوید می‌ماند.")));
                 }
             }
         }

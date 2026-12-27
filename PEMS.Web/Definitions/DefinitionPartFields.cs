@@ -115,7 +115,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
     ];
 
     private static readonly TranslatableText EntryName = Msg("Name of the new part", "نام بخش تازه");
-    private static readonly TranslatableText EntryHelp = Msg("The name it is known by here, for example a field, an address or a key.",
-        "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید.");
+    private static readonly TranslatableText EntryHelp = Msg(
+        "The name it is known by here, for example a field, an address or a key.", "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید.");
     private static readonly TranslatableText OwnValue = Msg("Value", "مقدار");
 }

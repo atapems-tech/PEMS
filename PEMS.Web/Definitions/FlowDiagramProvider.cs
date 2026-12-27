@@ -51,8 +51,8 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         {
             ["key"] = slug, ["label"] = view.TextOf(status["title"])
                 ?? slug, ["tone"] = FlowPicture.ToneOf(status, begins), ["first"] = begins, ["final"] = ends, ["muted"] = retired,
-            ["note"] = retired ? view.Say("no longer used", "دیگر به کار نمی‌رود") : begins ? view.Say("records start here", "رکوردها از اینجا آغاز می‌شوند")
-                : ends ? view.Say("end", "پایان") : null,
+            ["note"] = retired ? view.Say("no longer used", "دیگر به کار نمی‌رود") : begins
+                ? view.Say("records start here", "رکوردها از اینجا آغاز می‌شوند") : ends ? view.Say("end", "پایان") : null,
             ["url"] = view.Address(addresses.GetValueOrDefault("boxUrl"), ("slug", slug)), ["addUrl"] = retired ? null
                 : view.Address(addresses.GetValueOrDefault("addUrl"), ("slug", slug)),
             ["problem"] = view.ProblemAt("/statuses/" + at),

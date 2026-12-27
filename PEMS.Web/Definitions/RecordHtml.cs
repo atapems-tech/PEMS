@@ -99,8 +99,8 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     public static readonly TranslatableText NoPicture = Msg("Choose a picture.", "یک تصویر انتخاب کنید.");
 
     /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
-    public static readonly TranslatableText NotAPicture = Msg("This file is not a picture that can be shown in the text.",
-        "این فایل تصویری نیست که در متن نشان داده شود.");
+    public static readonly TranslatableText NotAPicture = Msg(
+        "This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
 
     /// <summary>The user holds neither the create nor the edit permission of the model.</summary>
     public static readonly TranslatableText NotAllowed = Msg("You may not add pictures to this record.", "اجازه‌ی افزودن تصویر به این رکورد را ندارید.");

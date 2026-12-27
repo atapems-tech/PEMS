@@ -12,7 +12,7 @@ namespace PEMS.Web.Definitions;
 
 // service operations. A page whose actions go through a service with business rules (status sync, segregation of duties, numbering, notifications) must keep
 // those rules, so it cannot be an entity write. Instead the existing service method is exposed to definitions, as it is, by an attribute on its interface
-// method ([PemsOperation("WorkRequest.Submit", "WorkRequest.View")]): the catalog below finds every such method at start-up, and ONE generic handler
+// method (PemsOperationAttribute, with the name and the permission): the catalog below finds every such method at start-up, and ONE generic handler
 // (operation.invoke) runs it for an action definition. No adapter and no handler per operation: the service stays the only place of its rules, the definition
 // says which operation a button runs and where its arguments come from, and the code checks the operation's permission, not the definition.
 

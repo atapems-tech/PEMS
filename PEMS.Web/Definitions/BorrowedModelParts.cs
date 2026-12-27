@@ -62,14 +62,14 @@ public static partial class BorrowedModelParts
         if (payload[AccessOf] is { } owner
             && (Str(owner) is not { } key || key == own || !Near(key) || models(key) is not { } other || other[AccessOf] is not null))
             yield return new("/" + AccessOf, "unknown-model", "Def_Err_Type",
-                Both("access.of is the key of another model of the module that says its access itself.",
-                    "access.of کلید مدل دیگری از همین ماژول است که دسترسی‌اش را خودش می‌گوید."));
+                Both("access.of is the key of "
+                    + "another model of the module that says its access itself.", "access.of کلید مدل دیگری از همین ماژول است که دسترسی‌اش را خودش می‌گوید."));
         var fields = FieldsOf(payload).ToList();
         for (var i = 0; i < fields.Count; i++)
             if (Str(fields[i][Choices]) is { } named && ChoicesOf(ModelOf(named) is { } model && Near(model) ? models(model) : null, named) is null)
                 yield return new($"/{Fields}/{i}/{Choices}", "unknown-field", "Def_Err_Type",
-                    Both($"'{named}' is not a field of the module with choices of its own (module.model.field).",
-                        $"«{named}» فیلدی از همین ماژول با گزینه‌های خودش نیست (module.model.field)."));
+                    Both($"'{named}' is not a field of the module "
+                        + "with choices of its own (module.model.field).", $"«{named}» فیلدی از همین ماژول با گزینه‌های خودش نیست (module.model.field)."));
     }
 
     private static IEnumerable<JsonObject> FieldsOf(JsonObject payload) => Objects(payload[Fields]);

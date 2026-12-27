@@ -41,8 +41,8 @@ public sealed record SlugCheck(string Slug, bool Available, string? Suggestion, 
     public (string Fa, string En) Message => Problem switch
     {
         SlugProblem.Empty => ("نام انگلیسی را بنویسید؛ شناسه از آن ساخته می‌شود.", "Type the English name; the slug is made from it."),
-        SlugProblem.Format => ("شناسه فقط حرف کوچک انگلیسی، رقم و خط تیره دارد، با حرف شروع می‌شود و حداکثر ۶۰ نویسه است.",
-            "A slug has only lowercase letters, digits and dashes, starts with a letter and has at most 60 characters."),
+        SlugProblem.Format => ("شناسه فقط حرف کوچک انگلیسی، رقم و خط تیره دارد، با حرف شروع می‌شود و حداکثر ۶۰ نویسه است.", "A slug has only "
+            + "lowercase letters, digits and dashes, starts with a letter and has at most 60 characters."),
         SlugProblem.Reserved => ("این شناسه رزرو شده است.", "This slug is reserved."),
         SlugProblem.Taken => ("این شناسه را مورد دیگری در همین سطح دارد.", "Another item at the same level has this slug."),
         SlugProblem.OnePerModel => ("این مدل گردش‌کار دارد؛ هر مدل فقط یک گردش‌کار دارد.", "This model already has a workflow; a model has one workflow."),

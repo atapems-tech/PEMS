@@ -72,8 +72,8 @@ public sealed partial class ChangeSetService
         if (summary.PublishedVersion != item.Version)
             return (null, ChangeSetText.Of("changeSet.versionMoved", item.Reference, summary.PublishedVersion?.ToString() ?? "-", item.Version));
         if (summary.HasDraft)
-            return (null, new($"{item.Reference} has an open draft; publish or discard it first.",
-                $"{item.Reference} پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
+            return (null, new($"{item.Reference} has an open draft; "
+                + "publish or discard it first.", $"{item.Reference} پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
         var previous = detail.Value.Versions.Where(v => v.Number < item.Version && v.PublishedAtUtc is not null)
             .OrderByDescending(v => v.PublishedAtUtc).ThenByDescending(v => v.Number).Select(v => (int?)v.Number).FirstOrDefault();
         return (new(item, defId, summary.Revision, previous), null);
@@ -85,8 +85,8 @@ public sealed partial class ChangeSetService
         var (item, defId, revision, previous) = step;
         if (previous is not { } back)
             return await ChangeSetTables.UnpublishAsync(db, cache, item.Kind, item.Key, actor, ct) ? null
-                : ChangeSetOutcome.Refused($"{item.Reference} could not be taken out of the published set.",
-                    $"{item.Reference} از تعریف‌های منتشرشده بیرون برده نشد.");
+                : ChangeSetOutcome.Refused(
+                    $"{item.Reference} could not be taken out of the published set.", $"{item.Reference} از تعریف‌های منتشرشده بیرون برده نشد.");
         if (item.Kind == SlugKinds.Model) return await UndoModelAsync(item, defId, revision, back, actor, note, ct);
         return Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
     }

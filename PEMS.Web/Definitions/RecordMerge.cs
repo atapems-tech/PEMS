@@ -176,8 +176,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 if (target.Field(slug) is not { } field) return ActionOutcome.NotSetUp;
                 object? result;
                 try { result = Evaluate(expression, allowed, context); }
-                catch (ExpressionException) { return ActionOutcome.Refused(Msg($"The value of '{slug}' could not be worked out.",
-                    $"مقدار «{slug}» قابل محاسبه نبود.")); }
+                catch (ExpressionException) { return ActionOutcome.Refused(Msg(
+                    $"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود.")); }
                 var text = result is System.Collections.IEnumerable and not string ? RecordSets.TextOf(result) : RecordPosting.Text(result);
                 if (cut && field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
                 var value = RecordValues.Convert(field, text, invocation.UserName);
@@ -261,8 +261,8 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 "DECLARE @r int; EXEC @r = sp_getapplock @Resource = @p0, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @p1; SELECT @r;",
                 [resource.Length > 255 ? resource[..255] : resource, LockTimeoutMs], ct);
             if (granted is not int and not long || Convert.ToInt32(granted, CultureInfo.InvariantCulture) < 0)
-                return ActionOutcome.Refused(Msg("Another user is doing the same; try again shortly.",
-                    "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."));
+                return ActionOutcome.Refused(Msg(
+                    "Another user is doing the same; try again shortly.", "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."));
 
             var sets = new RecordSets(services, db, (IReadOnlyDictionary<string, object?>)head["posted"]!, (IReadOnlyDictionary<string, object?>)head["user"]!,
                 _now, permissions);

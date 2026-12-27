@@ -15,8 +15,8 @@ public static class RecordLinkTargets
 {
     private const int Chunk = 500;
 
-    private static readonly TranslatableText Unknown = Msg("One of the chosen items does not exist or is inactive.",
-        "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است.");
+    private static readonly TranslatableText Unknown = Msg(
+        "One of the chosen items does not exist or is inactive.", "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است.");
 
     /// <summary>The link list of a field of an adopted model that names its target; null for every other field.</summary>
     public static AdoptedLinks? Of(RecordType type, string? field)
