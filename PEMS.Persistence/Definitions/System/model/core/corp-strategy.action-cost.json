@@ -39,6 +39,13 @@
           "lookups": { "actionName": "action.title", "costTypeName": "cost-type.title" },
           "as": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-action-cost-grid": {
+        "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
+        "table": "def:related-table",
+        "columns": [{ "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" } }, "amount"],
+        "width": 160,
+        "args": { "id": "corp-strategy-action-action-cost" }
       }
     },
     "form": {

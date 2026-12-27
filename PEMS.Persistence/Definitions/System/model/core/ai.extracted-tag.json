@@ -54,6 +54,34 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+    },
+    "list": {
+      "ai-extraction-tags": {
+        "title": { "en": "AI extracted tags", "fa": "تگ‌های استخراج‌شده" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 360 },
+        "columns": [
+          { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 180 },
+          { "key": "tagType", "header": { "en": "Type", "fa": "نوع" } },
+          "area",
+          { "key": "service", "width": null },
+          { "key": "description", "width": 240, "header": null },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+        ],
+        "width": 120,
+        "buttons": [
+          { "key": "approve", "url": "/f/ai-tag-approve?extractedTagId={id}&attachmentId={raw.attachmentId}", "showWhen": "row.status == 'Draft'", "method": null },
+          {
+            "key": "reject",
+            "url": "/a/ai-tag-reject",
+            "confirm": { "en": "Reject this tag?", "fa": "این تگ رد شود؟" },
+            "showWhen": "row.status == 'Draft'",
+            "method": "post"
+          }
+        ],
+        "buttonsWidth": 220,
+        "args": { "id": "ai-tags", "idField": "extractedTagId" }
+      }
     }
   }
 }

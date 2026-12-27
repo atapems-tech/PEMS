@@ -31,6 +31,12 @@
           "lookups": { "kriCode": "kri.code" },
           "as": { "kriId": "kri", "isActive": "is-active" }
         }
+      },
+      "erm-kri-value-grid": {
+        "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
+        "table": "def:related-table",
+        "columns": ["period", "value", "verified"],
+        "args": { "id": "erm-kri-kri-value" }
       }
     },
     "form": {

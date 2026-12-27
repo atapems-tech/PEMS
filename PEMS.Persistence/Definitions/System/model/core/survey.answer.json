@@ -89,7 +89,30 @@
       ]
     },
     "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
-    "list": { "survey.answer.list": { "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" }, "buttons": ["edit"], "sort": "item-order" } },
+    "list": {
+      "survey.answer.list": {
+        "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" },
+        "buttons": ["edit"],
+        "sort": "item-order",
+        "columns": [
+          "response",
+          "campaign",
+          "questionnaire",
+          "question",
+          "item-order",
+          "group-name",
+          "group-name-fa",
+          "kind",
+          "scale-max",
+          "weight",
+          "respondent",
+          "rating",
+          "pct",
+          "weighted-score",
+          "answered-weight"
+        ]
+      }
+    },
     "form": {
       "survey.answer.form": {
         "title": { "fa": "پاسخ به پرسش", "en": "Answer a question" },
@@ -121,6 +144,8 @@
         "filterable": ["response"]
       },
       "survey.answer.results-by-campaign": {
+        "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
+        "description": null,
         "permission": "survey.answer.read",
         "measures": [
           { "name": "answers", "fn": "count" },
@@ -130,13 +155,13 @@
           { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
           { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
         ],
-        "title": { "fa": "نتایج نظرسنجی به تفکیک دوره (روند)", "en": "Survey results by campaign (trend)" },
-        "description": null,
         "groupBy": "campaign",
         "lookups": { "campaignName": "campaign.title" },
         "filterable": ["questionnaire"]
       },
       "survey.answer.results-by-group": {
+        "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
+        "description": null,
         "permission": "survey.answer.read",
         "measures": [
           { "name": "answers", "fn": "count" },
@@ -146,8 +171,6 @@
           { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
           { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
         ],
-        "title": { "fa": "نتایج نظرسنجی به تفکیک گروه", "en": "Survey results by group" },
-        "description": null,
         "groupBy": ["group-name", "group-name-fa"],
         "filterable": ["campaign"]
       },
@@ -161,6 +184,8 @@
         "filterable": ["campaign"]
       },
       "survey.answer.results-overall": {
+        "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
+        "description": null,
         "permission": "survey.answer.read",
         "measures": [
           { "name": "answers", "fn": "count" },
@@ -170,8 +195,6 @@
           { "name": "sumWeight", "fn": "sum", "field": "answered-weight" },
           { "name": "weightedPct", "fn": "ratio", "of": "sumWeighted", "by": "sumWeight" }
         ],
-        "title": { "fa": "نتیجه‌ی کلی نظرسنجی", "en": "Survey results overall" },
-        "description": null,
         "filterable": ["campaign"]
       }
     },

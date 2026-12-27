@@ -10,6 +10,14 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "chat-message" },
+    "menu": {
+      "in": "sec.ai",
+      "order": 40,
+      "key": "ai.chat",
+      "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفت‌وگوی مهندسی" },
+      "icon": "bi-chat-dots",
+      "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "ChatMessages", "key": "ChatMessageId" },
@@ -256,24 +264,140 @@
         ]
       }
     },
-    "sources": {
-      "chat-history-grid": {
-        "title": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
-        "fields": ["id", "role", "content", "created-at"],
-        "where": { "owner": "$userId" },
-        "sort": ["id"],
-        "computed": [{ "name": "createdDate", "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')" }]
+    "views": {
+      "chat-assistant": {
+        "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفتگوی مهندسی" },
+        "layout": "detail-page",
+        "description": { "en": "Ask about the real data of the system (page definition)", "fa": "پرسش درباره داده‌های واقعی سیستم (تعریف صفحه)" },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "blocks": [
+                {
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Answers from the real data of the system (documents, statuses, projects, MRs ...). Example: how many documents are waiting for approval?",
+                    "fa": "بر اساس داده‌ی واقعی سیستم (مدارک، وضعیت‌ها، پروژه‌ها، MR ها و ...) پاسخ می‌دهد. مثال: چند مدرک در انتظار تایید داریم؟"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "chat",
+              "component": "chat-panel",
+              "settings": { "height": 520 },
+              "inputs": { "id": "chat", "historySource": "chat-history-grid", "askAction": "chat-ask", "clearAction": "chat-clear" }
+            }
+          ]
+        },
+        "reads": {
+          "chat-history-grid": {
+            "title": { "en": "Chat history", "fa": "تاریخچه گفتگو" },
+            "fields": ["id", "role", "content", "created-at"],
+            "where": { "owner": "$userId" },
+            "sort": ["id"],
+            "computed": [{ "name": "createdDate", "expression": "replace(left(text(row['created-at']), 16), 'T', ' ')" }]
+          }
+        },
+        "actions": {
+          "chat-clear": {
+            "title": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
+            "success": { "en": "The chat was cleared.", "fa": "گفتگو پاک شد." },
+            "redirect": "/p/chat-assistant",
+            "handler": "record.update-where",
+            "where": { "owner": "$userId" },
+            "delete": true,
+            "maxRows": 5000
+          }
+        }
       }
     },
-    "actions": {
-      "chat-clear": {
-        "title": { "en": "Clear the chat", "fa": "پاک کردن گفتگو" },
-        "success": { "en": "The chat was cleared.", "fa": "گفتگو پاک شد." },
-        "redirect": "/p/chat-assistant",
-        "handler": "record.update-where",
-        "where": { "owner": "$userId" },
-        "delete": true,
-        "maxRows": 5000
+    "sources": {
+      "relationship-context": {
+        "title": {
+          "en": "The start point a text names and what is linked to it, for an answer about it",
+          "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
+        },
+        "permission": "Relationship.View",
+        "parameters": {
+          "source": "relationship-head",
+          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+          "maxRows": 50000,
+          "stages": [
+            {
+              "union": {
+                "source": "relationship-documents",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "documents": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-vendor-documents",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "vendorDocuments": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-equipment",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "equipment": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-vendors",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "vendors": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-contracts",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "contracts": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-purchase-orders",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "orders": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-mrs",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "requisitions": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-quotations",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "quotations": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "union": {
+                "source": "relationship-work-orders",
+                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
+                "columns": { "workOrders": "label", "subLabel": "subLabel" }
+              }
+            },
+            {
+              "compute": {
+                "list": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null)))))))))",
+                "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
+              }
+            },
+            { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
+          ],
+          "permission": "Relationship.View"
+        }
       }
     }
   }
