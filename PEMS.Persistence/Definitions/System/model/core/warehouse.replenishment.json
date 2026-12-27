@@ -128,15 +128,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "required": true,
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model"
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "slug": "warehouse", "type": "lookup", "required": true, "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "default": 1 },

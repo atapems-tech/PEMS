@@ -102,11 +102,7 @@
         "slug": "trigger-type",
         "type": "choice",
         "title": { "fa": "نوع محرک", "en": "Trigger type" },
-        "choices": [
-          { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
-          { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
-          { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
-        ],
+        "choices": [{ "use": "maintenance.trigger-types" }],
         "default": "Calendar"
       },
       { "slug": "interval-days", "type": "number", "title": { "fa": "بازه (روز)", "en": "Interval (days)" } },

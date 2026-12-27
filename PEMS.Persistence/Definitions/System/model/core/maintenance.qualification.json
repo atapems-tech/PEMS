@@ -108,11 +108,7 @@
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "field": "name", "maxLength": 100 },
-          { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
-          { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
-        ]
+        "fields": [{ "use": "maintenance.name-and-discipline-form" }]
       },
       "mmd-create-qualification": {
         "title": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },

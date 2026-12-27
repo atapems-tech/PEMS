@@ -56,13 +56,9 @@
       { "slug": "order-number", "title": { "fa": "شماره سفارش", "en": "Order number" }, "maxLength": 50, "numbering": "PRO-{yyyy}-{counter:ProductionOrder:{yyyy}:4}" },
       {
         "slug": "material",
-        "type": "lookup",
-        "title": { "fa": "متریال / محصول", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
+        "use": "production.material",
+        "title": { "fa": "متریال / محصول" },
+        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست." } }
       },
       {
         "slug": "product",
@@ -89,15 +85,7 @@
         "title": { "fa": "وضعیت پیش از تعلیق", "en": "Status before the hold" },
         "choices": [{ "slug": "released", "title": { "fa": "Release‌شده", "en": "Released" } }, { "slug": "in-progress", "title": { "fa": "در جریان", "en": "In progress" } }]
       },
-      {
-        "slug": "work-center",
-        "type": "lookup",
-        "target": "production.work-center",
-        "targetLabel": "code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "is-active": true } }
-      },
+      { "slug": "work-center", "use": "production.work-center" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       {
         "slug": "responsible",

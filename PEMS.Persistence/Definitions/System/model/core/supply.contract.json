@@ -96,11 +96,7 @@
         "slug": "criticality-class",
         "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" },
         "maxLength": 10,
-        "choices": [
-          { "slug": "a", "value": "A", "title": { "en": "A - critical", "fa": "A - بحرانی" } },
-          { "slug": "b", "value": "B", "title": { "en": "B - important", "fa": "B - مهم" } },
-          { "slug": "c", "value": "C", "title": { "en": "C - normal", "fa": "C - عادی" } }
-        ]
+        "choices": [{ "use": "assets.criticality-classes" }]
       },
       { "slug": "requires-inspection", "type": "bool", "title": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "default": false },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تاریخ تکمیل" } },

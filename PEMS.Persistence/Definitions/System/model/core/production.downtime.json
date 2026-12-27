@@ -22,15 +22,7 @@
     },
     "fields": [
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
-      {
-        "slug": "work-center",
-        "type": "lookup",
-        "target": "production.work-center",
-        "targetLabel": "code",
-        "required": true,
-        "labelWith": "model",
-        "mustExist": { "message": { "fa": "مرکز کاری انتخاب‌شده معتبر نیست.", "en": "The selected work center is not valid." }, "where": { "is-active": true } }
-      },
+      { "slug": "work-center", "use": "production.work-center" },
       {
         "slug": "equipment",
         "type": "lookup",

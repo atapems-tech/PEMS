@@ -262,11 +262,7 @@
       {
         "slug": "recommended-trigger-type",
         "title": { "fa": "نوع محرک پیشنهادی", "en": "Recommended trigger type" },
-        "choices": [
-          { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
-          { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
-          { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
-        ],
+        "choices": [{ "use": "maintenance.trigger-types" }],
         "default": "Calendar",
         "maxLength": 30
       },

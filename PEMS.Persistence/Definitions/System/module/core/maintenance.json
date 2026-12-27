@@ -37,6 +37,26 @@
         "save": { "redirect": "/p/maintenance-master-data", "handler": "record.toggle", "parameters": { "permission": "MaintenanceMasterData.Edit" } },
         "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
         "columns": 1
+      },
+      "trigger-types": [
+        { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
+        { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
+        { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
+      ],
+      "name-and-discipline-form": [
+        { "field": "name", "maxLength": 100 },
+        { "field": "discipline", "optionsFrom": "skills-discipline-id-options" },
+        { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "kind": "textArea", "maxLength": 500 }
+      ],
+      "fields-of-a-type": {
+        "Code": "read-write",
+        "Name": "read-write",
+        "NameFa": "read-write",
+        "Description": "read-write",
+        "IsSystemDefault": "read-write",
+        "IsActive": "read-write",
+        "DisplayOrder": "read",
+        "CreatedDate": "read-write"
       }
     },
     "permissions": {
@@ -82,30 +102,12 @@
             "MaintenanceType": {
               "key": "MaintenanceTypeId",
               "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "Description": "read-write",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read-write"
-              }
+              "fields": { "use": "fields-of-a-type" }
             },
             "MaintenanceStrategyType": {
               "key": "MaintenanceStrategyTypeId",
               "permissions": { "read": "MaintenanceMasterData.View", "create": "MaintenanceMasterData.Create", "edit": "MaintenanceMasterData.Edit" },
-              "fields": {
-                "Code": "read-write",
-                "Name": "read-write",
-                "NameFa": "read-write",
-                "Description": "read-write",
-                "IsSystemDefault": "read-write",
-                "IsActive": "read-write",
-                "DisplayOrder": "read",
-                "CreatedDate": "read-write"
-              },
+              "fields": { "use": "fields-of-a-type" },
               "grants": [{ "permission": "RCMFMEA.View", "fields": ["Name", "IsActive"] }]
             },
             "MaintenanceActivity": {

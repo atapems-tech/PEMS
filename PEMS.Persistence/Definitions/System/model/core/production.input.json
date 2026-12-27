@@ -22,16 +22,7 @@
     },
     "fields": [
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run", "required": true },
-      {
-        "slug": "material",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "متریال انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
-      },
+      { "slug": "material", "use": "production.material" },
       { "slug": "quantity", "type": "decimal", "required": true },
       { "slug": "source-batch", "type": "lookup", "title": { "fa": "بچ مبدأ", "en": "Source batch" }, "target": "production.batch" },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },

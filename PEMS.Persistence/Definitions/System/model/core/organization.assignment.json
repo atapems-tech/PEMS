@@ -60,15 +60,7 @@
     },
     "fields": [
       { "slug": "position", "type": "lookup", "target": "organization.position", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
-      },
+      { "slug": "employee", "use": "organization.employee" },
       { "slug": "start-date", "type": "datetime", "required": true, "default": "$now" },
       { "slug": "end-date", "type": "datetime" },
       { "slug": "is-primary", "type": "bool", "title": { "en": "Primary position", "fa": "سمت اصلی" } },

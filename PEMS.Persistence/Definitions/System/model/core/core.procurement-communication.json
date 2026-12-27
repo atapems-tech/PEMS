@@ -61,10 +61,7 @@
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
-      "gates": {
-        "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
+      "gates": { "use": "supply.communication-gates" }
     },
     "list": {
       "procurement-package-communications": {

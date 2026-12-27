@@ -20,15 +20,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "fa": "کارمند یافت نشد.", "en": "Employee not found." } }
-      },
+      { "slug": "employee", "use": "organization.employee" },
       {
         "slug": "rate-type",
         "type": "choice",

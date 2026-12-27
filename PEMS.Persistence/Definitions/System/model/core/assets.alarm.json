@@ -30,17 +30,7 @@
         ],
         "required": true
       },
-      {
-        "slug": "priority",
-        "type": "choice",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
-          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
-        ],
-        "required": true
-      },
+      { "slug": "priority", "type": "choice", "choices": [{ "use": "work.low-to-critical" }], "required": true },
       { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
       { "slug": "unit", "maxLength": 50 },
       { "slug": "description", "maxLength": 2000, "multiline": true },

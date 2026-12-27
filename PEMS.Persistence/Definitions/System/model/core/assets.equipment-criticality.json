@@ -25,23 +25,11 @@
       {
         "slug": "criticality-class",
         "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" },
-        "choices": [
-          { "slug": "a", "value": "A", "title": { "fa": "A - بحرانی", "en": "A - critical" } },
-          { "slug": "b", "value": "B", "title": { "fa": "B - مهم", "en": "B - important" } },
-          { "slug": "c", "value": "C", "title": { "fa": "C - عادی", "en": "C - normal" } }
-        ],
+        "choices": [{ "use": "assets.criticality-classes" }],
         "maxLength": 10,
         "required": true
       },
-      {
-        "slug": "risk-level",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
-        ],
-        "maxLength": 50
-      },
+      { "slug": "risk-level", "choices": [{ "use": "assets.risk-levels" }], "maxLength": 50 },
       { "slug": "safety-impact", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },
       { "slug": "production-impact", "title": { "en": "Production impact", "fa": "اثر تولید" }, "multiline": true, "maxLength": 4000 },
       { "slug": "environment-impact", "title": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "multiline": true, "maxLength": 4000 },

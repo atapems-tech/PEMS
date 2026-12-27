@@ -59,6 +59,58 @@
         "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
         "handler": "record.toggle",
         "parameters": { "permission": "InventoryMasterData.Edit" }
+      },
+      "material": {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": { "fa": "متریال", "en": "Material" },
+        "target": "supply.material-part",
+        "targetLabel": "{material-code} - {description}",
+        "labelWith": "model",
+        "required": true
+      },
+      "read-of-a-material": [
+        { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "JobPlan.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "Production.View", "fields": ["material-code", "description", "is-active"] },
+        { "permission": "StoreRequisition.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
+        { "permission": "MrsImport.View", "fields": ["material-code"] },
+        { "permission": "WorkOrder.View", "fields": ["material-code", "description", "is-stock-item", "is-active"] }
+      ],
+      "intake-of-an-order": {
+        "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number", "status": "status" }, "where": { "id": "param:id", "is-active": true } },
+        "needs": {
+          "model": "work.work-order-material",
+          "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
+          "by": { "field": "work-order", "set": "orders", "column": "id" },
+          "sort": ["id"]
+        },
+        "materials": {
+          "model": "warehouse.material-item",
+          "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+          "by": { "field": "id", "set": "needs", "column": "item" }
+        },
+        "units": { "model": "warehouse.unit", "fields": { "id": "id", "name": "name" } },
+        "linked": {
+          "model": "warehouse.store-requisition-line",
+          "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
+          "where": { "is-active": true },
+          "by": { "field": "work-order-material", "set": "needs", "column": "id" }
+        },
+        "requisitions": {
+          "model": "warehouse.store-requisition",
+          "fields": { "id": "id", "number": "requisition-number", "state": "state", "warehouse": "warehouse" },
+          "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
+          "by": { "field": "id", "set": "linked", "column": "requisition" }
+        },
+        "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
+        "supplies": { "use": "warehouse.supplies-of-intake" },
+        "intake": {
+          "model": "admin.workflow-task",
+          "fields": { "id": "id", "status": "status" },
+          "where": { "module": "warehouse", "model": "warehouse-intake", "record": "param:id", "status": { "notIn": ["completed", "cancelled"] }, "closed-at": { "null": true } },
+          "limit": 1
+        }
       }
     },
     "contents": {

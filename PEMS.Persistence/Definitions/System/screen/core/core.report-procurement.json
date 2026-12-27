@@ -7,16 +7,7 @@
   "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-procurement" },
-    "shared": {
-      "in-period": {
-        "package": {
-          "inRows": {
-            "model": "core.procurement-package",
-            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-          }
-        }
-      }
-    },
+    "shared": { "in-period": { "package": { "use": "supply.package-in-period" } } },
     "pages": {
       "report-procurement": {
         "parts": {

@@ -166,12 +166,7 @@
           "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : let.below-critical"
         },
         "slug": "risk-level",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
-          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
-        ],
+        "choices": [{ "use": "work.low-to-critical" }],
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : let.level) : values['risk-level']",
         "settings": "work.settings"

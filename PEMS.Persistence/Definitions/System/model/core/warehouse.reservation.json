@@ -32,15 +32,7 @@
       }
     },
     "fields": [
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "required": true,
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model"
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model" },
       { "scale": 3, "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار رزرو", "en": "Reserved quantity" }, "required": true },
       { "scale": 3, "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "default": 0 },

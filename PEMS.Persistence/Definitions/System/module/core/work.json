@@ -22,6 +22,12 @@
           "where": { "is-active": true },
           "everyRow": true
         }
+      ],
+      "low-to-critical": [
+        { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+        { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+        { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+        { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
       ]
     },
     "contents": {

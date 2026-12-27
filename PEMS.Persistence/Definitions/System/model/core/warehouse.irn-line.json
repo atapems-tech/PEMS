@@ -37,15 +37,7 @@
     },
     "fields": [
       { "slug": "irn", "type": "lookup", "title": { "fa": "رسید ورودی", "en": "Incoming receipt" }, "target": "warehouse.irn", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "scale": 3, "slug": "received-quantity", "type": "decimal", "title": { "fa": "مقدار دریافتی", "en": "Received quantity" }, "required": true },
       { "scale": 3, "slug": "accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته", "en": "Accepted" } },
       { "scale": 3, "slug": "rejected-quantity", "type": "decimal", "title": { "fa": "ردشده", "en": "Rejected" } },

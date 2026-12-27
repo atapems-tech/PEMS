@@ -167,20 +167,7 @@
           "parameters": {
             "permission": "ProcurementPackage.View",
             "groupBy": "vendor-name",
-            "where": {
-              "package": {
-                "inRows": {
-                  "model": "core.procurement-package",
-                  "where": {
-                    "is-active": true,
-                    "project": "param:projectId?",
-                    "discipline": "param:disciplineId?",
-                    "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                  }
-                }
-              },
-              "$expr": "!isEmpty(row['vendor-name'])"
-            },
+            "where": { "package": { "use": "supply.package-in-period" }, "$expr": "!isEmpty(row['vendor-name'])" },
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"],
             "limit": 10

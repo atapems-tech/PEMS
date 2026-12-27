@@ -256,15 +256,7 @@
           { "slug": "predictive", "value": "Predictive", "title": { "fa": "پیش‌بینانه", "en": "Predictive" } }
         ]
       },
-      {
-        "slug": "priority",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
-          { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
-          { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
-          { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
-        ]
-      },
+      { "slug": "priority", "choices": [{ "use": "work.low-to-critical" }] },
       {
         "slug": "status",
         "choices": [

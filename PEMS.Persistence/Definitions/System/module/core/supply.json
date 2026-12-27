@@ -36,6 +36,20 @@
         "inquiryDate": "inquiry-date",
         "quotedAmount": "quoted-amount",
         "status": "quotation-status"
+      },
+      "tender-gates": {
+        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      },
+      "communication-gates": {
+        "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      },
+      "package-in-period": {
+        "inRows": {
+          "model": "core.procurement-package",
+          "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
+        }
       }
     },
     "contents": {
