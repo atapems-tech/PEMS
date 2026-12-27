@@ -55,7 +55,15 @@
       },
       { "slug": "batch", "type": "lookup", "title": { "fa": "بچ", "en": "Batch" }, "target": "production.batch", "required": true },
       { "slug": "quantity", "type": "decimal", "required": true },
-      { "slug": "classification", "maxLength": 50, "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification" },
+      {
+        "slug": "classification",
+        "choices": [
+          { "slug": "primary", "value": "Primary", "title": { "en": "Primary", "fa": "اصلی" } },
+          { "slug": "by-product", "value": "ByProduct", "title": { "en": "By-product", "fa": "محصول فرعی" } }
+        ],
+        "maxLength": 50,
+        "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification"
+      },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       {
@@ -77,7 +85,7 @@
           "message": { "fa": "مقدار تولیدی باید بزرگ‌تر از صفر باشد.", "en": "The produced quantity must be greater than zero." }
         },
         {
-          "when": "values.classification != 'Primary' and values.classification != 'ByProduct'",
+          "when": "not (values.classification in choices['production.output.classification'])",
           "field": "classification",
           "message": { "fa": "دسته‌بندی خروجی نامعتبر است.", "en": "The output classification is not valid." }
         },

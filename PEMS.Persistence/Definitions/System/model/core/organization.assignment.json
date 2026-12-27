@@ -72,7 +72,17 @@
       { "slug": "start-date", "type": "datetime", "required": true, "default": "$now" },
       { "slug": "end-date", "type": "datetime" },
       { "slug": "is-primary", "type": "bool", "title": { "en": "Primary position", "fa": "سمت اصلی" } },
-      { "slug": "assignment-type", "title": { "en": "Kind", "fa": "نوع" }, "required": true, "maxLength": 20, "default": "Primary" },
+      {
+        "slug": "assignment-type",
+        "title": { "en": "Kind", "fa": "نوع" },
+        "choices": [
+          { "slug": "primary", "value": "Primary", "title": { "en": "Primary", "fa": "اصلی" } },
+          { "slug": "secondary", "value": "Secondary", "title": { "en": "Secondary", "fa": "فرعی" } }
+        ],
+        "required": true,
+        "maxLength": 20,
+        "default": "Primary"
+      },
       { "slug": "notes", "title": { "en": "Notes", "fa": "توضیحات" }, "maxLength": 500 }
     ],
     "access": {

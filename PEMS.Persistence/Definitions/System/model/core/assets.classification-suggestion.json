@@ -35,7 +35,12 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
       { "slug": "confidence", "maxLength": 20, "required": true },
-      { "slug": "source", "maxLength": 20, "required": true },
+      {
+        "slug": "source",
+        "choices": [{ "slug": "rule", "value": "RULE", "title": { "en": "Rule", "fa": "قاعده" } }, { "slug": "ai", "value": "AI", "title": { "en": "AI", "fa": "هوش مصنوعی" } }],
+        "maxLength": 20,
+        "required": true
+      },
       { "slug": "reason", "maxLength": 1000, "required": true },
       {
         "slug": "status",

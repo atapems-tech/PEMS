@@ -113,7 +113,19 @@
       { "slug": "po-number-raw", "title": { "en": "PO number (as imported)", "fa": "شماره PO (متن ورودی)" }, "maxLength": 200 },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "classification-confidence", "title": { "en": "Classification confidence", "fa": "اطمینان طبقه‌بندی" }, "maxLength": 20 },
-      { "slug": "classification-source", "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" }, "maxLength": 20 },
+      {
+        "slug": "classification-source",
+        "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" },
+        "choices": [
+          { "slug": "rule", "value": "RULE", "title": { "en": "Rule", "fa": "قاعده" } },
+          { "slug": "ai", "value": "AI", "title": { "en": "AI", "fa": "هوش مصنوعی" } },
+          { "slug": "manual", "value": "MANUAL", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "import", "value": "IMPORT", "title": { "en": "Import", "fa": "ورود از فایل" } },
+          { "slug": "oem", "value": "OEM", "title": { "en": "Manufacturer", "fa": "سازنده" } },
+          { "slug": "legacy", "value": "LEGACY", "title": { "en": "Legacy", "fa": "داده‌ی قدیمی" } }
+        ],
+        "maxLength": 20
+      },
       {
         "slug": "related-mr",
         "type": "lookup",

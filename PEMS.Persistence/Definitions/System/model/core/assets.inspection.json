@@ -68,11 +68,15 @@
       { "slug": "inspection-date", "type": "datetime", "title": { "fa": "تاریخ بازرسی", "en": "Inspection date" }, "required": true },
       { "slug": "inspector", "title": { "fa": "بازرس", "en": "Inspector" }, "maxLength": 200 },
       {
+        "slug": "result",
+        "choices": [
+          { "slug": "acceptable", "value": "Acceptable", "title": { "en": "Acceptable", "fa": "قابل قبول" } },
+          { "slug": "warning", "value": "Warning", "title": { "en": "Warning", "fa": "هشدار" } }
+        ],
         "let": {
           "below": "(not isEmpty(values['lower-limit'])) and values['measurement-value'] < values['lower-limit']",
           "above": "(not isEmpty(values['upper-limit'])) and values['measurement-value'] > values['upper-limit']"
         },
-        "slug": "result",
         "maxLength": 100,
         "formula": "((not isEmpty(values['measurement-value'])) and (let.below or let.above)) ? 'Warning' : 'Acceptable'"
       },
