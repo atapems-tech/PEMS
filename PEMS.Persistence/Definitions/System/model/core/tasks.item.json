@@ -495,7 +495,7 @@
         "buttons": [{ "key": "open", "url": "/p/task-details?id={id}" }],
         "buttonsWidth": 120,
         "args": {
-          "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}",
+          "url": "/d/task-all-work",
           "id": "task-all-work",
           "viewsKey": "task-all-work",
           "bulkActions": [
@@ -505,7 +505,8 @@
             { "key": "archive", "label": { "en": "Archive", "fa": "بایگانی" }, "formUrl": "/f/tm-all-bulk-archive?spaceKey={{params.spaceKey|url}}" }
           ],
           "texts": { "empty": { "en": "No tasks here.", "fa": "وظیفه‌ای وجود ندارد." } },
-          "bulkPosition": "bottom"
+          "bulkPosition": "bottom",
+          "filtered": true
         },
         "parts": {
           "content": [

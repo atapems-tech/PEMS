@@ -690,13 +690,14 @@
         "width": 110,
         "args": {
           "id": "eng-docs",
-          "url": "/d/eng-docs-list?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
-          "exportUrl": "/a/eng-docs-export?f.search={{params.search|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
+          "url": "/d/eng-docs-list?f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
+          "exportUrl": "/a/eng-docs-export?f.area=opt-contains:{{params.area|url}}&f.revisions=opt-gt:{{params.minRevisionCount|url}}",
           "pageSize": 50,
           "rowHeight": 44,
           "height": 560,
           "newUrl": "/f/eng-doc-create",
-          "newLabel": { "en": "New document", "fa": "مدرک جدید" }
+          "newLabel": { "en": "New document", "fa": "مدرک جدید" },
+          "filtered": ["search", "projectId", "disciplineId", "status"]
         },
         "parts": {
           "content": [
