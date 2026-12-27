@@ -738,3 +738,14 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EB6 | Improvement | A model that takes its access from another model did not say so in the designer | The access part has a link to that model | Model designer, Access |
 | EB7 | Improvement | The example in the box of a step was the English word "Approve" also for a Persian reader | It is "تایید" | Workflow designer, next status |
 | EB8 | Improvement | The description of twelve definition screens and sources repeated their title; that of the form "Grant a role" was English for a Persian reader | Each says what it shows, in both languages | Lists of definitions in the definition studio |
+
+## Pages of the platform (SCRUM-1473)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| PP1 | Limitation | The page "Performance Testing" described a test tool that is not installed | The page and its menu entry are gone, also in an installed database | Administration, System Monitoring |
+| PP2 | Limitation | An empty sample page for a privacy policy opened by its address | A new installation has no such page; an installed database keeps it, because somebody may have written a policy there | /p/privacy |
+| PP3 | Limitation | A page with the role assignments of one user opened by its address, the user was typed as a number | The page is gone; the same rows stand on the page of the user, tab Roles | User page |
+| PP4 | Improvement | The preview of the next numbers opened only by its address | The page Document numbering has a link to it | Administration, Document numbering |
+| PP5 | Improvement | The sign-in page said "Secure & Encrypted Connection (SSL)" also without one | The sentence stands there only on a secure connection | Sign-in page |
+| PP6 | Limitation | The menu entries "Contract Milestones" and "Claims" led to a page that said "Coming soon" | The two entries and the page are gone | Menu, Procurement & Supply Chain, Contracts |

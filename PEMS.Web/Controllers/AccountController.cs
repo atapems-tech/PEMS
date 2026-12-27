@@ -63,7 +63,11 @@ public class AccountController(
     private Task<ViewResult> SignInPage(IReadOnlyDictionary<string, string?> posted) => pages.ShowAsync(this, "sign-in", new CodePageData
     {
         Fields = posted,
-        Values = new Dictionary<string, string?> { ["here"] = Url.Action(nameof(Login), new { returnUrl = posted.GetValueOrDefault("ReturnUrl") }) }
+        Values = new Dictionary<string, string?>
+        {
+            ["here"] = Url.Action(nameof(Login), new { returnUrl = posted.GetValueOrDefault("ReturnUrl") }),
+            ["secure"] = Request.IsHttps ? "yes" : "no"   // the page says "secure connection" only on one
+        }
     });
 
     // one text for every reason, so nobody learns whether the name, the password or the account was the wrong part
