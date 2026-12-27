@@ -134,7 +134,7 @@
               "name": "computed",
               "fn": "expr",
               "settings": "corp-strategy.settings",
-              "expr": "settings['swot-alpha'] == null ? null : round((settings['swot-alpha'] / 100 * coalesce(measures.swotShare, 0) + (1 - settings['swot-alpha'] / 100) * coalesce(measures.unitShare, 0)) * 100, 2)"
+              "expr": "if(settings['swot-alpha'] == null, null, round((settings['swot-alpha'] / 100 * coalesce(measures.swotShare, 0) + (1 - settings['swot-alpha'] / 100) * coalesce(measures.unitShare, 0)) * 100, 2))"
             }
           ],
           "where": { "is-active": true },

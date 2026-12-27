@@ -182,7 +182,7 @@
                 "defaults": {},
                 "deny": [
                   {
-                    "when": "!hasPermission('Correspondence.Approve')",
+                    "when": "not hasPermission('Correspondence.Approve')",
                     "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
                   }
                 ],
@@ -192,7 +192,7 @@
             {
               "as": "changed",
               "handler": "record.update",
-              "when": "!isEmpty(values.id)",
+              "when": "not isEmpty(values.id)",
               "parameters": { "gate": "edit", "map": { "name": "name", "employeeIds": "employees", "partyIds": "parties" } }
             }
           ]

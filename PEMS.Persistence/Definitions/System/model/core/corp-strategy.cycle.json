@@ -64,34 +64,34 @@
         "slug": "ife",
         "type": "decimal",
         "title": { "fa": "امتیاز IFE", "en": "IFE score" },
-        "formula": "coalesce(values['internal-confirmations'], 0) > 0 ? round(values['internal-score'] / values['internal-confirmations'], 2) : null"
+        "formula": "if(coalesce(values['internal-confirmations'], 0) > 0, round(values['internal-score'] / values['internal-confirmations'], 2), null)"
       },
       {
         "precision": 5,
         "slug": "efe",
         "type": "decimal",
         "title": { "fa": "امتیاز EFE", "en": "EFE score" },
-        "formula": "coalesce(values['external-confirmations'], 0) > 0 ? round(values['external-score'] / values['external-confirmations'], 2) : null"
+        "formula": "if(coalesce(values['external-confirmations'], 0) > 0, round(values['external-score'] / values['external-confirmations'], 2), null)"
       },
       {
         "slug": "ie-column",
         "type": "number",
         "title": { "fa": "ستون IE (۱ قوی تا ۳ ضعیف)", "en": "IE column (1 strong to 3 weak)" },
-        "formula": "values.ife == null ? null : (values.ife >= settings['matrix-strong-from'] ? 1 : (values.ife >= settings['matrix-average-from'] ? 2 : 3))",
+        "formula": "if(values.ife == null, null, if(values.ife >= settings['matrix-strong-from'], 1, if(values.ife >= settings['matrix-average-from'], 2, 3)))",
         "settings": "corp-strategy.limits"
       },
       {
         "slug": "ie-row",
         "type": "number",
         "title": { "fa": "سطر IE (۱ زیاد تا ۳ کم)", "en": "IE row (1 high to 3 low)" },
-        "formula": "values.efe == null ? null : (values.efe >= settings['matrix-strong-from'] ? 1 : (values.efe >= settings['matrix-average-from'] ? 2 : 3))",
+        "formula": "if(values.efe == null, null, if(values.efe >= settings['matrix-strong-from'], 1, if(values.efe >= settings['matrix-average-from'], 2, 3)))",
         "settings": "corp-strategy.limits"
       },
       {
         "slug": "ie-cell",
         "type": "number",
         "title": { "fa": "خانه‌ی IE (۱ تا ۹)", "en": "IE cell (1 to 9)" },
-        "formula": "values['ie-row'] == null or values['ie-column'] == null ? null : (values['ie-row'] - 1) * 3 + values['ie-column']"
+        "formula": "if(values['ie-row'] == null or values['ie-column'] == null, null, (values['ie-row'] - 1) * 3 + values['ie-column'])"
       },
       {
         "slug": "zone",

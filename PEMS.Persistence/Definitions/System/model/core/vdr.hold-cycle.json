@@ -28,7 +28,7 @@
         "slug": "release-date",
         "type": "datetime",
         "title": { "fa": "تاریخ رفع", "en": "Released" },
-        "formula": "isEmpty(values['release-reason']) ? values['release-date'] : coalesce(values['release-date'], now())"
+        "formula": "if(isEmpty(values['release-reason']), values['release-date'], coalesce(values['release-date'], now()))"
       },
       { "slug": "release-by", "type": "lookup", "title": { "fa": "رفع‌کننده", "en": "Released by" }, "use": "tasks.person" },
       { "slug": "release-reason", "title": { "fa": "دلیل رفع", "en": "Release reason" }, "maxLength": 1000 },

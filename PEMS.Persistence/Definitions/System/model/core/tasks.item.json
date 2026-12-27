@@ -115,12 +115,12 @@
           { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
           {
             "name": "overdue",
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
           },
           { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
-          { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
+          { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
           { "name": "canTransition", "gate": "transition" },
-          { "name": "canMove", "expression": "row.canTransition == true && row['work-space'] == null" }
+          { "name": "canMove", "expression": "row.canTransition == true and row['work-space'] == null" }
         ],
         "as": {
           "key": "item-key",
@@ -146,7 +146,7 @@
         { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
         {
           "name": "overdue",
-          "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+          "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
         },
         { "name": "archived", "expression": "row['is-active'] != true" }
       ],
@@ -735,31 +735,31 @@
             { "name": "statusText", "expression": "coalesce(row.statusName, row.statusWord)" },
             {
               "name": "statusCategory",
-              "expression": "coalesce(row.statusCat, row.status == 'in-progress' ? 'InProgress' : row.status == 'completed' || row.status == 'cancelled' ? 'Done' : 'ToDo')"
+              "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))"
             },
             {
               "name": "overdue",
-              "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+              "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
             },
             { "name": "archived", "expression": "row['is-active'] != true" },
             { "name": "priorityText", "expression": "row.priority", "texts": "tasks.item.priority" },
             { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
             { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
             { "name": "relatedName", "expression": "row['related-type']", "texts": "tasks.item.related-type" },
-            { "name": "relatedText", "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])" },
+            { "name": "relatedText", "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))" },
             {
               "name": "relatedLink",
-              "expression": "row['related-type'] == 'Letter' ? '/p/letter-details?id=' + text(row['related-id']) : row['related-type'] == 'Meeting' ? '/p/meeting-details?id=' + text(row['related-id']) : null"
+              "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), if(row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']), null))"
             },
             { "name": "isLegacy", "expression": "row['work-space'] == null" },
-            { "name": "watchNext", "expression": "row.watching > 0 ? 'false' : 'true'" },
-            { "name": "archiveNext", "expression": "row['is-active'] == true ? 'true' : 'false'" },
+            { "name": "watchNext", "expression": "if(row.watching > 0, 'false', 'true')" },
+            { "name": "archiveNext", "expression": "if(row['is-active'] == true, 'true', 'false')" },
             { "name": "canEdit", "gate": "edit" },
             { "name": "canAssign", "gate": "assign" },
             { "name": "canComment", "gate": "comment" },
             { "name": "canArchive", "gate": "archive" },
-            { "name": "canCreateSubtask", "expression": "row.canEdit == true && row.subtaskIds != null && row.parent == null && row['work-space'] != null" },
-            { "name": "transitionForm", "expression": "row['work-space'] == null ? 'tm-transition-legacy' : 'tm-transition-item'" },
+            { "name": "canCreateSubtask", "expression": "row.canEdit == true and row.subtaskIds != null and row.parent == null and row['work-space'] != null" },
+            { "name": "transitionForm", "expression": "if(row['work-space'] == null, 'tm-transition-legacy', 'tm-transition-item')" },
             { "name": "canTransition", "gate": "transition" }
           ],
           "as": {
@@ -1425,7 +1425,7 @@
         "computed": [
           {
             "name": "bodyShown",
-            "expression": "row['is-deleted'] == true ? '@deleted' : row.body",
+            "expression": "if(row['is-deleted'] == true, '@deleted', row.body)",
             "texts": { "@deleted": { "fa": "این نظر حذف شده است.", "en": "This comment was deleted." } }
           },
           { "name": "canDelete", "gate": "delete" }
@@ -1453,18 +1453,18 @@
               "Duplicates_in": { "fa": "تکرارشده توسط", "en": "is duplicated by" }
             }
           },
-          { "name": "keyShown", "expression": "row.visible ? coalesce(row.otherKey, '#' + text(row.other)) : null" },
+          { "name": "keyShown", "expression": "if(row.visible, coalesce(row.otherKey, '#' + text(row.other)), null)" },
           {
             "name": "titleShown",
-            "expression": "row.visible ? row.otherTitle0 : '@restricted'",
+            "expression": "if(row.visible, row.otherTitle0, '@restricted')",
             "texts": { "@restricted": { "fa": "مورد محدود", "en": "Restricted item" } }
           },
           {
             "name": "statusShown",
-            "expression": "row.visible ? (row.otherStatus0 == 'in-progress' ? 'InProgress' : row.otherStatus0 == 'completed' || row.otherStatus0 == 'cancelled' ? 'Done' : 'ToDo') : null",
+            "expression": "if(row.visible, if(row.otherStatus0 == 'in-progress', 'InProgress', if(row.otherStatus0 == 'completed' or row.otherStatus0 == 'cancelled', 'Done', 'ToDo')), null)",
             "texts": "tasks.status.category"
           },
-          { "name": "otherIdShown", "expression": "row.visible ? row.other : 0" },
+          { "name": "otherIdShown", "expression": "if(row.visible, row.other, 0)" },
           { "name": "canRemove", "gate": "remove" }
         ],
         "as": { "type": "typeText", "otherKey": "keyShown", "otherTitle": "titleShown", "otherStatus": "statusShown", "otherId": "otherIdShown" }

@@ -26,7 +26,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.score != null && values['max-score'] != null && values.score > values['max-score']",
+          "when": "values.score != null and values['max-score'] != null and values.score > values['max-score']",
           "field": "score",
           "message": { "fa": "امتیاز از وزن معیار بیشتر است.", "en": "The score is higher than the weight of the criterion." }
         }

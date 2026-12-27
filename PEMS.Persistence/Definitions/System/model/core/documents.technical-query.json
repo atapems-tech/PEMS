@@ -14,7 +14,7 @@
       "query-texts": [
         {
           "name": "isOverdue",
-          "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+          "expression": "(row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
         },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
@@ -203,7 +203,7 @@
             { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
             {
               "name": "priority",
-              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
+              "expression": "if((row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now(), 'Urgent', null)"
             },
             { "name": "isAIProposed", "expression": "false" },
             { "name": "isConfirmed", "expression": "false" }
@@ -226,7 +226,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "!(upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])",
+                  "when": "not (upper(trim(coalesce(values.type, ''))) in choices['documents.technical-query.query-type'])",
                   "message": { "en": "The type is TQ, TSR or RFI.", "fa": "نوع نامعتبر است (باید TQ/TSR/RFI باشد)." }
                 },
                 { "when": "trim(coalesce(values.subject, '')) == ''", "message": { "en": "A subject is required.", "fa": "موضوع الزامی است." } }
@@ -341,7 +341,7 @@
               "as": "answer",
               "handler": "values.compute",
               "refuse": [{ "when": "trim(coalesce(values.text, '')) == ''", "message": { "en": "The response may not be empty.", "fa": "متن پاسخ نمی‌تواند خالی باشد." } }],
-              "compute": { "now": "now()", "participants": "isEmpty(values.discipline) ? '' : 'Discipline:' + values.discipline" },
+              "compute": { "now": "now()", "participants": "if(isEmpty(values.discipline), '', 'Discipline:' + values.discipline)" },
               "values": { "text": "field:responseText", "discipline": "step:raiser.discipline" }
             },
             {
@@ -433,7 +433,7 @@
               {
                 "join": { "source": "tq-workflow", "args": { "id": "param:id" }, "match": { "technicalQueryId": "recordId" }, "columns": { "stage": "stage", "run": "status" } }
               },
-              { "compute": { "workflowStage": "row.run == 'Running' ? row.stage : ''" } }
+              { "compute": { "workflowStage": "if(row.run == 'Running', row.stage, '')" } }
             ]
           },
           "tq-record": {

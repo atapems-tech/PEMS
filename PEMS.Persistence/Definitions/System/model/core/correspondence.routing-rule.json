@@ -97,7 +97,7 @@
           "message": { "fa": "برچسب انتخاب‌شده برای شما در دسترس نیست.", "en": "The chosen tag is not available to you." }
         },
         {
-          "when": "!isEmpty(values['refer-to']) and counts.below == 0 and (row.active == null or row.active == values.active or row['refer-to'] != values['refer-to'])",
+          "when": "not isEmpty(values['refer-to']) and counts.below == 0 and (row.active == null or row.active == values.active or row['refer-to'] != values['refer-to'])",
           "counts": { "below": { "subordinate": "refer-to" } },
           "field": "refer-to",
           "message": {
@@ -287,7 +287,7 @@
               "when": "isEmpty(values.id)",
               "parameters": { "defaults": { "owner": "$userId" }, "map": { "use": "rule-fields" } }
             },
-            { "as": "changed", "handler": "record.update", "when": "!isEmpty(values.id)", "parameters": { "map": { "use": "rule-fields" } } }
+            { "as": "changed", "handler": "record.update", "when": "not isEmpty(values.id)", "parameters": { "map": { "use": "rule-fields" } } }
           ]
         },
         "reads": {

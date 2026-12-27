@@ -29,7 +29,7 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
+        "formula": "if(values.rpn >= coalesce(settings['high-from'], 10), 'HIGH', if(values.rpn >= coalesce(settings['medium-from'], 6), 'MEDIUM', 'LOW'))",
         "settings": "erm.criteria"
       },
       { "slug": "assessor", "type": "user", "title": { "fa": "ارزیاب", "en": "Assessor" } }

@@ -109,7 +109,7 @@
         "computed": [
           {
             "name": "person",
-            "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, if(!isEmpty(row['external-name']), row['external-name'], '-')))"
+            "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, if(not isEmpty(row['external-name']), row['external-name'], '-')))"
           },
           { "name": "readerIs", "relation": "employee" }
         ],

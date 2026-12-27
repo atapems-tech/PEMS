@@ -337,7 +337,7 @@
             { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
             {
               "name": "sprintLine",
-              "expression": "row.sprintName == null ? '@none' : row.sprintName + row.sprintDates + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+              "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
               "texts": {
                 "@none": {
                   "fa": "اسپرینت فعالی وجود ندارد: بورد همه‌ی وظایف فعال این فضا را نشان می‌دهد.",
@@ -770,16 +770,16 @@
             "computed": [
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-              { "name": "late", "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'" },
-              { "name": "lateWord", "expression": "row.late == true ? '@overdue' : ''", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
+              { "name": "late", "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
+              { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
-                "expression": "row['due-date'] == null ? '' : ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '')"
+                "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
               },
-              { "name": "cardSubtitle", "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + row.cardDue" },
+              { "name": "cardSubtitle", "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },
               { "name": "canTransition", "gate": "transition" },
-              { "name": "allowedTargets", "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''" }
+              { "name": "allowedTargets", "expression": "if(row.canTransition == true, coalesce(row.targets, ''), '')" }
             ],
             "as": { "title": "cardTitle", "subtitle": "cardSubtitle", "badge": "badgeText", "status": "work-item-status", "allowed": "allowedTargets" }
           },
@@ -790,7 +790,7 @@
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
-            "computed": [{ "name": "toneText", "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'" }],
+            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))" }],
             "as": { "value": "id", "label": "name", "tone": "toneText" }
           }
         },
@@ -851,7 +851,7 @@
           { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
           {
             "name": "overdue",
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
           },
           { "name": "archived", "expression": "row['is-active'] != true" },
           { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },

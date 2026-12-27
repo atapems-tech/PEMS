@@ -25,7 +25,7 @@
     "rules": {
       "validation": [
         {
-          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 or diffDays(lookups.campaign['close-date'], today()) < 0",
           "field": "campaign",
           "lookups": { "campaign": "campaign" },
           "message": { "fa": "دوره‌ی نظرسنجی امروز باز نیست.", "en": "The campaign is not open today." }

@@ -135,15 +135,15 @@
               "when": "steps.foc.count != '0'",
               "compute": {
                 "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
-                "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
-                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
-                "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
-                "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
-                "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
-                "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
-                "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
-                "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
-                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
+                "documentsTitle": "'\nEngineering Documents: ' + if(isEmpty(values.documents), 'none', '')",
+                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + if(isEmpty(values.vendorDocuments), 'none', '')",
+                "equipmentTitle": "'\nRelated Equipment: ' + if(isEmpty(values.equipment), 'none', '')",
+                "vendorsTitle": "'\nVendors: ' + if(isEmpty(values.vendors), 'none', '')",
+                "contractsTitle": "'\nContracts: ' + if(isEmpty(values.contracts), 'none', '')",
+                "ordersTitle": "'\nPurchase Orders: ' + if(isEmpty(values.orders), 'none', '')",
+                "requisitionsTitle": "'\nMaterial Requisitions: ' + if(isEmpty(values.requisitions), 'none', '')",
+                "quotationsTitle": "'\nQuotations (MRQ): ' + if(isEmpty(values.quotations), 'none', '')",
+                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + if(isEmpty(values.workOrders), 'none', '')"
               },
               "values": {
                 "rootType": "step:foc.rootType",
@@ -167,9 +167,9 @@
               "compute": {
                 "let": {
                   "documents": "'Documents by status: ' + coalesce(values.states, '')",
-                  "projects": "'\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects)",
+                  "projects": "'\nActive projects: ' + if(isEmpty(values.projects), 'none', values.projects)",
                   "open": "'\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files",
-                  "newest": "'\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
+                  "newest": "'\nMost recent documents: ' + if(isEmpty(values.newest), 'none', values.newest)"
                 },
                 "data": "let.documents + let.projects + let.open + let.newest"
               },
@@ -185,7 +185,7 @@
             {
               "as": "d",
               "handler": "values.compute",
-              "compute": { "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused" },
+              "compute": { "data": "if(isEmpty(values.focused), if(isEmpty(values.general), 'Semantically relevant records:\n', values.general), values.focused)" },
               "values": { "focused": "step:focused.data", "general": "step:general.data" }
             },
             {

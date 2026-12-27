@@ -84,7 +84,7 @@
         "slug": "priority",
         "type": "number",
         "title": { "fa": "اولویت (۱ بالاترین)", "en": "Priority (1 highest)" },
-        "formula": "values['loss-risk'] >= settings['risk-first-from'] ? 1 : (values['loss-risk'] >= settings['risk-second-from'] ? 2 : 3)",
+        "formula": "if(values['loss-risk'] >= settings['risk-first-from'], 1, if(values['loss-risk'] >= settings['risk-second-from'], 2, 3))",
         "settings": "km.limits"
       },
       {

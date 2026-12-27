@@ -64,7 +64,7 @@
     "rules": {
       "validation": [
         {
-          "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] != null && counts.used >= lookups.group['flight-quota-per-year']",
+          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] != null and counts.used >= lookups.group['flight-quota-per-year']",
           "field": "result",
           "lookups": { "group": "person-group" },
           "counts": { "used": { "recordType": "services.flight-request", "match": { "person": "person", "quota-period": "quota-period" }, "where": { "result": "approved" } } },
@@ -74,7 +74,7 @@
           }
         },
         {
-          "when": "values.result == 'approved' && lookups.group['flight-quota-per-year'] == null && settings['flight-quota-per-year'] != null && counts.used >= settings['flight-quota-per-year']",
+          "when": "values.result == 'approved' and lookups.group['flight-quota-per-year'] == null and settings['flight-quota-per-year'] != null and counts.used >= settings['flight-quota-per-year']",
           "field": "result",
           "settings": "services.settings",
           "lookups": { "group": "person-group" },

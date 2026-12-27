@@ -103,7 +103,7 @@
             {
               "name": "calibrationStatus",
               "let": { "due": "row['instrument-calibration-due']", "soon": "addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)" },
-              "expression": "let.due == null ? 'Unknown' : let.due < now() ? 'Overdue' : let.due < let.soon ? 'DueSoon' : 'OK'"
+              "expression": "if(let.due == null, 'Unknown', if(let.due < now(), 'Overdue', if(let.due < let.soon, 'DueSoon', 'OK')))"
             },
             {
               "name": "calibrationText",
@@ -115,7 +115,7 @@
                 "OK": { "fa": "معتبر", "en": "OK" }
               }
             },
-            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] && row['valid-until'] != null && row['valid-until'] < now()" },
+            { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()" },
             { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
           ],
           "as": {
@@ -157,13 +157,13 @@
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
                 { "when": "isEmpty(trim(coalesce(values.location, '')))", "message": { "fa": "محل انجام تست الزامی است.", "en": "The place of the test is required." } },
                 {
-                  "when": "isEmpty(values.o2) && isEmpty(values.lel) && isEmpty(values.h2s) && isEmpty(values.co) && isEmpty(values.other)",
+                  "when": "isEmpty(values.o2) and isEmpty(values.lel) and isEmpty(values.h2s) and isEmpty(values.co) and isEmpty(values.other)",
                   "message": { "fa": "حداقل یک قرائت گاز الزامی است.", "en": "At least one gas reading is required." }
                 }
               ],
               "compute": {
                 "location": "trim(values.location)",
-                "missing": "after((isEmpty(values.o2) ? ', O2' : '') + (isEmpty(values.lel) ? ', LEL' : '') + (isEmpty(values.h2s) ? ', H2S' : '') + (isEmpty(values.co) ? ', CO' : ''), ', ')"
+                "missing": "after(if(isEmpty(values.o2), ', O2', '') + if(isEmpty(values.lel), ', LEL', '') + if(isEmpty(values.h2s), ', H2S', '') + if(isEmpty(values.co), ', CO', ''), ', ')"
               },
               "values": {
                 "employee": "context:employeeId",
@@ -192,7 +192,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "!isEmpty(values.missing)",
+                  "when": "not isEmpty(values.missing)",
                   "message": { "fa": "پارامترهای الزامی ثبت نشده‌اند: {missing}.", "en": "Required parameters are missing: {missing}." }
                 },
                 {
@@ -214,7 +214,7 @@
             { "use": "judged-reading", "with": { "name": "lel", "gas": "LEL" } },
             { "use": "judged-reading", "with": { "name": "h2s", "gas": "H2S" } },
             { "use": "judged-reading", "with": { "name": "co", "gas": "CO" } },
-            { "use": "judged-reading", "with": { "name": "otherValue", "gas": "Other" }, "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)" },
+            { "use": "judged-reading", "with": { "name": "otherValue", "gas": "Other" }, "when": "not isEmpty(values.otherValue) and not isEmpty(values.otherUnit)" },
             {
               "as": "made",
               "handler": "record.create",
@@ -229,7 +229,7 @@
             {
               "use": "stored-reading",
               "with": { "name": "otherValue", "gas": "Other", "unit": "field:otherUnit" },
-              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
+              "when": "not isEmpty(values.otherValue) and not isEmpty(values.otherUnit)"
             },
             {
               "as": "outcome",
@@ -257,7 +257,7 @@
             "stages": [
               {
                 "compute": {
-                  "result": "number(param.value) != null && (row.min == null || number(param.value) >= row.min) && (row.max == null || number(param.value) <= row.max) ? 'Pass' : 'Fail'"
+                  "result": "if(number(param.value) != null and (row.min == null or number(param.value) >= row.min) and (row.max == null or number(param.value) <= row.max), 'Pass', 'Fail')"
                 }
               },
               { "select": { "id": "id", "result": "result" } }

@@ -131,7 +131,7 @@
         "slug": "payback-months",
         "type": "decimal",
         "title": { "fa": "دوره‌ی بازگشت (ماه)", "en": "Payback (months)" },
-        "formula": "values['adjusted-saving'] > 0 ? round(coalesce(values.investment, 0) / (values['adjusted-saving'] / 12), 1) : 0"
+        "formula": "if(values['adjusted-saving'] > 0, round(coalesce(values.investment, 0) / (values['adjusted-saving'] / 12), 1), 0)"
       },
       {
         "slug": "horizon-saving",
@@ -144,11 +144,11 @@
         "slug": "saving-score",
         "let": {
           "saving": "values['adjusted-saving']",
-          "lower-bands": "let.saving >= settings['saving-tier2'] ? settings['saving-points2'] : (let.saving >= settings['saving-tier1'] ? settings['saving-points1'] : 0)"
+          "lower-bands": "if(let.saving >= settings['saving-tier2'], settings['saving-points2'], if(let.saving >= settings['saving-tier1'], settings['saving-points1'], 0))"
         },
         "type": "number",
         "title": { "fa": "امتیاز صرفه (SC-1)", "en": "Saving score (SC-1)" },
-        "formula": "let.saving >= settings['saving-tier4'] ? settings['saving-points4'] : (let.saving >= settings['saving-tier3'] ? settings['saving-points3'] : let.lower-bands)",
+        "formula": "if(let.saving >= settings['saving-tier4'], settings['saving-points4'], if(let.saving >= settings['saving-tier3'], settings['saving-points3'], let.lower-bands))",
         "settings": "km.settings"
       },
       {

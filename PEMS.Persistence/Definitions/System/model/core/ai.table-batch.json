@@ -102,7 +102,7 @@
               "as": "v",
               "handler": "values.compute",
               "refuse": [{ "when": "values.status == 'Confirmed'", "message": { "en": "This row was already confirmed.", "fa": "این ردیف قبلاً تأیید شده است." } }],
-              "compute": { "type": "isEmpty(values.signalClass) ? 'Unspecified' : values.signalClass" },
+              "compute": { "type": "if(isEmpty(values.signalClass), 'Unspecified', values.signalClass)" },
               "values": { "status": "step:r.match-status", "signalClass": "step:r.signal-class" }
             },
             {
@@ -301,7 +301,7 @@
           "sort": ["tag-number"],
           "computed": [
             { "name": "reviewed", "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" },
-            { "name": "instrumentNo", "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)" },
+            { "name": "instrumentNo", "expression": "if(isEmpty(row.instrument), '', '#' + text(row.instrument))" },
             { "name": "canConfirm", "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'" },
             { "name": "canLink", "expression": "row['match-status'] == 'Unmatched'" },
             { "name": "matchStatusText", "expression": "row['match-status']", "texts": "ai.table-row.match-status" }

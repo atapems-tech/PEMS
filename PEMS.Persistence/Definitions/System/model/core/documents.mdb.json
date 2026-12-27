@@ -114,14 +114,14 @@
             { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
             {
               "name": "indexDue",
-              "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+              "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)"
             },
             {
               "name": "indexOverdue",
-              "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
+              "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
             },
-            { "name": "hardCopy", "expression": "row['hard-copy-shipped-date'] != null ? 'x' : null", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
-            { "name": "softCopy", "expression": "row['soft-copy-delivered-date'] != null ? 'x' : null", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
+            { "name": "hardCopy", "expression": "if(row['hard-copy-shipped-date'] != null, 'x', null)", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
+            { "name": "softCopy", "expression": "if(row['soft-copy-delivered-date'] != null, 'x', null)", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
           ],
           "as": { "plannedIssue": "planned-final-issue-date" }
         },
@@ -205,14 +205,14 @@
             { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
             {
               "name": "indexDue",
-              "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+              "expression": "if(row['planned-final-issue-date'] != null, addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']), null)"
             },
             {
               "name": "indexOverdue",
-              "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
+              "expression": "row['planned-final-issue-date'] != null and row['index-submitted-date'] == null and addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
             },
             { "name": "canIndex", "expression": "row['index-submitted-date'] == null" },
-            { "name": "canFinal", "expression": "row.state != 'final-issued' && row.state != 'delivered'" },
+            { "name": "canFinal", "expression": "row.state != 'final-issued' and row.state != 'delivered'" },
             { "name": "canHardCopy", "expression": "row['hard-copy-shipped-date'] == null" },
             { "name": "canSoftCopy", "expression": "row['soft-copy-delivered-date'] == null" }
           ],
@@ -250,7 +250,7 @@
                 "values": { "softCopyDeliveredDate": "literal:$now" }
               }
             ],
-            "step": { "take": "deliver", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])" }
+            "step": { "take": "deliver", "when": "not isEmpty(steps.set['hard-copy-shipped-date'])" }
           }
         }
       }
@@ -266,7 +266,7 @@
             {
               "as": "doc",
               "handler": "record.read",
-              "when": "!isEmpty(values.documentId)",
+              "when": "not isEmpty(values.documentId)",
               "recordType": "documents.item",
               "id": "field:documentId",
               "match": { "id": "id" },
@@ -275,7 +275,7 @@
             {
               "as": "typed",
               "handler": "record.create",
-              "when": "isEmpty(values.documentId) || !isEmpty(trim(values.title))",
+              "when": "isEmpty(values.documentId) or not isEmpty(trim(values.title))",
               "writes": ["part", "title", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document" } },
               "values": { "mdbId": "field:mdbId", "documentId": "field:documentId" }
@@ -283,7 +283,7 @@
             {
               "as": "linked",
               "handler": "record.create",
-              "when": "!isEmpty(values.documentId) && isEmpty(trim(values.title))",
+              "when": "not isEmpty(values.documentId) and isEmpty(trim(values.title))",
               "writes": ["part", "dvd-volume-no", "is-not-applicable", "notes"],
               "parameters": { "recordType": "documents.mdb-document", "map": { "mdbId": "mdb", "documentId": "document", "title": "title" } },
               "values": { "mdbId": "field:mdbId", "documentId": "field:documentId", "title": "step:doc.title" }
@@ -485,7 +485,7 @@
         "where": { "mdb": "param:id", "part": "param:part?" },
         "sort": ["created-at"],
         "lookups": { "documentNo": "document.document-no" },
-        "computed": [{ "name": "notApplicable", "expression": "row['is-not-applicable'] == true ? 'x' : null", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
+        "computed": [{ "name": "notApplicable", "expression": "if(row['is-not-applicable'] == true, 'x', null)", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
         "as": { "dvdVolume": "dvd-volume-no" }
       }
     },

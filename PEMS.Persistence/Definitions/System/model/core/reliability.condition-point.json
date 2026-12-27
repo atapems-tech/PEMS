@@ -214,7 +214,7 @@
             "url": "/f/finding-create-from-reading?conditionReadingId={raw.lastReadingId}",
             "tone": "danger",
             "icon": "bi-flag",
-            "showWhen": "row.lastReadingEvaluationStatus == 'Warning' || row.lastReadingEvaluationStatus == 'Alarm' || row.lastReadingEvaluationStatus == 'Critical'",
+            "showWhen": "row.lastReadingEvaluationStatus == 'Warning' or row.lastReadingEvaluationStatus == 'Alarm' or row.lastReadingEvaluationStatus == 'Critical'",
             "method": null
           }
         ],

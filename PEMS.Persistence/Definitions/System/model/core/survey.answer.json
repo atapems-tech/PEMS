@@ -80,17 +80,17 @@
     "rules": {
       "validation": [
         {
-          "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)",
+          "when": "values.rating != null and values.rating > coalesce(values['scale-max'], 5)",
           "field": "rating",
           "message": { "fa": "امتیاز از مقیاس پرسش بیشتر است.", "en": "The score is higher than the scale of the question." }
         },
         {
-          "when": "values.rating != null && values.kind == 'text'",
+          "when": "values.rating != null and values.kind == 'text'",
           "field": "rating",
           "message": { "fa": "این پرسش با متن پاسخ داده می‌شود، بدون امتیاز.", "en": "This question is answered in text, without a score." }
         },
         {
-          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 or diffDays(lookups.campaign['close-date'], today()) < 0",
           "field": "rating",
           "lookups": { "campaign": "campaign" },
           "message": { "fa": "دوره‌ی نظرسنجی امروز باز نیست.", "en": "The campaign is not open today." }

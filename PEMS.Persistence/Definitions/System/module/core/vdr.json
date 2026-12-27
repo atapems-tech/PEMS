@@ -17,8 +17,8 @@
         { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
         { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
         { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
-        { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
-        { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
+        { "name": "attachmentUrl", "expression": "if(row.attachment == null, null, '/Files/Download/' + row.attachment)" },
+        { "name": "replyAttachmentUrl", "expression": "if(row['reply-attachment'] == null, null, '/Files/Download/' + row['reply-attachment'])" }
       ],
       "file-of-a-comment": {
         "as": "{step}",

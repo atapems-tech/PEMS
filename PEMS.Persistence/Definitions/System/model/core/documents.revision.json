@@ -219,7 +219,7 @@
               { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
               {
                 "name": "clientReview",
-                "expression": "isEmpty(row['client-review-status']) ? null : trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], ''))"
+                "expression": "if(isEmpty(row['client-review-status']), null, trim(row['client-review-status'] + ' ' + coalesce(row['client-review-comment'], '')))"
               },
               { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
             ],
@@ -269,7 +269,7 @@
               "match": { "document": "document" },
               "desc": true,
               "optional": true,
-              "orderExpr": "contains(coalesce(row['revision-no'], ''), '.') ? -1 : coalesce(number(row['revision-no']), -1)",
+              "orderExpr": "if(contains(coalesce(row['revision-no'], ''), '.'), -1, coalesce(number(row['revision-no']), -1))",
               "values": { "document": "field:id" }
             },
             { "as": "words", "handler": "values.compute", "texts": { "created": { "en": "New revision created", "fa": "ویرایش جدید ساخته شد" } } },
@@ -277,8 +277,8 @@
               "as": "n",
               "handler": "values.compute",
               "compute": {
-                "next": "padLeft(text((matches(coalesce(values.high, ''), '[0-9]+') ? number(values.high) : -1) + 1), 2, '0')",
-                "comment": "isEmpty(trim(values.vendorComment)) ? values.created : values.vendorComment"
+                "next": "padLeft(text(if(matches(coalesce(values.high, ''), '[0-9]+'), number(values.high), -1) + 1), 2, '0')",
+                "comment": "if(isEmpty(trim(values.vendorComment)), values.created, values.vendorComment)"
               },
               "refuse": [
                 {
@@ -316,7 +316,7 @@
             },
             {
               "handler": "record.update",
-              "when": "!isEmpty(steps.last.id)",
+              "when": "not isEmpty(steps.last.id)",
               "parameters": { "map": { "status": "status" } },
               "values": { "id": "step:last.id", "status": "literal:Superseded" }
             },
@@ -337,7 +337,7 @@
             },
             {
               "handler": "record.update-where",
-              "when": "!isEmpty(values.commentId)",
+              "when": "not isEmpty(values.commentId)",
               "recordType": "vdr.comment",
               "where": { "id": "param:commentId", "vdr-item": "param:document" },
               "set": { "triggered-revision": "values.revision" },

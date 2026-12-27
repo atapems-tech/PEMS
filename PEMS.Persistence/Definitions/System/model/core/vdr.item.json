@@ -34,7 +34,7 @@
         "name": "overdue",
         "fn": "count",
         "where": {
-          "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+          "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
       },
@@ -344,9 +344,9 @@
             { "name": "status", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
             {
               "name": "overdue",
-              "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
             },
-            { "name": "overdueText", "expression": "row.overdue ? 'x' : null", "texts": { "x": { "fa": "بله", "en": "Yes" } } }
+            { "name": "overdueText", "expression": "if(row.overdue, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } }
           ],
           "as": { "documentNumber": "document-number", "description": "document-description", "type": "document-type-code" }
         },
@@ -550,7 +550,7 @@
                 "name": "OverdueCount",
                 "fn": "count",
                 "where": {
-                  "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+                  "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
                   "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
                 }
               }
@@ -607,7 +607,7 @@
               "vdr-item.project": "param:projectId?",
               "vdr-item.discipline": "param:disciplineId?",
               "vdr-item.created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" },
-              "$expr": "!isEmpty(row['review-category'])"
+              "$expr": "not isEmpty(row['review-category'])"
             },
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
@@ -642,12 +642,12 @@
               "where": {
                 "exists": {
                   "let": {
-                    "commentLate": "row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
-                    "returnLate": "row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
+                    "commentLate": "row['vendor-issued-date'] != null and row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
+                    "returnLate": "row['comment-date'] != null and row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])"
                   },
                   "model": "vdr.submission",
                   "match": { "vdr-item": "id" },
-                  "expr": "let.commentLate || let.returnLate"
+                  "expr": "let.commentLate or let.returnLate"
                 }
               }
             },
@@ -806,7 +806,7 @@
             { "name": "statusText", "expression": "row['workflow-status']", "texts": "vdr.item.workflow-status" },
             {
               "name": "overdue",
-              "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+              "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
             },
             { "name": "revision", "expression": "coalesce(row.latestRevision, 0)" },
             { "name": "nextRevision", "expression": "coalesce(row.latestRevision, -1) + 1" },
@@ -816,11 +816,11 @@
             { "name": "canDeactivate", "gate": "deactivate" },
             {
               "name": "canRespond",
-              "expression": "row['review-step'] == 'discipline-review' && hasPermission('VDR.Edit') && contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')"
+              "expression": "row['review-step'] == 'discipline-review' and hasPermission('VDR.Edit') and contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')"
             },
             {
               "name": "canStart",
-              "expression": "!(row['review-step'] == 'discipline-review' || row['review-step'] == 'lead-review' || row['review-step'] == 'return-to-vendor')"
+              "expression": "not (row['review-step'] == 'discipline-review' or row['review-step'] == 'lead-review' or row['review-step'] == 'return-to-vendor')"
             },
             { "name": "canLead", "expression": "row['review-step'] == 'lead-review'" },
             { "name": "canReturn", "expression": "row['review-step'] == 'return-to-vendor'" },
@@ -913,7 +913,7 @@
             "computed": [
               {
                 "name": "isOverdue",
-                "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()"
+                "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()"
               }
             ],
             "permission": "Equipment.View|VDR.View",
@@ -942,26 +942,26 @@
             { "as": "item", "handler": "record.read" },
             {
               "handler": "record.update",
-              "when": "!isEmpty(values.vendorCode) && !isEmpty(steps.item.vendor)",
+              "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)",
               "id": "step:item.vendor",
               "writes": ["vendor-code"],
               "parameters": { "recordType": "core.vendor", "permission": "VDR.Edit" }
             },
             {
               "handler": "record.update",
-              "when": "!isEmpty(values.plantCode) && !isEmpty(steps.item.project)",
+              "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)",
               "id": "step:item.project",
               "writes": ["plant-code"],
               "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
             },
             {
               "handler": "record.update",
-              "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)",
+              "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
               "id": "step:item.project",
               "writes": ["unit-code"],
               "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
             },
-            { "handler": "record.update", "when": "!isEmpty(values.materialCode)", "writes": ["material-code"], "parameters": { "gate": "edit" } },
+            { "handler": "record.update", "when": "not isEmpty(values.materialCode)", "writes": ["material-code"], "parameters": { "gate": "edit" } },
             {
               "as": "number",
               "handler": "record.number",
@@ -1001,19 +1001,19 @@
             { "as": "item", "handler": "record.read" },
             {
               "handler": "record.update",
-              "when": "!isEmpty(values.jobNumber) && !isEmpty(steps.item.project)",
+              "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)",
               "id": "step:item.project",
               "writes": ["job-number"],
               "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
             },
             {
               "handler": "record.update",
-              "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)",
+              "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)",
               "id": "step:item.project",
               "writes": ["unit-code"],
               "parameters": { "recordType": "core.project", "permission": "VDR.Edit" }
             },
-            { "handler": "record.update", "when": "!isEmpty(values.typologyCode)", "writes": ["typology-code"], "parameters": { "gate": "edit" } },
+            { "handler": "record.update", "when": "not isEmpty(values.typologyCode)", "writes": ["typology-code"], "parameters": { "gate": "edit" } },
             {
               "as": "number",
               "handler": "record.number",
@@ -1142,7 +1142,7 @@
             {
               "as": "idle",
               "handler": "record.read",
-              "when": "!isEmpty(values.reason)",
+              "when": "not isEmpty(values.reason)",
               "id": "field:vdrItemId",
               "match": { "id": "id" },
               "where": { "review-step": { "notIn": ["discipline-review", "lead-review", "return-to-vendor"] } },
@@ -1429,7 +1429,7 @@
                 "deny": [
                   { "when": "row['is-active'] == false", "message": { "fa": "این مدرک VDR غیرفعال است.", "en": "This VDR item is deactivated." } },
                   {
-                    "when": "!isEmpty(values.documentClass) and number(values.documentClass) <= 0",
+                    "when": "not isEmpty(values.documentClass) and number(values.documentClass) <= 0",
                     "message": { "fa": "کلاس مدرک باید عدد مثبت باشد.", "en": "The document class must be a positive number." }
                   }
                 ],

@@ -23,7 +23,7 @@
         "parameters": {
           "refuse": [
             {
-              "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
+              "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)",
               "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
             }
           ],
@@ -211,8 +211,8 @@
               "as": "same",
               "handler": "values.compute",
               "compute": {
-                "unit": "!isEmpty(values.equipment) and values.equipment == values.otherequipment",
-                "place": "!isEmpty(values.place) and values.place == values.otherplace"
+                "unit": "not isEmpty(values.equipment) and values.equipment == values.otherequipment",
+                "place": "not isEmpty(values.place) and values.place == values.otherplace"
               },
               "values": {
                 "equipment": "step:first.equipment",
@@ -226,7 +226,7 @@
               "handler": "values.compute",
               "compute": {
                 "severity": "coalesce(values.rule, values.reversed, 'Unknown')",
-                "basis": "values.unit == 'true' ? (values.place == 'true' ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : values.place == 'true' ? 'Same Functional Location' : 'Manually raised'"
+                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), if(values.place == 'true', 'Same Functional Location', 'Manually raised'))"
               },
               "values": { "rule": "step:rule.severity", "reversed": "step:reversed.severity", "unit": "step:same.unit", "place": "step:same.place" }
             },
@@ -329,7 +329,7 @@
           { "name": "severityText", "expression": "row.severity", "texts": "permits.simops-conflict.severity" },
           {
             "name": "notes",
-            "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''"
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))"
           }
         ],
         "as": { "permitA": "permit-a", "permitB": "permit-b", "status": "statusWord", "raisedBy": "raisedByName" }
@@ -342,7 +342,7 @@
         "stages": [
           { "compute": { "permitId": "number(param.id)" } },
           {
-            "compute": { "otherPermitId": "row.permitA == row.permitId ? row.permitB : row.permitA", "otherPermit": "row.permitA == row.permitId ? row.numberB : row.numberA" }
+            "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
           },
           {
             "select": {

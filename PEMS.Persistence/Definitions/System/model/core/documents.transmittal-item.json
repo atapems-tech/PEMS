@@ -93,7 +93,7 @@
           "computed": [
             {
               "name": "file",
-              "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+              "expression": "if(isEmpty(row['snapshot-file-name']), 'none', row['snapshot-file-name'] + if(isEmpty(row['snapshot-file-hash']), '', ' (' + left(row['snapshot-file-hash'], 8) + '...)'))",
               "texts": { "none": { "fa": "در زمان ارسال فایل رسمی ثبت نشده بود", "en": "No official file was on record at time of sending" } }
             }
           ],

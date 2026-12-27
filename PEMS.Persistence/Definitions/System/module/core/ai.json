@@ -161,16 +161,16 @@
         "head": {
           "let": {
             "base": "settings['ai.settings']['confidence-base']",
-            "tagsFound": "row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0",
-            "specificationsFound": "row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0",
-            "readAsText": "row.usedOcr ? 0 : settings['ai.settings']['confidence-text']"
+            "tagsFound": "if(row.equipmentTagsCount > 0, settings['ai.settings']['confidence-tags'], 0)",
+            "specificationsFound": "if(row.specificationsCount > 0, settings['ai.settings']['confidence-specifications'], 0)",
+            "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])"
           },
           "summary": {
             "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
             "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
           },
-          "words": "(isEmpty(row.discipline) ? '' : row.discipline + ', ') + (isEmpty(row.documentType) ? '' : row.documentType + ', ') + (isEmpty(row.equipmentTagsKeys) ? '' : row.equipmentTagsKeys + ', ')",
-          "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
+          "words": "if(isEmpty(row.discipline), '', row.discipline + ', ') + if(isEmpty(row.documentType), '', row.documentType + ', ') + if(isEmpty(row.equipmentTagsKeys), '', row.equipmentTagsKeys + ', ')",
+          "keywords": "if(isEmpty(row.words), null, left(row.words, len(row.words) - 2))",
           "confidence": "round(let.base + let.tagsFound + let.specificationsFound + let.readAsText, 1)"
         },
         "part": "head"

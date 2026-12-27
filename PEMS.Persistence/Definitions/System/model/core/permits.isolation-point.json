@@ -232,7 +232,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "!(coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
+                  "when": "not (coalesce(values.energy, '') in choices['permits.isolation-point.energy-type'])",
                   "message": { "fa": "نوع انرژی نامعتبره.", "en": "The energy type is not valid." }
                 },
                 {

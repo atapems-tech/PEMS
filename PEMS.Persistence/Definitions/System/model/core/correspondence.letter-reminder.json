@@ -179,7 +179,7 @@
         "name": "due-with-note",
         "at": "remind-at",
         "stamp": "notified-at",
-        "when": "!isEmpty(values.note)",
+        "when": "not isEmpty(values.note)",
         "where": { "is-done": false },
         "to": ["owner"],
         "title": { "fa": "یادآور نامه", "en": "Letter reminder" },

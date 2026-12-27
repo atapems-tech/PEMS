@@ -1307,7 +1307,7 @@
             "handler": "values.compute",
             "when": "steps.found.count == '0'",
             "id": "field:id",
-            "compute": { "unit": "matches(text(values.id), '[13579]$') ? (number(values.id) - 1) / 2 : number(values.id) / 2", "document": "matches(text(values.id), '[13579]$')" }
+            "compute": { "unit": "if(matches(text(values.id), '[13579]$'), (number(values.id) - 1) / 2, number(values.id) / 2)", "document": "matches(text(values.id), '[13579]$')" }
           },
           {
             "as": "unit",

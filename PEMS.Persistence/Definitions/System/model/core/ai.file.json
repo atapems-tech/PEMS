@@ -250,10 +250,10 @@
             "sort": ["id"],
             "lookups": { "revisionNo": "revision.revision-no" },
             "computed": [
-              { "name": "officialText", "expression": "row.official ? 'Official' : ''", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
+              { "name": "officialText", "expression": "if(row.official, 'Official', '')", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
               { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
               { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
-              { "name": "verified", "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)" },
+              { "name": "verified", "expression": "if(isEmpty(row['file-hash']), '', 'SHA-256 ' + left(row['file-hash'], 8))" },
               { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
             ],
             "as": { "fileName": "file-name", "role": "file-role", "aiStatus": "ai-status", "uploaded": "created-at" }
@@ -298,7 +298,7 @@
                 { "name": "pendingTags", "recordType": "ai.extracted-tag", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } },
                 { "name": "pendingSpecs", "recordType": "ai.extracted-spec", "parent": "file", "permission": "AIExtraction.View", "where": { "review-status": "Draft" } }
               ],
-              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
+              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
               "as": { "attachmentId": "id", "fileName": "file-name", "summary": "ai-summary" }
             }
           }
@@ -357,7 +357,7 @@
               { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
             ],
             "computed": [
-              { "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" },
+              { "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '', text(round(row['ai-confidence'] * 100, 0)) + ' %')" },
               { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" },
               { "name": "stageText", "expression": "row['intake-stage']", "texts": "ai.file.intake-stage" },
               { "name": "routedModuleText", "expression": "row['routed-module']", "texts": "ai.routing-rule.target-module" },
@@ -395,7 +395,7 @@
             "key": "retry",
             "label": { "en": "Analyse again", "fa": "تحلیل مجدد" },
             "url": "/a/ocr-retry",
-            "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+            "showWhen": "row.aiStatus == 'Failed' or row.aiStatus == 'Completed'",
             "method": "post"
           }
         ],
@@ -641,7 +641,7 @@
                     "message": { "en": "Nothing was recognised in the file.", "fa": "چیزی در فایل تشخیص داده نشد." }
                   }
                 ],
-                "compute": { "category": "isEmpty(values.read) ? 'Other' : values.read" },
+                "compute": { "category": "if(isEmpty(values.read), 'Other', values.read)" },
                 "values": { "success": "step:h.success", "described": "step:h.described", "error": "step:h.error", "read": "step:h.category" }
               },
               {
@@ -667,9 +667,9 @@
                 "as": "v",
                 "handler": "values.compute",
                 "compute": {
-                  "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
-                  "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed",
-                  "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'"
+                  "level": "if(number(values.high) > 0, 'High', if(number(values.medium) > 0, 'Medium', 'Low'))",
+                  "target": "if(isEmpty(values.routed), 'Unrouted', values.routed)",
+                  "stage": "if(number(values.high) == 0 and number(values.medium) > 0, 'PendingEngineeringReview', 'PendingManualClassification')"
                 },
                 "values": { "high": "step:m.high", "medium": "step:m.medium", "routed": "step:r.target-module" }
               },
@@ -917,8 +917,8 @@
                 {
                   "compute": {
                     "shown": "text(round(coalesce(row.confidence, 0) * 100, 0)) + ' %'",
-                    "ocr": "row.usedOcr ? 'Yes' : 'No'",
-                    "place": "row.described ? (isEmpty(row.area) ? 'N/A' : row.area) + ' / ' + (isEmpty(row.unit) ? 'N/A' : row.unit) : ''",
+                    "ocr": "if(row.usedOcr, 'Yes', 'No')",
+                    "place": "if(row.described, if(isEmpty(row.area), 'N/A', row.area) + ' / ' + if(isEmpty(row.unit), 'N/A', row.unit), '')",
                     "canStage": "row.success and row.rowsCount > 0"
                   }
                 },
@@ -958,18 +958,18 @@
               "stages": [
                 {
                   "compute": {
-                    "tag": "(isEmpty(row.tagNumber) ? '-' : row.tagNumber)",
-                    "about": "isEmpty(row.description) ? (isEmpty(row.service) ? '-' : row.service) : row.description",
-                    "signal": "trim((isEmpty(row.signalType) ? '-' : row.signalType) + (isEmpty(row.signalClass) ? '' : ' (' + row.signalClass + ')'))",
-                    "box": "(isEmpty(row.junctionBox) ? '-' : row.junctionBox) + ' / ' + (isEmpty(row.terminal) ? '-' : row.terminal)",
-                    "cable": "(isEmpty(row.cableNo) ? '-' : row.cableNo)",
-                    "cabinet": "(isEmpty(row.marshallingCabinet) ? '-' : row.marshallingCabinet) + ' / ' + (isEmpty(row.marshallingTerminal) ? '-' : row.marshallingTerminal)",
-                    "card": "(isEmpty(row.ioCard) ? '-' : row.ioCard) + ' / ' + (isEmpty(row.ioChannel) ? '-' : row.ioChannel)",
-                    "loop": "(isEmpty(row.loopNo) ? '-' : row.loopNo)",
-                    "sys": "(isEmpty(row.system) ? '-' : row.system)",
-                    "spare": "row.spareOrHotSpare == true ? 'Yes' : '-'",
-                    "note": "(isEmpty(row.remarks) ? '-' : row.remarks)",
-                    "extra": "(isEmpty(row.rawExtraText) ? '-' : row.rawExtraText)"
+                    "tag": "if(isEmpty(row.tagNumber), '-', row.tagNumber)",
+                    "about": "if(isEmpty(row.description), if(isEmpty(row.service), '-', row.service), row.description)",
+                    "signal": "trim(if(isEmpty(row.signalType), '-', row.signalType) + if(isEmpty(row.signalClass), '', ' (' + row.signalClass + ')'))",
+                    "box": "if(isEmpty(row.junctionBox), '-', row.junctionBox) + ' / ' + if(isEmpty(row.terminal), '-', row.terminal)",
+                    "cable": "if(isEmpty(row.cableNo), '-', row.cableNo)",
+                    "cabinet": "if(isEmpty(row.marshallingCabinet), '-', row.marshallingCabinet) + ' / ' + if(isEmpty(row.marshallingTerminal), '-', row.marshallingTerminal)",
+                    "card": "if(isEmpty(row.ioCard), '-', row.ioCard) + ' / ' + if(isEmpty(row.ioChannel), '-', row.ioChannel)",
+                    "loop": "if(isEmpty(row.loopNo), '-', row.loopNo)",
+                    "sys": "if(isEmpty(row.system), '-', row.system)",
+                    "spare": "if(row.spareOrHotSpare == true, 'Yes', '-')",
+                    "note": "if(isEmpty(row.remarks), '-', row.remarks)",
+                    "extra": "if(isEmpty(row.rawExtraText), '-', row.rawExtraText)"
                   }
                 },
                 { "texts": { "spareText": { "of": "spare", "texts": { "Yes": { "fa": "بله", "en": "Yes" } } } } },
@@ -1020,7 +1020,7 @@
               "stages": [
                 { "compute": { "key": "upper(alphanumeric(coalesce(row['tagNumber'], '')))" } },
                 { "join": { "source": "table-extraction-equipment-keys", "match": { "key": "key" }, "columns": { "equipment": "id", "instruments": "instruments" } } },
-                { "compute": { "status": "isEmpty(row.equipment) ? 'Unmatched' : (row.instruments > 0 ? 'MatchedHasInstrument' : 'MatchedNoInstrument')" } }
+                { "compute": { "status": "if(isEmpty(row.equipment), 'Unmatched', if(row.instruments > 0, 'MatchedHasInstrument', 'MatchedNoInstrument'))" } }
               ]
             }
           },
@@ -1166,15 +1166,15 @@
               "head": {
                 "let": {
                   "base": "settings['ai.settings']['confidence-base']",
-                  "rowsFound": "row.rowsCount > 0 ? settings['ai.settings']['confidence-rows'] : 0",
-                  "readAsText": "row.usedOcr ? 0 : settings['ai.settings']['confidence-text']",
-                  "noWarnings": "row.warningCount == 0 ? settings['ai.settings']['confidence-no-warnings'] : 0"
+                  "rowsFound": "if(row.rowsCount > 0, settings['ai.settings']['confidence-rows'], 0)",
+                  "readAsText": "if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])",
+                  "noWarnings": "if(row.warningCount == 0, settings['ai.settings']['confidence-no-warnings'], 0)"
                 },
                 "summary": {
                   "en": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' rows read from ' + text(row.understood) + ' of ' + text(row.pieces) + (row.read == 'table' ? ' pages, without AI' : ' parts')",
                   "fa": "(isEmpty(row.title) ? '' : row.title + ' - ') + text(row.rowsCount) + ' ردیف از ' + text(row.understood) + ' تا از ' + text(row.pieces) + (row.read == 'table' ? ' صفحه، بدون هوش مصنوعی' : ' بخش سند')"
                 },
-                "confidence": "row.read == 'table' ? 1 : round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1)"
+                "confidence": "if(row.read == 'table', 1, round(let.base + let.rowsFound + let.readAsText + let.noWarnings, 1))"
               },
               "part": "head"
             }
@@ -1309,7 +1309,7 @@
               "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence"],
               "permission": "AIExtraction.View",
               "where": { "id": "param:id" },
-              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
+              "computed": [{ "name": "confidence", "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')" }],
               "as": { "fileName": "file-name", "summary": "ai-summary", "documentId": "document" }
             }
           }

@@ -37,17 +37,17 @@
     "rules": {
       "validation": [
         {
-          "when": "!isEmpty(values['letter-type']) and !(values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
+          "when": "not isEmpty(values['letter-type']) and not (values['letter-type'] in ['Incoming', 'Outgoing', 'Internal'])",
           "field": "letter-type",
           "message": { "fa": "نوع نامه‌ی قالب نامعتبر است.", "en": "The letter type of the template is not valid." }
         },
         {
-          "when": "!(values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
+          "when": "not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])",
           "field": "priority",
           "message": { "fa": "اولویت قالب نامعتبر است.", "en": "The priority of the template is not valid." }
         },
         {
-          "when": "!(values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
+          "when": "not (values.confidentiality in ['Public', 'Internal', 'Confidential', 'Restricted', 'HighlyConfidential'])",
           "field": "confidentiality",
           "message": { "fa": "سطح محرمانگی قالب نامعتبر است.", "en": "The confidentiality level of the template is not valid." }
         },
@@ -56,7 +56,7 @@
             "known": "['date', 'username', 'lettertype', 'sendername', 'sendertitle', 'senderdepartment', 'parentnumber', 'parentsubject', 'parentdate', 'counterparty', 'parentproject']",
             "found": "except(tokens(lower(values.subject), lower(values.body)), let.known)"
           },
-          "when": "!isEmpty(let.found)",
+          "when": "not isEmpty(let.found)",
           "show": { "found": "let.found" },
           "message": {
             "fa": "نشانه‌ی جایگزینی ناشناخته: {found} - نشانه‌های مجاز: {{Date}}, {{UserName}}, {{LetterType}}, {{SenderName}}, {{SenderTitle}}, {{SenderDepartment}}, {{ParentNumber}}, {{ParentSubject}}, {{ParentDate}}, {{Counterparty}}, {{ParentProject}}",

@@ -94,10 +94,10 @@
           "sort": ["id"],
           "lookups": { "ackBy": "acknowledged-by.{first-name} {last-name}" },
           "computed": [
-            { "name": "responseRequiredText", "expression": "row['response-required'] == true ? 'x' : null", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
+            { "name": "responseRequiredText", "expression": "if(row['response-required'] == true, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } },
             {
               "name": "acknowledgement",
-              "expression": "row['acknowledged-at'] != null ? 'done' : 'pending'",
+              "expression": "if(row['acknowledged-at'] != null, 'done', 'pending')",
               "texts": { "done": { "fa": "تایید شد", "en": "Acknowledged" }, "pending": { "fa": "در انتظار", "en": "Pending" } }
             },
             { "name": "canAcknowledge", "gate": "acknowledge" }

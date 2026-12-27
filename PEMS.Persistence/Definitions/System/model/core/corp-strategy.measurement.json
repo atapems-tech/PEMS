@@ -71,12 +71,12 @@
         "slug": "achievement",
         "let": {
           "unknown": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0",
-          "achieved": "values.decreasing == true ? values.target / values.actual : values.actual / values.target"
+          "achieved": "if(values.decreasing == true, values.target / values.actual, values.actual / values.target)"
         },
         "precision": 7,
         "type": "decimal",
         "title": { "fa": "درصد تحقق", "en": "Achievement (%)" },
-        "formula": "let.unknown ? null : min(settings['achievement-up-to'], let.achieved * 100)",
+        "formula": "if(let.unknown, null, min(settings['achievement-up-to'], let.achieved * 100))",
         "settings": "corp-strategy.limits"
       },
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
@@ -86,14 +86,14 @@
         "slug": "weighted-score",
         "type": "decimal",
         "title": { "fa": "امتیاز وزنی (تحقق × وزن)", "en": "Weighted score (achievement × weight)" },
-        "formula": "values.achievement == null or values.weight == null ? null : round(values.achievement * values.weight / 100, 2)"
+        "formula": "if(values.achievement == null or values.weight == null, null, round(values.achievement * values.weight / 100, 2))"
       },
       {
         "slug": "result",
         "title": { "fa": "نتیجه (انگلیسی)", "en": "Result (English)" },
         "maxLength": 40,
         "settings": "corp-strategy.settings",
-        "formula": "values.achievement == null ? null : (values.achievement >= settings['achieved-threshold'] ? 'Achieved' : (values.achievement >= settings['near-threshold'] ? 'Near target' : 'Needs corrective action'))",
+        "formula": "if(values.achievement == null, null, if(values.achievement >= settings['achieved-threshold'], 'Achieved', if(values.achievement >= settings['near-threshold'], 'Near target', 'Needs corrective action')))",
         "twin": "result-fa",
         "choices": [
           { "slug": "achieved", "value": "Achieved", "title": { "fa": "محقق", "en": "Achieved" } },

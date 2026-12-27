@@ -53,7 +53,7 @@
             { "name": "confirmations", "fn": "sum", "field": "confirmations" },
             { "name": "weight", "fn": "share", "of": "confirmations" },
             { "name": "rating", "fn": "avg", "field": "rating" },
-            { "name": "score", "fn": "expr", "expr": "measures.weight == null or measures.rating == null ? null : round(measures.weight * measures.rating, 4)" }
+            { "name": "score", "fn": "expr", "expr": "if(measures.weight == null or measures.rating == null, null, round(measures.weight * measures.rating, 4))" }
           ],
           "groupBy": ["code"],
           "where": { "is-active": true }
@@ -114,7 +114,7 @@
         "slug": "weighted-base",
         "type": "decimal",
         "title": { "fa": "تأیید × رتبه", "en": "Confirmations × rating" },
-        "formula": "values.confirmations == null or values.rating == null ? null : values.confirmations * values.rating"
+        "formula": "if(values.confirmations == null or values.rating == null, null, values.confirmations * values.rating)"
       },
       {
         "slug": "survey-responses",
@@ -140,10 +140,10 @@
       "validation": [
         {
           "let": {
-            "internal": "lookups.type['record-key'] == 'S' || lookups.type['record-key'] == 'W'",
-            "external": "lookups.type['record-key'] == 'O' || lookups.type['record-key'] == 'T'"
+            "internal": "lookups.type['record-key'] == 'S' or lookups.type['record-key'] == 'W'",
+            "external": "lookups.type['record-key'] == 'O' or lookups.type['record-key'] == 'T'"
           },
-          "when": "(let.internal && lookups.side['record-key'] != 'INTERNAL') || (let.external && lookups.side['record-key'] != 'EXTERNAL')",
+          "when": "(let.internal and lookups.side['record-key'] != 'INTERNAL') or (let.external and lookups.side['record-key'] != 'EXTERNAL')",
           "field": "side",
           "lookups": { "type": "swot-type", "side": "side" },
           "message": {

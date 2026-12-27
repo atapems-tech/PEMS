@@ -248,7 +248,7 @@
           "computed": [
             { "name": "nodeType", "expression": "'MOC'" },
             { "name": "subLabel", "expression": "text(row.riskName) + ' — ' + text(row.statusName)" },
-            { "name": "priority", "expression": "row['risk-level'] == 'high' ? 'Urgent' : null" },
+            { "name": "priority", "expression": "if(row['risk-level'] == 'high', 'Urgent', null)" },
             { "name": "isAIProposed", "expression": "false" },
             { "name": "isConfirmed", "expression": "false" }
           ],

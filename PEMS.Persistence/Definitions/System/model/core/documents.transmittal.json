@@ -144,7 +144,7 @@
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
             {
               "name": "responseOverdue",
-              "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
+              "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()"
             }
           ],
           "as": { "no": "transmittal-no", "from": "from-party", "to": "to-party", "date": "transmittal-date" }
@@ -218,11 +218,11 @@
             { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
             {
               "name": "responseOverdue",
-              "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
+              "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()"
             },
             {
               "name": "cancelled",
-              "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null"
+              "expression": "if(row.state == 'cancelled', left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], ''), null)"
             },
             { "name": "canSend", "gate": "send" },
             { "name": "canCancel", "gate": "cancel" },
@@ -266,7 +266,7 @@
               "as": "people",
               "handler": "rows.read",
               "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
-              "texts": { "names": { "row": "{name}", "separator": "; ", "where": "!isEmpty(row.name)" } },
+              "texts": { "names": { "row": "{name}", "separator": "; ", "where": "not isEmpty(row.name)" } },
               "values": { "recipients": "field:recipients" }
             },
             {
@@ -297,7 +297,7 @@
                   }
                 }
               ],
-              "compute": { "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names", "date": "now()" },
+              "compute": { "to": "if(isEmpty(values.names), values.to, if(len(values.names) > 1000, left(values.names, 999) + '…', values.names))", "date": "now()" },
               "values": {
                 "documents": "step:chosen.count",
                 "held": "step:chosen.held",
@@ -347,12 +347,12 @@
               "handler": "record.create-rows",
               "recordType": "documents.transmittal-recipient",
               "lines": { "of": "recipients", "separator": "|", "cells": ["name", "type", "organization", "answer"] },
-              "where": "!isEmpty(row.name)",
+              "where": "not isEmpty(row.name)",
               "compute": {
                 "transmittal": "number(values.transmittal)",
                 "name": "row.name",
-                "recipient-type": "row.type in choices['documents.transmittal-recipient.recipient-type'] ? row.type : 'External'",
-                "organization": "isEmpty(row.organization) ? null : row.organization",
+                "recipient-type": "if(row.type in choices['documents.transmittal-recipient.recipient-type'], row.type, 'External')",
+                "organization": "if(isEmpty(row.organization), null, row.organization)",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']"
               },
               "values": { "recipients": "field:recipients", "transmittal": "step:made.id" }

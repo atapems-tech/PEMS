@@ -162,7 +162,7 @@
           "where": { "delegator": "$userId" },
           "sort": ["-from-date"],
           "lookups": { "delegateName": "delegate.{full-name}", "delegatePosition": "delegate.{employee-id.job-title}" },
-          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
+          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0" }],
           "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" }
         },
         "actions": {
@@ -198,7 +198,7 @@
           "permission": "Correspondence.View",
           "fields": ["id", "delegator", "from-date", "to-date", "note", "active"],
           "sort": ["-from-date"],
-          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
+          "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0" }],
           "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" },
           "where": { "delegate": "$userId" },
           "lookups": { "delegatorName": "delegator.{full-name}" }
