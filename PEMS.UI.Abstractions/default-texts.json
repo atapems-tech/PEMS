@@ -397,15 +397,15 @@
       "en": "The program had an error; the administrator finds it in the log.",
       "fa": "در برنامه خطایی رخ داد؛ مدیر سیستم آن را در گزارش برنامه می‌بیند."
     },
-    "ai.aiEngineCurrentlyUnreachableDetail": {
+    "assistant.engineUnreachable": {
       "en": "The AI engine is currently unreachable. {detail}",
       "fa": "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. {detail}"
     },
-    "ai.answer": { "en": "Answer", "fa": "پاسخ" },
-    "ai.back": { "en": "Back", "fa": "بازگشت" },
-    "ai.noResponseReceivedFromAi": { "en": "No response was received from the AI engine.", "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد." },
-    "ai.questionAtMostCharacters": { "en": "The question has at most {0} characters.", "fa": "سؤال حداکثر {0} نویسه دارد." },
-    "ai.writeQuestion": { "en": "Write a question.", "fa": "سؤال خود را بنویسید." },
+    "assistant.answer": { "en": "Answer", "fa": "پاسخ" },
+    "assistant.back": { "en": "Back", "fa": "بازگشت" },
+    "assistant.noResponse": { "en": "No response was received from the AI engine.", "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد." },
+    "assistant.questionAtMostCharacters": { "en": "The question has at most {0} characters.", "fa": "سؤال حداکثر {0} نویسه دارد." },
+    "assistant.writeQuestion": { "en": "Write a question.", "fa": "سؤال خود را بنویسید." },
     "borrowed.accessKeyAnotherModelModule": {
       "en": "access.of is the key of another model of the module that says its access itself.",
       "fa": "access.of کلید مدل دیگری از همین ماژول است که دسترسی‌اش را خودش می‌گوید."

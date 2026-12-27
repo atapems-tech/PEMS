@@ -143,10 +143,10 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
             return ActionOutcome.Refused(questionField, p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                ?? EngineText("ai.writeQuestion"));
+                ?? EngineText("assistant.writeQuestion"));
         var maxQuestion = WholeNumber(p["maxQuestion"]) ?? DefaultMaxQuestion;
         if (question.Length > maxQuestion)
-            return ActionOutcome.Refused(questionField, EngineText("ai.questionAtMostCharacters", maxQuestion));
+            return ActionOutcome.Refused(questionField, EngineText("assistant.questionAtMostCharacters", maxQuestion));
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
@@ -178,8 +178,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
 
         TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
-        var answerText = EngineText("ai.answer");
-        var backText = EngineText("ai.back");
+        var answerText = EngineText("assistant.answer");
+        var backText = EngineText("assistant.back");
         return ActionOutcome.Revealed(new ActionSecret(Label("title", answerText), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
             [new SecretItem(Label("label", answerText), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values),
                 Label("backLabel", backText)));

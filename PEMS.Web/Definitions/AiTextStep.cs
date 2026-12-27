@@ -60,7 +60,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
             return ActionOutcome.Done(null, null,
                 new Dictionary<string, string?>(StringComparer.Ordinal) { ["text"] = answer, ["answered"] = "true", ["model"] = result.Model });
         var text = p[result.Unreachable ? "failure" : "noAnswer"]?.Deserialize<TranslatableText>(PemsJson.Options)
-            ?? (result.Unreachable ? EngineText("ai.aiEngineCurrentlyUnreachableDetail") : EngineText("ai.noResponseReceivedFromAi"));
+            ?? (result.Unreachable ? EngineText("assistant.engineUnreachable") : EngineText("assistant.noResponse"));
         var told = RefusalTexts.Fill(text, new Dictionary<string, object?>(StringComparer.Ordinal) { ["detail"] = result.FailureDetail ?? "" });
         return p["optional"] is JsonValue ov && ov.TryGetValue<bool>(out var optional) && optional
             ? ActionOutcome.Done(null, null,
