@@ -23,7 +23,11 @@
       "icon": { "type": "string", "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام نماد بوت‌استرپ، ‎bi-...‎." } },
       "tone": { "type": "string", "description": { "en": "Its colour: secondary, primary, success, warning or danger.", "fa": "رنگ آن: secondary، primary، success، warning یا danger." } },
       "showWhen": { "type": "string", "description": { "en": "An expression over row: the button is shown only when it holds.", "fa": "عبارتی روی row: دکمه فقط وقتی درست باشد دیده می‌شود." } },
-      "confirm": { "$ref": "#/definitions/texts", "description": { "en": "The question asked before it runs.", "fa": "پرسشی که پیش از اجرا پرسیده می‌شود." } }
+      "confirm": { "$ref": "#/definitions/texts", "description": { "en": "The question asked before it runs.", "fa": "پرسشی که پیش از اجرا پرسیده می‌شود." } },
+      "permission": { "type": "string", "of": "permissions", "description": { "en": "The button is shown only to users with this permission.", "fa": "دکمه فقط به کاربران دارای این مجوز نشان داده می‌شود." } },
+      "values": { "type": "object", "description": { "en": "Values posted with the button, by name; {column} is a value of the row.", "fa": "مقدارهایی که با دکمه فرستاده می‌شوند، با نام؛ {column} مقدار همان ردیف است." } },
+      "group": { "$ref": "#/definitions/texts", "description": { "en": "The heading the button stands under in a menu with groups.", "fa": "عنوانی که دکمه در منوی گروه‌بندی‌شده زیر آن می‌آید." } },
+      "inDialog": { "type": "boolean", "description": { "en": "True: the address opens in a dialog over the list.", "fa": "true: نشانی در پنجره‌ای روی فهرست باز می‌شود." } }
     } },
     "shownValue": { "type": "object", "description": { "en": "A value a details page shows: what differs from its field.", "fa": "مقداری که صفحه جزئیات نشان می‌دهد: آنچه با فیلدش فرق دارد." }, "properties": {
       "key": { "type": "string", "of": "fields", "description": { "en": "The field or value of the record that is shown.", "fa": "فیلد یا مقداری از رکورد که نشان داده می‌شود." } },

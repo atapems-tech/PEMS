@@ -482,6 +482,46 @@
    "expect": 15
   },
   {
+   "expr": "dueState(null, 30)",
+   "expect": "Unknown"
+  },
+  {
+   "expr": "dueState('2026-11-15', 30)",
+   "expect": "Overdue"
+  },
+  {
+   "expr": "dueState('2026-11-16T08:00:00', 0)",
+   "expect": "DueSoon"
+  },
+  {
+   "expr": "dueState('2026-12-16', 30)",
+   "expect": "DueSoon"
+  },
+  {
+   "expr": "dueState('2026-12-17', 30)",
+   "expect": "OK"
+  },
+  {
+   "expr": "dueState('2026-11-20', null)",
+   "expect": "OK"
+  },
+  {
+   "expr": "sameText(' Ali', values.name)",
+   "expect": true
+  },
+  {
+   "expr": "sameText('ALI', values.name)",
+   "expect": true
+  },
+  {
+   "expr": "sameText('', '')",
+   "expect": false
+  },
+  {
+   "expr": "sameText(null, values.name)",
+   "expect": false
+  },
+  {
    "expr": "year('garbage')",
    "expect": null
   },

@@ -21,6 +21,7 @@
     var PUNCT = ['==', '!=', '<=', '>=', '&&', '||', '(', ')', '[', ']', ',', '.', '?', ':', '+', '-', '*', '/', '%', '!', '<', '>'];
     var ARITY = {
         isEmpty: [1, 1], len: [1, 1], contains: [2, 2], startsWith: [2, 2], endsWith: [2, 2], isLetter: [1, 1], lower: [1, 1], upper: [1, 1], trim: [1, 1], normalize: [1, 1],
+        sameText: [2, 2], dueState: [2, 2],
         number: [1, 1], text: [1, 1], round: [1, 2], roundEven: [1, 2], abs: [1, 1], min: [1, Infinity], max: [1, Infinity], sum: [1, 1], coalesce: [1, Infinity], 'if': [3, 3], pick: [3, Infinity],
         today: [0, 0], year: [1, 1], month: [1, 1], day: [1, 1], addDays: [2, 2], diffDays: [2, 2], jalaliYear: [1, 1], jalaliMonth: [1, 1], jalaliDay: [1, 1],
         tokens: [1, Infinity], except: [2, 2],   // SCRUM-1145
@@ -353,6 +354,13 @@
                 case 'lower': return a[0] === null ? null : str(a[0], 'lower').toLowerCase();
                 case 'upper': return a[0] === null ? null : str(a[0], 'upper').toUpperCase();
                 case 'trim': return a[0] === null ? null : str(a[0], 'trim').trim();
+                case 'sameText': { var one = str(a[0], 'sameText').trim().toLowerCase(); return one !== '' && one === str(a[1], 'sameText').trim().toLowerCase(); }
+                case 'dueState': {
+                    var due = parseDate(a[0]), first = parseDate(today);
+                    if (!due) return 'Unknown';
+                    if (due < first) return 'Overdue';
+                    return typeof a[1] === 'number' && due.getTime() <= first.getTime() + a[1] * 86400000 ? 'DueSoon' : 'OK';
+                }
                 case 'normalize': return a[0] === null ? null : normalizeText(str(a[0], 'normalize'));
                 case 'number':
                     if (typeof a[0] === 'number') return a[0];

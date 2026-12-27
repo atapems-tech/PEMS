@@ -99,6 +99,12 @@ class ConvertTests(unittest.TestCase):
                 "is already in"):
             self.assertIn(text, found)
 
+    def test_the_check_finds_a_region_its_layout_does_not_draw_and_an_unknown_input_of_a_button(self):
+        page = {"key": "shop", "payload": {"layout": "dashboard-page", "regions": {"main": [{}], "content": [{}], "actions": []}}}
+        self.assertEqual(cv.region_problems("x", page), ["x: page shop fills ['content'], which the layout dashboard-page does not have"])
+        rows = {"orders": {"buttons": ["open", {"key": "send", "url": "/a/send", "colour": "red"}]}}
+        self.assertEqual(cv.button_problems("x", rows), ["x: button send has the unknown inputs ['colour']"])
+
     def test_the_check_applies_the_size_guard(self):
         out = containers()
         files = self.files_of(out)
