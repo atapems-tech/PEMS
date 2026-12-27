@@ -3272,15 +3272,13 @@
             "required": true,
             "optionsFrom": "ai.routing-rule.target-module.options"
           },
-          "category",
           { "field": "document-type", "kind": "text", "optionsFrom": null, "maxLength": null },
           { "field": "project", "optionsFrom": "report-projects", "required": null },
           { "field": "discipline", "name": "disciplineCode", "optionsFrom": "intake-disciplines" },
           { "field": "area", "label": { "en": "Area", "fa": "منطقه" }, "maxLength": null },
           { "field": "revision-no", "label": { "en": "Revision", "fa": "بازنگری" }, "maxLength": null },
           "issuePurpose",
-          "vendorName",
-          { "name": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } }
+          "vendorName"
         ]
       },
       "eng-doc-edit": {
@@ -4080,9 +4078,10 @@
             { "id": "h-rejected", "blocks": [{ "level": 6, "text": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" } }] },
             {
               "id": "most-rejected",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": { "url": "/d/eng-dash-most-rejected", "id": "most-rejected", "idField": "documentId", "columns": [{ "use": "rejection-columns" }] },
+              "grid": "/d/eng-dash-most-rejected",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "documentId",
+              "columns": [{ "use": "rejection-columns" }],
               "filtered": true
             },
             {
@@ -4100,9 +4099,10 @@
             },
             {
               "id": "revision-pressure",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": { "url": "/d/eng-dash-revision-pressure", "id": "revision-pressure", "idField": "documentId", "columns": [{ "use": "rejection-columns" }] },
+              "grid": "/d/eng-dash-revision-pressure",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "documentId",
+              "columns": [{ "use": "rejection-columns" }],
               "filtered": true
             },
             {
@@ -4112,41 +4112,33 @@
             { "id": "h-attention", "blocks": [{ "level": 6, "text": { "en": "Management attention queue", "fa": "صف توجه مدیریت" } }] },
             {
               "id": "attention",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": {
-                "url": "/d/eng-dash-attention",
-                "id": "attention",
-                "idField": "documentId",
-                "columns": [
-                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
-                  { "key": "discipline", "width": 160 },
-                  { "key": "reason", "width": 200 },
-                  { "field": "severity", "width": 110 },
-                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                  { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
-                ]
-              },
+              "grid": "/d/eng-dash-attention",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "documentId",
+              "columns": [
+                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                { "key": "discipline", "width": 160 },
+                { "key": "reason", "width": 200 },
+                { "field": "severity", "width": 110 },
+                { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+              ],
               "filtered": true
             },
             { "id": "h-risk", "blocks": [{ "level": 6, "text": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" } }] },
             {
               "id": "discipline-risk",
-              "component": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
-              "inputs": {
-                "url": "/d/eng-dash-discipline-risk",
-                "id": "discipline-risk",
-                "idField": "discipline",
-                "columns": [
-                  { "key": "discipline", "width": 220 },
-                  { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
-                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                  { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" } },
-                  { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
-                ]
-              },
+              "grid": "/d/eng-dash-discipline-risk",
+              "settings": { "pageSize": 10, "height": 360 },
+              "idField": "discipline",
+              "columns": [
+                { "key": "discipline", "width": 220 },
+                { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
+                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" } },
+                { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
+              ],
               "filtered": true
             }
           ]

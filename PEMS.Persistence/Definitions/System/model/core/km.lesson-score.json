@@ -43,18 +43,15 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-lesson-score-grid${asked}",
-                "density": "compact",
-                "id": "km-lesson-score",
-                "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
-                "columns": [
-                  { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
-                  { "key": "comment", "width": 150 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }] }
-                ]
-              }
+              "table": "/d/km-lesson-score-grid${asked}",
+              "inputId": "km-lesson-score",
+              "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
+              "columns": [
+                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
+                { "key": "comment", "width": 150 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

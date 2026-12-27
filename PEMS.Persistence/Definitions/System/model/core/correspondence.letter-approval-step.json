@@ -112,40 +112,37 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/letter-steps${asked}",
-                "density": "compact",
-                "id": "steps",
-                "columns": [
-                  { "key": "order", "width": 70, "type": "number", "header": { "en": "Step", "fa": "مرحله" } },
-                  { "key": "approver", "width": 220, "showAvatar": true, "header": { "en": "Approver", "fa": "تأییدکننده" } },
-                  {
-                    "key": "statusText",
-                    "header": { "en": "Status", "fa": "وضعیت" },
-                    "type": "badge",
-                    "toneField": "status",
-                    "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" },
-                    "width": 115
-                  },
-                  { "key": "decided", "width": 115, "type": "date", "header": { "en": "Decided", "fa": "تصمیم‌گیری" } },
-                  { "key": "comment", "width": 260 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "reassign",
-                        "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
-                        "showWhen": "row.canReassign == true",
-                        "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
-                      }
-                    ]
-                  }
-                ]
-              }
+              "table": "/d/letter-steps${asked}",
+              "inputId": "steps",
+              "columns": [
+                { "key": "order", "width": 70, "type": "number", "header": { "en": "Step", "fa": "مرحله" } },
+                { "key": "approver", "width": 220, "showAvatar": true, "header": { "en": "Approver", "fa": "تأییدکننده" } },
+                {
+                  "key": "statusText",
+                  "header": { "en": "Status", "fa": "وضعیت" },
+                  "type": "badge",
+                  "toneField": "status",
+                  "tones": { "Pending": "warning", "Approved": "success", "Rejected": "danger" },
+                  "width": 115
+                },
+                { "key": "decided", "width": 115, "type": "date", "header": { "en": "Decided", "fa": "تصمیم‌گیری" } },
+                { "key": "comment", "width": 260 },
+                {
+                  "key": "_actions",
+                  "type": "actions",
+                  "sortable": false,
+                  "filterable": false,
+                  "actions": [
+                    {
+                      "key": "reassign",
+                      "url": "/f/letter-reassign-approver?letterId={{params.id}}&stepOrder={raw.order}",
+                      "showWhen": "row.canReassign == true",
+                      "label": { "en": "Reassign", "fa": "تخصیص مجدد" }
+                    }
+                  ]
+                }
+              ],
+              "idField": null
             }
           ]
         }

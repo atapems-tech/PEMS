@@ -576,15 +576,11 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/moc-attachments${asked}",
-                "idField": "attachmentId",
-                "density": "compact",
-                "id": "attachments",
-                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [{ "use": "documents.file-columns" }]
-              }
+              "table": "/d/moc-attachments${asked}",
+              "inputId": "attachments",
+              "idField": "attachmentId",
+              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+              "columns": [{ "use": "documents.file-columns" }]
             }
           ]
         }

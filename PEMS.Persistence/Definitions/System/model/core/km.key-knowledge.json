@@ -51,18 +51,15 @@
           "instances": [
             {
               "id": "table",
-              "component": "def:related-table",
-              "inputs": {
-                "url": "/d/km-key-knowledge-grid${asked}",
-                "density": "compact",
-                "id": "km-key-knowledge",
-                "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
-                "columns": [
-                  { "key": "criticalItemLabel", "header": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "width": 200 },
-                  { "key": "note", "header": { "fa": "یادداشت", "en": "Note" }, "width": 150 },
-                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-key-knowledge/{id}" }] }
-                ]
-              }
+              "table": "/d/km-key-knowledge-grid${asked}",
+              "inputId": "km-key-knowledge",
+              "title": { "fa": "دانش در اختیار", "en": "Knowledge held" },
+              "columns": [
+                { "key": "criticalItemLabel", "header": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "width": 200 },
+                { "key": "note", "header": { "fa": "یادداشت", "en": "Note" }, "width": 150 },
+                { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-key-knowledge/{id}" }] }
+              ],
+              "idField": null
             }
           ]
         }

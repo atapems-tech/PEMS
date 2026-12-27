@@ -882,7 +882,6 @@
         "as": {
           "applyTagId": "apply-tag",
           "isActive": "active",
-          "matchCategory": "category",
           "matchDisciplineId": "discipline",
           "matchLetterType": "letter-type",
           "matchPriority": "priority",
@@ -891,17 +890,14 @@
           "matchSubjectContains": "subject-contains",
           "referInstruction": "instruction",
           "referToEmployeeId": "refer-to",
-          "sortOrder": "sort-order",
           "starLetter": "star"
         },
         "fields": [
           "id",
           "name",
           "active",
-          "sort-order",
           "letter-type",
           "priority",
-          "category",
           "project",
           "discipline",
           "sender-contains",
@@ -1748,7 +1744,6 @@
     "/f/cartable-rule-edit": {
       "fieldOrder": [
         "name",
-        "sortOrder",
         "isActive",
         "matchLetterType",
         "matchPriority",
@@ -2097,32 +2092,6 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "sortOrder": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "default": "0",
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "sortOrder",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
           "secret": false,
           "slugFrozen": false
         },
@@ -2165,7 +2134,6 @@
     "/f/cartable-rule-edit/{id}": {
       "fieldOrder": [
         "name",
-        "sortOrder",
         "isActive",
         "matchLetterType",
         "matchPriority",
@@ -2514,32 +2482,6 @@
           "rowToggles": false,
           "searchable": false,
           "searched": true,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "sortOrder": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "default": "0",
-          "hidden": false,
-          "kind": "number",
-          "label": {
-            "en": "Order",
-            "fa": "ترتیب"
-          },
-          "labelHidden": false,
-          "multiple": false,
-          "name": "sortOrder",
-          "ordered": false,
-          "owner": "application",
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
           "secret": false,
           "slugFrozen": false
         },

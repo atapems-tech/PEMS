@@ -41,6 +41,7 @@
           "content": [
             {
               "id": "intro",
+              "bindings": { "record": { "source": "/d/ai-insights-ncr-from", "first": true, "map": { "blocks.2.text": "text" } } },
               "blocks": [
                 {
                   "css": "text-muted small",
@@ -52,7 +53,7 @@
                 { "level": 5, "text": { "en": "Recurring NCR patterns: suggest an MOC review", "fa": "الگوهای تکراری NCR: پیشنهاد بررسی MOC" } },
                 {
                   "css": "text-muted small",
-                  "text": { "en": "Equipment that received at least 3 NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل ۳ بار NCR گرفته‌اند." }
+                  "text": { "en": "Equipment with repeated NCRs in the last 180 days.", "fa": "تجهیزاتی که در ۱۸۰ روز اخیر چند بار NCR گرفته‌اند." }
                 }
               ]
             },
@@ -206,6 +207,23 @@
               "dominantQcDiscipline": "dominantQcDiscipline",
               "hasOpenMoc": "hasOpenMoc",
               "suggestion": "suggestion"
+            }
+          }
+        ]
+      },
+      "ai-insights-ncr-from": {
+        "title": { "en": "From how many NCRs an equipment is shown", "fa": "تجهیز از چند NCR به بعد نشان داده می‌شود" },
+        "permission": "EngineeringDocuments.View|VDR.View|Inspection.View",
+        "provider": "figures",
+        "figures": { "from": { "expr": "settings['ai.settings']['ncr-pattern-from']" } },
+        "rows": [
+          {
+            "when": "not isEmpty(figures.from)",
+            "columns": {
+              "text": {
+                "en": "Equipment that received at least {from} NCRs in the last 180 days.",
+                "fa": "تجهیزاتی که در ۱۸۰ روز اخیر حداقل {from} بار NCR گرفته‌اند."
+              }
             }
           }
         ]
