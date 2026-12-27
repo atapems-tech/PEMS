@@ -241,7 +241,8 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .content-card,
 [data-theme="turquoise"] .kpi-card {
     background:
-        linear-gradient(90deg, transparent, var(--pems-glass-card-edge-turquoise) 18%, var(--pems-glass-card-edge-gold) 82%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, var(--pems-glass-card-edge-turquoise) 18%, var(--pems-glass-card-edge-gold) 82%, transparent)
+            top / 100% 1px no-repeat,
         linear-gradient(180deg, var(--pems-glass-card-sheen), transparent 46%),
         var(--pems-elev-1);
     border: 1px solid var(--pems-surface-border);

@@ -92,21 +92,33 @@
 [data-theme="turquoise"] .btn-outline-primary,
 [data-theme="turquoise"] .pems-content .btn-outline-primary {
     --bs-btn-color: var(--pems-turquoise-bright); --bs-btn-border-color: var(--pems-glass-button-line);
-    --bs-btn-hover-bg: var(--pems-glass-button-hover-bg); --bs-btn-hover-color: var(--pems-text-bright); --bs-btn-hover-border-color: var(--pems-turquoise-bright);
-    --bs-btn-active-bg: var(--pems-glass-button-pressed-bg); --bs-btn-active-color: var(--pems-text-on-color); --bs-btn-active-border-color: var(--pems-turquoise-bright);
+    --bs-btn-hover-bg: var(--pems-glass-button-hover-bg);
+    --bs-btn-hover-color: var(--pems-text-bright);
+    --bs-btn-hover-border-color: var(--pems-turquoise-bright);
+    --bs-btn-active-bg: var(--pems-glass-button-pressed-bg);
+    --bs-btn-active-color: var(--pems-text-on-color);
+    --bs-btn-active-border-color: var(--pems-turquoise-bright);
 }
 
 [data-theme="turquoise"] .btn-outline-secondary,
 [data-theme="turquoise"] .pems-content .btn-outline-secondary {
     --bs-btn-color: var(--pems-text); --bs-btn-border-color: var(--pems-border-strong);
-    --bs-btn-hover-bg: var(--pems-glass-button-quiet-hover-bg); --bs-btn-hover-color: var(--pems-text-bright); --bs-btn-hover-border-color: var(--pems-turquoise-bright);
-    --bs-btn-active-bg: var(--pems-glass-button-quiet-pressed-bg); --bs-btn-active-color: var(--pems-text-on-color); --bs-btn-active-border-color: var(--pems-turquoise-bright);
+    --bs-btn-hover-bg: var(--pems-glass-button-quiet-hover-bg);
+    --bs-btn-hover-color: var(--pems-text-bright);
+    --bs-btn-hover-border-color: var(--pems-turquoise-bright);
+    --bs-btn-active-bg: var(--pems-glass-button-quiet-pressed-bg);
+    --bs-btn-active-color: var(--pems-text-on-color);
+    --bs-btn-active-border-color: var(--pems-turquoise-bright);
 }
 
 [data-theme="turquoise"] .btn-outline-danger {
     --bs-btn-color: var(--pems-danger-text-soft); --bs-btn-border-color: var(--pems-danger-line-soft);
-    --bs-btn-hover-bg: var(--pems-glass-danger-fill); --bs-btn-hover-color: var(--pems-text-on-color); --bs-btn-hover-border-color: var(--pems-glass-danger-fill);
-    --bs-btn-active-bg: var(--pems-glass-danger-fill-pressed); --bs-btn-active-color: var(--pems-text-on-color); --bs-btn-active-border-color: var(--pems-glass-danger-fill-pressed);
+    --bs-btn-hover-bg: var(--pems-glass-danger-fill);
+    --bs-btn-hover-color: var(--pems-text-on-color);
+    --bs-btn-hover-border-color: var(--pems-glass-danger-fill);
+    --bs-btn-active-bg: var(--pems-glass-danger-fill-pressed);
+    --bs-btn-active-color: var(--pems-text-on-color);
+    --bs-btn-active-border-color: var(--pems-glass-danger-fill-pressed);
 }
 
 /* --- Badges: نام‌های رنگ هم‌خانواده‌ی پالت؛ آیکون همراه متن را pems-ui.js می‌گذارد (وضعیت هیچ‌وقت فقط رنگ نیست) --- */
@@ -182,7 +194,10 @@
 [data-theme="turquoise"] .dropdown-item i { color: var(--pems-turquoise-bright); }
 
 /* پیام‌های کوتاه (Toast) */
-[data-theme="turquoise"] .toast.text-bg-success { background-color: var(--pems-glass-toast-success-bg) !important; color: var(--pems-text-on-color) !important; }
+[data-theme="turquoise"] .toast.text-bg-success {
+    background-color: var(--pems-glass-toast-success-bg) !important;
+    color: var(--pems-text-on-color) !important;
+}
 [data-theme="turquoise"] .toast.text-bg-danger  { background-color: var(--pems-glass-toast-danger-bg) !important; color: var(--pems-text-on-color) !important; }
 
 /* وضعیت «معوق» (مکاتبات و ...): متن + آیکون با رنگ متنی AA */

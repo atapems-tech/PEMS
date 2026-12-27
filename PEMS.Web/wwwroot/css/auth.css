@@ -85,7 +85,8 @@
 
 [data-theme="turquoise"] .auth-card {
     background:
-        linear-gradient(90deg, transparent, var(--auth-glass-card-edge-turquoise) 18%, var(--auth-glass-card-edge-gold) 82%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(90deg, transparent, var(--auth-glass-card-edge-turquoise) 18%, var(--auth-glass-card-edge-gold) 82%, transparent)
+            top / 100% 1px no-repeat,
         linear-gradient(180deg, var(--auth-glass-card-sheen), transparent 40%),
         var(--pems-glass-bg-strong, var(--auth-card-bg));
     border: 1px solid var(--pems-glass-border, var(--auth-card-border));

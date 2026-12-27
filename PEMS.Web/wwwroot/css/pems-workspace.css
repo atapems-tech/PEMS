@@ -113,7 +113,10 @@
 .pems-content .badge.bg-success { background: var(--pems-badge-success-bg) !important; color: var(--pems-badge-success-text) !important; }
 .pems-content .badge.bg-danger { background: var(--pems-badge-danger-bg) !important; color: var(--pems-badge-danger-text) !important; }
 .pems-content .badge.bg-warning { background: var(--pems-badge-warning-bg) !important; color: var(--pems-badge-warning-text) !important; }
-.pems-content .badge.bg-info, .pems-content .badge.bg-primary { background: var(--pems-badge-info-bg) !important; color: var(--pems-badge-info-text) !important; }
+.pems-content .badge.bg-info, .pems-content .badge.bg-primary {
+    background: var(--pems-badge-info-bg) !important;
+    color: var(--pems-badge-info-text) !important;
+}
 .pems-content .badge.bg-secondary, .pems-content .badge.bg-light, .pems-content .badge.bg-dark { background: var(--pems-badge-neutral-bg) !important;
     color: var(--pems-badge-neutral-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-success, [data-theme="turquoise"] .pems-content .badge.bg-success {
