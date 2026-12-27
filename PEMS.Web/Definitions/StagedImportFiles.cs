@@ -102,26 +102,26 @@ public static class StagedImportFiles
     public sealed record ReportRow(int RowNumber, string? Sheet, string? Reference, string Status, bool Included, IReadOnlyList<TranslatableText> Messages)
     {
         /// <summary>The staged-import-row fields <see cref="FromStaged"/> needs; all are on the shipped record type today.</summary>
-        public static readonly IReadOnlyList<string> StagedFields = ["rowNumber", "identityKey", "classification", "decision", "validationErrors",
-            "validationErrorsFa", "previewTitle"];
+        public static readonly IReadOnlyList<string> StagedFields = ["row-number", "identity-key", "classification", "decision", "validation-errors",
+            "validation-errors-fa", "preview-title"];
 
         /// <summary>
-        /// A row of <c>staged-import-row</c>. The source row number and sheet are read from <c>sourceRowNumber</c> and <c>sheetName</c> when the row
-        /// has them (IA3 adds those fields), else <c>rowNumber</c>. The reference is the preview title, else the identity key. The stored
-        /// <c>validationErrors</c> ("a; b") and their Persian twin give one message each; a row staged before the twin was kept has the English ones only.
+        /// A row of <c>staged-import-row</c>. The source row number and sheet are read from <c>source-row-number</c> and <c>sheet-name</c> when the row
+        /// has them (IA3 adds those fields), else <c>row-number</c>. The reference is the preview title, else the identity key. The stored
+        /// <c>validation-errors</c> ("a; b") and their Persian twin give one message each; a row staged before the twin was kept has the English ones only.
         /// </summary>
         public static ReportRow FromStaged(IReadOnlyDictionary<string, object?> row)
         {
             static string? S(object? v) => v is null ? null : Convert.ToString(v, CultureInfo.InvariantCulture) is { Length: > 0 } s ? s : null;
-            var number = S(row.GetValueOrDefault("sourceRowNumber")) ?? S(row.GetValueOrDefault("rowNumber"));
+            var number = S(row.GetValueOrDefault("source-row-number")) ?? S(row.GetValueOrDefault("row-number"));
             string[] Texts(string field) => (S(row.GetValueOrDefault(field)) ?? "")
                 .Split("; ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var (english, persian) = (Texts("validationErrors"), Texts("validationErrorsFa"));
+            var (english, persian) = (Texts("validation-errors"), Texts("validation-errors-fa"));
             var messages = english.Select((en, i) => Msg(en, persian.Length == english.Length ? persian[i] : en)).ToList();
             return new ReportRow(
                 int.TryParse(number, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : 0,
-                S(row.GetValueOrDefault("sheetName")),
-                S(row.GetValueOrDefault("previewTitle")) ?? S(row.GetValueOrDefault("identityKey")),
+                S(row.GetValueOrDefault("sheet-name")),
+                S(row.GetValueOrDefault("preview-title")) ?? S(row.GetValueOrDefault("identity-key")),
                 S(row.GetValueOrDefault("classification")) ?? "",
                 string.Equals(S(row.GetValueOrDefault("decision")), "Include", StringComparison.OrdinalIgnoreCase),
                 messages);
@@ -265,7 +265,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
 public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
     public const string HandlerKey = "record.import.errors";
-    private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "sourceRowNumber", "sheetName"];
+    private static readonly string[] Fields = [.. StagedImportFiles.ReportRow.StagedFields, "source-row-number", "sheet-name"];
 
     protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
@@ -301,11 +301,10 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
             return ActionOutcome.Refused(Msg("You do not have permission to see this import.", "اجازه‌ی دیدن این ایمپورت را ندارید."));
         if ((await BatchAsync(services, p, target!, profile, batchId, ct)).Refusal is { } notThis) return ActionOutcome.Refused(notThis);
 
-        var rowType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct))!;
-        var fields = Fields.Where(f => rowType.Field(f) is not null).ToList();
+        var staged = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
+        var fields = Fields.Where(staged.Has).ToList();
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-            $"SELECT {string.Join(", ", fields.Select(f => "[" + f + "]"))} FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = "
-                + "@p0 ORDER BY [RowNumber], [Id];",
+            $"SELECT {staged.Columns(fields)} FROM {staged.Name} WHERE {staged["batch"]} = @p0 ORDER BY {staged["row-number"]}, {staged["id"]};",
             [batchId], fields, ct);
         var persian = invocation.Culture is { } culture
             && (culture.Equals("fa", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("fa-", StringComparison.OrdinalIgnoreCase));

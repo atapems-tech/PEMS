@@ -72,7 +72,7 @@ internal sealed partial class StagedImportCommitRun
         // existing mode use: nothing of the record changes and no lookup row is made for it; the line only posts against it
         var changes = _uses ? new Dictionary<string, object?>(StringComparer.Ordinal) : Converted(StagedImportCommit.StagedRow.ChangesOf(row.Resolved), target);
         changes.Remove("id");
-        if (StagedImportConfirm.Overtaken(p, row.Stored["replaceExisting"] is true, changes, current))
+        if (StagedImportConfirm.Overtaken(p, row.Stored["replace-existing"] is true, changes, current))
         {
             _unit.Skipped++;   // the record got another value since the stage, and nobody confirmed to replace it
             return null;

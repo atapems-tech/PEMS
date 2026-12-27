@@ -111,34 +111,35 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var counts = StagedImportCommit.Counts.Of(_rows);
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
-        var batch = new Dictionary<string, object?>(StringComparer.Ordinal)
+        var staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
+        var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
+        var batch = batches.Named(new Dictionary<string, object?>
         {
             // the profile (the stage action's own key) when given, else the target as before
-            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),
-            ["targetRecordType"] = target.KeptKey,
-            ["mappingVersion"] = Str(p["mappingVersion"]) ?? "v1",
-            ["parentRecordId"] = Str(p["parentField"]) is { } parent
+            ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
+            ["target-record-type"] = target.KeptKey,
+            ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",
+            ["parent-record-id"] = Str(p["parentField"]) is { } parent
                 && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
-            ["fileName"] = fileName,
-            ["fileKey"] = fileKey,
-            ["fileSha256"] = sha256,
-            ["fileSizeBytes"] = bytes.Length,
+            ["file-name"] = fileName,
+            ["file-key"] = fileKey,
+            ["file-sha256"] = sha256,
+            ["file-size-bytes"] = bytes.Length,
             ["status"] = "Staged",
-            ["totalRows"] = _rows.Count,
-            ["validRows"] = counts.Valid,
-            ["invalidRows"] = counts.Invalid,
-            ["duplicateRows"] = counts.Duplicate,
-            ["conflictRows"] = counts.Conflict,
-            ["unresolvedRows"] = counts.Unresolved,
-            ["committedRows"] = 0,
-            ["sheetName"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
-            ["headerWarnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
+            ["total-rows"] = _rows.Count,
+            ["valid-rows"] = counts.Valid,
+            ["invalid-rows"] = counts.Invalid,
+            ["duplicate-rows"] = counts.Duplicate,
+            ["conflict-rows"] = counts.Conflict,
+            ["unresolved-rows"] = counts.Unresolved,
+            ["committed-rows"] = 0,
+            ["sheet-name"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
+            ["header-warnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
             ["notes"] = invocation.Values.GetValueOrDefault("notes"),
-        };
-        await RecordWrites.InsertAsync(_db, (await _registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!, batch, invocation.UserName, ct);
+        });
+        await RecordWrites.InsertAsync(_db, batches.Type, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
-        await RecordWrites.InsertWorkRowsAsync(_db, (await _registry.GetAsync(StagedImportStageAction.RowRecordType, ct))!, StagedRows(batchId),
-            invocation.UserName, ct);
+        await RecordWrites.InsertWorkRowsAsync(_db, staged.Type, StagedRows(batchId).ConvertAll(staged.Named), invocation.UserName, ct);
 
         static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal)
@@ -169,28 +170,28 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             if (kept?.Of(row.Sheet, row.SourceRowNumber) is { } cells) payload[StagedImportUse.CellsKey] = cells;
             return new Dictionary<string, object?>(StringComparer.Ordinal)
             {
-                ["batchId"] = batchId,
-                ["rowNumber"] = row.SourceRowNumber,
-                ["identityKey"] = row.IdentityKey,
+                ["batch"] = batchId,
+                ["row-number"] = row.SourceRowNumber,
+                ["identity-key"] = row.IdentityKey,
                 ["classification"] = Cut(row.Status, 30),
                 ["decision"] = row.Include ? StagedImportCommit.Include : "Exclude",
-                ["validationErrors"] = row.ErrorText(english),
-                ["validationErrorsFa"] = row.ErrorText(persian),
-                ["payloadJson"] = JsonSerializer.Serialize(payload, PemsJson.Options),
-                ["previewTitle"] = StagedImportRuns.Preview(Str(p["previewTitle"]), p, row.Values, texts),
-                ["previewSubtitle"] = StagedImportRuns.Preview(Str(p["previewSubtitle"]), p, row.Values, texts),
+                ["validation-errors"] = row.ErrorText(english),
+                ["validation-errors-fa"] = row.ErrorText(persian),
+                ["payload-json"] = JsonSerializer.Serialize(payload, PemsJson.Options),
+                ["preview-title"] = StagedImportRuns.Preview(Str(p["previewTitle"]), p, row.Values, texts),
+                ["preview-subtitle"] = StagedImportRuns.Preview(Str(p["previewSubtitle"]), p, row.Values, texts),
                 // the v2 row fields (the review shows and filters by them)
                 ["level"] = row.Level,
-                ["rowStatus"] = Cut(row.Status, 40),
-                ["rowAction"] = Cut(row.Action, 30),
-                ["sourceRowNumber"] = row.SourceRowNumber,
-                ["sheetName"] = Cut(row.Sheet, 100),
-                ["targetRecordId"] = row.TargetRecordId,
-                ["replaceExisting"] = false,
-                ["groupKey"] = StagedImportCommit.Options.From(p).GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group
+                ["row-status"] = Cut(row.Status, 40),
+                ["row-action"] = Cut(row.Action, 30),
+                ["source-row-number"] = row.SourceRowNumber,
+                ["sheet-name"] = Cut(row.Sheet, 100),
+                ["target-record-id"] = row.TargetRecordId,
+                ["replace-existing"] = false,
+                ["group-key"] = StagedImportCommit.Options.From(p).GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group
                     ? Cut(EntityJson.Show(RecordValues.Shown(group)), 200)
                     : tally is not null && row.Level != StagedImportClassifier.Levels.Error ? _children?.Effects.GetValueOrDefault((index, tally)) : null,
-                ["resolvedJson"] = StagedImportCommit.ResolvedJson(row, splitField),
+                ["resolved-json"] = StagedImportCommit.ResolvedJson(row, splitField),
             };
         }).ToList();
     }
