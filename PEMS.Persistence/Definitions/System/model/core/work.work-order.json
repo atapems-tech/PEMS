@@ -505,7 +505,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 110,
-        "args": { "url": "/d/calendar-my-work?f.date={{params.date|url}}", "idField": "workOrderId" },
+        "args": { "url": "/d/calendar-my-work", "idField": "workOrderId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -604,8 +604,9 @@
         "buttonsWidth": 120,
         "args": {
           "id": "maintenance-calendar-unscheduled",
-          "url": "/d/maintenance-calendar-unscheduled?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
-          "idField": "workOrderId"
+          "url": "/d/maintenance-calendar-unscheduled",
+          "idField": "workOrderId",
+          "filtered": ["teamId", "employeeId", "workOrderType", "priority"]
         },
         "parts": {
           "content": [
@@ -811,9 +812,10 @@
         "buttonsWidth": 120,
         "args": {
           "id": "work-orders",
-          "url": "/d/work-order-list?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}",
+          "url": "/d/work-order-list",
           "newUrl": "/f/work-order-create",
-          "newLabel": { "en": "New work order", "fa": "دستورکار جدید" }
+          "newLabel": { "en": "New work order", "fa": "دستورکار جدید" },
+          "filtered": ["status", "equipmentId"]
         },
         "parts": {
           "content": [
@@ -1282,7 +1284,7 @@
                 ]
               }
             },
-            { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}" } }
+            { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?" }, "filtered": ["status", "equipmentId"] }
           ]
         },
         "reads": {

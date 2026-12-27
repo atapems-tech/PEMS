@@ -5,24 +5,7 @@
   "version": 1,
   "title": { "fa": "ضمانت‌نامه", "en": "Guarantee" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "guarantee",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "supply-guarantee",
-        "columns": {
-          "typeId": "type",
-          "vendorId": "vendor-id",
-          "purchaseOrderId": "purchase-order-id",
-          "routeId": "route",
-          "guaranteeNumber": "guarantee-number",
-          "issueDate": "issue-date",
-          "expiryDate": "expiry-date",
-          "stateId": "state"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "guarantee", "titleField": "code", "legacy": { "recordType": "supply-guarantee" } },
     "menu": { "in": "sourcing", "order": 6 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },

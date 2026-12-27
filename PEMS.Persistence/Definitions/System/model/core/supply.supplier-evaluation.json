@@ -5,29 +5,7 @@
   "version": 1,
   "title": { "fa": "ارزیابی عملکرد تأمین‌کننده", "en": "Supplier performance evaluation" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "supplier-evaluation",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "supply-supplier-evaluation",
-        "columns": {
-          "vendorId": "vendor-id",
-          "purchaseOrderId": "purchase-order-id",
-          "kindId": "kind",
-          "evaluationDate": "evaluation-date",
-          "qualityScore": "quality-score",
-          "deliveryScore": "delivery-score",
-          "commercialScore": "commercial-score",
-          "serviceScore": "service-score",
-          "documentationScore": "documentation-score",
-          "hseScore": "hse-score",
-          "surveyScore": "survey-score",
-          "totalScore": "total-score"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "supplier-evaluation", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-supplier-evaluation" } },
     "menu": { "in": "sourcing", "order": 8 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SE-{jyyyy}-{seq:4}" },

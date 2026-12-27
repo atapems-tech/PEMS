@@ -132,10 +132,7 @@
           { "key": "toggle", "url": "/a/material-item-toggle", "confirm": { "en": "Change the status of this material?", "fa": "وضعیت این ماده تغییر کند؟" } }
         ],
         "buttonsWidth": 330,
-        "args": {
-          "url": "/d/material-items-grid?f.q={{params.q|url}}&f.categoryId={{params.categoryId|url}}&f.lowStockOnly={{params.lowStockOnly|url}}&f.criticalOnly={{params.criticalOnly|url}}",
-          "idField": "materialItemId"
-        },
+        "args": { "url": "/d/material-items-grid", "idField": "materialItemId", "filtered": true },
         "parts": {
           "content": [
             {

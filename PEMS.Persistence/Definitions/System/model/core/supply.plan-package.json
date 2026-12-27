@@ -5,27 +5,7 @@
   "version": 1,
   "title": { "fa": "بسته‌ی برنامه‌ی تأمین", "en": "Plan package" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "plan-package",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-plan-package",
-        "columns": {
-          "planId": "plan",
-          "titleFa": "title-fa",
-          "purchaseModelId": "purchase-model",
-          "dealLevelId": "deal-level",
-          "estimatedValue": "estimated-value",
-          "needDate": "need-date",
-          "leadTimeDays": "lead-time-days",
-          "safetyMarginDays": "safety-margin-days",
-          "plannedStart": "planned-start",
-          "unitName": "unit-name",
-          "stateId": "state"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "plan-package", "titleField": "title", "legacy": { "recordType": "supply-plan-package" } },
     "menu": { "in": "sourcing", "order": 14 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },

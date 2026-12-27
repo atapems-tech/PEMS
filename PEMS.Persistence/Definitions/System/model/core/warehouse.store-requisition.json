@@ -317,7 +317,7 @@
         ],
         "buttons": [{ "key": "open", "url": "/p/store-requisition-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/store-requisitions-grid?f.status={{params.status|url}}" },
+        "args": { "url": "/d/store-requisitions-grid", "filtered": true },
         "parts": {
           "content": [
             {

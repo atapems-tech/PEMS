@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "گام پیشرفت", "en": "Progress step" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "progress-step",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-progress-step",
-        "columns": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order" }
-      }
-    },
+    "model": { "module": "supply", "slug": "progress-step", "titleField": "title", "legacy": { "recordType": "supply-progress-step" } },
     "menu": { "in": "sourcing", "order": 18 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

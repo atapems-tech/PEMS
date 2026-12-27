@@ -293,7 +293,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/work-request-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/work-request-list?f.status={{params.status|url}}", "idField": "workRequestId" },
+        "args": { "url": "/d/work-request-list", "idField": "workRequestId", "filtered": true },
         "parts": {
           "content": [
             {

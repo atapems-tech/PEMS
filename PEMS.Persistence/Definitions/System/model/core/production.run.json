@@ -508,12 +508,7 @@
                 }
               ]
             },
-            {
-              "id": "oee",
-              "component": "def:production-oee-oee",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
-              "filtered": true
-            }
+            { "id": "oee", "component": "def:production-oee-oee", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

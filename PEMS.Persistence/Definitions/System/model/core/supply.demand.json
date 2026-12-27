@@ -150,11 +150,12 @@
         "buttons": ["open"],
         "buttonsWidth": 120,
         "args": {
-          "url": "/d/pre-procurement-queue?f.status={{params.status|url}}&f.source={{params.source|url}}",
+          "url": "/d/pre-procurement-queue",
           "idField": "procurementDemandId",
           "pageSize": 25,
           "height": 560,
-          "texts": { "empty": { "en": "Nothing in the queue.", "fa": "صف خالی است." } }
+          "texts": { "empty": { "en": "Nothing in the queue.", "fa": "صف خالی است." } },
+          "filtered": true
         },
         "parts": {
           "content": [

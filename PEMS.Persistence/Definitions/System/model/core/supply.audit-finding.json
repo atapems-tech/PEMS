@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "یافته‌ی ممیزی تأمین‌کننده", "en": "Supplier audit finding" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "audit-finding",
-      "titleField": "finding",
-      "legacy": { "recordType": "supply-audit-finding", "columns": { "auditId": "audit", "severityId": "severity", "actionOwner": "action-owner", "dueDate": "due-date" } }
-    },
+    "model": { "module": "supply", "slug": "audit-finding", "titleField": "finding", "legacy": { "recordType": "supply-audit-finding" } },
     "menu": { "in": "sourcing", "order": 12 },
     "fields": [
       { "slug": "audit", "type": "lookup", "title": { "fa": "ممیزی", "en": "Audit" }, "target": "supply.supplier-audit", "required": true },

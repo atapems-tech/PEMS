@@ -257,10 +257,7 @@
           { "key": "toggle", "url": "/a/employee-toggle-active", "confirm": { "en": "Change the status of this employee?", "fa": "وضعیت این کارمند تغییر کند؟" } }
         ],
         "buttonsWidth": 330,
-        "args": {
-          "url": "/d/employees-grid?f.search={{params.q|url}}&f.departmentId={{params.departmentId|url}}&f.disciplineId={{params.disciplineId|url}}",
-          "idField": "employeeId"
-        },
+        "args": { "url": "/d/employees-grid?f.search={{params.q|url}}", "idField": "employeeId", "filtered": ["departmentId", "disciplineId"] },
         "parts": {
           "content": [
             {

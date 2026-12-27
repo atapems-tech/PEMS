@@ -147,7 +147,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/production-order-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/production-orders?f.status={{params.status|url}}&f.search={{params.search|url}}", "idField": "productionOrderId" },
+        "args": { "url": "/d/production-orders", "idField": "productionOrderId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -645,19 +645,9 @@
               ]
             },
             { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
-            {
-              "id": "load",
-              "component": "def:production-work-center-load",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" },
-              "filtered": true
-            },
+            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?" }, "filtered": true },
             { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
-            {
-              "id": "schedule",
-              "component": "def:production-schedule-schedule",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
-              "filtered": true
-            }
+            { "id": "schedule", "component": "def:production-schedule-schedule", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {

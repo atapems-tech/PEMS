@@ -91,10 +91,11 @@
         "buttonsWidth": 150,
         "args": {
           "id": "failure-mode-catalog",
-          "url": "/d/failure-mode-grid?f.classId={{params.classId|url}}&f.q={{params.q|url}}",
+          "url": "/d/failure-mode-grid",
           "idField": "failureModeId",
           "newUrl": "/f/failure-mode",
-          "newLabel": { "en": "New failure mode", "fa": "حالت خرابی جدید" }
+          "newLabel": { "en": "New failure mode", "fa": "حالت خرابی جدید" },
+          "filtered": ["classId", "q"]
         },
         "parts": {
           "content": [

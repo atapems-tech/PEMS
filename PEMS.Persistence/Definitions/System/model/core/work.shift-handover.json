@@ -99,7 +99,7 @@
         "width": 120,
         "buttons": [{ "key": "open", "url": "/p/shift-handover-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/shift-handover-list?f.status={{params.status|url}}", "idField": "shiftHandoverId" },
+        "args": { "url": "/d/shift-handover-list", "idField": "shiftHandoverId", "filtered": true },
         "parts": {
           "content": [
             {

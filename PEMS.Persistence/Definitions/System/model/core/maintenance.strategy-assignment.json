@@ -283,11 +283,12 @@
         "width": 110,
         "args": {
           "id": "strategy-bulk-assign",
-          "url": "/d/strategy-candidates?f.strategyId={{params.strategyId|url}}&f.classId={{params.classId|url}}&f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.plant={{params.plant|url}}&f.area={{params.area|url}}&f.unit={{params.unit|url}}&f.tagSearch={{params.tagSearch|url}}&f.tagList={{params.tagList|url}}",
+          "url": "/d/strategy-candidates",
           "selectable": true,
           "bulkActions": [{ "key": "assign", "label": { "en": "Assign the strategy", "fa": "تخصیص استراتژی" }, "formUrl": "/f/strategy-assign?strategyId={{params.strategyId|url}}" }],
           "bulkPosition": "bottom",
-          "viewsKey": null
+          "viewsKey": null,
+          "filtered": true
         },
         "parts": {
           "content": [

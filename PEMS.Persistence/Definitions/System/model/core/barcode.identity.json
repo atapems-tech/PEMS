@@ -201,9 +201,10 @@
           { "key": "alreadyBarcoded", "header": { "en": "Has a barcode", "fa": "بارکد دارد" }, "width": 120, "type": "bool" }
         ],
         "args": {
-          "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
+          "url": "/d/barcode-candidates",
           "idField": "equipmentId",
-          "bulkActions": [{ "key": "generate", "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" }, "formUrl": "/f/barcode-bulk-generate" }]
+          "bulkActions": [{ "key": "generate", "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" }, "formUrl": "/f/barcode-bulk-generate" }],
+          "filtered": true
         },
         "parts": {
           "content": [
@@ -571,7 +572,7 @@
             { "id": "filters", "filters": [{ "name": "code", "kind": "text" }], "inputId": "scan-filters", "resetUrl": "/p/barcode-scan" },
             {
               "id": "resolution",
-              "grid": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
+              "grid": "/d/barcode-resolution",
               "settings": { "pageSize": 5, "height": 200 },
               "idField": "targetType",
               "columns": [
@@ -582,7 +583,8 @@
                 { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 260 },
                 { "key": "status", "width": 100 },
                 { "key": "targetUrl", "header": { "en": "Open", "fa": "باز کردن" }, "width": 300 }
-              ]
+              ],
+              "filtered": ["code", "expectedTargetType", "expectedTargetId"]
             }
           ]
         }

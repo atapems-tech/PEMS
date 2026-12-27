@@ -176,11 +176,12 @@
         "buttons": [{ "key": "open", "url": "/p/tender-details?id={id}" }],
         "buttonsWidth": 120,
         "args": {
-          "url": "/d/tender-list?f.procurementPackageId={{params.procurementPackageId|url}}",
+          "url": "/d/tender-list",
           "pageSize": 25,
           "height": 520,
           "newUrl": "/f/tender-create?procurementPackageId={{params.procurementPackageId}}",
-          "newLabel": { "en": "New tender", "fa": "مناقصه جدید" }
+          "newLabel": { "en": "New tender", "fa": "مناقصه جدید" },
+          "filtered": true
         },
         "parts": {
           "content": [

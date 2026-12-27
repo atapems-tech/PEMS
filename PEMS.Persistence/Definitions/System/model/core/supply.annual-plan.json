@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "annual-plan",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": { "recordType": "supply-annual-plan", "columns": { "planYear": "plan-year", "titleFa": "title-fa" } }
-    },
+    "model": { "module": "supply", "slug": "annual-plan", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "supply-annual-plan" } },
     "menu": { "in": "sourcing", "order": 13, "page": "supply-annual-plans" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AP-{jyyyy}-{seq:4}" },

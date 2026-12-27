@@ -5,15 +5,7 @@
   "version": 1,
   "title": { "fa": "تغییر سطح تأمین‌کننده", "en": "Supplier level change" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "supplier-level",
-      "titleField": "effective-from",
-      "legacy": {
-        "recordType": "supply-supplier-level",
-        "columns": { "vendorId": "vendor-id", "levelId": "level", "effectiveFrom": "effective-from", "reasonId": "reason", "evaluationId": "evaluation", "decidedBy": "decided-by" }
-      }
-    },
+    "model": { "module": "supply", "slug": "supplier-level", "titleField": "effective-from", "legacy": { "recordType": "supply-supplier-level" } },
     "menu": { "in": "sourcing", "order": 9 },
     "fields": [
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },

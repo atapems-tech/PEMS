@@ -5,25 +5,7 @@
   "version": 1,
   "title": { "fa": "تصمیم انتخاب برنده", "en": "Award decision" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "award",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "supply-award",
-        "columns": {
-          "routeId": "route",
-          "minutesId": "minutes",
-          "committeeDate": "committee-date",
-          "decisionId": "decision",
-          "winnerVendorId": "winner-vendor-id",
-          "awardAmount": "award-amount",
-          "letterDate": "letter-date",
-          "signedLetter": "signed-letter"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "award", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-award" } },
     "menu": { "in": "sourcing", "order": 5 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AW-{jyyyy}-{seq:4}" },

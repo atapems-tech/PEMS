@@ -437,9 +437,7 @@
           { "key": "edit", "label": { "en": "Edit (draft)", "fa": "ویرایش (پیش‌نویس)" }, "url": "/f/pc-request-edit?id={id}" }
         ],
         "buttonsWidth": 200,
-        "args": {
-          "url": "/d/pc-requests?f.search={{params.search|url}}&f.status={{params.status|url}}&f.requestType={{params.requestType|url}}&f.sectionId={{params.sectionId|url}}&f.view={{params.view|url}}&f.urgent={{params.urgent|url}}"
-        },
+        "args": { "url": "/d/pc-requests", "filtered": ["search", "status", "requestType", "sectionId", "view", "urgent"] },
         "parts": {
           "content": [
             {

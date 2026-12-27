@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مدل خرید", "en": "Purchase model" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "purchase-model",
-      "titleField": "title",
-      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } }
-    },
+    "model": { "module": "supply", "slug": "purchase-model", "titleField": "title", "legacy": { "recordType": "supply-purchase-model" } },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

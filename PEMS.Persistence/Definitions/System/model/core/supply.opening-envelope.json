@@ -5,22 +5,7 @@
   "version": 1,
   "title": { "fa": "پیشنهاد بازگشایی‌شده", "en": "Opened offer" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "opening-envelope",
-      "titleField": "note",
-      "legacy": {
-        "recordType": "supply-opening-envelope",
-        "columns": {
-          "minutesId": "minutes",
-          "vendorId": "vendor-id",
-          "receivedDate": "received-date",
-          "sealIntact": "seal-intact",
-          "offerAmount": "offer-amount",
-          "guaranteeId": "guarantee"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "opening-envelope", "titleField": "note", "legacy": { "recordType": "supply-opening-envelope" } },
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
       { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes", "required": true },

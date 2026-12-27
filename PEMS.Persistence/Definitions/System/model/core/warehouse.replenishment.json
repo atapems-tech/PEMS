@@ -749,12 +749,7 @@
             { "id": "attribution", "component": "def:replenishment-notes-attribution" },
             { "id": "h-notrec", "blocks": [{ "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
             { "id": "not-recommended", "component": "def:replenishment-notes-other" },
-            {
-              "id": "recommendations",
-              "component": "def:replenishment-list",
-              "inputs": { "asked": "?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}" },
-              "filtered": true
-            }
+            { "id": "recommendations", "component": "def:replenishment-list", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },
         "reads": {

@@ -5,24 +5,7 @@
   "version": 1,
   "title": { "fa": "مسیر خرید", "en": "Purchase route" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "purchase-route",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": {
-        "recordType": "supply-purchase-route",
-        "columns": {
-          "requestReference": "request-reference",
-          "purchaseModelId": "purchase-model",
-          "estimatedValue": "estimated-value",
-          "dealLevel": "deal-level",
-          "sealedOpening": "sealed-opening",
-          "splitSuspected": "split-suspected",
-          "splitNote": "split-note"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "purchase-route", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-purchase-route" } },
     "shared": { "count-and-value": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [

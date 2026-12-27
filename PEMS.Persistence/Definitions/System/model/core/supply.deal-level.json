@@ -5,23 +5,7 @@
   "version": 1,
   "title": { "fa": "سطح معامله", "en": "Deal level" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "deal-level",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "supply-deal-level",
-        "columns": {
-          "titleFa": "title-fa",
-          "upperLimit": "upper-limit",
-          "minQuotations": "min-quotations",
-          "sealedOpening": "sealed-opening",
-          "routeFa": "route-fa",
-          "leadTimeDays": "lead-time-days",
-          "sortOrder": "sort-order"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "deal-level", "titleField": "title", "legacy": { "recordType": "supply-deal-level" } },
     "menu": { "in": "sourcing", "order": 16 },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },

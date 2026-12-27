@@ -128,11 +128,7 @@
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/irn-details?id={id}" }],
         "buttonsWidth": 120,
-        "args": {
-          "url": "/d/irn-grid?f.status={{params.status|url}}",
-          "idField": "irnReceiptId",
-          "texts": { "empty": { "en": "No incoming receipts found.", "fa": "رسید ورودی یافت نشد." } }
-        },
+        "args": { "url": "/d/irn-grid", "idField": "irnReceiptId", "texts": { "empty": { "en": "No incoming receipts found.", "fa": "رسید ورودی یافت نشد." } }, "filtered": true },
         "parts": {
           "content": [
             {

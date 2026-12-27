@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "کد تأمین", "en": "Procurement code" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "code",
-      "titleField": "title",
-      "legacy": { "recordType": "supply-code", "columns": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order" } }
-    },
+    "model": { "module": "supply", "slug": "code", "titleField": "title", "legacy": { "recordType": "supply-code" } },
     "menu": { "in": "sourcing", "order": 19 },
     "fields": [
       { "slug": "list-key", "title": { "fa": "فهرست", "en": "List" }, "maxLength": 40, "required": true },

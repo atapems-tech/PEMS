@@ -5,28 +5,7 @@
   "version": 1,
   "title": { "fa": "گزارش پیگیری سفارش", "en": "Expediting report" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "expediting-report",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "supply-expediting-report",
-        "columns": {
-          "purchaseOrderId": "purchase-order-id",
-          "reportDate": "report-date",
-          "overallStatusId": "overall-status",
-          "beforeOrderPct": "before-order-pct",
-          "afterOrderPct": "after-order-pct",
-          "completionPct": "completion-pct",
-          "weightedProgress": "weighted-progress",
-          "bottleneckId": "bottleneck",
-          "contractualDelivery": "contractual-delivery",
-          "forecastDelivery": "forecast-delivery",
-          "delayDays": "delay-days",
-          "inspectionNoticeDate": "inspection-notice-date"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "expediting-report", "titleField": "code", "legacy": { "recordType": "supply-expediting-report" } },
     "menu": { "in": "sourcing", "order": 7 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },
