@@ -46,7 +46,8 @@
           "counts": { "step": { "recordType": "part-catalogue.step", "match": { "step-key": "step-key" }, "where": { "approver-source": "AssignedPool" } } },
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         }
-      ]
+      ],
+      "unique": [{ "fields": ["step-key", "employee"], "where": { "is-active": true }, "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
     },
     "access": { "everyone": ["read", "create", "edit", "delete"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
@@ -82,12 +83,7 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["step-key"],
-              "parameters": {
-                "key": ["step-key", "employee"],
-                "onExisting": "update",
-                "deny": [{ "when": "row['is-active'] == true", "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }],
-                "map": ["employeeId", "isActive"]
-              },
+              "parameters": { "key": ["step-key", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "map": ["employeeId", "isActive"] },
               "values": { "employeeId": "field:approverEmployeeId", "isActive": "literal:true" }
             }
           ]

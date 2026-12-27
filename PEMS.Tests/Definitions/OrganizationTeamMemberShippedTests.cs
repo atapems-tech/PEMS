@@ -160,13 +160,14 @@ public sealed class OrganizationTeamMemberShippedTests
     [Fact]
     public void A_member_is_one_row_per_team_and_person_refused_while_active_and_joined_again_otherwise()
     {
-        Assert.Equal(new[] { "record.read", "record.read", "record.measure", "record.save", "record.update-where" }, Handlers("team-member-add"));
-        var save = Steps("team-member-add")[3]!["parameters"]!;
+        Assert.Equal(new[] { "record.read", "record.read", "record.save", "record.update-where" }, Handlers("team-member-add"));
+        var save = Steps("team-member-add")[2]!["parameters"]!;
         Assert.Equal(new[] { "team", "employee" }, save["key"]!.AsArray().Select(k => k!.GetValue<string>()));
         Assert.Equal("update", save["onExisting"]!.GetValue<string>());
-        Assert.Equal(new[] { "values.teamActive == 'false'", "values.personActive == 'false'", "number(values.active) > 0" }, save["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
+        Assert.Equal(new[] { "values.teamActive == 'false'", "values.personActive == 'false'" }, save["deny"]!.AsArray().Select(d => d!["when"]!.GetValue<string>()));
+        OrganizationEmployeeShippedTests.OnePerActive("organization.team-member", "team", "employee");
         Assert.All(save["deny"]!.AsArray(), d => Assert.NotNull(d!["message"]!["fa"]));
-        var joined = Steps("team-member-add")[4]!["parameters"]!["set"]!;
+        var joined = Steps("team-member-add")[3]!["parameters"]!["set"]!;
         Assert.Equal("now()", joined["joined-date"]!.GetValue<string>());
         Assert.Equal("null", joined["left-date"]!.GetValue<string>());
 

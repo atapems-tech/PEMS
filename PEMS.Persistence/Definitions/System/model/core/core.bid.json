@@ -209,8 +209,7 @@
                   "name": "confirmed",
                   "recordType": "core.tender-invited-vendor",
                   "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey", "qualification-confirmed": true }
-                },
-                { "name": "bids", "recordType": "core.bid", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } }
+                }
               ],
               "values": { "tenderKey": "field:tenderId", "vendorKey": "field:vendorId" }
             },
@@ -229,10 +228,6 @@
                     "fa": "فروشنده در لحظه‌ی دعوت واجد صلاحیت تایید نشده بود - نمی‌تواند پیشنهاد ثبت کند.",
                     "en": "The vendor was not confirmed as qualified when invited and cannot submit a bid."
                   }
-                },
-                {
-                  "when": "values.bids != '0'",
-                  "message": { "fa": "این فروشنده قبلاً برای این مناقصه پیشنهاد ثبت کرده است.", "en": "This vendor has already submitted a bid for this tender." }
                 }
               ],
               "compute": { "checked": "'yes'" },
@@ -240,8 +235,7 @@
                 "status": "step:tender.tender-status",
                 "requires": "step:tender.requires-vendor-qualification",
                 "invited": "step:m.invited",
-                "confirmed": "step:m.confirmed",
-                "bids": "step:m.bids"
+                "confirmed": "step:m.confirmed"
               }
             },
             {

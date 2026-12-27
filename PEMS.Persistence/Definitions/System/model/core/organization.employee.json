@@ -22,11 +22,7 @@
         "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
         "deny": [
           { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-          {
-            "when": "number(values.holders) > 0",
-            "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
-          }
+          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
         ]
       }
     },
@@ -361,11 +357,6 @@
                 "gate": "administrators"
               },
               {
-                "as": "m",
-                "handler": "record.measure",
-                "measures": [{ "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } }]
-              },
-              {
                 "as": "v",
                 "handler": "values.compute",
                 "refuse": [
@@ -432,8 +423,7 @@
                   "type": "literal:Primary",
                   "assignmentNote": "literal:Position assignment",
                   "positionActive": "step:post.is-active",
-                  "personActive": "literal:true",
-                  "holders": "step:m.holders"
+                  "personActive": "literal:true"
                 },
                 "when": "!isEmpty(values.positionId)"
               },
@@ -547,7 +537,6 @@
               "as": "m",
               "handler": "record.measure",
               "measures": [
-                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:positionId", "is-active": true } },
                 { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } },
                 {
                   "name": "same",
@@ -582,8 +571,7 @@
                 "type": "literal:Primary",
                 "assignmentNote": "literal:Position assignment",
                 "positionActive": "step:post.is-active",
-                "personActive": "step:person.is-active",
-                "holders": "step:m.holders"
+                "personActive": "step:person.is-active"
               },
               "when": "!isEmpty(values.positionId) and steps.v.change == 'true'"
             },

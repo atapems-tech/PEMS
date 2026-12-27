@@ -73,8 +73,7 @@
                     "qualification-status": "Qualified",
                     "$or": [{ "qualification-expiry-date": null }, { "qualification-expiry-date": { "gte": "$now" } }]
                   }
-                },
-                { "name": "invited", "recordType": "core.tender-invited-vendor", "where": { "tender": "param:tenderKey", "vendor": "param:vendorKey" } }
+                }
               ],
               "values": { "tenderKey": "field:tenderId", "vendorKey": "field:vendorId" }
             },
@@ -87,7 +86,6 @@
                   "message": { "fa": "دعوت از فروشنده فقط پیش از باز شدن مناقصه مجاز است.", "en": "Vendor invitations are allowed only before bidding opens." }
                 },
                 { "when": "values.vendor == '0'", "message": { "fa": "فروشنده یافت نشد.", "en": "Vendor not found." } },
-                { "when": "values.invited != '0'", "message": { "fa": "این فروشنده قبلاً دعوت شده است.", "en": "This vendor has already been invited." } },
                 {
                   "when": "values.requires == 'true' and values.qualified == '0'",
                   "message": { "fa": "این مناقصه به فروشنده‌ای نیاز دارد که هم‌اکنون واجد صلاحیت باشد.", "en": "This tender requires a currently qualified vendor." }
@@ -98,8 +96,7 @@
                 "status": "step:tender.tender-status",
                 "requires": "step:tender.requires-vendor-qualification",
                 "vendor": "step:m.vendor",
-                "qualified": "step:m.qualified",
-                "invited": "step:m.invited"
+                "qualified": "step:m.qualified"
               }
             },
             {

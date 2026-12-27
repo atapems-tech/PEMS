@@ -24,10 +24,6 @@
         "where": { "is-active": true },
         "missing": { "en": "The change was rejected.", "fa": "تغییر پذیرفته نشد." }
       },
-      "holders": [
-        { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:toPosition", "is-active": true } },
-        { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }
-      ],
       "assignment": {
         "deny": [
           {
@@ -37,13 +33,6 @@
           {
             "when": "values.personActive == 'false'",
             "message": { "en": "This employee is inactive and cannot be assigned to a position.", "fa": "این کارمند غیرفعال است و نمی‌تواند به سمتی تخصیص یابد." }
-          },
-          {
-            "when": "number(values.holders) > 0",
-            "message": {
-              "en": "This position is occupied; end its assignment first or use the move.",
-              "fa": "این سمت هم‌اکنون اشغال شده است؛ ابتدا تخصیص فعلی را پایان دهید یا از جابه‌جایی استفاده کنید."
-            }
           }
         ],
         "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
@@ -58,7 +47,8 @@
           { "name": "code", "expression": "'{code}'" },
           { "name": "message", "expression": "'{code}'", "texts": { "{code}": "{message}" } }
         ]
-      }
+      },
+      "primaries": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }]
     },
     "storage": {
       "adopt": {
@@ -88,6 +78,16 @@
       },
       { "slug": "notes", "title": { "en": "Notes", "fa": "توضیحات" }, "maxLength": 500 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["position"],
+          "where": { "is-active": true },
+          "whenChanged": true,
+          "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -116,10 +116,7 @@
             {
               "as": "m",
               "handler": "record.measure",
-              "measures": [
-                { "name": "holders", "recordType": "organization.assignment", "where": { "position": "param:id", "is-active": true } },
-                { "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }
-              ]
+              "measures": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:employeeId", "is-active": true, "is-primary": true } }]
             },
             {
               "as": "kind",
@@ -138,10 +135,6 @@
                     "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
                   },
                   {
-                    "when": "number(values.holders) > 0",
-                    "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
-                  },
-                  {
                     "when": "values.primary == 'true' and number(values.primaries) > 0",
                     "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
                   }
@@ -155,7 +148,6 @@
                 "type": "step:kind.type",
                 "postActive": "step:post.is-active",
                 "personActive": "step:person.is-active",
-                "holders": "step:m.holders",
                 "primaries": "step:m.primaries"
               }
             }
@@ -264,7 +256,7 @@
           "steps": [
             { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:positionId", "gate": "scope" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
-            { "as": "m", "handler": "record.measure", "measures": { "use": "holders" }, "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" } },
+            { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "field:employeeId" } },
             { "use": "kind" },
             {
               "as": "assignment",
@@ -277,8 +269,7 @@
                 "primary": "step:kind.primary",
                 "type": "step:kind.type",
                 "positionActive": "step:to.is-active",
-                "personActive": "step:person.is-active",
-                "holders": "step:m.holders"
+                "personActive": "step:person.is-active"
               }
             }
           ]
@@ -318,12 +309,7 @@
             },
             { "as": "to", "handler": "record.read", "recordType": "organization.position", "id": "field:toPositionId", "gate": "scope" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "step:current.employee" },
-            {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": { "use": "holders" },
-              "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" }
-            },
+            { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "step:current.employee" } },
             { "use": "kind" },
             {
               "as": "assignment",
@@ -336,8 +322,7 @@
                 "primary": "step:kind.primary",
                 "type": "step:kind.type",
                 "positionActive": "step:to.is-active",
-                "personActive": "step:person.is-active",
-                "holders": "step:m.holders"
+                "personActive": "step:person.is-active"
               }
             }
           ]

@@ -60,6 +60,13 @@
           "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
           "counts": { "activePerson": { "recordType": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         }
+      ],
+      "unique": [
+        {
+          "fields": ["crew", "employee"],
+          "where": { "is-active": true },
+          "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این Crew است." }
+        }
       ]
     },
     "access": {
@@ -106,38 +113,23 @@
               "values": { "recordId": "step:crew.work-order", "recordRef": "field:crewId" }
             },
             {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [
-                {
-                  "name": "active",
-                  "recordType": "organization.crew-member",
-                  "where": { "crew": "param:crewId", "employee": "param:employeeIdToAdd", "is-active": true }
-                }
-              ],
-              "values": { "crewId": "field:crewId", "employeeIdToAdd": "field:employeeIdToAdd" }
-            },
-            {
               "as": "member",
               "handler": "record.save",
               "id": "literal:",
               "writes": ["crew", "employee", "role"],
               "parameters": {
                 "key": ["crew", "employee"],
+                "keyWhere": { "is-active": false },
                 "onExisting": "update",
                 "deny": [
                   {
                     "when": "values.crewActive == 'false'",
                     "message": { "en": "This crew is inactive and cannot take a new member.", "fa": "این Crew غیرفعال است و نمی‌تواند عضو جدید بگیرد." }
-                  },
-                  {
-                    "when": "number(values.active) > 0",
-                    "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این Crew است." }
                   }
                 ],
                 "map": ["isActive"]
               },
-              "values": { "isActive": "literal:true", "crewActive": "step:crew.is-active", "active": "step:m.active" }
+              "values": { "isActive": "literal:true", "crewActive": "step:crew.is-active" }
             },
             {
               "as": "joined",
