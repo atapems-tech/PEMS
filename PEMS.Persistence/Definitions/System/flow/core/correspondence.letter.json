@@ -222,16 +222,7 @@
               "field": "letter",
               "key": ["employee"],
               "onExisting": "keep",
-              "after": [
-                {
-                  "kind": "notify",
-                  "to": [{ "employee": "employee" }],
-                  "about": "letter",
-                  "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
-                  "text": { "use": "number-and-subject" },
-                  "link": "/p/letter-details?id={id}"
-                }
-              ],
+              "after": [{ "use": "correspondence.told-of-a-referral" }],
               "texts": { "byRule": { "fa": "{{name}} (قانون خودکار)", "en": "{{name}} (automatic rule)" } },
               "values": {
                 "employee": "row['refer-to']",

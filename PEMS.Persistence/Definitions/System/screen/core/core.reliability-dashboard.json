@@ -12,20 +12,7 @@
         "title": { "en": "Enterprise reliability dashboard", "fa": "داشبورد قابلیت اطمینان سازمانی" },
         "parts": {
           "content": [
-            {
-              "id": "links",
-              "blocks": [
-                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-              ]
-            },
+            { "use": "reliability.pages" },
             {
               "id": "fleet",
               "grid": "/d/rel-fleet",
@@ -74,19 +61,7 @@
               "grid": "/d/rel-bad-actors?f.top=10",
               "settings": { "pageSize": 10, "height": 320 },
               "idField": "equipmentId",
-              "columns": [
-                { "key": "tagNumber", "width": 130 },
-                { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": 150 },
-                { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" }, "width": 100 },
-                { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
-                { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
-                { "key": "mtbfHours", "header": { "en": "MTBF (h)", "fa": "MTBF" }, "width": 100, "type": "number" },
-                { "key": "mttrHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 100, "type": "number" },
-                { "key": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 110, "type": "number" },
-                { "key": "rankScore", "header": { "en": "Rank score", "fa": "امتیاز" }, "width": 100, "type": "number" },
-                { "key": "primaryFailureMode", "header": { "en": "Main failure mode", "fa": "حالت خرابی اصلی" }, "width": 180 },
-                { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
-              ]
+              "columns": [{ "use": "reliability.columns-bad-actors" }]
             },
             {
               "id": "pareto",
@@ -123,14 +98,7 @@
               "grid": "/d/rel-maintenance-types",
               "settings": { "pageSize": 10, "height": 220 },
               "idField": "typeName",
-              "columns": [
-                { "field": "typeName", "width": 160 },
-                { "key": "count", "width": 90, "type": "number" },
-                { "key": "percent", "header": { "en": "Percent", "fa": "درصد" }, "width": 90, "type": "number" },
-                { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
-                { "key": "totalCost", "header": { "en": "Cost", "fa": "هزینه" }, "width": 110, "type": "number" },
-                { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
-              ]
+              "columns": [{ "use": "reliability.columns-maintenance-types" }]
             },
             {
               "id": "emergency",
@@ -149,52 +117,21 @@
               "grid": "/d/rel-repeat-failures",
               "settings": { "pageSize": 10, "height": 260 },
               "idField": "tagNumber",
-              "columns": [
-                { "key": "tagNumber", "width": 130 },
-                { "key": "failureModeKey", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
-                { "key": "occurrenceCount", "header": { "en": "Occurrences", "fa": "تکرار" }, "width": 100, "type": "number" },
-                { "key": "firstOccurrence", "header": { "en": "First", "fa": "اولین" }, "width": 120, "type": "date" },
-                { "key": "lastOccurrence", "header": { "en": "Last", "fa": "آخرین" }, "width": 120, "type": "date" },
-                { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره (روز)" }, "width": 120, "type": "number" }
-              ]
+              "columns": [{ "use": "reliability.columns-repeat-failures" }]
             },
             {
               "id": "crit",
               "grid": "/d/rel-criticality-matrix",
               "settings": { "pageSize": 10, "height": 200 },
               "idField": "criticalityClass",
-              "columns": [
-                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
-                { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
-                { "key": "equipmentWithFailureHistoryCount", "header": { "en": "With failures", "fa": "دارای خرابی" }, "width": 120, "type": "number" },
-                { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
-                { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110, "type": "number" },
-                { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
-                { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" }
-              ]
+              "columns": [{ "use": "reliability.columns-criticality-and-failures" }]
             },
             {
               "id": "critm",
               "grid": "/d/rel-criticality-maintenance-matrix",
               "settings": { "pageSize": 10, "height": 200 },
               "idField": "criticalityClass",
-              "columns": [
-                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
-                { "key": "equipmentCount", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 100, "type": "number" },
-                { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
-                { "key": "repeatFailureGroupCount", "header": { "en": "Repeat groups", "fa": "گروه تکرار" }, "width": 120, "type": "number" },
-                { "key": "pmCompliancePercent", "header": { "en": "PM compliance (%)", "fa": "انطباق PM" }, "type": "number" },
-                { "key": "strategyCoveredEquipmentCount", "header": { "en": "With strategy", "fa": "دارای استراتژی" }, "width": 130, "type": "number" },
-                { "key": "strategyCoveragePercent", "header": { "en": "Strategy coverage (%)", "fa": "پوشش استراتژی" }, "width": 150, "type": "number" },
-                { "key": "distinctEquipmentClassCount", "header": { "en": "Classes", "fa": "کلاس‌ها" }, "width": 90, "type": "number" },
-                {
-                  "key": "equipmentClassesWithApprovedRcmCount",
-                  "header": { "en": "Classes with approved RCM", "fa": "کلاس با RCM تأییدشده" },
-                  "width": 170,
-                  "type": "number"
-                },
-                { "key": "rcmClassCoveragePercent", "header": { "en": "RCM coverage (%)", "fa": "پوشش RCM" }, "width": 130, "type": "number" }
-              ]
+              "columns": [{ "use": "reliability.columns-criticality-and-maintenance" }]
             },
             {
               "id": "quality",

@@ -532,18 +532,7 @@
                 "density": "compact",
                 "id": "attachments",
                 "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
-                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
-                  }
-                ]
+                "columns": [{ "use": "documents.file-columns" }]
               }
             }
           ]

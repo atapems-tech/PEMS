@@ -10,17 +10,6 @@
   },
   "payload": {
     "model": { "module": "tasks", "slug": "sprint", "titleField": "name", "workflow": "sprint" },
-    "shared": {
-      "lead-of-the-space": {
-        "exists": {
-          "model": "tasks.member",
-          "match": { "work-space": "work-space" },
-          "employee": "employee",
-          "where": { "role": "Lead", "is-active": true },
-          "activeEmployee": true
-        }
-      }
-    },
     "storage": {
       "adopt": {
         "entity": "Sprint",
@@ -55,7 +44,7 @@
       "gates": {
         "create": {
           "permission": "Task.Edit",
-          "values": { "use": "lead-of-the-space" },
+          "values": { "use": "tasks.lead-of-the-space" },
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         },
         "lead": { "permission": "Task.Edit", "any": ["lead"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
@@ -78,7 +67,7 @@
           "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." }
         }
       },
-      "conditions": { "lead": { "use": "lead-of-the-space" } }
+      "conditions": { "lead": { "use": "tasks.lead-of-the-space" } }
     },
     "list": {
       "task-backlog-sprints": {

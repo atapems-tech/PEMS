@@ -102,21 +102,6 @@
         "first": { "failed": "failed", "text": "text" },
         "values": { "case": "literal:close" }
       },
-      "allowed-by-the-permit-rules": {
-        "as": "allowed",
-        "handler": "values.compute",
-        "parameters": {
-          "refuse": [
-            {
-              "when": "isEmpty(values.failed)",
-              "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-            },
-            { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-          ],
-          "values": { "ok": "true" }
-        },
-        "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-      },
       "permit-in-review": {
         "as": "review",
         "handler": "values.compute",
@@ -679,7 +664,7 @@
           "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:override" } },
-            { "use": "allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",
@@ -777,7 +762,7 @@
           "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:start" } },
-            { "use": "allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "permit",
               "handler": "record.read",
@@ -853,7 +838,7 @@
           "redirect": "/p/permit-details?id={id}",
           "permission": "Permit.Close",
           "stepUp": { "resource": "Permit", "action": "Close" },
-          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "allowed-by-the-permit-rules" }]
+          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }]
         },
         "columns": 1,
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
@@ -880,7 +865,7 @@
               "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
             },
             { "use": "ask-the-permit-rules", "values": { "case": "step:decision.case" } },
-            { "use": "allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "permit",
               "handler": "record.read",

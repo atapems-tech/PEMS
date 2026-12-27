@@ -113,17 +113,7 @@
       },
       { "slug": "recorded-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Recorded by" } }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-        ]
-      },
-      "derived": "read"
-    },
+    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-measurement": {
         "description": { "fa": "فهرست مقدار شاخص (تعریف صفحه)", "en": "Indicator value list (page definition)" },

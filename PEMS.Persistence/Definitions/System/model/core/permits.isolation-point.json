@@ -343,21 +343,7 @@
               "first": { "failed": "failed", "text": "text" },
               "values": { "case": "literal:verify" }
             },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            }
+            { "use": "permits.allowed-by-the-permit-rules" }
           ]
         },
         "columns": 1,

@@ -61,20 +61,6 @@
         },
         { "where": "row.readingDate >= row.fromDate and row.readingDate <= row.toDate" }
       ],
-      "reliability-pages": {
-        "id": "links",
-        "blocks": [
-          { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-          { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-          { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-          { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-          { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-          { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-          { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-          { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-          { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-        ]
-      },
       "chosen-point": {
         "as": "p",
         "handler": "record.read",
@@ -155,7 +141,7 @@
               "inputId": "cm-filters",
               "resetUrl": "/p/reliability-condition-monitoring"
             },
-            { "use": "reliability-pages" },
+            { "use": "reliability.pages" },
             {
               "id": "forms",
               "blocks": [
@@ -680,7 +666,7 @@
         "permission": "Reliability.View",
         "parts": {
           "content": [
-            { "use": "reliability-pages" },
+            { "use": "reliability.pages" },
             {
               "id": "summary",
               "grid": "/d/rel-cbm-dashboard",

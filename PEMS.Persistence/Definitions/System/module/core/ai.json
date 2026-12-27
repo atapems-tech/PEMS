@@ -21,6 +21,24 @@
         "where": { "ai-status": "Processing" },
         "gate": "analyse",
         "permission": "OCRProcessing.Create|EngineeringDocuments.Edit"
+      },
+      "words-read-from-a-file": {
+        "success": "success",
+        "described": "described",
+        "error": "error",
+        "summary": "summary",
+        "confidence": "confidence",
+        "keywords": "keywords",
+        "tags": "equipmentTagsKeys",
+        "category": "category",
+        "documentType": "documentType",
+        "discipline": "discipline",
+        "area": "area",
+        "revisionNo": "revisionNo",
+        "issuePurpose": "issuePurpose",
+        "vendorName": "vendorName",
+        "relatedMRNumber": "relatedMRNumber",
+        "documentNo": "documentNo"
       }
     },
     "permissions": {
@@ -237,24 +255,7 @@
             "id": "field:id",
             "source": "ai-file-read-head",
             "args": { "id": "param:id" },
-            "first": {
-              "success": "success",
-              "described": "described",
-              "error": "error",
-              "summary": "summary",
-              "confidence": "confidence",
-              "keywords": "keywords",
-              "tags": "equipmentTagsKeys",
-              "category": "category",
-              "documentType": "documentType",
-              "discipline": "discipline",
-              "area": "area",
-              "revisionNo": "revisionNo",
-              "issuePurpose": "issuePurpose",
-              "vendorName": "vendorName",
-              "relatedMRNumber": "relatedMRNumber",
-              "documentNo": "documentNo"
-            }
+            "first": { "use": "ai.words-read-from-a-file" }
           },
           {
             "handler": "values.compute",

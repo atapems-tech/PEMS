@@ -3137,16 +3137,7 @@
               "parameters": {
                 "recordType": "correspondence.letter-referral",
                 "defaults": { "status": "Pending", "is-read": false, "referred-by": "$userFullName" },
-                "after": [
-                  {
-                    "kind": "notify",
-                    "to": [{ "employee": "employee" }],
-                    "about": "letter",
-                    "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
-                    "text": { "use": "number-and-subject" },
-                    "link": "/p/letter-details?id={id}"
-                  }
-                ],
+                "after": [{ "use": "correspondence.told-of-a-referral" }],
                 "map": { "letterId": "letter", "referredToEmployeeId": "employee", "referredToDepartmentId": "department" }
               },
               "values": {

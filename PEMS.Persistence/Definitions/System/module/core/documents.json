@@ -10,6 +10,66 @@
   },
   "payload": {
     "module": { "slug": "documents", "enabled": true },
+    "shared": {
+      "own-disciplines": [
+        {
+          "without": "EngineeringDocuments.ViewAllDisciplines",
+          "where": {
+            "$or": [
+              { "document.discipline": "$userDisciplines" },
+              { "document.discipline": null },
+              { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+            ]
+          }
+        }
+      ],
+      "step-words": {
+        "submit": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
+        "check": { "fa": "بررسی", "en": "Check" },
+        "idc-approve": { "fa": "پاسخ IDC", "en": "IDC answer" },
+        "idc-reject": { "fa": "مخالفت IDC", "en": "IDC objection" },
+        "approve": { "fa": "تأیید", "en": "Approve" },
+        "reject-check": { "fa": "رد", "en": "Reject" },
+        "reject-final": { "fa": "رد", "en": "Reject" },
+        "revise-check": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+        "revise-final": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
+        "issue": { "fa": "صدور", "en": "Issue" },
+        "client-approve": { "fa": "تأیید کارفرما", "en": "Client approval" },
+        "client-return": { "fa": "نظر کارفرما", "en": "Client comments" },
+        "Start": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
+        "Approve": { "fa": "تأیید", "en": "Approve" },
+        "Reject": { "fa": "رد", "en": "Reject" },
+        "Issue": { "fa": "صدور", "en": "Issue" },
+        "Comment": { "fa": "نظر", "en": "Comment" },
+        "Complete": { "fa": "تکمیل", "en": "Complete" },
+        "AutoSkip": { "fa": "رد شدن خودکار", "en": "Skipped" },
+        "Return": { "fa": "بازگشت", "en": "Return" },
+        "Cancel": { "fa": "لغو", "en": "Cancel" },
+        "created": { "fa": "ایجاد", "en": "Created" }
+      },
+      "document-pages": {
+        "id": "nav",
+        "settings": { "variant": "toolbar-strip" },
+        "blocks": [
+          { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
+          { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
+          { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
+          { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
+        ]
+      },
+      "file-columns": [
+        { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+        { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
+        { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
+        {
+          "key": "_actions",
+          "type": "actions",
+          "sortable": false,
+          "filterable": false,
+          "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
+        }
+      ]
+    },
     "contents": {
       "models": [
         "documents.document",

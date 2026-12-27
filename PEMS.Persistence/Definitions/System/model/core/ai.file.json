@@ -10,20 +10,6 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "file", "titleField": "file-name" },
-    "shared": {
-      "own-disciplines": [
-        {
-          "without": "EngineeringDocuments.ViewAllDisciplines",
-          "where": {
-            "$or": [
-              { "document.discipline": "$userDisciplines" },
-              { "document.discipline": null },
-              { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-            ]
-          }
-        }
-      ]
-    },
     "menu": {
       "links": [
         {
@@ -232,7 +218,7 @@
         ],
         "width": 90,
         "buttons": [
-          { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "method": null },
+          { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "method": null, "inDialog": true },
           { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" }, "method": null },
           {
             "key": "ai-data",
@@ -268,7 +254,7 @@
               { "name": "file-hash", "hidden": true }
             ],
             "permission": "EngineeringDocuments.View",
-            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "own-disciplines" }] },
+            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
             "sort": ["id"],
             "lookups": { "revisionNo": "revision.revision-no" },
             "computed": [
@@ -657,24 +643,7 @@
                 "id": "field:id",
                 "source": "intake-read-head",
                 "args": { "id": "param:id" },
-                "first": {
-                  "success": "success",
-                  "described": "described",
-                  "error": "error",
-                  "summary": "summary",
-                  "confidence": "confidence",
-                  "keywords": "keywords",
-                  "tags": "equipmentTagsKeys",
-                  "category": "category",
-                  "documentType": "documentType",
-                  "discipline": "discipline",
-                  "area": "area",
-                  "revisionNo": "revisionNo",
-                  "issuePurpose": "issuePurpose",
-                  "vendorName": "vendorName",
-                  "relatedMRNumber": "relatedMRNumber",
-                  "documentNo": "documentNo"
-                }
+                "first": { "use": "ai.words-read-from-a-file" }
               },
               {
                 "as": "c",
@@ -1576,7 +1545,7 @@
         "parameters": {
           "fields": ["id", "file-name", { "name": "created-at", "hidden": true }],
           "permission": "EngineeringDocuments.View",
-          "where": { "document": "param:id", "is-active": true, "document.is-active": true, "file-extension": ".pdf", "$when": [{ "use": "own-disciplines" }] },
+          "where": { "document": "param:id", "is-active": true, "document.is-active": true, "file-extension": ".pdf", "$when": [{ "use": "documents.own-disciplines" }] },
           "sort": ["-created-at", "-id"],
           "limit": 1,
           "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],

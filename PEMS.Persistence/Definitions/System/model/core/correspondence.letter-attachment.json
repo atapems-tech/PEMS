@@ -50,7 +50,7 @@
             "width": 160,
             "inlineActions": 2,
             "actions": [
-              { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
+              { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "inDialog": true },
               { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" } },
               {
                 "key": "remove",

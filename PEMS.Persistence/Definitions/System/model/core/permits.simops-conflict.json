@@ -17,21 +17,6 @@
         "first": { "failed": "failed", "text": "text" },
         "values": { "case": "literal:confirm" }
       },
-      "allowed-by-the-permit-rules": {
-        "as": "allowed",
-        "handler": "values.compute",
-        "parameters": {
-          "refuse": [
-            {
-              "when": "isEmpty(values.failed)",
-              "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-            },
-            { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-          ],
-          "values": { "ok": "true" }
-        },
-        "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-      },
       "conflict-of-this-permit": {
         "as": "own",
         "handler": "values.compute",
@@ -185,7 +170,7 @@
           "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:accept" } },
-            { "use": "allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",
@@ -222,7 +207,7 @@
           "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Confirm",
           "stepUp": { "resource": "Simops", "action": "Confirm" },
-          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "allowed-by-the-permit-rules" }, { "use": "the-conflict" }, { "use": "conflict-of-this-permit" }]
+          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }, { "use": "the-conflict" }, { "use": "conflict-of-this-permit" }]
         },
         "columns": 1,
         "fields": [
@@ -332,7 +317,7 @@
           "stepUp": { "resource": "Simops", "action": "Resolve" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:resolve" } },
-            { "use": "allowed-by-the-permit-rules" },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",

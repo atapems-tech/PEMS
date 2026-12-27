@@ -87,30 +87,7 @@
       "step-title": {
         "name": "title",
         "expression": "row.transition != null ? row.transition : row.legacy == true or row.action != null ? row.action : 'created'",
-        "texts": {
-          "submit": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
-          "check": { "fa": "بررسی", "en": "Check" },
-          "idc-approve": { "fa": "پاسخ IDC", "en": "IDC answer" },
-          "idc-reject": { "fa": "مخالفت IDC", "en": "IDC objection" },
-          "approve": { "fa": "تأیید", "en": "Approve" },
-          "reject-check": { "fa": "رد", "en": "Reject" },
-          "reject-final": { "fa": "رد", "en": "Reject" },
-          "revise-check": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
-          "revise-final": { "fa": "بازگرداندن برای اصلاح", "en": "Return for revision" },
-          "issue": { "fa": "صدور", "en": "Issue" },
-          "client-approve": { "fa": "تأیید کارفرما", "en": "Client approval" },
-          "client-return": { "fa": "نظر کارفرما", "en": "Client comments" },
-          "Start": { "fa": "ارسال برای بازبینی", "en": "Submit for review" },
-          "Approve": { "fa": "تأیید", "en": "Approve" },
-          "Reject": { "fa": "رد", "en": "Reject" },
-          "Issue": { "fa": "صدور", "en": "Issue" },
-          "Comment": { "fa": "نظر", "en": "Comment" },
-          "Complete": { "fa": "تکمیل", "en": "Complete" },
-          "AutoSkip": { "fa": "رد شدن خودکار", "en": "Skipped" },
-          "Return": { "fa": "بازگشت", "en": "Return" },
-          "Cancel": { "fa": "لغو", "en": "Cancel" },
-          "created": { "fa": "ایجاد", "en": "Created" }
-        }
+        "texts": { "use": "documents.step-words" }
       },
       "step-fields": [
         "id",
@@ -167,16 +144,6 @@
         { "name": "actual-date", "hidden": true }
       ],
       "status-tones": { "Draft": "info", "Submitted": "warning", "IDC Review": "warning", "Approved": "success", "Issued": "success", "Client Approved": "success", "Rejected": "danger" },
-      "document-pages": {
-        "id": "nav",
-        "settings": { "variant": "toolbar-strip" },
-        "blocks": [
-          { "href": "/p/eng-docs", "text": { "en": "Documents", "fa": "اسناد" } },
-          { "href": "/p/document-register", "text": { "en": "Document register", "fa": "ثبت مدارک" } },
-          { "href": "/p/vdr", "text": { "en": "Vendor documents", "fa": "مدارک فروشندگان" } },
-          { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
-        ]
-      },
       "rejection-columns": [
         { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
         { "key": "discipline", "width": 160 },
@@ -571,7 +538,7 @@
         },
         "parts": {
           "content": [
-            { "use": "document-pages" },
+            { "use": "documents.document-pages" },
             {
               "id": "document-register-filters",
               "filters": [
@@ -770,7 +737,7 @@
         },
         "parts": {
           "content": [
-            { "use": "document-pages" },
+            { "use": "documents.document-pages" },
             {
               "id": "eng-docs-filters",
               "filters": [
@@ -2333,24 +2300,7 @@
           "redirect": "/p/eng-doc-details?id={documentId}",
           "steps": [
             { "as": "up", "handler": "file.upload", "field": "attachment", "profile": "attachment", "folder": "engineering-comments/comments", "maxFileMb": 25 },
-            {
-              "as": "att",
-              "handler": "record.create",
-              "when": "!isEmpty(steps.up.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:up.fileName",
-                "fileExtension": "step:up.extension",
-                "filePath": "step:up.key",
-                "fileSize": "step:up.size",
-                "mimeType": "step:up.contentType"
-              }
-            },
+            { "use": "vdr.file-of-a-comment", "with": { "step": "att", "upload": "up" } },
             {
               "as": "comment",
               "handler": "record.create",
@@ -2413,24 +2363,7 @@
           "redirect": "/p/eng-doc-details?id={documentId}",
           "steps": [
             { "as": "rup", "handler": "file.upload", "field": "replyAttachment", "profile": "attachment", "folder": "engineering-comments/replies", "maxFileMb": 25 },
-            {
-              "as": "ratt",
-              "handler": "record.create",
-              "when": "!isEmpty(steps.rup.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
-              "values": {
-                "id": "literal:",
-                "fileName": "step:rup.fileName",
-                "fileExtension": "step:rup.extension",
-                "filePath": "step:rup.key",
-                "fileSize": "step:rup.size",
-                "mimeType": "step:rup.contentType"
-              }
-            },
+            { "use": "vdr.file-of-a-comment", "with": { "step": "ratt", "upload": "rup" } },
             { "as": "c", "handler": "record.read", "recordType": "vdr.comment", "id": "field:commentId" },
             { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "parameters": { "recordType": "vdr.comment" } },
             {
@@ -4851,15 +4784,7 @@
         "where": { "vdr-item": "param:id" },
         "sort": ["-created-at"],
         "lookups": { "revision": "submission.revision-no" },
-        "computed": [
-          { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
-          { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
-          { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
-          { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
-          { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
-          { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
-          { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
-        ],
+        "computed": [{ "use": "vdr.words-of-a-comment" }],
         "as": {
           "no": "comment-no",
           "comment": "comment-text",
