@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
@@ -308,21 +307,14 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         CodeSource source, List<string> fields, Look look, CancellationToken ct)
     {
         var (s, type, hidden) = (source.Spec, source.Type, source.Hidden);
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(type, parameters);
-        if (!On(s["allRows"])) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        await filter.WhereAsync(services, s["where"] as JsonObject, request.Asked, request.UserName, ct);
-        var narrow = Narrow(filter, source, look);
-        if (narrow.Count == 0) return [];
-        filter.Add("(" + string.Join(" OR ", narrow) + ")");
-        if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
+        if (!Comparable(source, look)) return [];
         var order = Str(s["order"]) is { } orderField && RecordFields.Of(type, orderField) is not null && !hidden.Contains(orderField)
             ? RecordSql.Column(type, orderField) + (On(s["descending"]) ? " DESC" : "") + ", " : "";
-        var top = look.Has ? look.Max * 3 : Math.Max(look.Max, 100);
-        var selected = string.Join(", ", fields.Select(f => hidden.Contains(f) ? "NULL" : RecordSql.Column(type, f)));
-        var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {selected} "
-            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order}{RecordSql.Sys(type, "id")};";
-        var read = (await RecordDb.RowsAsync(db, sql, parameters, ["id", .. fields], ct)).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
+        var read = await MatchedRows.ReadAsync(services, request, type, fields, s["where"] as JsonObject, look.Has ? look.Max * 3 : Math.Max(look.Max, 100), ct, filter =>
+        {
+            filter.Add("(" + string.Join(" OR ", Narrow(filter, source, look)) + ")");
+            if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
+        }, On(s["allRows"]), order);
         if (source.Lookups.Count > 0)
             await RecordLookups.ApplyAsync(services, db, type, read, s["lookups"]!.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);
         return read;
@@ -344,17 +336,23 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         return answer;
     }
 
+    /// <summary>The code fields of a source with the typed forms each is compared with.</summary>
+    private static IEnumerable<(string Field, string Form)> Compared(CodeSource source, Look look)
+        => from code in source.Codes from probe in look.Forms
+           where source.Compare is null || !source.Compare.TryGetValue(probe.Key, out var names) || names.Contains(code.Name)
+           select (code.Field, probe.Value);
+
+    private static bool Comparable(CodeSource source, Look look) => Compared(source, look).Any() || look.Text is not null && source.Texts.Count > 0;
+
     /// <summary>The conditions that find a row by one of its codes or, for a typed text, by one of its texts.</summary>
     private static List<string> Narrow(RecordFilter filter, CodeSource source, Look look)
     {
         var narrow = new List<string>();
-        foreach (var (name, field) in source.Codes)
-            foreach (var (probe, form) in look.Forms)
-                if (source.Compare is null || !source.Compare.TryGetValue(probe, out var compared) || compared.Contains(name))
-                {
-                    var stored = CodeMatches.Stored(RecordSql.Column(source.Type, field));
-                    narrow.Add($"{stored} {(look.Has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
-                }
+        foreach (var (field, form) in Compared(source, look))
+        {
+            var stored = CodeMatches.Stored(RecordSql.Column(source.Type, field));
+            narrow.Add($"{stored} {(look.Has ? "LIKE " + filter.Param("%" + form + "%") : "= " + filter.Param(form))}");
+        }
         if (look.Text is not null)
             foreach (var (_, field) in source.Texts)
                 narrow.Add($"UPPER({RecordSql.Column(source.Type, field)}) LIKE {filter.Param(RecordSql.Like(look.Text, true, true))} ESCAPE '\\'");

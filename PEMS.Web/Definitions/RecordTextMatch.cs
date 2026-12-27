@@ -1,10 +1,8 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
-using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
@@ -189,28 +187,23 @@ public sealed class TextRowMatcher
 }
 
 /// <summary>The rows of a model that a typed text names (see the head of the file).</summary>
-public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-text-match"), IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : TypedTextSource(scopes, "record-text-match")
 {
-    public const int MaxRows = 20000;
     public const string DefaultLabel = "{code} - {name}";
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-text-match");
 
-    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
+    protected override IReadOnlyDictionary<string, bool> Fields { get; } = new Dictionary<string, bool>(StringComparer.Ordinal) { ["code"] = true, ["name"] = true };
+    protected override int MaxRows => 20000;
+
+    protected override void CheckMore(JsonObject parameters, List<DefinitionFieldError> errors)
     {
-        RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return;
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
-        errors.ExpectWhere(parameters["where"], "/where");
-        foreach (var k in new[] { "code", "name" })
-            if (!RecordSql.IsName(Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
-        if (parameters["text"] is { } text && !(Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
-            errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
         if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(Str(pattern)))
             errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
         if (parameters["label"] is { } label && Str(label) is not { Length: > 0 and <= 100 })
             errors.WrongType("/label", "label is a template over {code} and {name}.");
-        errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
     }
+
+    protected override string? Typed(GridDataRequest request, string? text)
+        => string.IsNullOrWhiteSpace(text) ? null : text.Length > TextRowMatcher.MaxTextLength ? text[..TextRowMatcher.MaxTextLength] : text;
 
     /// <summary>The rows of a match: the one row as "resolved", else every candidate; the label is the template with {code} and {name} filled.</summary>
     public static List<Dictionary<string, object?>> Rows(TextMatch match, string? label)
@@ -224,33 +217,10 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Defin
         return match.Resolved is { } one ? [Row(one, "resolved")] : match.Candidates.Select(c => Row(c, "candidate")).ToList();
     }
 
-    public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
-
-    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    protected override List<Dictionary<string, object?>> Matches(GridDataRequest request, string typed, List<Dictionary<string, object?>> rows)
     {
-        using var scope = ActionScope.Open(scopes);
-        var services = scope.ServiceProvider;
-        var type = (await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct)).Readable();
-        var typed = request.Asked(request.Parameters.GetValueOrDefault("text") ?? "text");
-        if (string.IsNullOrWhiteSpace(typed)) return ([], 0);
-        if (typed.Length > TextRowMatcher.MaxTextLength) typed = typed[..TextRowMatcher.MaxTextLength];
-        var code = request.Parameters.GetValueOrDefault("code") ?? "";
-        var name = request.Parameters.GetValueOrDefault("name") ?? "";
-        if (RecordFields.Of(type, code) is null || RecordFields.Of(type, name) is null) throw new GridQueryException("unknown code or name field");
-        var hidden = type.HiddenFrom(request.Roles);
-        if (hidden.Contains(code) || hidden.Contains(name)) return ([], 0);
-
-        var parameters = new List<object?>();
-        var filter = new RecordFilter(type, parameters);
-        RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        var where = request.Parameters.Json("where") as JsonObject;
-        await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
-        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, code)}, {RecordSql.Column(type, name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
-        var list = (await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["id", "code", "name"], ct))
-            .Select(r => (Id: RecordLookups.Id(r["id"]), Code: EntityJson.Show(RecordValues.Shown(r["code"])), Name: EntityJson.Show(RecordValues.Shown(r["name"]))))
-            .Where(r => r.Id is not null).Select(r => new TextRow(r.Id!.Value, r.Code, r.Name));
-        var max = RecordLookups.Id(request.Parameters.GetValueOrDefault("max")) ?? TextRowMatcher.MaxCandidates;
-        var rows = Rows(new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), max).Resolve(typed), request.Parameters.GetValueOrDefault("label"));
-        return (rows.Cast<object>().ToList(), rows.Count);
+        var list = rows.Select(r => new TextRow(RecordLookups.Id(r["id"])!.Value, MatchedRows.Text(r, request.Parameters["code"]!), MatchedRows.Text(r, request.Parameters["name"]!)));
+        var matcher = new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), Number(request, "max", TextRowMatcher.MaxCandidates));
+        return Rows(matcher.Resolve(typed), request.Parameters.GetValueOrDefault("label"));
     }
 }
