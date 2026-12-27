@@ -18,8 +18,10 @@ public sealed class UserAdminPageService(
     IUserAuthorizationSummaryService summary,
     IUserRoleAssignmentSynchronizer roleSync,
     IRecoveryEventService recoveryEvents,
-    IAdminAccountService adminAccounts) : IUserAdminPageService
+    IAdminAccountService adminAccounts,
+    TimeProvider? clock = null) : IUserAdminPageService
 {
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
     private const int MaxExportRows = 20000;
     private const int RecentAuditLogCount = 20;
     private const string LastAdminKey = "This is the last active administrator. It cannot be deactivated or removed from the SystemAdmin role. Create or activate another administrator first.";
@@ -47,7 +49,7 @@ public sealed class UserAdminPageService(
             return new UserRowDto
             {
                 Id = u.Id, UserName = u.UserName ?? string.Empty, FullName = u.FullName, Email = u.Email ?? string.Empty, Roles = string.Join(", ", names),
-                IsActive = u.IsActive, LockedOut = u.LockoutEnd.HasValue && u.LockoutEnd.Value > DateTimeOffset.UtcNow,
+                IsActive = u.IsActive, LockedOut = u.LockoutEnd.HasValue && u.LockoutEnd.Value > _clock.GetUtcNow(),
                 IsAdmin = names.Contains(SystemRoles.SystemAdmin, StringComparer.OrdinalIgnoreCase), LastLoginDate = u.LastLoginDate
             };
         }).ToList();
@@ -82,7 +84,7 @@ public sealed class UserAdminPageService(
         return [new UserSummaryRowDto
         {
             Id = user.Id, UserName = user.UserName ?? string.Empty, FullName = user.FullName, Email = user.Email ?? string.Empty, IsActive = user.IsActive,
-            LockedOut = user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.UtcNow, LastLoginDate = user.LastLoginDate, Roles = string.Join(", ", names),
+            LockedOut = user.LockoutEnd.HasValue && user.LockoutEnd.Value > _clock.GetUtcNow(), LastLoginDate = user.LastLoginDate, Roles = string.Join(", ", names),
             Department = department, Discipline = discipline, Position = employee?.Position ?? string.Empty, HasLinkedEmployee = user.EmployeeId.HasValue
         }];
     }
@@ -159,7 +161,7 @@ public sealed class UserAdminPageService(
         var employee = new PEMS.Domain.Entities.Employee
         {
             FirstName = parts.Length > 0 ? parts[0] : m.FullName, LastName = parts.Length > 1 ? parts[1] : string.Empty, Position = title, Email = m.Email,
-            DepartmentId = m.DepartmentId!.Value, DisciplineId = m.DisciplineId!.Value, IsActive = true, CreatedDate = DateTime.Now
+            DepartmentId = m.DepartmentId!.Value, DisciplineId = m.DisciplineId!.Value, IsActive = true
         };
         db.Employees.Add(employee);
         // the position was checked with the other values (ValidateEmployeeLinkAsync: active and free); the row is the primary assignment by default
@@ -198,7 +200,7 @@ public sealed class UserAdminPageService(
 
         var user = new ApplicationUser
         {
-            UserName = input.UserName, Email = input.Email, EmailConfirmed = true, FullName = input.FullName, IsActive = input.IsActive, EmployeeId = employeeId, CreatedDate = DateTime.Now
+            UserName = input.UserName, Email = input.Email, EmailConfirmed = true, FullName = input.FullName, IsActive = input.IsActive, EmployeeId = employeeId
         };
         IdentityResult result;
         try { result = await users.CreateAsync(user, input.Password!); }
@@ -323,6 +325,6 @@ public sealed class UserAdminPageService(
         sheet.FinalizeExportSheet();
         using var stream = new MemoryStream();
         workbook.SaveAs(stream);
-        return new UserExportResult(true, null, stream.ToArray(), $"Users_{DateTime.Now:yyyyMMdd}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        return new UserExportResult(true, null, stream.ToArray(), $"Users_{_clock.GetLocalNow().LocalDateTime:yyyyMMdd}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
 }

@@ -23,13 +23,14 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly bool _backupBeforeUpdate;
     private readonly string? _backupDirectory;
     private readonly DefinitionInstall? _install;
+    private readonly TimeProvider _clock;
 
     /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so tests can build the service without the settings.</param>
     /// <param name="backupBeforeUpdate">SCRUM-280, setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when the backup fails.</param>
     /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup folder.</param>
     /// <param name="install">SCRUM-1397: what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
-        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null)
+        bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null, TimeProvider? clock = null)
     {
         _db = db;
         _logger = logger;
@@ -37,6 +38,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         _backupBeforeUpdate = backupBeforeUpdate;
         _backupDirectory = string.IsNullOrWhiteSpace(backupDirectory) ? null : backupDirectory.Trim();
         _install = install;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<DatabaseUpdateStatusDto> GetStatusAsync(CancellationToken ct = default)
@@ -160,7 +162,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         var install = status.State == DatabaseSetupState.FirstRun;
         var run = new DatabaseUpdateRun
         {
-            StartedAtUtc = DateTime.UtcNow, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
+            StartedAtUtc = _clock.GetUtcNow().UtcDateTime, Trigger = trigger, Mode = install ? "FirstRun" : "Update", PerformedBy = performedBy,
             FromMigration = status.LastAppliedMigration, ToMigration = status.LastAppliedMigration
         };
         // SCRUM-280: the rollback point of an update is a backup taken right before it. An install has nothing to lose.
@@ -262,7 +264,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                     throw new InvalidOperationException("The SQL Server default backup folder is unknown; set Database:BackupDirectory.");
             }
 
-            var file = BackupFilePath(directory, connection.Database, DateTime.UtcNow);
+            var file = BackupFilePath(directory, connection.Database, _clock.GetUtcNow().UtcDateTime);
             await using var command = connection.CreateCommand();
             command.CommandTimeout = _migrationCommandTimeoutMinutes * 60;
             command.CommandText = "BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, INIT, CHECKSUM";
@@ -342,7 +344,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     {
         try
         {
-            run.CompletedAtUtc = DateTime.UtcNow;
+            run.CompletedAtUtc = _clock.GetUtcNow().UtcDateTime;
             _db.DatabaseUpdateRuns.Add(run);
             await _db.SaveChangesAsync(ct);
         }

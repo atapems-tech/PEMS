@@ -37,14 +37,16 @@ public class RecoveryEventService : IRecoveryEventService
     private readonly UserManager<ApplicationUser> _users;
     private readonly INotificationService? _notifications;
     private readonly ILogger _log;
+    private readonly TimeProvider _clock;
 
     public RecoveryEventService(PEMSDbContext ctx, UserManager<ApplicationUser> users,
-        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null)
+        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null, TimeProvider? clock = null)
     {
         _ctx = ctx;
         _users = users;
         _notifications = notifications;
         _log = loggerFactory?.CreateLogger("PEMS.Security") ?? NullLogger.Instance;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<RecoveryOutcome> CompleteSuccessAsync(RecoveryAttempt attempt, CancellationToken ct = default)
@@ -113,7 +115,7 @@ public class RecoveryEventService : IRecoveryEventService
     public async Task<int> RequestPasswordHelpAsync(string? email, string? ipAddress, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(email) || await _users.FindByEmailAsync(email.Trim()) is not { IsActive: true } user) return 0;
-        var since = DateTime.UtcNow - HelpAgainAfter;
+        var since = _clock.GetUtcNow().UtcDateTime - HelpAgainAfter;
         if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct)) return 0;
 
         var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null, RecoveryEventTypes.PasswordHelp);
@@ -123,7 +125,7 @@ public class RecoveryEventService : IRecoveryEventService
             TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."), ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
     }
 
-    private static SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()
+    private SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()
     {
         EventType = type,
         Method = RecoveryMethods.IsKnown(a.Method) ? a.Method : "Unknown",
@@ -134,7 +136,7 @@ public class RecoveryEventService : IRecoveryEventService
         TargetUserId = a.TargetUserId,
         TargetUserName = RecoveryEventRules.Trim(a.TargetUserName, RecoveryEventRules.MaxNameLength),
         IpAddress = RecoveryEventRules.NormalizeIp(a.IpAddress),
-        OccurredAtUtc = DateTime.UtcNow
+        OccurredAtUtc = _clock.GetUtcNow().UtcDateTime
     };
 
     private async Task<int> NotifyAdminsAsync(SecurityEvent ev, TranslatableText title, TranslatableText message, string url, CancellationToken ct)

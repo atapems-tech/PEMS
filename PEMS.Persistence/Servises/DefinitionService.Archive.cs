@@ -93,7 +93,7 @@ public sealed partial class DefinitionService
         foreach (var batch in ids.Chunk(200))
         {
             var rows = await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct);
-            var now = DateTime.UtcNow;
+            var now = _clock.GetUtcNow().UtcDateTime;
             foreach (var def in rows.Where(d => d.PublishedVersion is { } version && may(d, version)))
             {
                 Unpublish(def, now);
@@ -142,7 +142,7 @@ public sealed partial class DefinitionService
             foreach (var def in rows)
             {
                 if (def.IsCustomized) retiredCustomized?.Add($"{def.Kind} {def.Key}");
-                Unpublish(def, DateTime.UtcNow);          // the engine now derives the definition
+                Unpublish(def, _clock.GetUtcNow().UtcDateTime);          // the engine now derives the definition
                 retired++;
             }
             await SaveStampAsync(rows.Key, ct);
@@ -217,7 +217,7 @@ public sealed partial class DefinitionService
             .Where(d => d.Kind == kind && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null && names.Contains(d.Key)).ToListAsync(ct))
             .Where(d => held.Contains((d.AppKey, d.Key))).ToList();
         if (rows.Count == 0) return 0;
-        var now = DateTime.UtcNow;
+        var now = _clock.GetUtcNow().UtcDateTime;
         foreach (var def in rows) Unpublish(def, now);
         await SaveStampAsync(kind, ct);
         return rows.Count;

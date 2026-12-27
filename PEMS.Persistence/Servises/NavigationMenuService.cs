@@ -25,12 +25,14 @@ public class NavigationMenuService : INavigationMenuService
     private readonly PEMSDbContext _ctx;
     private readonly IMemoryCache _cache;
     private readonly PEMS.Application.Definitions.HydrationCache? _hydration;
+    private readonly TimeProvider _clock;
 
-    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null)
+    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null, TimeProvider? clock = null)
     {
         _ctx = ctx;
         _cache = cache;
         _hydration = hydration;   // SCRUM-575: the visible-menu results of every permission set are dropped when the menu changes
+        _clock = clock ?? TimeProvider.System;
     }
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
@@ -72,7 +74,7 @@ public class NavigationMenuService : INavigationMenuService
                     OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
                     ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
                     TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // SCRUM-590: the titles a menu definition ships; an administrator's later change is never overwritten
-                    IsActive = !d.HiddenByDefault, IsSystem = true, CreatedDate = DateTime.Now
+                    IsActive = !d.HiddenByDefault, IsSystem = true
                 });
                 changed++;
                 continue;
@@ -143,7 +145,7 @@ public class NavigationMenuService : INavigationMenuService
         row.Icon = Trim(input.Icon);
         row.BadgeKey = Trim(input.BadgeKey);
         row.IsActive = input.IsActive;
-        row.ModifiedDate = DateTime.Now;
+        row.ModifiedDate = _clock.GetLocalNow().LocalDateTime;
 
         return await SaveAsync(ct);
     }
@@ -164,7 +166,7 @@ public class NavigationMenuService : INavigationMenuService
         for (var i = 0; i < siblings.Count; i++)
         {
             var order = (i + 1) * 10;
-            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = DateTime.Now; }
+            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = _clock.GetLocalNow().LocalDateTime; }
         }
         return await SaveAsync(ct);
     }
@@ -211,8 +213,7 @@ public class NavigationMenuService : INavigationMenuService
             Action = action,
             VisibilityRule = rule,
             IsActive = true,
-            IsSystem = false,
-            CreatedDate = DateTime.Now
+            IsSystem = false
         });
         return await SaveAsync(ct);
     }

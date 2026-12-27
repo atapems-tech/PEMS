@@ -10,8 +10,9 @@ namespace PEMS.Persistence.Licensing;
 public sealed class DbSealStore : ISealStore
 {
     private readonly IServiceScopeFactory _scopes;
+    private readonly TimeProvider _clock;
 
-    public DbSealStore(IServiceScopeFactory scopes) => _scopes = scopes;
+    public DbSealStore(IServiceScopeFactory scopes, TimeProvider? clock = null) => (_scopes, _clock) = (scopes, clock ?? TimeProvider.System);
 
     public string Name => "database";
 
@@ -27,8 +28,9 @@ public sealed class DbSealStore : ISealStore
         using var scope = _scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var row = await db.Set<LicenseSealRecord>().FirstOrDefaultAsync(ct);
-        if (row is null) db.Set<LicenseSealRecord>().Add(new LicenseSealRecord { Bundle = bundleJson, UpdatedAtUtc = DateTime.UtcNow });
-        else { row.Bundle = bundleJson; row.UpdatedAtUtc = DateTime.UtcNow; }
+        if (row is null) db.Set<LicenseSealRecord>().Add(row = new LicenseSealRecord());
+        row.Bundle = bundleJson;
+        row.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);
     }
 }

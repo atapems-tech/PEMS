@@ -29,6 +29,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
     private readonly IReadOnlyList<IDefinitionsChanged> _changed;
     private readonly ILogger<DefinitionService>? _log;
+    private readonly TimeProvider _clock;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
     /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
@@ -37,7 +38,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need it.</param>
     public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
         IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null, IEnumerable<IDefinitionsChanged>? changed = null,
-        ILogger<DefinitionService>? log = null)
+        ILogger<DefinitionService>? log = null, TimeProvider? clock = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -48,6 +49,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         _keyedChecks = keyedChecks?.ToList() ?? [];
         _changed = changed?.ToList() ?? [];
         _log = log;
+        _clock = clock ?? TimeProvider.System;
     }
 
     // ------------------------------------------------------------------ reads
@@ -131,7 +133,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (await _db.Definitions.AnyAsync(d => d.AppKey == appKey && d.Kind == kind && d.Key == key, ct))
             return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
 
-        var (def, first) = AddDefinition(new(kind, key, appKey, c.TitleJson, c.DescriptionJson, canonical!), DefinitionOrigin.Customer, c.ChangeSummary, DateTime.UtcNow, actor);
+        var (def, first) = AddDefinition(new(kind, key, appKey, c.TitleJson, c.DescriptionJson, canonical!), DefinitionOrigin.Customer, c.ChangeSummary, _clock.GetUtcNow().UtcDateTime, actor);
         if (!await SaveAsync(ct)) return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
         await DraftedAsync(def, first, actor, ct);
         return DetailOutcome.Ok(Detail(def));
@@ -172,8 +174,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
 
         Touch(def, expectedEnvelopeRevision);
         var draft = source != null
-            ? AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", DateTime.UtcNow, actor, source.DefinitionVersionId)
-            : AddVersion(def, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}", DateTime.UtcNow, actor, null);
+            ? AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor, source.DefinitionVersionId)
+            : AddVersion(def, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}", _clock.GetUtcNow().UtcDateTime, actor, null);
         if (!await SaveAsync(ct)) return VersionOutcome.Stale();
         await DraftedAsync(def, draft, actor, ct);
         return VersionOutcome.Ok(Payload(def, draft));
@@ -278,7 +280,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(def, expectedEnvelopeRevision);
-        var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", DateTime.UtcNow, actor, target.DefinitionVersionId);
+        var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor, target.DefinitionVersionId);
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
         (copy.TitleJson, copy.DescriptionJson) = (target.TitleJson, target.DescriptionJson);
         return await PublishAndTellAsync(def, copy, fold, actor, ct, envelopeAlreadyTouched: true);

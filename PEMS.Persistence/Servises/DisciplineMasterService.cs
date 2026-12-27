@@ -61,7 +61,7 @@ public class DisciplineMasterService : IDisciplineMasterService
     {
         var (err, c, n, aliases, tc) = await NormalizeAsync(null, write.Code, write.Name, write.ImportAliases, write.TransmittalCode, ct);
         if (err != null) return DisciplineOpResult.Fail(err);
-        var d = new Discipline { Code = c, Name = n, Description = Clean(write.Description), ImportAliases = aliases, TransmittalCode = tc, IsActive = write.IsActive, CreatedDate = DateTime.Now };
+        var d = new Discipline { Code = c, Name = n, Description = Clean(write.Description), ImportAliases = aliases, TransmittalCode = tc, IsActive = write.IsActive };
         _ctx.Disciplines.Add(d);
         await _ctx.SaveChangesAsync(ct);
         return DisciplineOpResult.Ok(ToDetail(d));

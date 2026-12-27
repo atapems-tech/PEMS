@@ -16,7 +16,7 @@ public sealed partial class DefinitionService
         // SCRUM-1223: a version that is not served leaves with its own title
         var (title, description) = v.TitleJson is { } own && v.DefinitionVersionId != def.PublishedVersionId ? (own, v.DescriptionJson) : (def.TitleJson, def.DescriptionJson);
         var item = new DefinitionPackageItem(def.Kind, def.Key, def.AppKey, title, description, v.PayloadJson, v.ContentHash, v.VersionNumber);
-        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, new[] { item }));
+        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, new[] { item }));
     }
 
     /// <inheritdoc />
@@ -47,7 +47,7 @@ public sealed partial class DefinitionService
     /// <summary>One draft per item; null when a row was changed meanwhile.</summary>
     private async Task<DefinitionImportResult?> WriteDraftsAsync(IReadOnlyList<(DefinitionPackageItem Item, Definition? Row)> work, int unchanged, string actor, bool shipped, CancellationToken ct)
     {
-        var now = DateTime.UtcNow;
+        var now = _clock.GetUtcNow().UtcDateTime;
         var written = new List<Definition>();
         var merges = new List<(Definition Def, DefinitionVersion Product, string MergedJson)>();
         foreach (var (item, row) in work)

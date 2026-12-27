@@ -101,10 +101,10 @@ public sealed partial class DefinitionService
         CreatedBy = actor,
     };
 
-    private static void MarkValidated(DefinitionVersion v, string actor)
+    private void MarkValidated(DefinitionVersion v, string actor)
     {
         v.Status = DefinitionStatus.Validated;
-        v.ValidatedAtUtc = DateTime.UtcNow;
+        v.ValidatedAtUtc = _clock.GetUtcNow().UtcDateTime;
         v.ValidatedBy = actor;
     }
 
@@ -129,7 +129,7 @@ public sealed partial class DefinitionService
 
     private async Task PublishVersionAsync(Definition def, DefinitionVersion next, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
     {
-        var now = DateTime.UtcNow;
+        var now = _clock.GetUtcNow().UtcDateTime;
         if (def.PublishedVersion is { } old)
         {
             old.Status = DefinitionStatus.Retired;

@@ -58,8 +58,7 @@ public class StorageRouteService : IStorageRouteService
             RelativeRootPath = request.RelativeRootPath,
             IsEnabled = request.IsEnabled,
             Priority = request.Priority,
-            CreatedBy = createdBy,
-            CreatedDate = DateTime.Now
+            CreatedBy = createdBy
         };
 
         route.IsDefault = request.IsDefault;

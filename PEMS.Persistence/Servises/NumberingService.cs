@@ -17,6 +17,7 @@ public class NumberingService : INumberingService
     private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
 
     private readonly PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
     private sealed record Config(string Prefix, int PadWidth, bool IncludeScope);
 
@@ -36,9 +37,10 @@ public class NumberingService : INumberingService
             "UPDATE NumberingSequences SET CurrentValue = {0} WHERE DocumentType = {1} AND ScopeKey = {2} AND CurrentValue < {0}",
             floor, documentType, scopeKey);
 
-    public NumberingService(PEMSDbContext context)
+    public NumberingService(PEMSDbContext context, TimeProvider? clock = null)
     {
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     /// <summary>The column holds 20 letters.</summary>
@@ -71,7 +73,7 @@ public class NumberingService : INumberingService
     /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model (<c>RecordNumbers.NextFreeAsync</c>).</summary>
     private async Task<string> NextFromSchemeAsync(NumberingScheme scheme, NumberingContext context)
     {
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
         return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, NumberingPattern.ScopeKey(scheme, now, context), config));
     }
@@ -133,8 +135,7 @@ public class NumberingService : INumberingService
                     CurrentValue = 1,
                     Prefix = config.Prefix,
                     PadWidth = config.PadWidth,
-                    IncludeScopeInFormat = config.IncludeScope,
-                    CreatedDate = DateTime.Now
+                    IncludeScopeInFormat = config.IncludeScope
                 });
 
                 await _context.SaveChangesAsync();

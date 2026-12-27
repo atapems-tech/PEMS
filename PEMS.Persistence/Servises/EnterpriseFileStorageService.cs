@@ -15,13 +15,15 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
     private readonly IStorageRouteResolver _routeResolver;
     private readonly IStorageProviderClientFactory _clientFactory;
     private readonly PEMS.Persistence.Context.PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
     public EnterpriseFileStorageService(IStorageRouteResolver routeResolver, IStorageProviderClientFactory clientFactory,
-        PEMS.Persistence.Context.PEMSDbContext context)
+        PEMS.Persistence.Context.PEMSDbContext context, TimeProvider? clock = null)
     {
         _routeResolver = routeResolver;
         _clientFactory = clientFactory;
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<EnterpriseStorageResultDto> SaveAsync(
@@ -36,7 +38,7 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
         var storedName = $"{Guid.NewGuid()}{extension}";
 
         // طبق بند ۲۰: مسیر قطعی و امن - {Module}/{Year}/{EntityId?}/{Guid}{Ext}
-        var pathParts = new List<string> { module, DateTime.Now.Year.ToString() };
+        var pathParts = new List<string> { module, _clock.GetLocalNow().LocalDateTime.Year.ToString() };
         if (entityId.HasValue) pathParts.Add(entityId.Value.ToString());
         pathParts.Add(storedName);
         var relativePath = string.Join("/", pathParts);
@@ -51,7 +53,7 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
             RelativePath = relativePath,
             Sha256 = hashingStream.GetHexHash(),
             FileSizeBytes = hashingStream.BytesRead,
-            SavedAt = DateTime.Now
+            SavedAt = _clock.GetLocalNow().LocalDateTime
         };
     }
 

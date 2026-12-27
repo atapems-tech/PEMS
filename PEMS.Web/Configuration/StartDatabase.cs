@@ -30,7 +30,8 @@ public static class StartDatabase
             timeoutMinutes,
             backupFirst,
             backupDirectory,
-            sp.GetRequiredService<DefinitionInstall>()));
+            sp.GetRequiredService<DefinitionInstall>(),
+            sp.GetRequiredService<TimeProvider>()));
         services.AddPemsInstall(configuration);
 
         // One start at a time per database: a second instance waits this long for the first

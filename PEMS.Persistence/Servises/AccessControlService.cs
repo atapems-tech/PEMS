@@ -13,10 +13,12 @@ namespace PEMS.Persistence.Services;
 public class AccessControlService : IAccessControlService
 {
     private readonly PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
-    public AccessControlService(PEMSDbContext context)
+    public AccessControlService(PEMSDbContext context, TimeProvider? clock = null)
     {
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName)
@@ -39,7 +41,7 @@ public class AccessControlService : IAccessControlService
             Decision = decision.Reason.ToString(),
             Reason = decision.Detail,
             IpAddress = request.IpAddress,
-            Timestamp = DateTime.Now
+            Timestamp = _clock.GetLocalNow().LocalDateTime
         });
         await _context.SaveChangesAsync();
 
@@ -61,7 +63,7 @@ public class AccessControlService : IAccessControlService
             Decision = reason.ToString(),
             Reason = detail,
             IpAddress = ipAddress,
-            Timestamp = DateTime.Now
+            Timestamp = _clock.GetLocalNow().LocalDateTime
         });
         await _context.SaveChangesAsync();
     }
@@ -174,7 +176,7 @@ public class AccessControlService : IAccessControlService
             select new RoleGrant(role.Id, role.Name!, "Global", null)
         ).ToListAsync();
 
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         var assigned = await (
             from assignment in _context.RoleAssignments
             where assignment.UserId == userId && assignment.IsActive

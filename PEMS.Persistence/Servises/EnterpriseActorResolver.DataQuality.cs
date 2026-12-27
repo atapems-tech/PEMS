@@ -9,7 +9,7 @@ public partial class EnterpriseActorResolver
 {
     public async Task<IReadOnlyList<ActorDataQualityFinding>> GetDataQualityAsync(CancellationToken ct = default)
     {
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         var cfgs = await ctx.WorkflowActorResponsibilities.AsNoTracking().Include(x => x.Positions).Where(x => x.IsActive).ToListAsync(ct);
         var holders = await HoldersAsync(cfgs.Where(c => c.Kind == ActorResponsibilityKinds.PositionScope).SelectMany(c => c.Positions).Select(p => p.PositionId), ct);
         var people = holders.Assignments.SelectMany(a => a).Select(a => a.EmployeeId).ToList();

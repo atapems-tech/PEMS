@@ -62,7 +62,7 @@ public sealed partial class DefinitionService
         var document = Canonical(own.PayloadJson);
         var (title, description) = own.TextsIn(def.TitleJson, def.DescriptionJson);
         var item = new DefinitionPackageItem(own.Kind, own.Key, own.AppKey ?? def.AppKey, title!, description, document, Hash(document), v.VersionNumber);
-        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, DateTime.UtcNow, new[] { item }));
+        return DefinitionOutcome<DefinitionPackage>.Ok(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, new[] { item }));
     }
 
     /// <inheritdoc />
@@ -84,7 +84,7 @@ public sealed partial class DefinitionService
 
         Touch(def, expectedEnvelopeRevision);
         var summary = $"{kind} {key}: " + (toVersion is null ? "reset to the shipped version" : $"rollback to version {toVersion}");
-        var next = AddVersion(def, canonical!, summary, DateTime.UtcNow, actor, current.DefinitionVersionId);
+        var next = AddVersion(def, canonical!, summary, _clock.GetUtcNow().UtcDateTime, actor, current.DefinitionVersionId);
         return await PublishAndTellAsync(def, next, null, actor, ct, envelopeAlreadyTouched: true);
     }
 
@@ -214,7 +214,7 @@ public sealed partial class DefinitionService
     private async Task<bool> ApplyFoldAsync(Fold fold, Definition from, DefinitionVersion published, string actor, CancellationToken ct)
     {
         var container = fold.Container;
-        var next = AddVersion(container, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", DateTime.UtcNow, actor, container.PublishedVersionId);
+        var next = AddVersion(container, fold.Canonical, $"{from.Kind} {from.Key}: version {published.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor, container.PublishedVersionId);
         if (fold.Own) (next.TitleJson, next.DescriptionJson) = (published.TitleJson, published.DescriptionJson);
         // SCRUM-1273: the product's definition in a container as the product ships it gives the container as the product ships it now; one the customer changed stays the customer's
         next.IsShipped = published.IsShipped && container is { Origin: DefinitionOrigin.System, IsCustomized: false };

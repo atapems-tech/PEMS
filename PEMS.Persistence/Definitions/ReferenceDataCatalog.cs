@@ -118,7 +118,6 @@ public static class ReferenceDataCatalog
         }).ToList();
         void OnCreate(T row)
         {
-            Set(row, "CreatedDate", DateTime.Now);
             Set(row, "IsSystemDefault", true);   // the product's own row
             foreach (var (name, value) in table.Defaults) if (!Set(row, name, value)) throw new InvalidOperationException($"'{name}' is not a property of {typeof(T).Name} (list '{list}').");
         }

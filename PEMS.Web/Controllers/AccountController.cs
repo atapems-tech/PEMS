@@ -22,6 +22,7 @@ public class AccountController : Controller
     private readonly ILogger<AccountController> _logger;
     private readonly IWebAuthnService _webAuthnService;
     private readonly IStringLocalizer<SharedResource> _t;
+    private readonly TimeProvider _clock;
     private readonly CodePages _pages;   // SCRUM-1370: the pages are definitions that ship with the program (AcceptedPages/account.json)
 
     public AccountController(
@@ -30,8 +31,10 @@ public class AccountController : Controller
         ILogger<AccountController> logger,
         IWebAuthnService webAuthnService,
         IStringLocalizer<SharedResource> localizer,
-        CodePages pages)
+        CodePages pages,
+        TimeProvider? clock = null)
     {
+        _clock = clock ?? TimeProvider.System;
         _t = localizer;
         _pages = pages;
         _signInManager = signInManager;
@@ -117,7 +120,7 @@ public class AccountController : Controller
 
         // SCRUM-354: رمز موقتِ ریست حساب مدیر ۲۴ ساعت اعتبار دارد. بعد از آن ورود با همان پیام عمومی رد می‌شود
         // (تفاوتی بین «رمز غلط» و «رمز موقت منقضی» به بیرون نشان داده نمی‌شود) و مدیر دیگری باید دوباره ریست کند.
-        if (AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, DateTime.UtcNow))
+        if (AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, _clock.GetUtcNow().UtcDateTime))
         {
             _logger.LogWarning("Login refused for {UserName}: temporary password expired.", user.UserName);
 
@@ -134,7 +137,7 @@ public class AccountController : Controller
         {
             var lockoutEnd = await _userManager.GetLockoutEndDateAsync(user);
             var minutesRemaining = lockoutEnd.HasValue
-                ? Math.Max(1, (int)Math.Ceiling((lockoutEnd.Value - DateTimeOffset.UtcNow).TotalMinutes))
+                ? Math.Max(1, (int)Math.Ceiling((lockoutEnd.Value - _clock.GetUtcNow()).TotalMinutes))
                 : 0;
 
             _logger.LogWarning(
@@ -162,7 +165,7 @@ public class AccountController : Controller
             return await InvalidSignIn(posted);
         }
 
-        user.LastLoginDate = DateTime.Now;
+        user.LastLoginDate = _clock.GetLocalNow().LocalDateTime;
 
         await _userManager.UpdateAsync(user);
 

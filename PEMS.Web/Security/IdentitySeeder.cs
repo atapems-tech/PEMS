@@ -36,8 +36,7 @@ public static class IdentitySeeder
             IsActive = true,
             // طبق ممیزی بند ۲۶: رمز پیش‌فرض مستندشده باید اجبار به تغییر داشته باشه - دقیقاً
             // همون الگویی که برای کاربران ساخته‌شده از Employee داریم
-            MustChangePassword = true,
-            CreatedDate = DateTime.Now
+            MustChangePassword = true
         };
 
         var createResult = await userManager.CreateAsync(

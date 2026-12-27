@@ -93,7 +93,7 @@ public static class AccessControlSeeder
         {
             if (existing == null)
             {
-                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId.Value, PermissionId = permission.PermissionId, IsActive = true, CreatedDate = DateTime.Now });
+                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId.Value, PermissionId = permission.PermissionId, IsActive = true });
                 await db.SaveChangesAsync();
             }
             else if (!existing.IsActive)
@@ -128,8 +128,7 @@ public static class AccessControlSeeder
             ResourceName = resourceName,
             ActionName = actionName,
             IsDestructive = DestructiveActions.Contains(actionName),
-            IsActive = true,
-            CreatedDate = DateTime.Now
+            IsActive = true
         };
         db.Permissions.Add(permission);
         await db.SaveChangesAsync();
@@ -154,8 +153,7 @@ public static class AccessControlSeeder
                 RoleId = ur.RoleId,
                 ScopeType = "Global",
                 AssignmentType = "Direct",
-                IsActive = true,
-                CreatedDate = DateTime.Now
+                IsActive = true
             });
         }
 
