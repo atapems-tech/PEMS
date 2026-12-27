@@ -6,6 +6,7 @@
     python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every
     pointer with what differs there
     python tools/unify/shared_pieces.py --module <module> <name> <file>:<pointer> [...]   # the same for blocks of several files: the piece goes into the module
+    python tools/unify/shared_pieces.py --access <module> <group> <model> [...]  # the access of these models, equal in all, goes into the module
 
 - `shared` gives a piece a name; `{ "use": "name" }` stands for it, a list goes into the list it is used in;
 - what stands beside `use` differs: an object goes into the object of the piece, another value takes its place, null takes a line away;
@@ -13,7 +14,8 @@
 - `{ "each": [...], "part": {...} }` in a list is the part once per entry, filled with the entry;
 - `let` names an expression, read as `let.name` in the object that says it and in all it holds;
 - `{ "use": "module.name" }` is the piece `name` of the section `shared` of that module, for all its containers. Inside it another piece is named with its
-  module too.
+  module too;
+- a model that writes no `access` has the one the section `access` of its module gives it: { "group": { "models": [keys], ...access } }.
 
 In Git Bash write a pointer without its first slash. A block is shared only when the container gives the same definitions as before. Standard library only.
 """
@@ -28,7 +30,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-SHARED, USE, WITH, EACH, PART, LET = "shared", "use", "with", "each", "part", "let"
+SHARED, USE, WITH, EACH, PART, LET, ACCESS, MODELS = "shared", "use", "with", "each", "part", "let", "access", "models"
 LET_NAME = re.compile(r"\blet\.([A-Za-z][A-Za-z0-9-]*)")
 
 
@@ -47,8 +49,20 @@ def holds(node) -> bool:
 
 
 def of_modules(containers) -> dict:
-    """The pieces the modules among the containers share: { "module.name": piece }."""
-    return {f"{c['key']}.{name}": piece for c in containers if c["kind"] == "module" for name, piece in (c["payload"].get(SHARED) or {}).items()}
+    """What the modules among the containers give: { "module.name": piece }, and { "access:module.model": access }."""
+    out = {}
+    for payload, key in ((c["payload"], c["key"]) for c in containers if c["kind"] == "module"):
+        out |= {f"{key}.{name}": piece for name, piece in (payload.get(SHARED) or {}).items()}
+        for group in (payload.get(ACCESS) or {}).values():
+            for model in group[MODELS]:
+                if not model.startswith(key + ".") and model not in payload["contents"][MODELS] or of(model) in out:
+                    raise ValueError(f"{key}: access names '{model}', which is no model of the module or stands in two groups")
+                out[of(model)] = {k: v for k, v in group.items() if k != MODELS}
+    return out
+
+
+def of(model: str) -> str:
+    return f"access:{model}"
 
 
 @functools.lru_cache(maxsize=1)
@@ -66,10 +80,13 @@ def uses_pieces(payload) -> bool:
 
 def whole(container: dict, modules: dict | None = None) -> dict:
     """The container with every piece written out; the container itself when it uses none. `modules`: the pieces of the modules, else those on disk."""
-    payload = container["payload"]
-    if SHARED not in payload and not holds(payload):
+    payload, modules = container["payload"], on_disk() if modules is None else modules
+    given = modules.get(of(container["key"])) if container["kind"] == "model" and ACCESS not in payload else None
+    if given is not None:
+        payload = {**payload, ACCESS: given}
+    elif SHARED not in payload and not holds(payload):
         return container
-    pieces = {**(on_disk() if modules is None else modules), **(payload.get(SHARED) or {})}
+    pieces = {**modules, **(payload.get(SHARED) or {})}
     return {**container, "payload": {k: read(v, pieces, ()) for k, v in payload.items() if k != SHARED}}
 
 
@@ -171,7 +188,7 @@ def kept(before: dict, now: dict) -> dict:
         if isinstance(old, dict) and isinstance(new, dict):
             return {k: go(old[k], v) if k in old else v for k, v in new.items()}
         return [go(a, b) for a, b in zip(old, new)] if isinstance(old, list) and isinstance(new, list) and len(old) == len(new) else new
-    payload = {k: go(before["payload"].get(k), v) for k, v in now["payload"].items()}
+    payload = {k: go(before["payload"].get(k), v) for k, v in without_given(before, now)["payload"].items()}
     if made:
         head = next(iter(payload))
         payload = {head: payload.pop(head), SHARED: {k: made[k] for k in shared if k in made}, **payload}
@@ -179,6 +196,33 @@ def kept(before: dict, now: dict) -> dict:
     if whole(new)["payload"] != now["payload"]:
         raise ValueError("the container would not say the same")
     return new
+
+
+def without_given(written: dict, now: dict) -> dict:
+    """The container `now` without the access its module gives it, when `written` leaves it to the module and nothing changed it."""
+    if ACCESS in written["payload"] or now["payload"].get(ACCESS) != whole(written)["payload"].get(ACCESS):
+        return now
+    return {**now, "payload": {k: v for k, v in now["payload"].items() if k != ACCESS}}
+
+
+def access_in_module(module: dict, models: list[dict], group: str) -> dict[str, dict]:
+    """The models without their access, which is equal in all, and the module with it as `group`; by key."""
+    said = whole(models[0])["payload"][ACCESS]
+    if any(whole(m)["payload"].get(ACCESS) != said for m in models):
+        raise ValueError("the models do not say the same access")
+    payload = dict(module["payload"])
+    groups = dict(payload.pop(ACCESS, {}))
+    if group in groups and {k: v for k, v in groups[group].items() if k != MODELS} != said:
+        raise ValueError(f"the module has another access '{group}' already")
+    groups[group] = {MODELS: sorted({*(groups.get(group) or {}).get(MODELS, []), *(m["key"] for m in models)}), **said}
+    payload = {k: v for name, part in payload.items() for k, v in ({name: part, ACCESS: groups} if name == "contents" else {name: part}).items()}
+    made = {**module, "payload": {ACCESS: groups, **payload} if ACCESS not in payload else payload}
+    given = of_modules([made])
+    out = {m["key"]: {**m, "payload": {k: v for k, v in m["payload"].items() if k != ACCESS}} for m in models}
+    for model in models:
+        if whole(out[model["key"]], {**on_disk(), **given})["payload"] != whole(model)["payload"]:
+            raise ValueError(f"{model['key']} would not say the same")
+    return {**out, module["key"]: made}
 
 
 def differing(base, now):
@@ -282,6 +326,7 @@ def main() -> int:
     parser.add_argument("--blocks", type=int)
     parser.add_argument("--share", action="store_true")
     parser.add_argument("--module", action="store_true")
+    parser.add_argument("--access", action="store_true")
     parser.add_argument("words", nargs="*")
     given = parser.parse_args()
     folder = cv.ROOT / "PEMS.Persistence/Definitions/System"
@@ -291,6 +336,14 @@ def main() -> int:
 
     def write(path: Path, made: dict) -> None:
         path.write_text(rd.as_before(path.read_text(encoding="utf-8-sig"), made), encoding="utf-8", newline="\n")
+    if given.access:
+        key, group, *models = given.words
+        paths = {key: file_of("module/core/" + key), **{m: file_of("model/core/" + m) for m in models}}
+        docs = {name: json.loads(path.read_text(encoding="utf-8-sig")) for name, path in paths.items()}
+        for name, made in access_in_module(docs[key], [docs[m] for m in models], group).items():
+            write(paths[name], made)
+        print(f"{key}: access {group} of {len(models)} models")
+        return 0
     if given.module:
         key, name, *places = given.words
         places = [tuple(p.split(":", 1)) for p in places]

@@ -8,6 +8,7 @@
 - a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the
 step is given;
 - a step on the rows of the model it stands in names no `recordType`;
+- the `map` of a write may be a list of names: a name in camel case stands for the field of that name;
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
 Each step is kept short only when it gives back the same step. Standard library only.
@@ -63,8 +64,12 @@ def whole_step(step: dict, record: str | None) -> dict:
 
 def whole(doc: dict) -> dict:
     """The container with every step written out."""
-    record = ms.Model(doc["key"], doc).record
-    return mapped(doc, lambda step, _: whole_step(step, record))
+    m = ms.Model(doc["key"], doc)
+
+    def written(step: dict, _) -> dict:
+        full = whole_step(step, m.record)
+        return {**full, "parameters": m.with_map(full["parameters"])} if isinstance(full.get("parameters"), dict) else full
+    return mapped(doc, written)
 
 
 def mapped(doc: dict, change) -> dict:
