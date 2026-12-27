@@ -748,3 +748,4 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | PP3 | Limitation | A page with the role assignments of one user opened by its address, the user was typed as a number | The page is gone; the same rows stand on the page of the user, tab Roles | User page |
 | PP4 | Improvement | The preview of the next numbers opened only by its address | The page Document numbering has a link to it | Administration, Document numbering |
 | PP5 | Improvement | The sign-in page said "Secure & Encrypted Connection (SSL)" also without one | The sentence stands there only on a secure connection | Sign-in page |
+| PP6 | Limitation | The menu entries "Contract Milestones" and "Claims" led to a page that said "Coming soon" | The two entries and the page are gone | Menu, Procurement & Supply Chain, Contracts |

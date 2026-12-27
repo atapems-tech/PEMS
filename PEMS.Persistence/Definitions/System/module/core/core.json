@@ -45,7 +45,6 @@
         "core.user-role"
       ],
       "screens": [
-        "core.coming-soon",
         "core.component-catalog",
         "core.dashboard-settings",
         "core.database-update",
@@ -107,24 +106,6 @@
         { "key": "proc.sub.avl", "parent": "sec.procurement", "kind": "subheading", "order": 15, "title": { "en": "Oil & Gas AVL", "fa": "AVL صنعت نفت و گاز" } },
         { "key": "proc.sub.purchasing", "parent": "sec.procurement", "kind": "subheading", "order": 20, "title": { "en": "Purchasing", "fa": "خرید" } },
         { "key": "proc.sub.contracts", "parent": "sec.procurement", "kind": "subheading", "order": 30, "title": { "en": "Contracts", "fa": "قراردادها" } },
-        {
-          "key": "proc.milestones",
-          "parent": "proc.sub.contracts",
-          "order": 20,
-          "title": { "en": "Contract Milestones", "fa": "نقاط عطف قرارداد" },
-          "icon": "bi-flag",
-          "url": "/ComingSoon?title=Contract%20Milestones&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
-        {
-          "key": "proc.claims",
-          "parent": "proc.sub.contracts",
-          "order": 30,
-          "title": { "en": "Claims", "fa": "ادعاها" },
-          "icon": "bi-exclamation-diamond",
-          "url": "/ComingSoon?title=Claims&section=Contract%20Management",
-          "roles": ["SystemAdmin", "EngineeringManager", "ContractManager"]
-        },
         { "key": "proc.sub.warehouse", "parent": "sec.procurement", "kind": "subheading", "order": 40, "title": { "en": "Warehouse", "fa": "انبار" } },
         { "key": "sec.projctrl", "kind": "section", "order": 600, "title": { "en": "Project Controls", "fa": "کنترل پروژه" }, "icon": "bi-sliders" },
         { "key": "sec.cmms", "kind": "section", "order": 700, "title": { "en": "CMMS Integration", "fa": "نگهداری و تعمیرات (CMMS)" }, "icon": "bi-tools" },
