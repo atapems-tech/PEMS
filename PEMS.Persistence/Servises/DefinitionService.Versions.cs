@@ -12,7 +12,8 @@ using DetailOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Applic
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The versions of a definition: how one is made, checked, published, taken out of publication and saved, what follows a save, and the canonical text its hash is of.</summary>
+/// <summary>The versions of a definition: how one is made, checked, published, taken out of publication and saved, what follows a save, and the canonical
+/// text its hash is of.</summary>
 public sealed partial class DefinitionService
 {
     private const int MaxDiffEntries = 200;
@@ -34,13 +35,14 @@ public sealed partial class DefinitionService
         return draft == null ? (def, null, DefinitionOutcome<T>.Fail(DefinitionFailure.NotFound, "no-draft")) : (def, draft, null);
     }
 
-    private static DefinitionVersion? OpenDraft(Definition d) => d.Versions.FirstOrDefault(v => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated);
+    private static DefinitionVersion? OpenDraft(Definition d)
+        => d.Versions.FirstOrDefault(v => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated);
 
     private static DefinitionVersion? ShippedOf(Definition def) => def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.ShippedVersionId);
 
     /// <summary>
-    /// SCRUM-1273: the product's version that <paramref name="version"/> brings: itself, or the one it was merged from. Null for a customer's version and for one that is not newer than the
-    /// shipped version the definition already has.
+    /// SCRUM-1273: the product's version that <paramref name="version"/> brings: itself, or the one it was merged from. Null for a customer's version and
+    /// for one that is not newer than the shipped version the definition already has.
     /// </summary>
     private static DefinitionVersion? ProductOf(Definition def, DefinitionVersion version)
     {
@@ -50,10 +52,12 @@ public sealed partial class DefinitionService
 
     // ------------------------------------------------------------------ checks
 
-    /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked by its old kind).</summary>
+    /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it
+    /// holds is checked by its old kind).</summary>
     private bool Known(string kind) => _kinds.ContainsKey(kind) || DefinitionSections.IsContainerKind(kind);
 
-    private static DefinitionFieldError UnknownKind(string pointer, string kind) => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.", $"«{kind}» نوع تعریف ثبت‌شده‌ای نیست.");
+    private static DefinitionFieldError UnknownKind(string pointer, string kind)
+        => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.", $"«{kind}» نوع تعریف ثبت‌شده‌ای نیست.");
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
     {
@@ -61,7 +65,8 @@ public sealed partial class DefinitionService
         return _kinds.TryGetValue(kind, out var k) ? k.Validate(canonicalPayload, _limits) : [UnknownKind("/kind", kind)];
     }
 
-    /// <summary>SCRUM-1262: the findings of the keyed checks of the definition's kind (<see cref="DefinitionMembers.KeyedErrorsAsync"/>) on <paramref name="payloadJson"/>.</summary>
+    /// <summary>SCRUM-1262: the findings of the keyed checks of the definition's kind (<see cref="DefinitionMembers.KeyedErrorsAsync"/>) on
+    /// <paramref name="payloadJson"/>.</summary>
     private Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(Definition def, string payloadJson, CancellationToken ct)
         => DefinitionMembers.KeyedErrorsAsync(def.AppKey, def.Kind, def.Key, payloadJson, _keyedChecks, ct);
 
@@ -71,7 +76,8 @@ public sealed partial class DefinitionService
     {
         var def = new Definition
         {
-            Kind = d.Kind, Key = d.Key, AppKey = d.AppKey, Origin = origin, TitleJson = d.TitleJson, DescriptionJson = d.DescriptionJson, CreatedAtUtc = now, CreatedBy = actor,
+            Kind = d.Kind, Key = d.Key, AppKey = d.AppKey, Origin = origin, TitleJson = d.TitleJson, DescriptionJson = d.DescriptionJson,
+                CreatedAtUtc = now, CreatedBy = actor,
         };
         var first = NewVersion(1, d.PayloadJson, summary, now, actor, null);
         (first.TitleJson, first.DescriptionJson) = (d.TitleJson, d.DescriptionJson);
@@ -116,8 +122,10 @@ public sealed partial class DefinitionService
             v.References.Add(new DefinitionReference { ToKind = r.ToKind, ToKey = r.ToKey, Role = r.Role });
     }
 
-    /// <summary>What publish and the rollbacks end with: <paramref name="version"/> is served from now on, also from the container of <paramref name="fold"/>, it is saved, and its followers are told.</summary>
-    private async Task<DetailOutcome> PublishAndTellAsync(Definition def, DefinitionVersion version, Fold? fold, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)
+    /// <summary>What publish and the rollbacks end with: <paramref name="version"/> is served from now on, also from the container of
+    /// <paramref name="fold"/>, it is saved, and its followers are told.</summary>
+    private async Task<DetailOutcome> PublishAndTellAsync(Definition def, DefinitionVersion version, Fold? fold, string actor, CancellationToken ct,
+        bool envelopeAlreadyTouched = false)
     {
         MarkValidated(version, actor);
         await ReplaceReferencesAsync(version, def.Kind, ct);
@@ -163,8 +171,8 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// The other instances read the definitions of <paramref name="kind"/> again once this is saved. Once per save: a publish that goes into a container of the same kind asks twice, and a second
-    /// step would compare with a value the database does not have yet.
+    /// The other instances read the definitions of <paramref name="kind"/> again once this is saved. Once per save: a publish that goes into a container of
+    /// the same kind asks twice, and a second step would compare with a value the database does not have yet.
     /// </summary>
     private async Task BumpStampAsync(string kind, CancellationToken ct)
     {
@@ -193,7 +201,8 @@ public sealed partial class DefinitionService
         catch (DbUpdateException) { _db.ChangeTracker.Clear(); return false; }   // also a row someone else changed meanwhile
     }
 
-    /// <summary>Saves a new version before it is published, since the definition points at its id: retired, so that it stands beside an open draft of the customer (one is allowed).</summary>
+    /// <summary>Saves a new version before it is published, since the definition points at its id: retired, so that it stands beside an open draft of the
+    /// customer (one is allowed).</summary>
     private Task<bool> SaveApartAsync(DefinitionVersion version, CancellationToken ct)
     {
         version.Status = DefinitionStatus.Retired;
@@ -208,8 +217,10 @@ public sealed partial class DefinitionService
         if (evictKind != null && def.PublishedVersion is { } published)   // a publish or a rollback: SCRUM-1252, what follows it
         {
             var targets = new List<(string Kind, string Key)> { (def.Kind, def.Key) };
-            // SCRUM-1315: a container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its publish follows too
-            if (ContainerOf(def.Kind, published.PayloadJson) is { } container && DefinitionSections.Head(def.Kind, def.Key, container) is { } head && (head.Kind, head.Key) != (def.Kind, def.Key))
+            // SCRUM-1315: a container's head under another kind or key (a flow's workflow, a model's record type) is published with it, so what follows its
+            // publish follows too
+            if (ContainerOf(def.Kind, published.PayloadJson) is { } container && DefinitionSections.Head(def.Kind, def.Key, container) is { } head
+                && (head.Kind, head.Key) != (def.Kind, def.Key))
                 targets.Add((head.Kind, head.Key));
             foreach (var (kind, key) in targets)
                 foreach (var hook in _published)
@@ -219,8 +230,8 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-767: tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind itself (its repeated publish applies it again, as
-    /// before). Not inside a change set: the set tells it for all its drafts after its transaction committed.
+    /// SCRUM-767: tells what follows a publish once which definitions it changed: a container's members and head that differ, or a row of an old kind
+    /// itself (its repeated publish applies it again, as before). Not inside a change set: the set tells it for all its drafts after its transaction committed.
     /// </summary>
     private async Task<DetailOutcome> ChangedAsync(Definition def, string? beforeJson, DetailOutcome saved, string actor, CancellationToken ct)
     {
@@ -235,8 +246,8 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// Runs one hook after a publish. What it could not do fails a change set as a whole (SCRUM-1257). Outside one the publish is final: a request that ended does not stop the hook, and a problem
-    /// opens the install again, so that the next start repeats it (SCRUM-1397).
+    /// Runs one hook after a publish. What it could not do fails a change set as a whole (SCRUM-1257). Outside one the publish is final: a request that
+    /// ended does not stop the hook, and a problem opens the install again, so that the next start repeats it (SCRUM-1397).
     /// </summary>
     private async Task FollowAsync(string what, Func<CancellationToken, Task<IReadOnlyList<string>>> hook, CancellationToken ct)
     {
@@ -255,7 +266,10 @@ public sealed partial class DefinitionService
             _db.ChangeTracker.Clear();   // the hook may have left what it could not save
             await InstallRecord.ReopenAsync(_db, $"{what} was published: {failed}", CancellationToken.None);
         }
-        catch (Exception ex) { _log?.LogError(ex, "The next start could not be told to repeat what follows the publish of {Definition}: {Problem}", what, failed); }
+        catch (Exception ex)
+        {
+            _log?.LogError(ex, "The next start could not be told to repeat what follows the publish of {Definition}: {Problem}", what, failed);
+        }
     }
 
     /// <summary>SCRUM-1257: what follows a saved or discarded draft (each hook logs its own problems; the draft stands).</summary>
@@ -263,7 +277,11 @@ public sealed partial class DefinitionService
     {
         foreach (var hook in _drafted)
         {
-            try { await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, draft.ContentHash, draft.ChangeSummary, actor, discarded), ct); }
+            try
+            {
+                await hook.DraftedAsync(new DefinitionDraft(def.Kind, def.Key, def.AppKey, draft.VersionNumber, draft.PayloadJson, draft.ContentHash,
+                    draft.ChangeSummary, actor, discarded), ct);
+            }
             catch (Exception ex) when (ex is not OperationCanceledException) { }
         }
     }
@@ -275,7 +293,8 @@ public sealed partial class DefinitionService
         var def = await LoadAsync(id, tracking: false, ct);
         if (def == null) return DefinitionOutcome<DefinitionUpstream>.NotFound();
         var shipped = ShippedOf(def);
-        if (def.Origin != DefinitionOrigin.System || shipped == null || def.PublishedVersion is not { } published) return DefinitionOutcome<DefinitionUpstream>.NotFound();
+        if (def.Origin != DefinitionOrigin.System || shipped == null || def.PublishedVersion is not { } published)
+            return DefinitionOutcome<DefinitionUpstream>.NotFound();
 
         // the shipped version the customer's published version descends from: follow ClonedFromVersionId back to a version made by shipping
         var basedOn = BasedOnShipped(def, published);
@@ -283,7 +302,8 @@ public sealed partial class DefinitionService
         return Upstream(def.IsCustomized, upstreamChanged, shipped.VersionNumber, basedOn, published.VersionNumber, published.PayloadJson, shipped.PayloadJson);
     }
 
-    private static DefinitionOutcome<DefinitionUpstream> Upstream(bool customized, bool upstreamChanged, int shippedVersion, int? basedOn, int publishedVersion, string publishedJson, string shippedJson)
+    private static DefinitionOutcome<DefinitionUpstream> Upstream(bool customized, bool upstreamChanged, int shippedVersion, int? basedOn, int publishedVersion,
+        string publishedJson, string shippedJson)
     {
         var diff = new List<DefinitionDiffEntry>();
         if (customized) DiffNode("", JsonNode.Parse(publishedJson), JsonNode.Parse(shippedJson), diff, MaxDiffEntries);
@@ -293,8 +313,10 @@ public sealed partial class DefinitionService
     private static int? BasedOnShipped(Definition def, DefinitionVersion from)
     {
         var seen = new HashSet<int>();
-        for (var v = from; v != null && seen.Add(v.DefinitionVersionId); v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
-            if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;   // the summary: a version of before SCRUM-1273
+        for (var v = from; v != null && seen.Add(v.DefinitionVersionId);
+            v = v.ClonedFromVersionId is { } id ? def.Versions.FirstOrDefault(x => x.DefinitionVersionId == id) : null)
+            // the summary: a version of before SCRUM-1273
+            if (v.IsShipped || v.ChangeSummary?.StartsWith(ShippedSummary, StringComparison.Ordinal) == true) return v.VersionNumber;
         return null;
     }
 
@@ -317,14 +339,16 @@ public sealed partial class DefinitionService
         var a = published?.ToJsonString();
         var b = shipped?.ToJsonString();
         if (a == b) return;
-        into.Add(new DefinitionDiffEntry(pointer.Length == 0 ? "/" : pointer, published is null ? "added-upstream" : shipped is null ? "removed-upstream" : "changed", a, b));
+        into.Add(new DefinitionDiffEntry(pointer.Length == 0 ? "/" : pointer,
+            published is null ? "added-upstream" : shipped is null ? "removed-upstream" : "changed", a, b));
     }
 
     // ------------------------------------------------------------------ texts
 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
-    private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null) => new(pointer, code, key, message, messageFa);
+    private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null)
+        => new(pointer, code, key, message, messageFa);
 
     private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.", "محتوا باید یک شیء JSON باشد.");
 
@@ -348,7 +372,12 @@ public sealed partial class DefinitionService
     {
         error = null;
         if (string.IsNullOrWhiteSpace(json)) { error = Err("", "required", "Def_Err_Required", "The payload is required.", "محتوا الزامی است."); return null; }
-        if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes) { error = Err("", "too-large", "Def_Err_TooLarge", $"The payload is larger than {_limits.MaxPayloadBytes} bytes.", $"محتوا بزرگ‌تر از {_limits.MaxPayloadBytes} بایت است."); return null; }
+        if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes)
+        {
+            error = Err("", "too-large", "Def_Err_TooLarge", $"The payload is larger than {_limits.MaxPayloadBytes} bytes.",
+                $"محتوا بزرگ‌تر از {_limits.MaxPayloadBytes} بایت است.");
+            return null;
+        }
         JsonNode? node;
         try { node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }); }
         catch (JsonException ex) { error = Err("", "malformed", "Def_Err_Malformed", ex.Message); return null; }
@@ -359,7 +388,8 @@ public sealed partial class DefinitionService
     /// <summary>The canonical text of a stored payload (its limits were checked when it was stored).</summary>
     private static string Canonical(string payloadJson) => Sort(JsonNode.Parse(payloadJson))!.ToJsonString(CanonicalOptions);
 
-    private static readonly JsonSerializerOptions CanonicalOptions = new() { WriteIndented = false, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions CanonicalOptions = new() { WriteIndented = false,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static JsonNode? Sort(JsonNode? n) => n switch
     {
@@ -370,7 +400,8 @@ public sealed partial class DefinitionService
     };
 
     private static DefinitionVersionInfo Info(Definition d, DefinitionVersion v) =>
-        new(v.VersionNumber, v.Status, v.ContentHash, v.ChangeSummary, v.ClonedFromVersionId is { } c ? d.Versions.FirstOrDefault(x => x.DefinitionVersionId == c)?.VersionNumber : null,
+        new(v.VersionNumber, v.Status, v.ContentHash, v.ChangeSummary,
+            v.ClonedFromVersionId is { } c ? d.Versions.FirstOrDefault(x => x.DefinitionVersionId == c)?.VersionNumber : null,
             v.CreatedAtUtc, v.ValidatedAtUtc, v.PublishedAtUtc, v.PublishedBy, v.RetiredAtUtc, v.Revision, v.CreatedBy);
 
     private static DefinitionVersionPayload Payload(Definition d, DefinitionVersion v) => new(Info(d, v), v.PayloadJson);
@@ -379,6 +410,7 @@ public sealed partial class DefinitionService
         new(d.DefinitionId, d.Kind, d.Key, d.AppKey, d.Origin, d.TitleJson, d.DescriptionJson, published, hasDraft, d.IsCustomized, d.Revision, d.CreatedAtUtc);
 
     private static DefinitionDetail Detail(Definition d) =>
-        new(Summary(d, d.PublishedVersion?.VersionNumber ?? d.Versions.FirstOrDefault(v => v.DefinitionVersionId == d.PublishedVersionId)?.VersionNumber, OpenDraft(d) != null),
+        new(Summary(d, d.PublishedVersion?.VersionNumber ?? d.Versions.FirstOrDefault(v => v.DefinitionVersionId == d.PublishedVersionId)?.VersionNumber,
+            OpenDraft(d) != null),
             d.Versions.OrderBy(v => v.VersionNumber).Select(v => Info(d, v)).ToList());
 }

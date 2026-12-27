@@ -5,8 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Seed;
 
-/// <summary>Copies RolePermission, RoleModuleAction and AspNetUserRoles into Permission, RolePermissionGrant and RoleAssignment; the source tables are only read.
-/// Each of the three steps can run again by itself: one guard for all ("skip when any row exists") would miss what is added to a source later.</summary>
+/// <summary>Copies RolePermission, RoleModuleAction and AspNetUserRoles into Permission, RolePermissionGrant and RoleAssignment; the source tables are only
+/// read. Each of the three steps can run again by itself: one guard for all ("skip when any row exists") would miss what is added to a source later.</summary>
 public static class AccessControlSeeder
 {
     // طبق بند ۷ سند: این اکشن‌ها همیشه باید صریح باشند - علامت‌گذاری IsDestructive برای
@@ -18,7 +18,8 @@ public static class AccessControlSeeder
         "Revoke", "Isolate", "Deisolate", "Suspend", "Resume"
     };
 
-    /// <summary>The matrix rows, named actions and user roles as grants and role assignments. <paramref name="addOnly"/>: a grant that is stored keeps, active or not (SCRUM-1397, after a publish).</summary>
+    /// <summary>The matrix rows, named actions and user roles as grants and role assignments. <paramref name="addOnly"/>: a grant that is stored keeps,
+    /// active or not (SCRUM-1397, after a publish).</summary>
     public static async Task SeedFromLegacyAsync(IServiceProvider services, bool addOnly = false)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -29,11 +30,12 @@ public static class AccessControlSeeder
         await SeedRoleAssignmentsFromUserRolesAsync(db);
     }
 
-    // SCRUM-1150: phase 3 (the EngineeringDocuments.ViewAllDisciplines / ApproveAllDisciplines and Document.RecordClientResponse grants) and phase 5 (the default
-    // separation-of-duties policies) are permission-set definitions now (permission-set/core/*-governance.json, document-client-response-access.json), written by PermissionSetApplier.
+    // SCRUM-1150: phase 3 (the EngineeringDocuments.ViewAllDisciplines / ApproveAllDisciplines and Document.RecordClientResponse grants) and phase 5 (the
+    // default separation-of-duties policies) are permission-set definitions now (permission-set/core/*-governance.json,
+    // document-client-response-access.json), written by PermissionSetApplier.
 
-    /// <summary>Brings one role up to date right after PermissionService.SetPermissionsAsync saved its RolePermission rows, with the same SyncGrantAsync as at the start of the program.
-    /// So a change in the permission matrix counts from the next request, without a restart.</summary>
+    /// <summary>Brings one role up to date right after PermissionService.SetPermissionsAsync saved its RolePermission rows, with the same SyncGrantAsync as
+    /// at the start of the program. So a change in the permission matrix counts from the next request, without a restart.</summary>
     public static async Task SyncRoleFromRolePermissionsAsync(PEMSDbContext db, string roleName)
     {
         var cache = new Dictionary<string, Permission>(StringComparer.Ordinal);
@@ -55,7 +57,8 @@ public static class AccessControlSeeder
     {
         foreach (var (action, granted) in new[]
         {
-            ("View", row.CanView), ("Create", row.CanCreate), ("Edit", row.CanEdit), ("Delete", row.CanDelete), ("Approve", row.CanApprove), ("ManualNumber", row.CanManualNumber),
+            ("View", row.CanView), ("Create", row.CanCreate), ("Edit", row.CanEdit), ("Delete", row.CanDelete), ("Approve", row.CanApprove),
+                ("ManualNumber", row.CanManualNumber),
             ("Freeze", row.CanFreeze), ("Unfreeze", row.CanUnfreeze), ("Hold", row.CanHold), ("ReleaseHold", row.CanReleaseHold),
         })
             await SyncGrantAsync(db, cache, row.RoleName, row.ModuleName, action, granted, addOnly);

@@ -7,19 +7,22 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>What the start takes out of publication (SCRUM-1315): the old rows a container holds, and the ones the package no longer ships. Nothing is deleted.</summary>
+/// <summary>What the start takes out of publication (SCRUM-1315): the old rows a container holds, and the ones the package no longer ships. Nothing is
+/// deleted.</summary>
 public sealed partial class DefinitionService
 {
     /// <summary>The old kinds a container may hold (members and heads): their rows are archived once a stored container holds them (SCRUM-1315).</summary>
     public static readonly IReadOnlyList<string> ArchivedKinds =
-        ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data", "model", "screen", "module",
+        ["record-type", "workflow", "page", "form", "data-source", "action", "permission-set", "help-article", "route", "reference-data",
+            "model", "screen", "module",
          MenuSection.Kind];   // SCRUM-1250: a module's menu (a menu row an administrator changed is not held: DefinitionStore.BuildSectionsAsync)
 
     /// <summary>
-    /// SCRUM-1315 (start-up, after the containers shipped): every published old row that a stored container now holds (an old kind, or a model, screen or module of the old shape under a key
-    /// another container gives) is archived: its published version becomes Retired and it is no longer served; the row, its history and its grants stay, and nothing is deleted. A container
-    /// row is never archived. Idempotent: an archived row has no published version, so a second run finds nothing. A customized or customer row is archived too (its version stays in the
-    /// history) and named in <paramref name="archivedCustomized"/>, so the seeder can say so.
+    /// SCRUM-1315 (start-up, after the containers shipped): every published old row that a stored container now holds (an old kind, or a model, screen or
+    /// module of the old shape under a key another container gives) is archived: its published version becomes Retired and it is no longer served; the row,
+    /// its history and its grants stay, and nothing is deleted. A container row is never archived. Idempotent: an archived row has no published version, so
+    /// a second run finds nothing. A customized or customer row is archived too (its version stays in the history) and named in
+    /// <paramref name="archivedCustomized"/>, so the seeder can say so.
     /// </summary>
     public async Task<int> ArchiveHeldAsync(string actor, CancellationToken ct = default, ICollection<string>? archivedCustomized = null)
     {
@@ -28,7 +31,8 @@ public sealed partial class DefinitionService
         var kinds = ArchivedKinds.ToList();
         var published = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey }).ToListAsync(ct);
-        var ids = published.Where(d => index.Find(d.Kind, d.Key, d.AppKey) is { SameRow: false } && !index.IsContainer(d.Kind, d.Key, d.AppKey)).Select(d => d.DefinitionId).ToList();
+        var ids = published.Where(d => index.Find(d.Kind, d.Key, d.AppKey) is { SameRow: false } && !index.IsContainer(d.Kind, d.Key, d.AppKey))
+            .Select(d => d.DefinitionId).ToList();
         return await ArchiveRowsAsync(ids, (def, version) =>
         {
             if (DefinitionSections.IsStoredContainer(def.Kind, version.PayloadJson)) return false;
@@ -38,10 +42,11 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1318 follow-up (start-up, after <see cref="ArchiveHeldAsync"/>): a container an earlier version of the product shipped and this one does not (the shared screens of the module core,
-    /// whose members the module containers took over) is archived the same way: Retired, no longer published, nothing deleted. Only a row that is the product's and untouched (Origin System, not
-    /// customized, published as it was shipped, no open draft) and that serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes.
-    /// A row that does not pass stays published and is named in <paramref name="kept"/> when the product shipped it. Idempotent.
+    /// SCRUM-1318 follow-up (start-up, after <see cref="ArchiveHeldAsync"/>): a container an earlier version of the product shipped and this one does not
+    /// (the shared screens of the module core, whose members the module containers took over) is archived the same way: Retired, no longer published,
+    /// nothing deleted. Only a row that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft) and that
+    /// serves nothing any more: every definition it holds is served from another published container. So no address, answer or permission changes. A row
+    /// that does not pass stays published and is named in <paramref name="kept"/> when the product shipped it. Idempotent.
     /// </summary>
     public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
     {
@@ -50,7 +55,8 @@ public sealed partial class DefinitionService
         var index = await DefinitionStore.BuildSectionsAsync(_db, ct);
         var serving = index.All.Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();
         var kinds = DefinitionSections.ContainerKinds.ToList();
-        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null)
+        var rows = await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System
+            && d.PublishedVersionId != null)
             .Select(d => new { d.DefinitionId, d.Kind, d.Key, d.AppKey, Untouched = !d.IsCustomized && d.PublishedVersionId == d.ShippedVersionId
                 && !d.Versions.Any(v => v.Status == DefinitionStatus.Draft || v.Status == DefinitionStatus.Validated) }).ToListAsync(ct);
         var ids = new List<int>();
@@ -64,8 +70,10 @@ public sealed partial class DefinitionService
             && JsonNode.Parse(version.PayloadJson) is JsonObject payload && DefinitionSections.Expand(def.Kind, def.Key, payload).Definitions.Count > 0, ct);
     }
 
-    /// <summary>SCRUM-1250: the "replaces" rule of the screens of the package (<see cref="DefinitionSections.Replaced"/>); see <see cref="IDefinitionShipper.ArchiveReplacedAsync"/>.</summary>
-    public async Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? archivedCustomized = null)
+    /// <summary>SCRUM-1250: the "replaces" rule of the screens of the package (<see cref="DefinitionSections.Replaced"/>); see
+    /// <see cref="IDefinitionShipper.ArchiveReplacedAsync"/>.</summary>
+    public async Task<int> ArchiveReplacedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default,
+        ICollection<string>? archivedCustomized = null)
     {
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
         var replaced = new HashSet<(string Kind, string Key)>();
@@ -115,23 +123,31 @@ public sealed partial class DefinitionService
         _store.Evict(kind);
     }
 
-    /// <summary>SCRUM-1270: the old kinds whose definitions of a converted module the models replace (a permission set, a route, a menu or a workflow stays until retired by hand).</summary>
-    private static readonly HashSet<string> ConvertedKinds = new(StringComparer.Ordinal) { "record-type", "page", "form", "action", "data-source", "reference-data" };
+    /// <summary>SCRUM-1270: the old kinds whose definitions of a converted module the models replace (a permission set, a route, a menu or a workflow stays
+    /// until retired by hand).</summary>
+    private static readonly HashSet<string> ConvertedKinds = new(StringComparer.Ordinal) { "record-type", "page", "form", "action",
+        "data-source", "reference-data" };
 
-    public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default, ICollection<string>? retiredCustomized = null)
+    public async Task<int> RetireSupersededAsync(IReadOnlyList<ShippedDefinition> package, string actor, CancellationToken ct = default,
+        ICollection<string>? retiredCustomized = null)
     {
         var shipped = package.Select(p => (p.Kind, p.AppKey, p.Key)).ToHashSet();
-        // SCRUM-1270 (design §4): a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds the models replace (record types, pages,
-        // forms, actions, data sources, reference data) that the package no longer ships are retired like a convention's, since the models, their derived screens and its screens now serve them
+        // SCRUM-1270 (design §4): a module whose models the package ships is converted to the four kinds; its old definitions keyed "m-..." of the kinds
+        // the models replace (record types, pages, forms, actions, data sources, reference data) that the package no longer ships are retired like a
+        // convention's, since the models, their derived screens and its screens now serve them
         var converted = package.Where(p => p.Kind == SlugKinds.Model && p.Key.IndexOf('.') > 0).Select(p => p.Key[..p.Key.IndexOf('.')])
             .Where(m => m != Slug.AdminModule).Select(m => m + "-").ToHashSet(StringComparer.Ordinal);
-        // SCRUM-1420: a record type whose key does not start with the module of its model is named by the model itself (legacy.recordType), with what was keyed after it
-        var replaced = package.Where(p => p.Kind == SlugKinds.Model).Select(p => ConvertedKeys.RecordTypeOf(p.PayloadJson)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        // SCRUM-1420: a record type whose key does not start with the module of its model is named by the model itself (legacy.recordType), with what was
+        // keyed after it
+        var replaced = package.Where(p => p.Kind == SlugKinds.Model).Select(p => ConvertedKeys.RecordTypeOf(p.PayloadJson)).OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
         converted.UnionWith(replaced.Select(type => type + "-"));
         // a package without a kind says nothing about what of it is no longer shipped; SCRUM-1245: except for the definitions the product now registers in code
         var kinds = _kinds.Keys.Where(k => package.Any(p => p.Kind == k) || RegisteredDefinitions.All.Any(e => e.Kind == k)).ToList();
-        var ids = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System && d.PublishedVersionId != null)
-            .Select(d => new { d.DefinitionId, d.Kind, d.AppKey, d.Key }).ToListAsync(ct)).Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key))).Select(d => d.DefinitionId).ToList();
+        var ids = (await _db.Definitions.AsNoTracking().Where(d => kinds.Contains(d.Kind) && d.Origin == DefinitionOrigin.System
+            && d.PublishedVersionId != null)
+            .Select(d => new { d.DefinitionId, d.Kind, d.AppKey, d.Key }).ToListAsync(ct)).Where(d => !shipped.Contains((d.Kind, d.AppKey, d.Key))).Select(d
+                => d.DefinitionId).ToList();
         var candidates = new List<Definition>();   // the few the package no longer ships, with their payload
         foreach (var batch in ids.Chunk(200))
             candidates.AddRange(await _db.Definitions.Include(d => d.PublishedVersion).Where(d => batch.Contains(d.DefinitionId)).ToListAsync(ct));
@@ -155,11 +171,14 @@ public sealed partial class DefinitionService
     {
         if (def.PublishedVersion is not { } published) return false;
         if (!Runs(def, published.PayloadJson)) return true;
-        // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a published record type would make
-        // it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering there, on retired data sources)
-        if (def.Kind == "record-type" && replaced.Contains(def.Key) || ConvertedKinds.Contains(def.Kind) && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
+        // a customized row still wins over a convention; SCRUM-1270 (recovery): not over a converted module, whose old record table the model took over (a
+        // published record type would make it again, empty) and whose old addresses redirect to the module's screens (a published page would keep answering
+        // there, on retired data sources)
+        if (def.Kind == "record-type" && replaced.Contains(def.Key) || ConvertedKinds.Contains(def.Kind)
+            && converted.Any(prefix => def.Key.StartsWith(prefix, StringComparison.Ordinal))) return true;
         if (def.IsCustomized) return false;
-        return def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key)   // SCRUM-1245/1246: a System row of a template, layout or menu now in code
+        // SCRUM-1245/1246: a System row of a template, layout or menu now in code
+        return def.AppKey == RegisteredDefinitions.AppKey && RegisteredDefinitions.Has(def.Kind, def.Key)
             || _kinds[def.Kind].SupersededByConvention(def.Key, published.PayloadJson);
     }
 
@@ -183,25 +202,29 @@ public sealed partial class DefinitionService
     }
 
     /// <summary>
-    /// SCRUM-1241: a shipped list page now holds its details page as a block (<see cref="PageDetails"/>). The old System page {key}-details that nobody customized stops
-    /// being published (the versions are kept), so /p/{key}-details is served from the block; a customized or customer page keeps its key and wins.
+    /// SCRUM-1241: a shipped list page now holds its details page as a block (<see cref="PageDetails"/>). The old System page {key}-details that nobody
+    /// customized stops being published (the versions are kept), so /p/{key}-details is served from the block; a customized or customer page keeps its key
+    /// and wins.
     /// </summary>
     private async Task<int> RetireHeldDetailsPagesAsync(CancellationToken ct)
     {
         var withBlock = await _db.Definitions.AsNoTracking()
             .Where(d => d.Kind == "page" && d.PublishedVersion != null && d.PublishedVersion.PayloadJson.Contains("\"" + PageDetails.Property + "\":"))
             .Select(d => new { d.AppKey, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
-        return await RetireKeysAsync("page", withBlock.Where(p => PageDetails.BlockOf(p.PayloadJson) is not null).Select(p => (p.AppKey, p.Key + PageDetails.Suffix)).ToHashSet(), ct);
+        return await RetireKeysAsync("page", withBlock.Where(p => PageDetails.BlockOf(p.PayloadJson) is not null)
+            .Select(p => (p.AppKey, p.Key + PageDetails.Suffix)).ToHashSet(), ct);
     }
 
     /// <summary>
-    /// SCRUM-1225: the shipped {base}-create and {base}-edit forms became one form {base} with modes. Their old System definitions that nobody customized stop being
-    /// published (the versions are kept), so the old keys open the merged form through the pipeline; a customized or customer definition keeps its key and wins.
+    /// SCRUM-1225: the shipped {base}-create and {base}-edit forms became one form {base} with modes. Their old System definitions that nobody customized
+    /// stop being published (the versions are kept), so the old keys open the merged form through the pipeline; a customized or customer definition keeps
+    /// its key and wins.
     /// </summary>
     private async Task<int> RetireMergedFormKeysAsync(CancellationToken ct)
     {
         var withModes = await _db.Definitions.AsNoTracking()
-            .Where(d => d.Kind == "form" && d.Origin == DefinitionOrigin.System && d.PublishedVersion != null && d.PublishedVersion.PayloadJson.Contains("\"" + FormModes.Property + "\":"))
+            .Where(d => d.Kind == "form" && d.Origin == DefinitionOrigin.System && d.PublishedVersion != null
+                && d.PublishedVersion.PayloadJson.Contains("\"" + FormModes.Property + "\":"))
             .Select(d => new { d.AppKey, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
         static bool HasModes(string json) { try { return FormModes.HasModes(JsonNode.Parse(json)); } catch (JsonException) { return false; } }
         return await RetireKeysAsync("form", withModes.Where(m => HasModes(m.PayloadJson))
@@ -214,7 +237,8 @@ public sealed partial class DefinitionService
         if (held.Count == 0) return 0;
         var names = held.Select(k => k.Key).ToList();
         var rows = (await _db.Definitions.Include(d => d.PublishedVersion)
-            .Where(d => d.Kind == kind && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null && names.Contains(d.Key)).ToListAsync(ct))
+            .Where(d => d.Kind == kind && d.Origin == DefinitionOrigin.System && !d.IsCustomized && d.PublishedVersionId != null && names.Contains(d.Key))
+                .ToListAsync(ct))
             .Where(d => held.Contains((d.AppKey, d.Key))).ToList();
         if (rows.Count == 0) return 0;
         var now = _clock.GetUtcNow().UtcDateTime;

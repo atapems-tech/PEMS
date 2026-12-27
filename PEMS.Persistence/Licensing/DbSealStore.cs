@@ -47,7 +47,8 @@ public sealed class DbEventSink : ILicenseEventSink
         using var scope = _scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var e = await db.Set<LicenseEventRecord>().AsNoTracking().OrderByDescending(x => x.Seq).FirstOrDefaultAsync(ct);
-        return e is null ? null : new LicenseEventEntry(e.Seq, new DateTimeOffset(DateTime.SpecifyKind(e.UtcAt, DateTimeKind.Utc)), e.Type, e.DataHash, e.PrevHash, e.EntryHash);
+        return e is null ? null : new LicenseEventEntry(e.Seq, new DateTimeOffset(DateTime.SpecifyKind(e.UtcAt, DateTimeKind.Utc)), e.Type,
+            e.DataHash, e.PrevHash, e.EntryHash);
     }
 
     public async Task AppendAsync(LicenseEventEntry entry, CancellationToken ct = default)
@@ -56,7 +57,8 @@ public sealed class DbEventSink : ILicenseEventSink
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         db.Set<LicenseEventRecord>().Add(new LicenseEventRecord
         {
-            Seq = entry.Seq, UtcAt = entry.Utc.UtcDateTime, Type = entry.Type, DataHash = entry.DataHash, PrevHash = entry.PrevHash, EntryHash = entry.EntryHash,
+            Seq = entry.Seq, UtcAt = entry.Utc.UtcDateTime, Type = entry.Type, DataHash = entry.DataHash, PrevHash = entry.PrevHash,
+                EntryHash = entry.EntryHash,
         });
         await db.SaveChangesAsync(ct);
     }

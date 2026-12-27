@@ -137,7 +137,8 @@ public class WebAuthnService : IWebAuthnService
 
             var storedCredential = await _context.WebAuthnCredentials
                 .FirstOrDefaultAsync(x => x.UserId == userId && x.IsActive && x.CredentialId == assertionResponse.RawId);
-            if (storedCredential == null) return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
+            if (storedCredential == null)
+                return (false, T("Passkey ثبت‌شده‌ای برای این کاربر یافت نشد.", "No registered passkey was found for this user."), null);
 
             var result = await _fido2.MakeAssertionAsync(new MakeAssertionParams
             {

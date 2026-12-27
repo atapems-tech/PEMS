@@ -92,7 +92,8 @@ public sealed class LicenseManager
                 record = await _seal.RecordStartAsync(record, clock.EffectiveNow, check.Licence, reason == CheckReason.Startup ? "start" : "heartbeat", ct);
 
             if (verified is { Match.Result: not FingerprintResult.Match } v)
-                await TryEventAsync(record, check.Licence, "fingerprint_" + v.Match.Result.ToString().ToLowerInvariant(), string.Join(",", v.Match.ChangedSignals), ct);
+                await TryEventAsync(record, check.Licence, "fingerprint_" + v.Match.Result.ToString().ToLowerInvariant(),
+                    string.Join(",", v.Match.ChangedSignals), ct);
         }
 
         var evaluated = LicenseEvaluator.Evaluate(
@@ -149,11 +150,13 @@ public sealed class LicenseManager
             var extracted = LicenceArchive.Extract(data);
             return extracted.Ok ? (extracted.Value!, null) : (null, new ApplyOutcome(false, extracted.Failure, extracted.Detail, null));
         }
-        return data.Length > FileFormats.MaxLicenceBytes ? (null, new ApplyOutcome(false, LicenseFailure.TooLarge, null, null)) : ([System.Text.Encoding.UTF8.GetString(data)], null);
+        return data.Length > FileFormats.MaxLicenceBytes ? (null, new ApplyOutcome(false, LicenseFailure.TooLarge, null, null))
+            : ([System.Text.Encoding.UTF8.GetString(data)], null);
     }
 
     /// <summary>The valid licence with the highest issue number; without one, why the first text was refused.</summary>
-    private static (VerifiedLicence? Chosen, string? Text, LicenseFailure Failure, string? Detail) Newest(List<string> texts, Func<string, LicenseResult<VerifiedLicence>> verify)
+    private static (VerifiedLicence? Chosen, string? Text, LicenseFailure Failure,
+        string? Detail) Newest(List<string> texts, Func<string, LicenseResult<VerifiedLicence>> verify)
     {
         var (failure, detail) = (LicenseFailure.None, (string?)null);
         VerifiedLicence? chosen = null;
@@ -189,11 +192,13 @@ public sealed class LicenseManager
             var newestEvent = (await _seal.LastEventAsync(ct))?.Utc;
             var clock = ClockGuard.Evaluate(_seal.UtcNow, record.LastSeenUtc, newestEvent, _settings.ClockTolerance);
 
-            var (chosen, chosenText, failure, detail) = Newest(texts, text => LicenseVerifier.VerifyForUpload(text, ctx, record.PendingRequests, current, clock.EffectiveNow));
+            var (chosen, chosenText, failure, detail) = Newest(texts,
+                text => LicenseVerifier.VerifyForUpload(text, ctx, record.PendingRequests, current, clock.EffectiveNow));
             if (chosen is null) return new ApplyOutcome(false, failure, detail, null);
 
             var answered = record.PendingRequests.First(p => p.Nonce == chosen.Payload.RequestNonce);
-            var clears = answered.RequestType is RequestTypes.Restore or RequestTypes.Transfer or RequestTypes.Activation or RequestTypes.Refresh or RequestTypes.Renewal;
+            var clears = answered.RequestType is RequestTypes.Restore or RequestTypes.Transfer or RequestTypes.Activation
+                or RequestTypes.Refresh or RequestTypes.Renewal;
             var next = await _seal.UpdateAsync(record, r => r with
             {
                 Counter = r.Counter + 1,
@@ -208,7 +213,8 @@ public sealed class LicenseManager
             }, chosenText, "licence_applied", chosen.Payload.LicenceId + ":" + answered.RequestType, ct);
 
             var status = LicenseEvaluator.Evaluate(
-                new EvaluationInput(chosen.Payload, check with { Record = next, Status = SealStatus.Ok }, chosen.Match, clock, FingerprintCollector.ShortForm(fingerprint.FpHash)),
+                new EvaluationInput(chosen.Payload, check with { Record = next, Status = SealStatus.Ok }, chosen.Match, clock,
+                    FingerprintCollector.ShortForm(fingerprint.FpHash)),
                 EvalSettings());
             return new ApplyOutcome(true, LicenseFailure.None, null, status);
         }
@@ -241,7 +247,8 @@ public sealed class LicenseManager
         try
         {
             var last = await _seal.LastEventAsync(ct);
-            if (last is not null && last.Type == type && last.DataHash == Base64Url.Encode(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data)))) return;
+            if (last is not null && last.Type == type
+                && last.DataHash == Base64Url.Encode(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(data)))) return;
             await _seal.UpdateAsync(record, r => r, licence, type, data, ct);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException) { }

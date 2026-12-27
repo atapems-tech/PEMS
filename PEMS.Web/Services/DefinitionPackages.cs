@@ -12,7 +12,8 @@ using PEMS.Web.Api.V1;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The one service of definition packages (SCRUM-1272); see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
+/// <summary>The one service of definition packages (SCRUM-1272); see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database
+/// context.</summary>
 public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db, TimeProvider? clock = null)
     : IDefinitionPackages
 {
@@ -25,9 +26,11 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     /// <summary>The version of this product (the <c>toVersion</c> of a definitions package; the migrator center compares an update with it).</summary>
     public static string ProductVersion => typeof(IMigratorCenter).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
-    /// <summary>The vendor's public keys of the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the repository.</summary>
+    /// <summary>The vendor's public keys of the configuration <c>Migrator:TrustedKeys</c> (key id to public key, base64), never a file of the
+    /// repository.</summary>
     public static TrustedKeys TrustedKeysOf(IConfiguration configuration) =>
-        new(configuration.GetSection("Migrator:TrustedKeys").GetChildren().Where(c => !string.IsNullOrWhiteSpace(c.Value)).ToDictionary(c => c.Key, c => c.Value!, StringComparer.Ordinal));
+        new(configuration.GetSection("Migrator:TrustedKeys").GetChildren().Where(c => !string.IsNullOrWhiteSpace(c.Value))
+            .ToDictionary(c => c.Key, c => c.Value!, StringComparer.Ordinal));
 
     /// <summary>The text of the action results in both languages.</summary>
     public static TranslatableText Text(PackageText text) => TranslatableText.Of(("en", text.En), ("fa", text.Fa));
@@ -38,8 +41,10 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         foreach (var v in versions)
         {
             // SCRUM-767: a definition a stored container holds leaves as an item of its old kind, as before the containers
-            if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served) return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
-            var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct) : await definitions.ExportAsync(served.Row.Id, v.Version, ct);
+            if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served)
+                return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
+            var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct)
+                : await definitions.ExportAsync(served.Row.Id, v.Version, ct);
             if (!exported.Success || exported.Value!.Items.Count == 0)
                 return new(items, v.Version is { } n
                     ? new($"Version {n} of {v.Reference} no longer exists.", $"نسخهٔ {n} از {v.Reference} دیگر نیست.")
@@ -65,7 +70,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         var collected = await CollectAsync(versions, ct);
         if (!collected.Ok) return new(null, "", collected.Problem);
         if (collected.Items.Count == 0) return new(null, "", new("There is nothing to export.", "چیزی برای خروجی نیست."));
-        var bytes = MigrationPackageBuilder.Build(PackageKind.Definitions, null, ProductVersion, null, collected.Items.Select(ManifestName).ToList(), [], Files(collected.Items), null, null);
+        var bytes = MigrationPackageBuilder.Build(PackageKind.Definitions, null, ProductVersion, null, collected.Items.Select(ManifestName).ToList(), [],
+            Files(collected.Items), null, null);
         return new(bytes, fileStem + FileSuffix, null);
     }
 
@@ -77,14 +83,16 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static bool IsZip(byte[] b) => b.Length >= 4 && b[0] == 0x50 && b[1] == 0x4B && ((b[2] == 0x03 && b[3] == 0x04) || (b[2] == 0x05 && b[3] == 0x06));
 
-    /// <summary>A migrator package of any kind: verified by <see cref="MigrationPackage.Read"/>; its definitions are the items of <c>definitions/*.json</c> in the order of their names.</summary>
+    /// <summary>A migrator package of any kind: verified by <see cref="MigrationPackage.Read"/>; its definitions are the items of <c>definitions/*.json</c>
+    /// in the order of their names.</summary>
     private DefinitionPackageFile ReadPackage(byte[] package)
     {
         try
         {
             var (manifest, files, hash) = MigrationPackage.Read(package, TrustedKeysOf(configuration));
             var items = new List<DefinitionPackageItem>();
-            foreach (var (path, bytes) in files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal)).OrderBy(f => f.Key, StringComparer.Ordinal))
+            foreach (var (path, bytes) in files.Where(f => f.Key.StartsWith(MigrationPackage.DefinitionsFolder, StringComparison.Ordinal))
+                .OrderBy(f => f.Key, StringComparer.Ordinal))
             {
                 DefinitionPackageItem? item;
                 try { item = JsonSerializer.Deserialize<DefinitionPackageItem>(bytes, Json); }
@@ -93,7 +101,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
                     return DefinitionPackageFile.Refused($"The file '{path}' of the package is not a definition.", $"فایل «{path}» در بسته تعریف نیست.");
                 items.Add(item with
                 {
-                    AppKey = string.IsNullOrWhiteSpace(item.AppKey) ? "core" : item.AppKey, TitleJson = item.TitleJson ?? "", PayloadJson = item.PayloadJson ?? "", ContentHash = item.ContentHash ?? "",
+                    AppKey = string.IsNullOrWhiteSpace(item.AppKey) ? "core" : item.AppKey, TitleJson = item.TitleJson ?? "", PayloadJson = item.PayloadJson
+                        ?? "", ContentHash = item.ContentHash ?? "",
                 });
             }
             return new(manifest, hash, files, items, null);
@@ -114,7 +123,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
-            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
+            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).",
+                "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 
@@ -122,7 +132,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     {
         var items = package.Definitions;
         if (items.Count == 0) return new(false, new("The package has no definitions.", "بسته تعریفی ندارد."));
-        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, items), actor, package.IsOfVendor, ct);
+        var imported = await definitions.ImportAsync(new DefinitionPackage(DefinitionPackage.CurrentFormat, _clock.GetUtcNow().UtcDateTime, items),
+            actor, package.IsOfVendor, ct);
         if (!imported.Success)
         {
             var first = imported.Errors?.FirstOrDefault();
@@ -143,10 +154,12 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static PackageText Both(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
-    /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>); other drafts are published one by one.</summary>
+    /// <summary>A draft of a module, model, screen or workflow of the core app joins its author's open change set (<see cref="ChangeSetDraftTracker"/>);
+    /// other drafts are published one by one.</summary>
     private static bool InChangeSet(DefinitionPackageItem item) => item.AppKey == "core" && AdminDefinitionTables.Holds(item.Kind);
 
-    /// <summary>The open change set the imported drafts joined, or null when none did (no draft of the four kinds, or no change set tables on this database).</summary>
+    /// <summary>The open change set the imported drafts joined, or null when none did (no draft of the four kinds, or no change set tables on this
+    /// database).</summary>
     private async Task<int?> OpenChangeSetAsync(IReadOnlyList<DefinitionPackageItem> items, string actor, CancellationToken ct)
     {
         if (!items.Any(InChangeSet) || !db.Database.IsSqlServer()) return null;

@@ -84,7 +84,8 @@ public class BreakGlassService : IBreakGlassService
         VendorTokenPayload? token = null;
         if (byToken && !IsUnusedToken(vendorToken, out token)) return await Refused(RecoveryFailureReasons.TokenInvalid, BreakGlassResetStatus.TokenInvalid);
         if (target is not { IsActive: true }) return await Refused(RecoveryFailureReasons.UnknownTarget, BreakGlassResetStatus.TargetNotFound);
-        if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin)) return await Refused(RecoveryFailureReasons.TargetNotAdmin, BreakGlassResetStatus.TargetNotAdmin, target.UserName);
+        if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
+            return await Refused(RecoveryFailureReasons.TargetNotAdmin, BreakGlassResetStatus.TargetNotAdmin, target.UserName);
 
         // یک بار مصرف: پیش از تغییر رمز علامت مصرف گذاشته می‌شود تا دو درخواست هم‌زمان هر دو موفق نشوند
         if (!ConsumeOnce(method, token)) return await Refused(RecoveryFailureReasons.WindowClosed, BreakGlassResetStatus.WindowClosed);

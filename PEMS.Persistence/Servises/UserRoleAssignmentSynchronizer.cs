@@ -43,7 +43,8 @@ public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
             var dormant = assignments.FirstOrDefault(a => a.RoleId == roleId && !a.IsActive && a.AssignmentType == "Direct" && a.ScopeType == "Global"
                                                           && a.ScopeValue == null && a.Reason == MirrorReason);
             if (dormant != null) { dormant.IsActive = true; dormant.EffectiveTo = null; }
-            else _ctx.RoleAssignments.Add(new RoleAssignment { UserId = userId, RoleId = roleId, ScopeType = "Global", AssignmentType = "Direct", IsActive = true, Reason = MirrorReason });
+            else _ctx.RoleAssignments.Add(new RoleAssignment { UserId = userId, RoleId = roleId, ScopeType = "Global", AssignmentType = "Direct",
+                IsActive = true, Reason = MirrorReason });
             changes++;
         }
 

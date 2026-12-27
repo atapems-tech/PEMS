@@ -97,7 +97,8 @@ public class FtpStorageProviderClient : IStorageProviderClient
             {
                 var status = await client.DownloadStream(tempStream, remotePath, token: cancellationToken);
                 if (!status)
-                    throw new StorageException(StorageErrorCodes.StorageReadFailed, T("دانلود فایل از FTP ناموفق بود.", "Downloading the file from FTP failed."));
+                    throw new StorageException(StorageErrorCodes.StorageReadFailed,
+                        T("دانلود فایل از FTP ناموفق بود.", "Downloading the file from FTP failed."));
             }
 
             return new FileStream(tempPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.DeleteOnClose);
@@ -170,14 +171,16 @@ public class FtpStorageProviderClient : IStorageProviderClient
         catch (FtpAuthenticationException)
         {
             result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = true });
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false, Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Authentication", Pass = false,
+                Detail = T("نام کاربری/رمز عبور نادرست است.", "The user name or password is wrong.") });
             result.OverallStatus = StorageHealthStatuses.AuthenticationFailed;
             result.Message = T("احراز هویت ناموفق بود.", "Authentication failed.");
             return result;
         }
         catch (Exception)
         {
-            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false, Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
+            result.Steps.Add(new StorageHealthStepResultDto { Step = "Connection", Pass = false,
+                Detail = T("سرور در دسترس نیست یا زمان اتصال به پایان رسید.", "The server is unreachable or the connection timed out.") });
             result.OverallStatus = StorageHealthStatuses.Offline;
             result.Message = T("اتصال به سرور FTP ناموفق بود.", "Connecting to the FTP server failed.");
             return result;

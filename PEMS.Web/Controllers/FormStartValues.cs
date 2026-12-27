@@ -5,10 +5,13 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>What the fields of a form hold when it opens: the saved record, then what the address gives, then the default of a field nothing filled. All reads have the rights of the user.</summary>
-internal sealed class FormStartValues(HttpContext http, FormDefinition form, FormRequestContext context, ActionExecutor actions, FormLoader? records, OperationReader? reader)
+/// <summary>What the fields of a form hold when it opens: the saved record, then what the address gives, then the default of a field nothing filled. All
+/// reads have the rights of the user.</summary>
+internal sealed class FormStartValues(HttpContext http, FormDefinition form, FormRequestContext context, ActionExecutor actions,
+    FormLoader? records, OperationReader? reader)
 {
-    private readonly Dictionary<string, string?> _values = form.Fields.Where(f => !string.IsNullOrEmpty(f.Name)).ToDictionary(f => f.Name, _ => (string?)null, StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _values = form.Fields.Where(f => !string.IsNullOrEmpty(f.Name))
+        .ToDictionary(f => f.Name, _ => (string?)null, StringComparer.Ordinal);
 
     public IReadOnlyDictionary<string, string?> Values => _values;
 
@@ -40,29 +43,34 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
     private async Task<DataStatus> FromRecordAsync(string id, CancellationToken ct)
     {
         if (form.ActionKey is null || records is null) return DataStatus.NotFound;
-        if (await records.LoadAsync(await actions.ParametersAsync(form.ActionKey, "core", ct), id, context.Roles, ct) is not { } saved) return DataStatus.NotFound;
+        if (await records.LoadAsync(await actions.ParametersAsync(form.ActionKey, "core", ct), id, context.Roles, ct) is not { } saved)
+            return DataStatus.NotFound;
         foreach (var (name, value) in saved) if (_values.ContainsKey(name)) _values[name] = value;
         return DataStatus.Ok;
     }
 
     /// <summary>The first row of a grid data source (with its permission and the user's row rights) fills the fields of the same name.</summary>
-    private async Task<DataStatus> FromSourceAsync(string source, IReadOnlyDictionary<string, string>? args, Dictionary<string, string?> given, CancellationToken ct)
+    private async Task<DataStatus> FromSourceAsync(string source, IReadOnlyDictionary<string, string>? args, Dictionary<string, string?> given,
+        CancellationToken ct)
     {
         var result = await FormSourceLoad.ReadAsync(http.RequestServices, source, args, given, context.Culture, context.Roles, context.UserName, ct);
         if (result.Status == DataStatus.Forbidden) return DataStatus.Forbidden;
         if (result.Status != DataStatus.Ok) return DataStatus.NotFound;
         if (FormSourceLoad.FirstRow(result) is { } first) { Take(first); return DataStatus.Ok; }
         // an address that names a record the load reads (?replyTo=7) and finds no row is not found, never an empty form
-        bool Named(string arg) => arg.StartsWith("param:", StringComparison.Ordinal) && !string.IsNullOrEmpty(given.GetValueOrDefault(arg["param:".Length..].TrimEnd('?')));
+        bool Named(string arg) => arg.StartsWith("param:", StringComparison.Ordinal)
+            && !string.IsNullOrEmpty(given.GetValueOrDefault(arg["param:".Length..].TrimEnd('?')));
         return given.GetValueOrDefault("id") is not null || args?.Values.Any(Named) == true ? DataStatus.NotFound : DataStatus.Ok;
     }
 
     /// <summary>The first row of a read operation fills the fields of the same name.</summary>
-    private async Task<DataStatus> FromOperationAsync(OperationReader operations, FormLoad load, Dictionary<string, string?> given, bool named, CancellationToken ct)
+    private async Task<DataStatus> FromOperationAsync(OperationReader operations, FormLoad load, Dictionary<string, string?> given,
+        bool named, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string?>
         {
-            ["model"] = load.Model, ["action"] = load.Action, ["args"] = JsonSerializer.Serialize(load.Args ?? new Dictionary<string, string> { ["id"] = "param:id" })
+            ["model"] = load.Model, ["action"] = load.Action, ["args"] = JsonSerializer.Serialize(load.Args
+                ?? new Dictionary<string, string> { ["id"] = "param:id" })
         };
         if (await operations.ReadAsync(parameters, context.Culture, context.Roles, context.UserName, ct, given) is not { } rows) return DataStatus.Forbidden;
         if (rows.Count == 0) return named ? DataStatus.NotFound : DataStatus.Ok;   // without an id the form is a new one

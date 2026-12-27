@@ -39,7 +39,8 @@ public class NotificationService : INotificationService
     public Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
         string? relatedType = null, int? relatedId = null) => CreateManyAsync([userId], title, message, linkUrl, relatedType, relatedId);
 
-    public async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    public async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null,
+        string? relatedType = null, int? relatedId = null)
     {
         foreach (var chunk in userIds.Chunk(500))   // one write and one count for each 500
         {
@@ -63,7 +64,8 @@ public class NotificationService : INotificationService
             {
                 var unread = await _context.Notifications.Where(x => some.Contains(x.UserId) && x.DismissedDate == null && !x.IsRead)
                     .GroupBy(x => x.UserId).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count);
-                foreach (var entity in created) await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
+                foreach (var entity in created)
+                    await _broadcaster.BroadcastNotificationAsync(entity.UserId, Map(entity), unread.GetValueOrDefault(entity.UserId));
             }
             catch
             {

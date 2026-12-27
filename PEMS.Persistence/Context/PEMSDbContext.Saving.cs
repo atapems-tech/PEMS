@@ -6,7 +6,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Context;
 
-/// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a row in the audit log.</summary>
+/// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a
+/// row in the audit log.</summary>
 public partial class PEMSDbContext
 {
     // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
@@ -40,12 +41,14 @@ public partial class PEMSDbContext
     }
 
     // SCRUM-1250: public, the record engine (RecordAudit) leaves out the same properties in its audit rows
-    public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
-    private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment", "RolePermissionGrant", "ApplicationRole" };
+    public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp",
+        "RowVersion", "PayloadJson" };
+    private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment",
+        "RolePermissionGrant", "ApplicationRole" };
 
     /// <summary>
-    /// An audit row in the making. <c>AfterSave</c> (SCRUM-553): a changed foreign key that points at a row inserted in the same save holds EF's temporary key until the save, so its new value is read
-    /// after it (name, old value). The key and the values of an inserted row likewise.
+    /// An audit row in the making. <c>AfterSave</c> (SCRUM-553): a changed foreign key that points at a row inserted in the same save holds EF's temporary
+    /// key until the save, so its new value is read after it (name, old value). The key and the values of an inserted row likewise.
     /// </summary>
     private sealed record PendingAudit(EntityEntry Entry, string Action, string? Summary, string? Key, List<(string Name, string Old)> AfterSave);
 

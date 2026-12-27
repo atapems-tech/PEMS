@@ -8,8 +8,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync must repeat HasPermissionAsync and HasActionAsync exactly (AccessControlParityTests), as both hand over to it;
-/// so DecideAsync (roles only) has no scope and no segregation of duties: those stand only in AuthorizeAsync, which knows the user.
+/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync must repeat HasPermissionAsync and HasActionAsync exactly
+/// (AccessControlParityTests), as both hand over to it; so DecideAsync (roles only) has no scope and no segregation of duties: those stand only in
+/// AuthorizeAsync, which knows the user.
 /// Security: the bypass of SystemAdmin does not count for ExecutionGate.EmergencyOverride, on both ways; a break-glass right is never implicit.</summary>
 public class AccessControlService : IAccessControlService
 {
@@ -108,7 +109,8 @@ public class AccessControlService : IAccessControlService
             .FirstOrDefaultAsync(p => p.ResourceName == resourceName && p.ActionName == actionName && p.IsActive);
 
         if (permission == null)
-            return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T($"مجوزی برای «{resourceName}.{actionName}» تعریف نشده است.", $"No permission is defined for \"{resourceName}.{actionName}\"."));
+            return AccessDecision.Deny(AccessDecisionReason.DeniedByRole,
+                T($"مجوزی برای «{resourceName}.{actionName}» تعریف نشده است.", $"No permission is defined for \"{resourceName}.{actionName}\"."));
 
         if (grants.Count == 0)
             return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T("کاربر هیچ نقشی ندارد.", "The user has no role."));
@@ -120,7 +122,8 @@ public class AccessControlService : IAccessControlService
             .ToListAsync();
 
         if (grantedRoleIds.Count == 0)
-            return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T($"هیچ‌کدام از نقش‌های کاربر مجوز «{permission.Name}» ندارند.", $"None of the roles of the user has the permission \"{permission.Name}\"."));
+            return AccessDecision.Deny(AccessDecisionReason.DeniedByRole,
+                T($"هیچ‌کدام از نقش‌های کاربر مجوز «{permission.Name}» ندارند.", $"None of the roles of the user has the permission \"{permission.Name}\"."));
 
         var qualifyingGrants = grants.Where(g => grantedRoleIds.Contains(g.RoleId)).ToList();
 
@@ -133,7 +136,8 @@ public class AccessControlService : IAccessControlService
 
         if (scopeMatch == null)
             return AccessDecision.Deny(AccessDecisionReason.DeniedByScope,
-                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.", $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
+                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.",
+                    $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
 
         // طبق بخش ۱۰ سند (Separation of Duties): آیا همین کاربر قبلاً یک Action متعارض را روی
         // همین دقیقاً رکورد انجام داده؟ فقط وقتی ResourceId مشخص باشد قابل‌بررسی است
@@ -164,7 +168,8 @@ public class AccessControlService : IAccessControlService
             }
         }
 
-        return AccessDecision.Allow(scopeMatch.RoleName, T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})", $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
+        return AccessDecision.Allow(scopeMatch.RoleName, T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})",
+            $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
             scopeMatch.ScopeType, scopeMatch.ScopeValue);
     }
 
@@ -205,7 +210,8 @@ public class AccessControlService : IAccessControlService
         var known = await _context.Roles.Where(r => r.Name != null && roles.Contains(r.Name)).Select(r => new { r.Id, Name = r.Name! }).ToListAsync();
         var ids = known.Select(r => r.Id).ToList();
         var only = permissions.Count == 1 ? permissions.First().PermissionId : (int?)null;
-        var grants = ids.Count == 0 ? [] : await _context.RolePermissionGrants.Where(g => g.IsActive && ids.Contains(g.RoleId) && (only == null || g.PermissionId == only))
+        var grants = ids.Count == 0 ? [] : await _context.RolePermissionGrants.Where(g => g.IsActive && ids.Contains(g.RoleId)
+            && (only == null || g.PermissionId == only))
             .Select(g => new { g.PermissionId, g.RoleId }).ToListAsync();
         var holders = grants.ToLookup(g => g.PermissionId, g => g.RoleId);
         return permissions.Select(Decide).ToList();
@@ -215,8 +221,12 @@ public class AccessControlService : IAccessControlService
             if (Bypasses(roles, permission.ResourceName, permission.ActionName)) return ByAdministrator();
             if (!permission.IsActive) return Undefined(permission.ResourceName, permission.ActionName);
             if (roles.Count == 0) return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T("کاربر هیچ نقشی ندارد.", "The user has no role."));
-            if (known.Count == 0) return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T("هیچ‌کدام از نقش‌های کاربر شناخته‌شده نیست.", "None of the roles of the user is known."));
-            if (!holders.Contains(permission.PermissionId)) return AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T($"هیچ‌کدام از نقش‌های کاربر مجوز «{permission.Name}» ندارند.", $"None of the roles of the user has the permission \"{permission.Name}\"."));
+            if (known.Count == 0)
+                return AccessDecision.Deny(AccessDecisionReason.DeniedByRole,
+                T("هیچ‌کدام از نقش‌های کاربر شناخته‌شده نیست.", "None of the roles of the user is known."));
+            if (!holders.Contains(permission.PermissionId))
+                return AccessDecision.Deny(AccessDecisionReason.DeniedByRole,
+                T($"هیچ‌کدام از نقش‌های کاربر مجوز «{permission.Name}» ندارند.", $"None of the roles of the user has the permission \"{permission.Name}\"."));
             var role = known.First(r => r.Id == holders[permission.PermissionId].Min()).Name;
             return AccessDecision.Allow(role, T($"از طریق نقش «{role}»", $"Through the role \"{role}\""));
         }
@@ -229,5 +239,6 @@ public class AccessControlService : IAccessControlService
         => AccessDecision.Allow(SystemRoles.SystemAdmin, T("دسترسی کامل مدیر سیستم", "SystemAdmin bypass"));
 
     private static AccessDecision Undefined(string resourceName, string actionName)
-        => AccessDecision.Deny(AccessDecisionReason.DeniedByRole, T($"مجوزی برای «{resourceName}.{actionName}» تعریف نشده است.", $"No permission is defined for \"{resourceName}.{actionName}\"."));
+        => AccessDecision.Deny(AccessDecisionReason.DeniedByRole,
+            T($"مجوزی برای «{resourceName}.{actionName}» تعریف نشده است.", $"No permission is defined for \"{resourceName}.{actionName}\"."));
 }

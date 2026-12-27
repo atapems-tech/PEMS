@@ -7,9 +7,10 @@ using PEMS.Persistence.Identity;
 namespace PEMS.Web.Security;
 
 /// <summary>
-/// The first administrator, at every start and only while there is no user at all. The account comes from settings (Seed:Admin:UserName / Email in env/&lt;name&gt;.env, Seed:Admin:Password in
-/// env/&lt;name&gt;.secrets.env); nothing is hard-coded, and the password must be changed at the first sign-in. SCRUM-1151: the roles are definitions (the set platform-roles), installed before this; only the
-/// role of the administrator is made here when it is missing, because the platform itself stands on it.
+/// The first administrator, at every start and only while there is no user at all. The account comes from settings (Seed:Admin:UserName / Email in
+/// env/&lt;name&gt;.env, Seed:Admin:Password in env/&lt;name&gt;.secrets.env); nothing is hard-coded, and the password must be changed at the first
+/// sign-in. SCRUM-1151: the roles are definitions (the set platform-roles), installed before this; only the role of the administrator is made here when it
+/// is missing, because the platform itself stands on it.
 /// </summary>
 public static class IdentitySeeder
 {
@@ -55,7 +56,8 @@ public static class IdentitySeeder
         var roles = services.GetRequiredService<RoleManager<ApplicationRole>>();
         if (!await roles.RoleExistsAsync(SystemRoles.SystemAdmin)) await roles.CreateAsync(new ApplicationRole(SystemRoles.SystemAdmin));
         await userManager.AddToRoleAsync(adminUser, SystemRoles.SystemAdmin);
-        if (services.GetService<IUserRoleAssignmentSynchronizer>() is { } assignments) await assignments.SyncAsync(adminUser.Id);   // SCRUM-1397: the role as the assignment the access decision reads (before: the access part of the next step)
+        // SCRUM-1397: the role as the assignment the access decision reads (before: the access part of the next step)
+        if (services.GetService<IUserRoleAssignmentSynchronizer>() is { } assignments) await assignments.SyncAsync(adminUser.Id);
 
         logger.LogWarning(
             "کاربر System Admin پیش‌فرض ساخته شد. Username: {UserName} — لطفاً بلافاصله بعد از اولین ورود رمز عبور پیش‌فرض را تغییر دهید.",

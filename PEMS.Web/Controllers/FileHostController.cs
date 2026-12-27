@@ -11,8 +11,9 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Controllers;
 
 /// <summary>
-/// The file host (6b of the definition-only sprint): <c>GET /x/{key}</c> answers a file or JSON from the data source definition {key} (provider <c>operation-file</c>): the query values are the arguments the definition names
-/// as <c>param:x</c>. The operation answers a file when its result has Bytes (with FileName and ContentType), otherwise its result as JSON. The definition and the operation decide who may; a user without the right gets 403,
+/// The file host (6b of the definition-only sprint): <c>GET /x/{key}</c> answers a file or JSON from the data source definition {key} (provider
+/// <c>operation-file</c>): the query values are the arguments the definition names as <c>param:x</c>. The operation answers a file when its result has
+/// Bytes (with FileName and ContentType), otherwise its result as JSON. The definition and the operation decide who may; a user without the right gets 403,
 /// an unknown key or a missing argument 404. Nothing is cached by the browser or a proxy.
 /// </summary>
 [Route("x/{key}")]
@@ -23,7 +24,8 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
     {
         if (!HostRequests.IsKey(key)) return NotFound();
         var published = await store.GetPublishedAsync("data-source", key, "core", ct);
-        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || AnswerOf(Str(root["provider"])) is not { } answer) return NotFound();
+        if (published is null || JsonNode.Parse(published.PayloadJson) is not JsonObject root || AnswerOf(Str(root["provider"])) is not { } answer)
+            return NotFound();
         var roles = User.Roles();
         if (!await access.CanOpenAsync("data-source", key, Str(root["permission"]), roles, ct) || !DefinitionRoles.Allow(root, roles)) return Forbid();
         return await answer(root["parameters"] as JsonObject, roles, ct);
@@ -81,7 +83,8 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
     private async Task<IActionResult> LinkAsync(JsonObject? parameters, List<string> roles, CancellationToken ct)
     {
         KeepNothing();
-        return await LinkToProvider.PathAsync(HttpContext.RequestServices, parameters ?? [], Asked(roles), ct) is { } path && Url.IsLocalUrl(path) ? LocalRedirect(path) : NotFound();
+        return await LinkToProvider.PathAsync(HttpContext.RequestServices, parameters ?? [], Asked(roles), ct) is { } path && Url.IsLocalUrl(path)
+            ? LocalRedirect(path) : NotFound();
     }
 
     /// <summary>A stored text drawn as a barcode or a QR code.</summary>
@@ -100,7 +103,8 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
 
     /// <summary>The rows of grid sources as nested JSON; each source keeps its own rights.</summary>
     private async Task<IActionResult> TreeAsync(JsonObject? parameters, List<string> roles, CancellationToken ct)
-        => JsonOrForbid(parameters is null ? null : await RowsTreeProvider.ReadAsync(HttpContext.RequestServices, parameters, Asked(roles), Request.Query.Values(), ct));
+        => JsonOrForbid(parameters is null ? null : await RowsTreeProvider.ReadAsync(HttpContext.RequestServices, parameters, Asked(roles),
+            Request.Query.Values(), ct));
 
     private IActionResult JsonOrForbid(JsonNode? answer)
     {
@@ -122,7 +126,8 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         if (Of(answer, "Bytes") is not byte[] bytes) return Json(answer);
         if (Of(answer, "Success") is false) return NotFound();
         var contentType = Of(answer, "ContentType") as string ?? "application/octet-stream";
-        return call.GetValueOrDefault("disposition") == "inline" || Of(answer, "FileName") is not string fileName ? File(bytes, contentType) : File(bytes, contentType, fileName);
+        return call.GetValueOrDefault("disposition") == "inline" || Of(answer, "FileName") is not string fileName ? File(bytes, contentType)
+            : File(bytes, contentType, fileName);
     }
 
     private static object? Of(object answer, string property) => answer.GetType().GetProperty(property)?.GetValue(answer);
@@ -131,7 +136,11 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
     private async Task<(IActionResult? Refused, object? Answer)> InvokeAsync(Dictionary<string, string?> call, List<string> roles, CancellationToken ct)
     {
         OperationReader.Invoked invoked;
-        try { invoked = await reader.InvokeAsync(call, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, ct, Request.Query.Values()); }
+        try
+        {
+            invoked = await reader.InvokeAsync(call, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName,
+                ct, Request.Query.Values());
+        }
         catch (UnauthorizedAccessException) { return (Forbid(), null); }
         if (!invoked.Allowed) return (Forbid(), null);
         return invoked.NoInput || invoked.Answer is null ? (NotFound(), null) : (null, invoked.Answer);
@@ -146,7 +155,8 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
         _ => NotFound(),
     };
 
-    /// <summary>A PDF from a layout definition: every dataset is read with the rights of the user (one that is refused refuses the file), then the one renderer draws the layout.</summary>
+    /// <summary>A PDF from a layout definition: every dataset is read with the rights of the user (one that is refused refuses the file), then the one
+    /// renderer draws the layout.</summary>
     private async Task<IActionResult> PdfAsync(JsonObject? parameters, List<string> roles, CancellationToken ct)
     {
         var data = new Dictionary<string, JsonArray>(StringComparer.Ordinal);
@@ -171,14 +181,17 @@ public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess
     {
         if (FileDatasets.IsSource(dataset))
         {
-            var (status, found) = await FileDatasets.ReadAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(), dataset, Request.Query.Values(),
+            var (status, found) = await FileDatasets.ReadAsync(HttpContext.RequestServices.GetRequiredService<DataSourceExecutor>(),
+                dataset, Request.Query.Values(),
                 CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, roles, currentUser.UserName, ct);
             return status == DataStatus.Ok ? (null, found) : (NoFile(status), []);
         }
-        var call = new Dictionary<string, string?> { ["model"] = Str(dataset["model"]), ["action"] = Str(dataset["action"]), ["args"] = (dataset["args"] as JsonObject)?.ToJsonString() };
+        var call = new Dictionary<string, string?> { ["model"] = Str(dataset["model"]), ["action"] = Str(dataset["action"]),
+            ["args"] = (dataset["args"] as JsonObject)?.ToJsonString() };
         var (refused, answer) = await InvokeAsync(call, roles, ct);
         if (answer is null) return (refused, []);
-        return (null, JsonSerializer.SerializeToNode(answer, JsonSerializerOptions.Web) switch { JsonArray array => array, JsonObject one => new JsonArray(one.DeepClone()), _ => [] });
+        return (null, JsonSerializer.SerializeToNode(answer, JsonSerializerOptions.Web) switch { JsonArray array => array,
+            JsonObject one => new JsonArray(one.DeepClone()), _ => [] });
     }
 
     private static string ValueOf(Dictionary<string, JsonArray> data, string path)

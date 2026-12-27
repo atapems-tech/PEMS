@@ -19,7 +19,8 @@ public class StorageProviderService : IStorageProviderService
     private readonly IStorageProviderClientFactory _clientFactory;
     private readonly TimeProvider _clock;
 
-    public StorageProviderService(PEMSDbContext context, ICredentialProtector credentialProtector, IStorageProviderClientFactory clientFactory, TimeProvider? clock = null)
+    public StorageProviderService(PEMSDbContext context, ICredentialProtector credentialProtector, IStorageProviderClientFactory clientFactory,
+        TimeProvider? clock = null)
     {
         _context = context;
         _credentialProtector = credentialProtector;
@@ -44,7 +45,8 @@ public class StorageProviderService : IStorageProviderService
         if (validationError != null) return (false, validationError, null);
 
         var codeExists = await _context.StorageProviders.AnyAsync(x => x.IsActive && x.Code == request.Code);
-        if (codeExists) return (false, T($"کد «{request.Code}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.", $"The code «{request.Code}» is already used by another storage provider."), null);
+        if (codeExists) return (false, T($"کد «{request.Code}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.",
+            $"The code «{request.Code}» is already used by another storage provider."), null);
 
         var provider = new StorageProvider
         {
@@ -83,7 +85,8 @@ public class StorageProviderService : IStorageProviderService
         if (validationError != null) return (false, validationError);
 
         var codeExists = await _context.StorageProviders.AnyAsync(x => x.IsActive && x.Code == request.Code && x.StorageProviderId != id);
-        if (codeExists) return (false, T($"کد «{request.Code}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.", $"The code «{request.Code}» is already used by another storage provider."));
+        if (codeExists) return (false, T($"کد «{request.Code}» قبلاً برای یک ارائه‌دهنده‌ی ذخیره‌سازی دیگر استفاده شده است.",
+            $"The code «{request.Code}» is already used by another storage provider."));
 
         provider.Name = request.Name;
         provider.Code = request.Code;
@@ -114,7 +117,8 @@ public class StorageProviderService : IStorageProviderService
         if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
 
         if (!enabled && provider.IsDefault)
-            return (false, T("امکان غیرفعال‌سازی ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.", "The system default storage provider cannot be disabled. Make another provider the default first."));
+            return (false, T("امکان غیرفعال‌سازی ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.",
+                "The system default storage provider cannot be disabled. Make another provider the default first."));
 
         provider.IsEnabled = enabled;
         provider.ModifiedBy = modifiedBy;
@@ -126,7 +130,9 @@ public class StorageProviderService : IStorageProviderService
     {
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == id && x.IsActive);
         if (provider == null) return (false, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
-        if (!provider.IsEnabled) return (false, T("امکان تعیین یک ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال به‌عنوان پیش‌فرض وجود ندارد.", "A disabled storage provider cannot be made the default."));
+        if (!provider.IsEnabled)
+            return (false, T("امکان تعیین یک ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال به‌عنوان پیش‌فرض وجود ندارد.",
+            "A disabled storage provider cannot be made the default."));
 
         var currentDefaults = await _context.StorageProviders
             .Where(x => x.IsActive && x.IsDefault && x.StorageProviderId != id)
@@ -147,10 +153,12 @@ public class StorageProviderService : IStorageProviderService
 
         var hasActiveRoutes = await _context.StorageRoutes.AnyAsync(x => x.StorageProviderId == id && x.IsActive);
         if (hasActiveRoutes)
-            return (false, T("این ارائه‌دهنده‌ی ذخیره‌سازی توسط یک یا چند قانون مسیریابی فعال استفاده می‌شود و قابل حذف نیست.", "This storage provider is used by one or more active routing rules and cannot be deleted."));
+            return (false, T("این ارائه‌دهنده‌ی ذخیره‌سازی توسط یک یا چند قانون مسیریابی فعال استفاده می‌شود و قابل حذف نیست.",
+                "This storage provider is used by one or more active routing rules and cannot be deleted."));
 
         if (provider.IsDefault)
-            return (false, T("امکان حذف ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.", "The system default storage provider cannot be deleted. Make another provider the default first."));
+            return (false, T("امکان حذف ارائه‌دهنده‌ی ذخیره‌سازی پیش‌فرض سیستم وجود ندارد. ابتدا یک ارائه‌دهنده‌ی دیگر را پیش‌فرض کنید.",
+                "The system default storage provider cannot be deleted. Make another provider the default first."));
 
         provider.IsActive = false;
         await _context.SaveChangesAsync();

@@ -8,12 +8,13 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Api.V1;
 
 /// <summary>
-/// The definition store REST API (SCRUM-434, ADR-0009/0010/0011): create, edit with If-Match, validate, publish, roll back, export and import of UI definitions.
-/// Designers and integrations are ordinary clients of it. The lifecycle rules live in <see cref="IDefinitionService"/>; every data change is audited by the
-/// DbContext audit trail; publish and rollback need the permission "Approve" of the module "Definitions".
+/// The definition store REST API (SCRUM-434, ADR-0009/0010/0011): create, edit with If-Match, validate, publish, roll back, export and import of UI
+/// definitions. Designers and integrations are ordinary clients of it. The lifecycle rules live in <see cref="IDefinitionService"/>; every data change is
+/// audited by the DbContext audit trail; publish and rollback need the permission "Approve" of the module "Definitions".
 /// </summary>
 [Route(Prefix + "/definitions")]
-public sealed class DefinitionsApiController(IDefinitionService service, IDefinitionImpact impact, DefinitionPublishGuard guard, IAuthorizationService authorization,
+public sealed class DefinitionsApiController(IDefinitionService service, IDefinitionImpact impact, DefinitionPublishGuard guard,
+    IAuthorizationService authorization,
     ICurrentUserService currentUser) : ApiControllerBase
 {
     private const string Module = "Definitions";
@@ -155,7 +156,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     {
         var d = await service.GetAsync(id, ct);
         if (!d.Success) return Problem(d);
-        if (input.ToVersion is null or < 1) return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to check.") });
+        if (input.ToVersion is null or < 1)
+            return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to check.") });
         return Ok(ImpactReportResource.From(await impact.PrecheckRollbackAsync(id, input.ToVersion.Value, ct)));
     }
 
@@ -190,7 +192,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         if (gate != null) return gate;
         var missing = Missing(("title", input.Title));
         if (missing.Count > 0) return ApiProblem.Validation(missing);
-        var r = await service.UpdateEnvelopeAsync(id, input.Title.GetRawText(), input.Description is { ValueKind: not JsonValueKind.Null } d ? d.GetRawText() : null, revision, Actor, ct);
+        var r = await service.UpdateEnvelopeAsync(id, input.Title.GetRawText(),
+            input.Description is { ValueKind: not JsonValueKind.Null } d ? d.GetRawText() : null, revision, Actor, ct);
         return await DetailResultAsync(r);
     }
 
@@ -289,7 +292,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     {
         var (gate, revision) = await EnvelopeGateAsync(id, ct);
         if (gate != null) return gate;
-        if (input.ToVersion is null or < 1) return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to publish again.") });
+        if (input.ToVersion is null or < 1)
+            return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to publish again.") });
         return await DetailResultAsync(await service.RollbackAsync(id, input.ToVersion.Value, revision, Actor, ct));
     }
 
@@ -366,7 +370,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
 
     private async Task<DefinitionResource> ResourceAsync(DefinitionDetail d)
     {
-        async Task<bool> May(string action) => (await authorization.AuthorizeAsync(User, null, ApiPermissionAttribute.Prefix + Module + "." + action)).Succeeded;
+        async Task<bool> May(string action)
+            => (await authorization.AuthorizeAsync(User, null, ApiPermissionAttribute.Prefix + Module + "." + action)).Succeeded;
         return DefinitionResource.From(d.Summary, d.Versions, DefinitionResource.Allowed(d, await May("Edit"), await May("Approve")));
     }
 

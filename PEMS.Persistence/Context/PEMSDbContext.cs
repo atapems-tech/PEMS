@@ -351,7 +351,8 @@ public partial class PEMSDbContext
     public DbSet<LetterContactGroupMember> LetterContactGroupMembers { get; set; }
     public DbSet<Tag> Tags { get; set; }
 
-    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity here)
+    // SCRUM-1250 (wave 2g): the tasks, task spaces, members, watchers, meetings and attendees are the models of the module tasks on their tables (no entity
+    // here)
 
     public DbSet<Letter> Letters { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }

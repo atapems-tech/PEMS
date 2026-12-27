@@ -8,20 +8,25 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service; see <see cref="IDefinitionWorkbench"/>.</summary>
+/// <summary>The definition workbench (SCRUM-449): resolves a definition by app, kind and key, takes the latest revisions and runs the definition service;
+/// see <see cref="IDefinitionWorkbench"/>.</summary>
 /// <remarks>
-/// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside <c>IDefinitionService.ValidateAsync</c> and
-/// <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse. SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is
-/// published through the change set that holds its draft (<see cref="IDefinitionSetPublisher"/>), never on its own. SCRUM-767: a reference is found by <see cref="ServedDefinitions"/>, the lookup
-/// the editor and the designers use, so a form or a page inside a container is worked on by its own key.
+/// SCRUM-1259, SCRUM-1262: the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>, the fields of a screen against its model) run inside
+/// <c>IDefinitionService.ValidateAsync</c> and <c>PublishAsync</c>, so validate and publish here refuse what the REST API and the change sets refuse.
+/// SCRUM-1261: with <paramref name="sets"/>, a module, model, screen or workflow is published through the change set that holds its draft
+/// (<see cref="IDefinitionSetPublisher"/>), never on its own. SCRUM-767: a reference is found by <see cref="ServedDefinitions"/>, the lookup the editor and
+/// the designers use, so a form or a page inside a container is worked on by its own key.
 /// </remarks>
-public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact, Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
+public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinitionImpact impact,
+    Microsoft.Extensions.Configuration.IConfiguration? configuration = null,
     IDefinitionSetPublisher? sets = null) : IDefinitionWorkbench
 {
-    public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson, string? changeSummary, string actor)
+    public async Task<(bool Success, string? Error)> CreateAsync(string kind, string key, string? appKey, string titleEn, string titleFa, string payloadJson,
+        string? changeSummary, string actor)
     {
         var title = JsonSerializer.Serialize(new Dictionary<string, string> { ["en"] = titleEn?.Trim() ?? "", ["fa"] = titleFa?.Trim() ?? "" });
-        var outcome = await definitions.CreateAsync(new CreateDefinition(kind, key, string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim(), title, null, payloadJson, changeSummary), actor);
+        var outcome = await definitions.CreateAsync(new CreateDefinition(kind, key, string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim(), title, null,
+            payloadJson, changeSummary), actor);
         return ServedDefinitions.Answer(outcome);
     }
 
@@ -75,13 +80,15 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         // SCRUM-808: a protected definition is published by a second person, as in the REST API; SCRUM-767: also one that a container holds
         if (await TwoPersonPublish.WaitsForAsync(definitions, configuration?["Definitions:ProtectedDefinitions"], id, actor) is not null)
             return (false, TwoPersonPublish.Message);
-        // SCRUM-450, 457: a draft whose references are missing or unpublished, or that would drop stored data, is stopped with the report; changes that only warn go on
+        // SCRUM-450, 457: a draft whose references are missing or unpublished, or that would drop stored data, is stopped with the report; changes that
+        // only warn go on
         var report = await impact.PrecheckPublishAsync(id);
         if (report.Blocked) return Refused(report);
         // publishing a draft that was not validated validates it first: one step for the designer, the same checks as the REST API
         var validated = await definitions.ValidateAsync(id, draft.Value!.Info.Revision, actor);
         if (!validated.Success) return Answer(validated);
-        var done = await DoneAsync("workbench.published", served.Row, draft.Value.PayloadJson);   // before it is published: what differs from the published version
+        // before it is published: what differs from the published version
+        var done = await DoneAsync("workbench.published", served.Row, draft.Value.PayloadJson);
         // SCRUM-1261: the four kinds are published through their change set (one transaction with the schema and the ledger, undone as a set)
         if (sets is not null && await sets.PublishDefinitionAsync(id, actor) is { } viaSet) return viaSet.Ok ? done : new(false, viaSet.En, viaSet.Fa);
         var published = await definitions.PublishAsync(id, validated.Value!.Info.Revision, actor);
@@ -132,18 +139,21 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return [];
         if (await ServedDefinitions.CurrentAsync(definitions, served) is not { OwnJson: { } document } version) return [];
         var summary = served.Summary;
-        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(document), version.IsDraft, version.Info.ChangeSummary)];
+        return [new DefinitionDraftRow($"{summary.AppKey}:{summary.Kind}:{summary.Key}", summary.Kind, summary.Key, summary.AppKey, Indented(document),
+            version.IsDraft, version.Info.ChangeSummary)];
     }
 
     public async Task<OperationAnswer> ResetToShippedAsync(string reference, string actor)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false) is not { } served) return (false, ServedDefinitions.Missing(reference));
         if (served.IsMember)
-            return served.Row.HasDraft ? ContainerDraft(served.Row) : Answer(await definitions.RollbackHeldAsync(served.Held!, null, served.Row.Revision, actor));
+            return served.Row.HasDraft ? ContainerDraft(served.Row)
+                : Answer(await definitions.RollbackHeldAsync(served.Held!, null, served.Row.Revision, actor));
         return Answer(await definitions.ResetToShippedAsync(served.Row.Id, served.Row.Revision, actor));
     }
 
-    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions IndentedJson = new() { WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>The payload with indentation for reading and editing (Persian text stays readable); a text that is not JSON is answered as it is.</summary>
     private static string Indented(string payloadJson)
@@ -155,11 +165,13 @@ public sealed class DefinitionWorkbench(IDefinitionService definitions, IDefinit
     /// <summary>How many changed definitions an answer names.</summary>
     private const int Named = 5;
 
-    /// <summary>SCRUM-767: a success that names what the draft of a container changes (it may hold changes of other definitions than the one it was asked for); without a text for a row of its own.</summary>
+    /// <summary>SCRUM-767: a success that names what the draft of a container changes (it may hold changes of other definitions than the one it was asked
+    /// for); without a text for a row of its own.</summary>
     private async Task<OperationAnswer> DoneAsync(string text, DefinitionSummary row, string draftJson)
     {
         if (!DefinitionSections.IsStoredContainer(row.Kind, draftJson)) return new(true);
-        var changed = DefinitionMembers.Changed(row.Kind, row.Key, (await ServedDefinitions.PublishedAsync(definitions, row))?.PayloadJson, draftJson).Select(c => c.Kind + " " + c.Key).ToList();
+        var changed = DefinitionMembers.Changed(row.Kind, row.Key, (await ServedDefinitions.PublishedAsync(definitions, row))?.PayloadJson, draftJson)
+            .Select(c => c.Kind + " " + c.Key).ToList();
         if (changed.Count == 0) return new(true);
         return Told(true, text, row.Kind, row.Key, string.Join(", ", changed.Take(Named)) + (changed.Count > Named ? $" (+{changed.Count - Named})" : ""));
     }

@@ -66,7 +66,8 @@ public sealed class NumberingSchemeService(PEMSDbContext db, IDefinitionStore de
     {
         var pattern = input.Pattern?.Trim() ?? "";
         if (NumberingPattern.Validate(pattern, input.PadWidth, input.Calendar, input.ResetPeriod) is { } error) return (null, error);
-        var scheme = new NumberingScheme { DocumentType = input.DocumentType, Pattern = pattern, PadWidth = input.PadWidth, Calendar = input.Calendar, ResetPeriod = input.ResetPeriod };
+        var scheme = new NumberingScheme { DocumentType = input.DocumentType, Pattern = pattern, PadWidth = input.PadWidth, Calendar = input.Calendar,
+            ResetPeriod = input.ResetPeriod };
         return (NumberingPattern.Format(scheme, _clock.GetLocalNow().LocalDateTime, context, 1), null);
     }
 

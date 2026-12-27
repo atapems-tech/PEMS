@@ -26,9 +26,12 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private readonly DefinitionInstall? _install;
     private readonly TimeProvider _clock;
 
-    /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so tests can build the service without the settings.</param>
-    /// <param name="backupBeforeUpdate">SCRUM-280, setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when the backup fails.</param>
-    /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup folder.</param>
+    /// <param name="migrationCommandTimeoutMinutes">Setting Database:MigrationCommandTimeoutMinutes; the host always passes it. The default exists only so
+    /// tests can build the service without the settings.</param>
+    /// <param name="backupBeforeUpdate">SCRUM-280, setting Database:BackupBeforeUpdate: an update first takes a COPY_ONLY backup and is not started when
+    /// the backup fails.</param>
+    /// <param name="backupDirectory">Setting Database:BackupDirectory: a folder on the SQL Server machine; empty = the instance's default backup
+    /// folder.</param>
     /// <param name="install">SCRUM-1397: what follows the schema, the definitions of this version; null in a test of the schema alone.</param>
     public DatabaseUpdateService(PEMSDbContext db, ILogger<DatabaseUpdateService> logger, int migrationCommandTimeoutMinutes = 10,
         bool backupBeforeUpdate = false, string? backupDirectory = null, DefinitionInstall? install = null, TimeProvider? clock = null)
@@ -59,7 +62,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         if (!canConnect)
         {
             dto.State = DatabaseSetupState.Unreachable;
-            dto.Summary = T("سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید.", "The database server or database cannot be reached. Check the connection string and that the database exists.");
+            dto.Summary = T("سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید.",
+                "The database server or database cannot be reached. Check the connection string and that the database exists.");
             return dto;
         }
 
@@ -124,7 +128,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         return new OperationAnswer(success, DefaultTexts.In(told, "en"), DefaultTexts.In(told, "fa"));
     }
 
-    /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the result a failure; the next run takes it up.</summary>
+    /// <summary>SCRUM-1397: what this version ships follows the schema, in the same call for the start, the update page and a package. A failure makes the
+    /// result a failure; the next run takes it up.</summary>
     private async Task InstallAsync(DefinitionInstall install, DatabaseUpdateResultDto result, string? performedBy, CancellationToken ct)
     {
         try
@@ -145,7 +150,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
     private async Task<DatabaseUpdateResultDto> MigrateAsync(string trigger, string? performedBy, CancellationToken ct)
     {
-        await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);   // one instance at a time takes the backup and migrates
+        // one instance at a time takes the backup and migrates
+        await using var one = await StartLock.AcquireAsync(_db, new StartLockOptions(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes)), _logger, ct);
         var status = await GetStatusAsync(ct);
         var result = new DatabaseUpdateResultDto { StateBefore = status.State, StateAfter = status.State };
         if (status.State == DatabaseSetupState.UpToDate)
@@ -181,7 +187,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
 
         try
         {
-            _logger.LogInformation("Database {Mode}: applying {Count} migration(s), latest {Latest}.", run.Mode, status.PendingMigrations.Count, status.LatestKnownMigration);
+            _logger.LogInformation("Database {Mode}: applying {Count} migration(s), latest {Latest}.", run.Mode, status.PendingMigrations.Count,
+                status.LatestKnownMigration);
             _db.Database.SetCommandTimeout(TimeSpan.FromMinutes(_migrationCommandTimeoutMinutes));
             await _db.Database.MigrateAsync(ct);
             run.Succeeded = true;
@@ -206,7 +213,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private static string OutcomeOf(DatabaseUpdateRun run, bool install) => (run.Succeeded, install) switch
     {
         (true, true) => T($"پایگاه داده نصب شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database installed ({run.MigrationsApplied} migrations applied)."),
-        (true, false) => T($"پایگاه داده به‌روز شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database updated ({run.MigrationsApplied} migration(s) applied)."),
+        (true, false) => T($"پایگاه داده به‌روز شد ({run.MigrationsApplied} مهاجرت اجرا شد).",
+            $"Database updated ({run.MigrationsApplied} migration(s) applied)."),
         (_, true) => T($"نصب پایگاه داده ناموفق بود: {run.Error}", $"Database install failed: {run.Error}"),
         _ => T($"به‌روزرسانی پایگاه داده ناموفق بود: {run.Error}", $"Database update failed: {run.Error}")
     } + (run.BackupFile is null ? "" : T(" نسخه‌ی پشتیبان پیش از به‌روزرسانی: ", " Pre-update backup: ") + run.BackupFile);
@@ -234,9 +242,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
     private static string Describe(DatabaseUpdateStatusDto s) => s.State switch
     {
         DatabaseSetupState.FirstRun =>
-            T($"پایگاه داده خالی است. با اجرا، ساختار آن نصب می‌شود ({s.PendingMigrations.Count} مهاجرت).", $"The database is empty. Applying will install the schema ({s.PendingMigrations.Count} migrations)."),
+            T($"پایگاه داده خالی است. با اجرا، ساختار آن نصب می‌شود ({s.PendingMigrations.Count} مهاجرت).",
+                $"The database is empty. Applying will install the schema ({s.PendingMigrations.Count} migrations)."),
         DatabaseSetupState.UpdateAvailable =>
-            T($"{s.PendingMigrations.Count} به‌روزرسانی در انتظار است. نسخه‌ی پشتیبان بگیرید و سپس اجرا کنید.", $"{s.PendingMigrations.Count} update(s) are pending. Take a backup, then apply."),
+            T($"{s.PendingMigrations.Count} به‌روزرسانی در انتظار است. نسخه‌ی پشتیبان بگیرید و سپس اجرا کنید.",
+                $"{s.PendingMigrations.Count} update(s) are pending. Take a backup, then apply."),
         DatabaseSetupState.UpToDate =>
             T("پایگاه داده با این نسخه‌ی برنامه به‌روز است.", "The database is up to date with this application version."),
         DatabaseSetupState.UnmanagedSchema =>
@@ -253,7 +263,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                 "It was probably used by another branch. Use one database per branch: " +
                 "give this one a new Database= name in env/local.secrets.env, or restore a backup taken before the other branch ran."),
         DatabaseSetupState.DatabaseNewerThanApplication =>
-            T("پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید.", "The database has migrations this application version does not contain. Deploy the matching or newer application version."),
+            T("پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید.",
+                "The database has migrations this application version does not contain. Deploy the matching or newer application version."),
         _ => T("نامشخص.", "Unknown.")
     };
 
@@ -278,7 +289,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                     "SELECT CAST(COALESCE(SERVERPROPERTY('InstanceDefaultBackupPath'), SERVERPROPERTY('InstanceDefaultDataPath')) AS nvarchar(4000))";
                 directory = await folder.ExecuteScalarAsync(ct) as string;
                 if (string.IsNullOrWhiteSpace(directory))
-                    throw new InvalidOperationException(T("پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ تنظیم Database:BackupDirectory را پر کنید.", "The SQL Server default backup folder is unknown; set Database:BackupDirectory."));
+                    throw new InvalidOperationException(T("پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ تنظیم Database:BackupDirectory را پر کنید.",
+                        "The SQL Server default backup folder is unknown; set Database:BackupDirectory."));
             }
 
             var file = BackupFilePath(directory, connection.Database, _clock.GetUtcNow().UtcDateTime);

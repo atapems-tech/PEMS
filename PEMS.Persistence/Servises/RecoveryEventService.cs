@@ -28,7 +28,8 @@ public class RecoveryEventService : IRecoveryEventService
         [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "دسترسی اضطراری روی سرور")),
         [RecoveryMethods.VendorToken] = TranslatableText.Of(("en", "vendor token"), ("fa", "توکن فروشنده")),
         [RecoveryMethods.AdminConsole] = TranslatableText.Of(("en", "edit of the user by an administrator"), ("fa", "ویرایش کاربر در پنل مدیریت")),
-        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"), ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
+        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"),
+            ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
     };
 
     /// <summary>The name of a method in both languages, for a notification; an unknown method is shown as it is.</summary>
@@ -70,7 +71,8 @@ public class RecoveryEventService : IRecoveryEventService
             throw new InvalidOperationException(T("حسابی که باید بازیابی شود حساب مدیر نیست.", "Recovery target is not an administrator account."));
         }
 
-        // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه) رد می‌کند.
+        // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه)
+        // رد می‌کند.
         var revoke = await _users.UpdateSecurityStampAsync(target);
         if (!revoke.Succeeded)
         {
@@ -117,13 +119,16 @@ public class RecoveryEventService : IRecoveryEventService
     {
         if (string.IsNullOrWhiteSpace(email) || await _users.FindByEmailAsync(email.Trim()) is not { IsActive: true } user) return 0;
         var since = _clock.GetUtcNow().UtcDateTime - HelpAgainAfter;
-        if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct)) return 0;
+        if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct))
+            return 0;
 
-        var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null, RecoveryEventTypes.PasswordHelp);
+        var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null,
+            RecoveryEventTypes.PasswordHelp);
         _ctx.SecurityEvents.Add(ev);
         await _ctx.SaveChangesAsync(ct);
         return await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Help with a forgotten password"), ("fa", "درخواست کمک برای گذرواژه")),
-            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."), ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
+            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."),
+                ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
     }
 
     private SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()

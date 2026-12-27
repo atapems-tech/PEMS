@@ -22,7 +22,8 @@ public class NumberingService : INumberingService
 
     /// <summary>
     /// The next value of the counter <paramref name="documentType"/> inside <paramref name="scopeKey"/>. A counter is made on first use
-    /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text around the value.
+    /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text
+    /// around the value.
     /// </summary>
     public async Task<int> GetNextValueAsync(string documentType, string scopeKey)
     {
@@ -61,20 +62,24 @@ public class NumberingService : INumberingService
     /// <summary>کدهای پروژه و دیسیپلین برای توکن‌های الگو.</summary>
     public async Task<NumberingContext> ContextForAsync(int? projectId, int? disciplineId)
     {
-        var project = projectId is int p ? await _context.Projects.AsNoTracking().Where(x => x.ProjectId == p).Select(x => x.ProjectCode).FirstOrDefaultAsync() : null;
-        var discipline = disciplineId is int d ? await _context.Disciplines.AsNoTracking().Where(x => x.DisciplineId == d).Select(x => x.Code).FirstOrDefaultAsync() : null;
+        var project = projectId is int p ? await _context.Projects.AsNoTracking().Where(x => x.ProjectId == p).Select(x => x.ProjectCode)
+            .FirstOrDefaultAsync() : null;
+        var discipline = disciplineId is int d ? await _context.Disciplines.AsNoTracking().Where(x => x.DisciplineId == d).Select(x => x.Code)
+            .FirstOrDefaultAsync() : null;
         return new NumberingContext(project, discipline);
     }
 
     private Task<NumberingScheme?> ActiveSchemeAsync(string documentType) =>
         _context.NumberingSchemes.AsNoTracking().FirstOrDefaultAsync(x => x.DocumentType == documentType && x.IsActive);
 
-    /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model (<c>RecordNumbers.NextFreeAsync</c>).</summary>
+    /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model
+    /// (<c>RecordNumbers.NextFreeAsync</c>).</summary>
     private async Task<string> NextFromSchemeAsync(NumberingScheme scheme, NumberingContext context)
     {
         var now = _clock.GetLocalNow().LocalDateTime;
         var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
-        return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, NumberingPattern.ScopeKey(scheme, now, context), config));
+        return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType,
+            NumberingPattern.ScopeKey(scheme, now, context), config));
     }
 
     private async Task<int> NextValueAsync(string documentType, string scope, Config config)
@@ -148,7 +153,8 @@ public class NumberingService : INumberingService
             }
         }
 
-        throw new InvalidOperationException(T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.", $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
+        throw new InvalidOperationException(T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.",
+            $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

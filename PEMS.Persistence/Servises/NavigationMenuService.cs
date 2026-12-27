@@ -19,7 +19,8 @@ public class NavigationMenuService : INavigationMenuService
 
     // آیکون Bootstrap Icons: فقط حروف کوچک/رقم/خط تیره (از تزریق کلاس/HTML جلوگیری می‌کند)
     private static readonly Regex IconPattern = new(@"^bi-[a-z0-9-]{1,50}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-    private static readonly Regex PermissionPattern = new(@"^[A-Za-z][A-Za-z0-9]{0,79}\.[A-Za-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex PermissionPattern = new(@"^[A-Za-z][A-Za-z0-9]{0,79}\.[A-Za-z][A-Za-z0-9]{0,39}$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex RoutePart = new(@"^[A-Za-z][A-Za-z0-9]{0,99}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private readonly PEMSDbContext _ctx;
@@ -27,7 +28,8 @@ public class NavigationMenuService : INavigationMenuService
     private readonly PEMS.Application.Definitions.HydrationCache? _hydration;
     private readonly TimeProvider _clock;
 
-    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null, TimeProvider? clock = null)
+    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null,
+        TimeProvider? clock = null)
     {
         _ctx = ctx;
         _cache = cache;
@@ -60,7 +62,8 @@ public class NavigationMenuService : INavigationMenuService
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
-        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its siblings too.
+        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its
+        // siblings too.
         var ordered = existing.Values.Where(x => x.ModifiedDate is not null).Select(x => x.ParentKey ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in definitions)
@@ -79,7 +82,11 @@ public class NavigationMenuService : INavigationMenuService
 
         // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
         var named = definitions.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key))) { old.VisibilityRule = ""; changed++; }
+        foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key)))
+        {
+            old.VisibilityRule = "";
+            changed++;
+        }
 
         if (changed > 0)
         {
@@ -100,11 +107,13 @@ public class NavigationMenuService : INavigationMenuService
         IsActive = !d.HiddenByDefault, IsSystem = true
     };
 
-    /// <summary>Gives a system row what the product ships for it and answers whether anything changed; <paramref name="ordered"/> names the parents whose order an administrator chose.</summary>
+    /// <summary>Gives a system row what the product ships for it and answers whether anything changed; <paramref name="ordered"/> names the parents whose
+    /// order an administrator chose.</summary>
     private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, HashSet<string> ordered)
     {
         // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
-        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the sidebar of a new one; never IsActive
+        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the
+        // sidebar of a new one; never IsActive
         var dirty = false;
         void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
         Set(row.Kind, d.Kind, v => row.Kind = v);

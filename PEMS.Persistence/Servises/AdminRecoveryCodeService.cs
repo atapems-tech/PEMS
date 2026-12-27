@@ -109,7 +109,8 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
     }
 
     /// <summary>Uses up the code, then sets the password its owner chose and closes their sessions.</summary>
-    private async Task<RecoveryCodeRedeemResult> SpendAsync(AdminRecoveryCode match, ApplicationUser user, RecoveryAttempt attempt, string newPassword, CancellationToken ct)
+    private async Task<RecoveryCodeRedeemResult> SpendAsync(AdminRecoveryCode match, ApplicationUser user, RecoveryAttempt attempt,
+        string newPassword, CancellationToken ct)
     {
         // مصرف کد؛ concurrency token تضمین می‌کند دو درخواست هم‌زمان با یک کد فقط یکی موفق شود
         match.UsedAtUtc = Now();

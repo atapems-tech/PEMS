@@ -88,7 +88,8 @@ public class AccountController(
             return null;
         }
         // the temporary password of an administrator reset ends by itself; the page does not say so, and another administrator resets it again
-        if (!AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, _clock.GetUtcNow().UtcDateTime)) return user;
+        if (!AdminAccountRules.IsTemporaryPasswordExpired(user.MustChangePassword, user.TemporaryPasswordExpiresAt, _clock.GetUtcNow().UtcDateTime))
+            return user;
         logger.LogWarning("Login refused for {UserName}: temporary password expired.", user.UserName);
         return null;
     }
@@ -119,7 +120,8 @@ public class AccountController(
     {
         if (!result.IsLockedOut)
         {
-            logger.LogWarning("Failed login attempt for {UserName}. Failed count: {FailedCount}.", user.UserName, await userManager.GetAccessFailedCountAsync(user));
+            logger.LogWarning("Failed login attempt for {UserName}. Failed count: {FailedCount}.", user.UserName,
+                await userManager.GetAccessFailedCountAsync(user));
             return await InvalidSignIn(posted);
         }
         var lockoutEnd = await userManager.GetLockoutEndDateAsync(user);
@@ -138,7 +140,8 @@ public class AccountController(
     }
 
     private Task<ViewResult> ChangePasswordPage()
-        => pages.ShowAsync(this, "change-password", new CodePageData { Values = new Dictionary<string, string?> { ["message"] = TempData["Message"]?.ToString() } });
+        => pages.ShowAsync(this, "change-password",
+            new CodePageData { Values = new Dictionary<string, string?> { ["message"] = TempData["Message"]?.ToString() } });
 
     [HttpPost]
     [Authorize]
@@ -187,7 +190,8 @@ public class AccountController(
     [AllowAnonymous]
     public async Task<IActionResult> AccessDenied()
     {
-        return await pages.ShowAsync(this, "access-denied", new CodePageData { Values = new Dictionary<string, string?> { ["reason"] = TempData["Error"]?.ToString() } });
+        return await pages.ShowAsync(this, "access-denied",
+            new CodePageData { Values = new Dictionary<string, string?> { ["reason"] = TempData["Error"]?.ToString() } });
     }
 
     [HttpGet]

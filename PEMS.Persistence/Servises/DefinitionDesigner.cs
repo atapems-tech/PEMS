@@ -6,7 +6,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The designer operations (SCRUM-439, 604, 606, 607, 608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is published here.</summary>
+/// <summary>The designer operations (SCRUM-439, 604, 606, 607, 608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is
+/// published here.</summary>
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IDefinitionWorkbench workbench) : IDefinitionDesigner
 {
     public Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor)
@@ -20,7 +21,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             {
                 case JsonObject o: o[last!] = value; return null;
                 case JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count: a[i] = value; return null;
-                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.", $"The pointer '{pointer}' does not point at a place that can be set.");
+                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.",
+                    $"The pointer '{pointer}' does not point at a place that can be set.");
             }
         });
 
@@ -53,7 +55,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         {
             var array = EnsureArray(root, arrayPointer, out var error, createMissing: false);
             if (error != null) return error;
-            if (from < 0 || from >= array!.Count || to < 0 || to >= array.Count) return T("جایگاه‌ها بیرون از فهرست است.", "The positions are outside the list.");
+            if (from < 0 || from >= array!.Count || to < 0 || to >= array.Count)
+                return T("جایگاه‌ها بیرون از فهرست است.", "The positions are outside the list.");
             var node = array[from];
             array.RemoveAt(from);
             array.Insert(to, node);
@@ -70,7 +73,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     {
         var (reference, pointer, index, error) = SplitRow(rowId);
         if (error != null) return Task.FromResult((false, (string?)error));
-        if (!int.TryParse(index, out var from)) return Task.FromResult((false, (string?)T("فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد.", "Only rows of a list can be moved.")));
+        if (!int.TryParse(index, out var from))
+            return Task.FromResult((false, (string?)T("فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد.", "Only rows of a list can be moved.")));
         var to = string.Equals(direction, "up", StringComparison.OrdinalIgnoreCase) ? from - 1 : from + 1;
         return MoveItemAsync(reference, pointer, from, to, actor);
     }
@@ -78,10 +82,12 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     private static (string Reference, string Pointer, string Index, string? Error) SplitRow(string rowId)
     {
         var parts = (rowId ?? "").Split('|', 3);
-        return parts.Length == 3 && parts[1].StartsWith('/') ? (parts[0], parts[1], parts[2], null) : ("", "", "", T("این ردیف از فهرست‌های طراح نیست.", "The row is not one of a designer list."));
+        return parts.Length == 3 && parts[1].StartsWith('/') ? (parts[0], parts[1], parts[2], null)
+            : ("", "", "", T("این ردیف از فهرست‌های طراح نیست.", "The row is not one of a designer list."));
     }
 
-    public Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required, string actor)
+    public Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa,
+        string required, string actor)
     {
         var field = new JsonObject
         {
@@ -92,7 +98,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return AddItemAsync(reference, "/fields", field.ToJsonString(), actor);
     }
 
-    public Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component, string? optionsJson, string actor)
+    public Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component,
+        string? optionsJson, string actor)
     {
         var options = string.IsNullOrWhiteSpace(optionsJson) ? "{}" : optionsJson;
         var instance = new JsonObject { ["id"] = id.Trim(), ["component"] = component.Trim() };
@@ -103,7 +110,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return AddItemAsync(reference, "/regions/" + Escape(region.Trim()), instance.ToJsonString(), actor);
     }
 
-    public Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa, string page, int order, string actor)
+    public Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa,
+        string page, int order, string actor)
     {
         var item = new JsonObject
         {
@@ -114,10 +122,13 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         return AddItemAsync(reference, "/items", item.ToJsonString(), actor);
     }
 
-    public async Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn, string successFa, string? redirect, string actor)
+    public async Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson,
+        string successEn, string successFa, string? redirect, string actor)
     {
         var args = ParseJson(string.IsNullOrWhiteSpace(argsJson) ? "{}" : argsJson, out var error);
-        if (error != null || args is not JsonObject) return (false, error ?? T("آرگومان‌ها یک شیء JSON از منبع‌های field:name، literal:text یا context:name است.", "The arguments are a JSON object of field:name, literal:text or context:name sources."));
+        if (error != null || args is not JsonObject)
+            return (false, error ?? T("آرگومان‌ها یک شیء JSON از منبع‌های field:name، literal:text یا context:name است.",
+            "The arguments are a JSON object of field:name, literal:text or context:name sources."));
         var payload = new JsonObject
         {
             ["kind"] = "handler", ["handler"] = "operation.invoke",
@@ -125,7 +136,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             ["success"] = new JsonObject { ["en"] = successEn.Trim(), ["fa"] = successFa.Trim() }
         };
         if (!string.IsNullOrWhiteSpace(redirect)) payload["redirect"] = redirect.Trim();
-        return await workbench.CreateAsync("action", key.Trim(), appKey, $"{model} {action}", $"{model} {action}", payload.ToJsonString(), "Designer: action", actor);
+        return await workbench.CreateAsync("action", key.Trim(), appKey, $"{model} {action}", $"{model} {action}", payload.ToJsonString(),
+            "Designer: action", actor);
     }
 
     // ------------------------------------------------------------------ typed editors
@@ -141,14 +153,16 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             var newParent = Clean(parent);
             if (newParent is not null)
             {
-                if (string.Equals(newParent, itemKey.Trim(), StringComparison.Ordinal)) return T("یک مورد نمی‌تواند بالاسر خودش باشد.", "An item cannot be its own parent.");
+                if (string.Equals(newParent, itemKey.Trim(), StringComparison.Ordinal))
+                    return T("یک مورد نمی‌تواند بالاسر خودش باشد.", "An item cannot be its own parent.");
                 var target = items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], newParent, StringComparison.Ordinal));
                 if (target is null) return T($"منو مورد «{newParent}» را ندارد تا زیر آن برود.", $"The menu has no item '{newParent}' to move under.");
                 // the new parent may not be a descendant of the item (a loop)
                 for (var cursor = target; cursor is not null;)
                 {
                     var up = (string?)cursor["parent"];
-                    if (string.Equals(up, itemKey.Trim(), StringComparison.Ordinal)) return T("یک مورد نمی‌تواند زیر زیرمجموعه‌ی خودش برود.", "An item cannot be moved under its own descendant.");
+                    if (string.Equals(up, itemKey.Trim(), StringComparison.Ordinal))
+                        return T("یک مورد نمی‌تواند زیر زیرمجموعه‌ی خودش برود.", "An item cannot be moved under its own descendant.");
                     cursor = up is null ? null : items.OfType<JsonObject>().FirstOrDefault(i => string.Equals((string?)i["key"], up, StringComparison.Ordinal));
                 }
                 item["parent"] = newParent;
@@ -175,17 +189,20 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         {
             var (_, instance) = FindInstance(root, instanceId);
             if (instance is null) return T($"صفحه مؤلفه‌ای با شناسه‌ی «{instanceId}» ندارد.", $"The page has no component with the id '{instanceId}'.");
-            if (string.IsNullOrWhiteSpace(option) || option.Contains('/')) return T("گزینه باید نام یکی از گزینه‌های مؤلفه باشد.", "The option is the name of one option of the component.");
+            if (string.IsNullOrWhiteSpace(option) || option.Contains('/'))
+                return T("گزینه باید نام یکی از گزینه‌های مؤلفه باشد.", "The option is the name of one option of the component.");
             // SCRUM-1217: the option goes into its group, settings or inputs; an empty group is left out
             var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
-            var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal) && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
+            var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal)
+                && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
                 ? PEMS.UI.Abstractions.ComponentSettings.SettingsKey : PEMS.UI.Abstractions.ComponentSettings.InputsKey;
             if (instance[group] is not JsonObject values) { values = new JsonObject(); instance[group] = values; }
             if (string.IsNullOrWhiteSpace(valueJson)) values.Remove(option.Trim());
             else
             {
                 var value = ParseJson(valueJson, out var error);
-                if (error != null) return T("مقدار باید JSON باشد: متن در گیومه، عدد، true یا false، یا یک شیء.", "The value is JSON: text in quotes, a number, true or false, or an object.");
+                if (error != null) return T("مقدار باید JSON باشد: متن در گیومه، عدد، true یا false، یا یک شیء.",
+                    "The value is JSON: text in quotes, a number, true or false, or an object.");
                 values[option.Trim()] = value;
             }
             if (values.Count == 0) instance.Remove(group);
@@ -196,7 +213,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         => EditAsync(reference, actor, $"Designer: move {instanceId} to {region}", root =>
         {
             var (list, instance) = FindInstance(root, instanceId);
-            if (list is null || instance is null) return T($"صفحه مؤلفه‌ای با شناسه‌ی «{instanceId}» ندارد.", $"The page has no component with the id '{instanceId}'.");
+            if (list is null || instance is null)
+                return T($"صفحه مؤلفه‌ای با شناسه‌ی «{instanceId}» ندارد.", $"The page has no component with the id '{instanceId}'.");
             if (string.IsNullOrWhiteSpace(region)) return T("بگویید مؤلفه به کدام ناحیه برود.", "Say which region to move the component to.");
             if (root["regions"] is not JsonObject regions) return T("صفحه ناحیه‌ای ندارد.", "The page has no regions.");
             var target = regions[region.Trim()] as JsonArray;
@@ -212,7 +230,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     {
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
         // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
-        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.OwnJson) is not { } root) return [];
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served
+            || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.OwnJson) is not { } root) return [];
 
         var node = JsonPointer.Resolve(root, at);
         var type = DefinitionValueTypes.Of(node);
@@ -234,11 +253,13 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             case DefinitionValueTypes.Number:
                 if (!decimal.TryParse(text.Trim(), System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var number))
                     return Task.FromResult((false, (string?)$"'{text}' is not a number (use digits and a dot)."));
-                node = number == decimal.Truncate(number) && number >= long.MinValue && number <= long.MaxValue ? JsonValue.Create((long)number) : JsonValue.Create(number);
+                node = number == decimal.Truncate(number) && number >= long.MinValue && number <= long.MaxValue ? JsonValue.Create((long)number)
+                    : JsonValue.Create(number);
                 break;
             case DefinitionValueTypes.YesNo:
                 var answer = text.Trim().ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
-                if (answer is null) return Task.FromResult((false, (string?)T($"«{text}» بله یا خیر نیست (true یا false).", $"'{text}' is not yes or no (true or false).")));
+                if (answer is null) return Task.FromResult((false, (string?)T($"«{text}» بله یا خیر نیست (true یا false).",
+                    $"'{text}' is not yes or no (true or false).")));
                 node = JsonValue.Create(answer.Value);
                 break;
             case DefinitionValueTypes.Empty:
@@ -251,7 +272,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
 
     public Task<(bool Success, string? Error)> SetTextAsync(string reference, string pointer, string textEn, string textFa, string actor)
     {
-        if (string.IsNullOrWhiteSpace(textEn) || string.IsNullOrWhiteSpace(textFa)) return Task.FromResult((false, (string?)T("متن باید هم انگلیسی و هم فارسی داشته باشد.", "A text needs both English and Persian.")));
+        if (string.IsNullOrWhiteSpace(textEn) || string.IsNullOrWhiteSpace(textFa))
+            return Task.FromResult((false, (string?)T("متن باید هم انگلیسی و هم فارسی داشته باشد.", "A text needs both English and Persian.")));
         return EditAsync(reference, actor, "Designer: text " + pointer, root =>
         {
             var (parent, last) = Locate(root, pointer, createMissing: true, out var error);
@@ -270,7 +292,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             {
                 case JsonObject o: o[last!] = text; return null;
                 case JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count: a[i] = text; return null;
-                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.", $"The pointer '{pointer}' does not point at a place that can be set.");
+                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.",
+                    $"The pointer '{pointer}' does not point at a place that can be set.");
             }
         });
     }
@@ -295,11 +318,16 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         catch (JsonException) { error = T("مقدار JSON معتبری نیست.", "The value is not valid JSON."); return null; }
     }
 
-    /// <summary>The container that holds the last segment of a pointer, and that segment. With <paramref name="createMissing"/> missing objects on the way are created.</summary>
+    /// <summary>The container that holds the last segment of a pointer, and that segment. With <paramref name="createMissing"/> missing objects on the way
+    /// are created.</summary>
     private static (JsonNode? Parent, string? Last) Locate(JsonNode root, string pointer, bool createMissing, out string? error)
     {
         error = null;
-        if (string.IsNullOrEmpty(pointer) || pointer[0] != '/') { error = T("نشانی با / شروع می‌شود (مانند /fields/0/label).", "A pointer starts with '/' (for example /fields/0/label)."); return (null, null); }
+        if (string.IsNullOrEmpty(pointer) || pointer[0] != '/')
+        {
+            error = T("نشانی با / شروع می‌شود (مانند /fields/0/label).", "A pointer starts with '/' (for example /fields/0/label).");
+            return (null, null);
+        }
         var segments = pointer[1..].Split('/').Select(Unescape).ToArray();
         var node = root;
         for (var i = 0; i < segments.Length - 1; i++)
@@ -312,7 +340,11 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             };
             if (next is null)
             {
-                if (!createMissing || node is not JsonObject obj) { error = NothingAt("/" + string.Join('/', segments.Take(i + 1).Select(Escape))); return (null, null); }
+                if (!createMissing || node is not JsonObject obj)
+                {
+                    error = NothingAt("/" + string.Join('/', segments.Take(i + 1).Select(Escape)));
+                    return (null, null);
+                }
                 next = new JsonObject();
                 obj[segments[i]] = next;
             }

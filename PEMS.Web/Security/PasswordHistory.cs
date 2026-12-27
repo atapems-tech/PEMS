@@ -79,8 +79,8 @@ public sealed class PasswordHistoryValidator(PEMSDbContext ctx, IOptions<Passwor
 }
 
 /// <summary>
-/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account that is switched off gets a new security
-/// stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
+/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account
+/// that is switched off gets a new security stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
 /// </summary>
 public sealed class PemsUserManager(
     IUserStore<ApplicationUser> store,

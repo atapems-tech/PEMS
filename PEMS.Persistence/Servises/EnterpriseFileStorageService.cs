@@ -78,9 +78,11 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
     {
         var provider = await _context.StorageProviders.FindAsync(storageProviderId);
         if (provider == null || !provider.IsActive)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound,
+                T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
         if (!provider.IsEnabled)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled, T("این ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال است.", "This storage provider is disabled."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled,
+                T("این ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال است.", "This storage provider is disabled."));
         return provider;
     }
 }
