@@ -38,7 +38,8 @@ public static partial class RecordReferenceDataApplier
             .OrderBy(l => l.Target.Sample).ThenBy(l => IsForeign(l.Definition.Key, l.Target.RecordType!))
             .ThenBy(l => l.Definition.Key, StringComparer.Ordinal).ToList();
         var run = new SeedRun(db, registry, services.GetService<IRichTextSanitizerService>(), problems);
-        foreach (var (definition, (recordTypeKey, _)) in lists) await ApplyListAsync(run, definition, recordTypeKey!, ct);
+        foreach (var (definition, recordTypeKey) in await TargetsFirstAsync(registry, lists.Select(l => (l.Definition, l.Target.RecordType!)).ToList(), ct))
+            await ApplyListAsync(run, definition, recordTypeKey, ct);
 
         var linked = 0;
         foreach (var batch in run.Pending.GroupBy(p => p.Type.Key))
@@ -49,6 +50,24 @@ public static partial class RecordReferenceDataApplier
             lists.Count, run.Inserted, run.Updated, run.Retired, run.Added, run.Filled, linked, samplesOn ? "on" : "off");
         foreach (var p in problems) log?.LogWarning("Record reference data: {Problem}", p);
         return problems;
+    }
+
+    /// <summary>The lists in their order, but one whose rows look up rows of another list comes after it; lists that name each other keep their order.</summary>
+    private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordType)>> TargetsFirstAsync(RecordTypeRegistry registry,
+        List<(PublishedDefinition Definition, string RecordType)> lists, CancellationToken ct)
+    {
+        var targets = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var key in lists.Select(l => l.RecordType).Distinct())
+            targets[key] = (await registry.GetAsync(key, ct))?.Fields.Where(f => f.Type == "lookup" && f.Target != key).Select(f => f.Target)
+                .OfType<string>().ToHashSet(StringComparer.Ordinal) ?? [];
+        var ordered = new List<(PublishedDefinition, string)>();
+        while (lists.Count > 0)
+        {
+            var next = Math.Max(0, lists.FindIndex(l => !lists.Any(other => targets[l.RecordType].Contains(other.RecordType))));
+            ordered.Add(lists[next]);
+            lists.RemoveAt(next);
+        }
+        return ordered;
     }
 
     /// <summary>A write the database, the engine or a value refused: a problem of its list, the others go on.</summary>
