@@ -28,8 +28,7 @@ public static class StartPipeline
             branch => branch.UseStatusCodePagesWithReExecute(StatusPage.Address, "?code={0}"));
         app.UseHttpsRedirection();
         // An uploaded file is never a static file, also not one that lies under wwwroot
-        app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments(Uploads, StringComparison.OrdinalIgnoreCase),
-            branch => branch.UseStaticFiles());
+        app.UseStaticFiles(new StaticFileOptions { FileProvider = new PublicFiles(app.Environment.WebRootFileProvider, app.Environment.WebRootPath) });
 
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database

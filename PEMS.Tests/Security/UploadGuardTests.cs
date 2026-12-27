@@ -95,7 +95,7 @@ public class UploadGuardTests
         var start = Path.Combine(RepoRoot(), "PEMS.Web", "Configuration");
         var pipeline = File.ReadAllText(Path.Combine(start, "StartPipeline.cs"));
         Assert.Contains("options.Filters.Add<UploadGuardFilter>();", File.ReadAllText(Path.Combine(start, "StartMvc.cs")));
-        Assert.Matches(@"app\.UseWhen\(ctx => !ctx\.Request\.Path\.StartsWithSegments\(Uploads[^)]*\),\s*branch => branch\.UseStaticFiles\(\)\);", pipeline);
+        Assert.Contains("app.UseStaticFiles(new StaticFileOptions { FileProvider = new PublicFiles(", pipeline);
         Assert.Contains("Uploads = \"/uploads\";", pipeline);
         Assert.DoesNotMatch(@"(?m)^\s*app\.UseStaticFiles\(\);", pipeline);
     }
