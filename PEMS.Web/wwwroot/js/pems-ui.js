@@ -106,7 +106,7 @@
         }
     }
 
-    /* 5) Bootstrap dropdown menus: ONE shared positioning default. A menu is `position:absolute` by default, so inside .vs-panel
+    /* 5) Bootstrap dropdown menus: ONE shared positioning default. A menu is `position:absolute` by default, so inside a card
           (overflow:hidden) or a scroll wrapper (.pems-grid-scroll / .table-responsive: overflow:auto) it is clipped or covered by the
           next row / the pagination footer. Popper's `fixed` strategy places it in viewport coordinates, outside every overflow clip
           (reproduced + verified on Engineering Documents row menus). Never add per-page boundary/z-index workarounds. */

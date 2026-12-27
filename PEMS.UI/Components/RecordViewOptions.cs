@@ -121,7 +121,7 @@ public sealed record RecordViewOptions : FrameOptions
     /// <summary>The id of the element (the page host sets it from the instance id).</summary>
     public string? Id { get; init; }
     public string? Css { get; init; }
-    /// <summary>Optional workspace hero header rendered above the info grid (matching .vs-section / .vs-doc-head).</summary>
+    /// <summary>Optional workspace hero header above the fields.</summary>
     public RecordHeroOptions? Hero { get; init; }
     /// <summary>R4 of the Typed Baseline: notices above the fields of a record view without a hero (a hero has its own <see cref="RecordHeroOptions.Notices"/>).</summary>
     public IReadOnlyList<RecordNotice>? Notices { get; init; }

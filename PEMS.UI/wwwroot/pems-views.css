@@ -192,7 +192,7 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-view__bar-handle:hover { opacity: .8; }
 .pems-view__tl-day.is-over { outline: 2px dashed var(--pems-primary); outline-offset: -2px; }
 
-/* Reusable Workspace Hero Header (matching reference .vs-section / .vs-doc-head) */
+/* The header of a record above its fields */
 .pems-workspace-head {
     padding: 1.15rem 1.35rem;
     border: 1px solid var(--pems-surface-border);

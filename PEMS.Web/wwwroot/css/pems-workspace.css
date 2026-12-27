@@ -1,8 +1,6 @@
 /* =============================================================================
-   PEMS document-workspace design system (.vs-*): shared by Vendor/VDR/Transmittal (Stitch-based) and
-   Engineering Documents (register + document workspace). Reusable pieces: .vs-header, .vs-panel, .vs-pill,
-   .vs-chips, .vs-filters, .vs-info, .vs-tracker, .vs-doc-*, .vs-subnav, .vs-num, .vs-toolbar, .vs-bulkbar.
-   Presentation only: uses the existing --pems-* theme tokens (so dark/other themes still work)
+   The look of a page with the class vs-page (a page definition names it), and the .vs-tracker steps.
+   Uses the existing --pems-* theme tokens (so dark/other themes still work)
    and CSS logical properties (so English LTR and Persian RTL both mirror correctly).
    Everything is namespaced under .vs-* / .vs-page and does not affect other modules.
    ============================================================================= */
@@ -17,22 +15,6 @@
     --vs-navy: var(--pems-navy, var(--pems-color-142033));
 }
 .vs-page { font-size: 13.5px; }
-
-/* ---------- page header ---------- */
-.vs-title { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.01em; margin: 0; color: var(--pems-text); }
-
-/* ---------- panels ---------- */
-.vs-panel { margin-block-end: 0; }
-/* register tables carry 8 resizable columns - side panel only sits beside them on very wide screens */
-
-.vs-panel { background: var(--pems-surface); border: 1px solid var(--vs-border); border-radius: 8px; overflow: hidden; margin-block-end: 16px; }
-
-/* ---------- filter bar ---------- */
-.vs-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 12px 16px; background: var(--pems-surface);
-    border: 1px solid var(--vs-border); border-radius: 8px; margin-block-end: 20px; }
-.vs-filters > div { flex: 0 1 220px; min-width: 150px; }
-.vs-filters label { display: block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--vs-muted); margin-block-end: 3px; }
-.vs-filters .form-select, .vs-filters .form-control { width: 100%; font-size: 13px; border-color: var(--vs-border); border-radius: var(--vs-radius); }
 
 /* ---------- workflow lifecycle tracker (package detail) ---------- */
 .vs-tracker { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-block: 4px; }
@@ -68,35 +50,13 @@
 .vs-page .modal-header { background: var(--vs-head-bg); border-bottom: 1px solid var(--vs-border); }
 .vs-page .modal-footer { background: var(--vs-head-bg); border-top: 1px solid var(--vs-border); }
 
-/* ---------- risk mini-list (side panel) ---------- */
-.vs-list { list-style: none; margin: 0; padding: 0; }
-.vs-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--vs-border); }
-.vs-list li:last-child { border-bottom: 0; }
-
-/* ---------- responsive ---------- */
-@media (max-width: 768px) {
-    .vs-title { font-size: 20px; line-height: 28px; }
-    .vs-filters > div { flex: 1 1 100%; }
-}
-
 /* module sub-navigation: underline links instead of a row of buttons */
 .vs-page a:focus-visible, .vs-page button:focus-visible { outline: 2px solid var(--vs-accent); outline-offset: 2px; }
 
 /* register table: sticky header, compact rows, secondary line under the title */
 .vs-page .table-scroll-area thead th { position: sticky; top: 0; z-index: 2; }
 
-/* document header (detail workspace) */
-.vs-doc-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px 24px; padding-block-end: 12px; margin-block-end: 12px; border-bottom: 1px solid var(--vs-border); }
-
-/* flat sections instead of stacked cards */
-.vs-section { margin-block-end: 20px; }
-
 @media (prefers-reduced-motion: reduce) { .vs-page * { transition: none !important; animation: none !important; } }
-
-/* Dangerous secondary action: outlined red, visually separated from the dominant primary */
-.vs-section > h6 { font-size: 14px; font-weight: 700; }
-.vs-section { margin-block-end: 16px; }
-.vs-page .tab-content > .tab-pane > .vs-section { padding-block-start: 8px; }
 
 /* =====================================================================================================
    PEMS UNIFIED INDUSTRIAL LAYER (global - loaded by _Layout after admin.css for EVERY page)

@@ -209,8 +209,7 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 
 /* --- Cards: کدر، با «لبه‌ی لعاب» نازک در بالا (فیروزه‌ای → زر) و شیب بسیار کم‌رنگ فیروزه‌ای - بدون Blur --- */
 [data-theme="turquoise"] .content-card,
-[data-theme="turquoise"] .kpi-card,
-[data-theme="turquoise"] .vs-panel {
+[data-theme="turquoise"] .kpi-card {
     background:
         linear-gradient(90deg, transparent, rgba(27, 197, 179, .55) 18%, rgba(229, 176, 74, .38) 82%, transparent) top / 100% 1px no-repeat,
         linear-gradient(180deg, rgba(27, 197, 179, .05), transparent 46%),
@@ -246,7 +245,6 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 }
 
 [data-theme="turquoise"] .kpi-label,
-[data-theme="turquoise"] .section-subtitle,
 [data-theme="turquoise"] .pems-breadcrumb,
 [data-theme="turquoise"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 
@@ -259,9 +257,6 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .bg-icon-red    { background: linear-gradient(135deg, #e8675c, #a82f28); }
 [data-theme="turquoise"] .bg-icon-purple { background: linear-gradient(135deg, #8a6fd6, #4a3590); }
 [data-theme="turquoise"] .bg-icon-slate  { background: linear-gradient(135deg, #4f7686, #254452); }
-
-/* --- Typography --- */
-[data-theme="turquoise"] .section-title { color: var(--pems-turquoise-bright); }
 
 /* --- Tables: کدر؛ هدر با خط فیروزه‌ای، ردیف انتخاب‌شده با لبه‌ی فیروزه‌ای در سمت شروع --- */
 [data-theme="turquoise"] .table { background: var(--pems-elev-1); }
@@ -292,7 +287,7 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .form-check-input:focus { border-color: var(--pems-turquoise-bright); box-shadow: 0 0 0 3px rgba(95, 224, 210, .24); }
 
 /* --- Buttons: اقدام اصلی = زر با متن تیره (۶.۵ تا ۱۱.۹:۱)؛ فیروزه‌ای فقط برای اقدام‌های ثانویه/فوکوس.
-   همه‌ی روش‌هایی که پروژه برای «دکمه‌ی اصلی» دارد (btn-pems-solid، btn-primary، vs-btn--primary، دکمه‌ی صفحه‌ی ورود،
+   همه‌ی روش‌هایی که پروژه برای «دکمه‌ی اصلی» دارد (btn-pems-solid، btn-primary، دکمه‌ی صفحه‌ی ورود،
    دکمه‌های اصلی ناحیه‌ی Admin) یک ظاهر می‌گیرند. --- */
 [data-theme="turquoise"] .btn-pems-solid,
 [data-theme="turquoise"] .vs-page .btn-pems-solid,

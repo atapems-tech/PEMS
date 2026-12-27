@@ -33,10 +33,11 @@ public sealed class CheckRowPagerTests
     [Fact]
     public void A_content_card_keeps_content_card_first_then_the_page_css_and_can_be_a_section_or_details()
     {
-        Assert.Equal("<div class=\"content-card mb-3\">x</div>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { Css = "mb-3" }, "pems-content-card", [], "x"));
-        Assert.Equal("<section class=\"content-card\" id=\"p\">x</section>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "section" }, "pems-content-card", [new("id", "p")], "x"));
-        Assert.Equal("<details class=\"content-card\">x</details>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "details" }, "pems-content-card", [], "x"));
-        Assert.Equal("<div class=\"content-card\">x</div>", Run(new PemsContentCardTagHelper(UiTestRenderer.Instance) { As = "script" }, "pems-content-card", [], "x"));
+        static string Card(ContentCardOptions options) => UiTestRenderer.Html<PemsContentCard>(options, "x");
+        Assert.Equal("<div class=\"content-card mb-3\">x</div>", Card(new() { Css = "mb-3" }));
+        Assert.Equal("<section class=\"content-card\" id=\"p\">x</section>", Card(new() { As = "section", Attributes = new Dictionary<string, object> { ["id"] = "p" } }));
+        Assert.Equal("<details class=\"content-card\">x</details>", Card(new() { As = "details" }));
+        Assert.Equal("<div class=\"content-card\">x</div>", Card(new() { As = "script" }));
     }
 
     [Fact]

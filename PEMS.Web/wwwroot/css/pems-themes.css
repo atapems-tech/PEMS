@@ -11,16 +11,16 @@
    ========================================================================================= */
 
 /* --- اقدام اصلی: کهربایی با متن تیره (۶.۷ تا ۹.۹:۱)، یک ظاهر برای همه‌ی خانواده‌های «دکمه‌ی اصلی» پروژه --- */
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid) {
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid) {
     background: linear-gradient(135deg, var(--pems-cta-start), var(--pems-cta-end));
     border: 1px solid rgba(0, 0, 0, .10);
     color: var(--pems-on-accent);
     font-weight: 700;
 }
 
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
     background: linear-gradient(135deg, var(--pems-color-ffcb78), var(--pems-cta-start));
     color: var(--pems-on-accent);
     opacity: 1;
@@ -98,7 +98,7 @@
 }
 
 /* آیکون‌های KPI و پیوند «فعال» منو روی تیره */
-[data-theme="dark"] .kpi-label, [data-theme="dark"] .section-subtitle, [data-theme="dark"] .pems-breadcrumb,
+[data-theme="dark"] .kpi-label, [data-theme="dark"] .pems-breadcrumb,
 [data-theme="dark"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 [data-theme="dark"] .pems-search input::placeholder { color: var(--pems-text-faint); }
 

@@ -332,23 +332,6 @@ body {
     color: var(--pems-text);
 }
 
-.section-head {
-    border-bottom: 1px solid var(--pems-surface-border);
-    padding-bottom: 12px;
-}
-
-.section-title {
-    font-size: 0.95rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: var(--pems-primary);
-}
-
-.section-subtitle {
-    font-size: 0.75rem;
-    color: var(--pems-steel);
-}
-
 .kpi-card {
     background: var(--pems-surface);
     border-radius: 10px;
