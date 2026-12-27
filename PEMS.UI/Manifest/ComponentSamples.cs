@@ -19,18 +19,15 @@ public static class ComponentSamples
         ["form-section"] = """{"options":{"title":{"en":"General","fa":"عمومی"},"fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]}}""",
         ["alert"] = """{"title":{"en":"Could not save","fa":"ذخیره نشد"},"tone":"danger","traceId":"00-abc","copyLabel":{"en":"Copy","fa":"کپی"}}""",
         ["drawer"] = """{"id":"d1","title":{"en":"Filters","fa":"فیلترها"},"closeLabel":{"en":"Close","fa":"بستن"},"side":"end"}""",
-        ["tabs"] = """
-            {"id":"t1","label":{"en":"Sections","fa":"بخش‌ها"},"items":[{"key":"a","label":{"en":"General","fa":"عمومی"},"content":{"en":"First","fa":"اول"}},
-            {"key":"b","label":{"en":"Notes","fa":"یادداشت"}}]}
-            """,
-        ["breadcrumb"] = """
-            {"label":{"en":"Path","fa":"مسیر"},"items":[{"label":{"en":"Home","fa":"خانه"},"href":"/"},
-            {"label":{"en":"Orders","fa":"سفارش‌ها"}}]}
-            """,
-        ["stepper"] = """
-            {"label":{"en":"Stages","fa":"مراحل"},"steps":[{"label":{"en":"Draft","fa":"پیش‌نویس"},"state":"done"},
-            {"label":{"en":"Review","fa":"بررسی"},"state":"current"},{"label":{"en":"Approved","fa":"تأیید"}}]}
-            """,
+        ["tabs"] =
+            """{"id":"t1","label":{"en":"Sections","fa":"بخش‌ها"},"items":[{"key":"a","label":{"en":"General","fa":"عمومی"},"content":{"en":"First","fa":"اول"}},"""
+            + """{"key":"b","label":{"en":"Notes","fa":"یادداشت"}}]}""",
+        ["breadcrumb"] =
+            """{"label":{"en":"Path","fa":"مسیر"},"items":[{"label":{"en":"Home","fa":"خانه"},"href":"/"},"""
+            + """{"label":{"en":"Orders","fa":"سفارش‌ها"}}]}""",
+        ["stepper"] =
+            """{"label":{"en":"Stages","fa":"مراحل"},"steps":[{"label":{"en":"Draft","fa":"پیش‌نویس"},"state":"done"},"""
+            + """{"label":{"en":"Review","fa":"بررسی"},"state":"current"},{"label":{"en":"Approved","fa":"تأیید"}}]}""",
         ["menu"] = """{"label":{"en":"Actions","fa":"عملیات"},"items":[{"label":{"en":"Edit","fa":"ویرایش"},"href":"/x/edit"}]}""",
         ["side-panel-nav"] = """
             {"label":{"en":"Folders","fa":"پوشه‌ها"},"items":[{"label":{"en":"Inbox","fa":"دریافتی"},"href":"/l","count":12,"active":true}]}
@@ -38,9 +35,8 @@ public static class ComponentSamples
         ["card"] = """{"css":"shadow-sm"}""",
         ["script-templates"] = """{"set":"layout"}""",
         ["kpi-tile"] = """{"label":"Open","icon":"bi-tools","iconClass":"bg-icon-green","value":"12"}""",
-        ["image"] = """
-            {"src":"/Files/Image/photo.png","alt":{"en":"Photo","fa":"عکس"},"css":"rounded-circle","size":120,"empty":{"en":"No photo","fa":"بدون عکس"}}
-            """,
+        ["image"] =
+            """{"src":"/Files/Image/photo.png","alt":{"en":"Photo","fa":"عکس"},"css":"rounded-circle","size":120,"empty":{"en":"No photo","fa":"بدون عکس"}}""",
         ["signature-pad"] = """
             {"id":"signature","action":"profile-signature-save","clearLabel":{"en":"Clear","fa":"پاک کردن"},"saveLabel":{"en":"Save","fa":"ذخیره"},
             "emptyText":{"en":"Draw first.","fa":"اول امضا کنید."},"savedText":{"en":"Saved.","fa":"ذخیره شد."},"errorText":{"en":"Not saved.","fa":"ذخیره نشد."},
