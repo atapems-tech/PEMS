@@ -234,6 +234,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).ToList();
+        if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));   // SCRUM-1455
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));   // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);

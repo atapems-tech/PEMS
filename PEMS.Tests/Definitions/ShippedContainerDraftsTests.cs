@@ -56,12 +56,16 @@ public sealed class ShippedPackageWorld
         var kinds = ShippedKinds.Build(registry, new ComponentManifestCatalog(registry));
         var services = new ServiceCollection().AddSingleton(new RecordTypeRegistry(store)).BuildServiceProvider();
         var definitions = new DefinitionService(db, kinds, new DefinitionLimits(), store, null, null,
-            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services)]);
+            [new ScreenFieldsCheck(db), new EntityFlowCheck(), new ModelFlowCutoverCheck(), new ModelFlowKeyedCheck(db, services), .. ModelChecks(store)]);
         var derived = new DerivedDefinitions(store);
         var impact = new DefinitionImpactService(db, kinds, derived);
         var settings = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:ProtectedDefinitions"] = protectedDefinitions }).Build();
         return new Editor(definitions, store, db, impact, derived, new ChangeSetService(services, db, definitions, impact, store, NullLogger<ChangeSetService>.Instance, settings));
     }
+
+    /// <summary>The checks of the program that know the models with a fixed access and the columns two models share (EngineRegistrations.Cutover).</summary>
+    public static IEnumerable<IDefinitionKeyedCheck> ModelChecks(IDefinitionStore store)
+        => [new FixedModelCheck(EntityCatalog.Default(), FixedModels.Shipped), new OwnColumnCheck(EntityCatalog.Default(), store), .. FixedPartCheck.Kinds.Select(kind => new FixedPartCheck(kind, FixedModels.Shipped))];
 
     public static ChangeSetItem Item(string kind, string key)
         => Slug.TryParseKey(kind, key, out var module, out var model, out var slug)

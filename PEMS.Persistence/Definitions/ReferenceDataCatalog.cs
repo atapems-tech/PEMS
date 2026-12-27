@@ -12,11 +12,16 @@ namespace PEMS.Persistence.Definitions;
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
-    private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder)
-        .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, Table: ReferenceTable.Of(l.PayloadJson))).Where(l => l.Table is not null).ToDictionary(l => l.Key, l => l.Table!)));
+    private static readonly Lazy<IReadOnlyList<KeyValuePair<string, ReferenceTable>>> Shipped = new(() => Tables(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, "definitions-system"), Folder)
+        .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
+    private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
 
     /// <summary>SCRUM-1348: the shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
     public static IReadOnlyList<string> ListKeys => Lists.Value;
+
+    /// <summary>The lists that name their table, with it.</summary>
+    private static List<KeyValuePair<string, ReferenceTable>> Tables(IEnumerable<(string Key, string PayloadJson)> lists)
+        => lists.Select(l => (l.Key, Table: ReferenceTable.Of(l.PayloadJson))).Where(l => l.Table is not null).Select(l => KeyValuePair.Create(l.Key, l.Table!)).ToList();
 
     private static List<string> Ordered(Dictionary<string, ReferenceTable> lists)
     {
@@ -25,7 +30,7 @@ public static class ReferenceDataCatalog
         {
             var waiting = lists.Values.Select(t => t.Entity).ToHashSet(StringComparer.Ordinal);
             var ready = lists.Where(l => !l.Value.Needs.Any(waiting.Contains)).Select(l => l.Key).Order(StringComparer.Ordinal).ToList();
-            if (ready.Count == 0) throw new InvalidOperationException("The shipped reference lists name each other in a circle: " + string.Join(", ", lists.Keys));
+            if (ready.Count == 0) throw new InvalidOperationException("The reference lists name each other in a circle: " + string.Join(", ", lists.Keys));
             foreach (var key in ready) lists.Remove(key);
             ordered.AddRange(ready);
         }
@@ -85,11 +90,16 @@ public static class ReferenceDataCatalog
         }
     }
 
-    /// <summary>SCRUM-1250 (N9): every list of the catalog, at the start and after a publish or an undo of reference data.</summary>
+    /// <summary>SCRUM-1250 (N9): every list that names a table, at the start and after a publish or an undo of reference data: the shipped ones and (SCRUM-1455) the ones an administrator added.</summary>
     public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();
-        foreach (var list in ListKeys) problems.AddRange(await ApplyStoredAsync(services, list, ct));
+        var tables = new Dictionary<string, ReferenceTable>(Shipped.Value);
+        if (services.GetService<IDefinitionStore>() is { } store)
+            foreach (var (list, table) in Tables((await EffectiveAsync(services.GetRequiredService<PEMSDbContext>(), await store.ListPublishedAsync(Folder, "core", ct), [], ct)).Select(l => (l.Key, l.PayloadJson)))) tables[list] = table;
+        var lists = ListKeys;
+        try { lists = Ordered(tables); } catch (InvalidOperationException ex) { problems.Add(ex.Message); }
+        foreach (var list in lists) problems.AddRange(await ApplyStoredAsync(services, list, ct));
         return problems;
     }
 
