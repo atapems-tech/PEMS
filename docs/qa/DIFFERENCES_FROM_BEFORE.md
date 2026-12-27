@@ -645,3 +645,12 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NS3 | Improvement | A customer who changed a default of a component (for example the rows on a page) saw it only on pages that left the value out, and most product pages wrote it | Product pages follow the changed default too | Lists, forms and other components with a changed default |
 | NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
 | NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |
+
+## Platform services (SCRUM-1451)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| PL1 | Improvement | Refusals of rights, storage, account recovery and the database update stood in one language only | They are shown in the language of the reader. The reason kept in the authorization log is in the language of the person who was refused | Refusal messages, authorization log |
+| PL2 | Improvement | A new user whose roles could not be saved was undone step by step, and a break in between could leave an employee without an account | Employee, account and roles are saved together or not at all | Users |
+| PL3 | Improvement | Some Persian messages used English words | They are Persian | Storage and emergency access messages |
+| PL4 | Improvement | The largest user export (20,000 rows) was fixed in the program | It is the setting `Users:MaxExportRows`, with the same value | Users, export |
