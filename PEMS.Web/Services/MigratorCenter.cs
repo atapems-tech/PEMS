@@ -114,8 +114,8 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         catch (Exception e)
         {
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, hash[..12]);
-            return await RecordAsync(hash, manifest, actor, backup, false, "The run failed and was stopped: " + e.Message,
-                "اجرا شکست خورد و متوقف شد: " + e.Message);
+            return await RecordAsync(hash, manifest, actor, backup, false,
+                "The run failed and was stopped: " + e.Message, "اجرا شکست خورد و متوقف شد: " + e.Message);
         }
     }
 

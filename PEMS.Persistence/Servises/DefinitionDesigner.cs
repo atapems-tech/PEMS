@@ -21,8 +21,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             {
                 case JsonObject o: o[last!] = value; return null;
                 case JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count: a[i] = value; return null;
-                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.",
-                    $"The pointer '{pointer}' does not point at a place that can be set.");
+                default: return
+                    T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.", $"The pointer '{pointer}' does not point at a place that can be set.");
             }
         });
 
@@ -127,8 +127,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
     {
         var args = ParseJson(string.IsNullOrWhiteSpace(argsJson) ? "{}" : argsJson, out var error);
         if (error != null || args is not JsonObject)
-            return (false, error ?? T("آرگومان‌ها یک شیء JSON از منبع‌های field:name، literal:text یا context:name است.",
-            "The arguments are a JSON object of field:name, literal:text or context:name sources."));
+            return (false, error ??
+                T("آرگومان‌ها یک شیء JSON از منبع‌های field:name، literal:text یا context:name است.", "The arguments are a JSON object of field:name, literal:text or context:name sources."));
         var payload = new JsonObject
         {
             ["kind"] = "handler", ["handler"] = "operation.invoke",
@@ -201,8 +201,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             else
             {
                 var value = ParseJson(valueJson, out var error);
-                if (error != null) return T("مقدار باید JSON باشد: متن در گیومه، عدد، true یا false، یا یک شیء.",
-                    "The value is JSON: text in quotes, a number, true or false, or an object.");
+                if (error != null) return
+                    T("مقدار باید JSON باشد: متن در گیومه، عدد، true یا false، یا یک شیء.", "The value is JSON: text in quotes, a number, true or false, or an object.");
                 values[option.Trim()] = value;
             }
             if (values.Count == 0) instance.Remove(group);
@@ -258,8 +258,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
                 break;
             case DefinitionValueTypes.YesNo:
                 var answer = text.Trim().ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
-                if (answer is null) return Task.FromResult((false, (string?)T($"«{text}» بله یا خیر نیست (true یا false).",
-                    $"'{text}' is not yes or no (true or false).")));
+                if (answer is null) return Task.FromResult((false,
+                    (string?)T($"«{text}» بله یا خیر نیست (true یا false).", $"'{text}' is not yes or no (true or false).")));
                 node = JsonValue.Create(answer.Value);
                 break;
             case DefinitionValueTypes.Empty:
@@ -292,8 +292,8 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             {
                 case JsonObject o: o[last!] = text; return null;
                 case JsonArray a when int.TryParse(last, out var i) && i >= 0 && i < a.Count: a[i] = text; return null;
-                default: return T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.",
-                    $"The pointer '{pointer}' does not point at a place that can be set.");
+                default: return
+                    T($"نشانی «{pointer}» به جایی که بتوان مقدار داد اشاره نمی‌کند.", $"The pointer '{pointer}' does not point at a place that can be set.");
             }
         });
     }

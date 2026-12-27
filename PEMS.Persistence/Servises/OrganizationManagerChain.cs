@@ -23,7 +23,8 @@ public static class OrganizationManagerChain
 
         var emp = await ctx.Employees.AsNoTracking().Where(e => e.EmployeeId == employeeId)
             .Select(e => new { e.FirstName, e.LastName }).FirstOrDefaultAsync(ct);
-        result.Path.Add(T("کارمند: ", "Employee: ") + (emp == null ? "#" + employeeId : (emp.FirstName + " " + emp.LastName).Trim()));
+        const string employeeFa = "کارمند: ";
+        result.Path.Add(T(employeeFa, "Employee: ") + (emp == null ? "#" + employeeId : (emp.FirstName + " " + emp.LastName).Trim()));
 
         var primaries = (await ctx.EmployeeAssignments.AsNoTracking().Where(a => a.EmployeeId == employeeId && a.IsActive && a.IsPrimary).ToListAsync(ct))
             .Where(a => a.IsEffective(now)).ToList();
@@ -48,15 +49,14 @@ public static class OrganizationManagerChain
             if (!parentId.HasValue)
             {
                 if (step == 1) return Fail(result, OrganizationIssueCodes.RootPosition,
-                    T($"«{PName(current)}» بالاترین سمت است و مدیر مستقیم ندارد.",
-                    $"'{PName(current)}' is a root position without a parent; there is no Direct Manager."));
+                    T($"«{PName(current)}» بالاترین سمت است و مدیر مستقیم ندارد.", $"'{PName(current)}' is a root position without a parent; there is no Direct Manager."));
                 result.NoSuperior = true;
                 result.Path.Add(T("مقام بالاتر: ندارد (سمت مدیر مستقیم بالاترین سمت است)", "Superior: none (the direct manager position is the root)"));
                 return result;
             }
             if (parentId.Value == current)
-                return Fail(result, OrganizationIssueCodes.SelfParent, T($"«{PName(current)}» بالاسر خودش ثبت شده است.",
-                $"'{PName(current)}' is its own parent."));
+                return Fail(result, OrganizationIssueCodes.SelfParent,
+                    T($"«{PName(current)}» بالاسر خودش ثبت شده است.", $"'{PName(current)}' is its own parent."));
             if (!visited.Add(parentId.Value))
                 return Fail(result, OrganizationIssueCodes.HierarchyCycle,
                 T("زنجیره‌ی مدیریت به خودش برمی‌گردد.", "The managerial hierarchy loops back on itself."));
@@ -97,7 +97,8 @@ public static class OrganizationManagerChain
             T("دارنده‌ی سمت مدیر خود همین کارمند است.", "The holder of the manager position is the employee themself."));
 
         result.HolderEmployeeIds.AddRange(active.Where(h => h != employeeId));
-        result.Path.Add(T("دارنده‌ی سمت", "Holder"));
+        const string holderFa = "دارنده‌ی سمت";
+        result.Path.Add(T(holderFa, "Holder"));
         return result;
     }
 }

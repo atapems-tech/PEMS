@@ -38,8 +38,7 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
             var errors = ScreenFields.ModuleScreen(screen).ToList();
             if (await ModelAsync(app, Slug.Address(module, slug), ct) is not null)
                 errors.Add(new("", "slug-taken", "Def_Err_UnknownField",
-                    $"The module {module} has a model '{slug}': a module screen and a model both live at /{module}/{slug}, so the screen needs another slug.",
-                        $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی /{module}/{slug} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."));
+                    $"The module {module} has a model '{slug}': a module screen and a model both live at /{module}/{slug}, so the screen needs another slug.", $"ماژول {module} مدل «{slug}» را دارد: صفحه‌ی ماژول و مدل هر دو در نشانی /{module}/{slug} هستند، پس صفحه نام کوتاه دیگری می‌خواهد."));
             return errors;
         }
         var problems = (await ScreenFields.UnknownAsync(screen, Slug.Address(module, model), k => ModelAsync(app, k, ct))).ToList();

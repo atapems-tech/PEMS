@@ -153,8 +153,8 @@ public class NumberingService : INumberingService
             }
         }
 
-        throw new InvalidOperationException(T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.",
-            $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
+        throw new InvalidOperationException(
+            T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.", $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

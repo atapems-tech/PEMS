@@ -74,8 +74,8 @@ public class LocalFileStorageProvider : IFileStorageService
         var rootFull = Path.GetFullPath(_rootPath);
 
         if (!combined.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
-            throw new UnauthorizedAccessException(T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.",
-                "The requested file path is outside the allowed storage area."));
+            throw new UnauthorizedAccessException(
+                T("مسیر فایل درخواستی خارج از محدوده‌ی مجاز ذخیره‌سازی است.", "The requested file path is outside the allowed storage area."));
 
         return combined;
     }

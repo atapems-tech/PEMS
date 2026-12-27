@@ -103,14 +103,14 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         const string prefix = "record-field.";
         var field = cfg.ResponsibilityKey.StartsWith(prefix, StringComparison.Ordinal) ? cfg.ResponsibilityKey[prefix.Length..] : "";
         if (field.Length == 0)
-            return new(ActorResolutionStates.NoEligibleActor, T("کلید مسئولیتِ فیلد رکورد نام فیلدی را نمی‌گوید.",
-            "The record-field responsibility key does not name a field."));
+            return new(ActorResolutionStates.NoEligibleActor,
+                T("کلید مسئولیتِ فیلد رکورد نام فیلدی را نمی‌گوید.", "The record-field responsibility key does not name a field."));
         var userName = req.Context.GetValueOrDefault("record." + field);
         if (string.IsNullOrWhiteSpace(userName))
             return new(ActorResolutionStates.NoEligibleActor, T($"فیلد «{field}» رکورد کاربری را نام نمی‌برد.", $"The record field '{field}' names no user."));
         if (await ctx.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct) is not int emp)
-            return new(ActorResolutionStates.NoEligibleActor, T($"کاربر فیلد «{field}» رکورد به کارمندی وصل نیست.",
-                $"The user named in the record field '{field}' has no employee."));
+            return new(ActorResolutionStates.NoEligibleActor,
+                T($"کاربر فیلد «{field}» رکورد به کارمندی وصل نیست.", $"The user named in the record field '{field}' has no employee."));
         found.Add(emp, "RecordField:" + field);
         return null;
     }
@@ -239,8 +239,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         List<string> roles, CancellationToken ct)
     {
         if (id == req.RequesterEmployeeId)
-            return (ActorResolutionStates.RequesterOnly, T("تفکیک وظایف: درخواست‌دهنده نمی‌تواند روی درخواست خودش اقدام کند.",
-            "Separation of duties: the requester cannot act on their own request."));
+            return (ActorResolutionStates.RequesterOnly,
+                T("تفکیک وظایف: درخواست‌دهنده نمی‌تواند روی درخواست خودش اقدام کند.", "Separation of duties: the requester cannot act on their own request."));
         if (emp is not { IsActive: true }) return (ActorResolutionStates.InactiveActor, T("کارمند غیرفعال است.", "Employee is inactive."));
         if (!inScope(emp)) return (ActorResolutionStates.WrongOrganizationScope,
             T($"بیرون از محدوده‌ی لازم ({cfg.ScopeType}) است.", $"Outside the required {cfg.ScopeType} scope."));
@@ -249,8 +249,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         if (string.IsNullOrWhiteSpace(cfg.RequiredModule) || string.IsNullOrWhiteSpace(cfg.RequiredAction)) return null;
         if (roles.Count == 0) return (ActorResolutionStates.MissingPermission, T("کارمند حساب کاربری یا نقش ندارد.", "Employee has no user account/roles."));
         return await actions.HasActionAsync(roles, cfg.RequiredModule, cfg.RequiredAction) ? null
-            : (ActorResolutionStates.MissingPermission, T($"مجوز {cfg.RequiredModule}.{cfg.RequiredAction} را ندارد.",
-                $"Lacks permission {cfg.RequiredModule}.{cfg.RequiredAction}."));
+            : (ActorResolutionStates.MissingPermission,
+                T($"مجوز {cfg.RequiredModule}.{cfg.RequiredAction} را ندارد.", $"Lacks permission {cfg.RequiredModule}.{cfg.RequiredAction}."));
     }
 
     /// <summary>Who belongs to the scope of the responsibility: by the employee's own department or discipline, else by the model that is the source of

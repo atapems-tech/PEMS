@@ -48,16 +48,16 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
             return (null, null, null, none, none, T("روش باید append، overwrite یا merge باشد.", "The mode is append, overwrite or merge."));
         var registration = catalog?.Get(entity.Trim());
         if (catalog is not null && registration is null)
-            return (null, null, null, none, none, T($"بسته‌ی داده نمی‌تواند در موجودیت «{entity.Trim()}» بنویسد.",
-            $"'{entity.Trim()}' is not an entity a feed may write."));
+            return (null, null, null, none, none,
+                T($"بسته‌ی داده نمی‌تواند در موجودیت «{entity.Trim()}» بنویسد.", $"'{entity.Trim()}' is not an entity a feed may write."));
 
         JsonArray array;
         try { array = FeedRows.Parse(rowsJson); }
         catch (JsonException) { return (null, null, null, none, none, T("ردیف‌ها JSON معتبری نیست.", "The rows are not valid JSON.")); }
         catch (FormatException e) { return (null, null, null, none, none, e.Message); }
         if (array.Count == 0 || array.Any(r => r is not JsonObject))
-            return (null, null, null, none, none, T("ردیف‌ها باید آرایه‌ی JSON از شیءها (نام فیلد به متن) یا CSV با سطر عنوان باشد، دست‌کم یک ردیف.",
-            "The rows are a JSON array of objects (field name to text) or CSV with a header line, at least one row."));
+            return (null, null, null, none, none,
+                T("ردیف‌ها باید آرایه‌ی JSON از شیءها (نام فیلد به متن) یا CSV با سطر عنوان باشد، دست‌کم یک ردیف.", "The rows are a JSON array of objects (field name to text) or CSV with a header line, at least one row."));
 
         var keys = (keyFields ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
         if (keys.Count == 0) keys = [FeedRows.DefaultKey(array)];
@@ -80,7 +80,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
             return null;
         }
         var plan = FeedPlanner.Plan(entity.Trim(), mode, asText, keys, new Dictionary<string, IReadOnlyDictionary<string, string?>>(), Validate);
-        var refused = plan.Rows.Where(r => r.Action == FeedRowAction.Refuse).Select(r => T($"ردیف {r.Row}: {r.Error}", $"row {r.Row}: {r.Error}")).ToList();
+        const string rowFa = "ردیف";
+        var refused = plan.Rows.Where(r => r.Action == FeedRowAction.Refuse).Select(r => T($"{rowFa} {r.Row}: {r.Error}", $"row {r.Row}: {r.Error}")).ToList();
 
         var file = $"data/{entity.Trim()}.json";
         var data = new JsonObject { ["keyFields"] = new JsonArray(keys.Select(k => (JsonNode?)JsonValue.Create(k)).ToArray()), ["rows"] = array };
@@ -117,8 +118,8 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         var keyText = configuration["Migrator:SigningKey"];
         var keyId = configuration["Migrator:SignerKeyId"];
         if (string.IsNullOrWhiteSpace(keyText) || string.IsNullOrWhiteSpace(keyId))
-            return Refuse(T("این نصب کلید امضای سازنده را ندارد؛ بسته‌ها در نصب خود سازنده ساخته می‌شود.",
-            "This installation has no vendor signing key; packages are built on the vendor's own deployment."));
+            return Refuse(
+                T("این نصب کلید امضای سازنده را ندارد؛ بسته‌ها در نصب خود سازنده ساخته می‌شود.", "This installation has no vendor signing key; packages are built on the vendor's own deployment."));
         try
         {
             using var key = ECDsa.Create();
@@ -166,8 +167,8 @@ public static class FeedRows
         var trimmed = (text ?? "").TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
         if (trimmed.StartsWith('[')) return JsonNode.Parse(trimmed) as JsonArray ?? throw new JsonException("not an array");
         var table = Csv(trimmed);
-        if (table.Count < 2) throw new FormatException(T("CSV باید سطر عنوان و دست‌کم یک ردیف داشته باشد.",
-            "The CSV needs a header line and at least one row."));
+        if (table.Count < 2) throw new FormatException(
+            T("CSV باید سطر عنوان و دست‌کم یک ردیف داشته باشد.", "The CSV needs a header line and at least one row."));
         var header = table[0].Select(h => h.Trim()).ToList();
         if (header.Any(h => h.Length == 0) || header.Distinct(StringComparer.Ordinal).Count() != header.Count)
             throw new FormatException(T("سطر عنوان CSV نام فیلد خالی یا تکراری دارد.", "The CSV header has an empty or repeated field name."));
@@ -176,8 +177,8 @@ public static class FeedRows
         {
             if (table[r].Count == 1 && table[r][0].Trim().Length == 0) continue;   // a blank line
             if (table[r].Count != header.Count)
-                throw new FormatException(T($"سطر {r + 1} CSV دارای {table[r].Count} خانه است، ولی سطر عنوان {header.Count} خانه دارد.",
-                $"CSV line {r + 1} has {table[r].Count} cells; the header has {header.Count}."));
+                throw new FormatException(
+                    T($"سطر {r + 1} CSV دارای {table[r].Count} خانه است، ولی سطر عنوان {header.Count} خانه دارد.", $"CSV line {r + 1} has {table[r].Count} cells; the header has {header.Count}."));
             var row = new JsonObject();
             for (var c = 0; c < header.Count; c++) row[header[c]] = table[r][c];
             array.Add(row);

@@ -43,38 +43,7 @@ public static class SystemDefinitionSeeder
         foreach (var member in moved.Carried) log?.LogInformation("Customized definition carried into its new container: {Member}.", member);
         foreach (var member in moved.Left)
             log?.LogWarning("Customized definition not carried, the product's is served: {Member} The customized version stays in the history.", member);
-        // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer
-        // changed them
-        var retiredCustomized = new List<string>();
-        // SCRUM-1315: judged by the old definitions the containers give (as before the move), plus the container rows themselves, which are shipped
-        var shipped = package.Concat(containers.Where(c => c.Kind != DefinitionSections.Model)).ToList();
-        var retired = package.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>()
-            .RetireSupersededAsync(shipped, "system", ct, retiredCustomized);
-        if (retired > 0) log?.LogInformation("System definitions retired, now derived by convention: {Count}.", retired);
-        // SCRUM-1270: a customized definition of a module converted to models is retired too; its version stays in the history, to be carried into the
-        // module's models or screens by hand
-        foreach (var key in retiredCustomized)
-            log?.LogWarning("Customized definition retired, its module now runs on models: {Definition}. Its customized version stays in the history.", key);
-        // SCRUM-1315: the old rows a stored container now holds are archived once (kept, no longer served; nothing is deleted)
-        var archivedCustomized = new List<string>();
-        var archived = containers.Count == 0 ? 0 : await services.GetRequiredService<IDefinitionShipper>().ArchiveHeldAsync("system", ct, archivedCustomized);
-        if (archived > 0) log?.LogInformation("Old definition rows archived, now served from their model, flow, screen or module: {Count}.", archived);
-        foreach (var key in archivedCustomized)
-            log?.LogWarning("Customized definition archived, its container now serves it: {Definition}. Its customized version stays in the history.", key);
-        // SCRUM-1318 follow-up: the containers an earlier version shipped and this one does not (the shared screens of core) are archived once other
-        // containers serve all they hold
-        var keptUnshipped = new List<string>();
-        var unshipped = await services.GetRequiredService<IDefinitionShipper>().ArchiveUnshippedAsync(containers, ct, keptUnshipped);
-        if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
-        foreach (var key in keptUnshipped)
-            log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, or it still serves a definition): {Definition}.", key);
-        // SCRUM-1250: the screens a shipped screen says it replaces (head "replaces") are archived, so the old address falls to the route table instead of
-        // running a screen whose parts are gone
-        var replacedCustomized = new List<string>();
-        var replaced = await services.GetRequiredService<IDefinitionShipper>().ArchiveReplacedAsync(containers, ct, replacedCustomized);
-        if (replaced > 0) log?.LogInformation("Replaced screens archived, their address is answered by the route table: {Count}.", replaced);
-        foreach (var key in replacedCustomized)
-            log?.LogWarning("Customized definition archived, a shipped screen replaces it: {Definition}. Its customized version stays in the history.", key);
+        await ArchiveOldAsync(services.GetRequiredService<IDefinitionShipper>(), package, containers, log, ct);
         services.GetService<ModuleSwitch>()?.Changed();   // SCRUM-1030: the module definitions may have changed; the appliers that follow read the switch again
         // SCRUM-1250 (N5, X2): what a stored row holds that nothing reads is told once per install, never a refusal to run
         if (log is not null && services.GetService<PEMS.Persistence.Context.PEMSDbContext>() is { } db)
@@ -89,6 +58,43 @@ public static class SystemDefinitionSeeder
             }
         }
         return result;
+    }
+
+    /// <summary>Takes the rows this version no longer serves out of service; nothing is deleted, and what a customer changed is told.</summary>
+    private static async Task ArchiveOldAsync(IDefinitionShipper shipper, IReadOnlyList<ShippedDefinition> package, IReadOnlyList<ShippedDefinition> containers,
+        ILogger? log, CancellationToken ct)
+    {
+        // SCRUM-1236: System rows the package no longer ships and the engine now derives (a conventional record action) are retired, unless a customer
+        // changed them
+        var retiredCustomized = new List<string>();
+        // SCRUM-1315: judged by the old definitions the containers give (as before the move), plus the container rows themselves, which are shipped
+        var shipped = package.Concat(containers.Where(c => c.Kind != DefinitionSections.Model)).ToList();
+        var retired = package.Count == 0 ? 0 : await shipper.RetireSupersededAsync(shipped, "system", ct, retiredCustomized);
+        if (retired > 0) log?.LogInformation("System definitions retired, now derived by convention: {Count}.", retired);
+        // SCRUM-1270: a customized definition of a module converted to models is retired too; its version stays in the history, to be carried into the
+        // module's models or screens by hand
+        foreach (var key in retiredCustomized)
+            log?.LogWarning("Customized definition retired, its module now runs on models: {Definition}. Its customized version stays in the history.", key);
+        // SCRUM-1315: the old rows a stored container now holds are archived once (kept, no longer served; nothing is deleted)
+        var archivedCustomized = new List<string>();
+        var archived = containers.Count == 0 ? 0 : await shipper.ArchiveHeldAsync("system", ct, archivedCustomized);
+        if (archived > 0) log?.LogInformation("Old definition rows archived, now served from their model, flow, screen or module: {Count}.", archived);
+        foreach (var key in archivedCustomized)
+            log?.LogWarning("Customized definition archived, its container now serves it: {Definition}. Its customized version stays in the history.", key);
+        // SCRUM-1318 follow-up: the containers an earlier version shipped and this one does not (the shared screens of core) are archived once other
+        // containers serve all they hold
+        var keptUnshipped = new List<string>();
+        var unshipped = await shipper.ArchiveUnshippedAsync(containers, ct, keptUnshipped);
+        if (unshipped > 0) log?.LogInformation("Containers no longer shipped archived, other containers serve their definitions: {Count}.", unshipped);
+        foreach (var key in keptUnshipped)
+            log?.LogInformation("Container no longer shipped, kept published (customized, an open draft, or it still serves a definition): {Definition}.", key);
+        // SCRUM-1250: the screens a shipped screen says it replaces (head "replaces") are archived, so the old address falls to the route table instead of
+        // running a screen whose parts are gone
+        var replacedCustomized = new List<string>();
+        var replaced = await shipper.ArchiveReplacedAsync(containers, ct, replacedCustomized);
+        if (replaced > 0) log?.LogInformation("Replaced screens archived, their address is answered by the route table: {Count}.", replaced);
+        foreach (var key in replacedCustomized)
+            log?.LogWarning("Customized definition archived, a shipped screen replaces it: {Definition}. Its customized version stays in the history.", key);
     }
 
     /// <summary>SCRUM-1359: what a run shipped, in a few words, for the start report (<see cref="PEMS.Persistence.Initialization.StartReport"/>).

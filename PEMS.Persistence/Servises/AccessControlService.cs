@@ -136,8 +136,7 @@ public class AccessControlService : IAccessControlService
 
         if (scopeMatch == null)
             return AccessDecision.Deny(AccessDecisionReason.DeniedByScope,
-                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.",
-                    $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
+                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.", $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
 
         // طبق بخش ۱۰ سند (Separation of Duties): آیا همین کاربر قبلاً یک Action متعارض را روی
         // همین دقیقاً رکورد انجام داده؟ فقط وقتی ResourceId مشخص باشد قابل‌بررسی است
@@ -164,12 +163,13 @@ public class AccessControlService : IAccessControlService
 
                 if (priorAllow)
                     return AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
-                        T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record may not also do \"{permission.Name}\" on it."));
+                        T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده ", $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record ")
+                        + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
             }
         }
 
-        return AccessDecision.Allow(scopeMatch.RoleName, T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})",
-            $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
+        return AccessDecision.Allow(scopeMatch.RoleName,
+            T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})", $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
             scopeMatch.ScopeType, scopeMatch.ScopeValue);
     }
 

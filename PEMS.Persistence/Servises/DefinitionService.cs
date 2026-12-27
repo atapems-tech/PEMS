@@ -130,11 +130,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var key = (c.Key ?? "").Trim();
         if (!Known(kind)) errors.Add(UnknownKind("/kind", kind));
         if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key))
-            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list).",
-            "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
+            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
         if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey))
-            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -.",
-            "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
+            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -.", "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
         CheckTexts(c.TitleJson, c.DescriptionJson, errors);
         var canonical = Canonicalize(c.PayloadJson, out var payloadError);
         if (payloadError != null) errors.Add(payloadError with { Pointer = "/payload" });
@@ -171,11 +169,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private static void CheckTexts(string titleJson, string? descriptionJson, List<DefinitionFieldError> errors)
     {
         if (!IsJsonValue(titleJson))
-            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.",
-            "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
         if (descriptionJson != null && !IsJsonValue(descriptionJson))
-            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson", "The description must be a string or a language map.",
-            "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
+            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson", "The description must be a string or a language map.", "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
     }
 
     public async Task<VersionOutcome> CreateDraftAsync(int id, int? fromVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)

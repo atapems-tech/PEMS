@@ -260,8 +260,8 @@ public sealed class UserAdminPageService(
                 try { await recoveryEvents.CompleteSuccessAsync(attempt); }
                 catch (InvalidOperationException)
                 {
-                    passwordError = T("رمز عوض شد اما ثبت رویداد یا بستن نشست‌ها ناموفق بود.",
-                        "The password was changed but recording or session revocation failed.");
+                    passwordError =
+                        T("رمز عوض شد اما ثبت رویداد یا بستن نشست‌ها ناموفق بود.", "The password was changed but recording or session revocation failed.");
                 }
             }
         }
