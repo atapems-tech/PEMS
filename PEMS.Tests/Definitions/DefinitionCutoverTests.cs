@@ -100,7 +100,9 @@ public sealed class DefinitionCutoverTests
             Assert.False(d.IsCustomized);
             Assert.Equal(DefinitionStatus.Published, d.Versions.Single().Status);
         });
-        foreach (var item in items)
+        // a container without a head is served as the definitions it holds
+        foreach (var item in items.SelectMany(i => JsonNode.Parse(i.PayloadJson) is JsonObject payload && DefinitionSections.IsSectioned(i.Kind, payload)
+            ? DefinitionSections.Expand(i.Kind, i.Key, payload).Definitions.Select(d => (d.Kind, d.Key, i.AppKey)) : [(i.Kind, i.Key, i.AppKey)]).Distinct())
         {
             var read = await store.GetPublishedAsync(item.Kind, item.Key, item.AppKey);
             Assert.NotNull(read);

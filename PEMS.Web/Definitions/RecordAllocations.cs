@@ -84,7 +84,7 @@ public static partial class RecordAllocations
     /// <summary>The text <paramref name="key"/> of the effect (its <c>texts</c>, else the engine's), with the placeholders filled.</summary>
     public static TranslatableText Text(JsonObject effect, string key, IReadOnlyDictionary<string, string?> fill)
     {
-        var standard = EngineText("allocation." + key);
+        var standard = EngineText($"allocation.{key}");
         var (en, fa) = (DefaultTexts.In(standard, "en"), DefaultTexts.In(standard, "fa"));
         if (effect["texts"]?[key] is JsonObject own)
         {

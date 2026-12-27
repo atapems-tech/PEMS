@@ -122,8 +122,8 @@ public static partial class EngineRegistrations
     {
         // the daily reminders that record types declare (reminders input)
         services.Configure<PEMS.Web.Definitions.RecordReminderOptions>(configuration.GetSection("RecordReminders"));
-        services.AddHostedService<PEMS.Web.Definitions.BrokenExpressionLog>();
         services.AddHostedService<PEMS.Web.Definitions.RecordReminderBackgroundService>();
+        services.AddHostedService<PEMS.Web.Definitions.BrokenExpressionLog>();   // the expressions of definitions that fail, to the log
         services.AddHostedService<PEMS.Web.Definitions.RecordTimedReminderBackgroundService>();   // the reminders with a time of their own
         // the knowledge-base entries of the models with an index input are made here, after the write, never inside it
         services.AddSingleton<PEMS.Web.Definitions.RecordIndexQueue>();

@@ -15,6 +15,9 @@ public static partial class LostParts
     // the steps that name each value they read; any other handler reads the posted values its own way, so nothing is said of its form
     private static readonly string[] Naming = ["record.", "values.", "action.", "workflow.", "person.", "rows.", "notification.", "phase.", "access."];
 
+    // of those, the actions of an import: they read the rows and the status the user chose by themselves
+    private const string Import = "record.import.";
+
     // read without being named: the comment of a step, the file of an import, the version and the key of the record
     private static readonly string[] Always = ["comment", "file", "rowVersion", "id"];
 
@@ -98,7 +101,7 @@ public static partial class LostParts
             foreach (var step in Steps(root))
             {
                 var (handler, given) = (Str(step[Handler])!, step["parameters"] as JsonObject);
-                if (!Naming.Any(n => handler.StartsWith(n, StringComparison.Ordinal))) return null;
+                if (handler.StartsWith(Import, StringComparison.Ordinal) || !Naming.Any(n => handler.StartsWith(n, StringComparison.Ordinal))) return null;
                 if (handler is "record.save" or "record.create" or "record.update" && given?["fields"] is null && given?["map"] is null) return null;
                 if (handler == Run && step["values"] is null && Str(given?["action"]) is { } next) asked.Enqueue(next);   // it is given every value
             }

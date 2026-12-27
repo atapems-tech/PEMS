@@ -74,7 +74,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         if (texts is not JsonObject map) { errors.WrongType(at, "texts maps the key of an engine text to { en, fa }."); return; }
         foreach (var (key, value) in map)
         {
-            if (value is not JsonObject text || text.Any(t => t.Key is not ("en" or "fa") || t.Value is not null && Str(t.Value) is null))
+            if (value is not JsonObject text || text.Any(t => !DefaultTexts.Languages.Contains(t.Key) || t.Value is not null && Str(t.Value) is null))
             {
                 errors.WrongType($"{at}/{key}", "An engine text is { en, fa }.");
                 continue;

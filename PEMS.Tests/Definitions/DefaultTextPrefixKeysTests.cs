@@ -46,6 +46,10 @@ public sealed class DefaultTextPrefixKeysTests
     }
 
     [Fact]
+    public void Every_refusal_of_an_allocation_has_a_text()
+        => AllIn("allocation.", ["short", "ambiguous", "noBalance", "insufficient", "negative", "notLine", "nothing", "orphan"]);
+
+    [Fact]
     public void Every_constraint_code_has_a_text()
         => AllIn(ValidationMessages.Prefix, typeof(PEMS.Application.Validation.ConstraintCodes).GetFields().Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!));

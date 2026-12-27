@@ -42,6 +42,18 @@ public static partial class SharedPieces
         _ => [],
     };
 
+    /// <summary>Takes away the expressions of the object's <c>let</c> that nothing in it names any more.</summary>
+    public static void DropUnusedNames(JsonObject node)
+    {
+        if (node[Let] is not JsonObject named) return;
+        var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var (name, expression) in named.Reverse().ToList())   // a later name may use an earlier one
+            if (asked.Contains(name)) asked.UnionWith(LetName().Matches(Str(expression) ?? "").Select(m => m.Groups[1].Value));
+            else named.Remove(name);
+        if (named.Count == 0) node.Remove(Let);
+    }
+
     private static bool IsUse(JsonNode? node) => node is JsonObject o && Str(o[Use]) is not null;
 
     private static bool IsRepeat(JsonNode? node) => node is JsonObject { Count: 2 } o && o[Each] is JsonArray && o[Part] is JsonObject;

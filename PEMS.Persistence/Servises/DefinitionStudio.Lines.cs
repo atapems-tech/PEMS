@@ -128,20 +128,21 @@ public sealed partial class DefinitionStudio
     private static readonly string[] Conventional = ["-create", "-edit", "-update"];
 
     /// <summary>
-    /// A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own, or only
-    /// takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).
+    /// A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler, a shared save or a named
+    /// action of its own, or only takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).
     /// </summary>
     private static bool SavesWhatItShows(JsonObject way, string action)
-        => way[FormSteps.Step] is null && (way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null
+        => way[FormSteps.Step] is null && (way["save"] is JsonObject save
+            ? save["steps"] is null && save["handler"] is null && save[SharedPieces.Use] is null
             : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal)));
 
-    /// <summary>The ways a form saves, each with its action (its own name when it gives none, as <see cref="ModelSections"/> writes it): its modes, else
-    /// the form itself.</summary>
+    /// <summary>The ways a form saves, each with its action (that of the form, or its own name, when it gives none, as
+    /// <see cref="ModelSections"/> writes it): its modes, else the form itself.</summary>
     private static IEnumerable<(JsonObject Block, string Action)> Ways(JsonObject owner, string key)
     {
         var ways = new[] { "create", "edit" }.Where(mode => owner[mode] is JsonObject)
             .Select(mode => (Block: (JsonObject)owner[mode]!, Name: $"{key}-{mode}")).ToList();
-        return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? way.Name));
+        return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? Str(owner["actionKey"]) ?? way.Name));
     }
 
     /// <summary>SCRUM-1429: the lists of fields (<c>writes</c>) of the steps of a way that write a record of the model itself.</summary>

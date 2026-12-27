@@ -87,7 +87,8 @@ public sealed class SetPublishFollowTests
         }, CancellationToken.None);
         Assert.False(refused!.Ok);
         var thrown = await Sets(r, told).InTransactionAsync(8, User, (_, _, changed) => throw new InvalidOperationException("broken"), CancellationToken.None);
-        Assert.Contains("broken", thrown!.Message.En);
+        Assert.Contains("Nothing was changed", thrown!.Message.En);   // the cause is in the log, not on the screen
+        Assert.DoesNotContain("broken", thrown.Message.En);
         Assert.Empty(told.Calls);
     }
 

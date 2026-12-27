@@ -74,27 +74,32 @@ public static partial class DefinitionSections
             }
             if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject member)
                 return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
-            member["payload"] = flat.DeepClone();
+            member["payload"] = KeptShort.Of(member["payload"], JsonNode.Parse(held.PayloadJson), flat);
             return null;
         }
         if (!IsContainerKind(containerKind) || payload[containerKind] is not JsonObject head || !Heads.TryGetValue(held.Kind, out var rows))
             return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
         var origin = head["origin"] as JsonObject;
+        var before = JsonNode.Parse(held.PayloadJson) as JsonObject ?? [];
         if (rows is null)
         {
-            foreach (var name in head.Select(p => p.Key).Where(n => !HeadOwn.Contains(n)).ToList()) head.Remove(name);
+            var written = head.Where(p => !HeadOwn.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+            foreach (var name in written.Keys) head.Remove(name);
             foreach (var (name, value) in flat)
-                if (!HeadOwn.Contains(name)) head[name] = value?.DeepClone();
+                if (!HeadOwn.Contains(name)) head[name] = KeptShort.Of(written.GetValueOrDefault(name), before[name], value);
         }
         else
         {
             if (flat.Select(p => p.Key).FirstOrDefault(n => !rows.ContainsKey(n)) is { } unknown)
                 return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
             var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
+            WriteOutPieces(payload, rows, before, flat);
             foreach (var place in rows.GroupBy(r => r.Value))
             {
                 var (section, property) = place.Key;
                 var name = place.Select(r => r.Key).FirstOrDefault(flat.ContainsKey);
+                if (name is not null && property is not null && payload[section] is JsonObject written && !written.ContainsKey(property)
+                    && JsonNode.DeepEquals(before[name], flat[name])) continue;   // the section says it in its short form
                 if (name is null)
                 {
                     // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
@@ -104,7 +109,12 @@ public static partial class DefinitionSections
                     continue;
                 }
                 var value = flat[name]?.DeepClone();
-                if (section == "fields" && containerKind == Model) StandardTexts.TakeOut(value, payload[section]);
+                if (section == "fields" && containerKind == Model)
+                {
+                    value = KeptShort.Of(payload[section], before[name], value);
+                    StandardTexts.TakeOut(value, payload[section]);
+                }
+                else value = KeptShort.Of(property is null ? payload[section] : (payload[section] as JsonObject)?[property], before[name], value);
                 if (property is null) payload[section] = value;
                 else
                 {
@@ -121,6 +131,20 @@ public static partial class DefinitionSections
                 .ToArray());
         }
         return null;
+    }
+
+    /// <summary>A section that is one shared piece and is edited no longer is that piece: it is written out, property by property, before the edit goes
+    /// in.</summary>
+    private static void WriteOutPieces(JsonObject payload, IReadOnlyDictionary<string, (string Section, string? Property)> rows, JsonObject before,
+        JsonObject flat)
+    {
+        foreach (var section in rows.Where(r => r.Value.Property is not null).GroupBy(r => r.Value.Section, StringComparer.Ordinal))
+        {
+            if (payload[section.Key] is not JsonObject written || !written.ContainsKey(SharedPieces.Use)) continue;
+            if (section.All(r => JsonNode.DeepEquals(before[r.Key], flat[r.Key]))) continue;
+            payload[section.Key] = new JsonObject(section.Where(r => before[r.Key] is not null).DistinctBy(r => r.Value.Property)
+                .Select(r => KeyValuePair.Create(r.Value.Property!, before[r.Key]?.DeepClone())));
+        }
     }
 
     /// <summary>

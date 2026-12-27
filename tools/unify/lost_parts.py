@@ -49,7 +49,7 @@ def read(form: dict, actions: dict[str, dict]) -> set[str] | None:
         for step in steps(actions[key]):
             given = step.get("parameters") or {}
             unnamed = step["handler"] in ("record.save", "record.create", "record.update") and not {"fields", "map"} & {*given}
-            if unnamed or not step["handler"].startswith(NAMING):
+            if unnamed or step["handler"].startswith("record.import.") or not step["handler"].startswith(NAMING):
                 return None
             if step["handler"] == "action.run" and "values" not in step and isinstance(given.get("action"), str):
                 asked.append(given["action"])
