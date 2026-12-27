@@ -6,7 +6,10 @@
    empty text. Styles: pems-ui.css (pems-file-preview*). *@
 @if (string.IsNullOrWhiteSpace(Src))
 {
-    <div class="pems-file-preview pems-file-preview--empty" id="@Id">@Locale.Text(EmptyText)</div>
+    @if (Locale.Text(EmptyText) is { Length: > 0 } empty)
+    {
+        <div class="pems-file-preview pems-file-preview--empty" id="@Id">@empty</div>
+    }
 }
 else
 {

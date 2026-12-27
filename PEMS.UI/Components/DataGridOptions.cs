@@ -255,6 +255,8 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>SCRUM-1249: <c>bottom</c> pins a minimal persistent bulk action bar at the bottom of the grid (matching reference cartable);
     /// null/<c>top</c> keeps baseline.</summary>
     public string? BulkPosition { get; init; }
+    /// <summary>SCRUM-1249: whether the top toolbar (search, filter, columns, density) is shown; defaults to <c>true</c>.</summary>
+    public bool ShowToolbar { get; init; } = true;
 }
 
 /// <summary>

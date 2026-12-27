@@ -238,7 +238,7 @@
           { "key": "delete", "url": "/f/eng-doc-delete-attachment?attachmentId={id}&documentId={{params.id}}", "method": null }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "files", "title": null },
+        "args": { "id": "files", "title": null, "showToolbar": false },
         "rows": {
           "permission": "EngineeringDocuments.View",
           "parameters": {
