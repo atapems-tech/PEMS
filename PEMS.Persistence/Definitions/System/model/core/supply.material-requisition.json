@@ -624,20 +624,7 @@
             },
             { "id": "items", "component": "def:mr-items", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "quotations", "component": "def:mr-details-quotations", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            {
-              "id": "letters",
-              "table": "/d/mr-letters?f.id={{params.id|url}}",
-              "title": { "en": "Related correspondence", "fa": "مکاتبات مرتبط" },
-              "columns": [
-                { "key": "type", "width": 100 },
-                { "key": "number", "width": 150, "header": { "en": "Letter no", "fa": "شماره نامه" } },
-                { "field": "subject", "width": 320 },
-                { "key": "date", "width": 110, "type": "date" },
-                { "key": "status", "width": 110 },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/letter-details?id={id}" }] }
-              ],
-              "idField": null
-            }
+            { "id": "letters", "component": "def:mr-letters", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
         "reads": {

@@ -256,18 +256,7 @@
             },
             { "id": "work-orders", "component": "def:asset-work-orders", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "inspections", "component": "def:asset-inspections", "inputs": { "asked": "?f.id={{params.id|url}}" } },
-            {
-              "id": "failures",
-              "table": "/d/asset-failures?f.id={{params.id|url}}",
-              "title": { "en": "Failures", "fa": "خرابی‌ها" },
-              "columns": [
-                { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
-                { "field": "failureMode", "width": 200 },
-                { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 200 },
-                { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "sortable": false, "filterable": false }
-              ],
-              "idField": null
-            }
+            { "id": "failures", "component": "def:asset-failures", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
         "reads": {
