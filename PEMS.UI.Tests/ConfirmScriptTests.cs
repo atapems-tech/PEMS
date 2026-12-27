@@ -18,7 +18,7 @@ public sealed class ConfirmScriptTests
         var html = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");
         var scripts = Regex.Matches(html, @"_content/PEMS\.UI/(pems-[\w-]+\.js)").Select(m => m.Groups[1].Value).ToList();
         Assert.Single(scripts, "pems-dialog.js");
-        Assert.Equal("pems-dom.js", scripts[0]);   // every other script takes its helpers when it runs
+        Assert.Equal("pems-dom.js", scripts.First(name => name != "pems-sidebar.js"));   // every other script takes its helpers when it runs; the sidebar needs none
         foreach (var name in new[] { "title", "ok", "cancel" }) Assert.Contains($"data-pems-confirm-{name}=\"@Localizer[\"Confirm_", html);
     }
 
