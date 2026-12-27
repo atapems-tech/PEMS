@@ -86,12 +86,15 @@ public sealed class ModelFieldLines
         _ => throw new FormatException($"A line is a name or an object with '{name}'."),
     };
 
-    /// <summary>A line that says where its choices come from leaves out the list its field of the model gives; a multiSelect that searches keeps it, for the
-    /// names of what is chosen.</summary>
+    private static readonly HashSet<string> Choosing = new(["select", "radio", "multiSelect"], StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>A line that says where its choices come from, or that offers none (a number, a file), leaves out the list its field of the model gives; a
+    /// multiSelect that searches keeps it, for the names of what is chosen.</summary>
     private static JsonObject OwnChoices(JsonObject line, JsonObject written)
     {
-        var own = written["options"] is not null || written["optionsSource"] is not null
-            || (written["searchSource"] is not null && !string.Equals(Word(line["kind"]), "multiSelect", StringComparison.OrdinalIgnoreCase));
+        var kind = Word(line["kind"]) ?? "";
+        var own = written["options"] is not null || written["optionsSource"] is not null || !Choosing.Contains(kind)
+            || (written["searchSource"] is not null && !string.Equals(kind, "multiSelect", StringComparison.OrdinalIgnoreCase));
         if (own && !written.ContainsKey("optionsFrom")) line.Remove("optionsFrom");
         return line;
     }
