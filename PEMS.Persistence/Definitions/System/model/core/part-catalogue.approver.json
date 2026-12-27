@@ -108,7 +108,7 @@
           "handler": "record.delete",
           "deactivate": true
         },
-        "fields": [{ "name": "id", "label": { "en": "Assignment id", "fa": "شناسه‌ی انتساب" }, "kind": "number", "required": true, "hidden": true }],
+        "fields": ["id"],
         "columns": 1
       }
     }

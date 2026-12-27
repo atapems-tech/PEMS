@@ -236,7 +236,7 @@
           "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." },
           "redirect": "/p/qc-itp-details?id={id}"
         },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "fields": [{ "use": "quality.record-id" }],
         "columns": 1
       }
     },

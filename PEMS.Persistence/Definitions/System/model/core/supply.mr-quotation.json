@@ -177,7 +177,7 @@
           ]
         },
         "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "use": "supply.mr-id" },
           { "name": "mrqId", "kind": "number", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "required": true },
           { "field": "technical", "required": true, "maxLength": null },
           { "field": "commercial", "required": true, "maxLength": null },
@@ -196,7 +196,7 @@
           "defaults": { "quotation-status": "Sent" }
         },
         "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "use": "supply.mr-id" },
           { "field": "mrq-number" },
           { "field": "vendor-name", "label": { "en": "Vendor", "fa": "فروشنده" } },
           { "field": "inquiry-date", "kind": "date" },

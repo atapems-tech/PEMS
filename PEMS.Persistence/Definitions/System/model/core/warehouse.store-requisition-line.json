@@ -106,7 +106,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "use": "warehouse.line-id" },
           { "name": "quantity", "kind": "number", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
@@ -116,7 +116,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "use": "warehouse.line-id" },
           { "field": "approved-quantity", "name": "approved", "required": true }
         ]
       },

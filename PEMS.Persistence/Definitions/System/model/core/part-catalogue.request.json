@@ -1519,7 +1519,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
+          { "use": "part-catalogue.request-id" },
           {
             "name": "action",
             "label": { "en": "Decision", "fa": "تصمیم" },
@@ -1575,7 +1575,7 @@
           "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." },
           "redirect": "/p/pc-request-details?id={id}"
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true }]
+        "fields": [{ "use": "part-catalogue.request-id" }]
       }
     },
     "detail": {

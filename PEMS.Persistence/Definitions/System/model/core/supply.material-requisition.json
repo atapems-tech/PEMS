@@ -529,7 +529,7 @@
           ]
         },
         "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "use": "supply.mr-id" },
           {
             "name": "status",
             "kind": "select",

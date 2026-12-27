@@ -233,7 +233,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "use": "warehouse.irn-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -266,7 +266,7 @@
           "redirect": "/p/irn-details?id={id}"
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "use": "warehouse.irn-id" },
           {
             "name": "mode",
             "kind": "select",
@@ -310,7 +310,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
+          { "use": "warehouse.irn-id" },
           {
             "name": "lines",
             "kind": "textArea",

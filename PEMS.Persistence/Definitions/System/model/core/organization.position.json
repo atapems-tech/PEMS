@@ -596,7 +596,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "name": "positionId", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "required": true },
-          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "use": "organization.team-id" },
           "title",
           { "field": "sort-order", "required": true },
           { "field": "description", "span": 2 }

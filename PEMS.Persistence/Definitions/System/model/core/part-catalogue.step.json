@@ -108,12 +108,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Step id", "fa": "شناسه‌ی گام" }, "required": true, "hidden": true },
-          { "field": "step-order", "name": "order" },
-          { "name": "isActive", "kind": "checkbox" },
-          { "field": "condition-key", "maxLength": 100 }
-        ]
+        "fields": ["id", { "field": "step-order", "name": "order" }, { "name": "isActive", "kind": "checkbox" }, { "field": "condition-key", "maxLength": 100 }]
       }
     }
   }

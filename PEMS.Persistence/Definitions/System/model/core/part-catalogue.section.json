@@ -74,11 +74,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Section", "fa": "بخش" }, "required": true, "hidden": true },
-          { "field": "requires-spare-parts-review" },
-          { "name": "isActive", "kind": "checkbox" }
-        ]
+        "fields": ["id", { "field": "requires-spare-parts-review" }, { "name": "isActive", "kind": "checkbox" }]
       }
     }
   }

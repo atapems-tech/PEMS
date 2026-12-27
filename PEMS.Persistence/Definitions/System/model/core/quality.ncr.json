@@ -339,7 +339,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true },
+          { "use": "quality.record-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -356,7 +356,7 @@
         "warnOnLeave": true,
         "step": "close",
         "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." }, "redirect": "/p/qc-ncr-details?id={id}" },
-        "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
+        "fields": [{ "use": "quality.record-id" }],
         "columns": 1
       },
       "qc-ncr-disposition": {
@@ -378,7 +378,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true },
+          { "use": "quality.record-id" },
           { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },
           { "field": "corrective-action", "kind": "textArea", "span": null },

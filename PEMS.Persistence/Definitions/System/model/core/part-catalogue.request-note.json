@@ -96,7 +96,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
+          { "use": "part-catalogue.request-id" },
           {
             "field": "text",
             "label": { "en": "Note", "fa": "یادداشت" },
