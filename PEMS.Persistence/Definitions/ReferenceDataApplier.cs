@@ -83,14 +83,7 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
 
         var rows = ReferenceDataKind.Rows(payloadJson);
         var names = rows.SelectMany(r => r.Values.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
-        var props = names.ToDictionary(n => n, n => typeof(T).GetProperty(n, Flags) ?? throw new InvalidOperationException($"'{n}' is not a property of {typeof(T).Name} (list '{binding.ListKey}')."), StringComparer.Ordinal);
-        var natural = binding.MatchBy is { Count: > 0 };   // SCRUM-1147
-        if (natural == binding.KeyProperty is not null) throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, not both or neither.");
-        var keyProp = natural ? null : typeof(T).GetProperty(binding.KeyProperty!, Flags) ?? throw new InvalidOperationException($"{binding.KeyProperty} is not a property of {typeof(T).Name}.");
-        var matchBy = natural ? binding.MatchBy!.Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase)) ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList() : new List<string>();
-        var activeProp = binding.ActiveProperty is null ? null : typeof(T).GetProperty(binding.ActiveProperty, Flags) ?? throw new InvalidOperationException($"{binding.ActiveProperty} is not a property of {typeof(T).Name}.");
-
-        var table = new ListTable<T>(binding, props, keyProp, matchBy);
+        var table = ListTable<T>.Of(binding, names);
         var (shippedRaw, unresolved, skipped) = await ResolveAsync(rows, names, binding.ListKey, binding.Lookups ?? [], ct);
         if (binding.AddOnly)
         {
@@ -101,69 +94,68 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         }
 
         // the shipped values in the form the table stores them, so a comparison never fails on "1" against "1.0"
-        var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner, names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), props[n].PropertyType), StringComparer.Ordinal))).ToList();
+        var shipped = shippedRaw.Select(r => new ShippedRow(r.Key, r.Owner, names.ToDictionary(n => n, n => Canonical(r.Values.GetValueOrDefault(n), table.Props[n].PropertyType), StringComparer.Ordinal))).ToList();
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == binding.ListKey).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
 
         var entities = await EntitiesByRowAsync(shipped, table, ct);
         // SCRUM-1147: a row the product wrote or adopted whose table row is gone or renamed is the customer's decision: it is neither inserted again nor planned
-        if (natural) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
+        if (!table.HasKey) shipped = shipped.Where(r => entities.ContainsKey(r.Key) || !states.ContainsKey(r.Key)).ToList();
 
-        var stored = Stored(entities, names, props, activeProp, states);
+        var plan = ReferenceDataSync.Plan(shipped, Stored(entities, names, table, states)).Where(s => !skipped.Contains(s.Key));   // an unresolved row is left as it is, not retired
+        var result = CarryOut(plan, shipped.ToDictionary(r => r.Key, StringComparer.Ordinal), entities, table, states);
+        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
+        return result with { Unresolved = unresolved };
+    }
 
+    /// <summary>Carries the plan out on the tracked rows; the caller saves.</summary>
+    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities, ListTable<T> table,
+        Dictionary<string, ReferenceDataRowState> states) where T : class, new()
+    {
         int inserted = 0, updated = 0, adopted = 0, retired = 0, unchanged = 0;
         var upstream = new List<string>();
-        var byKey = shipped.ToDictionary(r => r.Key, StringComparer.Ordinal);
-        foreach (var step in ReferenceDataSync.Plan(shipped, stored))
+        foreach (var step in plan)
         {
-            if (skipped.Contains(step.Key)) continue;   // SCRUM-1192: an unresolved row is left as it is (not retired)
             switch (step.Action)
             {
                 case RowAction.Insert:
-                {
-                    var row = byKey[step.Key];
-                    var entity = new T();
-                    keyProp?.SetValue(entity, step.Key);
-                    Write(entity, row, props);
-                    binding.OnCreate?.Invoke(entity);
+                    var entity = table.New(shipped[step.Key]);
+                    table.Binding.OnCreate?.Invoke(entity);
                     db.Set<T>().Add(entity);
-                    Remember(db, states, binding.ListKey, row);
+                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
                     inserted++;
                     break;
-                }
                 case RowAction.Update:
-                {
-                    var row = byKey[step.Key];
-                    Write(entities[step.Key], row, props);
-                    Remember(db, states, binding.ListKey, row);
+                    Write(entities[step.Key], shipped[step.Key], table.Props);
+                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
                     updated++;
                     break;
-                }
+                case RowAction.Unchanged when states.ContainsKey(step.Key):
+                    unchanged++;
+                    break;
                 case RowAction.Unchanged:
-                    if (!states.ContainsKey(step.Key)) { Remember(db, states, binding.ListKey, byKey[step.Key]); adopted++; }
-                    else unchanged++;
+                    Remember(db, states, table.Binding.ListKey, shipped[step.Key]);
+                    adopted++;
                     break;
                 case RowAction.UpstreamChanged:
                     upstream.Add($"{step.Key}: {string.Join(", ", step.ChangedFields)}");
                     break;
                 case RowAction.Retire:
-                    activeProp?.SetValue(entities[step.Key], false);
+                    table.Active?.SetValue(entities[step.Key], false);
                     retired++;
                     break;
             }
         }
-
-        if (db.ChangeTracker.HasChanges()) await db.SaveChangesAsync(ct);
-        return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged, Unresolved = unresolved };
+        return new ReferenceDataApplyResult(inserted, updated, adopted, retired, upstream) { Unchanged = unchanged };
     }
 
     /// <summary>The rows of the table as the plan compares them: each value as text, with the owner and the hash the last run kept.</summary>
-    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, Dictionary<string, PropertyInfo> props, PropertyInfo? activeProp, Dictionary<string, ReferenceDataRowState> states) where T : class
+    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table, Dictionary<string, ReferenceDataRowState> states) where T : class, new()
     {
         return entities.Select(kv =>
         {
             states.TryGetValue(kv.Key, out var state);
-            var values = names.ToDictionary(n => n, n => Format(props[n].GetValue(kv.Value)), StringComparer.Ordinal);
-            var active = activeProp is null || activeProp.GetValue(kv.Value) is not bool b || b;
+            var values = names.ToDictionary(n => n, n => Format(table.Props[n].GetValue(kv.Value)), StringComparer.Ordinal);
+            var active = table.Active is null || table.Active.GetValue(kv.Value) is not bool b || b;
             return new StoredRow(kv.Key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
     }
@@ -257,7 +249,20 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         private readonly PropertyInfo? _aliases = binding.Aliases is null ? null : PropertyOf<T>(binding.Aliases);
 
         public ReferenceListBinding<T> Binding => binding;
+        public Dictionary<string, PropertyInfo> Props => props;
+        public PropertyInfo? Active { get; } = binding.ActiveProperty is null ? null : PropertyOf<T>(binding.ActiveProperty);
         public bool HasKey => keyProp is not null;
+
+        /// <summary>The table of a binding whose list has the values <paramref name="names"/>; a name the entity does not have stops the install.</summary>
+        public static ListTable<T> Of(ReferenceListBinding<T> binding, List<string> names)
+        {
+            var natural = binding.MatchBy is { Count: > 0 };
+            if (natural == binding.KeyProperty is not null)
+                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, not both or neither.");
+            var matchBy = (binding.MatchBy ?? []).Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList();
+            return new(binding, names.ToDictionary(n => n, n => PropertyOf<T>(n), StringComparer.Ordinal), natural ? null : PropertyOf<T>(binding.KeyProperty!), matchBy);
+        }
 
         public T New(ShippedRow row)
         {

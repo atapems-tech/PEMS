@@ -143,13 +143,9 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         { Bad("", $"The path must be {kind}/{appKey}/{key}.json."); return []; }
         // SCRUM-1313: a container is checked per definition it gives (below); any other file as before
         var sectioned = DefinitionSections.IsContainerKind(kind) && root["payload"] is JsonObject sections && DefinitionSections.IsSectioned(kind, sections);
-        IDefinitionKind? handler = null;
-        if (!sectioned)
-        {
-            if (DefinitionSections.IsContainerKind(kind) && Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes) { Bad("", $"The file is larger than {_limits.MaxPayloadBytes} bytes."); return []; }
-            if (_ownership.OwnerOf(kind) != DefinitionOwner.Files) { Bad("/kind", $"\"{kind}\" is owned by {_ownership.OwnerOf(kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind)."); return []; }
-            if (!_kinds.TryGetValue(kind, out handler)) { Bad("/kind", $"\"{kind}\" is not a registered definition kind."); return []; }
-        }
+        if (!sectioned && DefinitionSections.IsContainerKind(kind) && Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes) { Bad("", $"The file is larger than {_limits.MaxPayloadBytes} bytes."); return []; }
+        var handler = sectioned ? null : KindFor(kind, "/kind", Bad);
+        if (!sectioned && handler is null) return [];
         if (root["title"] is not JsonObject) Bad("/title", "title is required as a text in fa and en ({ \"fa\": ..., \"en\": ... }).");   // SCRUM-1003: never a one-language string
         if (root["payload"] is not JsonObject payload) { Bad("/payload", "payload must be an object."); return []; }
         foreach (var unknown in root.Select(p => p.Key).Where(n => n is not ("kind" or "key" or "appKey" or "version" or "title" or "payload" or "description" or "$schema")))
@@ -158,29 +154,42 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         CheckTexts(root, "", Bad);
         var description = root["description"]?.ToJsonString();
 
-        // SCRUM-1313: a sectioned container gives the old definitions it holds and its own flat payload; each is checked as a file of its old kind would be
         if (sectioned)
         {
             if (kind == DefinitionSections.Module) modules.Add(key, payload);
-            var container = DefinitionSections.Expand(kind, key, payload);
-            foreach (var e in container.Problems) Bad("/payload" + e.Pointer, e.Message);
-            var given = new List<(PublishedDefinition, string?)>();
-            foreach (var held in container.Definitions)
-            {
-                var at = "/payload" + held.Pointer;
-                if (_ownership.OwnerOf(held.Kind) != DefinitionOwner.Files) { Bad(at, $"\"{held.Kind}\" is owned by {_ownership.OwnerOf(held.Kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind)."); continue; }
-                if (!_kinds.TryGetValue(held.Kind, out var heldKind)) { Bad(at, $"\"{held.Kind}\" is not a registered definition kind."); continue; }
-                if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes) { Bad(at, $"The payload is larger than {_limits.MaxPayloadBytes} bytes."); continue; }
-                foreach (var e in heldKind.Validate(held.PayloadJson, _limits)) Bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
-                var (title, about) = held.TextsIn(root["title"]?.ToJsonString(), description);
-                given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? appKey, held.Version ?? version, held.PayloadJson, Hash(held.PayloadJson), title), about));
-            }
-            return given;
+            return Held(new PublishedDefinition(kind, key, appKey, version, "", "", root["title"]?.ToJsonString()), payload, description, Bad);
         }
 
         var payloadJson = payload.ToJsonString();
         foreach (var e in handler!.Validate(payloadJson, _limits)) Bad("/payload" + e.Pointer, e.Message);
         return [(new PublishedDefinition(kind, key, appKey, version, payloadJson, Hash(payloadJson), root["title"]?.ToJsonString()), description)];
+    }
+
+    /// <summary>The check of a kind the files own; null, with the problem told, for any other.</summary>
+    private IDefinitionKind? KindFor(string kind, string at, Action<string, string> bad)
+    {
+        if (_ownership.OwnerOf(kind) != DefinitionOwner.Files) bad(at, $"\"{kind}\" is owned by {_ownership.OwnerOf(kind).ToString().ToLowerInvariant()}, not by the files (one owner per kind).");
+        else if (_kinds.TryGetValue(kind, out var handler)) return handler;
+        else bad(at, $"\"{kind}\" is not a registered definition kind.");
+        return null;
+    }
+
+    /// <summary>The definitions a sectioned container holds and its own flat payload; each is checked as a file of its own kind would be.</summary>
+    private List<(PublishedDefinition, string?)> Held(PublishedDefinition file, JsonObject payload, string? description, Action<string, string> bad)
+    {
+        var container = DefinitionSections.Expand(file.Kind, file.Key, payload);
+        foreach (var e in container.Problems) bad("/payload" + e.Pointer, e.Message);
+        var given = new List<(PublishedDefinition, string?)>();
+        foreach (var held in container.Definitions)
+        {
+            var at = "/payload" + held.Pointer;
+            if (KindFor(held.Kind, at, bad) is not { } handler) continue;
+            if (Encoding.UTF8.GetByteCount(held.PayloadJson) > _limits.MaxPayloadBytes) { bad(at, $"The payload is larger than {_limits.MaxPayloadBytes} bytes."); continue; }
+            foreach (var e in handler.Validate(held.PayloadJson, _limits)) bad("/payload" + held.At(e.Pointer), $"{held.Kind} '{held.Key}': {e.Message}");
+            var (title, about) = held.TextsIn(file.TitleJson, description);
+            given.Add((new PublishedDefinition(held.Kind, held.Key, held.AppKey ?? file.AppKey, held.Version ?? file.VersionNumber, held.PayloadJson, Hash(held.PayloadJson), title), about));
+        }
+        return given;
     }
 
     private static string Hash(string payloadJson) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();

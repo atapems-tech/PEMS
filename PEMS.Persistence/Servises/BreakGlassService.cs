@@ -71,57 +71,28 @@ public class BreakGlassService : IBreakGlassService
         var window = GetWindow();
 
         // مسیر: فایل درخواست باز => فایل؛ وگرنه توکن فروشنده (اگر روشن و معتبر)
-        string method;
-        VendorTokenPayload? token = null;
-        if (window.IsOpen) method = RecoveryMethods.BreakGlass;
-        else if (!string.IsNullOrWhiteSpace(vendorToken) && window.VendorTokenAccepted) method = RecoveryMethods.VendorToken;
-        else
-        {
-            await _events.RecordFailureAsync(Attempt(RecoveryMethods.BreakGlass, targetUserId, target, ipAddress), RecoveryFailureReasons.WindowClosed, ct);
-            return new BreakGlassResetResult { Status = BreakGlassResetStatus.WindowClosed };
-        }
-
+        var byToken = !window.IsOpen && !string.IsNullOrWhiteSpace(vendorToken) && window.VendorTokenAccepted;
+        var method = byToken ? RecoveryMethods.VendorToken : RecoveryMethods.BreakGlass;
         var attempt = Attempt(method, targetUserId, target, ipAddress);
-
-        if (method == RecoveryMethods.VendorToken)
+        async Task<BreakGlassResetResult> Refused(string reason, BreakGlassResetStatus status, string? userName = null)
         {
-            var status = VendorRecoveryTokenRules.Validate(vendorToken, _options, Now(), out token);
-            var alreadyUsed = status == VendorTokenStatus.Valid && File.Exists(UsedMarkerPath(token!.Jti));
-            if (status != VendorTokenStatus.Valid || alreadyUsed)
-            {
-                _log.LogWarning("Vendor recovery token rejected: {Status}", alreadyUsed ? "AlreadyUsed" : status.ToString());
-                await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.TokenInvalid, ct);
-                return new BreakGlassResetResult { Status = BreakGlassResetStatus.TokenInvalid };
-            }
+            await _events.RecordFailureAsync(attempt, reason, ct);
+            return new BreakGlassResetResult { Status = status, TargetUserName = userName };
         }
 
-        if (target == null || !target.IsActive)
-        {
-            await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.UnknownTarget, ct);
-            return new BreakGlassResetResult { Status = BreakGlassResetStatus.TargetNotFound };
-        }
-
-        if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
-        {
-            await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.TargetNotAdmin, ct);
-            return new BreakGlassResetResult { Status = BreakGlassResetStatus.TargetNotAdmin, TargetUserName = target.UserName };
-        }
+        if (!window.IsOpen && !byToken) return await Refused(RecoveryFailureReasons.WindowClosed, BreakGlassResetStatus.WindowClosed);
+        VendorTokenPayload? token = null;
+        if (byToken && !IsUnusedToken(vendorToken, out token)) return await Refused(RecoveryFailureReasons.TokenInvalid, BreakGlassResetStatus.TokenInvalid);
+        if (target is not { IsActive: true }) return await Refused(RecoveryFailureReasons.UnknownTarget, BreakGlassResetStatus.TargetNotFound);
+        if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin)) return await Refused(RecoveryFailureReasons.TargetNotAdmin, BreakGlassResetStatus.TargetNotAdmin, target.UserName);
 
         // یک بار مصرف: پیش از تغییر رمز علامت مصرف گذاشته می‌شود تا دو درخواست هم‌زمان هر دو موفق نشوند
-        if (!ConsumeOnce(method, token))
-        {
-            await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.WindowClosed, ct);
-            return new BreakGlassResetResult { Status = BreakGlassResetStatus.WindowClosed };
-        }
+        if (!ConsumeOnce(method, token)) return await Refused(RecoveryFailureReasons.WindowClosed, BreakGlassResetStatus.WindowClosed);
 
         var temporaryPassword = AdminAccountRules.GenerateTemporaryPassword();
         var resetToken = await _users.GeneratePasswordResetTokenAsync(target);
         var reset = await _users.ResetPasswordAsync(target, resetToken, temporaryPassword);
-        if (!reset.Succeeded)
-        {
-            await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.PasswordRejected, ct);
-            return new BreakGlassResetResult { Status = BreakGlassResetStatus.PasswordRejected, TargetUserName = target.UserName };
-        }
+        if (!reset.Succeeded) return await Refused(RecoveryFailureReasons.PasswordRejected, BreakGlassResetStatus.PasswordRejected, target.UserName);
 
         try
         {
@@ -143,6 +114,16 @@ public class BreakGlassService : IBreakGlassService
             ExpiresAtUtc = target.TemporaryPasswordExpiresAt,
             TargetUserName = target.UserName
         };
+    }
+
+    /// <summary>Whether the vendor token is valid and was not used on this server before.</summary>
+    private bool IsUnusedToken(string? vendorToken, out VendorTokenPayload? token)
+    {
+        var status = VendorRecoveryTokenRules.Validate(vendorToken, _options, Now(), out token);
+        var alreadyUsed = status == VendorTokenStatus.Valid && File.Exists(UsedMarkerPath(token!.Jti));
+        if (status == VendorTokenStatus.Valid && !alreadyUsed) return true;
+        _log.LogWarning("Vendor recovery token rejected: {Status}", alreadyUsed ? "AlreadyUsed" : status.ToString());
+        return false;
     }
 
     public async Task RecordBlockedNetworkAsync(string? ipAddress, CancellationToken ct = default)

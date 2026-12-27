@@ -67,46 +67,14 @@ public class NavigationMenuService : INavigationMenuService
         {
             if (!existing.TryGetValue(d.Key, out var row))
             {
-                _ctx.NavigationMenuItems.Add(new NavigationMenuItem
-                {
-                    Key = d.Key, ParentKey = d.ParentKey, Kind = d.Kind, SortOrder = d.SortOrder, TitleKey = d.TitleKey, Icon = d.Icon,
-                    VisibilityRule = d.VisibilityRule, Area = d.Area, Controller = d.Controller, Action = d.Action, ExternalPath = d.ExternalPath,
-                    OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
-                    ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
-                    TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // SCRUM-590: the titles a menu definition ships; an administrator's later change is never overwritten
-                    IsActive = !d.HiddenByDefault, IsSystem = true
-                });
+                _ctx.NavigationMenuItems.Add(NewItem(d));
                 changed++;
                 continue;
             }
 
             if (!row.IsSystem) continue;   // کلید سفارشی هم‌نام هرگز تصاحب نمی‌شود
 
-            // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
-            // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the sidebar of a new one; never IsActive
-            var dirty = false;
-            void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
-            Set(row.Kind, d.Kind, v => row.Kind = v);
-            Set(row.TitleKey, d.TitleKey, v => row.TitleKey = v);
-            Set(row.VisibilityRule, d.VisibilityRule, v => row.VisibilityRule = v);
-            Set(row.Area, d.Area, v => row.Area = v);
-            Set(row.Controller, d.Controller, v => row.Controller = v);
-            Set(row.Action, d.Action, v => row.Action = v);
-            Set(row.ExternalPath, d.ExternalPath, v => row.ExternalPath = v);
-            Set(row.OpenInNewTab, d.OpenInNewTab, v => row.OpenInNewTab = v);
-            Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
-            Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
-            Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
-            if (row.ModifiedDate is null)
-            {
-                if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
-                Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
-                Set(row.Icon, d.Icon, v => row.Icon = v);
-            }
-            // SCRUM-1387: a title an administrator left empty is the definition's
-            if (row.ModifiedDate is null || row.TitleEn is null) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
-            if (row.ModifiedDate is null || row.TitleFa is null) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
-            if (dirty) changed++;   // no ModifiedDate: the sync is not an administrator
+            if (TakeShipped(row, d, ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
         // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
@@ -117,9 +85,49 @@ public class NavigationMenuService : INavigationMenuService
         {
             await _ctx.SaveChangesAsync(ct);
             _cache.Remove(CacheKey);
-        _hydration?.Clear();
+            _hydration?.Clear();
         }
         return changed;
+    }
+
+    private static NavigationMenuItem NewItem(NavigationMenuItemDefinition d) => new()
+    {
+        Key = d.Key, ParentKey = d.ParentKey, Kind = d.Kind, SortOrder = d.SortOrder, TitleKey = d.TitleKey, Icon = d.Icon,
+        VisibilityRule = d.VisibilityRule, Area = d.Area, Controller = d.Controller, Action = d.Action, ExternalPath = d.ExternalPath,
+        OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
+        ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
+        TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // the titles a menu definition ships; an administrator's later change is never overwritten
+        IsActive = !d.HiddenByDefault, IsSystem = true
+    };
+
+    /// <summary>Gives a system row what the product ships for it and answers whether anything changed; <paramref name="ordered"/> names the parents whose order an administrator chose.</summary>
+    private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, HashSet<string> ordered)
+    {
+        // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
+        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the sidebar of a new one; never IsActive
+        var dirty = false;
+        void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
+        Set(row.Kind, d.Kind, v => row.Kind = v);
+        Set(row.TitleKey, d.TitleKey, v => row.TitleKey = v);
+        Set(row.VisibilityRule, d.VisibilityRule, v => row.VisibilityRule = v);
+        Set(row.Area, d.Area, v => row.Area = v);
+        Set(row.Controller, d.Controller, v => row.Controller = v);
+        Set(row.Action, d.Action, v => row.Action = v);
+        Set(row.ExternalPath, d.ExternalPath, v => row.ExternalPath = v);
+        Set(row.OpenInNewTab, d.OpenInNewTab, v => row.OpenInNewTab = v);
+        Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
+        Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
+        Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
+        if (row.ModifiedDate is null)
+        {
+            if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
+            Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
+            Set(row.Icon, d.Icon, v => row.Icon = v);
+        }
+        // SCRUM-1387: a title an administrator left empty is the definition's
+        if (row.ModifiedDate is null || row.TitleEn is null) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
+        if (row.ModifiedDate is null || row.TitleFa is null) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
+        return dirty;
     }
 
     public async Task<NavigationMenuResult> UpdateAsync(NavigationMenuItemEditInput input, CancellationToken ct = default)

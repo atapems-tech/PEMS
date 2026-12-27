@@ -29,12 +29,6 @@ public partial class PEMSDbContext
             ((IDbContextOptionsBuilderInfrastructure)optionsBuilder).AddOrUpdateExtension(relational.WithMigrationsAssembly(MigrationsAssemblyName));
     }
 
-    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
-    // پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود Persistence، تا وابستگی اضافه به
-    // پکیج‌های ASP.NET Core در این لایه اضافه نشود).
-    public int? CurrentUserId { get; set; }
-    public string? CurrentUserName { get; set; }
-
     public DbSet<AuditLog> AuditLogs { get; set; }
     public DbSet<DatabaseUpdateRun> DatabaseUpdateRuns { get; set; }
     public DbSet<LicenseSealRecord> LicenseSeals { get; set; }
@@ -387,30 +381,6 @@ public partial class PEMSDbContext
 
     /// <summary>Replaced password hashes for the password-history rule (SCRUM-412); hashes only.</summary>
     public DbSet<PasswordHistoryEntry> PasswordHistory { get; set; }
-
-    public override int SaveChanges()
-    {
-        var pending = BeforeSave();
-        var result = base.SaveChanges();
-        if (pending.Count > 0)
-        {
-            FinalizeAuditEntries(pending);
-            base.SaveChanges();
-        }
-        return result;
-    }
-
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        var pending = BeforeSave();
-        var result = await base.SaveChangesAsync(cancellationToken);
-        if (pending.Count > 0)
-        {
-            FinalizeAuditEntries(pending);
-            await base.SaveChangesAsync(cancellationToken);
-        }
-        return result;
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

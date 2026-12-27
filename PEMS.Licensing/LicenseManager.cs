@@ -141,21 +141,37 @@ public sealed class LicenseManager
         finally { _gate.Release(); }
     }
 
-    /// <summary>Verifies and activates an uploaded .pemslic or .pemslic.zip (design 6 upload pipeline, V5).</summary>
-    public async Task<ApplyOutcome> ApplyLicenceAsync(byte[] data, CancellationToken ct = default)
+    /// <summary>The licence texts of an uploaded file or archive, or why it is refused.</summary>
+    private static (List<string>? Texts, ApplyOutcome? Refused) TextsOf(byte[] data)
     {
-        List<string> texts;
         if (LicenceArchive.LooksLikeZip(data))
         {
             var extracted = LicenceArchive.Extract(data);
-            if (!extracted.Ok) return new ApplyOutcome(false, extracted.Failure, extracted.Detail, null);
-            texts = extracted.Value!;
+            return extracted.Ok ? (extracted.Value!, null) : (null, new ApplyOutcome(false, extracted.Failure, extracted.Detail, null));
         }
-        else
+        return data.Length > FileFormats.MaxLicenceBytes ? (null, new ApplyOutcome(false, LicenseFailure.TooLarge, null, null)) : ([System.Text.Encoding.UTF8.GetString(data)], null);
+    }
+
+    /// <summary>The valid licence with the highest issue number; without one, why the first text was refused.</summary>
+    private static (VerifiedLicence? Chosen, string? Text, LicenseFailure Failure, string? Detail) Newest(List<string> texts, Func<string, LicenseResult<VerifiedLicence>> verify)
+    {
+        var (failure, detail) = (LicenseFailure.None, (string?)null);
+        VerifiedLicence? chosen = null;
+        string? chosenText = null;
+        foreach (var text in texts)
         {
-            if (data.Length > FileFormats.MaxLicenceBytes) return new ApplyOutcome(false, LicenseFailure.TooLarge, null, null);
-            texts = new List<string> { System.Text.Encoding.UTF8.GetString(data) };
+            var r = verify(text);
+            if (!r.Ok) { if (failure == LicenseFailure.None) (failure, detail) = (r.Failure, r.Detail); }
+            else if (chosen is null || r.Value!.Payload.IssueSeq > chosen.Payload.IssueSeq) (chosen, chosenText) = (r.Value, text);
         }
+        return (chosen, chosenText, failure, detail);
+    }
+
+    /// <summary>Verifies and activates an uploaded .pemslic or .pemslic.zip (design 6 upload pipeline, V5).</summary>
+    public async Task<ApplyOutcome> ApplyLicenceAsync(byte[] data, CancellationToken ct = default)
+    {
+        var (texts, refused) = TextsOf(data);
+        if (texts is null) return refused!;
 
         await _gate.WaitAsync(ct);
         try
@@ -173,17 +189,8 @@ public sealed class LicenseManager
             var newestEvent = (await _seal.LastEventAsync(ct))?.Utc;
             var clock = ClockGuard.Evaluate(_seal.UtcNow, record.LastSeenUtc, newestEvent, _settings.ClockTolerance);
 
-            LicenseFailure firstFailure = LicenseFailure.None;
-            string? firstDetail = null;
-            VerifiedLicence? chosen = null;
-            string? chosenText = null;
-            foreach (var text in texts)
-            {
-                var r = LicenseVerifier.VerifyForUpload(text, ctx, record.PendingRequests, current, clock.EffectiveNow);
-                if (!r.Ok) { if (firstFailure == LicenseFailure.None) { firstFailure = r.Failure; firstDetail = r.Detail; } continue; }
-                if (chosen is null || r.Value!.Payload.IssueSeq > chosen.Payload.IssueSeq) { chosen = r.Value; chosenText = text; }
-            }
-            if (chosen is null) return new ApplyOutcome(false, firstFailure, firstDetail, null);
+            var (chosen, chosenText, failure, detail) = Newest(texts, text => LicenseVerifier.VerifyForUpload(text, ctx, record.PendingRequests, current, clock.EffectiveNow));
+            if (chosen is null) return new ApplyOutcome(false, failure, detail, null);
 
             var answered = record.PendingRequests.First(p => p.Nonce == chosen.Payload.RequestNonce);
             var clears = answered.RequestType is RequestTypes.Restore or RequestTypes.Transfer or RequestTypes.Activation or RequestTypes.Refresh or RequestTypes.Renewal;

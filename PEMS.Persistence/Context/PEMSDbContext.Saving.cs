@@ -9,6 +9,36 @@ namespace PEMS.Persistence.Context;
 /// <summary>What every save does besides the rows of its caller: append-only records stay as they are, who and when is stamped, and each changed row gets a row in the audit log.</summary>
 public partial class PEMSDbContext
 {
+    // این دو مقدار توسط یک Middleware ساده در PEMS.Web ابتدای هر Request از روی کاربر لاگین‌شده
+    // پر می‌شوند (نه از طریق IHttpContextAccessor داخل خود Persistence، تا وابستگی اضافه به
+    // پکیج‌های ASP.NET Core در این لایه اضافه نشود).
+    public int? CurrentUserId { get; set; }
+    public string? CurrentUserName { get; set; }
+
+    public override int SaveChanges()
+    {
+        var pending = BeforeSave();
+        var result = base.SaveChanges();
+        if (pending.Count > 0)
+        {
+            FinalizeAuditEntries(pending);
+            base.SaveChanges();
+        }
+        return result;
+    }
+
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        var pending = BeforeSave();
+        var result = await base.SaveChangesAsync(cancellationToken);
+        if (pending.Count > 0)
+        {
+            FinalizeAuditEntries(pending);
+            await base.SaveChangesAsync(cancellationToken);
+        }
+        return result;
+    }
+
     // SCRUM-1250: public, the record engine (RecordAudit) leaves out the same properties in its audit rows
     public static readonly IReadOnlySet<string> NeverAuditedProperties = new HashSet<string>(StringComparer.Ordinal) { "SecurityStamp", "ConcurrencyStamp", "RowVersion", "PayloadJson" };
     private static readonly HashSet<string> SecuritySensitiveEntities = new(StringComparer.Ordinal) { "ApplicationUser", "IdentityUserRole`1", "RoleAssignment", "RolePermissionGrant", "ApplicationRole" };

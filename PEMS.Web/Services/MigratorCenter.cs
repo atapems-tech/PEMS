@@ -80,29 +80,10 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         string? backup = null;
         try
         {
-            string en, fa;
-            switch (plan.Action)
-            {
-                case PackageAction.Import:   // SCRUM-1272: a definitions package has no other step
-                    en = fa = "";
-                    break;
-                case PackageAction.Feed:
-                case PackageAction.Refeed:
-                {
-                    var fed = await feeds.ApplyAsync(manifest, files, ["SystemAdmin"]);
-                    if (!fed.Ok) return await RecordAsync(hash, manifest, actor, null, false, fed.Error ?? fed.Summary);
-                    en = fa = (plan.Action == PackageAction.Refeed ? "Refeed: " : "") + fed.Summary;
-                    break;
-                }
-                default:    // install and update: the schema first (the update service takes the backup and stops when it fails)
-                {
-                    var applied = await updates.ApplyAsync("Admin", actor);
-                    backup = applied.BackupFile;
-                    if (!applied.Succeeded) return await RecordAsync(hash, manifest, actor, backup, false, applied.Message);
-                    en = fa = applied.Message;
-                    break;
-                }
-            }
+            var first = await ApplyPlanAsync(plan.Action, manifest, files, actor);
+            backup = first.Backup;
+            if (!first.Ok) return await RecordAsync(hash, manifest, actor, backup, false, first.Summary);
+            string en = first.Summary, fa = first.Summary;
             if (read.Definitions.Count > 0)
             {
                 // SCRUM-1272: the definitions of any package become drafts in the runner's open change set (before, they were shipped and published at once); the check and the admin publish follow
@@ -124,6 +105,22 @@ public sealed class MigratorCenter(PEMSDbContext db, ILogger<MigratorCenter> log
         {
             log.LogError(e, "Migrator run by {Actor} of package {Hash} failed", actor, hash[..12]);
             return await RecordAsync(hash, manifest, actor, backup, false, "The run failed and was stopped: " + e.Message, "اجرا شکست خورد و متوقف شد: " + e.Message);
+        }
+    }
+
+    /// <summary>What a package does before its definitions: nothing, its data, or the schema.</summary>
+    private async Task<(bool Ok, string Summary, string? Backup)> ApplyPlanAsync(PackageAction action, PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, string actor)
+    {
+        switch (action)
+        {
+            case PackageAction.Import:
+                return (true, "", null);
+            case PackageAction.Feed or PackageAction.Refeed:
+                var fed = await feeds.ApplyAsync(manifest, files, ["SystemAdmin"]);
+                return fed.Ok ? (true, (action == PackageAction.Refeed ? "Refeed: " : "") + fed.Summary, null) : (false, fed.Error ?? fed.Summary, null);
+            default:   // install and update: the update service takes the backup and stops when it fails
+                var applied = await updates.ApplyAsync("Admin", actor);
+                return (applied.Succeeded, applied.Message, applied.BackupFile);
         }
     }
 

@@ -197,18 +197,19 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         result.Succeeded = run.Succeeded;
         result.BackupFile = run.BackupFile;
         result.MigrationsApplied = run.MigrationsApplied;
-        result.Message = (run.Succeeded, install) switch
-        {
-            (true, true) => T($"پایگاه داده نصب شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database installed ({run.MigrationsApplied} migrations applied)."),
-            (true, false) => T($"پایگاه داده به‌روز شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database updated ({run.MigrationsApplied} migration(s) applied)."),
-            (_, true) => T($"نصب پایگاه داده ناموفق بود: {run.Error}", $"Database install failed: {run.Error}"),
-            _ => T($"به‌روزرسانی پایگاه داده ناموفق بود: {run.Error}", $"Database update failed: {run.Error}")
-        };
-        if (run.BackupFile is not null) result.Message += T(" نسخه‌ی پشتیبان پیش از به‌روزرسانی: ", " Pre-update backup: ") + run.BackupFile;
+        result.Message = OutcomeOf(run, install);
         await RecordRunAsync(run, ct);
         result.StateAfter = (await GetStatusAsync(ct)).State;
         return result;
     }
+
+    private static string OutcomeOf(DatabaseUpdateRun run, bool install) => (run.Succeeded, install) switch
+    {
+        (true, true) => T($"پایگاه داده نصب شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database installed ({run.MigrationsApplied} migrations applied)."),
+        (true, false) => T($"پایگاه داده به‌روز شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database updated ({run.MigrationsApplied} migration(s) applied)."),
+        (_, true) => T($"نصب پایگاه داده ناموفق بود: {run.Error}", $"Database install failed: {run.Error}"),
+        _ => T($"به‌روزرسانی پایگاه داده ناموفق بود: {run.Error}", $"Database update failed: {run.Error}")
+    } + (run.BackupFile is null ? "" : T(" نسخه‌ی پشتیبان پیش از به‌روزرسانی: ", " Pre-update backup: ") + run.BackupFile);
 
     /// <summary>Takes the backup of an update and notes its file in <paramref name="run"/>; returns why it failed, null when it is there.</summary>
     private async Task<string?> BackupFailureAsync(DatabaseUpdateRun run, CancellationToken ct)

@@ -86,26 +86,14 @@ public class NotificationService : INotificationService
         pageSize = DataGridPageSize.Normalize(pageSize);
 
         var total = await query.CountAsync();
-        var items = await query
+        var items = await query.AsNoTracking()
             .OrderByDescending(x => x.CreatedDate)
             .ThenByDescending(x => x.NotificationId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(x => new NotificationDto
-            {
-                NotificationId = x.NotificationId,
-                Title = x.Title,
-                Message = x.Message,
-                LinkUrl = x.LinkUrl,
-                RelatedType = x.RelatedType,
-                RelatedId = x.RelatedId,
-                IsRead = x.IsRead,
-                DismissedDate = x.DismissedDate,
-                CreatedDate = x.CreatedDate
-            })
             .ToListAsync();
 
-        return new PagedResult<NotificationDto> { Items = items, Page = page, PageSize = pageSize, TotalCount = total };
+        return new PagedResult<NotificationDto> { Items = items.Select(Map).ToList(), Page = page, PageSize = pageSize, TotalCount = total };
     }
 
     public async Task<int> GetUnreadCountAsync(int userId)
