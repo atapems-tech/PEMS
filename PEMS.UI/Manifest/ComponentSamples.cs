@@ -20,8 +20,8 @@ public static class ComponentSamples
         ["alert"] = """{"title":{"en":"Could not save","fa":"ذخیره نشد"},"tone":"danger","traceId":"00-abc","copyLabel":{"en":"Copy","fa":"کپی"}}""",
         ["drawer"] = """{"id":"d1","title":{"en":"Filters","fa":"فیلترها"},"closeLabel":{"en":"Close","fa":"بستن"},"side":"end"}""",
         ["tabs"] = """
-            {"id":"t1","label":{"en":"Sections","fa":"بخش‌ها"},"items":[{"key":"a","label":{"en":"General","fa":"عمومی"},"content":{"en":"First",
-            "fa":"اول"}},{"key":"b","label":{"en":"Notes","fa":"یادداشت"}}]}
+            {"id":"t1","label":{"en":"Sections","fa":"بخش‌ها"},"items":[{"key":"a","label":{"en":"General","fa":"عمومی"},"content":{"en":"First","fa":"اول"}},
+            {"key":"b","label":{"en":"Notes","fa":"یادداشت"}}]}
             """,
         ["breadcrumb"] = """
             {"label":{"en":"Path","fa":"مسیر"},"items":[{"label":{"en":"Home","fa":"خانه"},"href":"/"},
@@ -39,13 +39,12 @@ public static class ComponentSamples
         ["script-templates"] = """{"set":"layout"}""",
         ["kpi-tile"] = """{"label":"Open","icon":"bi-tools","iconClass":"bg-icon-green","value":"12"}""",
         ["image"] = """
-            {"src":"/Files/Image/photo.png","alt":{"en":"Photo","fa":"عکس"},"css":"rounded-circle","size":120,"empty":{"en":"No photo",
-            "fa":"بدون عکس"}}
+            {"src":"/Files/Image/photo.png","alt":{"en":"Photo","fa":"عکس"},"css":"rounded-circle","size":120,"empty":{"en":"No photo","fa":"بدون عکس"}}
             """,
         ["signature-pad"] = """
             {"id":"signature","action":"profile-signature-save","clearLabel":{"en":"Clear","fa":"پاک کردن"},"saveLabel":{"en":"Save","fa":"ذخیره"},
-            "emptyText":{"en":"Draw first.","fa":"اول امضا کنید."},"savedText":{"en":"Saved.","fa":"ذخیره شد."},"errorText":{"en":"Not saved.",
-            "fa":"ذخیره نشد."},"hint":{"en":"Draw in the box.","fa":"در کادر امضا کنید."},"currentUrl":"/Files/Image/signature.png",
+            "emptyText":{"en":"Draw first.","fa":"اول امضا کنید."},"savedText":{"en":"Saved.","fa":"ذخیره شد."},"errorText":{"en":"Not saved.","fa":"ذخیره نشد."},
+            "hint":{"en":"Draw in the box.","fa":"در کادر امضا کنید."},"currentUrl":"/Files/Image/signature.png",
             "currentLabel":{"en":"Current signature","fa":"امضای فعلی"}}
             """,
         ["chat-panel"] = """{"id":"chat","historySource":"chat-history-grid","askAction":"chat-ask","clearAction":"chat-clear"}""",
@@ -78,13 +77,12 @@ public static class ComponentSamples
             "value":"0000-0000"}],"download":"example.txt"}
             """,
         ["language-switch"] = """
-            {"label":{"en":"Language","fa":"زبان"},"returnUrl":"/p/home","languages":[{"culture":"fa","text":"FA","label":{"en":"Switch to Persian",
-            "fa":"تغییر زبان به فارسی"}},{"culture":"en","text":"EN","label":{"en":"Switch to English","fa":"تغییر زبان به انگلیسی"}}]}
+            {"label":{"en":"Language","fa":"زبان"},"returnUrl":"/p/home","languages":[{"culture":"fa","text":"FA","label":{"en":"Switch to Persian","fa":"تغییر زبان به فارسی"}},
+            {"culture":"en","text":"EN","label":{"en":"Switch to English","fa":"تغییر زبان به انگلیسی"}}]}
             """,
         ["icon-notes"] = """{"items":[{"icon":"bi-shield-check","title":{"en":"Checked","fa":"بررسی‌شده"},"text":{"en":"Every night","fa":"هر شب"}}]}""",
         ["security-key-form"] = """
-            {"id":"key","nameLabel":{"en":"Name","fa":"نام"},"submitLabel":{"en":"Register","fa":"ثبت"},"failedText":{"en":"The registration failed.",
-            "fa":"ثبت ناموفق بود."}}
+            {"id":"key","nameLabel":{"en":"Name","fa":"نام"},"submitLabel":{"en":"Register","fa":"ثبت"},"failedText":{"en":"The registration failed.","fa":"ثبت ناموفق بود."}}
             """,
         ["chart"] = """{"spec":{"kind":"gauge","ariaLabel":"Completion","emptyText":"-","value":72.5,"unit":"%"}}""",
         ["date"] = """{"attributes":{"class":"form-control","type":"date","name":"due","value":"2026-11-05"}}""",
@@ -100,12 +98,11 @@ public static class ComponentSamples
             {"action":"/Permit/WorkflowAction","antiforgery":{"name":"__RequestVerificationToken","token":"t"},"fields":{"id":"12"},
             "actions":[{"actionType":"Approve","label":"Approve","tone":"success"},{"actionType":"Reject","label":"Reject","tone":"danger",
             "confirm":"Reject this item?","requireComment":true,"target":"Review"},{"actionType":"Return","label":"Return","tone":"warning",
-            "allowed":false,"deniedReason":"Not your stage"}],"commentLabel":{"en":"Comment","fa":"توضیح"},"none":{"en":"No action available",
-            "fa":"اقدامی در دسترس نیست"}}
+            "allowed":false,"deniedReason":"Not your stage"}],"commentLabel":{"en":"Comment","fa":"توضیح"},"none":{"en":"No action available","fa":"اقدامی در دسترس نیست"}}
             """,
         ["action-button"] = """
-            {"action":"department-create","label":{"en":"Create","fa":"ایجاد"},"tone":"success","icon":"bi-plus-lg","confirm":{"en":"Create it?",
-            "fa":"ایجاد شود؟"},"values":{"id":"12"},"returnUrl":"/Department","antiforgery":{"name":"__RequestVerificationToken","token":"t"}}
+            {"action":"department-create","label":{"en":"Create","fa":"ایجاد"},"tone":"success","icon":"bi-plus-lg","confirm":{"en":"Create it?","fa":"ایجاد شود؟"},
+            "values":{"id":"12"},"returnUrl":"/Department","antiforgery":{"name":"__RequestVerificationToken","token":"t"}}
             """,
         ["comments-thread"] = """
             {"id":"thread","comments":[{"author":"A. Rezaei","text":"Please attach the drawing.","when":"2026-11-10T09:30:00Z","status":"Answered",
@@ -141,13 +138,13 @@ public static class ComponentSamples
             "tabsLabel":{"en":"Parts","fa":"بخش‌ها"},"tabs":[{"label":{"en":"Fields","fa":"فیلدها"},"url":"/p/x?part=fields",
             "icon":"bi-input-cursor-text","key":"fields"},{"label":{"en":"List","fa":"فهرست"},"url":"/p/x?part=list","key":"list"}],
             "openTab":"fields","links":[{"label":{"en":"Preview","fa":"پیش‌نمایش"},"url":"/x/preview","icon":"bi-eye"},
-            {"label":{"en":"Publish","fa":"انتشار"},"url":"/f/x-publish","primary":true}],"buttons":[{"action":"x-check","label":{"en":"Check",
-            "fa":"بررسی"},"tone":"secondary","values":{"id":"1"}}],"notice":{"text":{"en":"Published.","fa":"منتشر شد."},"tone":"success",
-            "url":"/p/x","urlLabel":{"en":"Open the page","fa":"باز کردن صفحه"}}}
+            {"label":{"en":"Publish","fa":"انتشار"},"url":"/f/x-publish","primary":true}],"buttons":[{"action":"x-check","label":{"en":"Check","fa":"بررسی"},
+            "tone":"secondary","values":{"id":"1"}}],"notice":{"text":{"en":"Published.","fa":"منتشر شد."},"tone":"success","url":"/p/x",
+            "urlLabel":{"en":"Open the page","fa":"باز کردن صفحه"}}}
             """,
         ["side-panel"] = """
-            {"id":"panel","title":{"en":"Properties","fa":"ویژگی‌ها"},"empty":{"en":"Choose a card to change it.",
-            "fa":"برای تغییر، یک کارت را انتخاب کنید."},"forms":["x-edit"],"refresh":["cards"]}
+            {"id":"panel","title":{"en":"Properties","fa":"ویژگی‌ها"},"empty":{"en":"Choose a card to change it.","fa":"برای تغییر، یک کارت را انتخاب کنید."},
+            "forms":["x-edit"],"refresh":["cards"]}
             """,
         ["card-list"] = """
             {"id":"cards","label":{"en":"Fields","fa":"فیلدها"},"empty":{"en":"Nothing here yet.","fa":"هنوز چیزی نیست."},"moveUrl":"/a/x-move",
@@ -164,9 +161,9 @@ public static class ComponentSamples
             {"key":"reopen","from":["done"],"to":"draft","label":"Reopen"}]}
             """,
         ["layered-diagram"] = """
-            {"id":"map","layers":[{"key":"financial","title":{"en":"Financial","fa":"مالی"}},{"key":"customer","title":{"en":"Customer",
-            "fa":"مشتری"}}],"nodes":[{"id":"1","layer":"financial","label":"Grow revenue","tone":"success"},
-            {"id":"2","layer":"customer","label":"Keep customers"}],"links":[{"from":"2","to":"1"}]}
+            {"id":"map","layers":[{"key":"financial","title":{"en":"Financial","fa":"مالی"}},{"key":"customer","title":{"en":"Customer","fa":"مشتری"}}],
+            "nodes":[{"id":"1","layer":"financial","label":"Grow revenue","tone":"success"},{"id":"2","layer":"customer","label":"Keep customers"}],
+            "links":[{"from":"2","to":"1"}]}
             """,
         ["record-view"] = """
             {"id":"record","fields":[{"key":"code","label":{"en":"Code","fa":"کد"},"mono":true},{"key":"name","label":{"en":"Name","fa":"نام"}},
@@ -180,9 +177,8 @@ public static class ComponentSamples
             {"value":"Done","label":{"en":"Done","fa":"انجام شد"},"tone":"success"}],"calendar":"jalali","weekStart":6,
             "itemUrl":"/Tasks/Details/{id}","moveUrl":"/Tasks/Move","pageSize":50,"texts":{"loading":{"en":"Loading","fa":"در حال بارگذاری"},
             "empty":{"en":"Nothing here","fa":"موردی نیست"},"error":{"en":"Could not load","fa":"بارگذاری نشد"},"more":{"en":"More","fa":"بیشتر"},
-            "today":{"en":"Today","fa":"امروز"},"previous":{"en":"Previous","fa":"قبلی"},"next":{"en":"Next","fa":"بعدی"},"jalali":{"en":"Jalali",
-            "fa":"شمسی"},"gregorian":{"en":"Gregorian","fa":"میلادی"},"uncategorized":{"en":"Other","fa":"سایر"},"moreItems":{"en":"+{0} more",
-            "fa":"{0}+ مورد دیگر"}}}
+            "today":{"en":"Today","fa":"امروز"},"previous":{"en":"Previous","fa":"قبلی"},"next":{"en":"Next","fa":"بعدی"},"jalali":{"en":"Jalali","fa":"شمسی"},
+            "gregorian":{"en":"Gregorian","fa":"میلادی"},"uncategorized":{"en":"Other","fa":"سایر"},"moreItems":{"en":"+{0} more","fa":"{0}+ مورد دیگر"}}}
             """,
         ["data-grid"] = """
             {"id":"items","url":"/Items/Grid","idField":"id","selectable":true,"viewsKey":"items","exportUrl":"/Items/Export",
@@ -193,10 +189,9 @@ public static class ComponentSamples
             "texts":{"search":{"en":"Search","fa":"جستجو"},"columns":{"en":"Columns","fa":"ستون‌ها"},"density":{"en":"Density","fa":"تراکم"},
             "compact":{"en":"Compact","fa":"فشرده"},"comfortable":{"en":"Comfortable","fa":"راحت"},"export":{"en":"Export","fa":"خروجی"},
             "views":{"en":"Views","fa":"نماها"},"saveView":{"en":"Save view","fa":"ذخیره نما"},"viewName":{"en":"View name","fa":"نام نما"},
-            "loading":{"en":"Loading","fa":"در حال بارگذاری"},"empty":{"en":"No rows","fa":"ردیفی نیست"},"error":{"en":"Could not load",
-            "fa":"بارگذاری نشد"},"rows":{"en":"{0} rows","fa":"{0} ردیف"},"selected":{"en":"{0} selected","fa":"{0} انتخاب شد"},
-            "selectAllMatching":{"en":"Select all {0}","fa":"انتخاب همه {0}"},"clearSelection":{"en":"Clear","fa":"پاک کردن"},"filter":{"en":"Filter",
-            "fa":"فیلتر"},"delete":{"en":"Delete","fa":"حذف"}}}
+            "loading":{"en":"Loading","fa":"در حال بارگذاری"},"empty":{"en":"No rows","fa":"ردیفی نیست"},"error":{"en":"Could not load","fa":"بارگذاری نشد"},
+            "rows":{"en":"{0} rows","fa":"{0} ردیف"},"selected":{"en":"{0} selected","fa":"{0} انتخاب شد"},"selectAllMatching":{"en":"Select all {0}","fa":"انتخاب همه {0}"},
+            "clearSelection":{"en":"Clear","fa":"پاک کردن"},"filter":{"en":"Filter","fa":"فیلتر"},"delete":{"en":"Delete","fa":"حذف"}}}
             """,
         ["content-card"] = """{"css":"mb-3"}""",
         ["form-frame"] = """{"css":"row g-2"}""",
