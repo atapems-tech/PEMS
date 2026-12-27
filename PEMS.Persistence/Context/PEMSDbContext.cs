@@ -107,6 +107,7 @@ public partial class PEMSDbContext
     public DbSet<MaterialStock> MaterialStocks { get; set; }
     public DbSet<InventoryTransaction> InventoryTransactions { get; set; }
 
+    public DbSet<PartCatalogueRequestAttribute> PartCatalogueRequestAttributes { get; set; }
     public DbSet<KpiTarget> KpiTargets { get; set; }
     public DbSet<WorkOrderMaterial> WorkOrderMaterials { get; set; }
     public DbSet<MrsImportBatch> MrsImportBatches { get; set; }
@@ -160,6 +161,7 @@ public partial class PEMSDbContext
     public DbSet<Contract> Contracts { get; set; }
     public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
 
+    public DbSet<DocumentIdcReferral> DocumentIdcReferrals { get; set; }
     public DbSet<QCDiscipline> QCDisciplines { get; set; }
 
     public DbSet<TechnicalQuery> TechnicalQueries { get; set; }

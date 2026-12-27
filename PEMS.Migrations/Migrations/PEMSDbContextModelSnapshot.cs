@@ -2469,6 +2469,55 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("DocumentAttachments");
                 });
 
+            modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
+                {
+                    b.Property<int>("DocumentIdcReferralId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentIdcReferralId"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<int>("DisciplineId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RespondedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RespondedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Pending");
+
+                    b.HasKey("DocumentIdcReferralId");
+
+                    b.HasIndex("DisciplineId");
+
+                    b.HasIndex("DocumentId", "DisciplineId")
+                        .IsUnique();
+
+                    b.ToTable("DocumentIdcReferrals", (string)null);
+                });
+
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentRevision", b =>
                 {
                     b.Property<int>("RevisionId")
@@ -7757,6 +7806,49 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("StandardReferenceId");
 
                     b.ToTable("PMTemplates", (string)null);
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequestAttribute", b =>
+                {
+                    b.Property<int>("RequestAttributeId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestAttributeId"));
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("PartCatalogueRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("RequestAttributeId");
+
+                    b.HasIndex("PartCatalogueRequestId", "Name");
+
+                    b.ToTable("PartCatalogueRequestAttributes", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PasswordHistoryEntry", b =>
@@ -14183,6 +14275,17 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("TechnicalQuery");
 
                     b.Navigation("UploadedBy");
+                });
+
+            modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
+                {
+                    b.HasOne("PEMS.Domain.Entities.Discipline", "Discipline")
+                        .WithMany()
+                        .HasForeignKey("DisciplineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Discipline");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentRevision", b =>
