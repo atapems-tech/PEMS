@@ -6,7 +6,6 @@
 :root {
     --pems-color-000: #000;
     --pems-color-000000-a04: rgba(0, 0, 0, .04);
-    --pems-color-000000-a05: rgba(0, 0, 0, .05);
     --pems-color-000000-a10: rgba(0, 0, 0, .1);
     --pems-color-000000-a15: rgba(0, 0, 0, .15);
     --pems-color-000000-a18: rgba(0, 0, 0, .18);
@@ -89,14 +88,12 @@
     --pems-color-14b8a6: #14b8a6;
     --pems-color-15803d: #15803d;
     --pems-color-17694a: #17694a;
-    --pems-color-1861ac: #1861ac;
     --pems-color-1a1305: #1a1305;
     --pems-color-1a2230: #1a2230;
     --pems-color-1b2733: #1b2733;
     --pems-color-1b2a44: #1b2a44;
     --pems-color-1b3441: #1b3441;
     --pems-color-1b3566: #1b3566;
-    --pems-color-1b6ec2: #1b6ec2;
     --pems-color-1bc5b3-a03: rgba(27, 197, 179, .03);
     --pems-color-1bc5b3-a05: rgba(27, 197, 179, .05);
     --pems-color-1bc5b3-a06: rgba(27, 197, 179, .06);
@@ -227,7 +224,6 @@
     --pems-color-e5b04a-a42: rgba(229, 176, 74, .42);
     --pems-color-e5b04a-a65: rgba(229, 176, 74, .65);
     --pems-color-e5b04a-a70: rgba(229, 176, 74, .7);
-    --pems-color-e5e5e5: #e5e5e5;
     --pems-color-e6f4ea: #e6f4ea;
     --pems-color-e8675c: #e8675c;
     --pems-color-e8eef6: #e8eef6;
