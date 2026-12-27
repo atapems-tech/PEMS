@@ -177,7 +177,17 @@ public sealed partial class CompiledExpression
     public object? Evaluate(ExpressionContext context)
     {
         try { return ExpressionCompiler.Eval.Eval1(_root, new ExpressionCompiler.Eval.Run(context, _limits)); }
-        catch (ExpressionException e) { e.Expression = Source; throw; }
+        catch (ExpressionException e) { throw Broken(e); }
+    }
+
+    /// <summary>Told of each expression that broke while it ran, before its caller decides what that means.</summary>
+    public static event Action<ExpressionException>? Broke;
+
+    private ExpressionException Broken(ExpressionException fault)
+    {
+        fault.Expression = Source;
+        Broke?.Invoke(fault);
+        return fault;
     }
 
     /// <summary>
@@ -198,6 +208,6 @@ public sealed partial class CompiledExpression
         var v = Evaluate(context);
         if (v is null) return false;
         if (v is bool b) return b;
-        throw new ExpressionException("type", "A condition must give true or false.") { Expression = Source };
+        throw Broken(new ExpressionException("type", "A condition must give true or false."));
     }
 }

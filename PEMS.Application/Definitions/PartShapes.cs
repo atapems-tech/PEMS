@@ -25,11 +25,11 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth, InputId];
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", FilteredParts.Filtered, Source, Filters, Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
-        => regions is not JsonObject named ? regions.DeepClone()
+        => FilteredParts.Whole(regions) is not JsonObject named ? regions.DeepClone()
             : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray()) : r.Value?.DeepClone())));
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>

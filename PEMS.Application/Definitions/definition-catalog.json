@@ -143,6 +143,7 @@
             "rowAccess": { "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
             "everyone": { "type": "array", "items": { "type": "string" }, "description": { "en": "Rights every signed-in user has: read, create, edit, steps, delete.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
             "derivedOff": { "type": "array", "items": { "type": "string" }, "description": { "en": "The derived screens and addresses this model does not give: create, edit, delete, export, toggle, transition, read.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+            "derived": { "description": { "en": "The derived screens and addresses this model gives: none, read, or a list of create, edit, delete, export, toggle, transition, read. Without it, all but those in derivedOff.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل می‌دهد: none، read، یا فهرستی از create، edit، delete، export، toggle، transition، read. بدون آن، همه به‌جز آنچه در derivedOff آمده است." } },
             "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
             "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
             "gates": { "type": "object", "description": { "en": "Named row gates: a write right by permission, membership or a condition on the row.", "fa": "دروازه‌های ردیفیِ نام‌دار: حق نوشتن بر پایه مجوز، عضویت یا شرطی روی ردیف." }, "additionalProperties": { "$ref": "#/inputs/gate" } },
@@ -729,6 +730,7 @@
       "parts": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/inputs/model.part" } }, "description": { "en": "The regions of any other page, each with its list of component instances.", "fa": "ناحیه‌های هر صفحه دیگر، هرکدام با فهرست نمونه‌های مؤلفه." } }
     } },
     "model.part": { "type": "object", "include": ["page.instance"], "description": { "en": "A part of a page of a model.", "fa": "یک بخش از صفحه مدل." }, "properties": {
+      "filtered": { "description": { "en": "true: the rows of this part follow every filter of the page, each by its name; or a list of the filters they follow.", "fa": "true: ردیف‌های این بخش از همه فیلترهای صفحه با همان نام پیروی می‌کنند؛ یا فهرستی از فیلترهایی که از آن‌ها پیروی می‌شود." } },
       "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } },
       "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." } },
       "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
@@ -776,6 +778,7 @@
       "fields": { "type": "array", "short": "name", "items": { "$ref": "#/definitions/formField" }, "description": { "en": "The fields of the form: a field name, or an object with what differs from the field; field names the field of the model that a line fills under a name of its own.", "fa": "فیلدهای فرم: نام یک فیلد، یا شیئی با آنچه با فیلد فرق دارد؛ field فیلدی از مدل را می‌گوید که این خط با نامی دیگر پر می‌کند." } },
       "requiredText": { "$ref": "#/definitions/texts", "description": { "en": "What the form says of a required field that is empty, {label} being its label; a field may say its own.", "fa": "آنچه فرم درباره فیلد الزامیِ خالی می‌گوید؛ {label} برچسب آن است و هر فیلد می‌تواند متن خودش را داشته باشد." } },
       "save": { "$ref": "#/inputs/model.action", "description": { "en": "The action the form saves with; its key is the key of the form.", "fa": "کنشی که فرم با آن ذخیره می‌شود؛ کلید آن همان کلید فرم است." } },
+      "step": { "description": { "en": "The step of the flow the form takes on its record: its slug, a list of slugs, or { take, id, comment } with what differs. The field comment is the reason of the step.", "fa": "گامی از گردش‌کار که فرم روی رکورد خود برمی‌دارد: نامک آن، فهرستی از نامک‌ها، یا ‎{ take, id, comment }‎ با آنچه فرق دارد. فیلد comment دلیل گام است." } },
       "create": { "type": "object", "description": { "en": "What the form is for a new record: its heading, its button, its save.", "fa": "فرم برای رکورد تازه: سرعنوان، دکمه و save آن." } },
       "edit": { "type": "object", "description": { "en": "What the form is for an existing record: its heading, its button, its save.", "fa": "فرم برای رکورد موجود: سرعنوان، دکمه و save آن." } }
     } },
@@ -899,6 +902,7 @@
       "conditions": { "description": { "en": "Named conditions the gates refer to.", "fa": "شرط‌های نام‌داری که دروازه‌ها به آن‌ها اشاره می‌کنند." } },
       "everyone": { "type": "array", "items": { "type": "string" }, "description": { "en": "Rights every signed-in user has: read, create, edit, steps, delete.", "fa": "حق‌هایی که هر کاربر واردشده دارد." } },
       "derivedOff": { "type": "array", "items": { "type": "string" }, "description": { "en": "The derived screens and addresses this model does not give: create, edit, delete, export, toggle, transition, read.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل نمی‌دهد." } },
+      "derived": { "description": { "en": "The derived screens and addresses this model gives: none, read, or a list of create, edit, delete, export, toggle, transition, read. Without it, all but those in derivedOff.", "fa": "صفحه‌ها و نشانی‌های مشتق‌شده‌ای که این مدل می‌دهد: none، read، یا فهرستی از create، edit، delete، export، toggle، transition، read. بدون آن، همه به‌جز آنچه در derivedOff آمده است." } },
       "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
       "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
       "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
@@ -1093,18 +1097,6 @@
       "related": { "description": { "en": "The heading of related items.", "fa": "سرعنوان موارد مرتبط." } },
       "open": { "description": { "en": "The text of the open link.", "fa": "متن پیوند بازکردن." } },
       "error": { "description": { "en": "The text shown on an error.", "fa": "متنی که هنگام خطا نشان داده می‌شود." } }
-    } },
-    "operation.phaseGuard": { "type": "object", "description": { "en": "The inputs of operation.phaseGuard.", "fa": "ورودی‌های operation.phaseGuard." }, "properties": {
-      "recordType": { "type": "string", "description": { "en": "The model whose phase access decides.", "fa": "مدلی که دسترسی مرحله‌ای آن تصمیم می‌گیرد." } },
-      "part": { "type": "string", "description": { "en": "The part of the record that changes.", "fa": "بخشی از رکورد که تغییر می‌کند." } },
-      "action": { "type": "string", "description": { "en": "What is done: Add, Edit or Remove.", "fa": "نوع تغییر: Add، Edit یا Remove." } },
-      "logAs": { "type": "string", "description": { "en": "The word the log keeps for the change in place of the action.", "fa": "واژه‌ای که به جای نوع تغییر در سیاهه ثبت می‌شود." } },
-      "recordId": { "type": "string", "description": { "en": "The source of the id of the record.", "fa": "منبع شناسه رکورد." } },
-      "reason": { "type": "string", "description": { "en": "The source of the reason text.", "fa": "منبع متن دلیل." } },
-      "recordRef": { "type": "string", "description": { "en": "The source of the reference written in the audit.", "fa": "منبع ارجاعی که در ممیزی نوشته می‌شود." } },
-      "audit": { "type": "string", "description": { "en": "The text of the audit row, with {argument} placeholders.", "fa": "متن ردیف ممیزی، با جای‌نگهدار {argument}." } },
-      "recordRefFromResult": { "type": "boolean", "description": { "en": "Takes the audit reference from the result of the call.", "fa": "ارجاع ممیزی را از نتیجه فراخوانی می‌گیرد." } },
-      "beforeFromResult": { "type": "boolean", "description": { "en": "Takes the before value of the audit from the result of the call.", "fa": "مقدار پیشین ممیزی را از نتیجه فراخوانی می‌گیرد." } }
     } },
     "options.keep": { "type": "object", "description": { "en": "The inputs of options.keep.", "fa": "ورودی‌های options.keep." }, "properties": {
       "model": { "type": "string", "description": { "en": "The model of the stored row that holds the value.", "fa": "مدل ردیف ذخیره‌شده‌ای که مقدار را دارد." } },
@@ -2316,9 +2308,7 @@
       "action": { "type": "string", "description": { "en": "The action this part names or runs.", "fa": "کنشی که این بخش نام می‌برد یا اجرا می‌کند." } },
       "args": { "type": "object", "description": { "en": "The arguments passed on: name to value or source.", "fa": "آرگومان‌هایی که فرستاده می‌شوند: نام به مقدار یا منبع." } },
       "upload": { "type": "object", "description": { "en": "The posted file the call takes: profile, maxFileMb.", "fa": "فایل ارسالی که فراخوانی می‌گیرد: profile، maxFileMb." } },
-      "phaseGuard": { "$ref": "#/inputs/operation.phaseGuard", "description": { "en": "The phase access of a model asked before the call, with an audit row after it.", "fa": "دسترسی مرحله‌ای یک مدل که پیش از فراخوانی پرسیده می‌شود، با ردیف ممیزی پس از آن." } },
       "load": { "type": "object", "description": { "en": "A read operation whose result the call uses.", "fa": "عملیات خواندنی که فراخوانی نتیجه‌اش را به‌کار می‌برد." } },
-      "guard": { "type": "object", "description": { "en": "The access check before the call: resource, action, resourceId, mode.", "fa": "بررسی دسترسی پیش از فراخوانی: resource، action، resourceId، mode." } },
       "require": { "type": "object", "description": { "en": "Values that must be present, each with its message.", "fa": "مقدارهایی که باید باشند، هرکدام با پیام خود." } },
       "precondition": { "type": "object", "description": { "en": "An operation that must pass first: model, action, args.", "fa": "عملیاتی که نخست باید بگذرد: model، action، args." } },
       "permission": { "type": "string", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
@@ -2674,8 +2664,7 @@
       "lane": { "type": "string", "description": { "en": "The field a move to another lane writes.", "fa": "فیلدی که جابه‌جایی به مسیر دیگر می‌نویسد." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هر یک با پیام خود." } },
-      "guards": { "description": { "en": "Record rules that refuse the move when they hold.", "fa": "قاعده‌های رکورد که در صورت برقراری جابه‌جایی را رد می‌کنند." } },
-      "phaseGuard": { "description": { "en": "The part of the record whose phase access is asked first.", "fa": "بخشی از رکورد که دسترسی مرحله‌ای آن نخست پرسیده می‌شود." } }
+      "guards": { "description": { "en": "Record rules that refuse the move when they hold.", "fa": "قاعده‌های رکورد که در صورت برقراری جابه‌جایی را رد می‌کنند." } }
     } },
     "action:workflow.start": { "type": "object", "description": { "en": "The parameters of the action handler workflow.start.", "fa": "پارامترهای هندلر کنش workflow.start." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },

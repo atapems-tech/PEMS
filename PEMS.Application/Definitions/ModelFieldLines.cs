@@ -14,6 +14,8 @@ public sealed class ModelFieldLines
     /// <summary>The property of a line of a form: the slug of the field of the model it fills; and of a column of a part (<see cref="PartColumn"/>): the name whose title and type it takes.</summary>
     public const string Fills = "field";
 
+    private const string Record = "id";
+
     private static readonly Dictionary<string, string> ShownAs = new(StringComparer.Ordinal)
         { ["number"] = "number", ["decimal"] = "number", ["date"] = "date", ["datetime"] = "datetime", ["bool"] = "bool" };
 
@@ -21,6 +23,18 @@ public sealed class ModelFieldLines
     {
         ["number"] = "number", ["decimal"] = "number", ["date"] = "date", ["datetime"] = "dateTime", ["bool"] = "checkbox", ["lookup"] = "select", ["choice"] = "select", ["user"] = "select",
     };
+
+    /// <summary>The type a page shows a value of a field of this type as; null for a plain text.</summary>
+    public static string? ShownType(string? type) => ShownAs.GetValueOrDefault(type ?? "");
+
+    /// <summary>The input a form gives a field of this type.</summary>
+    public static string InputType(string? type) => InputOf.GetValueOrDefault(type ?? "", "text");
+
+    /// <summary>What a list asks before it switches a row on or off.</summary>
+    public static JsonObject ToggleQuestion() => Text("وضعیت تغییر کند؟", "Change the status?");
+
+    /// <summary>The words of the way back from a record.</summary>
+    public static JsonObject BackToList() => Text("بازگشت به فهرست", "Back to the list");
 
     /// <summary>The columns every table has that a page may show, by the name of a record type and of a model.</summary>
     public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns = new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
@@ -73,6 +87,7 @@ public sealed class ModelFieldLines
     /// </summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
     {
+        if (Str(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
         var line = written is JsonObject o && Str(o[Fills]) is { } slug
             ? Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug))))
             : Line(written, FormField, "name");
@@ -84,6 +99,9 @@ public sealed class ModelFieldLines
         StandardTexts.WriteValues(line["options"], "label");
         return line;
     }
+
+    /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
+    private static JsonObject RecordLine() => new() { ["name"] = Record, ["label"] = Text("رکورد", "Record"), ["kind"] = "number", ["required"] = true, ["hidden"] = true };
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id (<c>supplierId</c> of <c>supplier</c>).</summary>
     public string Filled(string slug)
@@ -125,7 +143,7 @@ public sealed class ModelFieldLines
         var second = names.GetValueOrDefault(name);
         var slug = second is null || _fields.ContainsKey(name) ? name : second;
         if (_fields.GetValueOrDefault(slug) is { } field)
-            return (TitleOf(slug, field), ShownAs.GetValueOrDefault(Str(field["type"]) ?? ""), IsTrue(field["multiline"]));
+            return (TitleOf(slug, field), ShownType(Str(field["type"])), IsTrue(field["multiline"]));
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
@@ -181,7 +199,7 @@ public sealed class ModelFieldLines
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
-            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputOf.GetValueOrDefault(type, "text"), ["span"] = wide ? 2 : null,
+            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = choices is null ? null : choices + (choices.Contains('.', StringComparison.Ordinal) ? ".options" : "-options"), ["required"] = IsTrue(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };
@@ -192,7 +210,7 @@ public sealed class ModelFieldLines
     {
         "open" => new() { ["key"] = name, ["url"] = $"/p/{list}{DetailsSuffix}?id={{id}}", ["method"] = "get" },
         "edit" => new() { ["key"] = name, ["url"] = $"/f/{list}/{{id}}", ["method"] = "get" },
-        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = Text("وضعیت تغییر کند؟", "Change the status?") },
+        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = ToggleQuestion() },
         "delete" => new() { ["key"] = name, ["url"] = $"/a/{list}-delete", ["method"] = "post", ["tone"] = "danger" },
         _ => new() { ["key"] = name, ["method"] = "get" },
     };

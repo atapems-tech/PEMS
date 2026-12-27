@@ -74,6 +74,8 @@ public sealed class OperationCatalog
 /// </summary>
 public sealed class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : DefinitionHandler("operation.invoke"), IActionHandler, IAccessGate<ActionInvocation>
 {
+    private static readonly CatalogInputs Known = CatalogInputs.Of("action:operation.invoke");
+
     /// <summary>SCRUM-1283: the gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -157,28 +159,15 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             return [new("/action", "unknown-action", "Def_Err_UnknownOperation", $"parameters.action of {model} must be one of: {string.Join(", ", catalog.Actions(model))}.")];
         }
         var errors = new List<DefinitionFieldError>();
-        if (parameters!["guard"] is JsonObject guard) CheckGuard(guard, errors);
-        else if (parameters["guard"] is not null) errors.Add(new("/guard", "wrong-guard", "Def_Err_Type", "guard is an object: { resource, action, resourceId, mode }."));
+        errors.ExpectOnly(parameters, Known, "", "a parameter of operation.invoke");
         // SCRUM-781: require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed first
-        if (parameters["require"] is not null and not JsonObject) errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
+        if (parameters!["require"] is not null and not JsonObject) errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
         if (parameters["precondition"] is JsonObject pre) errors.AddRange(ValidateParameters(pre).Select(e => e with { Pointer = "/precondition" + e.Pointer }));
         else if (parameters["precondition"] is not null) errors.Add(new("/precondition", "wrong-precondition", "Def_Err_Type", "precondition is an operation: { model, action, args }."));
-        errors.AddRange(PhaseGuard.Validate(parameters[PhaseGuard.Setting], IsSource));
         var args = parameters["args"] as JsonObject ?? [];
         foreach (var (name, source) in args) CheckArgument(op, name, source, errors);
         foreach (var p in op.Method.GetParameters()) CheckParameter(op, p, args, parameters["upload"] as JsonObject, errors);
         return errors;
-    }
-
-    private static void CheckGuard(JsonObject guard, List<DefinitionFieldError> errors)
-    {
-        foreach (var key in guard.Select(kv => kv.Key).Where(k => k is not ("resource" or "action" or "resourceId" or "mode" or "message")))
-            UnknownParameter(errors, "/guard/" + key, $"'{key}' is not a guard setting (resource, action, resourceId, mode, message).");
-        if (string.IsNullOrWhiteSpace(Str(guard["resource"])) || string.IsNullOrWhiteSpace(Str(guard["action"])))
-            errors.Add(new("/guard", "wrong-guard", "Def_Err_Required", "A guard names the resource and the action of the access decision (for example Production and Approve)."));
-        if (guard["resourceId"] is { } id && !IsSource(Str(id))) WrongSource(errors, "/guard/resourceId");
-        if (Str(guard["mode"]) is not (null or "sod" or "strict"))
-            errors.Add(new("/guard/mode", "wrong-guard", "Def_Err_Type", "mode is sod (only a separation-of-duties refusal stops the action) or strict (anything but an explicit allow stops it)."));
     }
 
     /// <summary>One entry of <c>args</c>: a source for a value, or an object of sources for a record or an options object.</summary>
@@ -222,43 +211,6 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         }
         else if (!IsBag(type) && !IsInput(type) && (type.GetConstructors().Length == 0 || Widest(type).GetParameters().Any(cp => !ContextNames.Contains(cp.Name!))))
             errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type", $"The parameter '{p.Name}' of {op.Name} is neither a simple value nor an object built from the context (employeeId, roles, userName, culture)."));
-    }
-
-    /// <summary>
-    /// The access-control decision of the old controllers, as a setting of the action: <c>guard: { resource, action, resourceId, mode }</c>. It asks IAccessControlService (scope + separation of duties,
-    /// one audit row) before the service is called. mode "sod" (default, the behaviour of the Production Order controller) stops only a separation-of-duties refusal; mode "strict"
-    /// stops everything except an explicit allow, and a user without identity. Null = the action may go on.
-    /// </summary>
-    internal static async Task<ActionOutcome?> EvaluateGuardAsync(IServiceProvider services, JsonObject guard, ActionInvocation invocation, Dictionary<string, object?> context, int? userId)
-    {
-        var access = services.GetRequiredService<PEMS.Application.Interfaces.IAccessControlService>();
-        var resource = Str(guard["resource"])!;
-        var action = Str(guard["action"])!;
-        var strict = Str(guard["mode"]) == "strict";
-        var source = Str(guard["resourceId"]);
-        var resourceId = source is null ? null : SourceText(source, invocation.Values, context);
-
-        if (userId is null)
-        {
-            if (!strict) return null;                    // the old controller let an unidentified caller through to the permission check
-            try { await access.RecordDenialAsync(null, resource, action, resourceId, invocation.IpAddress, AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."); }
-            catch (Exception) { /* an audit failure never becomes an allow */ }
-            return ActionOutcome.NotPermitted;
-        }
-
-        AccessDecision? decision;
-        try
-        {
-            decision = await access.AuthorizeAsync(new AccessControlRequest
-            {
-                UserId = userId.Value, ResourceName = resource, ActionName = action, ResourceId = resourceId, IpAddress = invocation.IpAddress
-            });
-        }
-        catch (Exception) when (strict) { return ActionOutcome.NotPermitted; }
-
-        if (decision?.Reason == AccessDecisionReason.DeniedBySoD)
-            return ActionOutcome.Refused(RefusalTexts.Sod(decision));
-        return strict && decision is not { Allowed: true, Reason: AccessDecisionReason.Allow } ? ActionOutcome.NotPermitted : null;
     }
 
     /// <summary>A named value of an operation's answer; null when the answer has no such property.</summary>
@@ -330,7 +282,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var op = catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"]));
-        if (op is null) return ActionOutcome.NotSetUp;
+        if (op is null || Known.Unknown(invocation.Parameters!).Any()) return ActionOutcome.NotSetUp;   // a check this version does not have is never skipped
         using var scope = ActionScope.Open(scopes);
         if (!await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct))      // SCRUM-773: an operation may also name the roles that can run it; SCRUM-1283: the gate MayAsync asks
             return ActionOutcome.NotPermitted;
@@ -353,22 +305,6 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             ["userId"] = identity?.Id, ["disciplineId"] = disciplineId, ["ip"] = invocation.IpAddress, ["userAgent"] = invocation.UserAgent
         };
 
-        if (invocation.Parameters?["guard"] is JsonObject guard)
-        {
-            var refusal = await EvaluateGuardAsync(scope.ServiceProvider, guard, invocation, context, identity?.Id);
-            if (refusal is not null) return refusal;
-        }
-
-        string? Resolve(string? source) => source is null ? null : SourceText(source, invocation.Values, context);
-        var caller = new PhaseCaller(identity?.Id, invocation.UserName, employeeId, invocation.Roles.ToList(), invocation.IpAddress);
-        PhaseGuardPlan? phasePlan = null;
-        if (invocation.Parameters?[PhaseGuard.Setting] is JsonObject phaseGuard)
-        {
-            var (refusal, plan) = await PhaseGuard.AuthorizeAsync(scope.ServiceProvider, phaseGuard, Resolve, caller);
-            if (refusal is not null) return refusal;
-            phasePlan = plan;
-        }
-
         var values = new List<object?>();
         foreach (var p in op.Method.GetParameters())
         {
@@ -390,13 +326,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
             return ActionOutcome.Refused(TranslatableText.Literal(ex.InnerException!.Message));
         }
 
-        var outcome = OutcomeOf(scope.ServiceProvider, answer);
-        if (outcome.Ok && phasePlan is not null)
-        {
-            var arguments = op.Method.GetParameters().Zip(values, (p, v) => (p.Name!, v)).ToDictionary(x => x.Item1, x => x.v, StringComparer.OrdinalIgnoreCase);
-            await PhaseGuard.RecordAsync(scope.ServiceProvider, phasePlan, caller, arguments, answer);
-        }
-        return outcome;
+        return OutcomeOf(scope.ServiceProvider, answer);
     }
 
     /// <summary>A refusal the service threw is shown, a business rule thrown as a plain Exception (MOC) too; a crash is not.</summary>

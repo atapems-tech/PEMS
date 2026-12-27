@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -29,7 +28,7 @@ namespace PEMS.Web.Definitions;
 // else the default phase. Access: "hidden", "read", "edit" (the permission of the part) and "correct" (also the correction permission and a reason); "default" is every phase not listed.
 // Each refusal is one entry of "messages": its code, and its text with {part}, {phase} (titles in the language) and {permission}. A refused change and an allowed one leave a row of the log
 // entity, filled by "map" (property: value name); a refusal in a final phase, or for a permission, is a security event, and one in a final phase is also an access denial ("denial").
-// Who asks: the steps phase.check and phase.record, the setting "phaseGuard" of operation.invoke and view.move, the "phase" columns of an entity grid, and code through IRecordPhaseAccess.
+// Who asks: the steps phase.check and phase.record, the "phase" columns of an entity grid, and code through IRecordPhaseAccess.
 
 /// <summary>The names every object of the phase access takes: the one place of them (one list per object).</summary>
 internal static class PhaseInputs
@@ -44,9 +43,6 @@ internal static class PhaseInputs
     public static readonly CatalogInputs Message = CatalogInputs.Of("model.phaseAccess.message");
     public static readonly CatalogInputs Log = CatalogInputs.Of("model.phaseAccess.log");
     public static readonly CatalogInputs Denial = CatalogInputs.Of("model.phaseAccess.denial");
-
-    // the setting "phaseGuard" of operation.invoke and view.move
-    public static readonly CatalogInputs Guard = CatalogInputs.Of("operation.phaseGuard");
 
     // the parameters of the steps phase.check and phase.record
     public static readonly CatalogInputs Check = CatalogInputs.Of("action:phase.check");
@@ -265,7 +261,8 @@ public interface IRecordPhaseAccess
     Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles);
 }
 
-public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog, IRecordFlowPosition? positions = null) : IRecordPhaseAccess
+public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog, IRecordFlowPosition? positions = null, ILoggerFactory? logs = null)
+    : IRecordPhaseAccess
 {
     private sealed class StoredStatus { public string? Value { get; set; } }
 
@@ -327,8 +324,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     private async Task LogDeniedAsync(RecordPhaseAccess phaseAccess, int id, string part, string action, PhaseCaller caller, State state, RecordPhase phase, PhaseDecision decision, string? reason, string? recordRef)
     {
         var security = phase.Final || decision.HttpStatus == 403;
-        try { await WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null, null, security); }
-        catch (Exception) { db.ChangeTracker.Clear(); /* the log is best effort: the change stays refused */ }
+        await LogAsync(() => WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null, null, security));
 
         if (!phase.Final || phaseAccess.Denial is not { } denial) return;
         string Text(string template) => RecordPhaseAccess.Fill(template, token => token switch
@@ -339,12 +335,14 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             "code" => decision.Code,
             _ => null,
         });
-        try
-        {
-            await access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture), caller.IpAddress,
-                AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason));
-        }
-        catch (Exception) { db.ChangeTracker.Clear(); }
+        await LogAsync(() => access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture), caller.IpAddress,
+            AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason)));
+    }
+
+    /// <summary>Writes a log row; when it cannot be written the change stays refused and the row is dropped.</summary>
+    private async Task LogAsync(Func<Task> write)
+    {
+        if (!await SideWork.TryAsync(logs, "The log of a refused change", write)) db.ChangeTracker.Clear();
     }
 
     public async Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
@@ -404,19 +402,12 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
     }
 }
 
-/// <summary>A change that was allowed: what its log row says once it is saved.</summary>
-public sealed record PhaseGuardPlan(string RecordType, int RecordId, string Part, string Action, string? Reason, string? RecordRef, string? Audit, bool RecordRefFromResult = false, bool BeforeFromResult = false, string? Status = null);
-
 /// <summary>
-/// The phase access as a setting of an action: <c>phaseGuard: { recordType, part, action, recordId, reason, recordRef, audit, recordRefFromResult, beforeFromResult }</c>. Before the change
-/// <see cref="IRecordPhaseAccess"/> decides (its refusal is the answer); after a change that worked its log row is written, best effort. <c>audit</c> is the text of the values after it, with
-/// {argument} placeholders (a format can follow a colon: {start:O}). recordId, reason and recordRef are sources (field:name, literal:text, context:name). recordRefFromResult: the record the row is
-/// about is the one the call made (a number, or the last item of its tuple); beforeFromResult: the third item of the tuple is the text of the values before.
+/// One change of a part of a record: before it <see cref="IRecordPhaseAccess"/> decides (its refusal is the answer), after it its log row is written, best effort. The texts of the row have {value}
+/// placeholders (a format can follow a colon: {start:O}).
 /// </summary>
 public static partial class PhaseGuard
 {
-    public const string Setting = "phaseGuard";
-
     [GeneratedRegex(@"\{(\w+)(?::(\w+))?\}")]
     private static partial Regex Placeholder();
 
@@ -436,42 +427,13 @@ public static partial class PhaseGuard
     /// <summary>SCRUM-1385: the word the log keeps for a change: <c>logAs</c>, else the action.</summary>
     internal static string LogWord(JsonObject o) => EntityJson.Str(o["logAs"]) ?? EntityJson.Str(o["action"])!;
 
-    public static IEnumerable<DefinitionFieldError> Validate(JsonNode? node, Func<string, bool> isSource)
+    /// <summary>Asks the phase access for the change <paramref name="p"/> names, on the record of the values recordId, recordRef and reason: the refusal, or null, with the decision itself.</summary>
+    public static async Task<(ActionOutcome? Refusal, PhaseDecision? Decision)> DecideAsync(IServiceProvider services, JsonObject p, IReadOnlyDictionary<string, string?> values, PhaseCaller caller)
     {
-        const string at = "/" + Setting;
-        if (node is null) yield break;
-        if (node is not JsonObject guard)
-        {
-            yield return new(at, "wrong-guard", "Def_Err_Type", "phaseGuard is an object: { recordType, part, action, recordId, reason, recordRef, audit }.");
-            yield break;
-        }
-        foreach (var key in guard.Select(kv => kv.Key).Where(k => !PhaseInputs.Guard.Contains(k)))
-            yield return new($"{at}/{key}", "unknown-parameter", "Def_Err_UnknownField", $"'{key}' is not a phase guard setting ({string.Join(", ", PhaseInputs.Guard)}).");
-        foreach (var error in CheckNames(guard, at)) yield return error;
-        foreach (var name in new[] { "recordId", "reason", "recordRef" })
-            if ((name == "recordId" || guard[name] is not null) && !isSource(EntityJson.Str(guard[name]) ?? ""))
-                yield return new($"{at}/{name}", "wrong-source", "Def_Err_Type", "A source is field:name, literal:text or context:employeeId|roles|userName|culture.");
-        foreach (var name in new[] { "recordRefFromResult", "beforeFromResult" })
-            if (guard[name] is { } flag && !IsYesNo(flag)) yield return new($"{at}/{name}", "wrong-type", "Def_Err_Type", $"{name} is true or false.");
-    }
-
-    /// <summary>Asks the phase access. Returns the refusal, or null with the plan to record after the change.</summary>
-    public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan)> AuthorizeAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
-    {
-        var (refusal, plan, _) = await DecideAsync(services, guard, resolve, caller);
-        return (refusal, plan);
-    }
-
-    /// <summary>The same with the decision itself (its phase and stage).</summary>
-    public static async Task<(ActionOutcome? Refusal, PhaseGuardPlan? Plan, PhaseDecision? Decision)> DecideAsync(IServiceProvider services, JsonObject guard, Func<string?, string?> resolve, PhaseCaller caller)
-    {
-        if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess)
-            return (ActionOutcome.Refused(Msg(RecordPhaseAccess.NotSetUp.En, RecordPhaseAccess.NotSetUp.Fa)), null, null);
-        var recordId = int.TryParse(resolve(EntityJson.Str(guard["recordId"])), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
-        var plan = new PhaseGuardPlan(EntityJson.Str(guard["recordType"])!, id, EntityJson.Str(guard["part"])!, LogWord(guard), resolve(EntityJson.Str(guard["reason"])),
-            resolve(EntityJson.Str(guard["recordRef"])), EntityJson.Str(guard["audit"]), On(guard["recordRefFromResult"]), On(guard["beforeFromResult"]));
-        var decision = await phaseAccess.AuthorizeAsync(plan.RecordType, recordId, plan.Part, plan.Action, caller, plan.Reason, plan.RecordRef);
-        return decision.Allowed ? (null, plan, decision) : (ActionOutcome.Refused(decision.Text), null, decision);
+        if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess) return (ActionOutcome.Refused(Msg(RecordPhaseAccess.NotSetUp.En, RecordPhaseAccess.NotSetUp.Fa)), null);
+        var recordId = int.TryParse(values.GetValueOrDefault("recordId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var id) ? id : (int?)null;
+        var decision = await phaseAccess.AuthorizeAsync(EntityJson.Str(p["recordType"])!, recordId, EntityJson.Str(p["part"])!, LogWord(p), caller, values.GetValueOrDefault("reason"), values.GetValueOrDefault("recordRef"));
+        return (decision.Allowed ? null : ActionOutcome.Refused(decision.Text), decision);
     }
 
     /// <summary>A text with its {argument} placeholders filled from the arguments (a format can follow a colon); null for no text. Pure.</summary>
@@ -482,21 +444,6 @@ public static partial class PhaseGuard
             if (value is IFormattable f && m.Groups[2].Success) return f.ToString(m.Groups[2].Value, CultureInfo.InvariantCulture);
             return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
         });
-
-    /// <summary>Writes the log row of the change; never throws (the change is already saved). <paramref name="was"/> is the text of the row as it was, when the caller knows it (a step).</summary>
-    public static async Task RecordAsync(IServiceProvider services, PhaseGuardPlan plan, PhaseCaller caller, IReadOnlyDictionary<string, object?> arguments, object? answer = null, string? was = null)
-    {
-        if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess) return;
-        var after = Fill(plan.Audit, arguments);
-        var items = answer is ITuple { Length: > 2 } tuple ? tuple : null;
-        // the id of the row the call made: the last item of a tuple answer, or a number
-        var made = items is not null ? items[items.Length - 1] : answer is int or long ? answer : null;
-        var recordRef = plan.RecordRefFromResult && (items is not null || made is not null) ? Convert.ToString(made, CultureInfo.InvariantCulture) : plan.RecordRef;
-        // the text of the row as it was, for a removal: the third item of a tuple answer (Success, Error, Before)
-        var before = was ?? (plan.BeforeFromResult ? items?[2] as string : null);
-        try { await phaseAccess.RecordChangeAsync(plan.RecordType, plan.RecordId, plan.Part, plan.Action, caller, recordRef, plan.Reason, before, after, plan.Status); }
-        catch (Exception) { /* the log is best effort: the change is already saved */ }
-    }
 }
 
 // The phase access as two steps of action.steps, for a write that is steps over models or entities:
@@ -560,19 +507,13 @@ public sealed class PhaseCheckStep(IServiceScopeFactory scopes) : PhaseGuardStep
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters!;
-        var guard = new JsonObject
-        {
-            ["recordType"] = EntityJson.Str(p["recordType"]), ["part"] = EntityJson.Str(p["part"]), ["action"] = EntityJson.Str(p["action"]), ["logAs"] = EntityJson.Str(p["logAs"]),
-            ["recordId"] = "field:recordId", ["recordRef"] = "field:recordRef", ["reason"] = "field:reason",
-        };
-        string? Value(string? source) => source is null ? null : invocation.Values.GetValueOrDefault(source[6..]);
         var caller = await CallerAsync(services, invocation, ct);
-        var (refusal, _, decision) = await PhaseGuard.DecideAsync(services, guard, Value, caller);
+        var (refusal, decision) = await PhaseGuard.DecideAsync(services, p, invocation.Values, caller);
         if (refusal is not null && services.GetRequiredService<PEMSDbContext>() is { Database.CurrentTransaction: not null } db)
             ActionAfterRollback.Hold(db, async () =>
             {
                 using var own = Scopes.CreateScope();
-                await PhaseGuard.AuthorizeAsync(own.ServiceProvider, guard, Value, caller);
+                await PhaseGuard.DecideAsync(own.ServiceProvider, p, invocation.Values, caller);
             });
         return refusal ?? ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["phase"] = decision?.Phase, ["stage"] = decision?.Stage });
     }
@@ -589,10 +530,13 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
         // nothing to write the row on
         if (!int.TryParse(invocation.Values.GetValueOrDefault("recordId"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var recordId))
             return Passed();
+        if (services.GetService<IRecordPhaseAccess>() is not { } phaseAccess) return Passed();
+        var caller = await CallerAsync(services, invocation, ct);
         var values = invocation.Values.AsRoot();
-        var plan = new PhaseGuardPlan(EntityJson.Str(p["recordType"])!, recordId, EntityJson.Str(p["part"])!, PhaseGuard.LogWord(p),
-            invocation.Values.GetValueOrDefault("reason"), invocation.Values.GetValueOrDefault("recordRef"), EntityJson.Str(p["audit"]), Status: invocation.Values.GetValueOrDefault("status"));
-        await PhaseGuard.RecordAsync(services, plan, await CallerAsync(services, invocation, ct), values, null, PhaseGuard.Fill(EntityJson.Str(p["before"]), values));
+        string? Given(string name) => invocation.Values.GetValueOrDefault(name);
+        string? Row(string name) => PhaseGuard.Fill(EntityJson.Str(p[name]), values);
+        await SideWork.TryAsync(services.GetService<ILoggerFactory>(), "The log of a saved change", () => phaseAccess.RecordChangeAsync(EntityJson.Str(p["recordType"])!, recordId,
+            EntityJson.Str(p["part"])!, PhaseGuard.LogWord(p), caller, Given("recordRef"), Given("reason"), Row("before"), Row("audit"), Given("status")));
         return Passed();
     }
 }

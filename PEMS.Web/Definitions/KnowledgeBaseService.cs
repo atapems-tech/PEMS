@@ -71,7 +71,11 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         try { return await model.GenerateEmbeddingAsync(text) is { Length: > 0 } embedding ? embedding : null; }
-        catch (Exception) { return null; }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "The model gave no numbers for a text; it is not searched by meaning.");
+            return null;
+        }
     }
 
     private static float[]? Read(string json)

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
+using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Web.Definitions;
 
@@ -36,14 +37,7 @@ public static class ModelDefaults
 
     private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
 
-    private static string ColumnType(string type) => type switch
-    {
-        "number" or "decimal" => "number",
-        "date" => "date",
-        "datetime" => "datetime",
-        "bool" => "bool",
-        _ => "text",
-    };
+    private static string ColumnType(string type) => Lines.ShownType(type) ?? "text";
 
     /// <summary>A data source over the rows of the model, read with its read right.</summary>
     private static JsonObject Source(ModelInfo model, JsonObject parameters, string provider = "record")
@@ -182,7 +176,7 @@ public static class ModelDefaults
             rowActions.Add(new JsonObject
             {
                 ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
-                ["confirm"] = T("Change the status?", "وضعیت تغییر کند؟"), ["permission"] = model.EditPermission,
+                ["confirm"] = Lines.ToggleQuestion(), ["permission"] = model.EditPermission,
             });
         if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
@@ -191,7 +185,7 @@ public static class ModelDefaults
                 ["confirm"] = T($"Delete this {Lang(model.Title, "en")} row?", $"این ردیف «{Lang(model.Title, "fa")}» حذف شود؟"),
                 ["permission"] = model.DeletePermission,
             });
-        if (rowActions.Count > 0) columns.Add(new JsonObject { ["key"] = "_actions", ["type"] = "actions", ["sortable"] = false, ["filterable"] = false, ["actions"] = rowActions });
+        if (rowActions.Count > 0) columns.Add(Lines.Over(Lines.ButtonsColumn(null, rowActions), []));
         var args = new JsonObject
         {
             ["id"] = model.Key,
@@ -238,7 +232,7 @@ public static class ModelDefaults
             ["idField"] = "id",
             ["fields"] = fields,
             ["backUrl"] = model.Address,
-            ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
+            ["backLabel"] = Lines.BackToList(),
         };
         if (editable)
         {
@@ -320,15 +314,13 @@ public static class ModelDefaults
                 int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
                 if (maxLength is { } n) field["maxLength"] = n;
                 break;
-            case "number":
-                field["kind"] = "number";
-                break;
             case "decimal":
                 field["kind"] = "number";
                 field["step"] = f.Scale <= 0 ? "1" : "0." + new string('0', Math.Min(f.Scale, 10) - 1) + "1";
                 break;
-            case "date": field["kind"] = "date"; break;
-            case "datetime": field["kind"] = "dateTime"; break;
+            case "number" or "date" or "datetime":
+                field["kind"] = Lines.InputType(f.Type);
+                break;
             case "bool": field["kind"] = "switch"; break;
             case "lookup":
                 field["kind"] = "select";

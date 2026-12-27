@@ -1308,7 +1308,6 @@ File `PEMS.Web/Definitions/RecordPhaseAccess.cs`. A record goes through phases; 
 - **Phase**: a final phase by its status, else the stage by its exact name, else `stageStartsWith` (case ignored), else the status, else the one `default` phase. The stage is the open step of the record in the flow of the model.
 - **Access** `hidden`, `read`, `edit` (the permission of the part), `correct` (also `correct.permission` and a reason); `default` is every phase that is not listed. All eight `messages` are required; a text takes `{part}`, `{phase}` (titles) and `{permission}`.
 - **`log`**: one row per refused and per saved change in an entity of the context. Values: `recordId`, `part`, `action`, `recordRef`, `outcome`, `code`, `status`, `stage`, `employeeId`, `userId`, `userName`, `now`, `reason`, `before`, `after`, `security`, `ip`. A refusal for a permission or in a final phase is a security event; one in a final phase is also an access denial (`denial`).
-- **Setting `phaseGuard`** of `operation.invoke` and `view.move`: `{ recordType, part, action, recordId, reason, recordRef, audit, recordRefFromResult, beforeFromResult }`; `action` is Add, Edit or Remove; `recordId`, `reason` and `recordRef` are sources.
 - **Steps `phase.check` and `phase.record`** of `action.steps`: parameters `recordType`, `part`, `action`, `optional` (a row that belongs to no record passes), for `phase.record` also `audit` and `before`; values `recordId`, `recordRef`, `reason`.
 - **`phase` of an entity grid**: `{ "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }`; a column is `controls:Part`, `access:Part`, `flag:name`, `phase`, `phaseTitle`, `final` or `canCorrect`, and a computed column may read it. For a grid on one record or a few (each record is asked once).
 - It replaces the setting `sectionGuard` and the steps `section-guard.check` and `section-guard.record` (removed, no alias). A part that the model does not have is refused when it runs, not at load.
@@ -1642,7 +1641,7 @@ Read by `MenuSection.cs`, `MenuDefinitions.cs`, `MenuVisibility.cs`; spec tests 
 - Search `mark: { when, text }`: a short word behind the subtitle of a hit while the condition over the row holds ("Low stock").
 
 **Flows and reminders**
-- `phase.check`, `phase.record` and `phaseGuard` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
+- `phase.check` and `phase.record` take `logAs` (the word of the log) and return `status`; the flow instance row has `warnings`; a row action may post `values.id`.
 - A reminder takes `time: "07:30"`, the time of day of its daily run; without it the time of the setting.
 - `reminders.run` takes `recordTypes` as names too: `{ "referrals": "correspondence.letter-referral" }` returns the number of each name for the message (`{referrals}`), beside `{sent}`.
 

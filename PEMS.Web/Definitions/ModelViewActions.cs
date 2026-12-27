@@ -49,20 +49,17 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
 /// <summary>
 /// SCRUM-1294 (E2 IB1c): <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version }</c>; the time of
 /// day and the duration kept), a timeline span (<c>span</c>, <c>{ id, start, end, version }</c>) or a lane (<c>lane</c>, <c>{ id, to, version }</c>). A record write (the edit permission before the
-/// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): <c>phaseGuard</c> (PhaseGuard, as operation.invoke asks it, the phase access logging its
-/// own refusal), the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
-/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written) and the log row of the phase access.
+/// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
+/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written).
 /// </summary>
 public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, ScreenViews.MoveHandler)
 {
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
     protected override bool NeedsMap => false;
 
+    private static readonly CatalogInputs Known = CatalogInputs.Of("action:" + ScreenViews.MoveHandler);
     private static readonly string[] Modes = ["day", "span", "lane"];
     private static readonly TranslatableText MoveRefused = Msg("The move was refused.", "جابه‌جایی پذیرفته نشد.");
-
-    private static bool IsSource(string s) => s.StartsWith("field:", StringComparison.Ordinal) && s.Length > 6 || s.StartsWith("literal:", StringComparison.Ordinal)
-        || s.StartsWith("context:", StringComparison.Ordinal) && s[8..] is "employeeId" or "roles" or "userName" or "culture";
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
@@ -74,23 +71,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
             errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
-        errors.AddRange(PhaseGuard.Validate(parameters?[PhaseGuard.Setting], IsSource));
         return errors;
-    }
-
-    /// <summary>The phase guard of the move: its refusal, else what the phase access writes after the move and for whom.</summary>
-    private static async Task<(ActionOutcome? Refused, PhaseGuardPlan? Plan, PhaseCaller Caller)> PhaseAsync(IServiceProvider services, PEMSDbContext db, JsonObject guard, ActionInvocation invocation,
-        CancellationToken ct)
-    {
-        var identity = invocation.UserName is null ? null
-            : await db.Users.Where(u => u.UserName == invocation.UserName).Select(u => new { u.Id, u.EmployeeId }).FirstOrDefaultAsync(ct);
-        var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
-            { ["employeeId"] = identity?.EmployeeId, ["roles"] = invocation.Roles.ToList(), ["userName"] = invocation.UserName, ["culture"] = invocation.Culture };
-        string? Resolve(string? source) => source is null ? null : source.StartsWith("literal:", StringComparison.Ordinal) ? source[8..]
-            : source.StartsWith("context:", StringComparison.Ordinal) ? EntityJson.Show(context.GetValueOrDefault(source[8..])) : invocation.Values.GetValueOrDefault(source[6..]);
-        var caller = new PhaseCaller(identity?.Id, invocation.UserName, identity?.EmployeeId, invocation.Roles.ToList(), invocation.IpAddress);
-        var (refused, plan) = await PhaseGuard.AuthorizeAsync(services, guard, Resolve, caller);
-        return (refused, plan, caller);
     }
 
     /// <summary>The new start and end of a day or span move; a span of one field (<paramref name="endField"/> is the start) moves the posted start alone.</summary>
@@ -111,7 +92,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var startField = Str(p["start"]);
         var endField = Str(p["end"]) ?? startField;   // without an end the start alone moves
         var laneField = Str(p["lane"]);
-        if (steps.Count == 0 || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
+        if (steps.Count == 0 || Known.Unknown(p).Any() || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
             || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return ActionOutcome.NotSetUp;
 
         var values = invocation.Values;
@@ -119,18 +100,12 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         Dictionary<string, object?>? row = null;
         ViewMove? moved = null;
         ActionOutcome? stopped = null;
-        PhaseGuardPlan? plan = null;
-        PhaseCaller? caller = null;
         TranslatableText? Stop(ActionOutcome outcome) { stopped = outcome; return outcome.Reason ?? MoveRefused; }
 
         async Task<TranslatableText?> Step(string step)
         {
             switch (step)
             {
-                case "phase-guard":
-                    if (p[PhaseGuard.Setting] is not JsonObject phaseGuard) return null;
-                    (var guardRefusal, plan, caller) = await PhaseAsync(services, db, phaseGuard, invocation, ct);
-                    return guardRefusal is null ? null : Stop(guardRefusal);
                 case "row":
                     if (Id(invocation) is not { } rowId || await RecordFields.RowAsync(db, type, rowId, ct) is not { } current
                         || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(type.NotFound());
@@ -165,10 +140,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
             changes[laneField!] = lane;
         }
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
-        if (await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) is { } unwritten) return unwritten;
-        if (plan is not null && caller is not null)
-            await PhaseGuard.RecordAsync(services, plan, caller, values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal));
-        return ActionOutcome.Done();
+        return await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }
 }
 

@@ -329,7 +329,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogError(ex, "Change set {Id}: the transaction failed and was rolled back.", id);
-            failure = ChangeSetOutcome.Refused($"Nothing was changed: {ex.Message}", $"هیچ چیز تغییر نکرد: {ex.Message}");
+            failure = ChangeSetOutcome.Refused("Nothing was changed: the program had an error; its details are in the log.", "هیچ چیز تغییر نکرد: در برنامه خطایی رخ داد؛ جزئیات در گزارش برنامه است.");
         }
         finally
         {

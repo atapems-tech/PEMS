@@ -16,6 +16,9 @@ from pathlib import Path
 
 import arrangements as ar
 import convert as cv
+import derived_words
+import filtered_parts
+import form_steps
 import grant_shapes
 import model_sections as ms
 import part_shapes
@@ -315,8 +318,9 @@ def without_provider(doc: dict) -> dict:
 
 
 def shapes(doc: dict) -> dict:
-    """The container with its steps, parts, sources and grants in their short shapes."""
-    return grant_shapes.short(without_provider(part_shapes.short(step_shapes.short(doc))))
+    """The container with its steps, forms, parts, sources, grants and derived parts in their short shapes."""
+    parts = part_shapes.short(filtered_parts.short(step_shapes.short(doc)))
+    return derived_words.short(grant_shapes.short(without_provider(form_steps.short(parts))))
 
 
 def shape_files(short, what: str, about: str) -> int:

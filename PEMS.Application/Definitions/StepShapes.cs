@@ -51,7 +51,7 @@ public static class StepShapes
         _ => [],
     };
 
-    private static void WriteOut(JsonObject step, string? model)
+    internal static void WriteOut(JsonObject step, string? model)
     {
         if (step[Parameters] is not (null or JsonObject) || step[Values] is not (null or JsonObject)) return;   // the check of the steps says what is wrong
         var handler = ModelFieldLines.Str(step[Handler])!;

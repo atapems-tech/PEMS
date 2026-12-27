@@ -61,6 +61,8 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
 [AutomaticRetry(Attempts = 0)]
 public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient jobs, ILogger<QueuedActionJob> log)
 {
+    private static readonly TranslatableText Broken = TranslatableText.Of(("en", "The program had an error; the administrator finds it in the log."), ("fa", "در برنامه خطایی رخ داد؛ مدیر سیستم آن را در گزارش برنامه می‌بیند."));
+
     /// <summary>The form of a job that an earlier version queued.</summary>
     public Task RunAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName) => TryAsync(action, failed, values, culture, roles, userName, 1, 1);
 
@@ -84,7 +86,7 @@ public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient
                 jobs.Schedule<QueuedActionJob>(job => job.TryAsync(action, failed, values, culture, roles, userName, tries, run + 1), TimeSpan.FromMinutes(5 * run));
                 return;
             }
-            reason = ex.Message;
+            reason = Broken.Resolve(language);
         }
         if (failed is not null) await actions.RunAsync(failed, new ActionInvocation(new Dictionary<string, string?>(values, StringComparer.Ordinal) { ["reason"] = reason }, culture, roles, userName));
     }

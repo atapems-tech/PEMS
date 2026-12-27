@@ -102,7 +102,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     {
         try { return (await read(), null); }
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.NotPermitted); }
-        catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند: " + ex.Message)))); }
+        catch (GridQueryException ex) { return ([], ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message), ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند؛ شاید درخواست ردیف‌های زیادی می‌خواهد.")))); }
     }
 
     private static bool Optional(JsonObject? parameters) => parameters?["optional"] is JsonValue o && o.TryGetValue<bool>(out var optional) && optional;

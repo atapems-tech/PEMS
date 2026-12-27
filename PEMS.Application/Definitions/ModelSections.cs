@@ -215,7 +215,7 @@ public static class ModelSections
 
         // the regions with their short parts written out
         private static JsonNode? Whole(JsonNode? regions)
-            => regions is not JsonObject named ? regions?.DeepClone()
+            => (regions is null ? null : FilteredParts.Whole(regions)) is not JsonObject named ? regions?.DeepClone()
                 : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.SelectMany(WholePart).ToArray()) : r.Value?.DeepClone())));
 
         private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
@@ -314,14 +314,15 @@ public static class ModelSections
                 new JsonObject
                 {
                     ["id"] = "actions", ["component"] = "content-blocks",
-                    ["inputs"] = new JsonObject { ["id"] = "actions", ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", "ویرایش", "Edit"), Link("/p/" + _own, "بازگشت به فهرست", "Back to the list")) },
+                    ["inputs"] = new JsonObject { ["id"] = "actions", ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Lines.Text("ویرایش", "Edit")), Link("/p/" + _own, Lines.BackToList())) },
                 }),
         };
 
-        private static JsonObject Link(string address, string fa, string en) => new() { ["type"] = "link", ["href"] = address, ["text"] = Lines.Text(fa, en) };
+        private static JsonObject Link(string address, JsonObject text) => new() { ["type"] = "link", ["href"] = address, ["text"] = text };
 
-        private JsonObject FormOf(JsonObject entry, List<(string Key, JsonObject Written)> saves)
+        private JsonObject FormOf(JsonObject said, List<(string Key, JsonObject Written)> saves)
         {
+            var entry = FormSteps.Whole(said, Lines.Str(fields.Named()["recordType"]));
             var form = Lines.Over(new() { ["id"] = key, ["columns"] = 2 }, entry.Where(p => !FormOwn.Contains(p.Key)));
             JsonObject Save(IEnumerable<KeyValuePair<string, JsonNode?>> written, string action, JsonNode? save)
             {

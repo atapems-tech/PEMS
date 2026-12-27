@@ -49,6 +49,8 @@ def inputs(key: str) -> set[str]:
 
 
 SOURCE_OWN, ACTION_OWN, FORM_OWN = inputs("model.rows"), inputs("model.action"), inputs("model.form") - inputs("form")   # what an entry says itself
+RECORD, RECORD_LINE = "id", {"name": "id", "label": {"fa": "رکورد", "en": "Record"}, "kind": "number", "required": True, "hidden": True}
+FILTERED = "filtered"   # what a part says that follows the filters of its page
 PART = inputs("page.instance")   # what a part of a page says itself; the rest of a tile is what it is given
 PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
@@ -203,7 +205,9 @@ class Model:
         return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")
 
     def form_line(self, written, required=None) -> dict:
-        """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own."""
+        """A line of a form: a name, an object with what differs from its default, or (`field`) the field of the model it fills under a name of its own; `id` alone is the record the form works on."""
+        if written == RECORD and RECORD not in self.fields:
+            return dict(RECORD_LINE)
         if isinstance(written, dict) and FIELD in written:
             slug = written[FIELD]
             out = over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD})
@@ -371,7 +375,7 @@ def parts_of(regions) -> list[dict]:
 
 
 def whole_parts(regions):
-    """The regions with their short parts written out: `blocks` is a part of texts and links, `tiles` a row of figures of one source, each tile with the field its `value` shows."""
+    """The regions with their short parts written out, after the filters they follow: `blocks` is a part of texts and links, `tiles` a row of figures of one source, each tile with the field its `value` shows."""
     def parts(p):
         if not isinstance(p, dict) or "component" in p or not (BLOCKS in p or TILES in p):
             return [part_shapes.whole_part(p)]
@@ -380,6 +384,7 @@ def whole_parts(regions):
         all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
         return [{**all_of, **{k: v for k, v in tile.items() if k in PART}, "component": "kpi-tile", "inputs": {k: v for k, v in tile.items() if k not in PART and k != "value"},
                  "bindings": {"record": {"source": p["source"], "first": True, "map": {"value": tile["value"]}}}} for tile in p[TILES]]
+    regions = filtered_parts.whole_regions(regions)
     return {name: [w for p in some for w in parts(p)] if isinstance(some, list) else some for name, some in regions.items()} if isinstance(regions, dict) else regions
 
 
@@ -433,6 +438,7 @@ def shown_parts(regions, change):
 
 def form(m: Model, key: str, e: dict) -> list[tuple[str, str, dict]]:
     """The form and the actions its `save` lines hold: one form, or the two modes `create` and `edit`. `title` is the heading of the form, `name` the title of the definition when it differs."""
+    e = form_steps.whole_form(e, m.record)
     out = over({"id": key, "columns": 2}, {k: v for k, v in e.items() if k not in FORM_OWN})
     saves = []
 
@@ -539,4 +545,6 @@ def own_page(kind: str, payload: dict) -> str | None:
 
 
 # the short parts read this file, so they come last
+import filtered_parts  # noqa: E402
+import form_steps  # noqa: E402
 import part_shapes  # noqa: E402

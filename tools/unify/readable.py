@@ -17,6 +17,7 @@ import sys
 from collections import Counter
 
 import convert as cv
+import derived_words
 import grant_shapes
 import model_sections as ms
 import step_shapes
@@ -587,7 +588,7 @@ def lengthened(doc: dict) -> dict:
 
 def load(ref: str | None = None) -> dict[str, dict]:
     """The containers on disk, or at a git revision, each member written out."""
-    return {path: lengthened(grant_shapes.whole(step_shapes.whole(doc))) for path, doc in files(ref).items()}
+    return {path: lengthened(derived_words.whole(grant_shapes.whole(step_shapes.whole(doc)))) for path, doc in files(ref).items()}
 
 
 def files(ref: str | None = None) -> dict[str, dict]:

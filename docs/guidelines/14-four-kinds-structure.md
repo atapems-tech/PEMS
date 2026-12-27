@@ -203,6 +203,10 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
+- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
+- **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
+- **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
@@ -327,7 +331,7 @@ the platform permission sets.
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
 | model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
-| model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
+| model | `everyone`, `derived`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `phaseAccess` | `access.phaseAccess` (SCRUM-1250 ERP round 1: what each phase of a record lets a user do with its parts) |
 | model | `grants`, `fixed` | `access.<same>` (SCRUM-1398: who reads a few fields without the read right; an access that comes with the product) |
@@ -542,6 +546,8 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
 - **`access.everyone`**: `["read", "create", "edit", "steps"]` (any of them, once each). The listed verbs need no permission: the model's read, create and edit permissions are none, the
   derived parts name none, a flow step needs no `m.x.{transition}` (a step with `requirePermission` keeps it). Definition grants (a deny wins), field roles, `rowAccess` and the flow's roles,
   candidates, separation of duties, conditions and guards still decide. Delete is never opened this way (`ModelOpenAccess`).
+- **`access.derived`** says what the engine derives from the model: `"none"`, one verb (`"read"`), or a list of `read`, `create`, `edit`, `delete`, `export`, `toggle`, `transition`. Without it everything is derived.
+  New definitions write this word; `derivedOff` lists the opposite, is still read, and never stands beside it (`tools/unify/derived_words.py`).
 - **`access.derivedOff`**: `["create", "edit", "delete", "export", "toggle"]`. The derived parts offer none of them: no derived delete, export or toggle action (`DELETE /api/m/x/{id}` and
   `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
   (`ModelDerivedOff`). **`"transition"`** turns off the derived step action `m.x.transition` (and `POST /api/m/x/{id}/{transition}`) and the step buttons of the derived detail page, so the

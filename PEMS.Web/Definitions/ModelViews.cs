@@ -281,16 +281,15 @@ public static class ModelViews
     // ---- the order of the checks of view.move
 
     /// <summary>
-    /// The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, lane), in the order of today's scheduler (ruling 2 of the re-review): the phase guard first, as operation.invoke runs
-    /// PhaseGuard before the service; then ScheduleWorkOrderAsync's order, finish after start (duration), the row, then deny, the guards (the running workflow, status and discipline),
+    /// The checks of a <c>view.move</c> in <paramref name="mode"/> (day, span, lane), in their order: finish after start (duration), the row, then deny, the guards (the running workflow, status and discipline),
     /// the named check (the actor) and the write. A day move reads the row before the duration, because its new end comes from the row (MoveDay's "Not found"); a lane move has no span. Empty for
     /// an unknown mode.
     /// </summary>
     public static IReadOnlyList<string> MoveSteps(string? mode) => mode switch
     {
-        "span" => ["phase-guard", "duration", "row", "deny", "guards", "write"],
-        "day" => ["phase-guard", "row", "duration", "deny", "guards", "write"],
-        "lane" => ["phase-guard", "row", "deny", "guards", "write"],
+        "span" => ["duration", "row", "deny", "guards", "write"],
+        "day" => ["row", "duration", "deny", "guards", "write"],
+        "lane" => ["row", "deny", "guards", "write"],
         _ => [],
     };
 

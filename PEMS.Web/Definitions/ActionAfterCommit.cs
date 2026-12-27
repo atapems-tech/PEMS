@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -25,7 +26,7 @@ public static class ActionAfterCommit
         lock (list) list.Add(work);
     }
 
-    /// <summary>The transaction of <paramref name="db"/> was committed: the held work runs, each piece on its own (a failing one is skipped).</summary>
+    /// <summary>The transaction of <paramref name="db"/> was committed: the held work runs, each piece on its own (a failing one is logged; its row keeps the state that shows the work was not done).</summary>
     public static void Release(PEMSDbContext db)
     {
         if (!Held.TryGetValue(db, out var list)) return;
@@ -34,7 +35,7 @@ public static class ActionAfterCommit
         foreach (var piece in work)
         {
             try { piece(); }
-            catch (Exception) { /* the commit stands; the row keeps the state that shows the work was not done */ }
+            catch (Exception fault) { SideWork.Failed(db.GetService<ILoggerFactory>(), fault, "The work after a commit"); }
         }
     }
 
