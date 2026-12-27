@@ -36,7 +36,7 @@ public static class DefinitionChanges
             var (was, now) = (published?[name], current[name]);
             if (JsonNode.DeepEquals(was, now)) continue;
             if (Items(was) is { } before && Items(now) is { } after && (before.Count > 0 || after.Count > 0)) changes.AddRange(OfList(name, before, after, fa));
-            else changes.Add(new(name, "", "changed", fa ? $"{Word(name, fa)} تغییر کرد." : $"{Word(name, fa)} changed."));
+            else changes.Add(new(name, "", "changed", fa ? $"{Named(name, fa)} تغییر کرد." : $"{Named(name, fa)} changed."));
         }
         return changes;
     }
@@ -45,18 +45,18 @@ public static class DefinitionChanges
 
     /// <summary>The title of an item in the language asked, the other language, or its slug.</summary>
     public static string TitleOf(JsonObject item, bool fa)
-        => item["title"] is JsonObject t && (Str(t[fa ? "fa" : "en"]) ?? Str(t[fa ? "en" : "fa"])) is { } text ? text : Str(item["title"]) ?? Str(item["slug"]) ?? "";
+        => item["title"] is JsonObject t && (Word(t[fa ? "fa" : "en"]) ?? Word(t[fa ? "en" : "fa"])) is { } text ? text : Word(item["title"]) ?? Word(item["slug"]) ?? "";
 
     private static IEnumerable<DefinitionChange> OfList(string list, List<JsonObject> before, List<JsonObject> after, bool fa)
     {
         var old = before.ToDictionary(Slug, StringComparer.Ordinal);
-        var what = Word(list, fa);
+        var what = Named(list, fa);
         foreach (var item in after)
         {
             var name = $"{what} {(fa ? "«" : "\"")}{TitleOf(item, fa)}{(fa ? "»" : "\"")}";
             if (!old.Remove(Slug(item), out var was)) yield return new(list, Slug(item), "added", fa ? $"{name} تازه است." : $"{name} is new.");
             else if (!JsonNode.DeepEquals(was, item))
-                yield return new(list, Slug(item), "changed", (fa ? $"{name} تغییر کرد: " : $"{name} changed: ") + string.Join(fa ? "، " : ", ", Differing(was, item).Select(p => Word(p, fa))) + ".");
+                yield return new(list, Slug(item), "changed", (fa ? $"{name} تغییر کرد: " : $"{name} changed: ") + string.Join(fa ? "، " : ", ", Differing(was, item).Select(p => Named(p, fa))) + ".");
         }
         foreach (var gone in old.Values) yield return new(list, Slug(gone), "removed", fa ? $"{what} «{TitleOf(gone, fa)}» حذف می‌شود." : $"{what} \"{TitleOf(gone, fa)}\" is removed.");
         var kept = before.Select(Slug).Where(s => !old.ContainsKey(s)).ToList();
@@ -76,9 +76,7 @@ public static class DefinitionChanges
         return items.Count == array.Count ? items : null;
     }
 
-    private static string Slug(JsonObject item) => Str(item["slug"]) ?? "";
+    private static string Slug(JsonObject item) => Word(item["slug"]) ?? "";
 
-    private static string Word(string name, bool fa) => Words.TryGetValue(name, out var word) ? (fa ? word.Fa : word.En) : name;
-
-    private static string? Str(JsonNode? node) => ModelFieldLines.Str(node);
+    private static string Named(string name, bool fa) => Words.TryGetValue(name, out var word) ? (fa ? word.Fa : word.En) : name;
 }

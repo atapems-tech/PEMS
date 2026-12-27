@@ -25,18 +25,18 @@ public static class RecordTreeWhere
 
     /// <summary>The operand of <see cref="Key"/> as a definition writes it.</summary>
     public static bool IsShape(JsonNode? operand)
-        => Known.Fit(operand) is { } tree && EntityJson.Str(tree[Side] ?? "up") is "up" or "down" or "all" or Loop
+        => Known.Fit(operand) is { } tree && Str(tree[Side] ?? "up") is "up" or "down" or "all" or Loop
            && (IsLoop(tree) ? tree[Of] is null : tree[Of] is JsonValue || IsRowField(tree[Of]))
-           && (tree[Model] is null || IsModelName(tree[Model]) || RecordEntityLookups.EntityName(EntityJson.Str(tree[Model])) is not null)
-           && (tree[Parent] is null || RecordSql.IsName(EntityJson.Str(tree[Parent]))) && IsFlag(tree[OrEmpty]) && IsFlag(tree[Active]);
+           && (tree[Model] is null || IsModelName(tree[Model]) || RecordEntityLookups.EntityName(Str(tree[Model])) is not null)
+           && (tree[Parent] is null || RecordSql.IsName(Str(tree[Parent]))) && IsFlag(tree[OrEmpty]) && IsFlag(tree[Active]);
 
-    private static bool IsLoop(JsonObject tree) => EntityJson.Str(tree[Side]) == Loop;
+    private static bool IsLoop(JsonObject tree) => Str(tree[Side]) == Loop;
 
     private static bool IsFlag(JsonNode? node) => node is null || IsYesNo(node);
 
     /// <summary>The form of <c>of</c> that names the field of a row: a model, one of its fields, the where that finds the row (never a tree again) and optional.</summary>
     private static bool IsRowField(JsonNode? of)
-        => RowField.Fit(of) is { } row && IsModelName(row["recordType"]) && RecordSql.IsName(EntityJson.Str(row["field"])) && IsFlag(row["optional"])
+        => RowField.Fit(of) is { } row && IsModelName(row["recordType"]) && RecordSql.IsName(Str(row["field"])) && IsFlag(row["optional"])
            && row["where"] is JsonObject { Count: > 0 } where && !Has(where) && RecordWhere.IsWhere(where, requireEntry: true);
 
     /// <summary>Whether a where has an entry of this part at its top level.</summary>
@@ -59,9 +59,9 @@ public static class RecordTreeWhere
         if (!IsShape(tree)) return [];
         var (node, optional) = IsLoop(tree) ? (null, false) : await NodeAsync(services, tree[Of]!, parameter, ct);
         if (!IsLoop(tree) && node is null) return optional ? null : [];
-        if (await TreeAsync(services, type, name, EntityJson.Str(tree[Model]), ct) is not { } owner || Lookup(owner, EntityJson.Str(tree[Parent])) is not { } parent) return [];
+        if (await TreeAsync(services, type, name, Str(tree[Model]), ct) is not { } owner || Lookup(owner, Str(tree[Parent])) is not { } parent) return [];
         var parents = await RecordTrees.ParentsAsync(services, owner, parent, On(tree[Active]), ct);
-        return EntityJson.Str(tree[Side]) switch
+        return Str(tree[Side]) switch
         {
             Loop => TreeWalk.Loops(parents),
             "all" => TreeWalk.All(parents, node!.Value),
@@ -94,8 +94,8 @@ public static class RecordTreeWhere
     /// <summary>The value of the field of the first row the form names; null when no row holds the where or its field is empty. The value only narrows the list and is shown nowhere.</summary>
     private static async Task<int?> HeldAsync(IServiceProvider services, JsonObject of, Func<string, string?>? parameter, CancellationToken ct)
     {
-        var field = EntityJson.Str(of["field"])!;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(of["recordType"]), ct) is not { } type || RecordFields.Of(type, field) is null) return null;
+        var field = Str(of["field"])!;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(of["recordType"]), ct) is not { } type || RecordFields.Of(type, field) is null) return null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         await filter.WhereAsync(services, (JsonObject)of["where"]!.DeepClone(), parameter, null, ct);

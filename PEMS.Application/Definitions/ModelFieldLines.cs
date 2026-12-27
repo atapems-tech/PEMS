@@ -52,15 +52,14 @@ public sealed class ModelFieldLines
     {
         var head = payload[DefinitionSections.Model] as JsonObject;
         var origin = head?["origin"] as JsonObject;
-        _slugs = Str(origin?["kind"]) != "record-type";
-        _record = !_slugs && Str(origin?["key"]) is { } old ? old : Str(head?["module"]) is { } module && Str(head?["slug"]) is { } slug ? module + "." + slug : "";
+        _slugs = Word(origin?["kind"]) != "record-type";
+        _record = !_slugs && Word(origin?["key"]) is { } old ? old : Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug ? module + "." + slug : "";
         foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>())
-            if ((Str(field["slug"]) ?? Str(field["name"])) is { } name) _fields[name] = field;
+            if ((Word(field["slug"]) ?? Word(field["name"])) is { } name) _fields[name] = field;
     }
 
     public static JsonObject Text(string fa, string en) => new() { ["fa"] = fa, ["en"] = en };
 
-    public static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 
     /// <summary>What is written wins over the default, property by property; null takes a default away.</summary>
     public static JsonObject Over(JsonObject defaults, IEnumerable<KeyValuePair<string, JsonNode?>> written)
@@ -76,8 +75,8 @@ public sealed class ModelFieldLines
 
     private static JsonObject Line(JsonNode? line, Func<string?, JsonObject> defaultOf, string name) => line switch
     {
-        JsonObject o => Over(defaultOf(Str(o[name])), o),
-        _ when Str(line) is { } alone => Over(defaultOf(alone), []),
+        JsonObject o => Over(defaultOf(Word(o[name])), o),
+        _ when Word(line) is { } alone => Over(defaultOf(alone), []),
         _ => throw new FormatException($"A line is a name or an object with '{name}'."),
     };
 
@@ -87,14 +86,14 @@ public sealed class ModelFieldLines
     /// </summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
     {
-        if (Str(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
-        var line = written is JsonObject o && Str(o[Fills]) is { } slug
+        if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
+        var line = written is JsonObject o && Word(o[Fills]) is { } slug
             ? Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug))))
             : Line(written, FormField, "name");
         if (requiredText is not null && IsTrue(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject
             {
-                ["required"] = new JsonObject(requiredText.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)Str(t.Value)?.Replace("{label}", Str(label[t.Key]), StringComparison.Ordinal)))),
+                ["required"] = new JsonObject(requiredText.Select(t => KeyValuePair.Create(t.Key, (JsonNode?)Word(t.Value)?.Replace("{label}", Word(label[t.Key]), StringComparison.Ordinal)))),
             };
         StandardTexts.WriteValues(line["options"], "label");
         return line;
@@ -105,7 +104,7 @@ public sealed class ModelFieldLines
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id (<c>supplierId</c> of <c>supplier</c>).</summary>
     public string Filled(string slug)
-        => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word))) + (Str(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
+        => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word))) + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
 
     internal static string Capital(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..];
 
@@ -120,16 +119,16 @@ public sealed class ModelFieldLines
     }
 
     /// <summary>The names besides the fields that the rows of a source give when they are rows of the model (<see cref="NamesOf"/>); null when they are not.</summary>
-    public IReadOnlyDictionary<string, string>? NamesOfOwn(JsonObject? asked) => asked is not null && _record.Length > 0 && Str(asked["recordType"]) == _record ? NamesOf(asked) : null;
+    public IReadOnlyDictionary<string, string>? NamesOfOwn(JsonObject? asked) => asked is not null && _record.Length > 0 && Word(asked["recordType"]) == _record ? NamesOf(asked) : null;
 
     /// <summary>The names a source gives besides the fields, each with its field: the text of a lookup, a second name of a field.</summary>
     public static IReadOnlyDictionary<string, string> NamesOf(JsonObject asked)
     {
         var names = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var lookup in (asked["lookups"] as JsonArray ?? []).OfType<JsonObject>())
-            if (Str(lookup["name"]) is { } name && Str(lookup["field"]) is { } field) names[name] = field;
+            if (Word(lookup["name"]) is { } name && Word(lookup["field"]) is { } field) names[name] = field;
         foreach (var (name, field) in asked["as"] as JsonObject ?? new JsonObject())
-            if (Str(field) is { } of) names[name] = of;
+            if (Word(field) is { } of) names[name] = of;
         return names;
     }
 
@@ -143,7 +142,7 @@ public sealed class ModelFieldLines
         var second = names.GetValueOrDefault(name);
         var slug = second is null || _fields.ContainsKey(name) ? name : second;
         if (_fields.GetValueOrDefault(slug) is { } field)
-            return (TitleOf(slug, field), ShownType(Str(field["type"])), IsTrue(field["multiline"]));
+            return (TitleOf(slug, field), ShownType(Word(field["type"])), IsTrue(field["multiline"]));
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
@@ -159,7 +158,7 @@ public sealed class ModelFieldLines
     {
         var line = written as JsonObject;
         if (line?["actions"] is JsonArray && !line.ContainsKey("key")) return Over(ButtonsColumn(null, null), line);
-        if ((line is null ? Str(written) : line.ContainsKey("key") ? null : Str(line[Fills])) is not { } name) return written?.DeepClone();
+        if ((line is null ? Word(written) : line.ContainsKey("key") ? null : Word(line[Fills])) is not { } name) return written?.DeepClone();
         var column = names is null ? new JsonObject { ["key"] = name } : ListColumn(name, names, null);
         if (column["header"] is null && !SystemColumns.ContainsKey(name)) column["header"] = StandardTexts.Of(name);
         return Over(column, line?.Where(p => p.Key != Fills) ?? []);
@@ -193,10 +192,10 @@ public sealed class ModelFieldLines
     public JsonObject FormField(string? name)
     {
         if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
-        var type = Str(f["type"]) ?? "text";
+        var type = Word(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 };   // SCRUM-1420: a field with its own choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && IsTrue(f["multiline"]);
-        var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Str(f["target"]), "choice" => Str(f["list"]), _ => null };
+        var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {

@@ -38,7 +38,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     private static void CheckMap(JsonNode? node, string at, bool required, List<DefinitionFieldError> errors)
     {
         if (node is null) { if (required) errors.Required(at, "fields is an object: a JSON name to a field of the record."); return; }
-        if (node is not JsonObject map || map.Count is 0 or > MaxNames || map.Any(m => !JsonName.IsMatch(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value))))
+        if (node is not JsonObject map || map.Count is 0 or > MaxNames || map.Any(m => !JsonName.IsMatch(m.Key) || !RecordSql.IsName(Str(m.Value))))
             errors.WrongType(at, $"fields is an object of 1 to {MaxNames} entries: a JSON name to a field of the record.");
     }
 
@@ -50,14 +50,14 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         CheckMap(parameters["fields"], "/fields", true, errors);
         if (parameters["where"] is not JsonObject where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where picks the record. " + RecordFilter.WhereShape);
-        if (parameters["require"] is { } require && (require is not JsonArray names || names.Count is 0 or > 5 || names.Any(n => EntityJson.Str(n) is not { Length: > 0 } name || !JsonName.IsMatch(name))))
+        if (parameters["require"] is { } require && (require is not JsonArray names || names.Count is 0 or > 5 || names.Any(n => Str(n) is not { Length: > 0 } name || !JsonName.IsMatch(name))))
             errors.WrongType("/require", "require is a list of 1 to 5 request parameter names that must not be blank.");
-        if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(EntityJson.Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))
+        if (parameters["sort"] is { } sort && (sort is not JsonArray entries || entries.Count is 0 or > 5 || entries.Any(e => !(Str(e) is { } s && RecordSql.IsName(s.TrimStart('-'))
                 || e is JsonObject { Count: 1 } o && o["first"] is JsonObject { Count: 1 } first && RecordSql.IsName(first.First().Key) && first.First().Value is null or JsonValue))))
             errors.WrongType("/sort", "sort is a list of 1 to 5 entries: a field, \"-field\", or { \"first\": { field: value } }.");
-        if (parameters["add"] is { } add && (add is not JsonObject added || added.Count is 0 or > MaxNames || added.Any(a => !JsonName.IsMatch(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 500 })))
+        if (parameters["add"] is { } add && (add is not JsonObject added || added.Count is 0 or > MaxNames || added.Any(a => !JsonName.IsMatch(a.Key) || Str(a.Value) is not { Length: > 0 and <= 500 })))
             errors.WrongType("/add", "add is an object: a JSON name to a text with {field} slots ({field|url} escaped), or \"$language\".");
-        if (parameters["found"] is { } found && (EntityJson.Str(found) is not { } foundName || !JsonName.IsMatch(foundName)))
+        if (parameters["found"] is { } found && (Str(found) is not { } foundName || !JsonName.IsMatch(foundName)))
             errors.WrongType("/found", "found is the JSON name of the yes/no answer (found when left out).");
         if (parameters["lists"] is { } lists)
         {
@@ -65,7 +65,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             else foreach (var (name, node) in named)
             {
                 var at = "/lists/" + name;
-                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(EntityJson.Str(list["linkedFrom"])) || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
+                if (!JsonName.IsMatch(name) || node is not JsonObject list || !RecordSql.IsName(Str(list["linkedFrom"])) || CatalogInputs.Of("source:record-object.list").Unknown(list).Any()
                     || list["where"] is { } lw && !RecordFilter.IsWhere(lw) || list["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var n) && n is >= 1 and <= MaxListRows))
                 { errors.WrongType(at, $"A list is {{ linkedFrom (a link-list field of the record), where, fields, limit (1 to {MaxListRows}) }}."); continue; }
                 CheckMap(list["fields"], at + "/fields", true, errors);
@@ -75,11 +75,11 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         {
             if (flags is not JsonObject named || named.Count is 0 or > MaxLists) errors.WrongType("/flags", $"flags is an object of 1 to {MaxLists} flags.");
             else foreach (var (name, node) in named)
-                if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(EntityJson.Str(flag["recordType"])) || !RecordSql.IsName(EntityJson.Str(flag["parent"]))
+                if (!JsonName.IsMatch(name) || node is not JsonObject flag || !RecordSql.IsTypeKey(Str(flag["recordType"])) || !RecordSql.IsName(Str(flag["parent"]))
                     || CatalogInputs.Of("source:record-object.flag").Unknown(flag).Any() || flag["where"] is { } fw && !RecordFilter.IsWhere(fw))
                     errors.WrongType("/flags/" + name, "A flag is { recordType, parent, where }: a row of the child model points to the record.");
         }
-        var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(EntityJson.Str(parameters["found"]) ?? "found").ToList();
+        var all = new[] { "fields", "add", "lists", "flags" }.SelectMany(k => (parameters[k] as JsonObject)?.Select(p => p.Key) ?? []).Append(Str(parameters["found"]) ?? "found").ToList();
         if (all.Count != all.Distinct(StringComparer.Ordinal).Count()) errors.Duplicate("/fields", "A JSON name is used once among fields, add, lists, flags and found.");
     }
 
@@ -91,10 +91,10 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         {
             if (entry is JsonObject o && o["first"] is JsonObject first && first.FirstOrDefault() is { Key: { } field } pair && RecordFields.Of(type, field) is { } preferred)
             {
-                var value = RecordValues.ConvertHeld(preferred, pair.Value is null ? null : EntityJson.Str(pair.Value) ?? pair.Value.ToJsonString(), null);
+                var value = RecordValues.ConvertHeld(preferred, pair.Value is null ? null : Str(pair.Value) ?? pair.Value.ToJsonString(), null);
                 if (value is not (null or EntityJson.NotConvertible)) order.Add($"CASE WHEN {RecordSql.Column(type, field)} = {filter.Param(value)} THEN 0 ELSE 1 END");
             }
-            else if (EntityJson.Str(entry) is { } name && RecordFields.Of(type, name.TrimStart('-')) is not null)
+            else if (Str(entry) is { } name && RecordFields.Of(type, name.TrimStart('-')) is not null)
                 order.Add(RecordFields.Shown(type, name.TrimStart('-'), culture) + (name.StartsWith('-') ? " DESC" : " ASC"));
         }
         return string.Join(", ", RecordGridProvider.WithId(order, RecordSql.Sys(type, "id")));
@@ -120,7 +120,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     public static JsonObject Mapped(JsonObject map, IReadOnlyDictionary<string, object?> row)
     {
         var result = new JsonObject();
-        foreach (var (name, field) in map) result[name] = Json(row.GetValueOrDefault(EntityJson.Str(field) ?? ""));
+        foreach (var (name, field) in map) result[name] = Json(row.GetValueOrDefault(Str(field) ?? ""));
         return result;
     }
 
@@ -142,10 +142,10 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
     internal static async Task<JsonObject?> ReadAsync(IServiceProvider services, JsonObject p, DataSourceRequest request, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
+        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } type || !await RecordAccess.CanReadAsync(services, type, request.Roles, ct))
             return null;
         type = await RecordRowAccess.BindAsync(services, type, request.Roles, ct);
-        var foundName = EntityJson.Str(p["found"]) ?? "found";
+        var foundName = Str(p["found"]) ?? "found";
         var none = new JsonObject { [foundName] = false };
         string? Query(string name) => request.Query?.GetValueOrDefault(name);
         if (EntityJson.Names(p["require"]).Any(name => string.IsNullOrWhiteSpace(Query(name)))) return none;
@@ -153,14 +153,14 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var map = p["fields"] as JsonObject ?? [];
         var added = p["add"] as JsonObject ?? [];
         // the row's own columns: the mapped fields and the fields the added texts read
-        var names = map.Select(m => EntityJson.Str(m.Value) ?? "").Concat(added.SelectMany(a => Slot.Matches(EntityJson.Str(a.Value) ?? "").Select(m => m.Groups[1].Value)))
+        var names = map.Select(m => Str(m.Value) ?? "").Concat(added.SelectMany(a => Slot.Matches(Str(a.Value) ?? "").Select(m => m.Groups[1].Value)))
             .Where(n => n == "id" || RecordFields.Of(type, n) is not null).Distinct(StringComparer.Ordinal).ToList();
         var rows = await RowsAsync(services, db, type, p["where"] as JsonObject, Query, filter => OrderSql(type, p["sort"] as JsonArray, filter, request.Culture), 1, names, request, ct);
         if (rows.Count == 0 || RecordLookups.Id(rows[0]["id"]) is not { } id) return none;
         var row = rows[0];
         var result = new JsonObject { [foundName] = true };
         foreach (var (name, value) in Mapped(map, row).ToList()) result[name] = value?.DeepClone();
-        foreach (var (name, template) in added) result[name] = Added(EntityJson.Str(template) ?? "", row, request.Culture);
+        foreach (var (name, template) in added) result[name] = Added(Str(template) ?? "", row, request.Culture);
 
         foreach (var (name, node) in p["lists"] as JsonObject ?? [])
         {
@@ -169,10 +169,10 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             // the rows a link-list field of the record points to: rows of this model, under their own row access and the list's where
             var where = new JsonObject(((list["where"] as JsonObject)?.Select(w => KeyValuePair.Create(w.Key, w.Value?.DeepClone())) ?? []).Where(w => w.Key != "id"))
             {
-                ["id"] = new JsonObject { [RecordWhere.LinkedFrom] = new JsonObject { ["model"] = type.Key, ["field"] = EntityJson.Str(list["linkedFrom"]), ["id"] = "param:record-object-id" } },
+                ["id"] = new JsonObject { [RecordWhere.LinkedFrom] = new JsonObject { ["model"] = type.Key, ["field"] = Str(list["linkedFrom"]), ["id"] = "param:record-object-id" } },
             };
             var listMap = list["fields"] as JsonObject ?? [];
-            var listNames = listMap.Select(m => EntityJson.Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null).Distinct(StringComparer.Ordinal).ToList();
+            var listNames = listMap.Select(m => Str(m.Value) ?? "").Where(n => n == "id" || RecordFields.Of(type, n) is not null).Distinct(StringComparer.Ordinal).ToList();
             var top = WholeNumber(list["limit"]) ?? DefaultListRows;
             foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture) : Query(n), _ => RecordSql.Sys(type, "id") + " ASC", top, listNames, request, ct))
                 items.Add(Mapped(listMap, linked));
@@ -182,7 +182,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         {
             var flag = (JsonObject)node!;
             var has = false;
-            if (await registry.GetAsync(EntityJson.Str(flag["recordType"]), ct) is { } child && child.Field(EntityJson.Str(flag["parent"])) is { Type: "lookup" } parent && parent.Target == type.Key
+            if (await registry.GetAsync(Str(flag["recordType"]), ct) is { } child && child.Field(Str(flag["parent"])) is { Type: "lookup" } parent && parent.Target == type.Key
                 && await RecordAccess.CanReadAsync(services, child, request.Roles, ct))
             {
                 child = await RecordRowAccess.BindAsync(services, child, request.Roles, ct);

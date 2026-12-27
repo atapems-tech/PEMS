@@ -193,7 +193,6 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
     /// <summary>The rows of a valid list definition, each with the list's owner unless it names its own. Values are written as text.</summary>
     public static IReadOnlyList<ShippedRow> Rows(string payloadJson)

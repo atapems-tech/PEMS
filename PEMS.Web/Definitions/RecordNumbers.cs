@@ -230,11 +230,11 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         var into = EntityJson.Names(parameters["into"]);
         if (parameters["into"] is not JsonArray || into.Count is 0 or > MaxInto || into.Any(n => !RecordSql.IsName(n)) || into.Distinct(StringComparer.Ordinal).Count() != into.Count)
             errors.Required("/into", $"into is the list of 1 to {MaxInto} text fields the number is written into.");
-        if (NumberTokens.Check(EntityJson.Str(parameters["pattern"])) is { } problem)
+        if (NumberTokens.Check(Str(parameters["pattern"])) is { } problem)
             errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", problem));
-        else if (NumberTokens.Parse(EntityJson.Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq"))
+        else if (NumberTokens.Parse(Str(parameters["pattern"]), out _)!.Any(p => p.Kind == "seq"))
             errors.Add(new("/pattern", "invalid-pattern", "Def_Err_Pattern", "The pattern of record.number has no {seq:N}; use {counter:Type:scope} for a kept counter."));
-        if (parameters["scheme"] is { } scheme && !IsScheme(EntityJson.Str(scheme)))
+        if (parameters["scheme"] is { } scheme && !IsScheme(Str(scheme)))
             errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
         if (parameters["require"] is { } require && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
@@ -246,7 +246,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         var into = EntityJson.Names(p["into"]);
-        var pattern = EntityJson.Str(p["pattern"]);
+        var pattern = Str(p["pattern"]);
         if (into.Count == 0 || into.Any(n => type.Field(n) is not { Type: "text" }) || RecordNumbers.Problem(pattern, n => type.Field(n)?.Type, withId: true) is not null)
             return ActionOutcome.NotSetUp;
         if (into.Any(n => !type.Field(n)!.CanWrite(invocation.Roles))) return ActionOutcome.NotPermitted;
@@ -258,7 +258,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         // the counter and the write are one unit: a number that is not written uses no counter value
         return await RecordTransaction.RunAsync(db, async () =>
         {
-            var scheme = EntityJson.Str(p["scheme"]);
+            var scheme = Str(p["scheme"]);
             var number = IsScheme(scheme) ? await RecordNumbers.OfSchemeAsync(services, db, type, scheme!, into[0], id, invocation.UserName, ct) : null;
             TranslatableText? refusal = null;
             if (number is null) (number, refusal) = await RecordNumbers.ComposeAsync(services, db, type, current, pattern!, p["require"] as JsonObject, ct, invocation.UserName, into[0], id);

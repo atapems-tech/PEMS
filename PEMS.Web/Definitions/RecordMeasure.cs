@@ -21,7 +21,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     public const string HandlerKey = "record.measure";
     public const int MaxMeasures = 12;
 
-    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Measures(parameters).Select(m => EntityJson.Str(m["name"]) ?? "").Where(n => n.Length > 0).ToList();
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Measures(parameters).Select(m => Str(m["name"]) ?? "").Where(n => n.Length > 0).ToList();
 
     private static List<JsonObject> Measures(JsonObject? parameters) => (parameters?["measures"] as JsonArray ?? []).OfType<JsonObject>().ToList();
 
@@ -36,16 +36,16 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
         for (var i = 0; i < list.Count; i++)
         {
             var m = (JsonObject)list[i]!;
-            if (EntityJson.Str(m["name"]) is not { } name || !RecordSql.IsName(name) || !names.Add(name))
+            if (Str(m["name"]) is not { } name || !RecordSql.IsName(name) || !names.Add(name))
                 errors.InvalidName($"/measures/{i}/name", "A measure has a name of letters and digits, each once.");
-            if (EntityJson.Str(m["recordType"]) is not { Length: > 0 })
+            if (Str(m["recordType"]) is not { Length: > 0 })
                 errors.Required($"/measures/{i}/recordType", "A measure names the record type it counts.");
             if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType($"/measures/{i}/where", RecordFilter.WhereShape);
             // SCRUM-1250 (ERP round 1): "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when none)
-            if (m["measure"] is { } kind && EntityJson.Str(kind) is not ("count" or Sum))
+            if (m["measure"] is { } kind && Str(kind) is not ("count" or Sum))
                 errors.WrongType($"/measures/{i}/measure", "measure is count (the default) or sum.");
-            if ((EntityJson.Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(EntityJson.Str(expr)) is null))
+            if ((Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(Str(expr)) is null))
                 errors.WrongType($"/measures/{i}/expr", "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none.");
             foreach (var extra in m.Select(x => x.Key).Where(k => k is not ("name" or "recordType" or "where" or "measure" or "expr")))
                 errors.Unknown($"/measures/{i}/{extra}", $"'{extra}' is not a property of a measure.");
@@ -67,8 +67,8 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     /// <summary>The SELECT list of a measure: COUNT(*), or the sum of its expression over the columns of <paramref name="type"/>; null when a name is not a field of it. Pure.</summary>
     public static string? Select(RecordType type, JsonObject measure)
     {
-        if (EntityJson.Str(measure["measure"]) != Sum) return "COUNT(*)";
-        return SumSql(type, EntityJson.Str(measure["expr"])) is { } sql ? $"COALESCE(SUM({sql}), 0)" : null;
+        if (Str(measure["measure"]) != Sum) return "COUNT(*)";
+        return SumSql(type, Str(measure["expr"])) is { } sql ? $"COALESCE(SUM({sql}), 0)" : null;
     }
 
     /// <summary>The database form of a sum expression over the columns of <paramref name="type"/>, as a decimal; null when it has none or names a field the type does not have. Pure.</summary>
@@ -87,14 +87,14 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var measure in Measures(invocation.Parameters))
         {
-            var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(measure["recordType"]), ct);
-            if (type is null || EntityJson.Str(measure["name"]) is not { } name) return ActionOutcome.NotSetUp;
+            var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(measure["recordType"]), ct);
+            if (type is null || Str(measure["name"]) is not { } name) return ActionOutcome.NotSetUp;
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             await filter.WhereAsync(services, measure["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
             if (Select(type, measure) is not { } select) return ActionOutcome.NotSetUp;
             var count = await RecordDb.ScalarAsync(db, $"SELECT {select} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters, ct);
-            returned[name] = EntityJson.Str(measure["measure"]) == Sum
+            returned[name] = Str(measure["measure"]) == Sum
                 ? Convert.ToDecimal(count, CultureInfo.InvariantCulture).ToString("0.######", CultureInfo.InvariantCulture)
                 : Convert.ToInt32(count, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture);
         }

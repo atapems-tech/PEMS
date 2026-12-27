@@ -34,8 +34,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
     public static RecordMailSpec? Parse(JsonObject? p)
     {
         if (p?["fields"] is not JsonObject f || p["states"] is not JsonObject s) return null;
-        string? F(string key) => EntityJson.Str(f[key]) is { Length: > 0 } name ? name : null;
-        string? S(string key) => EntityJson.Str(s[key]) is { Length: > 0 } value ? value : null;
+        string? F(string key) => Str(f[key]) is { Length: > 0 } name ? name : null;
+        string? S(string key) => Str(s[key]) is { Length: > 0 } value ? value : null;
         if (F("to") is not { } to || F("subject") is not { } subject || F("body") is not { } body || F("status") is not { } status || F("attempts") is not { } attempts || F("error") is not { } error)
             return null;
         if (S("queued") is not { } queued || S("sent") is not { } sent || S("failed") is not { } failed) return null;
@@ -55,7 +55,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             foreach (var (key, node) in fields)
             {
                 if (!FieldKeys.Contains(key)) errors.Unknown("/fields/" + key, $"'{key}' is not a mail field.");
-                else if (!RecordSql.IsName(EntityJson.Str(node))) errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
+                else if (!RecordSql.IsName(Str(node))) errors.InvalidName("/fields/" + key, "A mail field names a field of the record.");
             }
             foreach (var key in FieldKeys.Where(k => k is not ("toName" or "sentAt") && fields[k] is null)) errors.Required("/fields/" + key, $"fields.{key} is required.");
         }
@@ -65,11 +65,11 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             foreach (var (key, node) in states)
             {
                 if (!StateKeys.Contains(key)) errors.Unknown("/states/" + key, $"'{key}' is not a mail state.");
-                else if (EntityJson.Str(node) is not { Length: > 0 and <= 50 })
+                else if (Str(node) is not { Length: > 0 and <= 50 })
                     errors.WrongType("/states/" + key, "A mail state is a text of 1 to 50 characters.");
             }
             foreach (var key in StateKeys.Where(k => states[k] is null)) errors.Required("/states/" + key, $"states.{key} is required.");
-            if (StateKeys.Select(k => EntityJson.Str(states[k])).Where(v => v is not null).GroupBy(v => v, StringComparer.Ordinal).Any(g => g.Count() > 1))
+            if (StateKeys.Select(k => Str(states[k])).Where(v => v is not null).GroupBy(v => v, StringComparer.Ordinal).Any(g => g.Count() > 1))
                 errors.Duplicate("/states", "The three mail states are different values.");
         }
         if (p["maxAttempts"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= 10))
@@ -154,7 +154,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
     /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (RecordWrites.ReadOnly(type) is { } readOnly) return (null, GateResult.Stop(readOnly));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)

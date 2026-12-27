@@ -29,9 +29,9 @@ public static class RecordBulkSource
         if (!Is(parameters)) return;
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
         RowsInBatches.Check(parameters, errors);
-        if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 200 })
+        if (Str(parameters["action"]) is not { Length: > 0 and <= 200 })
             errors.Required("/action", "action is the key of the action that runs for each row.");
-        if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && EntityJson.Str(l["column"]) is { Length: > 0 }))
+        if (parameters["label"] is { } label && !(label is JsonObject { Count: 1 } l && Str(l["column"]) is { Length: > 0 }))
             errors.WrongType("/label", "label is { column }: the column of the source a failed row is called by.");
         if (parameters["partial"] is { } partial) DataSourceDefinitionKind.CheckLabel(partial, "/partial", errors);
     }
@@ -39,7 +39,7 @@ public static class RecordBulkSource
     /// <summary>The id of each row with what the row is called (the label column, else the id), each id once in the order of the rows; a row without an id is left out. Pure.</summary>
     public static IReadOnlyList<(int Id, string Name)> Rows(JsonObject parameters, IEnumerable<IReadOnlyDictionary<string, object?>> rows)
     {
-        var column = EntityJson.Str(parameters["label"]?["column"]);
+        var column = Str(parameters["label"]?["column"]);
         var found = new List<(int, string)>();
         var seen = new HashSet<int>();
         foreach (var row in rows)

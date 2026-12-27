@@ -41,21 +41,21 @@ public sealed record RecordSearchTyped(string Type)
     public JsonObject? Texts { get; init; }
     public (string When, JsonNode Text)? Mark { get; init; }
 
-    public static RecordSearchTyped? Parse(JsonObject? search) => EntityJson.Str(search?["type"]) is not { } type ? null : new(type)
+    public static RecordSearchTyped? Parse(JsonObject? search) => Str(search?["type"]) is not { } type ? null : new(type)
     {
         Pick = On(search!["pick"], false),
         Palette = On(search["palette"], true),
         Near = On(search["near"], false),
-        Meaning = EntityJson.Str(search["meaning"]),
+        Meaning = Str(search["meaning"]),
         Codes = Names(search["codes"]),
         Order = Names(search["order"]),
-        Urls = search["url"] is JsonArray ? Names(search["url"]) : EntityJson.Str(search["url"]) is { } url ? [url] : [],
+        Urls = search["url"] is JsonArray ? Names(search["url"]) : Str(search["url"]) is { } url ? [url] : [],
         Texts = search["texts"]?.DeepClone() as JsonObject,
-        Mark = search["mark"] is JsonObject mark && EntityJson.Str(mark["when"]) is { } when && mark["text"] is { } text ? (when, text.DeepClone()) : null,
+        Mark = search["mark"] is JsonObject mark && Str(mark["when"]) is { } when && mark["text"] is { } text ? (when, text.DeepClone()) : null,
     };
 
     private static bool On(JsonNode? node, bool otherwise) => node is JsonValue v && v.TryGetValue<bool>(out var on) ? on : otherwise;
-    private static List<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
+    private static List<string> Names(JsonNode? node) => (node as JsonArray ?? []).Select(Str).OfType<string>().ToList();
 
     /// <summary>The fields a label template names (<c>"{first-name} {last-name}"</c>, also <c>{lookup.property}</c>); null for a label that is one field.</summary>
     public static IReadOnlyList<string>? LabelTemplate(string? label)
@@ -79,7 +79,7 @@ public sealed record RecordSearchTyped(string Type)
     /// <summary>The shown text of the stored values of <c>texts</c>, by field, in the reader's language.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> TextsIn(string language)
         => (Texts ?? []).Where(f => f.Value is JsonObject).ToDictionary(f => f.Key,
-            f => (IReadOnlyDictionary<string, object?>)f.Value!.AsObject().ToDictionary(v => v.Key, v => (object?)(EntityJson.Str((v.Value as JsonObject)?[language]) ?? v.Key), StringComparer.OrdinalIgnoreCase), StringComparer.Ordinal);
+            f => (IReadOnlyDictionary<string, object?>)f.Value!.AsObject().ToDictionary(v => v.Key, v => (object?)(Str((v.Value as JsonObject)?[language]) ?? v.Key), StringComparer.OrdinalIgnoreCase), StringComparer.Ordinal);
 
     /// <summary>The address of a hit: the first one whose fields all have a value; null when none has.</summary>
     public static string? AddressOf(IReadOnlyList<string> urls, int id, IReadOnlyDictionary<string, string> values)
@@ -94,9 +94,9 @@ public sealed record RecordSearchTyped(string Type)
 
     /// <summary>Whether the address of the search needs no check of its own form: pickers only and none given, a field that holds the whole address, or a list (each checked here).</summary>
     internal static bool OwnAddress(JsonObject search, RecordType type)
-        => EntityJson.Str(search["type"]) is not null
+        => Str(search["type"]) is not null
             && (search["url"] is null ? !On(search["palette"], true)
-                : search["url"] is JsonArray || EntityJson.Str(search["url"]) is { } one && WholeField(one) is { } field && RecordFields.Of(type, field) is { IsText: true });
+                : search["url"] is JsonArray || Str(search["url"]) is { } one && WholeField(one) is { } field && RecordFields.Of(type, field) is { IsText: true });
 
     private static string? WholeField(string url) => Slot.Match(url) is { Success: true } slot && slot.Length == url.Length ? slot.Groups[1].Value : null;
 
@@ -112,29 +112,29 @@ public sealed record RecordSearchTyped(string Type)
             foreach (var name in Own.Where(n => search[n] is not null)) Wrong(name, "wrong-type", $"search.{name} is an input of a search with a type.");
             return;
         }
-        if (EntityJson.Str(search["type"]) is not { } typeName || !Name.IsMatch(typeName)) Wrong("type", "invalid-name", "search.type is a plain name: letters and digits.");
+        if (Str(search["type"]) is not { } typeName || !Name.IsMatch(typeName)) Wrong("type", "invalid-name", "search.type is a plain name: letters and digits.");
         foreach (var flag in Flags)
             if (search[flag] is { } node && !IsYesNo(node)) Wrong(flag, "wrong-type", $"search.{flag} is true or false.");
-        if (search["meaning"] is { } meaning && (EntityJson.Str(meaning) is not { } source || !Name.IsMatch(source))) Wrong("meaning", "invalid-name", "search.meaning is a source type of the knowledge base.");
+        if (search["meaning"] is { } meaning && (Str(meaning) is not { } source || !Name.IsMatch(source))) Wrong("meaning", "invalid-name", "search.meaning is a source type of the knowledge base.");
         var fields = Names(search["fields"]);
         if (search["codes"] is { } codes && (codes is not JsonArray || Names(codes) is not { Count: > 0 } named || !named.All(fields.Contains))) Wrong("codes", "unknown-field", "search.codes lists fields of search.fields.");
         if (search["order"] is { } order && (order is not JsonArray || Names(order) is not { Count: > 0 and <= MaxOrder } by || !by.All(f => RecordFields.Of(type, f.TrimStart('-')) is not null)))
             Wrong("order", "unknown-field", $"search.order lists 1 to {MaxOrder} fields of the record type, a leading - for descending.");
-        if (search["url"] is JsonArray urls && (urls.Count is 0 or > MaxUrls || !urls.All(u => Address(EntityJson.Str(u), type))))
+        if (search["url"] is JsonArray urls && (urls.Count is 0 or > MaxUrls || !urls.All(u => Address(Str(u), type))))
             Wrong("url", "wrong-type", $"The list form of search.url is 1 to {MaxUrls} local addresses with {{id}} or a {{field}} of the record type.");
         if (search["mark"] is { } mark) CheckMark(mark, type, errors);
         if (search["texts"] is null) return;
         if (search["texts"] is not JsonObject texts) { Wrong("texts", "wrong-type", "search.texts is an object: a sub-label field to its values, each { fa, en }."); return; }
         var shown = search["subLabel"] is JsonArray ? Names(search["subLabel"]) : [];
         foreach (var (field, values) in texts)
-            if (!shown.Contains(field) || values is not JsonObject map || !map.All(v => v.Value is JsonObject t && !string.IsNullOrWhiteSpace(EntityJson.Str(t["fa"])) && !string.IsNullOrWhiteSpace(EntityJson.Str(t["en"]))))
+            if (!shown.Contains(field) || values is not JsonObject map || !map.All(v => v.Value is JsonObject t && !string.IsNullOrWhiteSpace(Str(t["fa"])) && !string.IsNullOrWhiteSpace(Str(t["en"]))))
                 Wrong("texts/" + field, "wrong-type", "search.texts names a field of the subLabel list and gives each stored value { fa, en }.");
     }
 
     private static void CheckMark(JsonNode node, RecordType type, List<DefinitionFieldError> errors)
     {
         const string at = "/search/mark";
-        if (CatalogInputs.Of("search.mark").Fit(node) is not { } mark || EntityJson.Str(mark["when"]) is not { } when) { errors.WrongType(at, "search.mark is { when, text }: an expression over row and its word."); return; }
+        if (CatalogInputs.Of("search.mark").Fit(node) is not { } mark || Str(mark["when"]) is not { } when) { errors.WrongType(at, "search.mark is { when, text }: an expression over row and its word."); return; }
         DataSourceDefinitionKind.CheckLabel(mark["text"], at + "/text", errors);
         try { RecordOrderBy.Check(type, when); }
         catch (Exception ex) when (ex is GridQueryException or PEMS.Application.Expressions.ExpressionException) { errors.Add(new(at + "/when", "invalid", "Def_Err_Expression", ex.Message)); }

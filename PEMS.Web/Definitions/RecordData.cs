@@ -47,7 +47,7 @@ public static class RecordAccess
     /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one (SCRUM-1374).</summary>
     public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
     {
-        if (permission is not null && !(EntityJson.Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p))))
+        if (permission is not null && !(Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p))))
             errors.InvalidName(at, "permission is Module.Action, or several with | between them.");
     }
 
@@ -80,7 +80,7 @@ public static class RecordAccess
     {
         if (parameters?["allRows"] is not { } node) return;
         if (!IsYesNo(node)) errors.WrongType("/allRows", "allRows is true or false.");
-        else if (On(node) && EntityJson.Str(parameters[Permission]) is null && !WhereWords.IsBound(parameters["where"]))
+        else if (On(node) && Str(parameters[Permission]) is null && !WhereWords.IsBound(parameters["where"]))
             errors.Required("/allRows", "A source that reads every row names a permission, or a where with a parameter the request must give (param:name, not param:name?) or a user value ($userEmployee): it never reads the whole model.");
     }
 
@@ -94,7 +94,7 @@ public static class RecordAccess
     /// <summary>Whether the caller of an action may read the type it names; an action that names none is open here, its run refuses it.</summary>
     public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(invocation.Parameters?["recordType"]) is not { } key) return true;
+        if (Str(invocation.Parameters?["recordType"]) is not { } key) return true;
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct);
         return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
@@ -191,7 +191,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         foreach (var (name, valueName) in match ?? [])
         {
             if (RecordFields.Of(type, name) is not { } field) return false;
-            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(EntityJson.Str(valueName) ?? ""), userName);
+            var value = RecordValues.ConvertHeld(field, values.GetValueOrDefault(Str(valueName) ?? ""), userName);
             if (value is EntityJson.NotConvertible) return false;
             Equal(name, value);
         }
@@ -233,7 +233,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
             if (v is JsonObject operators) { Operators(name, operators); continue; }   // SCRUM-1250 (E13)
-            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && EntityJson.Str(v) is { } rowKey
+            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && Str(v) is { } rowKey
                 && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
                 // SCRUM-1425: a model has the same two columns under its own names
@@ -241,7 +241,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
             }
-            var value = RecordValues.Convert(field, EntityJson.Str(v) ?? v.ToJsonString(), userName);
+            var value = RecordValues.Convert(field, Str(v) ?? v.ToJsonString(), userName);
             if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
             Equal(name, value);
         }
@@ -405,7 +405,7 @@ public static class RecordFields
     /// <summary>The structural check of a data source or action naming a record type: the key and the shape of the names (the names themselves are checked against the record type when it runs).</summary>
     public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // SCRUM-1258: or the address m.x of a model
+        if (Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // SCRUM-1258: or the address m.x of a model
             errors.Required("/recordType", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model).");
     }
 

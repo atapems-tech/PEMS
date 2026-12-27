@@ -30,7 +30,7 @@ public static class ModelDefaults
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
 
     private static JsonObject T(string en, string fa) => new() { ["en"] = en, ["fa"] = fa };
-    private static string Lang(JsonObject text, string language) => EntityJson.Str(text[language]) ?? "";
+    private static string Lang(JsonObject text, string language) => Str(text[language]) ?? "";
 
     /// <summary>The label column of a lookup, choice or status field in the grid rows (an underscore never occurs in a slug, so it never meets a field).</summary>
     public static string LabelColumn(string slug) => slug + "_label";
@@ -153,7 +153,7 @@ public static class ModelDefaults
         arrangement ??= ScreenArrangement.None;
         form ??= FormOffer.All;
         var read = model.ReadPermission;
-        var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
+        var open = Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
         var columns = new JsonArray();
         foreach (var f in arrangement.Pick(model, f => !f.Multiline, system: true))
         {
@@ -368,7 +368,7 @@ public static class ModelDefaults
     public static void FillChoices(ModelInfo model, JsonObject form)
     {
         foreach (var field in (form["fields"] as JsonArray ?? []).OfType<JsonObject>())
-            if (model.Field(EntityJson.Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
+            if (model.Field(Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
                 field["options"] = ChoiceOptions(f);
     }
 
@@ -384,9 +384,9 @@ public static class ModelDefaults
     {
         arrangement ??= ScreenArrangement.None;
         var fields = new JsonArray(arrangement.Pick(model).Select(f => FormField(f, model.Key)).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
-        var shown = fields.OfType<JsonObject>().Select(f => EntityJson.Str(f["name"])).ToHashSet(StringComparer.Ordinal);
+        var shown = fields.OfType<JsonObject>().Select(f => Str(f["name"])).ToHashSet(StringComparer.Ordinal);
         // SCRUM-1302: a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
-        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(EntityJson.Str(c["dependsOn"]))))
+        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(Str(c["dependsOn"]))))
         {
             cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
         }
@@ -422,8 +422,8 @@ public static class ModelDefaults
         var result = new JsonArray();
         foreach (var s in sections.OfType<JsonObject>())
         {
-            var names = (s["fields"] as JsonArray ?? []).Select(EntityJson.Str).Where(n => n is not null && shown.Contains(n)).Select(n => (JsonNode?)n).ToArray();
-            if (names.Length == 0 || EntityJson.Str(s["slug"]) is not { } key) continue;
+            var names = (s["fields"] as JsonArray ?? []).Select(Str).Where(n => n is not null && shown.Contains(n)).Select(n => (JsonNode?)n).ToArray();
+            if (names.Length == 0 || Str(s["slug"]) is not { } key) continue;
             result.Add(new JsonObject { ["key"] = key, ["title"] = s["title"] is JsonObject t ? t.DeepClone() : T(key, key), ["fields"] = new JsonArray(names) });
         }
         return result;

@@ -33,8 +33,8 @@ public static class FormSteps
     private static JsonObject Move(JsonNode written, HashSet<string?> fields, string? model)
     {
         var said = written as JsonObject ?? new() { [Take] = written.DeepClone() };
-        var values = new JsonObject { [Id] = Posted(Lines.Str(said[Id]) ?? Id), [Transition] = "literal:" + Names(said[Take]) };
-        if ((Lines.Str(said[Comment]) ?? (fields.Contains(Comment) ? Comment : null)) is { } reason) values[Comment] = Posted(reason);
+        var values = new JsonObject { [Id] = Posted(Word(said[Id]) ?? Id), [Transition] = "literal:" + Names(said[Take]) };
+        if ((Word(said[Comment]) ?? (fields.Contains(Comment) ? Comment : null)) is { } reason) values[Comment] = Posted(reason);
         var move = Lines.Over(new() { ["as"] = "move", ["handler"] = "workflow.transition" }, said.Where(p => p.Key is not (Take or Id or Comment)));
         move[Values] = Lines.Over(values, said[Values] as JsonObject ?? []);
         StepShapes.WriteOut(move, model);
@@ -44,8 +44,8 @@ public static class FormSteps
     private static string Posted(string field) => "field:" + field;
 
     private static string Names(JsonNode? take)
-        => take is JsonArray list ? string.Join(',', list.Select(Lines.Str)) : Lines.Str(take) ?? throw new FormatException("step names a step of the flow, or says it in take.");
+        => take is JsonArray list ? string.Join(',', list.Select(Word)) : Word(take) ?? throw new FormatException("step names a step of the flow, or says it in take.");
 
     private static HashSet<string?> FieldNames(JsonObject form)
-        => (form["fields"] as JsonArray ?? []).Select(f => f is JsonObject o ? Lines.Str(o["name"]) : Lines.Str(f)).ToHashSet();
+        => (form["fields"] as JsonArray ?? []).Select(f => f is JsonObject o ? Word(o["name"]) : Word(f)).ToHashSet();
 }

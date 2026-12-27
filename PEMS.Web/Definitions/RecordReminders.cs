@@ -62,22 +62,22 @@ public static class RecordReminders
         foreach (var o in a.OfType<JsonObject>())
         {
             var to = EntityJson.Names(o["to"]).Where(n => n.Length > 0).ToList();
-            if (EntityJson.Str(o["name"]) is not { } name || (EntityJson.Str(o["when"]) ?? (o["at"] is null && o["where"] is null ? null : "true")) is not { } when
-                || (EntityJson.Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
+            if (Str(o["name"]) is not { } name || (Str(o["when"]) ?? (o["at"] is null && o["where"] is null ? null : "true")) is not { } when
+                || (Str(o["url"]) ?? defaultUrl) is not { } url || to.Count == 0 || Text(o["title"]) is not { } title || Text(o["message"]) is not { } message) continue;
             list.Add(new(name, when, to, title, message, url, o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null)
             {
                 Show = MessageValues.Parse(o[MessageValues.Property]),
-                Time = ReminderSchedule.Time(EntityJson.Str(o["time"])),
-                At = EntityJson.Str(o["at"]),
-                Stamp = EntityJson.Str(o["stamp"]),
-                DailySetting = EntityJson.Str(o["daily"]),
+                Time = ReminderSchedule.Time(Str(o["time"])),
+                At = Str(o["at"]),
+                Stamp = Str(o["stamp"]),
+                DailySetting = Str(o["daily"]),
                 Daily = !IsYesNo(o["daily"]) || On(o["daily"]),
             });
         }
         return list.Count == 0 ? null : list;
     }
 
-    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && EntityJson.Str(t["en"]) is { } en ? Msg(en, EntityJson.Str(t["fa"]) ?? en) : null;
+    private static TranslatableText? Text(JsonNode? n) => n is JsonObject t && Str(t["en"]) is { } en ? Msg(en, Str(t["fa"]) ?? en) : null;
 
     /// <summary>The definition check of <c>reminders</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
@@ -90,32 +90,32 @@ public static class RecordReminders
             var at = $"/reminders/{i}";
             if (a[i] is not JsonObject o) { errors.WrongType(at, "A reminder is an object { name, when, to, title, message, url, where }."); continue; }
             errors.ExpectOnly(o, Properties, at, "a property of a reminder");
-            if (EntityJson.Str(o["name"]) is not { } name || !RecordSql.IsName(name))
+            if (Str(o["name"]) is not { } name || !RecordSql.IsName(name))
                 errors.InvalidName($"{at}/name", "A reminder name starts with a small letter and has letters and digits only (or is a slug).");
             else if (!names.Add(name)) errors.Duplicate($"{at}/name", $"The reminder '{name}' is declared twice.");
             // SCRUM-1080: at and stamp come together, two date-time fields of the record type
             if (o["at"] is not null || o["stamp"] is not null)
                 foreach (var k in new[] { "at", "stamp" })
-                    if (type.Field(EntityJson.Str(o[k])) is not { Type: "datetime" })
+                    if (type.Field(Str(o[k])) is not { Type: "datetime" })
                         errors.UnknownField($"{at}/{k}", "at (the time to remind) and stamp (when it was sent) are date-time fields of the record type and come together.");
-            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || EntityJson.Str(dv) is { Length: > 0 and <= 100 } setting
+            if (o["daily"] is { } daily && !(daily is JsonValue dv && (dv.TryGetValue<bool>(out _) || Str(dv) is { Length: > 0 and <= 100 } setting
                     && setting.All(c => char.IsAsciiLetterOrDigit(c) || c is ':' or '_')))) errors.WrongType($"{at}/daily", "daily is true, false or the name of an app setting.");
-            if (o["time"] is { } time && (ReminderSchedule.Time(EntityJson.Str(time)) is null || o["at"] is not null))
+            if (o["time"] is { } time && (ReminderSchedule.Time(Str(time)) is null || o["at"] is not null))
                 errors.WrongType($"{at}/time", "time is the time of day of a daily reminder, for example \"07:30\".");
             if (o["when"] is null && (o["at"] is not null || o["where"] is JsonObject { Count: > 0 })) { }
-            else if (EntityJson.Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
+            else if (Str(o["when"]) is not { } when || !ExpressionCompiler.TryCompile(when, out _, out _, Roots))
                 errors.Add(new($"{at}/when", "invalid-expression", "Def_Err_Type", "when is an expression over values, true for a row that needs the reminder."));
             if (o["to"] is not JsonArray to || to.Count is 0 || to.Count > MaxRecipients)
                 errors.Required($"{at}/to", $"to lists 1 to {MaxRecipients} user fields of the record type.");
             else
                 for (var j = 0; j < to.Count; j++)
-                    if (EntityJson.Str(to[j]) is not { } f || !IsPerson(type, f))
+                    if (Str(to[j]) is not { } f || !IsPerson(type, f))
                         errors.UnknownField($"{at}/to/{j}", "A reminder goes to the person of a user field of the record type, or of a number field that holds a user id.");
             foreach (var k in new[] { "title", "message" })
                 if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
             // SCRUM-1260: a model's reminder leads to /m/x/{id} by default
-            if ((o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))
+            if ((o["url"] is not null || !type.IsModel) && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || url.Length > 300))
                 errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);   // SCRUM-1080
             foreach (var k in new[] { "title", "message", "url" })
@@ -140,7 +140,7 @@ public static class RecordReminders
     /// <summary>The {field} names of a text or of the fa and en of a label; SCRUM-1260: a model's names are slugs ({due-date}).</summary>
     private static IEnumerable<string> Placeholders(JsonNode? node, bool slugs = false)
     {
-        IEnumerable<string?> texts = node is JsonObject o ? o.Select(p => EntityJson.Str(p.Value)).ToList() : new List<string?> { EntityJson.Str(node) };
+        IEnumerable<string?> texts = node is JsonObject o ? o.Select(p => Str(p.Value)).ToList() : new List<string?> { Str(node) };
         foreach (var text in texts.OfType<string>())
             foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, slugs ? Name : @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}"))
                 yield return m.Groups[1].Value;

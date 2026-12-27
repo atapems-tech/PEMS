@@ -47,7 +47,7 @@ public static class ModelReferences
 
     /// <summary>The targets of a valid reference field node.</summary>
     public static IReadOnlyList<string>? TargetsOf(JsonObject field)
-        => Str(field["type"]) == Type && field["targets"] is JsonArray targets ? targets.Select(EntityJson.Str).OfType<string>().Where(IsTarget).Distinct(StringComparer.Ordinal).ToList() : null;
+        => Str(field["type"]) == Type && field["targets"] is JsonArray targets ? targets.Select(Str).OfType<string>().Where(IsTarget).Distinct(StringComparer.Ordinal).ToList() : null;
 
     /// <summary>The value <c>target/id</c> read from text; null when it is not one (no slash, a target that is not one, an id that is not a positive whole number).</summary>
     public static ReferenceValue? Parse(string? text)

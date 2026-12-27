@@ -23,9 +23,9 @@ public static class RecordNumberScheme
     public static NumberScheme? Parse(JsonNode? node)
     {
         if (Known.Fit(node) is not { } o) return null;
-        if (EntityJson.Str(o["type"]) is not { Length: > 0 and <= 100 } type || !type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
+        if (Str(o["type"]) is not { Length: > 0 and <= 100 } type || !type.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))
             return null;
-        string? Field(string key, out bool ok) { var name = EntityJson.Str(o[key]); ok = o[key] is null || name is not null && Slug.IsValid(name); return name; }
+        string? Field(string key, out bool ok) { var name = Str(o[key]); ok = o[key] is null || name is not null && Slug.IsValid(name); return name; }
         var project = Field("project", out var projectOk);
         var discipline = Field("discipline", out var disciplineOk);
         return projectOk && disciplineOk ? new NumberScheme(type, project, discipline) : null;
@@ -42,7 +42,7 @@ public static class RecordNumberScheme
             return;
         }
         foreach (var name in new[] { scheme.Project, scheme.Discipline }.OfType<string>())
-            if (!fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == name && EntityJson.Str(o["type"]) == "lookup"))
+            if (!fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == name && Str(o["type"]) == "lookup"))
                 errors.UnknownField($"{at}/{Property}", $"'{name}' is not a lookup field of the model.");
     }
 

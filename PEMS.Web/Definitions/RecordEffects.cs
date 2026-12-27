@@ -51,24 +51,24 @@ public static class RecordNotify
         {
             errors.ExpectExpression(when, Roots, at + "/when", "when is an expression over row and values.");
         }
-        if (effect["about"] is { } about && !RecordSql.IsName(EntityJson.Str(about)))   // SCRUM-1080
+        if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))   // SCRUM-1080
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
-        if (effect["link"] is { } link && (EntityJson.Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
+        if (effect["link"] is { } link && (Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
             errors.Add(new(at + "/link", "invalid-redirect", "Def_Err_Redirect", "link is a path of this site (it takes {id} and {field})."));
     }
 
     private static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
     {
         { Key: "firstOf", Value: JsonArray { Count: >= 2 and <= 4 } options } => choice && options.All(o => Target(o, false)),   // SCRUM-1080
-        { Key: "permission", Value: var right } => EntityJson.Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],   // SCRUM-1080
-        { Key: "employee" or "user", Value: var field } => RecordSql.IsName(EntityJson.Str(field)),   // SCRUM-1080: user, a field that holds a user id
-        { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => EntityJson.Str(r) is { Length: > 0 }),
+        { Key: "permission", Value: var right } => Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],   // SCRUM-1080
+        { Key: "employee" or "user", Value: var field } => RecordSql.IsName(Str(field)),   // SCRUM-1080: user, a field that holds a user id
+        { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => Str(r) is { Length: > 0 }),
         { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,   // SCRUM-1069
-        { Key: "department" or "discipline", Value: var named } => EntityJson.Str(named) is { Length: > 0 and <= 100 },
-        { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(EntityJson.Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(EntityJson.Str(m["employee"] ?? m["user"]))
-            && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(EntityJson.Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
-            && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(EntityJson.Str(x.Value)))
+        { Key: "department" or "discipline", Value: var named } => Str(named) is { Length: > 0 and <= 100 },
+        { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(Str(m["employee"] ?? m["user"]))
+            && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
+            && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(Str(x.Value)))
             && (m["where"] is null || RecordFilter.IsWhere(m["where"])) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
         _ => false,
     };
@@ -76,7 +76,7 @@ public static class RecordNotify
     /// <summary>Whether the effect's <c>when</c> holds (no when: yes; SCRUM-1417: a when that cannot be worked out throws).</summary>
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
-        if (EntityJson.Str(effect["when"]) is not { } when) return true;
+        if (Str(effect["when"]) is not { } when) return true;
         return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = RecordPosting.Shown(before), ["values"] = RecordPosting.Shown(after) }, now));
     }
 
@@ -93,29 +93,29 @@ public static class RecordNotify
 
     /// <summary>The employee ids the record's own fields name (the <c>employee</c> targets).</summary>
     public static IReadOnlyList<int> Employees(JsonObject effect, IReadOnlyDictionary<string, object?> record)
-        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => EntityJson.Str(t["employee"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
+        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["employee"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
     /// <summary>SCRUM-1080: the user ids the record's own fields name (the <c>user</c> targets).</summary>
     public static IReadOnlyList<int> UserIds(JsonObject effect, IReadOnlyDictionary<string, object?> record)
-        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => EntityJson.Str(t["user"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
+        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["user"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
     /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null when it is not set up or a matched value is empty.</summary>
     public static (string Sql, List<object?> Parameters)? MembersSql(RecordType member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
     {
-        if (member.Field(EntityJson.Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // SCRUM-1080: a user id too
+        if (member.Field(Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // SCRUM-1080: a user id too
         var parameters = new List<object?>();
         var filter = new RecordFilter(member, parameters);
         foreach (var (memberField, own) in target["match"] as JsonObject ?? [])
         {
             if (RecordFields.Of(member, memberField) is null) return null;
-            var value = EntityJson.Str(own) == "id" ? id : RecordValues.Shown(record.GetValueOrDefault(EntityJson.Str(own) ?? ""));
+            var value = Str(own) == "id" ? id : RecordValues.Shown(record.GetValueOrDefault(Str(own) ?? ""));
             if (value is null or "") return null;
             filter.Add($"{RecordSql.Column(member, memberField)} = {filter.Param(value)}");
         }
         filter.Fixed(target["where"] as JsonObject, null);
         if (target["first"] is JsonObject first)   // SCRUM-1080
         {
-            if (member.Field(EntityJson.Str(first["order"])) is not { } by) return null;
+            if (member.Field(Str(first["order"])) is not { } by) return null;
             var down = On(first["desc"]);
             return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY {RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
         }
@@ -123,7 +123,7 @@ public static class RecordNotify
     }
 
     /// <summary>SCRUM-1250 (Tasks): a list of 1 to 5 related types of notifications.</summary>
-    public static bool CheckTypes(JsonNode? types) => types is JsonArray { Count: > 0 and <= 5 } list && list.All(t => EntityJson.Str(t) is { Length: > 0 and <= 60 });
+    public static bool CheckTypes(JsonNode? types) => types is JsonArray { Count: > 0 and <= 5 } list && list.All(t => Str(t) is { Length: > 0 and <= 60 });
 
     /// <summary>SCRUM-1250 (Tasks): marks the notifications of every user that are linked to the record (each related type, its id) as resolved.</summary>
     internal static async Task ResolveAsync(IServiceProvider services, int id, IEnumerable<string> relatedTypes)
@@ -167,15 +167,15 @@ public static class RecordNotify
                     if (await FindAsync(services, db, type, id, after, [option], ct) is { Count: > 0 } chosen) { found.AddRange(chosen); break; }
                 continue;
             }
-            if (EntityJson.Str(target["permission"]) is { } right)   // SCRUM-1080
+            if (Str(target["permission"]) is { } right)   // SCRUM-1080
                 found.AddRange(await ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
                     && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
             roleNames.AddRange(EntityJson.Names(target["roles"]));
             // SCRUM-1069: the selected candidates of the record's open task (who may act on the status it is in)
             if (target["candidates"] is not null) employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
-            if (EntityJson.Str(target["department"]) is { } department) departments.Add(department);
-            if (EntityJson.Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
-            if (target["members"] is not JsonObject members || await registry.GetAsync(EntityJson.Str(members["model"]), ct) is not { } member || MembersSql(member, members, id, after) is not { } read) continue;
+            if (Str(target["department"]) is { } department) departments.Add(department);
+            if (Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
+            if (target["members"] is not JsonObject members || await registry.GetAsync(Str(members["model"]), ct) is not { } member || MembersSql(member, members, id, after) is not { } read) continue;
             foreach (var row in await RecordDb.RowsAsync(db, read.Sql, read.Parameters, ["employee"], ct))
                 if (RecordLookups.Id(row["employee"]) is { } memberId) (members["user"] is null ? employees : userIds).Add(memberId);
         }
@@ -202,7 +202,7 @@ public static class RecordNotify
         var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return null;
         // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
-        if (EntityJson.Str(effect["about"]) is { } about)
+        if (Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
                 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
@@ -210,7 +210,7 @@ public static class RecordNotify
         }
 
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
-        string? Text(JsonNode? node) => node is JsonObject o ? EntityJson.Str(o[fa ? "fa" : "en"]) ?? EntityJson.Str(o[fa ? "en" : "fa"]) : null;
+        string? Text(JsonNode? node) => node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
         // SCRUM-1080: {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
         if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true) && !after.ContainsKey("actor"))
         {
@@ -220,7 +220,7 @@ public static class RecordNotify
         var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
         var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}";
         RecordSql.IsModelKey(type.Key, out var module, out var model);
-        var link = EntityJson.Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id) ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
+        var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id) ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users, title, message, link, "model:" + type.Key, id);
         return null;
@@ -244,7 +244,7 @@ public static class RecordEffects
         for (var i = 0; i < list.Count; i++)
         {
             var at = $"/after/{i}";
-            if (list[i] is not JsonObject effect || EntityJson.Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
+            if (list[i] is not JsonObject effect || Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
             errors.ExpectOnly(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
             if (effect["to"] is null && effect["roles"] is null) errors.Required(at + "/to", "A notify effect names who it tells (to).");
             if (effect["title"] is null) errors.Required(at + "/title", "A notify effect after a record action has a title in fa and en.");

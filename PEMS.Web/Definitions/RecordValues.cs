@@ -57,8 +57,8 @@ public static class RecordValues
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
-            EntityJson.Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
-            Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
+            Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
+            Convert(field, Str(node) ?? node.ToJsonString(), userName);
 
     /// <summary>SCRUM-1089: the default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
     public const string GuidDefault = "$guid";
@@ -68,7 +68,7 @@ public static class RecordValues
 
     /// <summary>SCRUM-1250 (E5): <see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
-        => EntityJson.Str(node) == EmployeeDefault
+        => Str(node) == EmployeeDefault
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
 
@@ -76,7 +76,7 @@ public static class RecordValues
     public const string UserIdDefault = "$userId";
 
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)
-        => EntityJson.Str(node) == UserIdDefault
+        => Str(node) == UserIdDefault
             ? field.Type is "number" or "lookup" ? userId : new EntityJson.NotConvertible()
             : Default(field, node, userName, employee);
 

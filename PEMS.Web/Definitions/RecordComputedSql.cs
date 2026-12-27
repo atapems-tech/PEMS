@@ -33,18 +33,18 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
     // what the row holds under a name when the computed column number `before` is worked out: the last computed column before it, else a label, else what the row was read with
     private async Task<(string Sql, SqlKind Kind)?> ValueAsync(string name, int before, bool added = false)
     {
-        bool Named(JsonObject c) => string.Equals(EntityJson.Str(c["name"]), name, added ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        bool Named(JsonObject c) => string.Equals(Str(c["name"]), name, added ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
         var at = before - 1;
         while (at >= 0 && !Named(_computed[at])) at--;
         if (at >= 0) return await ComputedAsync(_computed[at], at);
-        if (_labels.LastOrDefault(Named) is { } label) return await LabelAsync(EntityJson.Str(label["template"]) ?? "");
+        if (_labels.LastOrDefault(Named) is { } label) return await LabelAsync(Str(label["template"]) ?? "");
         return added ? null : await given(name);
     }
 
     private async Task<(string Sql, SqlKind Kind)?> ComputedAsync(JsonObject column, int at)
     {
         // a gate, a parameter or a relation
-        if (!ExpressionCompiler.TryCompile(EntityJson.Str(column["expression"]) ?? "", out var expression, out _, RecordReadColumns.Roots)) return null;
+        if (!ExpressionCompiler.TryCompile(Str(column["expression"]) ?? "", out var expression, out _, RecordReadColumns.Roots)) return null;
         var values = new Dictionary<string, (string Sql, SqlKind Kind)?>(StringComparer.Ordinal);
         foreach (var name in expression!.Reads("row", out _)) values[name] = await ValueAsync(name, at);
         try
@@ -88,7 +88,7 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
     /// <summary>What the expressions of <paramref name="computed"/> see besides the row: the user and the site, the clock, and the permissions they ask that the reader has.</summary>
     internal static async Task<ExpressionContext> ContextAsync(IServiceProvider services, PEMSDbContext db, IEnumerable<JsonObject> computed, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
-        var expressions = computed.Select(c => EntityJson.Str(c["expression"])).OfType<string>().ToList();
+        var expressions = computed.Select(c => Str(c["expression"])).OfType<string>().ToList();
         var permissions = new List<string>();
         foreach (var asked in expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, RecordReadColumns.Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal))
             if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(asked, roles, ct)) permissions.Add(asked);

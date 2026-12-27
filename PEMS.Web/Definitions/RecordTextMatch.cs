@@ -200,12 +200,12 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Defin
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
         errors.ExpectWhere(parameters["where"], "/where");
         foreach (var k in new[] { "code", "name" })
-            if (!RecordSql.IsName(EntityJson.Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
-        if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
+            if (!RecordSql.IsName(Str(parameters[k]))) errors.Required("/" + k, $"{k} names the field that holds the {k} of a row.");
+        if (parameters["text"] is { } text && !(Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
             errors.WrongType("/text", "text names the request parameter that carries the typed text (letters and digits).");
-        if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(EntityJson.Str(pattern)))
+        if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(Str(pattern)))
             errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
-        if (parameters["label"] is { } label && EntityJson.Str(label) is not { Length: > 0 and <= 100 })
+        if (parameters["label"] is { } label && Str(label) is not { Length: > 0 and <= 100 })
             errors.WrongType("/label", "label is a template over {code} and {name}.");
         errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
     }

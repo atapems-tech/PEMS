@@ -47,7 +47,7 @@ public static class OldWords
     private static (string Name, JsonObject Words)? Tree(string name, JsonNode? value)
     {
         if (value is not JsonObject { Count: 1 } entry) return null;
-        if (entry["inTree"] is JsonObject inTree && Lines.Str(inTree["entity"]) is { } entity)
+        if (entry["inTree"] is JsonObject inTree && Word(inTree["entity"]) is { } entity)
             return (name, Lines.Over(new() { ["model"] = ModelTargets.Platform + entity }, inTree.Where(p => p.Key is not ("entity" or "parent"))));
         if (entry["treeOf"] is JsonObject own)
             return ("id", Lines.Over(new() { ["of"] = own["id"]?.DeepClone(), ["side"] = "all", ["parent"] = name }, own.Where(p => p.Key != "id")));

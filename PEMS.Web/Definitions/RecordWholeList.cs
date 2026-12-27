@@ -17,7 +17,7 @@ public static class RecordWholeList
         foreach (var list in new[] { "lookups", "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" })
             foreach (var column in (parameters.GetValueOrDefault(list) is { Length: > 0 } json ? JsonNode.Parse(json) as JsonArray ?? [] : []).OfType<JsonObject>())
             {
-                if (EntityJson.Str(column["name"]) is { } name) names.Add(name);
+                if (Str(column["name"]) is { } name) names.Add(name);
                 if (column["columns"] is JsonObject several) names.AddRange(several.Select(c => c.Key));   // a lookup of several columns
             }
         return names;

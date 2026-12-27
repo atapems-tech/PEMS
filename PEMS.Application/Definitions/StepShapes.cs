@@ -37,7 +37,7 @@ public static class StepShapes
     {
         if (!StepsOf(payload).Any()) return payload;
         var whole = (JsonObject)payload.DeepClone();
-        var model = ModelFieldLines.Str(new ModelFieldLines(payload).Named()[RecordType]);
+        var model = Word(new ModelFieldLines(payload).Named()[RecordType]);
         foreach (var step in StepsOf(whole).ToList()) WriteOut(step, model);
         return whole;
     }
@@ -45,7 +45,7 @@ public static class StepShapes
     // every step with a handler, in any list of steps
     private static IEnumerable<JsonObject> StepsOf(JsonNode? node, string? place = null) => node switch
     {
-        JsonObject step when place == Steps && ModelFieldLines.Str(step[Handler]) is not null => [step],
+        JsonObject step when place == Steps && Word(step[Handler]) is not null => [step],
         JsonObject parts => parts.SelectMany(p => StepsOf(p.Value, p.Key)),
         JsonArray list => list.SelectMany(item => StepsOf(item, place)),
         _ => [],
@@ -54,7 +54,7 @@ public static class StepShapes
     internal static void WriteOut(JsonObject step, string? model)
     {
         if (step[Parameters] is not (null or JsonObject) || step[Values] is not (null or JsonObject)) return;   // the check of the steps says what is wrong
-        var handler = ModelFieldLines.Str(step[Handler])!;
+        var handler = Word(step[Handler])!;
         var parameters = step[Parameters] as JsonObject ?? [];
         var values = step[Values] as JsonObject ?? [];
         var key = "action:" + handler;

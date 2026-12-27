@@ -43,7 +43,7 @@ public static class ModelImportSection
         if (payload[Name] is not { } node) yield break;
         if (node is not JsonObject imports) { problems.Add(new("/" + Name, "wrong-type", "Def_Err_Type", "import maps an import key to { label, stage, success, review, back, templateName }.")); yield break; }
         var head = payload["model"] as JsonObject;
-        var record = Str(head?["module"]) is { } module && Str(head?["slug"]) is { } slug ? module + "." + slug : modelKey;
+        var record = Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug ? module + "." + slug : modelKey;
         foreach (var (key, value) in imports)
         {
             var at = "/" + Name + "/" + key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
@@ -51,12 +51,12 @@ public static class ModelImportSection
             if (value is not JsonObject entry) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName }.")); continue; }
             var bad = false;
             foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p))) { problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of an import.")); bad = true; }
-            if (entry["label"] is not JsonObject label || Str(label["fa"]) is not { } fa || Str(label["en"]) is not { } en) { problems.Add(new(at + "/label", "required", "Def_Err_Required", "label is the import's name as a text in fa and en.")); continue; }
+            if (entry["label"] is not JsonObject label || Word(label["fa"]) is not { } fa || Word(label["en"]) is not { } en) { problems.Add(new(at + "/label", "required", "Def_Err_Required", "label is the import's name as a text in fa and en.")); continue; }
             if (entry["stage"] is not JsonObject stage || stage.Count == 0) { problems.Add(new(at + "/stage", "required", "Def_Err_Required", "stage holds the parameters of the staging (file, folder, sheets, columns, ...).")); continue; }
             if (stage.Any(p => p.Key is "profile" or "recordType" or "redirect")) { problems.Add(new(at + "/stage", "overlap", "Def_Err_Overlap", "profile, recordType and redirect are given by the engine (key, model, review).")); continue; }
             if (bad) continue;
-            var review = Str(entry["review"]) ?? $"/p/staged-import-review?batchId={{id}}&import={key}";
-            var back = Str(entry["back"]) ?? "/p/" + key;
+            var review = Word(entry["review"]) ?? $"/p/staged-import-review?batchId={{id}}&import={key}";
+            var back = Word(entry["back"]) ?? "/p/" + key;
             foreach (var (verb, handler) in Verbs)
             {
                 var parameters = new JsonObject();
@@ -72,7 +72,7 @@ public static class ModelImportSection
                     parameters["recordType"] = record;
                     parameters["profile"] = Profile(key);
                     if (verb is "template" or "errors") parameters["get"] = true;
-                    if (verb == "template" && Str(entry["templateName"]) is { } name) parameters["fileName"] = name;
+                    if (verb == "template" && Word(entry["templateName"]) is { } name) parameters["fileName"] = name;
                     if (verb is "commit" or "discard" or "reject" or "errors") parameters["batchField"] = "id";
                     if (verb == "commit") parameters["redirect"] = review;
                     if (verb is "discard" or "reject") parameters["redirect"] = back;
@@ -85,6 +85,4 @@ public static class ModelImportSection
             }
         }
     }
-
-    private static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }

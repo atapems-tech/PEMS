@@ -52,9 +52,9 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
                 {
                     if (composed["where"] is { } where) Condition(where, at + "/where", errors);
                     if (composed["limit"] is { } limit && !(limit is JsonValue number && number.TryGetValue<int>(out var most) && most is >= 1 and <= MaxRows)) errors.Add(new(at + "/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MaxRows}."));
-                    if (composed["more"] is { } more && (EntityJson.Str(more) is not { Length: > 0 } || composed["limit"] is null)) errors.WrongType(at + "/more", "more is the text after a list that limit cut.");
+                    if (composed["more"] is { } more && (Str(more) is not { Length: > 0 } || composed["limit"] is null)) errors.WrongType(at + "/more", "more is the text after a list that limit cut.");
                 }
-                if (section == "first" ? EntityJson.Str(value) is not { Length: > 0 } : value is not JsonObject text || TextProperties.Unknown(text).Any() || EntityJson.Str(text["row"]) is not { Length: > 0 } || text["separator"] is { } s && EntityJson.Str(s) is null)
+                if (section == "first" ? Str(value) is not { Length: > 0 } : value is not JsonObject text || TextProperties.Unknown(text).Any() || Str(text["row"]) is not { Length: > 0 } || text["separator"] is { } s && Str(s) is null)
                     errors.WrongType(at, section == "first" ? "A value of first names a column of the source." : "A text is { row, separator }: the text of one row with {column} places.");
             }
         }
@@ -62,7 +62,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
 
     private static void Condition(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and values is expected.");
+        if (Str(node) is not { Length: > 0 } source) errors.WrongType(at, "An expression over row and values is expected.");
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
@@ -74,8 +74,8 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             if (parameters["source"] is not null) errors.Required("/source", "The rows come from source or from lines, one of the two.");
             RowsOfLines.Check(lines, most, errors);
         }
-        else if (!Slug.IsValid(EntityJson.Str(parameters["source"]))) errors.Required("/source", "source is the key of a grid data source.");
-        if (parameters["args"] is { } args && (args is not JsonObject map || map.Any(a => EntityJson.Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
+        else if (!Slug.IsValid(Str(parameters["source"]))) errors.Required("/source", "source is the key of a grid data source.");
+        if (parameters["args"] is { } args && (args is not JsonObject map || map.Any(a => Str(a.Value) is not { } text || !(text.StartsWith("param:", StringComparison.Ordinal) && text.TrimEnd('?').Length > 6 || text.StartsWith("literal:", StringComparison.Ordinal)))))
             errors.WrongType("/args", "args maps a filter of the source to param:value, param:value? or literal:text; the values are the step's.");
         if (parameters["maxRows"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var number) && number >= 1 && number <= most)) errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {most}."));
     }
@@ -83,7 +83,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        return Optional(invocation.Parameters) || EntityJson.Str(invocation.Parameters?["source"]) is not { } source
+        return Optional(invocation.Parameters) || Str(invocation.Parameters?["source"]) is not { } source
             || await scope.ServiceProvider.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
 
@@ -94,7 +94,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         if (p[RowsOfLines.Parameter] is JsonObject lines) return (RowsOfLines.Read(lines, invocation.Values), null);
         if (RowsPipelineProvider.Filters(p["args"] as JsonObject, invocation.Values) is not { } filters) return ([], null);
         var maxRows = p["maxRows"] is JsonValue v && v.TryGetValue<int>(out var most) ? most : defaultRows;
-        return await GuardedAsync(() => RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct));
+        return await GuardedAsync(() => RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), Str(p["source"])!, filters, maxRows, invocation.Culture, invocation.Roles, invocation.UserName, ct));
     }
 
     /// <summary>What <paramref name="read"/> gives, or the refusal its source ends with.</summary>
@@ -127,19 +127,19 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             }).ToList();
         }
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = rows.Count.ToString(CultureInfo.InvariantCulture) };
-        foreach (var (name, column) in parameters["first"] as JsonObject ?? []) returned[name] = rows.Count == 0 ? null : Show(rows[0].GetValueOrDefault(EntityJson.Str(column) ?? ""));
-        foreach (var (name, condition) in parameters["counts"] as JsonObject ?? []) returned[name] = Kept(EntityJson.Str(condition) ?? "false").Count.ToString(CultureInfo.InvariantCulture);
+        foreach (var (name, column) in parameters["first"] as JsonObject ?? []) returned[name] = rows.Count == 0 ? null : Show(rows[0].GetValueOrDefault(Str(column) ?? ""));
+        foreach (var (name, condition) in parameters["counts"] as JsonObject ?? []) returned[name] = Kept(Str(condition) ?? "false").Count.ToString(CultureInfo.InvariantCulture);
         foreach (var (name, text) in parameters["texts"] as JsonObject ?? [])
         {
-            var kept = Kept(EntityJson.Str(text?["where"]));
+            var kept = Kept(Str(text?["where"]));
             var shown = text?["limit"] is JsonValue v && v.TryGetValue<int>(out var limit) ? kept.Take(limit).ToList() : kept;
-            returned[name] = string.Join(Separator(text), shown.Select(row => Fill(EntityJson.Str(text?["row"]) ?? "", row)))
-                + (shown.Count < kept.Count ? (EntityJson.Str(text?["more"]) ?? "").Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
+            returned[name] = string.Join(Separator(text), shown.Select(row => Fill(Str(text?["row"]) ?? "", row)))
+                + (shown.Count < kept.Count ? (Str(text?["more"]) ?? "").Replace("{more}", (kept.Count - shown.Count).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal) : "");
         }
         return returned;
     }
 
-    private static string Separator(JsonNode? text) => EntityJson.Str(text?["separator"]) ?? "; ";
+    private static string Separator(JsonNode? text) => Str(text?["separator"]) ?? "; ";
 
     /// <summary>What two batches of rows return together: the numbers added, the texts one after the other, the first row of the first batch. Pure.</summary>
     public static Dictionary<string, string?> Together(JsonObject parameters, Dictionary<string, string?> sum, IReadOnlyDictionary<string, string?> part)

@@ -73,7 +73,7 @@ public static class RecordWhere
     public static bool ByParamShape(JsonObject by)
     {
         bool Condition(JsonNode? c) => c is JsonValue || c is JsonObject && IsWhere(new JsonObject { ["f"] = c.DeepClone() }, requireEntry: true);
-        return by.All(p => ByParamKeys.Contains(p.Key)) && EntityJson.Str(by[ByParam]) is { } name && RecordLookups.Label.IsMatch(name)
+        return by.All(p => ByParamKeys.Contains(p.Key)) && Str(by[ByParam]) is { } name && RecordLookups.Label.IsMatch(name)
             && (by["map"] is null || by["map"] is JsonObject { Count: >= 1 and <= 20 } map && map.All(m => Condition(m.Value)))
             && (by["other"] is null || Condition(by["other"])) && (by["missing"] is null || Condition(by["missing"]));
     }
@@ -86,7 +86,7 @@ public static class RecordWhere
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject by || !by.ContainsKey(ByParam)) { expanded[name] = value?.DeepClone(); continue; }
-            var text = parameter?.Invoke(EntityJson.Str(by[ByParam]) ?? "")?.Trim();
+            var text = parameter?.Invoke(Str(by[ByParam]) ?? "")?.Trim();
             JsonNode? chosen = string.IsNullOrEmpty(text) ? by["missing"]?.DeepClone()
                 : by["map"] is JsonObject map && map[text] is { } mapped ? mapped.DeepClone()
                 : by["other"]?.DeepClone() ?? new JsonObject { ["eq"] = text };
@@ -133,12 +133,12 @@ public static class RecordWhere
     {
         foreach (var (name, value) in where ?? [])
         {
-            if (name == ExprKey) { foreach (var n in ExprNames(EntityJson.Str(value)) ?? []) yield return n; }
+            if (name == ExprKey) { foreach (var n in ExprNames(Str(value)) ?? []) yield return n; }
             else if (IsCandidate(name, value)) continue;   // SCRUM-1069: no field
             else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
             else if (name == RecordWhereGroups.AllKey) { foreach (var group in Objects(value)) foreach (var inner in FieldNames(group)) yield return inner; }   // SCRUM-1082
             else if (name == WhereWords.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
-            else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => EntityJson.Str(m.Value)).OfType<string>()) yield return own; }
+            else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => Str(m.Value)).OfType<string>()) yield return own; }
             else yield return name.Split('.')[0];
         }
     }
@@ -150,7 +150,7 @@ public static class RecordWhere
         if (node is not JsonObject where || requireEntry && where.Count == 0) return false;
         foreach (var (name, value) in where)
         {
-            if (name == ExprKey) { if (ExprNames(EntityJson.Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
+            if (name == ExprKey) { if (ExprNames(Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
             if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value)) return false; continue; }   // SCRUM-1250 (ERP round 1)
             if (name == RecordWhereGroups.AllKey) { if (!RecordWhereGroups.AllShape(value)) return false; continue; }   // SCRUM-1082
             if (name == WhereWords.OrKey)
@@ -169,14 +169,14 @@ public static class RecordWhere
                 if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
                 bool Member(string? n) => entity ? RecordSql.IsProperty(n) : Slug.IsValid(n);
-                if (entity ? !RecordSql.IsProperty(EntityJson.Str(e["entity"])) || e["model"] is not null : !IsModelName(e["model"]))
+                if (entity ? !RecordSql.IsProperty(Str(e["entity"])) || e["model"] is not null : !IsModelName(e["model"]))
                     return false;
-                if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(EntityJson.Str(m.Value)))) return false;
+                if (match.Any(m => !Member(m.Key) || !RecordSql.IsName(Str(m.Value)))) return false;
                 if (CatalogInputs.Of("where.exists").Unknown(e).Any() || !RecordWhereGroups.ExistsShape(e)) return false;
-                if (e["expr"] is { } memberExpr && !(EntityJson.Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled)))   // SCRUM-1250 (wave 2c)
+                if (e["expr"] is { } memberExpr && !(Str(memberExpr) is { Length: > 0 and <= MaxExpr } memberText && ExpressionCompiler.TryCompile(memberText, out var memberCompiled, out _, ["row"]) && CanTranslate(memberCompiled)))   // SCRUM-1250 (wave 2c)
                     return false;
                 if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !IsYesNo(activeOnly)) return false;   // SCRUM-1250 (wave 2)
-                if (new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k]))))
+                if (new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Any(k => e[k] is not null && !Member(Str(e[k]))))
                     return false;
                 if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !WhereSql.IsValue(p.Value))))
                     return false;
@@ -195,7 +195,7 @@ public static class RecordWhere
                     WhereWords.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
                     RecordThreads.Key => !inOr && ops.Count == 1 && RecordThreads.IsShape(operand),   // SCRUM-1082
                     RecordDateRange.Key => !inOr && ops.Count == 1 && RecordDateRange.IsShape(operand),   // SCRUM-1082
-                    LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(EntityJson.Str(link["field"]))
+                    LinkedFrom or LinkedTo => ops.Count == 1 && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))
                         && link.Count == 3 && (Plain(link["id"]) || link["id"] is JsonObject { Count: 1 } by && by["match"] is JsonObject { Count: >= 1 and <= 3 } found && found.All(m => Slug.IsValid(m.Key) && Plain(m.Value))),
                     RecordTreeWhere.Key => !inOr && ops.Count == 1 && RecordTreeWhere.IsShape(operand),
                     RecordRowsIn.Key => ops.Count == 1 && RecordRowsIn.IsShape(operand),   // SCRUM-1087
@@ -247,7 +247,7 @@ public static class RecordWhere
     /// <summary>The value a where entry holds with <c>"$today"</c>, also moved by days (<c>"$today-90d"</c>, <see cref="WhereDays.Day"/>), replaced by that day (a plain value or the operand of an operator), so the type conversion of the field reads it.</summary>
     internal static JsonNode? Dated(JsonNode? value)
     {
-        static JsonNode? Read(JsonNode? node) => node is JsonValue && DayOf(EntityJson.Str(node)) is { } day ? JsonValue.Create(day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) : node?.DeepClone();
+        static JsonNode? Read(JsonNode? node) => node is JsonValue && DayOf(Str(node)) is { } day ? JsonValue.Create(day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) : node?.DeepClone();
         return value is JsonObject ops ? new JsonObject(ops.Select(o => KeyValuePair.Create(o.Key, Read(o.Value)))) : Read(value);
     }
 
@@ -262,7 +262,7 @@ public static class RecordWhere
     {
         if (name == ExprKey)   // SCRUM-1250 (G6)
         {
-            var compiled = ExpressionCompiler.Compile(EntityJson.Str(value) ?? "", ["row"]);
+            var compiled = ExpressionCompiler.Compile(Str(value) ?? "", ["row"]);
             var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
             filter.Add("(" + sql + ")");
             return true;
@@ -305,7 +305,7 @@ public static class RecordWhere
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
             return true;
         }
-        if (value is JsonValue && EntityJson.Str(value) is { } userWord && WhereSql.IsUserWord(userWord))
+        if (value is JsonValue && Str(value) is { } userWord && WhereSql.IsUserWord(userWord))
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             filter.Add(WhereSql.UserWord(RecordSql.Column(type, name), userWord, userName, filter.Param));
@@ -333,7 +333,7 @@ public static class RecordWhere
     /// </summary>
     public static string LinkedSql(string column, JsonObject link, bool from, Func<object?, string> param)
     {
-        if (EntityJson.Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source || source.Links.GetValueOrDefault(EntityJson.Str(link["field"]) ?? "") is not { } links)
+        if (Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source || source.Links.GetValueOrDefault(Str(link["field"]) ?? "") is not { } links)
             return "1 = 0";
         string id;
         if (link["id"] is JsonObject by)
@@ -342,12 +342,12 @@ public static class RecordWhere
             foreach (var (field, value) in by["match"] as JsonObject ?? [])
             {
                 if (source.Columns.GetValueOrDefault(field) is not { } matched || value is not JsonValue) return "1 = 0";
-                conditions.Add($"{matched} = {param(EntityJson.Str(value) ?? value.ToJsonString())}");
+                conditions.Add($"{matched} = {param(Str(value) ?? value.ToJsonString())}");
             }
             if (conditions.Count == 0 || !source.Columns.TryGetValue("id", out var sourceId)) return "1 = 0";
             id = $"(SELECT TOP (1) {sourceId} FROM {source.Table} WHERE {string.Join(" AND ", conditions)})";
         }
-        else if (RecordLookups.Id(EntityJson.Str(link["id"]) ?? link["id"]?.ToJsonString()) is { } given) id = param(given);
+        else if (RecordLookups.Id(Str(link["id"]) ?? link["id"]?.ToJsonString()) is { } given) id = param(given);
         else return "1 = 0";
         return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id}{links.Only("AND", "l.")})";
     }

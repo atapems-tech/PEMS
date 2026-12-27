@@ -69,6 +69,4 @@ public static class ModuleSettings
     /// <summary>The text of a <c>{ fa, en }</c> value in the language (the other one when it has none); empty when it is not one.</summary>
     public static string Text(JsonNode? node, string language)
         => node is JsonObject o ? (Str(o[language]) ?? Str(o[language == "fa" ? "en" : "fa"]) ?? "") : Str(node) ?? "";
-
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 }

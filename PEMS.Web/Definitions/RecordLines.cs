@@ -33,17 +33,17 @@ public static class RecordLines
     {
         if (parameters?[Parameter] is not { } node) return;
         const string at = "/" + Parameter;
-        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(EntityJson.Str(lines["from"])) || !RecordSql.IsTypeKey(EntityJson.Str(lines["recordType"]))
-            || !RecordSql.IsName(EntityJson.Str(lines["parent"])) || EntityJson.Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator || separator.Trim().Length == 0
-            || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(EntityJson.Str(c))) || cells.Select(EntityJson.Str).Distinct().Count() != cells.Count
+        if (Properties.Fit(node) is not { } lines || !RecordSql.IsName(Str(lines["from"])) || !RecordSql.IsTypeKey(Str(lines["recordType"]))
+            || !RecordSql.IsName(Str(lines["parent"])) || Str(lines["separator"]) is not { Length: >= 1 and <= MaxSeparator } separator || separator.Trim().Length == 0
+            || lines["cells"] is not JsonArray cells || cells.Count is < 1 or > MaxCells || cells.Any(c => !RecordSql.IsName(Str(c))) || cells.Select(Str).Distinct().Count() != cells.Count
             || lines["values"] is not JsonObject values || values.Count is < 1 or > MaxValues)
         {
             errors.WrongType(at, "lines is { from: posted text, recordType, parent, separator, cells: [names], find: { source, param, cell }, skip: expression, values: { field: expression } }.");
             return;
         }
-        var names = cells.Select(EntityJson.Str).ToList();
-        if (lines["find"] is { } find && (FindProperties.Fit(find) is not { } f || !Slug.IsValid(EntityJson.Str(f["source"])) || !RecordSql.IsName(EntityJson.Str(f["param"]))
-            || !names.Contains(EntityJson.Str(f["cell"]))))
+        var names = cells.Select(Str).ToList();
+        if (lines["find"] is { } find && (FindProperties.Fit(find) is not { } f || !Slug.IsValid(Str(f["source"])) || !RecordSql.IsName(Str(f["param"]))
+            || !names.Contains(Str(f["cell"]))))
             errors.WrongType(at + "/find", "find is { source: a grid data source key, param: the request parameter that takes the text, cell: a name of cells }.");
         foreach (var (field, expression) in values)
         {
@@ -83,12 +83,12 @@ public static class RecordLines
     public static Dictionary<string, string?>? Work(JsonObject lines, IReadOnlyDictionary<string, object?> line, IReadOnlyDictionary<string, object?> found, DateTime now)
     {
         var context = new ExpressionContext(new Dictionary<string, object?> { ["line"] = new Dictionary<string, object?>(line, StringComparer.Ordinal), ["found"] = new Dictionary<string, object?>(found, StringComparer.Ordinal) }, now);
-        if (EntityJson.Str(lines["skip"]) is { } skip)
+        if (Str(lines["skip"]) is { } skip)
             try { if (ExpressionCompiler.Compile(skip, Roots).EvaluateCondition(context)) return null; }
             catch (ExpressionException) { }
         var worked = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (field, expression) in lines["values"] as JsonObject ?? [])
-            try { worked[field] = Text(ExpressionCompiler.Compile(EntityJson.Str(expression) ?? "null", Roots).Evaluate(context)); }
+            try { worked[field] = Text(ExpressionCompiler.Compile(Str(expression) ?? "null", Roots).Evaluate(context)); }
             catch (ExpressionException) { worked[field] = null; }
         return worked;
     }
@@ -99,23 +99,23 @@ public static class RecordLines
     {
         if (parameters[Parameter] is not JsonObject lines) return null;
         var notSetUp = ActionOutcome.NotSetUp;
-        var cells = (lines["cells"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
-        var rows = Parse(invocation.Values.GetValueOrDefault(EntityJson.Str(lines["from"]) ?? ""), cells, EntityJson.Str(lines["separator"]) ?? "|");
+        var cells = (lines["cells"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
+        var rows = Parse(invocation.Values.GetValueOrDefault(Str(lines["from"]) ?? ""), cells, Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;
         if (rows.Count > MaxLines) return ActionOutcome.Refused(Msg($"At most {MaxLines} lines are taken.", $"حداکثر {MaxLines} ردیف پذیرفته می‌شود."));
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(lines["recordType"]), ct) is not { } child
-            || child.Field(EntityJson.Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(lines["recordType"]), ct) is not { } child
+            || child.Field(Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;
         var find = lines["find"] as JsonObject;
         var none = new Dictionary<string, object?>(StringComparer.Ordinal);
         var now = Clock.Now;
         foreach (var line in rows)
         {
             IReadOnlyDictionary<string, object?> found = none;
-            if (find is not null && line.GetValueOrDefault(EntityJson.Str(find["cell"]) ?? "") is string { Length: > 0 } typed)
+            if (find is not null && line.GetValueOrDefault(Str(find["cell"]) ?? "") is string { Length: > 0 } typed)
             {
-                var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(EntityJson.Str(find["source"]) ?? "",
-                    [new(EntityJson.Str(find["param"]) ?? "", typed), new("pageSize", "1")], invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
+                var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(Str(find["source"]) ?? "",
+                    [new(Str(find["param"]) ?? "", typed), new("pageSize", "1")], invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
                 if (result.Status == DataStatus.Ok && result.Items?.FirstOrDefault() is IReadOnlyDictionary<string, object?> first) found = first;
             }
             if (Work(lines, line, found, now) is not { } worked) continue;

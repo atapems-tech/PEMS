@@ -37,7 +37,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (columns.Count is 0 or > 50) errors.Required("/columns", "columns lists the field of each column of the sheet, in order.");
         RecordFields.CheckNames(columns.Where(c => c != RecordImportLookups.Unread), "/columns", errors);
         RecordImportLookups.Check(parameters, columns, errors);
-        if (EntityJson.Str(parameters["key"]) is not { } key || key == RecordImportLookups.Unread || !columns.Contains(key))
+        if (Str(parameters["key"]) is not { } key || key == RecordImportLookups.Unread || !columns.Contains(key))
             errors.Required("/key", "key names the column that identifies a row.");
         if (EntityJson.Names(parameters["required"]).Any(r => !columns.Contains(r))) errors.UnknownField("/required", "required names columns of the sheet.");
         foreach (var name in new[] { "restore", "settle" })
@@ -56,10 +56,10 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
                     errors.ExpectExpression(node, Roots, "/values/" + field, "An expression over row is expected.", int.MaxValue);
             }
         }
-        if (parameters["existing"] is { } existing && EntityJson.Str(existing) is not ("update" or "fill" or "keep"))
+        if (parameters["existing"] is { } existing && Str(existing) is not ("update" or "fill" or "keep"))
             errors.WrongType("/existing", "existing is \"update\", \"fill\" or \"keep\".");
         errors.Expect(parameters["keyOptional"], IsYesNo, "/keyOptional", "keyOptional is true or false.");
-        if (parameters["header"] is { } header && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(EntityJson.Str(w)))))
+        if (parameters["header"] is { } header && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(Str(w)))))
             errors.WrongType("/header", "header lists the words a heading row starts with.");
         void Range(string name, int from, int to) { if (parameters[name] is { } n && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.OutOfRange("/" + name, $"{name} is a whole number from {from} to {to}."); }
         Range("skipRows", 0, 10);
@@ -82,20 +82,20 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated)
             return gated;
-        var posted = EntityJson.Str(p["file"]) ?? "file";
+        var posted = Str(p["file"]) ?? "file";
         var columns = EntityJson.Names(p["columns"]).ToList();
         var (lines, unread) = await SheetAsync(p, posted, columns.Count, invocation, ct);
         if (unread is not null) return unread;
 
-        var key = EntityJson.Str(p["key"])!;
+        var key = Str(p["key"])!;
         var keyAt = columns.IndexOf(key);
         var required = EntityJson.Names(p["required"]);
-        var existing = EntityJson.Str(p["existing"]);
+        var existing = Str(p["existing"]);
         var keyOptional = On(p["keyOptional"]);
         var (lists, unreadable) = await RecordImportLookups.ReadAsync(services, db, type, p, invocation.Roles, ct);
         if (unreadable is not null) return ActionOutcome.Refused(posted, unreadable);
-        var worked = (p["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => ExpressionCompiler.Compile(EntityJson.Str(v.Value)!, Roots), StringComparer.Ordinal);
-        Dictionary<string, object?> Fixed(string name) => (p[name] as JsonObject ?? []).ToDictionary(v => v.Key, v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, EntityJson.Str(v.Value) ?? v.Value?.ToJsonString(), invocation.UserName), StringComparer.Ordinal);
+        var worked = (p["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => ExpressionCompiler.Compile(Str(v.Value)!, Roots), StringComparer.Ordinal);
+        Dictionary<string, object?> Fixed(string name) => (p[name] as JsonObject ?? []).ToDictionary(v => v.Key, v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, Str(v.Value) ?? v.Value?.ToJsonString(), invocation.UserName), StringComparer.Ordinal);
         var restore = Fixed("restore");
         var settle = Fixed("settle");
         var read = columns.Where(c => c != RecordImportLookups.Unread).Concat(worked.Keys).Concat(restore.Keys).Concat(settle.Keys).Append("id").Distinct(StringComparer.Ordinal).ToList();
@@ -159,7 +159,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         try
         {
             await using var stream = file.Open();
-            var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(), maxRows);
+            var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), maxRows);
             if (lines is null) return No($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد.");
             return (lines, null);
         }

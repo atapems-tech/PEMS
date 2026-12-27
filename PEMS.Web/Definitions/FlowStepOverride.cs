@@ -41,7 +41,7 @@ public static class FlowStepOverride
         if (deny is not JsonArray rules) yield break;
         for (var i = 0; i < rules.Count; i++)
             if (rules[i] is JsonObject rule && rule[Property] is { } roles
-                && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
+                && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(Str(r)))))
                 yield return new($"/deny/{i}/{Property}", "wrong-type", "Def_Err_Type", "override lists the roles that may take the step against this rule (the override is logged).");
     }
 

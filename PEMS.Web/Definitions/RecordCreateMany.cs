@@ -47,7 +47,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
             if (source["map"] is not JsonObject map || map.Any(m => type.Field(m.Key) is null)) return GateResult.Stop(ActionOutcome.NotSetUp);
             if (map.Any(m => !type.Field(m.Key)!.CanWrite(invocation.Roles))) return GateResult.Deny(ActionOutcome.NotPermitted);
             if (RecordCreateManySources.IsLines(source)) continue;
-            var gate = await RecordCreateManySources.GateAsync(services, source, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct);
+            var gate = await RecordCreateManySources.GateAsync(services, source, Str(p[RecordAccess.Permission]), invocation.Roles, ct);
             if (gate.Refusal is not null) return gate;
         }
         return GateResult.Pass;
@@ -84,11 +84,11 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         var map = (JsonObject)source["map"]!;
         IEnumerable<Func<JsonObject, string?>> values;
         if (RecordCreateManySources.IsLines(source))
-            values = RecordCreateManySources.Lines(invocation.Values.GetValueOrDefault(EntityJson.Str(source["lines"]) ?? "")).Take(take)
+            values = RecordCreateManySources.Lines(invocation.Values.GetValueOrDefault(Str(source["lines"]) ?? "")).Take(take)
                 .Select(line => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, new() { ["line"] = line }, null, invocation.Values)));
         else
         {
-            var (read, refused) = await RecordCreateManySources.ReadAsync(services, db, source, EntityJson.Str(p[RecordAccess.Permission]), invocation, take, ct);
+            var (read, refused) = await RecordCreateManySources.ReadAsync(services, db, source, Str(p[RecordAccess.Permission]), invocation, take, ct);
             if (read is null) return ([], refused);
             values = read.Rows.Select(row => (Func<JsonObject, string?>)(spec => RecordCreateManySources.Value(spec, row, read, invocation.Values)));
         }

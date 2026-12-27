@@ -91,7 +91,7 @@ public static class ModelAttachments
         => RecordSql.IsModelKey(model, out _, out _) && NodeOf(payloadJson) is JsonObject o && (Names(o[FieldsProperty]) is { Count: > 0 } || o[OwnProperty] is JsonArray)
             ? new ModelFileHolder(model, Names(o[FieldsProperty]) ?? [], Names(o[OwnProperty]), o[AccessProperty] as JsonObject) : null;
 
-    private static List<string>? Names(JsonNode? node) => node is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().ToList() : null;
+    private static List<string>? Names(JsonNode? node) => node is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
 
     /// <summary>
     /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of the file table that keys an owning record,

@@ -225,7 +225,6 @@ public static class ScreenFields
                     $"{name} belongs to the model: a screen names its fields by slug and only arranges them; change the {name} in the model and every screen follows."));
     }
 
-    private static string? Str(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
 
     // ---- SCRUM-1294 (E2 IB2 of SCRUM-1250): the view of a screen ----
 

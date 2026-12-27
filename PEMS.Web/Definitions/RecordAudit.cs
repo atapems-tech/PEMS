@@ -284,16 +284,16 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
+        if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(Str(n) ?? ""))))
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table).");
         if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
             errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
         // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
-        if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
+        if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(Str(n) ?? ""))))
             errors.WrongType("/fields", "fields is a list of 1 to 20 column names as the audit log writes them.");
-        if (parameters?["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 })
+        if (parameters?["gate"] is { } gate && Str(gate) is not { Length: > 0 })
             errors.WrongType("/gate", "gate is the name of a row gate of the model.");
-        if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
+        if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(Str(r)))))
             errors.WrongType("/roles", "roles is a list of role names: who may read the history beside the read right of the record.");
     }
 
@@ -304,7 +304,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         JsonNode? node;
         try { node = JsonNode.Parse(rolesJson); }
         catch (System.Text.Json.JsonException) { return false; }
-        return node is JsonArray named && named.Select(EntityJson.Str).OfType<string>().Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
+        return node is JsonArray named && named.Select(Str).OfType<string>().Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
     }
 
     /// <summary>The entity names the history reads: the record type's own, then <c>also</c>.</summary>
@@ -313,7 +313,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         JsonNode? node;
         try { node = alsoJson is null ? null : JsonNode.Parse(alsoJson); }
         catch (System.Text.Json.JsonException) { node = null; }
-        return (node as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().Where(n => EntityName.IsMatch(n)).Take(MaxAlso).Prepend(RecordAudit.EntityOf(type)).Distinct(StringComparer.Ordinal).ToList();
+        return (node as JsonArray ?? []).Select(Str).OfType<string>().Where(n => EntityName.IsMatch(n)).Take(MaxAlso).Prepend(RecordAudit.EntityOf(type)).Distinct(StringComparer.Ordinal).ToList();
     }
 
     /// <summary>SCRUM-1082: the parts of a change summary ("Name: old -> new | ...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>

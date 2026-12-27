@@ -96,7 +96,7 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
 
     private static List<string>? Permissions(JsonNode? node) => node switch
     {
-        JsonArray list => list.Select(EntityJson.Str).OfType<string>().ToList() is { } named && named.Count == list.Count ? named : null,
+        JsonArray list => list.Select(Str).OfType<string>().ToList() is { } named && named.Count == list.Count ? named : null,
         not null => Str(node) is { } one ? [one] : null,
         _ => [],
     };

@@ -66,10 +66,10 @@ public static partial class RecordListTexts
 
     public static void Check(JsonObject count, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(count["text"]) is not { Length: > 0 and <= MaxText } text || !Part().IsMatch(text) || Group().Replace(Part().Replace(text, ""), "").Any(c => c is '{' or '}' or '[' or ']'))
+        if (Str(count["text"]) is not { Length: > 0 and <= MaxText } text || !Part().IsMatch(text) || Group().Replace(Part().Replace(text, ""), "").Any(c => c is '{' or '}' or '[' or ']'))
             errors.WrongType(at + "/text", "text is a text with {field} and {lookup.Property} placeholders of the child row, such as \"{buyer.FirstName} ({kind.Name})\".");
         if (count["field"] is not null) errors.WrongType(at + "/field", "A list of texts names no field: the text names what is shown.");
-        if (count["separator"] is { } separator && EntityJson.Str(separator) is not { Length: >= 1 and <= 5 })
+        if (count["separator"] is { } separator && Str(separator) is not { Length: >= 1 and <= 5 })
             errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
     }
 

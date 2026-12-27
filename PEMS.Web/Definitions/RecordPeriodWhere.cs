@@ -17,7 +17,7 @@ public static class RecordPeriodWhere
 
     /// <summary>The shape of the operand of <see cref="Key"/>: one to three texts.</summary>
     public static bool IsShape(JsonNode? operand)
-        => operand is JsonObject { Count: > 0 } period && period.All(p => Inputs.Contains(p.Key) && EntityJson.Str(p.Value) is { Length: > 0 and <= 100 });
+        => operand is JsonObject { Count: > 0 } period && period.All(p => Inputs.Contains(p.Key) && Str(p.Value) is { Length: > 0 and <= 100 });
 
     /// <summary>The first moment of the period and the first moment after it; null when it cannot be worked out. Pure.</summary>
     public static (DateTime Start, DateTime End)? Period(string? type, string? from, string? to, DateTime now)
@@ -53,8 +53,8 @@ public static class RecordPeriodWhere
 
     private static JsonObject Bounds(JsonObject period, Func<string, string?>? parameter, DateTime now)
     {
-        string? Read(string key) => EntityJson.Str(period[key]) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)
-            ? parameter?.Invoke(text[WhereWords.ParamPrefix.Length..].TrimEnd('?')) : EntityJson.Str(period[key]);
+        string? Read(string key) => Str(period[key]) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)
+            ? parameter?.Invoke(text[WhereWords.ParamPrefix.Length..].TrimEnd('?')) : Str(period[key]);
         static string Text(DateTime day) => day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         return Period(Read("type"), Read("from"), Read("to"), now) is { } range
             ? new JsonObject { ["gte"] = Text(range.Start), ["lt"] = Text(range.End) }

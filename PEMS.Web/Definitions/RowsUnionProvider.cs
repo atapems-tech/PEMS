@@ -40,7 +40,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
     /// <summary>The names of a list parameter (it arrives as JSON text).</summary>
     public static IReadOnlyList<string> Names(string? json)
     {
-        try { return json is null ? [] : (JsonNode.Parse(json) as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(); }
+        try { return json is null ? [] : (JsonNode.Parse(json) as JsonArray ?? []).Select(Str).OfType<string>().ToList(); }
         catch (JsonException) { return []; }
     }
 

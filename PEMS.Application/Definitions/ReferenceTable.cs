@@ -29,17 +29,17 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     /// <summary>The table of a valid single-list payload; null when it names none.</summary>
     public static ReferenceTable? Of(string payloadJson)
         => JsonNode.Parse(payloadJson) is not JsonObject root || root["table"] is not JsonObject table ? null : new ReferenceTable(
-            Text(table["entity"]) ?? "", Text(table["key"]), (table["matchBy"] as JsonArray)?.Select(Text).OfType<string>().ToList(), Flag(table["addOnly"]), Text(table["whenNone"]),
-            (table["defaults"] as JsonObject ?? []).ToDictionary(d => d.Key, d => Text(d.Value) ?? d.Value!.ToJsonString()), Targets(table["lookups"]), Targets(table["links"]))
+            Str(table["entity"]) ?? "", Str(table["key"]), (table["matchBy"] as JsonArray)?.Select(Str).OfType<string>().ToList(), Flag(table["addOnly"]), Str(table["whenNone"]),
+            (table["defaults"] as JsonObject ?? []).ToDictionary(d => d.Key, d => Str(d.Value) ?? d.Value!.ToJsonString()), Targets(table["lookups"]), Targets(table["links"]))
         {
-            OnlyEmpty = Flag(table["onlyEmpty"]), FillEmpty = (table["fillEmpty"] as JsonArray)?.Select(Text).OfType<string>().ToList() ?? [], Name = Text(table["name"]), Aliases = Text(table["aliases"]),
+            OnlyEmpty = Flag(table["onlyEmpty"]), FillEmpty = (table["fillEmpty"] as JsonArray)?.Select(Str).OfType<string>().ToList() ?? [], Name = Str(table["name"]), Aliases = Str(table["aliases"]),
         };
 
     /// <summary>What is wrong with the <c>table</c> of a list, as pointer (below the list) and message.</summary>
     public static IEnumerable<(string Pointer, string Message)> Problems(JsonObject list)
     {
         if (list["table"] is not { } node) yield break;
-        if (node is not JsonObject table || Text(table["entity"]) is null) { yield return ("/table", "table is an object that names its entity."); yield break; }
+        if (node is not JsonObject table || Str(table["entity"]) is null) { yield return ("/table", "table is an object that names its entity."); yield break; }
         if (list["recordType"] is not null) yield return ("/table", "A list writes to a table or to a recordType, not both.");
         foreach (var p in table) if (!Inputs.Contains(p.Key)) yield return ("/table/" + p.Key, $"'{p.Key}' is not an input of table.");
         if ((table["key"] is null) == (table["matchBy"] is null)) yield return ("/table", "table names its key property or the values it is matched by (matchBy), not both or neither.");
@@ -47,20 +47,19 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
             if (table[input] is not null && !Flag(table["addOnly"])) yield return ("/table/" + input, input + " is for a list with addOnly.");
         foreach (var part in new[] { "lookups", "links" })
             foreach (var (name, target) in table[part] as JsonObject ?? [])
-                if (target is not JsonObject t || Text(t["entity"]) is null || t.Any(p => !TargetInputs.Contains(p.Key))) yield return ($"/table/{part}/{name}", "A target is { entity, code, aliases, active, optional }.");
+                if (target is not JsonObject t || Str(t["entity"]) is null || t.Any(p => !TargetInputs.Contains(p.Key))) yield return ($"/table/{part}/{name}", "A target is { entity, code, aliases, active, optional }.");
         var links = table["links"] as JsonObject ?? [];
         foreach (var row in (list["rows"] as JsonArray ?? []).OfType<JsonObject>())
             foreach (var (name, codes) in row["links"] as JsonObject ?? [])
-                if (!links.ContainsKey(name) || codes is not JsonArray all || all.Any(c => Text(c) is null)) yield return ("/rows/links", $"Row '{Text(row["key"])}': links maps a link of the table to a list of codes ('{name}').");
+                if (!links.ContainsKey(name) || codes is not JsonArray all || all.Any(c => Str(c) is null)) yield return ("/rows/links", $"Row '{Str(row["key"])}': links maps a link of the table to a list of codes ('{name}').");
     }
 
     private static CatalogInputs Inputs => CatalogInputs.Of("reference-data.table");
     private static CatalogInputs TargetInputs => CatalogInputs.Of("reference-data.table.target");
 
     private static Dictionary<string, ReferenceTarget> Targets(JsonNode? node)
-        => (node as JsonObject ?? []).ToDictionary(t => t.Key, t => new ReferenceTarget(Text(t.Value!["entity"])!, Text(t.Value["code"]) ?? "Code", Text(t.Value["aliases"]), Flag(t.Value["active"]), Flag(t.Value["optional"])));
+        => (node as JsonObject ?? []).ToDictionary(t => t.Key, t => new ReferenceTarget(Str(t.Value!["entity"])!, Str(t.Value["code"]) ?? "Code", Str(t.Value["aliases"]), Flag(t.Value["active"]), Flag(t.Value["optional"])));
 
-    private static string? Text(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
     private static bool Flag(JsonNode? n) => n is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 }
 

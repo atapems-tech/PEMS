@@ -26,7 +26,7 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        if (!RecordSql.IsName(EntityJson.Str(parameters?["field"]))) errors.Required("/field", "field is the field of the record whose value names the current step.");
+        if (!RecordSql.IsName(Str(parameters?["field"]))) errors.Required("/field", "field is the field of the record whose value names the current step.");
         if (parameters?["steps"] is not JsonArray steps || steps.Count is 0 or > MaxSteps) errors.Required("/steps", $"steps is a list of 1 to {MaxSteps} steps: a value, or {{ value, label }}.");
         else
         {
@@ -34,20 +34,20 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
             {
                 if (steps[i] is JsonObject step)
                 {
-                    if (EntityJson.Str(step["value"]) is not { Length: > 0 }) errors.Required($"/steps/{i}/value", "A step names the value the field holds at that step.");
+                    if (Str(step["value"]) is not { Length: > 0 }) errors.Required($"/steps/{i}/value", "A step names the value the field holds at that step.");
                     if (step["label"] is { } label) DataSourceDefinitionKind.CheckLabel(label, $"/steps/{i}/label", errors);
                 }
-                else if (EntityJson.Str(steps[i]) is not { Length: > 0 }) errors.WrongType($"/steps/{i}", "A step is a value, or { value, label }.");
+                else if (Str(steps[i]) is not { Length: > 0 }) errors.WrongType($"/steps/{i}", "A step is a value, or { value, label }.");
             }
             if (Steps(steps).Select(s => s.Value).Distinct(StringComparer.Ordinal).Count() != steps.Count) errors.Add(new("/steps", "duplicate", "Def_Err_Type", "Each step has a value of its own."));
         }
-        if (parameters?["allDone"] is { } allDone && !(allDone is JsonObject all && RecordSql.IsName(EntityJson.Str(all["field"])) && EntityJson.Str(all["value"]) is { Length: > 0 }))
+        if (parameters?["allDone"] is { } allDone && !(allDone is JsonObject all && RecordSql.IsName(Str(all["field"])) && Str(all["value"]) is { Length: > 0 }))
             errors.WrongType("/allDone", "allDone is { field, value }: every step is done while that field of the record holds that value.");
     }
 
     /// <summary>The steps of a <c>steps</c> list (entries that are no step are left out).</summary>
     public static IReadOnlyList<RecordStep> Steps(JsonNode? node)
-        => (node as JsonArray ?? []).Select(s => s is JsonObject o ? (Value: EntityJson.Str(o["value"]), Label: o["label"] as JsonObject) : (Value: EntityJson.Str(s), Label: (JsonObject?)null))
+        => (node as JsonArray ?? []).Select(s => s is JsonObject o ? (Value: Str(o["value"]), Label: o["label"] as JsonObject) : (Value: Str(s), Label: (JsonObject?)null))
             .Where(s => s.Value is { Length: > 0 }).Select(s => new RecordStep(s.Value!, s.Label)).ToList();
 
     /// <summary>The state of each step for the value the record holds: before it done, it current, after it upcoming; <paramref name="allDone"/> makes every step done.</summary>
@@ -60,7 +60,7 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
 
     /// <summary>The label of a step in <paramref name="language"/> (then English, then the value).</summary>
     public static string Label(RecordStep step, string language)
-        => EntityJson.Str(step.Label?[language]) is { Length: > 0 } own ? own : EntityJson.Str(step.Label?["en"]) is { Length: > 0 } en ? en : step.Value;
+        => Str(step.Label?[language]) is { Length: > 0 } own ? own : Str(step.Label?["en"]) is { Length: > 0 } en ? en : step.Value;
 
     private static JsonNode? Parsed(string? json)
     {
@@ -84,8 +84,8 @@ public sealed class RecordStepsProvider(IServiceScopeFactory scopes) : Definitio
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await RecordFields.RowAsync(db, type, id, ct) is not { } row || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)) return ([], 0);
         string? Held(string? name) => name is null || type.HiddenFrom(request.Roles).Contains(name) ? null : EntityJson.Show(RecordValues.Shown(row.GetValueOrDefault(name)));
-        var allDone = Parsed(request.Parameters.GetValueOrDefault("allDone")) is JsonObject all && EntityJson.Str(all["field"]) is { } doneField && RecordFields.Of(type, doneField) is not null
-            && string.Equals(Held(doneField), EntityJson.Str(all["value"]), StringComparison.Ordinal);
+        var allDone = Parsed(request.Parameters.GetValueOrDefault("allDone")) is JsonObject all && Str(all["field"]) is { } doneField && RecordFields.Of(type, doneField) is not null
+            && string.Equals(Held(doneField), Str(all["value"]), StringComparison.Ordinal);
         var steps = Steps(Parsed(request.Parameters.GetValueOrDefault("steps")));
         var states = States(steps, Held(field), allDone);
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;

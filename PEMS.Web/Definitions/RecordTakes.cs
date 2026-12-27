@@ -33,9 +33,9 @@ public static class RecordTakes
                 errors.WrongType(at, "A takes entry is { when, permission } for a posted name; it names at least one of them.");
                 continue;
             }
-            if (o["permission"] is { } permission && !(EntityJson.Str(permission) is { } text && PermissionName.IsMatch(text)))
+            if (o["permission"] is { } permission && !(Str(permission) is { } text && PermissionName.IsMatch(text)))
                 errors.InvalidName(at + "/permission", "permission is Module.Action.");
-            if (o["when"] is { } when && (EntityJson.Str(when) is not { Length: > 0 } expression || !ExpressionCompiler.TryCompile(expression, out _, out var ex, EntityJson.RuleRoots)))
+            if (o["when"] is { } when && (Str(when) is not { Length: > 0 } expression || !ExpressionCompiler.TryCompile(expression, out _, out var ex, EntityJson.RuleRoots)))
                 errors.Add(new(at + "/when", "invalid-expression", "Def_Err_Expression", "when is an expression over values and user."));
         }
     }
@@ -50,8 +50,8 @@ public static class RecordTakes
         foreach (var (name, node) in entries)
         {
             if (node is not JsonObject o || !values.ContainsKey(name)) continue;
-            var holds = EntityJson.Str(o["when"]) is not { } when || ExpressionCompiler.Compile(when, EntityJson.RuleRoots).EvaluateCondition(EntityJson.RuleContext(null, invocation.Values, invocation.UserName, invocation.Roles));
-            if (holds && EntityJson.Str(o["permission"]) is { } permission)
+            var holds = Str(o["when"]) is not { } when || ExpressionCompiler.Compile(when, EntityJson.RuleRoots).EvaluateCondition(EntityJson.RuleContext(null, invocation.Values, invocation.UserName, invocation.Roles));
+            if (holds && Str(o["permission"]) is { } permission)
             {
                 var parts = permission.Split('.');
                 holds = await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, parts[0], parts[1]);

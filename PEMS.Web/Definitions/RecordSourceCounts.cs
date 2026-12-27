@@ -24,15 +24,15 @@ public static class RecordSourceCounts
     public static void Check(JsonObject count, string at, IReadOnlySet<string> fields, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(count, Properties, at, "a property of a source count");
-        if (!Slug.IsValid(EntityJson.Str(count["source"]))) errors.Required(at + "/source", "A source count names the grid data source whose rows it counts (source).");
+        if (!Slug.IsValid(Str(count["source"]))) errors.Required(at + "/source", "A source count names the grid data source whose rows it counts (source).");
         if (count["match"] is { } asked)
         {
-            if (asked is not JsonObject { Count: > 0 } map || count["column"] is not null || count["on"] is not null || map.Any(m => !RecordLookups.ColumnName.IsMatch(m.Key) || !fields.Contains(EntityJson.Str(m.Value) ?? "")))
+            if (asked is not JsonObject { Count: > 0 } map || count["column"] is not null || count["on"] is not null || map.Any(m => !RecordLookups.ColumnName.IsMatch(m.Key) || !fields.Contains(Str(m.Value) ?? "")))
                 errors.WrongType(at + "/match", "match maps a request parameter of the source to one of the fields of the rows; it stands instead of column and on.");
         }
-        else if (!RecordLookups.ColumnName.IsMatch(EntityJson.Str(count["column"]) ?? ""))
+        else if (!RecordLookups.ColumnName.IsMatch(Str(count["column"]) ?? ""))
             errors.Required(at + "/column", "A source count names the column of the counted rows that holds the id of the row (column).");
-        if (count["on"] is { } on && !fields.Contains(EntityJson.Str(on) ?? "")) errors.NotExposed(at + "/on", "on is one of the fields of the rows.");
+        if (count["on"] is { } on && !fields.Contains(Str(on) ?? "")) errors.NotExposed(at + "/on", "on is one of the fields of the rows.");
         if (count["where"] is { } where && !RowsUnionList.IsWhere(where))
             errors.Add(new(at + "/where", "expression", "Def_Err_Type", "where is an expression over row, a row of the counted source."));
     }
@@ -56,7 +56,7 @@ public static class RecordSourceCounts
     {
         foreach (var c in (counts ?? []).OfType<JsonObject>())
         {
-            var name = EntityJson.Str(c["name"])!;
+            var name = Str(c["name"])!;
             Dictionary<string, long> tally = [];
             if (c["match"] is JsonObject asked)   // the length of the list each row's page shows
             {
@@ -68,9 +68,9 @@ public static class RecordSourceCounts
                     Reading.Value = true;
                     try
                     {
-                        var passed = asked.Select(a => new KeyValuePair<string, string?>(a.Key, EntityJson.Show(row.GetValueOrDefault(EntityJson.Str(a.Value)!)))).ToList();
-                        var list = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(c["source"])!, passed, CultureInfo.CurrentUICulture.Name, roles, userName, ct);
-                        row[name] = RowsUnionList.Where(list, EntityJson.Str(c["where"]), Clock.Now).LongCount();
+                        var passed = asked.Select(a => new KeyValuePair<string, string?>(a.Key, EntityJson.Show(row.GetValueOrDefault(Str(a.Value)!)))).ToList();
+                        var list = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), Str(c["source"])!, passed, CultureInfo.CurrentUICulture.Name, roles, userName, ct);
+                        row[name] = RowsUnionList.Where(list, Str(c["where"]), Clock.Now).LongCount();
                     }
                     finally { Reading.Value = false; }
                 }
@@ -81,12 +81,12 @@ public static class RecordSourceCounts
                 Reading.Value = true;
                 try
                 {
-                    var read = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(c["source"])!, [], CultureInfo.CurrentUICulture.Name, roles, userName, ct);
-                    tally = Tally(read, EntityJson.Str(c["column"])!, EntityJson.Str(c["where"]), Clock.Now);
+                    var read = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), Str(c["source"])!, [], CultureInfo.CurrentUICulture.Name, roles, userName, ct);
+                    tally = Tally(read, Str(c["column"])!, Str(c["where"]), Clock.Now);
                 }
                 finally { Reading.Value = false; }
             }
-            var on = EntityJson.Str(c["on"]) ?? "id";
+            var on = Str(c["on"]) ?? "id";
             foreach (var row in rows) row[name] = tally.GetValueOrDefault(Key(row.GetValueOrDefault(on)));
         }
     }

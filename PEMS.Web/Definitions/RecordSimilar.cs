@@ -77,10 +77,10 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : Definit
         if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-similar");
         errors.ExpectWhere(parameters["where"], "/where");
-        if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
-        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(EntityJson.Str(normalized)))
+        if (!RecordSql.IsName(Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
+        if (parameters["normalized"] is { } normalized && !RecordSql.IsName(Str(normalized)))
             errors.WrongType("/normalized", "normalized names the field that stores the letters and digits of the name in upper case.");
-        if (parameters["text"] is { } text && !(EntityJson.Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
+        if (parameters["text"] is { } text && !(Str(text) is { } textName && RecordLookups.ColumnName.IsMatch(textName)))
             errors.WrongType("/text", "text names the request parameter that carries the typed name (letters and digits).");
         errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
         errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");

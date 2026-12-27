@@ -20,8 +20,8 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     /// <summary>The settings a field names; null when it names none that can be read.</summary>
     public static ComputedSettings? Parse(JsonNode? node) => node switch
     {
-        JsonObject o when EntityJson.Str(o["recordType"]) is { } type && EntityJson.Str(o["upTo"]) is { } limit && EntityJson.Str(o["of"]) is { } value => new(type, limit, value),
-        _ when EntityJson.Str(node) is { } key => new(key, null, null),
+        JsonObject o when Str(o["recordType"]) is { } type && Str(o["upTo"]) is { } limit && Str(o["of"]) is { } value => new(type, limit, value),
+        _ when Str(node) is { } key => new(key, null, null),
         _ => null,
     };
 

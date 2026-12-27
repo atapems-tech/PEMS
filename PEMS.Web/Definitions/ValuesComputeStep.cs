@@ -104,14 +104,14 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     private static void Expression(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(node) is not { Length: > 0 and <= MaxExpression } source) errors.WrongType(at, "An expression over values is expected.");
+        if (Str(node) is not { Length: > 0 and <= MaxExpression } source) errors.WrongType(at, "An expression over values is expected.");
         else if (!ExpressionCompiler.TryCompile(source, out _, out var problem, Roots)) errors.Add(new(at, problem!.Code, "Def_Err_Expression", problem.Message));
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
-        var expressions = Values(invocation.Parameters).Select(v => EntityJson.Str(v.Value)).Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => EntityJson.Str(r["when"]))).OfType<string>().ToList();
+        var expressions = Values(invocation.Parameters).Select(v => Str(v.Value)).Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => Str(r["when"]))).OfType<string>().ToList();
         var (user, permissions) = await UserAsync(expressions, invocation, ct);
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
             { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user, ["site"] = Site(configuration, mail) };
@@ -119,7 +119,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())
-                if (ExpressionCompiler.Compile(EntityJson.Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
+                if (ExpressionCompiler.Compile(Str(rule["when"]) ?? "", Roots).EvaluateCondition(context))
                     // the message may show a value of the step (what a step read is what the user may read): {name}, {root.name} or {= expression}, see RefusalTexts
                     return ActionOutcome.Refused(RefusalTexts.Fill(rule["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.NotPermitted,
                         roots, "values"));
@@ -127,7 +127,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
             var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
             foreach (var (name, node) in Values(invocation.Parameters))
             {
-                var result = ExpressionCompiler.Compile(EntityJson.Str(node) ?? "", Roots).Evaluate(context);
+                var result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context);
                 if (result is System.Collections.IEnumerable and not string) return notWorkedOut;
                 returned[name] = EntityJson.Show(result);
             }

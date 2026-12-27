@@ -19,7 +19,7 @@ public sealed record AdoptedStore(string Schema, string Name, string Key, Adopte
         if (node is not JsonObject o || Str(o["name"]) is not { } name || Str(o["key"]) is not { } key) return null;
         AdoptedBaseStore? baseStore = null;
         if (o["base"] is JsonObject b && Str(b["name"]) is { } baseName && Str(b["key"]) is { } baseKey)
-            baseStore = new AdoptedBaseStore(Str(b["schema"]) ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
+            baseStore = new AdoptedBaseStore(Str(b["schema"]) ?? "dbo", baseName, baseKey, (b["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToHashSet(StringComparer.Ordinal));
         return new AdoptedStore(Str(o["schema"]) ?? "dbo", name, key, baseStore);
     }
 }

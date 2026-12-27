@@ -23,7 +23,7 @@ public static class RowsOfLines
 
     private static bool IsCells(JsonNode node, string? separator)
         => separator is { Length: >= 1 and <= RecordLines.MaxSeparator } && separator.Trim().Length > 0 && node is JsonArray { Count: >= 1 and <= RecordLines.MaxCells } cells
-            && cells.All(c => RecordSql.IsName(Str(c)) && Str(c) != Index) && cells.Select(EntityJson.Str).Distinct().Count() == cells.Count;
+            && cells.All(c => RecordSql.IsName(Str(c)) && Str(c) != Index) && cells.Select(Str).Distinct().Count() == cells.Count;
 
     /// <summary>The rows of the lines of the step value <c>of</c>, at most <c>limit</c> of them; without a limit every line (the text is in memory already). Pure.</summary>
     public static List<Dictionary<string, object?>> Read(JsonObject lines, IReadOnlyDictionary<string, string?> values)

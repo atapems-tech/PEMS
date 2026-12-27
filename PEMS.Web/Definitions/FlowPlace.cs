@@ -21,7 +21,7 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
 
     /// <summary>The input <c>beside</c> of a transition; null for none.</summary>
     public static FlowBeside? Parse(JsonNode? node)
-        => node is JsonObject beside ? new(Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList()) : null;
+        => node is JsonObject beside ? new(Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()) : null;
 
     public static void Check(JsonNode node, string at, List<DefinitionFieldError> errors)
     {

@@ -247,7 +247,7 @@ public static class RowsPipelineStages
     public static List<Dictionary<string, object?>> Sorted(List<Dictionary<string, object?>> rows, JsonArray order)
     {
         IOrderedEnumerable<Dictionary<string, object?>>? sorted = null;
-        foreach (var entry in order.Select(EntityJson.Str).OfType<string>())
+        foreach (var entry in order.Select(Str).OfType<string>())
         {
             var descending = entry.StartsWith('-'); var name = descending ? entry[1..] : entry;
             object? Value(Dictionary<string, object?> r) => r.GetValueOrDefault(name);

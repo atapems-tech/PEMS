@@ -26,7 +26,7 @@ public static class WhereSql
     /// <summary>The condition of the operators on <paramref name="column"/>; <c>ne</c> and <c>notIn</c> keep an empty value, as the same operators of a where do.</summary>
     public static string Operators(string column, JsonObject operators, Func<object?, string> param)
     {
-        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => Clock.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
+        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : Str(v) switch { "$now" => Clock.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
         string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
         return string.Join(" AND ", operators.Select(p => p.Key switch
         {
@@ -77,14 +77,14 @@ public static class WhereSql
         string? Column(string? name) => member.Column(name) is not { } column ? null : column.StartsWith('(') ? column : "w_m." + column;
         var conditions = new List<string?>();
         foreach (var (name, ownName) in exists["match"] as JsonObject ?? [])
-            conditions.Add(Column(name) is { } column && EntityJson.Str(ownName) is { } field && RecordFields.Of(type, field) is not null && (own ?? OwnColumn)(field) is { } side ? $"{column} = {side}" : null);
+            conditions.Add(Column(name) is { } column && Str(ownName) is { } field && RecordFields.Of(type, field) is not null && (own ?? OwnColumn)(field) is { } side ? $"{column} = {side}" : null);
         conditions.Add(Reader(exists, Column, userName, param));
         foreach (var (name, value) in exists["where"] as JsonObject ?? [])
             conditions.Add(Column(name) is not { } column || !IsValue(value) ? null
-                : EntityJson.Str(value) is { } word && IsUserWord(word) ? UserWord(column, word, userName, param) : Value(column, value, param));
+                : Str(value) is { } word && IsUserWord(word) ? UserWord(column, word, userName, param) : Value(column, value, param));
         if (exists[RecordWhereGroups.Under] is JsonObject under)
-            conditions.Add(Column(EntityJson.Str(under["member"])) is { } column ? RecordWhereGroups.UnderCondition(under, column, userName, param) : null);
-        if (EntityJson.Str(exists["expr"]) is { } expression) conditions.Add(Expression(expression, Column));
+            conditions.Add(Column(Str(under["member"])) is { } column ? RecordWhereGroups.UnderCondition(under, column, userName, param) : null);
+        if (Str(exists["expr"]) is { } expression) conditions.Add(Expression(expression, Column));
         if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
         return conditions.Contains(null) ? Never : $"EXISTS (SELECT 1 FROM {member.Table} w_m WHERE {string.Join(" AND ", conditions.Where(c => c != Always))})";
 
@@ -96,16 +96,16 @@ public static class WhereSql
     /// <summary>The table of the member rows and the column of each of its names; null when the member is no model and no mapped entity.</summary>
     private static (string Table, Func<string?, string?> Column)? MemberTable(JsonObject exists, Func<string, AdoptedTable?> entity)
     {
-        if (EntityJson.Str(exists["entity"]) is { } name)
+        if (Str(exists["entity"]) is { } name)
             return entity(name) is { } table ? (table.Table, n => n is null ? null : table.Columns.GetValueOrDefault(n)) : null;
-        return EntityJson.Str(exists["model"]) is { } model && RecordSql.IsModel(model) ? (RecordSql.Quoted(model), RecordRowAccess.ModelColumns(model)) : null;
+        return Str(exists["model"]) is { } model && RecordSql.IsModel(model) ? (RecordSql.Quoted(model), RecordRowAccess.ModelColumns(model)) : null;
     }
 
     /// <summary>The user column of a membership names the reader, or somebody who handed their work to the reader; always true without a user column, null when it is not set up.</summary>
     private static string? Reader(JsonObject exists, Func<string?, string?> column, string? userName, Func<object?, string> param)
     {
         if (new[] { ByUser, ByUserId, ByEmployee, RecordWhereGroups.Department }.FirstOrDefault(k => exists[k] is not null) is not { } key) return Always;
-        if (userName is null || column(EntityJson.Str(exists[key])) is not { } user) return null;
+        if (userName is null || column(Str(exists[key])) is not { } user) return null;
         if (key == ByUser) return $"{user} = {param(userName)}";
         if (RecordWhereGroups.UserCondition(exists, userName, param) is not { } who) return null;
         return key switch

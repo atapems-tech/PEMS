@@ -170,5 +170,5 @@ public static class ModelRecords
         };
     }
 
-    private static IReadOnlyCollection<string>? Roles(JsonNode? names) => (names as JsonArray)?.Select(EntityJson.Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
+    private static IReadOnlyCollection<string>? Roles(JsonNode? names) => (names as JsonArray)?.Select(Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
 }

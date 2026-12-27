@@ -182,7 +182,7 @@ public static class DefinitionSections
                     problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of a held definition."));
                 int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
-                var appKey = entry["appKey"] is null ? null : Str(entry["appKey"]);
+                var appKey = entry["appKey"] is null ? null : Word(entry["appKey"]);
                 if (entry["appKey"] is not null && appKey is null) { problems.Add(new(at + "/appKey", "wrong-type", "Def_Err_Type", "appKey is text.")); continue; }
                 found.Add(new(oldKind, oldKey, held.ToJsonString(), entry["title"]?.ToJsonString(), entry["description"]?.ToJsonString(), version, at + "/payload", appKey));
             }
@@ -210,15 +210,15 @@ public static class DefinitionSections
         else
         {
             var origin = head["origin"] as JsonObject;
-            var k = Str(origin?["kind"]);
+            var k = Word(origin?["kind"]);
             if (k == "page") return null;   // a page heads its own screen: the page itself is in pages
-            var ok = Str(origin?["key"]);
-            if (k is null || ok is null || !Heads.ContainsKey(k) || origin!["props"] is not JsonArray list || list.Any(p => Str(p) is null))
+            var ok = Word(origin?["key"]);
+            if (k is null || ok is null || !Heads.ContainsKey(k) || origin!["props"] is not JsonArray list || list.Any(p => Word(p) is null))
             {
                 problems.Add(new("/" + kind + "/origin", "wrong-type", "Def_Err_Type", "origin is { kind, key, props }: the old kind (record-type, model, workflow, screen, module or page), its old key and its payload's property names."));
                 return null;
             }
-            (oldKind, oldKey, props) = (k, ok, list.Select(p => Str(p)!).ToList());
+            (oldKind, oldKey, props) = (k, ok, list.Select(p => Word(p)!).ToList());
         }
 
         var rows = Heads[oldKind];
@@ -264,8 +264,8 @@ public static class DefinitionSections
     {
         var found = new List<(string, string)>();
         if (kind != Screen || payload[kind] is not JsonObject head || head["replaces"] is not JsonArray list) return found;
-        var module = Str(head["module"]);
-        foreach (var entry in list.Select(Str).Where(e => e is not null))
+        var module = Word(head["module"]);
+        foreach (var entry in list.Select(Word).Where(e => e is not null))
         {
             var (container, slug) = entry!.Contains('.', StringComparison.Ordinal) ? (entry, entry[(entry.IndexOf('.', StringComparison.Ordinal) + 1)..]) : (module is null ? entry : module + "." + entry, entry);
             if (container == key) continue;   // a screen never replaces itself
@@ -357,7 +357,7 @@ public static class DefinitionSections
         {
             if (flat.Select(p => p.Key).FirstOrDefault(n => !rows.ContainsKey(n)) is { } unknown)
                 return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
-            var named = (origin?["props"] as JsonArray)?.Select(Str).ToHashSet(StringComparer.Ordinal);
+            var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
             foreach (var place in rows.GroupBy(r => r.Value))
             {
                 var (section, property) = place.Key;
@@ -383,7 +383,7 @@ public static class DefinitionSections
         if (origin is not null)
         {
             // SCRUM-767: the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
-            var old = (origin["props"] as JsonArray ?? []).Select(Str).OfType<string>().Where(flat.ContainsKey).ToList();
+            var old = (origin["props"] as JsonArray ?? []).Select(Word).OfType<string>().Where(flat.ContainsKey).ToList();
             origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
         }
         return null;
@@ -414,7 +414,7 @@ public static class DefinitionSections
         var oldKind = DefaultOrigin[kind];
         if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
         {
-            if (originNode is not JsonObject origin || Str(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
+            if (originNode is not JsonObject origin || Word(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
             oldKind = k;
         }
         var rows = oldKind == "page" ? null : Heads[oldKind];
@@ -485,6 +485,4 @@ public static class DefinitionSections
     private static string Unescape(string key) => key.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
 
     public static string Escape(string key) => key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
-
-    private static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }

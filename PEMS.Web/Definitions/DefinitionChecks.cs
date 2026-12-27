@@ -1,3 +1,4 @@
+global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
 global using Clock = PEMS.Application.Common.Clock;
 using System.Text.Json.Nodes;
@@ -15,9 +16,6 @@ internal static class DefinitionChecks
 
     /// <summary>The message of a wrong definition in both languages, one text.</summary>
     public static string Both(string en, string fa) => en + " | " + fa;
-
-    /// <summary>The text a node holds; null for a missing node or another kind of value.</summary>
-    public static string? Str(JsonNode? node) => EntityJson.Str(node);
 
     /// <summary>The objects of a list; none for a missing node, and an entry that is no object is left out.</summary>
     public static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();

@@ -87,15 +87,15 @@ public sealed record ScreenArrangement(IReadOnlyList<string>? Fields, string? So
     public static ScreenArrangement From(JsonObject? screen)
     {
         if (screen is null) return None;
-        var fields = screen["fields"] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().ToList() : null;
+        var fields = screen["fields"] is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
         var columns = screen["columns"] is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4 ? n : (int?)null;
         return new ScreenArrangement(fields, Str(screen["sort"]), screen["sections"] as JsonArray, columns, screen["page"] as JsonObject, screen["form"] as JsonObject)
         {
             NewLabel = screen["newLabel"] as JsonObject, OpenLabel = screen["openLabel"] as JsonObject, Titles = screen["titles"] as JsonObject,
             OpenIn = Str(screen["openIn"]) is { } openIn && OpenIns.Contains(openIn) ? openIn : null,
             AfterSave = Str(screen["afterSave"]) is { } afterSave && AfterSaves.Contains(afterSave) ? afterSave : null,
-            Buttons = screen["buttons"] is JsonArray buttons ? buttons.Select(EntityJson.Str).OfType<string>().Where(ButtonNames.Contains).ToList() : null,
-            Modes = screen["modes"] is JsonArray modes ? modes.Select(EntityJson.Str).OfType<string>().Where(ModeNames.Contains).ToList() : null,
+            Buttons = screen["buttons"] is JsonArray buttons ? buttons.Select(Str).OfType<string>().Where(ButtonNames.Contains).ToList() : null,
+            Modes = screen["modes"] is JsonArray modes ? modes.Select(Str).OfType<string>().Where(ModeNames.Contains).ToList() : null,
             View = screen["view"] as JsonObject, Lines = screen["lines"] as JsonObject,
         };
     }

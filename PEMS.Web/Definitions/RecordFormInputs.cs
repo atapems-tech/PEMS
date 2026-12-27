@@ -28,13 +28,13 @@ public static class RecordFormInputs
     public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> StoreFilesAsync(IServiceProvider services, RecordType type, ActionInvocation invocation, bool update, CancellationToken ct)
     {
         if (!type.IsModel || invocation.Parameters?["map"] is not JsonObject map) return (null, invocation);
-        var files = map.Where(m => type.Field(EntityJson.Str(m.Value)) is { Type: RecordFiles.FileType }).ToList();
+        var files = map.Where(m => type.Field(Str(m.Value)) is { Type: RecordFiles.FileType }).ToList();
         if (files.Count == 0) return (null, invocation);
         var upload = services.GetServices<IActionHandler>().First(h => h.Key == FileUploadAction.HandlerKey);
         var values = new Dictionary<string, string?>(invocation.Values, StringComparer.Ordinal);
         foreach (var (formField, target) in files)
         {
-            var field = type.Field(EntityJson.Str(target))!;
+            var field = type.Field(Str(target))!;
             var stored = await upload.ExecuteAsync(invocation with { Parameters = UploadParameters(type, field, formField, update) }, ct);
             if (!stored.Ok) return (stored, invocation);
             if (stored.Returned?.GetValueOrDefault("key") is { Length: > 0 } key) values[formField] = key;
@@ -55,7 +55,7 @@ public static class RecordFormInputs
             if (row.GetValueOrDefault(field.Name) is not string text || Equals(text, current?.GetValueOrDefault(field.Name)) || ModelReferences.Parse(text) is not { } owner) continue;
             if (await MayEditAsync(services, db, owner, roles, userName, ct)) continue;
             var refusal = Msg("You may not attach this to that record.", "اجازه‌ی پیوست کردن به آن رکورد را ندارید.");
-            var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == field.Name).Key;
+            var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field.Name).Key;
             return formField is null ? ActionOutcome.Refused(refusal) : ActionOutcome.Refused(formField, refusal);
         }
         return null;

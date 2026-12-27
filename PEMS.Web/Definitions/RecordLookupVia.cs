@@ -13,13 +13,13 @@ public static class RecordLookupVia
 
     /// <summary>The definition check of the two names; null when the lookup has no via.</summary>
     public static bool? Check(JsonObject lookup, IEnumerable<string> fields)
-        => lookup[Property] is null ? null : fields.Contains(EntityJson.Str(lookup[Property]) ?? "") && RecordSql.IsName(EntityJson.Str(lookup["field"])) && lookup["columns"] is null && lookup["visibleAs"] is null;
+        => lookup[Property] is null ? null : fields.Contains(Str(lookup[Property]) ?? "") && RecordSql.IsName(Str(lookup["field"])) && lookup["columns"] is null && lookup["visibleAs"] is null;
 
     /// <summary>Writes the label of <paramref name="lookup"/> into <paramref name="rows"/>.</summary>
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, IReadOnlyList<Dictionary<string, object?>> rows,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        string column = EntityJson.Str(lookup["name"])!, via = EntityJson.Str(lookup[Property])!, field = EntityJson.Str(lookup["field"])!;
+        string column = Str(lookup["name"])!, via = Str(lookup[Property])!, field = Str(lookup["field"])!;
         if (type.Field(via) is not { Type: "lookup", Target: { } targetKey } || !RecordSql.IsTypeKey(targetKey)
             || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } target || target.Field(field) is not { } held)
             throw new PEMS.Application.Grids.GridQueryException($"The lookup '{column}' is not set up.");

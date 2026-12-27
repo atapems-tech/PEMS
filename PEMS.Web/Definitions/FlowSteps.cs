@@ -42,17 +42,17 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
     /// <summary>The check of the parameter <see cref="Flow"/>, when it is there.</summary>
     public static void CheckFlow(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(EntityJson.Str(flow), out _, out _)) errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
+        if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(Str(flow), out _, out _)) errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
     }
 
     /// <summary>The rights part of the run, no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (await FlowPlace.NamedAsync(services, EntityJson.Str(p?["recordType"]), EntityJson.Str(p?[Flow]), ct) is not { } type) return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
+        if (await FlowPlace.NamedAsync(services, Str(p?["recordType"]), Str(p?[Flow]), ct) is not { } type) return (null, GateResult.Stop(ActionOutcome.Refused(ModelFlows.NotSetUpText)));
         var denied = GateResult.Deny(ActionOutcome.NotPermitted);
         if (!await RecordAccess.CanWriteAsync(services, type, RightOf(type), invocation.Roles, ct)) return (null, denied);
-        return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is { } rows ? (rows, GateResult.Pass) : (null, denied);
+        return await RecordAccess.RowsForAsync(services, type, Str(p?[RecordAccess.Permission]), invocation.Roles, ct) is { } rows ? (rows, GateResult.Pass) : (null, denied);
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -100,14 +100,14 @@ public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep
     protected override string? RightOf(RecordType type) => type.EditPermission;
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => Slug.IsValid(EntityJson.Str(parameters?[Transition])) ? base.ValidateParameters(parameters)
+        => Slug.IsValid(Str(parameters?[Transition])) ? base.ValidateParameters(parameters)
             : [.. base.ValidateParameters(parameters), new("/" + Transition, "required", "Def_Err_Required", "transition is the slug of the step that ends the flow (\"by\": \"step\").")];
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct)
     {
         if (await ModelFlows.IdleAsync(services, type, id, ct)) return Done("false");
         var reason = invocation.Values.GetValueOrDefault("reason")?.Trim();
-        var taken = await ModelFlows.TakeUnaskedAsync(services, type, id, EntityJson.Str(invocation.Parameters![Transition])!, reason is { Length: > 0 } ? reason : null, invocation, ct);
+        var taken = await ModelFlows.TakeUnaskedAsync(services, type, id, Str(invocation.Parameters![Transition])!, reason is { Length: > 0 } ? reason : null, invocation, ct);
         return taken.Ok ? Done("true") : taken;
     }
 }

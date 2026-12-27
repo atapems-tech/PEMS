@@ -53,7 +53,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             if (!RecordSql.IsName(name)) errors.InvalidName("/set/" + name, "set names fields of the record.");
             errors.ExpectExpression(node, Roots, "/set/" + name, "A set value is an expression over values and row.");
         }
-        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(EntityJson.Str(f["order"])) || CatalogInputs.Of("action:record.update-where.first").Unknown(f).Any() || (f["desc"] is { } d && !IsYesNo(d))))
+        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(Str(f["order"])) || CatalogInputs.Of("action:record.update-where.first").Unknown(f).Any() || (f["desc"] is { } d && !IsYesNo(d))))
             errors.WrongType("/first", "first is { order: field, desc: true or false }: only the first matched row in that order changes.");
         RecordRowFind.Check(parameters, errors);
         RowsInBatches.Check(parameters, errors);
@@ -66,7 +66,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
     public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters)
     {
         var id = RecordSql.Sys(type, "id");
-        if (parameters["first"] is not JsonObject first || RecordFields.Of(type, EntityJson.Str(first["order"])) is not { } field) return ("", id);
+        if (parameters["first"] is not JsonObject first || RecordFields.Of(type, Str(first["order"])) is not { } field) return ("", id);
         var down = On(first["desc"]) ? " DESC" : "";
         return ("TOP (1) ", $"{RecordSql.Column(type, field.Name)}{down}, {id}{down}");
     }
@@ -89,7 +89,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         foreach (var (name, node) in set)
         {
             object? result;
-            try { result = ExpressionCompiler.Compile(EntityJson.Str(node) ?? "", Roots).Evaluate(context); }
+            try { result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context); }
             catch (ExpressionException) { return (null, Msg($"The value of '{name}' could not be worked out.", $"مقدار «{name}» قابل محاسبه نبود.")); }
             if (name == active)
             {
@@ -113,7 +113,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var deletes = Deletes(p);
         if ((deletes ? new JsonObject() : p?["set"] as JsonObject) is not { } set || p!["where"] is not JsonObject)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(p["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
         if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive")))
@@ -121,7 +121,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         if (!await RecordAccess.CanWriteAsync(services, type, deletes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.NotPermitted));
         // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
-        return await RecordAccess.RowsForAsync(services, type, EntityJson.Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
+        return await RecordAccess.RowsForAsync(services, type, Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
             ? (rows, GateResult.Pass)
             : (null, GateResult.Deny(ActionOutcome.NotPermitted));
     }

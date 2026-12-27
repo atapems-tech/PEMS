@@ -60,31 +60,31 @@ public static class RecordSearch
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
         var typed = RecordSearchTyped.Parse(node as JsonObject);
-        if (node is not JsonObject o || (EntityJson.Str(o["url"]) ?? typed?.Urls.FirstOrDefault() ?? defaultUrl ?? (typed is null ? null : "")) is not { } url)
+        if (node is not JsonObject o || (Str(o["url"]) ?? typed?.Urls.FirstOrDefault() ?? defaultUrl ?? (typed is null ? null : "")) is not { } url)
             return null;
-        var fields = (o["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
+        var fields = (o["fields"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
         if (fields.Count == 0) return null;
         TranslatableText? title = null;
-        if (o["title"] is JsonObject t && EntityJson.Str(t["en"]) is { } en)
-            title = Msg(en, EntityJson.Str(t["fa"]) ?? en);
-        var subLabels = o["subLabel"] is JsonArray subList ? subList.Select(EntityJson.Str).OfType<string>().ToList() : null;   // SCRUM-1250 (E11)
+        if (o["title"] is JsonObject t && Str(t["en"]) is { } en)
+            title = Msg(en, Str(t["fa"]) ?? en);
+        var subLabels = o["subLabel"] is JsonArray subList ? subList.Select(Str).OfType<string>().ToList() : null;   // SCRUM-1250 (E11)
         var labelBy = ByLanguage(o["label"]);
         var subLabelBy = ByLanguage(o["subLabel"]);
-        return new RecordSearchSpec(fields, (labelBy is null ? EntityJson.Str(o["label"]) : labelBy.GetValueOrDefault("en") ?? labelBy.Values.First()) ?? titleField ?? fields[0], subLabels is null ? (subLabelBy is null ? EntityJson.Str(o["subLabel"]) : subLabelBy.GetValueOrDefault("en") ?? subLabelBy.Values.First()) : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
+        return new RecordSearchSpec(fields, (labelBy is null ? Str(o["label"]) : labelBy.GetValueOrDefault("en") ?? labelBy.Values.First()) ?? titleField ?? fields[0], subLabels is null ? (subLabelBy is null ? Str(o["subLabel"]) : subLabelBy.GetValueOrDefault("en") ?? subLabelBy.Values.First()) : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
         {
             Typed = typed,
             SubLabels = subLabels is { Count: > 0 } ? subLabels : null,
-            Project = EntityJson.Str(o["project"]),
+            Project = Str(o["project"]),
             LabelBy = labelBy,
             SubLabelBy = subLabelBy,
-            Icon = EntityJson.Str(o["icon"]),
+            Icon = Str(o["icon"]),
             Weights = o["weights"] is JsonArray w8 && w8.Count == fields.Count ? w8.Select(n => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0).ToList() : null,
         };
     }
 
     /// <summary>SCRUM-1250: the object form <c>{ "fa": field, "en": field }</c> of <c>label</c> / <c>subLabel</c>; null for the one-field form.</summary>
     private static IReadOnlyDictionary<string, string>? ByLanguage(JsonNode? node)
-        => node is JsonObject o ? o.Select(p => (p.Key, Field: EntityJson.Str(p.Value))).Where(p => p.Field is not null).ToDictionary(p => p.Key, p => p.Field!, StringComparer.Ordinal) is { Count: > 0 } d ? d : null : null;
+        => node is JsonObject o ? o.Select(p => (p.Key, Field: Str(p.Value))).Where(p => p.Field is not null).ToDictionary(p => p.Key, p => p.Field!, StringComparer.Ordinal) is { Count: > 0 } d ? d : null : null;
 
     private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -103,16 +103,16 @@ public static class RecordSearch
         {
             if (subLabels.Count is 0 or > MaxSubLabels) errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
             for (var i = 0; i < subLabels.Count; i++)
-                if (EntityJson.Str(subLabels[i]) is not { } subName || !(RecordFields.Of(type, subName) is not null || (RecordGridProvider.LabelSort(subName) is { } subVia && RecordFields.Of(type, subVia.Lookup) is { Type: "lookup" })))
+                if (Str(subLabels[i]) is not { } subName || !(RecordFields.Of(type, subName) is not null || (RecordGridProvider.LabelSort(subName) is { } subVia && RecordFields.Of(type, subVia.Lookup) is { Type: "lookup" })))
                     errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the record type, or lookup.property.");
         }
-        if (o["project"] is { } projectNode && (EntityJson.Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
+        if (o["project"] is { } projectNode && (Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
             errors.UnknownField("/search/project", "search.project is a lookup or number field of the record type: the project a search is narrowed by.");
         if (o["fields"] is not JsonArray fields || fields.Count is 0 || fields.Count > MaxFields)
             errors.Required("/search/fields", $"search.fields lists 1 to {MaxFields} text fields that are searched.");
         else
             for (var i = 0; i < fields.Count; i++)
-                if (EntityJson.Str(fields[i]) is not { } name || !(RecordFields.Of(type, name) is { IsText: true } || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
+                if (Str(fields[i]) is not { } name || !(RecordFields.Of(type, name) is { IsText: true } || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
                     errors.UnknownField($"/search/fields/{i}", "A searched field is a text field of the record type, or lookup.property: a property of the row a lookup field points to.");
         // SCRUM-1250: weights = one positive number per searched field, in the order of fields
         if (o["weights"] is { } weights && !(weights is JsonArray list && o["fields"] is JsonArray searchedFields && list.Count == searchedFields.Count && list.All(n => n is JsonValue v && v.TryGetValue<double>(out var d) && d is > 0 and <= 10)))
@@ -122,17 +122,17 @@ public static class RecordSearch
             if (o[k] is JsonObject byLanguage)
             {
                 foreach (var (lang, fieldNode) in byLanguage)
-                    if (lang is not ("fa" or "en") || EntityJson.Str(fieldNode) is not { } langField || RecordFields.Of(type, langField) is null)
+                    if (lang is not ("fa" or "en") || Str(fieldNode) is not { } langField || RecordFields.Of(type, langField) is null)
                         errors.UnknownField($"/search/{k}/{lang}", $"search.{k} by language names a field of the record type for fa and en.");
             }
-        if (o["icon"] is { } iconNode && (EntityJson.Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
+        if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
             errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
         foreach (var k in new[] { "label", "subLabel" })
-            if (o[k] is { } n && n is not JsonArray && n is not JsonObject && !(k == "label" && RecordSearchTyped.LabelTemplate(EntityJson.Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
-                && (EntityJson.Str(n) is not { } name || RecordFields.Of(type, name) is null))
+            if (o[k] is { } n && n is not JsonArray && n is not JsonObject && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
+                && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
         // SCRUM-1260: a model's hit opens its detail /m/x/{id} when url is left out
-        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel) && (EntityJson.Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel) && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
             errors.Required("/search/url", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
         if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
@@ -141,7 +141,7 @@ public static class RecordSearch
         foreach (var (name, value) in where)
         {
             if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type."); continue; }
-            if (value is JsonObject or JsonArray || (value is not null && EntityJson.Str(value) is not "$user" && RecordValues.Convert(field, EntityJson.Str(value) ?? value.ToJsonString(), null) is EntityJson.NotConvertible))
+            if (value is JsonObject or JsonArray || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, Str(value) ?? value.ToJsonString(), null) is EntityJson.NotConvertible))
                 errors.WrongType($"/search/where/{name}", "A value of search.where is a value of the field, \"$user\" or null.");
         }
     }

@@ -26,7 +26,7 @@ public static class RecordRowsIn
 
     private static bool IsShape(JsonNode? operand, int depth)
         => depth <= MaxDepth && operand is JsonObject rows && rows.All(p => Inputs.Contains(p.Key)) && IsModelName(rows[Model])
-           && (rows[Take] is null || RecordSql.IsName(EntityJson.Str(rows[Take])))
+           && (rows[Take] is null || RecordSql.IsName(Str(rows[Take])))
            && (rows[Where] is null || RecordWhere.IsWhere(rows[Where], requireEntry: true) && Nested(rows[Where]).All(n => IsShape(n, depth + 1)));
 
     // the operands of this part directly inside a where: of its entries and of the entries of its groups, not of an operand found on the way
@@ -65,9 +65,9 @@ public static class RecordRowsIn
 
     private static async Task<JsonNode> PlaceAsync(IServiceProvider services, RecordFilter filter, JsonObject rows, Func<string, string?>? parameter, CancellationToken ct)
     {
-        var key = EntityJson.Str(rows[Model]) ?? "";
+        var key = Str(rows[Model]) ?? "";
         var type = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) ?? throw new GridQueryException($"'{key}' of {Key} is not a published model.");
-        var take = EntityJson.Str(rows[Take]) ?? "id";
+        var take = Str(rows[Take]) ?? "id";
         if (RecordFields.Of(type, take) is null) throw new GridQueryException($"'{take}' is not a field of {type.Key}.");
         var inner = filter.Branch(type);
         var prepared = await RecordWhere.PrepareAsync(services, inner, type, rows[Where]?.DeepClone() as JsonObject, parameter, ct);

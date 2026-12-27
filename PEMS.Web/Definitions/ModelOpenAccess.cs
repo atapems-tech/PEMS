@@ -27,7 +27,7 @@ public static class ModelOpenAccess
 
     /// <summary>The verbs a model payload opens (none when it declares no <c>everyone</c>).</summary>
     public static IReadOnlySet<string> Of(JsonObject? root)
-        => root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+        => root?[Property] is JsonArray list ? list.Select(Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
 
     /// <summary>The definition check: <c>everyone</c> lists read, create, edit and/or steps, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
@@ -80,14 +80,14 @@ public static class ModelDerivedOff
     /// <summary>The verbs a payload names as given; null when it names none (then <c>derivedOff</c> says what is off).</summary>
     private static IReadOnlyList<string>? GivenOf(JsonObject? root) => root?[Given] switch
     {
-        JsonArray list => list.Select(EntityJson.Str).OfType<string>().ToList(),
-        JsonValue word when EntityJson.Str(word) is { } one => one == Nothing ? [] : [one],
+        JsonArray list => list.Select(Str).OfType<string>().ToList(),
+        JsonValue word when Str(word) is { } one => one == Nothing ? [] : [one],
         _ => null,
     };
 
     private static IReadOnlySet<string> OffIn(JsonObject? root)
         => GivenOf(root) is { } given ? Verbs.Except(given).ToHashSet(StringComparer.Ordinal)
-            : root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(Verbs.Contains).ToHashSet(StringComparer.Ordinal)
+            : root?[Property] is JsonArray list ? list.Select(Str).OfType<string>().Where(Verbs.Contains).ToHashSet(StringComparer.Ordinal)
             : None;
 
     /// <summary>The verbs a model payload turns off (none when it declares no <c>derivedOff</c>).</summary>
@@ -107,7 +107,7 @@ public static class ModelDerivedOff
         if (root[Given] is not { } given) return;
         if (root[Property] is not null) errors.WrongType("/" + Given, "A model says derived or derivedOff, not both.");
         if (given is JsonArray) errors.ExpectWords(given, Verbs, "/" + Given, $"derived lists {verbs}, once each: the verbs the derived pages, form and API offer.");
-        else if (EntityJson.Str(given) is not { } word || word != Nothing && !Verbs.Contains(word))
+        else if (Str(given) is not { } word || word != Nothing && !Verbs.Contains(word))
             errors.WrongType("/" + Given, $"derived is {Nothing}, one of {verbs}, or a list of them.");
     }
 

@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
@@ -17,12 +16,12 @@ public static class FilteredParts
     {
         if (!Parts(regions).Any(p => p.ContainsKey(Filtered))) return regions;
         var whole = regions.DeepClone();
-        var every = Parts(whole).SelectMany(Fields).Select(f => f is JsonObject o ? Lines.Str(o["name"]) : Lines.Str(f)).OfType<string>().Distinct().ToList();
+        var every = Parts(whole).SelectMany(Fields).Select(f => f is JsonObject o ? Word(o["name"]) : Word(f)).OfType<string>().Distinct().ToList();
         foreach (var part in Parts(whole).Where(p => p.ContainsKey(Filtered)))
         {
             var names = part[Filtered] switch
             {
-                JsonArray some => some.Select(Lines.Str).OfType<string>().ToList(),
+                JsonArray some => some.Select(Word).OfType<string>().ToList(),
                 JsonValue said when said.TryGetValue<bool>(out var follows) => follows ? every : [],
                 _ => throw new FormatException("filtered is true, or a list of filters of the page."),
             };
@@ -36,7 +35,7 @@ public static class FilteredParts
         => (regions as JsonObject ?? new JsonObject()).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>();
 
     private static IEnumerable<JsonNode?> Fields(JsonObject part)
-        => part[Filters] as JsonArray ?? (Lines.Str(part["component"]) == PageFilters ? (part["inputs"] as JsonObject)?["fields"] as JsonArray : null) ?? [];
+        => part[Filters] as JsonArray ?? (Word(part["component"]) == PageFilters ? (part["inputs"] as JsonObject)?["fields"] as JsonArray : null) ?? [];
 
     private static void Ask(JsonNode? node, List<string> names)
     {
@@ -50,7 +49,7 @@ public static class FilteredParts
                 else Ask(list[i], names);
     }
 
-    private static string? Address(JsonNode? node) => Lines.Str(node) is { } text && text.StartsWith(Rows, StringComparison.Ordinal) ? text : null;
+    private static string? Address(JsonNode? node) => Word(node) is { } text && text.StartsWith(Rows, StringComparison.Ordinal) ? text : null;
 
     private static string With(string address, List<string> names)
     {

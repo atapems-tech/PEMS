@@ -28,8 +28,8 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
     {
         if (parameters is null) { errors.Required("/prompt", "text.generate needs part and prompt."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of text.generate");
-        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
-        if (EntityJson.Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt }) errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
+        if (Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
+        if (Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt }) errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1)) errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
         if (parameters["maxTokens"] is { } m && !(m is JsonValue mv && mv.TryGetValue<int>(out var tokens) && tokens is >= 16 and <= 4000)) errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
         if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))) errors.WrongType("/optional", "optional is true or false.");
@@ -43,7 +43,7 @@ public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(
     {
         using var scope = ActionScope.Open(scopes);
         var p = invocation.Parameters;
-        if (p is null || EntityJson.Str(p["prompt"]) is not { } wording || scope.ServiceProvider.GetServices<IAiPart>().FirstOrDefault(part => part.Key == EntityJson.Str(p["part"])) is not { } named)
+        if (p is null || Str(p["prompt"]) is not { } wording || scope.ServiceProvider.GetServices<IAiPart>().FirstOrDefault(part => part.Key == Str(p["part"])) is not { } named)
             return ActionOutcome.NotSetUp;
         var result = await named.RunAsync(new AiPartInput(Prompt(wording, invocation.Values), p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2,
             p["maxTokens"] is JsonValue mv && mv.TryGetValue<int>(out var tokens) ? tokens : null), ct);

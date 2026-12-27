@@ -12,8 +12,6 @@ namespace PEMS.Web.Definitions;
 
 public static class EntityJson
 {
-    public static string? Str(JsonNode? n) => n is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
-
     // SCRUM-1250 (G8): an entry of a field list may be the object form { "name": "x", "hidden": true }
     public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a ? a.Select(x => Str(x) ?? (x is JsonObject o ? Str(o["name"]) : null) ?? "").ToList() : [];
 
