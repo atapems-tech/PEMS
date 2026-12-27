@@ -1,7 +1,19 @@
-/* Sign-in pages, part 2: the brand column. Loads right after the part before it. */
+/* Sign-in pages, part 2: the wide frame of the sign-in page and its brand column. Loads right after the part before it. */
 
 /* Colours of this sheet, each named by its use. */
 :root {
+    --auth-login-glow-cyan: rgba(0, 212, 255, .2);
+    --auth-login-glow-blue: rgba(0, 150, 255, .16);
+    --auth-login-glow-deep: rgba(4, 25, 50, .7);
+    --auth-login-page-start: #020b17;
+    --auth-login-page-middle: #051930;
+    --auth-login-page-end: #031020;
+    --auth-login-arc-one-top: rgba(0, 229, 255, .7);
+    --auth-login-arc-one-side: rgba(0, 162, 255, .35);
+    --auth-login-arc-one-glow: #00d9ff;
+    --auth-login-arc-two-bottom: rgba(0, 217, 255, .6);
+    --auth-login-arc-two-side: rgba(0, 136, 255, .25);
+    --auth-login-arc-two-glow: #00bfff;
     --auth-hero-logo-glow: rgba(0, 204, 255, .6);
     --auth-hero-brand-glow: rgba(255, 255, 255, .35);
     --auth-hero-brand-full: #b7d5f0;
@@ -24,6 +36,69 @@
     --auth-feature-text-muted: #8bb2d4;
     --auth-hero-picture-shadow: rgba(0, 10, 28, .6);
 }
+
+/* --- The wide frame: page, two arcs of light, two columns --- */
+.auth-body-login {
+    position: relative;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(1100px 650px at 15% 15%, var(--auth-login-glow-cyan) 0%, transparent 60%),
+        radial-gradient(900px 550px at 85% 85%, var(--auth-login-glow-blue) 0%, transparent 60%),
+        radial-gradient(800px 600px at 50% 50%, var(--auth-login-glow-deep) 0%, transparent 70%),
+        linear-gradient(135deg, var(--auth-login-page-start) 0%, var(--auth-login-page-middle) 45%, var(--auth-login-page-end) 100%);
+    background-attachment: fixed;
+    padding: clamp(16px, 2.5vw, 40px);
+}
+
+.auth-body-login::before {
+    content: "";
+    position: fixed;
+    top: -180px;
+    left: -180px;
+    width: 750px;
+    height: 750px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--auth-login-arc-one-top);
+    border-right-color: var(--auth-login-arc-one-side);
+    filter: blur(2px) drop-shadow(0 0 25px var(--auth-login-arc-one-glow));
+    pointer-events: none;
+    z-index: 0;
+}
+
+.auth-body-login::after {
+    content: "";
+    position: fixed;
+    bottom: -220px;
+    right: -120px;
+    width: 850px;
+    height: 850px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-bottom-color: var(--auth-login-arc-two-bottom);
+    border-left-color: var(--auth-login-arc-two-side);
+    filter: blur(3px) drop-shadow(0 0 30px var(--auth-login-arc-two-glow));
+    pointer-events: none;
+    z-index: 0;
+}
+
+.auth-wrapper-login {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(380px, 460px);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+    width: min(1380px, 100%);
+    max-width: none;
+    padding: 0;
+    direction: ltr; /* Keeps Hero on LEFT and Card on RIGHT like mockup */
+}
+
 /* --- Hero & Brand Column --- */
 .auth-brand-login {
     display: flex;

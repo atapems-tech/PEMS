@@ -30,7 +30,7 @@ public class LoginPageLocalizationTests
         markup = Regex.Replace(markup, @"@\*.*?\*@", " ", RegexOptions.Singleline);
         markup = Regex.Replace(markup, @"^@(model|using|inject)\b.*$", " ", RegexOptions.Multiline);
         markup = Regex.Replace(markup, @"@\{.*?\n\}", " ", RegexOptions.Singleline);
-        markup = Regex.Replace(markup, @"@if\s*\([^)]*\)", " ");
+        markup = Regex.Replace(markup, @"@(?:if|foreach)\s*\([^)]*\)", " ");
         markup = Regex.Replace(markup, @"@section\b.*", " ", RegexOptions.Singleline);
         markup = Regex.Replace(markup, @"@await\s+[\w.]+\([^)]*\)", " ");
         markup = Regex.Replace(markup, @"<script\b.*?</script>", " ", RegexOptions.Singleline | RegexOptions.IgnoreCase);
