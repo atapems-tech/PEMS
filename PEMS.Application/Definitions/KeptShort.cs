@@ -19,12 +19,13 @@ public static class KeptShort
     {
         if (written is null) return after?.DeepClone();
         if (JsonNode.DeepEquals(before, after)) return written.DeepClone();
-        return (written, before, after) switch
+        JsonNode? kept = (written, before, after) switch
         {
             (JsonObject w, JsonObject b, JsonObject a) => Object(w, b, a),
             (JsonArray w, JsonArray b, JsonArray a) => List(w, b, a),
             _ => null,
-        } ?? after?.DeepClone();
+        };
+        return kept ?? after?.DeepClone();
     }
 
     // null: it cannot stay short, a property is not one of the full form, or one that is only in the full form was taken away
