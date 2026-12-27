@@ -133,7 +133,7 @@
             "header": { "en": "Status", "fa": "وضعیت" },
             "type": "badge",
             "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+            "labels": { "use": "correspondence.active-or-not" }
           },
           { "key": "sortOrder", "width": 75 },
           { "key": "matchLetterTypeText", "width": 90, "header": { "en": "Type", "fa": "نوع" } },
