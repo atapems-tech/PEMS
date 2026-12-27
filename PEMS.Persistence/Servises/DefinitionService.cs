@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using DetailOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionDetail>;
 using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Application.Definitions.DefinitionVersionPayload>;
 
@@ -211,6 +212,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (draft!.Revision != expectedDraftRevision) return VersionOutcome.Stale();
         var canonical = Canonicalize(payloadJson, out var error);
         if (error != null) return VersionOutcome.Invalid(new[] { error with { Pointer = "/payload" } });
+        // SCRUM-1456: what no draft may change is refused when it is saved, whichever editor sends it
+        if (DefinitionPublishScope.Current is not { Undoing: true } && ReadOnlyPlaces.Refused(def!, draft.PayloadJson, canonical!) is { Count: > 0 } fixedParts)
+            return VersionOutcome.Invalid(fixedParts);
 
         Touch(draft, expectedDraftRevision);
         draft.PayloadJson = canonical!;

@@ -70,6 +70,17 @@
               "texts": { "empty": { "en": "There is no such module", "fa": "چنین ماژولی نیست" } }
             },
             {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:module:{{params.module|url}}@stored", "into": "items" } }
+            },
+            {
               "id": "models-title",
               "blocks": [
                 { "level": 2, "text": { "en": "Models", "fa": "مدل‌ها" } },

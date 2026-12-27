@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
-  "description": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
+  "description": { "en": "The regions of a page and the components in them", "fa": "ناحیه‌های یک صفحه و مؤلفه‌های آن‌ها" },
   "payload": {
     "screen": { "module": "core", "slug": "designer-page" },
     "pages": {
@@ -66,6 +66,17 @@
                 ]
               },
               "bindings": { "fill": { "source": "/d/designer-state?f.ref=eq:{{params.ref|url}}&f.done=eq:{{params.done|url}}" } }
+            },
+            {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "collapsible": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{{params.ref|url}}@stored", "into": "items" } }
             },
             {
               "id": "opt",

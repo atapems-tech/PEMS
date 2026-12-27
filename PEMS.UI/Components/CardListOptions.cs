@@ -46,6 +46,8 @@ public sealed record CardListOptions : FrameOptions
     /// <summary>The name of the list for a screen reader, and its heading when <see cref="ShowHeader"/> is on.</summary>
     public required TranslatableText Label { get; init; }
     public bool ShowHeader { get; init; }
+    /// <summary>The cards stand closed under <see cref="Label"/> until it is clicked.</summary>
+    public bool Collapsible { get; init; }
     public IReadOnlyList<CardItem> Items { get; init; } = [];
     public required TranslatableText Empty { get; init; }
     public string? MoveUrl { get; init; }

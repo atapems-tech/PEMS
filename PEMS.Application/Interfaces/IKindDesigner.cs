@@ -35,10 +35,10 @@ public interface IKindDesigner
     /// <paramref name="choices"/> are the choices of a choice field in their order, one line each (<c>English | Persian | slug</c>); a choice left out is
     /// removed, or retired once it is published; null leaves them as they are. Another type (or a shorter size) of a published field needs
     /// <paramref name="values"/>: <c>convert</c> or <c>empty</c>, what becomes of the values there are (<see cref="IFieldTypeChanges"/> tells how many fit);
-    /// the draft then declares it in <c>storage.changed</c>.
+    /// the draft then declares it in <c>storage.changed</c>. Without <paramref name="type"/> a field keeps the type and target it has.
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelField", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string type,
+    Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? type,
         string? maxLength, string? precision, string? scale,
         string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa,
             string actor, string? choices = null, string? values = null);
@@ -158,7 +158,8 @@ public sealed record SlugItemRow(string RowId, int Index, string Slug, string En
 /// the values of one slug item for a designer form (the form's field names are these names in camel case). <c>Published</c> is <c>true</c> when the item is in
 /// the published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English name.
 /// <c>Condition</c> is a step's condition as it is written; <c>ConditionRows</c> the same as rows, or else <c>ConditionText</c>; <c>Effects</c> says what the
-/// step does, a sentence a line.
+/// step does, a sentence a line. <c>FixedType</c> is the type of a field whose name and type come with the product, <c>FixedReason</c> says why.
+/// <c>ChoicesOf</c> is the field (<c>module.model.field</c>) this one takes its choices from, with its parts for the address of its designer.
 /// </summary>
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa,
     string Taken,
@@ -166,7 +167,8 @@ public sealed record SlugItemValues(string Ref, string Module, string Model, str
         string WriteRoles, string HelpEn, string HelpFa,
     string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "",
     string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "",
-        string Chosen = "", string Value = "", string Number = "");
+        string Chosen = "", string Value = "", string Number = "",
+    string FixedType = "", string FixedReason = "", string ChoicesOf = "", string ChoicesModule = "", string ChoicesModel = "", string ChoicesField = "");
 
 /// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

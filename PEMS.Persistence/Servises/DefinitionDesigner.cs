@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Definitions;
 using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
@@ -233,14 +234,15 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
         // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served
-            || ServedDefinitions.Parse((await ServedDefinitions.CurrentAsync(definitions, served))?.OwnJson) is not { } root) return [];
+            || await ServedDefinitions.CurrentAsync(definitions, served) is not { Root: { } root } shown) return [];
 
+        var places = ReadOnlyPlaces.Of(served, shown);
         var node = JsonPointer.Resolve(root, at);
         var type = DefinitionValueTypes.Of(node);
         var texts = type == DefinitionValueTypes.Texts ? (JsonObject)node! : null;
         var text = node is JsonValue value ? (value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString()) : "";
         return [new DefinitionValueRow(reference!, at, JsonPointer.Parent(at), type, node?.ToJsonString() ?? "", text,
-            texts?["en"]?.GetValue<string>() ?? "", texts?["fa"]?.GetValue<string>() ?? "")];
+            texts?["en"]?.GetValue<string>() ?? "", texts?["fa"]?.GetValue<string>() ?? "", places.Told(root, at), places.At(at) is null ? "" : "true")];
     }
 
     public Task<(bool Success, string? Error)> SetScalarAsync(string reference, string pointer, string? value, string type, string actor)

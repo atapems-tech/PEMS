@@ -27,8 +27,45 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derived": "none",
-      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] }
+      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] },
+      "derived": "none"
+    },
+    "list": {
+      "definition-grants": {
+        "title": { "en": "Role grants of definitions", "fa": "مجوزهای نقش برای تعریف‌ها" },
+        "description": { "en": "Open or close a definition for a role without a deploy", "fa": "باز یا بستن تعریف برای نقش" },
+        "permission": "Definitions.View",
+        "columns": [
+          { "key": "Kind", "header": { "en": "Kind", "fa": "نوع" }, "width": 110 },
+          { "key": "DefinitionKey", "header": { "en": "Definition", "fa": "تعریف" }, "width": 260 },
+          { "key": "RoleName", "header": { "en": "Role", "fa": "نقش" }, "width": 200 },
+          { "key": "Effect", "header": { "en": "Effect", "fa": "اثر" }, "width": 90 },
+          { "key": "Reason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 300 },
+          { "key": "CreatedBy", "header": { "en": "By", "fa": "توسط" } },
+          { "key": "CreatedDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 160, "type": "datetime" }
+        ],
+        "buttons": [{ "key": "remove", "method": "post", "url": "/a/definition-grant-delete", "confirm": { "en": "Remove this grant?", "fa": "این مجوز حذف شود؟" } }],
+        "buttonsWidth": 120,
+        "args": { "idField": "DefinitionGrantId", "newUrl": "/f/definition-grant-create", "newLabel": { "en": "Grant a role", "fa": "مجوز برای نقش" }, "viewsKey": null },
+        "rows": {
+          "description": { "en": "Which role may or may not open which definition", "fa": "کدام نقش کدام تعریف را باز کند" },
+          "permission": "Definitions.View",
+          "fields": ["kind", "definition-key", "role-name", "effect", "reason", "granted-by", "created-at"],
+          "as": { "definitionKey": "definition-key", "roleName": "role-name", "createdBy": "granted-by", "createdDate": "created-at", "definitionGrantId": "id" },
+          "search": ["definition-key", "role-name"],
+          "sort": ["-created-at"]
+        },
+        "actions": {
+          "definition-grant-delete": {
+            "title": { "en": "Remove a grant", "fa": "حذف مجوز" },
+            "description": { "en": "Removes a grant", "fa": "حذف مجوز" },
+            "permission": "Definitions.Approve",
+            "success": { "en": "The grant was removed.", "fa": "مجوز حذف شد." },
+            "redirect": "/p/definition-grants",
+            "handler": "record.delete"
+          }
+        }
+      }
     },
     "form": {
       "definition-grant-create": {
@@ -36,7 +73,10 @@
         "submitLabel": { "en": "Save the grant", "fa": "ذخیره مجوز" },
         "permission": "Definitions.Approve",
         "warnOnLeave": true,
-        "description": { "en": "Opens or closes a definition for a role without a deploy; audited", "fa": "Opens or closes a definition for a role without a deploy; audited" },
+        "description": {
+          "en": "Opens or closes a definition for a role without a deploy; audited",
+          "fa": "یک تعریف را بدون نصب نسخه تازه برای یک نقش باز یا بسته می‌کند؛ در ممیزی ثبت می‌شود"
+        },
         "save": {
           "description": { "en": "Creates a grant", "fa": "ایجاد مجوز" },
           "permission": "Definitions.Approve",

@@ -48,8 +48,15 @@ public sealed class DefinitionStudioTests
             Assert.True((await service.CreateAsync(new CreateDefinition(kind, "shop.order", "core", """{"en":"Order","fa":"سفارش"}""", null, payload, "first"), User)).Success);
         var services = new ServiceCollection().AddSingleton<IDefinitionService>(service);
         foreach (var kind in kinds) services.AddSingleton(kind);
-        return new(service, new DefinitionStudio(service, new Counted(service), steps), new KindDesigner(service), new DefinitionWorkbench(service, new DefinitionImpactService(db, [])),
+        var studio = new DefinitionStudio(service, new Counted(service), steps);
+        services.AddSingleton<IDefinitionStudio>(studio).AddSingleton<IDefinitionAccess>(new Everybody());
+        return new(service, studio, new KindDesigner(service), new DefinitionWorkbench(service, new DefinitionImpactService(db, [])),
             services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>());
+    }
+
+    private sealed class Everybody : IDefinitionAccess
+    {
+        public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
     private static void Done((bool Success, string? Error) result) => Assert.True(result.Success, result.Error);

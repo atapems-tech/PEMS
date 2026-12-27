@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
@@ -79,14 +80,14 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
         using var scope = scopes.CreateScope();
         if (await PartSchema.ReadAsync(scope.ServiceProvider, catalog, reference, pointer, request.Culture, ct) is not { } part) return ([], 0);
 
-        var rows = Rows(reference, pointer, part.Node, part.Properties);
+        var rows = Rows(reference, pointer, part.Node, part.Properties, part.Fixed);
         var page = Math.Max(1, request.Grid.Page);
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
     /// <summary>The rows of the schema at a node: for an object one row per expected property with its pointer and edit link; for a list the properties of its
-    /// items, without links.</summary>
-    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<SchemaProperty> properties)
+    /// items, without links. A read-only part (<paramref name="places"/>) is only opened, and says why it is not edited.</summary>
+    public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<SchemaProperty> properties, ReadOnlyPlaces? places = null)
     {
         var target = node as JsonObject;
         return properties.Select(p =>
@@ -94,13 +95,14 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
             var at = target is null ? "" : JsonPointer.Append(pointer, p.Name);
             var present = target?.ContainsKey(p.Name) == true;
             var type = present ? DefinitionValueTypes.Of(target![p.Name]) : p.Type;
+            var reason = at.Length == 0 ? null : places?.At(at)?.Reason();
             return (object)new Dictionary<string, object?>
             {
                 ["rowId"] = reference + "|" + pointer + "|" + p.Name,
                 ["name"] = p.Name, ["type"] = p.Type, ["required"] = p.Required, ["present"] = present,
-                ["seen"] = p.Seen > 0 ? $"{p.Present}/{p.Seen}" : "", ["examples"] = string.Join(" | ", p.Examples), ["description"] = p.Description
-                    ?? "", ["source"] = p.Source,
-                ["pointer"] = at, ["editUrl"] = at.Length == 0 ? "" : DefinitionEditorLinks.Edit(reference, at, type, pointer),
+                ["seen"] = p.Seen > 0 ? $"{p.Present}/{p.Seen}" : "", ["examples"] = string.Join(" | ", p.Examples),
+                ["description"] = string.Join(" ", new[] { p.Description, reason }.Where(t => !string.IsNullOrEmpty(t))), ["source"] = p.Source,
+                ["pointer"] = at, ["editUrl"] = at.Length == 0 || reason is not null ? "" : DefinitionEditorLinks.Edit(reference, at, type, pointer),
                 ["openUrl"] = at.Length > 0 && type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? DefinitionEditorLinks.Open(reference, at) : ""
             };
         }).ToList();
@@ -153,8 +155,11 @@ public static class DefinitionEditorProblems
         var problems = (await OfAsync(services, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
         // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
         if (!served.IsMember)
-            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload,
-                (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson));
+        {
+            var published = (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson;
+            problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, published));
+            if (published is not null) problems.AddRange(ReadOnlyParts.Changed(served.Row.Kind, served.Row.Key, published, version.RowPayload));
+        }
         return (served, version, document, problems);
     }
 
@@ -190,7 +195,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
             var parent = JsonPointer.Parent(inside);
             return (object)new Dictionary<string, object?>
             {
-                ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = p.Message,
+                ["rowId"] = reference + "|" + i, ["pointer"] = pointer, ["code"] = p.Code, ["message"] = ServedDefinitions.TextOf(p),
                 ["openUrl"] = DefinitionEditorLinks.Open(at, parent),
                 ["editUrl"] = inside == "/" ? ""
                     : DefinitionEditorLinks.Edit(at, inside, DefinitionValueTypes.Of(JsonPointer.Resolve(document, inside)), parent)

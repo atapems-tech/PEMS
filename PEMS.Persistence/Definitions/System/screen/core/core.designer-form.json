@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
-  "description": { "en": "Form designer: fields (open it with ?ref=appKey:kind:key)", "fa": "طراح فرم: فیلدها" },
+  "description": { "en": "The fields of a form in their order: add, edit, move and remove them in the draft", "fa": "فیلدهای یک فرم به ترتیب: افزودن، ویرایش، جابه‌جایی و حذف در پیش‌نویس" },
   "payload": {
     "screen": { "module": "core", "slug": "designer-form" },
     "pages": {

@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 
@@ -23,6 +24,9 @@ public sealed record PartSchema(JsonNode? Node, string Type, IReadOnlyList<Schem
     /// <summary>The value type of a new entry of this object, and the properties of an entry that is an object.</summary>
     public string EntryType { get; init; } = DefinitionValueTypes.Text;
     public IReadOnlyList<SchemaProperty> Entries { get; init; } = [];
+
+    /// <summary>What nobody changes in the definition of this part.</summary>
+    public ReadOnlyPlaces Fixed { get; init; } = ReadOnlyPlaces.None;
 
     /// <summary>
     /// Reads the part at <paramref name="pointer"/> of <paramref name="reference"/> (appKey:kind:key, its open draft or published version); null when there is
@@ -47,10 +51,11 @@ public sealed class PartSchemaReader
     private readonly JsonNode? _declared;
     private readonly string _kind;
     private readonly string _culture;
+    private readonly ReadOnlyPlaces _fixed;
 
     private PartSchemaReader(ComponentManifestCatalog? catalog, string kind, JsonNode? current, IReadOnlyList<JsonNode?> examples, JsonNode? root,
-        JsonNode? declared, string culture)
-        => (_catalog, _kind, _current, _examples, _root, _declared, _culture) = (catalog, kind, current, examples, root, declared, culture);
+        JsonNode? declared, string culture, ReadOnlyPlaces places)
+        => (_catalog, _kind, _current, _examples, _root, _declared, _culture, _fixed) = (catalog, kind, current, examples, root, declared, culture, places);
 
     public static async Task<PartSchemaReader?> OpenAsync(IServiceProvider services, ComponentManifestCatalog? catalog, string reference, string culture,
         CancellationToken ct)
@@ -77,7 +82,7 @@ public sealed class PartSchemaReader
         var declared = services.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
         return new PartSchemaReader(catalog, kind, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared
             ?? DefinitionCatalog.Root,
-            declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject), culture);
+            declared ?? DefinitionCatalog.SchemaFor(kind, current as JsonObject), culture, ReadOnlyPlaces.Of(served, version));
     }
 
     /// <summary>The part at <paramref name="pointer"/>.</summary>
@@ -87,7 +92,7 @@ public sealed class PartSchemaReader
         var schema = DefinitionSchemas.SchemaAt(_root, _declared, JsonPointer.Segments(pointer)) as JsonObject;
         var properties = PropertiesAt(pointer);
         var type = node is not null ? DefinitionValueTypes.Of(node) : TypeOf(pointer, schema);
-        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer) };
+        var part = new PartSchema(node, type, properties) { Short = DefinitionParts.ShortOf(_kind, _current, pointer), Fixed = _fixed };
         if (type != DefinitionValueTypes.Object) return part;
         var free = schema?["additionalProperties"] is JsonObject;
         if (!free && schema?["properties"] is JsonObject) return part;

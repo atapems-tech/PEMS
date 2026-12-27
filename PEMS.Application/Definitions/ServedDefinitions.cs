@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -167,8 +168,12 @@ public static class ServedDefinitions
     {
         if (outcome.Success) return (true, null);
         var first = outcome.Errors?.FirstOrDefault();
-        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {first.Message}".Trim());
+        return (false, first is null ? outcome.Code ?? "The definition could not be saved." : $"{first.Pointer} {TextOf(first)}".Trim());
     }
+
+    /// <summary>What a check found, in the language of the person who is signed in when it has a Persian text.</summary>
+    public static string TextOf(DefinitionFieldError error)
+        => error.MessageFa is { } persian && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? persian : error.Message;
 
     /// <summary>The payload as an object; null when it is not one.</summary>
     public static JsonObject? Parse(string? payloadJson)

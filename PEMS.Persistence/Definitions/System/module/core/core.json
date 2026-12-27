@@ -37,7 +37,6 @@
         "core.database-update-pending",
         "core.definition-details",
         "core.definition-editor",
-        "core.definition-grants",
         "core.definition-history",
         "core.definition-kinds",
         "core.definition-sod",

@@ -713,3 +713,16 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ID | Kind | Before | Now | Where |
 |---|---|---|---|---|
 | BS1 | Improvement | The choices of the project status, the type of a storage provider and the type of a help picture stood in their form | They stand on the field of the model and are edited there; the form offers the same choices, words and order | Projects, storage providers, help pictures |
+
+## Editor: what is fixed (SCRUM-1456)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| EB1 | Improvement | The editor did not say which parts of a definition cannot be changed | They stand in their place, grey, with a lock and the reason in Persian or English, and have no edit link | Designers of models, flows, pages and modules, general editor of definitions |
+| EB2 | Limitation | A change of such a part was saved in the draft and refused only at the check or the publish | It is refused when the draft is saved, with the same reason. A draft that has the fault already can still be saved with other changes | Every way to edit a definition, also JSON |
+| EB3 | Improvement | The fields every record has (number, active, created, updated and others) were not shown | They stand in a closed group "Basic fields", only to read | Model designer, Fields |
+| EB4 | Improvement | The type and the target of a field of a platform model could be chosen and were refused at the publish | They are shown and not changed; the texts and the size are changed as before | Field form of a platform model |
+| EB5 | Improvement | A field that takes its choices from another field looked empty, and adding a choice replaced the name with a list | The form shows the name with a link to the other field; the name stays when the field is saved | Field form, choices of a field |
+| EB6 | Improvement | A model that takes its access from another model did not say so in the designer | The access part has a link to that model | Model designer, Access |
+| EB7 | Improvement | The example in the box of a step was the English word "Approve" also for a Persian reader | It is "تایید" | Workflow designer, next status |
+| EB8 | Improvement | The description of twelve definition screens and sources repeated their title; that of the form "Grant a role" was English for a Persian reader | Each says what it shows, in both languages | Lists of definitions in the definition studio |
