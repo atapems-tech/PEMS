@@ -10,7 +10,16 @@
   },
   "payload": {
     "model": { "module": "moc", "slug": "change", "titleField": "moc-number", "workflow": "change" },
-    "shared": { "chosen-change": { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true } },
+    "shared": {
+      "chosen-change": { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
+      "step-of-the-change": {
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "step": { "id": "mocId" },
+        "redirect": "/moc/change/{mocId}",
+        "columns": 1,
+        "fields": [{ "use": "chosen-change" }]
+      }
+    },
     "menu": {
       "in": "sec.quality",
       "order": 20,
@@ -261,34 +270,26 @@
     },
     "form": {
       "moc-approve": {
+        "use": "step-of-the-change",
         "title": { "en": "Approve", "fa": "تأیید" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "step": { "take": ["approve", "approve-high", "senior-approve"], "id": "mocId" },
-        "success": { "en": "Approved.", "fa": "تایید شد." },
-        "redirect": "/moc/change/{mocId}",
-        "fields": [{ "use": "chosen-change" }],
-        "columns": 1
+        "step": { "take": ["approve", "approve-high", "senior-approve"] },
+        "success": { "en": "Approved.", "fa": "تایید شد." }
       },
       "moc-assess-risk": {
+        "use": "step-of-the-change",
         "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "step": { "take": "assess", "id": "mocId", "comment": "riskAssessmentText" },
+        "step": { "take": "assess", "comment": "riskAssessmentText" },
         "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
-        "redirect": "/moc/change/{mocId}",
         "save": {
           "steps": [{ "as": "text", "handler": "record.update", "id": "field:mocId", "parameters": { "required": ["risk-assessment-text"], "map": ["riskAssessmentText"] } }]
         },
-        "columns": 1,
         "fields": [{ "use": "chosen-change" }, { "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }]
       },
       "moc-close": {
+        "use": "step-of-the-change",
         "title": { "en": "Close the MOC", "fa": "بستن MOC" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "step": { "take": ["close", "close-high"], "id": "mocId" },
-        "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
-        "redirect": "/moc/change/{mocId}",
-        "fields": [{ "use": "chosen-change" }],
-        "columns": 1
+        "step": { "take": ["close", "close-high"] },
+        "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." }
       },
       "moc-mark-documents-updated": {
         "title": { "en": "Mark documents updated", "fa": "اعلام به‌روزرسانی مدارک" },
@@ -335,11 +336,10 @@
         "fields": [{ "use": "chosen-change" }]
       },
       "moc-record-implementation": {
+        "use": "step-of-the-change",
         "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "step": { "take": "implement", "id": "mocId" },
+        "step": { "take": "implement" },
         "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
-        "redirect": "/moc/change/{mocId}",
         "save": {
           "steps": [
             {
@@ -359,7 +359,6 @@
             }
           ]
         },
-        "columns": 1,
         "fields": [
           { "use": "chosen-change" },
           { "field": "implementation-plan", "label": { "en": "Implementation", "fa": "شرح اجرا" }, "kind": "text", "required": true, "span": null }

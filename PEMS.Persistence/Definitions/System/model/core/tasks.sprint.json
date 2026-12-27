@@ -133,7 +133,7 @@
         },
         "fields": [
           { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+          { "use": "space-key" },
           "name",
           { "field": "goal", "span": 2 },
           { "field": "start-date" },
@@ -169,35 +169,22 @@
             "as": { "key": "work-space" }
           }
         },
-        "fields": [
-          { "name": "sprintId", "kind": "number", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
-          "name",
-          { "field": "goal", "span": 2 },
-          { "field": "start-date" },
-          { "field": "end-date" }
-        ]
+        "fields": [{ "use": "sprint-id" }, { "use": "space-key" }, "name", { "field": "goal", "span": 2 }, { "field": "start-date" }, { "field": "end-date" }]
       },
       "tm-start-sprint": {
+        "use": "step-of-the-sprint",
         "title": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
-        "step": { "take": "start", "id": "sprintId" },
-        "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
-        "redirect": "/p/task-backlog?key={key}",
-        "redirectBack": true,
-        "fields": [
-          { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true }
-        ]
+        "step": { "take": "start" },
+        "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." }
       },
       "tm-complete-sprint": {
+        "use": "step-of-the-sprint",
         "title": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
-        "step": { "take": "complete", "id": "sprintId", "values": { "moveTo": "field:moveTo" } },
+        "step": { "take": "complete", "values": { "moveTo": "field:moveTo" } },
         "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
-        "redirect": "/p/task-backlog?key={key}",
-        "redirectBack": true,
         "fields": [
-          { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+          { "use": "sprint-id" },
+          { "use": "space-key" },
           {
             "name": "moveTo",
             "label": { "fa": "انتقال کارهای ناتمام به", "en": "Move the unfinished tasks to" },
@@ -243,6 +230,11 @@
         "first": [{ "value": "0", "label": { "fa": "بک‌لاگ", "en": "Backlog" } }],
         "where": { "work-space.key": "param:key", "status": { "ne": "closed" } }
       }
+    },
+    "shared": {
+      "sprint-id": { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
+      "space-key": { "name": "key", "label": { "fa": "کلید فضا", "en": "Space key" }, "required": true },
+      "step-of-the-sprint": { "step": { "id": "sprintId" }, "redirect": "/p/task-backlog?key={key}", "redirectBack": true, "fields": [{ "use": "sprint-id" }, { "use": "space-key" }] }
     }
   }
 }

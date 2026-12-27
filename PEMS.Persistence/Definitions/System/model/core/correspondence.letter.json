@@ -413,7 +413,14 @@
         "userId": "user",
         "expr": "row.trashed == true or row.purged == true or row.archived == true"
       },
-      "letter-id": { "name": "letterId", "kind": "number", "required": true, "hidden": true }
+      "letter-id": { "name": "letterId", "kind": "number", "required": true, "hidden": true },
+      "sent-back-with-a-reason": {
+        "openIn": "dialog",
+        "step": { "id": "letterId", "comment": "reason" },
+        "redirect": "/p/letter-details?id={letterId}",
+        "save": { "permission": "Correspondence.View" },
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
+      }
     },
     "menu": {
       "links": [
@@ -2820,13 +2827,10 @@
         ]
       },
       "letter-reject": {
+        "use": "sent-back-with-a-reason",
         "title": { "en": "Reject the letter", "fa": "رد نامه" },
-        "openIn": "dialog",
-        "step": { "take": "reject", "id": "letterId", "comment": "reason" },
-        "success": { "en": "Letter rejected.", "fa": "نامه رد شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "save": { "permission": "Correspondence.View" },
-        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
+        "step": { "take": "reject" },
+        "success": { "en": "Letter rejected.", "fa": "نامه رد شد." }
       },
       "letter-response-due": {
         "title": { "en": "Response requirement", "fa": "نیاز به پاسخ" },
@@ -2894,13 +2898,10 @@
         ]
       },
       "letter-return-revision": {
+        "use": "sent-back-with-a-reason",
         "title": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
-        "openIn": "dialog",
-        "step": { "take": "return", "id": "letterId", "comment": "reason" },
-        "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." },
-        "redirect": "/p/letter-details?id={letterId}",
-        "save": { "permission": "Correspondence.View" },
-        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
+        "step": { "take": "return" },
+        "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." }
       },
       "letter-sign": {
         "title": { "en": "Sign / acknowledge", "fa": "امضا / تأیید دریافت" },

@@ -285,51 +285,21 @@
         ]
       },
       "gas-test-invalidate": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "invalidate", "right": "GasTest.Invalidate", "permit": "{permitId}" },
         "title": { "en": "Invalidate the gas test", "fa": "ابطال تست گاز" },
         "submitLabel": { "en": "Invalidate", "fa": "ابطال" },
-        "warnOnLeave": true,
-        "step": { "take": "invalidate", "permission": "GasTest.Invalidate", "values": { "reason": "field:reason" } },
-        "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-        "redirect": "/p/permit-details?id={permitId}",
-        "save": {
-          "permission": "GasTest.Invalidate",
-          "steps": [
+        "step": {
+          "deny": [
+            { "when": "isEmpty(trim(coalesce(values.reason, '')))", "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." } },
             {
-              "as": "given",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(trim(coalesce(values.reason, '')))",
-                    "message": { "fa": "دلیل ابطال الزامی است.", "en": "The reason of the invalidation is required." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "reason": "field:reason" }
-            },
-            {
-              "as": "test",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "تست گاز پیدا نشد.", "en": "The gas test was not found." },
-              "permission": "GasTest.Invalidate",
-              "values": { "rowId": "field:id" }
-            },
-            {
-              "as": "own",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "number(values.permit) != number(values.posted)",
-                  "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
-                }
-              ],
-              "values": { "permit": "step:test.permit", "posted": "field:permitId" }
+              "when": "number(row.permit) != number(values.permitId)",
+              "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
             }
-          ]
+          ],
+          "values": { "permitId": "field:permitId" }
         },
-        "columns": 1,
+        "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Gas test id", "fa": "شناسه‌ی تست گاز" }, "required": true },
           { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },

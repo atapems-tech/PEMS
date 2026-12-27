@@ -168,16 +168,16 @@
         ]
       },
       "rcm-decision-approve": {
-        "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "step": {
+        "use": "reliability.step-of-the-class",
+        "with": {
           "take": "approve",
           "id": "rcmDecisionId",
-          "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
-          "permission": "RCMFMEA.Approve"
+          "right": "RCMFMEA.Approve",
+          "from": "draft",
+          "refusal": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." }
         },
+        "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
         "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-        "save": { "permission": "RCMFMEA.Approve" },
         "fields": [{ "use": "class-id" }, { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }]
       },
       "rcm-decision-apply": {

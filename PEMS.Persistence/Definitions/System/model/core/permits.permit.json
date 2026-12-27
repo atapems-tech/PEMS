@@ -98,21 +98,25 @@
         "first": { "failed": "failed", "text": "text" },
         "values": { "case": "literal:close" }
       },
-      "permit-in-review": {
-        "as": "review",
-        "handler": "values.compute",
-        "refuse": [
-          {
-            "when": "values.state != 'under-review'",
-            "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
-          },
-          {
-            "when": "values.chain != 'Running'",
-            "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
-          }
-        ],
-        "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
-      },
+      "permit-in-review": [
+        { "as": "permit", "handler": "record.read", "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } },
+        { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
+        {
+          "as": "review",
+          "handler": "values.compute",
+          "refuse": [
+            {
+              "when": "values.state != 'under-review'",
+              "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
+            },
+            {
+              "when": "values.chain != 'Running'",
+              "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
+            }
+          ],
+          "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
+        }
+      ],
       "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
     },
     "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": { "en": "Permits", "fa": "مجوزهای کار" }, "icon": "bi-shield-check", "page": "permits" },
@@ -626,20 +630,14 @@
         ]
       },
       "execution-gate-emergency-override": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "emergency-override", "right": "ExecutionGate.EmergencyOverride", "permit": "{permitId}" },
         "title": { "en": "Emergency override of the execution gate", "fa": "عبور اضطراری از دروازه‌ی اجرا" },
         "submitLabel": { "en": "Override", "fa": "عبور اضطراری" },
-        "warnOnLeave": true,
-        "step": {
-          "take": "emergency-override",
-          "id": "permitId",
-          "permission": "ExecutionGate.EmergencyOverride",
-          "values": { "reason": "field:reason", "reasons": "step:passed.reasons" }
-        },
+        "step": { "id": "permitId", "values": { "reasons": "step:passed.reasons" } },
         "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
-        "redirect": "/p/permit-details?id={permitId}",
         "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
         "save": {
-          "permission": "ExecutionGate.EmergencyOverride",
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:override" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -657,10 +655,9 @@
             {
               "as": "permit",
               "handler": "record.read",
-              "match": { "id": "rowId" },
+              "id": "field:permitId",
               "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-              "permission": "ExecutionGate.EmergencyOverride",
-              "values": { "rowId": "field:permitId" }
+              "permission": "ExecutionGate.EmergencyOverride"
             },
             {
               "as": "fit",
@@ -707,7 +704,6 @@
             }
           ]
         },
-        "columns": 1,
         "reads": {
           "permit-gate-override": {
             "title": { "fa": "پاسخ دروازه برای عبور اضطراری", "en": "Answer of the gate to an emergency override" },
@@ -722,25 +718,23 @@
         ]
       },
       "execution-gate-start-work": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "start-work", "right": "ExecutionGate.StartWork", "permit": "{permitId}" },
         "title": { "en": "Start work", "fa": "شروع کار" },
         "submitLabel": { "en": "Start work", "fa": "شروع کار" },
-        "warnOnLeave": true,
-        "step": { "take": "start-work", "id": "permitId", "permission": "ExecutionGate.StartWork" },
+        "step": { "id": "permitId", "values": { "reason": null } },
         "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - Permit به Active منتقل شد." },
-        "redirect": "/p/permit-details?id={permitId}",
         "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
         "save": {
-          "permission": "ExecutionGate.StartWork",
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:start" } },
             { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "permit",
               "handler": "record.read",
-              "match": { "id": "rowId" },
+              "id": "field:permitId",
               "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-              "permission": "ExecutionGate.StartWork",
-              "values": { "rowId": "field:permitId" }
+              "permission": "ExecutionGate.StartWork"
             },
             {
               "as": "gate",
@@ -771,7 +765,6 @@
             }
           ]
         },
-        "columns": 1,
         "reads": {
           "permit-gate-start": {
             "title": { "fa": "پاسخ دروازه برای شروع کار", "en": "Answer of the gate to a start of work" },
@@ -783,25 +776,20 @@
         "fields": [{ "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }]
       },
       "permit-cancel": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "cancel", "right": "Permit.Cancel", "permit": "{id}" },
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
-        "warnOnLeave": true,
-        "step": { "take": "cancel", "permission": "Permit.Cancel", "values": { "reason": "field:reason" } },
         "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-        "redirect": "/p/permit-details?id={id}",
-        "save": { "permission": "Permit.Cancel" },
-        "columns": 1,
         "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-close": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "close", "right": "Permit.Close", "permit": "{id}" },
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
         "submitLabel": { "en": "Close", "fa": "بستن" },
-        "warnOnLeave": true,
-        "step": { "take": "close", "permission": "Permit.Close", "values": { "reason": "field:reason" } },
         "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
-        "redirect": "/p/permit-details?id={id}",
         "stepUp": { "resource": "Permit", "action": "Close" },
-        "save": { "permission": "Permit.Close", "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }] },
-        "columns": 1,
+        "save": { "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }] },
         "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-respond-approval": {
@@ -827,14 +815,6 @@
             },
             { "use": "ask-the-permit-rules", "values": { "case": "step:decision.case" } },
             { "use": "permits.allowed-by-the-permit-rules" },
-            {
-              "as": "permit",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-              "values": { "rowId": "field:id" }
-            },
-            { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
             { "use": "permit-in-review" },
             {
               "as": "answer",
@@ -862,14 +842,13 @@
         ]
       },
       "permit-return-for-rework": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "rework", "right": "Permit.Reject", "permit": "{id}" },
         "title": { "en": "Return the permit for rework", "fa": "بازگشت مجوز برای اصلاح" },
         "submitLabel": { "en": "Return for rework", "fa": "بازگشت برای اصلاح" },
-        "warnOnLeave": true,
-        "step": { "take": "rework", "permission": "Permit.Reject" },
+        "step": { "values": { "reason": null } },
         "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
-        "redirect": "/p/permit-details?id={id}",
         "save": {
-          "permission": "Permit.Reject",
           "steps": [
             { "as": "words", "handler": "values.compute", "texts": { "none": { "fa": "بازگشت برای اصلاح.", "en": "Returned for rework." } } },
             {
@@ -878,14 +857,6 @@
               "compute": { "comment": "if(isEmpty(trim(coalesce(values.comment, ''))), values.none, values.comment)" },
               "values": { "comment": "field:comment", "none": "step:words.none" }
             },
-            {
-              "as": "permit",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." },
-              "values": { "rowId": "field:id" }
-            },
-            { "as": "chain", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
             { "use": "permit-in-review" },
             {
               "as": "answer",
@@ -895,29 +866,22 @@
             }
           ]
         },
-        "columns": 1,
         "fields": [{ "use": "permit-id" }, { "name": "comment", "label": { "en": "Rework instructions", "fa": "دستور اصلاح" }, "maxLength": 1000 }]
       },
       "permit-revoke": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "revoke", "right": "Permit.Revoke", "permit": "{id}" },
         "title": { "en": "Revoke the permit", "fa": "ابطال مجوز" },
         "submitLabel": { "en": "Revoke", "fa": "ابطال" },
-        "warnOnLeave": true,
-        "step": { "take": "revoke", "permission": "Permit.Revoke", "values": { "reason": "field:reason" } },
         "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-        "redirect": "/p/permit-details?id={id}",
-        "save": { "permission": "Permit.Revoke" },
-        "columns": 1,
         "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-suspend": {
+        "use": "permits.step-of-a-permit",
+        "with": { "take": "suspend", "right": "Permit.Suspend", "permit": "{id}" },
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
         "submitLabel": { "en": "Suspend", "fa": "تعلیق" },
-        "warnOnLeave": true,
-        "step": { "take": "suspend", "permission": "Permit.Suspend", "values": { "reason": "field:reason" } },
         "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-        "redirect": "/p/permit-details?id={id}",
-        "save": { "permission": "Permit.Suspend" },
-        "columns": 1,
         "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       }
     },

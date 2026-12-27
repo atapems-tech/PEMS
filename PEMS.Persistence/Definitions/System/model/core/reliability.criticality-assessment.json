@@ -40,13 +40,15 @@
         { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
         { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
       ],
-      "state-in-words": {
-        "as": "w",
-        "handler": "values.compute",
-        "compute": { "status": "if(values.state == 'draft', 'DRAFT', if(values.state == 'under-review', 'UNDER_REVIEW', upper(values.state)))" },
-        "values": { "state": "step:a.state" }
+      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }],
+      "step-of-the-assessment": {
+        "step": { "take": "{take}", "permission": "{right}" },
+        "redirect": "/p/criticality-assessment-details?id={id}",
+        "save": { "permission": "{right}" },
+        "columns": 1,
+        "fields": [{ "use": "chosen-assessment" }]
       },
-      "chosen-assessment": [{ "name": "id", "kind": "number", "label": { "en": "Assessment id", "fa": "شناسه‌ی ارزیابی" }, "required": true }]
+      "the-assessment": { "as": "a", "handler": "record.read", "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." } }
     },
     "menu": {
       "in": "sec.cmms",
@@ -261,13 +263,7 @@
           "success": { "en": "Evidence added.", "fa": "شاهد اضافه شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -279,7 +275,7 @@
                 { "when": "isEmpty(values.text)", "message": { "en": "The description of the evidence is required.", "fa": "توضیح شاهد الزامی است." } }
               ],
               "compute": { "source": "if(isEmpty(values.source), 'Other', values.source)" },
-              "values": { "state": "step:a.state", "status": "step:w.status", "text": "field:description", "source": "field:sourceType" }
+              "values": { "state": "step:a.state", "status": "step:a.state.stored", "text": "field:description", "source": "field:sourceType" }
             },
             {
               "as": "new",
@@ -314,13 +310,7 @@
           "success": { "en": "The assessment was approved and published to EquipmentCriticality.", "fa": "ارزیابی تایید و در EquipmentCriticality منتشر شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Approve"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Approve" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -357,7 +347,7 @@
               },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "preparer": "step:a.prepared-by",
                 "actor": "context:userName",
                 "version": "step:a.framework-version",
@@ -418,42 +408,22 @@
         "fields": [{ "use": "chosen-assessment" }]
       },
       "criticality-assessment-reject": {
+        "use": "step-of-the-assessment",
+        "with": { "take": "reject", "right": "CriticalityAssessment.Approve" },
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
-        "step": { "take": "reject", "permission": "CriticalityAssessment.Approve" },
-        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-        "redirect": "/p/criticality-assessment-details?id={id}",
-        "save": {
-          "permission": "CriticalityAssessment.Approve",
-          "steps": [
+        "step": {
+          "deny": [
             {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Approve"
-            },
-            { "use": "state-in-words" },
-            {
-              "as": "c",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'under-review'",
-                    "message": {
-                      "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {status}).",
-                      "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {status})."
-                    }
-                  }
-                ],
-                "values": { "ok": "'true'" }
-              },
-              "values": { "state": "step:a.state", "status": "step:w.status" }
+              "when": "row.state != 'under-review'",
+              "message": {
+                "en": "Only an UNDER_REVIEW assessment can be rejected (current status: {= upper(replace(row.state, '-', '_'))}).",
+                "fa": "فقط ارزیابی UNDER_REVIEW قابل‌رد است (وضعیت فعلی: {= upper(replace(row.state, '-', '_'))})."
+              }
             }
           ]
         },
-        "columns": 1,
-        "fields": [{ "use": "chosen-assessment" }]
+        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." }
       },
       "criticality-assessment-set-scores": {
         "title": { "en": "Set dimension scores", "fa": "ثبت امتیازها" },
@@ -463,13 +433,7 @@
           "success": { "en": "Scores saved.", "fa": "امتیازها ثبت شد." },
           "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -496,7 +460,7 @@
               },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "safety": "field:safetyScore",
                 "production": "field:productionScore",
                 "environment": "field:environmentScore"
@@ -520,21 +484,14 @@
         ]
       },
       "criticality-assessment-submit": {
+        "use": "step-of-the-assessment",
+        "with": { "take": "submit", "right": "CriticalityAssessment.Edit" },
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "submitLabel": { "en": "Submit", "fa": "ارسال" },
-        "step": { "take": "submit", "permission": "CriticalityAssessment.Edit" },
         "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
-        "redirect": "/p/criticality-assessment-details?id={id}",
         "save": {
-          "permission": "CriticalityAssessment.Edit",
           "steps": [
-            {
-              "as": "a",
-              "handler": "record.read",
-              "missing": { "en": "The assessment was not found.", "fa": "ارزیابی یافت نشد." },
-              "permission": "CriticalityAssessment.Edit"
-            },
-            { "use": "state-in-words" },
+            { "use": "the-assessment", "permission": "CriticalityAssessment.Edit" },
             {
               "as": "e",
               "handler": "record.read",
@@ -573,7 +530,7 @@
               "compute": { "now": "now()" },
               "values": {
                 "state": "step:a.state",
-                "status": "step:w.status",
+                "status": "step:a.state.stored",
                 "evidence": "step:e.found",
                 "safety": "step:a.safety-score",
                 "production": "step:a.production-score",
@@ -588,9 +545,7 @@
               "values": { "date": "step:c.now" }
             }
           ]
-        },
-        "columns": 1,
-        "fields": [{ "use": "chosen-assessment" }]
+        }
       }
     },
     "detail": {

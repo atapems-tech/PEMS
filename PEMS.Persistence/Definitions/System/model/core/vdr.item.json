@@ -13,21 +13,15 @@
     "shared": {
       "item-is-open": [
         {
-          "as": "active",
-          "handler": "record.read",
-          "id": "field:vdrItemId",
-          "match": { "id": "id" },
-          "where": { "is-active": true },
-          "missing": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+          "when": "row['is-active'] == false",
+          "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
         },
         {
-          "as": "free",
-          "handler": "record.read",
-          "id": "field:vdrItemId",
-          "match": { "id": "id" },
-          "where": { "on-hold": false },
-          "missing": { "fa": "این مدرک VDR {number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.", "en": "This VDR item {number} is on hold - release the hold first." },
-          "values": { "number": "step:active.document-number" }
+          "when": "row['on-hold'] == true",
+          "message": {
+            "fa": "این مدرک VDR {row.document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+            "en": "This VDR item {row.document-number} is on hold - release the hold first."
+          }
         }
       ],
       "first-issue-overdue": {
@@ -38,7 +32,8 @@
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
       },
-      "item-id": { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }
+      "item-id": { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+      "step-of-the-item": { "step": { "id": "vdrItemId", "deny": [{ "use": "item-is-open" }] }, "redirect": "/p/vdr-details?id={vdrItemId}" }
     },
     "menu": {
       "in": "sec.eng",
@@ -1151,42 +1146,26 @@
         "fields": [{ "use": "item-id" }, { "name": "reason", "required": true }]
       },
       "vdr-discipline-approve": {
+        "use": "step-of-the-item",
         "title": { "en": "Approve", "fa": "تأیید" },
-        "submitLabel": { "en": "Approve", "fa": "تأیید" },
-        "save": {
-          "title": { "fa": "تأیید", "en": "Approve" },
-          "success": { "fa": "تأیید شد.", "en": "Approved." },
-          "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [
-            { "use": "item-is-open" },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:vdrItemId",
-              "values": { "transition": "literal:discipline-approve", "decision": "literal:approve", "comment": "field:comment" }
-            }
-          ]
-        },
+        "step": { "take": "discipline-approve", "values": { "decision": "literal:approve" } },
+        "success": { "fa": "تأیید شد.", "en": "Approved." },
         "fields": [{ "use": "item-id" }]
       },
       "vdr-discipline-comment": {
+        "use": "step-of-the-item",
         "title": { "en": "Record a comment", "fa": "ثبت نظر" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Record a comment", "fa": "ثبت نظر" },
-        "step": { "take": "discipline-approve", "id": "vdrItemId", "values": { "decision": "literal:comment" } },
+        "step": { "take": "discipline-approve", "values": { "decision": "literal:comment" } },
         "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded." },
-        "redirect": "/p/vdr-details?id={vdrItemId}",
-        "save": { "steps": [{ "use": "item-is-open" }] },
         "fields": [{ "name": "comment", "kind": "textArea", "required": true }]
       },
       "vdr-discipline-reject": {
+        "use": "step-of-the-item",
         "title": { "en": "Reject", "fa": "رد" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Reject", "fa": "رد" },
-        "step": { "take": "discipline-reject", "id": "vdrItemId", "values": { "decision": "literal:reject" } },
+        "step": { "take": "discipline-reject", "values": { "decision": "literal:reject" } },
         "success": { "fa": "رد شد.", "en": "Rejected." },
-        "redirect": "/p/vdr-details?id={vdrItemId}",
-        "save": { "steps": [{ "use": "item-is-open" }] },
         "fields": [{ "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true }]
       },
       "vdr-hold": {
@@ -1246,11 +1225,11 @@
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
-            { "use": "item-is-open" },
             {
               "as": "move",
               "handler": "workflow.transition",
               "id": "field:vdrItemId",
+              "deny": [{ "use": "item-is-open" }],
               "values": { "transition": "field:reviewCategory", "clientCommentSheetNo": "field:clientCommentSheetNo", "clientCommentDate": "field:clientCommentDate" }
             }
           ]
@@ -1320,22 +1299,11 @@
         "fields": [{ "use": "item-id" }, { "name": "reason", "required": true }]
       },
       "vdr-return-to-vendor": {
+        "use": "step-of-the-item",
         "title": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
-        "submitLabel": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
-        "save": {
-          "title": { "fa": "بازگشت به فروشنده", "en": "Return to the vendor" },
-          "success": { "fa": "مدرک به فروشنده بازگردانده شد.", "en": "The document was returned to the vendor." },
-          "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [
-            { "use": "item-is-open" },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:vdrItemId",
-              "values": { "transition": "literal:issue-closed,issue-resubmit", "replySheetNo": "field:replySheetNo", "clientTransmittalNo": "field:clientTransmittalNo" }
-            }
-          ]
-        },
+        "step": { "take": ["issue-closed", "issue-resubmit"], "values": { "replySheetNo": "field:replySheetNo", "clientTransmittalNo": "field:clientTransmittalNo" } },
+        "success": { "fa": "مدرک به فروشنده بازگردانده شد.", "en": "The document was returned to the vendor." },
+        "save": { "title": { "fa": "بازگشت به فروشنده", "en": "Return to the vendor" } },
         "fields": [
           { "use": "item-id" },
           { "name": "replySheetNo", "label": { "en": "Reply sheet no.", "fa": "شماره برگه پاسخ" } },

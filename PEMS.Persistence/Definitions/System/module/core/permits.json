@@ -24,7 +24,14 @@
         "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
       },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
+      "the-change": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" },
+      "step-of-a-permit": {
+        "warnOnLeave": true,
+        "step": { "take": "{take}", "permission": "{right}", "values": { "reason": "field:reason" } },
+        "redirect": "/p/permit-details?id={permit}",
+        "save": { "permission": "{right}" },
+        "columns": 1
+      }
     },
     "contents": {
       "models": [

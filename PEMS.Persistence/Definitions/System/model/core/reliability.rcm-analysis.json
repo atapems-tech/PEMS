@@ -67,42 +67,22 @@
         ]
       },
       "rcm-submit": {
+        "use": "reliability.analysis-to-review",
+        "with": { "id": "rcmAnalysisId" },
         "title": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
-        "step": {
-          "take": "submit",
-          "id": "rcmAnalysisId",
-          "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
-          "permission": "RCMFMEA.Edit"
-        },
-        "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
-        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-        "save": { "permission": "RCMFMEA.Edit" },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-approve": {
+        "use": "reliability.analysis-approved",
+        "with": { "id": "rcmAnalysisId" },
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
-        "step": {
-          "take": "approve",
-          "id": "rcmAnalysisId",
-          "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
-          "permission": "RCMFMEA.Approve"
-        },
         "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
-        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-        "save": { "permission": "RCMFMEA.Approve" },
         "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-reject": {
+        "use": "reliability.analysis-back-to-draft",
+        "with": { "id": "rcmAnalysisId" },
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
-        "step": {
-          "take": "reject",
-          "id": "rcmAnalysisId",
-          "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
-          "permission": "RCMFMEA.Approve"
-        },
-        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-        "save": { "permission": "RCMFMEA.Approve" },
         "fields": [{ "use": "class-and-analysis" }]
       }
     },
