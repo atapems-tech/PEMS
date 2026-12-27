@@ -770,7 +770,6 @@
                     "label": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
                     "href": "/f/contract-terminate?contractId={{contractId}}",
                     "icon": "bi-slash-circle",
-                    "tone": "danger",
                     "modal": true,
                     "when": "canTerminate"
                   }
