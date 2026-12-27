@@ -10,7 +10,7 @@
         box.replaceChildren(Dom.tpl("notif-empty", { text: text }));
     }
 
-    function load(root) {
+    function loadList(root) {
         var box = root.querySelector("[data-notification-items]");
         if (!box) return Promise.resolve();
         var dismiss = root.getAttribute("data-dismiss") || "";
@@ -31,6 +31,6 @@
     }
 
     window.PemsNotificationList = {
-        load: function () { return Promise.all(Array.prototype.map.call(document.querySelectorAll("[data-pems-notification-list]"), load)); }
+        load: function () { return Promise.all(Array.prototype.map.call(document.querySelectorAll("[data-pems-notification-list]"), loadList)); }
     };
 })();

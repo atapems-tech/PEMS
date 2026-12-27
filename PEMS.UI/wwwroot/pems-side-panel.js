@@ -22,10 +22,10 @@
         return m ? decodeURIComponent(m[1]) : '';
     }
 
-    function words(text) { return (text || '').split(' ').filter(Boolean); }
+    function wordsOf(text) { return (text || '').split(' ').filter(Boolean); }
 
     /** What a panel does with the answer to a post: show the form in it, or take the parts of the page after the save. */
-    function next(url, hasForm, here) {
+    function nextStep(url, hasForm, here) {
         var path = new URL(url, here).pathname;
         return hasForm && formKey(path) ? 'form' : 'page';
     }
@@ -47,18 +47,18 @@
 
     // ---- one panel `p`: its elements, the forms it takes, the address of the form shown (opened) and the number of the last request (asked)
 
-    function build(panel) {
+    function panelParts(panel) {
         var heading = panel.querySelector('.pems-side__title');
         return {
             panel: panel, heading: heading, restingTitle: heading.textContent, opened: '', asked: 0,
-            forms: words(panel.getAttribute('data-pems-side-panel')), partIds: words(panel.getAttribute('data-refresh')),
+            forms: wordsOf(panel.getAttribute('data-pems-side-panel')), partIds: wordsOf(panel.getAttribute('data-refresh')),
             body: panel.querySelector('[data-pems-side-body]'), empty: panel.querySelector('[data-pems-side-empty]'),
             status: panel.querySelector('[data-pems-side-status]'), close: panel.querySelector('[data-pems-side-close]')
         };
     }
 
-    function textOf(p, name) { return p.panel.getAttribute('data-text-' + name); }
-    function say(p, name, text) { p.status.textContent = text || textOf(p, name) || ''; }
+    function panelText(p, name) { return p.panel.getAttribute('data-text-' + name); }
+    function sayPanel(p, name, text) { p.status.textContent = text || panelText(p, name) || ''; }
 
     /** The parts of the page that show what the forms change. */
     function partsOf(p) { return p.partIds.map(function (id) { return document.getElementById(id); }).filter(Boolean); }
@@ -67,7 +67,7 @@
     }
 
     /** Marks the links that open the form in the panel. */
-    function mark(p) {
+    function markCurrent(p) {
         document.querySelectorAll('[data-pems-side-current]').forEach(function (a) { a.removeAttribute('data-pems-side-current'); });
         if (p.opened) partsOf(p).forEach(function (part) { linksTo(part, p.opened).forEach(function (a) { a.setAttribute('data-pems-side-current', ''); }); });
     }
@@ -82,14 +82,14 @@
 
     // ---- the form in the panel
 
-    function stateOf(p) { var form = p.body.querySelector('form.pems-form'); return form && form.pemsFormState; }
-    function changed(p) { var state = stateOf(p); return !!state && state.changes !== state.saved; }
+    function panelState(p) { var form = p.body.querySelector('form.pems-form'); return form && form.pemsFormState; }
+    function isChanged(p) { var state = panelState(p); return !!state && state.changes !== state.saved; }
 
     /** Asks before a changed form is left; true when it may go. */
-    function mayLeave(p) { return changed(p) ? window.PemsDialog.confirm(textOf(p, 'discard'), { tone: 'danger' }) : Promise.resolve(true); }
+    function mayLeave(p) { return isChanged(p) ? window.PemsDialog.confirm(panelText(p, 'discard'), { tone: 'danger' }) : Promise.resolve(true); }
 
-    function clear(p) {
-        var state = stateOf(p);
+    function clearChanges(p) {
+        var state = panelState(p);
         if (state) state.saved = state.changes;   // left on purpose: the leave guard has nothing to say
         p.body.replaceChildren();
     }
@@ -98,19 +98,19 @@
         p.empty.hidden = on;
         p.close.hidden = !on;
         p.panel.classList.toggle('pems-side--open', on);
-        mark(p);
+        markCurrent(p);
     }
 
     /** The panel without a form. */
     function rest(p) {
-        clear(p);
+        clearChanges(p);
         p.opened = '';
         p.heading.textContent = p.restingTitle;
         setOpen(p, false);
     }
 
-    function show(p, doc, form, url) {
-        clear(p);
+    function showForm(p, doc, form, url) {
+        clearChanges(p);
         var title = form.querySelector('.pems-form__title, h1, h2');
         if (title) { p.heading.textContent = title.textContent.trim(); title.hidden = true; }
         if (!form.getAttribute('action')) form.setAttribute('action', url);
@@ -131,9 +131,9 @@
 
     // ---- requests: the answer is a page; null when it failed or a newer request was made
 
-    function request(p, url, options) {
+    function requestPage(p, url, options) {
         var mine = ++p.asked;
-        say(p, 'loading');
+        sayPanel(p, 'loading');
         p.panel.setAttribute('aria-busy', 'true');
         return fetch(url, Object.assign({ credentials: 'same-origin' }, options)).then(function (r) {
             return r.text().then(function (html) { return { ok: r.ok, url: r.url, doc: new DOMParser().parseFromString(html, 'text/html') }; });
@@ -144,23 +144,23 @@
             return answer;
         }).catch(function () {
             p.panel.removeAttribute('aria-busy');
-            if (mine === p.asked) say(p, 'failed');
+            if (mine === p.asked) sayPanel(p, 'failed');
             return null;
         });
     }
 
-    function open(p, href) {
-        return mayLeave(p).then(function (yes) { return yes ? request(p, href) : null; }).then(function (a) {
+    function openInPanel(p, href) {
+        return mayLeave(p).then(function (yes) { return yes ? requestPage(p, href) : null; }).then(function (a) {
             if (!a) return;
             var form = a.ok && a.doc.querySelector('form.pems-form');
             if (!form) { location.assign(href); return; }   // signed out, refused or no form: the page itself says why
             p.opened = href;
-            show(p, a.doc, form, a.url);
+            showForm(p, a.doc, form, a.url);
         });
     }
 
     /** Takes the parts of the page from a newer copy of it; the focus stays on the same thing when it is still there. */
-    function refresh(p, doc) {
+    function refreshParts(p, doc) {
         partsOf(p).forEach(function (old) {
             var now = doc.getElementById(old.id), href = old.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
             if (!now) return;
@@ -168,52 +168,52 @@
             old.replaceWith(now);
             if (href) focusOn(now, href);
         });
-        mark(p);
+        markCurrent(p);
     }
 
-    function reload(p, message, url) {
-        return request(p, url || location.href).then(function (a) {
+    function reloadPage(p, message, url) {
+        return requestPage(p, url || location.href).then(function (a) {
             if (!a) return;
             if (!a.ok) { location.reload(); return; }
-            refresh(p, a.doc);
-            if (message) say(p, '', message);
+            refreshParts(p, a.doc);
+            if (message) sayPanel(p, '', message);
         });
     }
 
-    function save(p, form, submitter) {
+    function saveForm(p, form, submitter) {
         var data = new FormData(form), from = p.opened;
         if (submitter && submitter.name) data.append(submitter.name, submitter.value);
-        return request(p, form.getAttribute('action'), { method: 'POST', body: data }).then(function (a) {
+        return requestPage(p, form.getAttribute('action'), { method: 'POST', body: data }).then(function (a) {
             if (!a) return;
             var answer = a.doc.querySelector('form.pems-form'), toast = a.doc.querySelector('.toast .toast-body');
-            if (next(a.url, !!answer, location.href) === 'form') { show(p, a.doc, answer, a.url); return; }
-            if (!a.ok) { say(p, 'failed'); return; }
-            var said = (toast && toast.textContent.trim()) || textOf(p, 'saved'), again = pageAfter(a.url, location.href);
-            if (again) { rest(p); return reload(p, said, again).then(function () { backTo(p, from); }); }
+            if (nextStep(a.url, !!answer, location.href) === 'form') { showForm(p, a.doc, answer, a.url); return; }
+            if (!a.ok) { sayPanel(p, 'failed'); return; }
+            var said = (toast && toast.textContent.trim()) || panelText(p, 'saved'), again = pageAfter(a.url, location.href);
+            if (again) { rest(p); return reloadPage(p, said, again).then(function () { backTo(p, from); }); }
             if (!p.partIds.some(function (id) { return a.doc.getElementById(id); })) { location.assign(a.url); return; }   // the save leads to another page
             rest(p);
-            refresh(p, a.doc);
+            refreshParts(p, a.doc);
             backTo(p, from);
-            say(p, 'saved', said);
+            sayPanel(p, 'saved', said);
         });
     }
 
     /** An action button of a refreshed part: posted as the page would post it, the answer read as JSON. */
-    function run(p, form) {
+    function postAction(p, form) {
         fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
             .then(function (r) { return r.json(); })
             .then(function (a) {
-                if (!a.ok) { say(p, 'failed', a.error); return; }
-                if (!changed(p)) rest(p);
-                return reload(p, a.message || textOf(p, 'saved'));
+                if (!a.ok) { sayPanel(p, 'failed', a.error); return; }
+                if (!isChanged(p)) rest(p);
+                return reloadPage(p, a.message || panelText(p, 'saved'));
             })
-            .catch(function () { say(p, 'failed'); });
+            .catch(function () { sayPanel(p, 'failed'); });
     }
 
-    function attach(panel) {
+    function attachPanel(panel) {
         if (panel.pemsSidePanel) return;
         panel.pemsSidePanel = true;
-        var p = build(panel);
+        var p = panelParts(panel);
 
         // capture phase: before the shared form dialog and the page's own links
         document.addEventListener('click', function (e) {
@@ -221,7 +221,7 @@
             if (!a || !plainClick(e) || a.getAttribute('target') === '_blank' || p.forms.indexOf(formKey(a.getAttribute('href'))) < 0) return;
             e.preventDefault();
             e.stopImmediatePropagation();
-            open(p, a.getAttribute('href'));
+            openInPanel(p, a.getAttribute('href'));
         }, true);
 
         document.addEventListener('submit', function (e) {
@@ -230,7 +230,7 @@
             var inPart = (form.getAttribute('action') || '').indexOf('/a/') === 0 && partsOf(p).some(function (part) { return part.contains(form); });
             if (!inPanel && !inPart) return;
             e.preventDefault();
-            if (inPanel) save(p, form, e.submitter); else run(p, form);
+            if (inPanel) saveForm(p, form, e.submitter); else postAction(p, form);
         });
 
         p.close.addEventListener('click', function () {
@@ -238,13 +238,13 @@
             mayLeave(p).then(function (yes) { if (yes) { rest(p); backTo(p, from); } });
         });
         panel.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !p.close.hidden && !e.defaultPrevented) p.close.click(); });
-        window.addEventListener('pems:changed', function (e) { reload(p, e.detail && e.detail.message); });
+        window.addEventListener('pems:changed', function (e) { reloadPage(p, e.detail && e.detail.message); });
     }
 
-    function start() {
-        function scan() { document.querySelectorAll('[data-pems-side-panel]').forEach(attach); }
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+    function startPanels() {
+        function scanPanels() { document.querySelectorAll('[data-pems-side-panel]').forEach(attachPanel); }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scanPanels); else scanPanels();
     }
 
-    return { formKey: formKey, next: next, pageAfter: pageAfter, attach: attach, start: start };
+    return { formKey: formKey, next: nextStep, pageAfter: pageAfter, attach: attachPanel, start: startPanels };
 });

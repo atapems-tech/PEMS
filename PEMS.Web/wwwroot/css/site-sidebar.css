@@ -1,0 +1,300 @@
+/* Site styles, part 2: the side menu on desktop and phone. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-sidebar-shadow: rgba(0, 0, 0, .18);
+    --pems-sidebar-shadow-open: rgba(0, 0, 0, .25);
+    --pems-sidebar-line: rgba(255, 255, 255, .05);
+    --pems-sidebar-base-title: #7a8fa6;
+    --pems-sidebar-base-link: #a4b3c6;
+    --pems-sidebar-base-link-hover-bg: rgba(255, 255, 255, .06);
+    --pems-sidebar-base-link-active-bg: rgba(217, 140, 43, .15);
+}
+/* =========================
+   Sidebar Toggle & Responsive Logic
+========================= */
+
+/* دکمه همبرگر */
+.sidebar-toggle-btn {
+    display: inline-flex; /* نمایش در دسکتاپ و موبایل */
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    font-size: 20px;
+    color: var(--pems-primary);
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+    .sidebar-toggle-btn:hover {
+        background: var(--pems-bg);
+    }
+
+/* منطق دسکتاپ: جمع کردن با عرض صفر */
+@media (min-width: 992px) {
+    .pems-sidebar.pems-collapsed {
+        width: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border: none !important;
+    }
+}
+
+/* =========================================
+   PEMS — Hover-Expandable Sidebar Navigation (Icon Rail)
+   طبق سند وظیفه: پیش‌فرض دسکتاپ یک نوار باریک آیکون‌محور (~۶۴px) - با Hover ماوس یا
+   Focus صفحه‌کلید (Tab)، به‌صورت Overlay (روی محتوا، بدون جابه‌جایی/فشردن آن) به عرض کامل
+   موجود (--sidebar-width) باز می‌شود. فقط دسکتاپ (≥۹۹۲px) - رفتار موبایل/تبلت زیر ۹۹۲px
+   کاملاً دست‌نخورده می‌ماند (طبق بند Responsive سند وظیفه، بدون تکیه بر Hover در لمسی).
+   دکمه‌ی همبرگر موجود («پنهان‌سازی کامل») مستقل از این رفتار باقی می‌ماند.
+   ========================================= */
+@media (min-width: 992px) {
+    /* طبق ممیزی: admin.css (که بدون قید Media روی همه‌ی صفحات، بعد از site.css بارگذاری
+       می‌شود) یک قاعده‌ی هم‌مشخصیت‌ی دیگر برای .pems-sidebar { width: var(--sidebar-width) }
+       دارد - بدون !important این‌جا، آن قاعده (چون دیرتر لود می‌شود) عرض Icon Rail را بی‌اثر
+       می‌کرد. دقیقاً همون دلیلی که قاعده‌ی .pems-collapsed موجود از قبل !important دارد. */
+    .pems-sidebar {
+        position: fixed !important;
+        top: var(--topbar-height);
+        bottom: 0;
+        inset-inline-start: 0;
+        width: 64px !important;
+        z-index: 1035;
+        transition: width 200ms ease;
+    }
+
+    /* Overlay: عرض واقعی نوار تغییر می‌کند ولی چون position:fixed است، هیچ محتوایی
+       فشرده/جابه‌جا نمی‌شود - فقط روی محتوای موجود قرار می‌گیرد (طبق بند Overlay Behavior).
+
+       طبق باگ گزارش‌شده: بدون تأخیر، صرفِ عبور لحظه‌ای ماوس از روی نوار باریک (که دقیقاً روی
+       لبه‌ی چپ محتوا نشسته) باز شدن کامل Overlay را فعال می‌کرد و همان لحظه ستون اول جدول
+       (مثلاً Document No) را می‌پوشاند - یک الگوی شناخته‌شده‌ی اشتباه در ناوبری‌های Hover-Expand.
+       راه‌حل استاندارد «Hover Intent»: فقط Hover واقعیِ ماوس (نه Focus صفحه‌کلید) یک تأخیر کوچک
+       می‌گیرد تا عبور تصادفی باز نشود؛ بسته‌شدن و ناوبری با Tab/Focus همچنان فوری می‌مانند. */
+    .pems-sidebar:hover {
+        width: var(--sidebar-width) !important;
+        box-shadow: 6px 0 24px var(--pems-sidebar-shadow);
+        transition: width 200ms ease 220ms, box-shadow 200ms ease 220ms;
+    }
+
+    .pems-sidebar:focus-within {
+        width: var(--sidebar-width) !important;
+        box-shadow: 6px 0 24px var(--pems-sidebar-shadow);
+    }
+
+    html[dir="rtl"] .pems-sidebar:hover,
+    html[dir="rtl"] .pems-sidebar:focus-within {
+        box-shadow: -6px 0 24px var(--pems-sidebar-shadow);
+    }
+
+    /* چون نوار حالا position:fixed است (خارج از چیدمان Flex)، محتوا باید فضای نوار باریک
+       را خودش رزرو کند - فقط عرض حالت جمع‌شده (۶۴px)، نه عرض حالت باز (Overlay است). */
+    .pems-content {
+        margin-inline-start: 64px;
+    }
+
+    /* وقتی نوار با دکمه‌ی همبرگر کاملاً پنهان شده (نه فقط جمع به Icon Rail)، محتوا دیگر
+       فضایی رزرو نمی‌کند. */
+    body.pems-sidebar-fully-hidden .pems-content {
+        margin-inline-start: 0;
+    }
+
+    /* حالت Icon Rail - طبق اصلاح ممیزی بصری: تکیه‌ی صرف به overflow:hidden روی خودِ
+       .pems-sidebar کافی نبود - چون .nav-link یک Flex Container است، Flex Item متن با
+       white-space:nowrap طبق رفتار پیش‌فرض min-width:auto در Flexbox هرگز باریک‌تر از
+       عرض واقعی متنش نمی‌شود؛ آن متن از همون لبه‌ی چپ (بعد از آیکون) شروع به رندر می‌کند و
+       فقط در نیمه‌ی راه توسط لبه‌ی نوار ۶۴px قطع می‌شود - نتیجه دقیقاً همون «Quick Set...»ی
+       بریده‌ی گزارش‌شده، نه عدم‌نمایش کامل. راه‌حل درست: خودِ متن برچسب (نه فقط ظرف بیرونی)
+       در یک <span class="nav-label"> بسته‌بندی می‌شود (برای .nav-link با جاوااسکریپت پایین
+       همین فایل - چون از قبل Wrap نشده بود؛ .nav-section-title از قبل یک <span> واقعی دارد)
+       و خودِ همان Span عرض صفر می‌گیرد - نه فقط ظرف بیرونی‌اش. */
+    .pems-sidebar .nav-link,
+    .pems-sidebar .nav-section-title {
+        justify-content: center !important;
+        padding-inline: 0 !important;
+    }
+
+    .pems-sidebar .nav-link .nav-label,
+    .pems-sidebar .nav-section-title span {
+        display: inline-block;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        transition: max-width 200ms ease, opacity 150ms ease;
+    }
+
+    .pems-sidebar .collapse .nav-link {
+        padding-inline: 0 !important;
+    }
+
+    .pems-sidebar .nav-section-chevron {
+        display: none;
+    }
+
+    .pems-sidebar .nav-section-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 16px;
+        opacity: .85;
+        flex-shrink: 0;
+    }
+
+    /* حالت باز (Hover/Focus): برگشت به چیدمان کامل موجود - دقیقاً همون Padding/Justify که
+       پیش از این ویژگی هم برای نوار همیشه-باز استفاده می‌شد. عرض ۲۲۰px برای max-width کافی
+       است چون طولانی‌ترین برچسب فعلی (فارسی/انگلیسی) داخل عرض ۲۶۰px نوار باز جا می‌شود. */
+    .pems-sidebar:hover .nav-link,
+    .pems-sidebar:hover .nav-section-title,
+    .pems-sidebar:focus-within .nav-link,
+    .pems-sidebar:focus-within .nav-section-title {
+        justify-content: flex-start !important;
+        padding-inline: 20px !important;
+    }
+
+    .pems-sidebar:hover .nav-link .nav-label,
+    .pems-sidebar:hover .nav-section-title span,
+    .pems-sidebar:focus-within .nav-link .nav-label,
+    .pems-sidebar:focus-within .nav-section-title span {
+        max-width: 220px;
+        opacity: 1;
+    }
+
+    .pems-sidebar:hover .collapse .nav-link,
+    .pems-sidebar:focus-within .collapse .nav-link {
+        padding-inline-start: 36px !important;
+    }
+
+    .pems-sidebar:hover .nav-section-chevron,
+    .pems-sidebar:focus-within .nav-section-chevron {
+        display: inline-block;
+    }
+}
+
+/* طبق بند Accessibility: بدون گذار عرض برای کاربرانی که انیمیشن کمتر ترجیح می‌دهند */
+@media (min-width: 992px) and (prefers-reduced-motion: reduce) {
+    .pems-sidebar {
+        transition: none;
+    }
+}
+
+/* منطق موبایل: مخفی کردن با Margin و نمایش به صورت Overlay */
+@media (max-width: 991px) {
+    .pems-sidebar {
+        position: fixed;
+        top: 60px;
+        bottom: 0;
+        z-index: 1040;
+        overflow-y: auto;
+    }
+
+        .pems-sidebar.pems-opened {
+            box-shadow: -8px 0 24px var(--pems-sidebar-shadow-open);
+        }
+}
+
+    .sidebar-toggle-btn:hover {
+        background: var(--pems-bg);
+    }
+
+.pems-shell {
+    display: flex;
+    min-height: calc(100vh - var(--topbar-height));
+}
+
+.pems-sidebar {
+    width: var(--sidebar-width);
+    background: var(--pems-navy-dark);
+    color: var(--pems-sidebar-link);
+    flex-shrink: 0;
+    padding: 16px 0;
+    transition: width 0.25s ease-in-out, padding 0.25s ease-in-out;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-inline-end: 1px solid var(--pems-sidebar-line);
+}
+
+/* طبق «PEMS Premium Three-Theme UI/UX Redesign»: نسخه‌ی کامل‌تر و لایه‌ای‌تر الگوی هندسی
+   ایرانی/شیشه‌ای این تم به pems-glass.css منتقل شد (بارگذاری‌شده بعد از این فایل در
+   _Layout.cshtml) - جای کافی برای سیستم کامل Glass/الگو/Loading/ناوبری بدون شلوغ‌کردن این
+   فایل توکن پایه. */
+
+/* Mobile Sidebar */
+@media (max-width: 991px) {
+    .pems-sidebar {
+        position: fixed;
+        top: var(--topbar-height);
+        bottom: 0;
+        z-index: 1050;
+    }
+}
+
+/* Sidebar Menu Items */
+.pems-sidebar .nav-section-title {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: var(--pems-sidebar-base-title);
+    padding: 16px 20px 8px;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+}
+
+    .pems-sidebar .nav-section-title:hover {
+        color: var(--pems-text-bright);
+    }
+
+.pems-sidebar .nav-section-chevron {
+    font-size: 12px;
+    transition: transform .2s ease;
+}
+
+    .pems-sidebar .nav-section-chevron.rotated {
+        transform: rotate(180deg);
+    }
+
+.pems-sidebar .nav-link {
+    color: var(--pems-sidebar-base-link);
+    padding: 10px 20px;
+    font-size: 13.5px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* SCRUM-541: one marker on the start edge (left in LTR, right in RTL); admin.css must not add a second one */
+    border-inline-start: 3px solid transparent;
+    transition: all 0.15s;
+}
+
+.pems-sidebar .nav-link:hover {
+    background: var(--pems-sidebar-base-link-hover-bg);
+    color: var(--pems-text-bright);
+}
+
+.pems-sidebar .nav-link.active {
+    background: var(--pems-sidebar-base-link-active-bg);
+    color: var(--pems-text-bright);
+    border-inline-start-color: var(--pems-accent);
+}
+
+.pems-sidebar .nav-link i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+    opacity: 0.85;
+}
+
+.pems-sidebar .collapse .nav-link {
+    padding-inline-start: 36px;
+}
+
+/* a sub item keeps the wide end only from left to right */
+html[dir="rtl"] .pems-sidebar .collapse .nav-link {
+    padding-inline-end: 20px;
+}

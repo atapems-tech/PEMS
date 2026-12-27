@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using PEMS.Tests.TestSupport;
 using PEMS.UI;
 using PEMS.UI.Rendering;
 using PEMS.UI.TagHelpers;
@@ -67,10 +68,10 @@ public class SkeletonComponentTests
     [Fact]
     public void Styles_LiveInTheComponentFile_AndTheOldCopyIsGone()
     {
-        var ui = File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.UI", "wwwroot", "pems-ui.css"));
+        var ui = StyleSheets.Text("pems-ui.css");
         Assert.Contains(".pems-skeleton__row {", ui);
         Assert.Contains("prefers-reduced-motion: no-preference) { .pems-skeleton__line", ui);
-        Assert.DoesNotContain(".pems-skeleton", File.ReadAllText(Path.Combine(RepoRoot(), "PEMS.Web", "wwwroot", "css", "pems-glass.css")));
+        Assert.DoesNotContain(".pems-skeleton", StyleSheets.Text("pems-glass.css"));
     }
 
     [Fact]

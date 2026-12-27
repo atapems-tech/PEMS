@@ -1,10 +1,9 @@
 // The rules of the organization chart that need no page (pems-org-chart.js draws it): the nodes of flat rows, the rows of a nested tree of teams and
-// positions, the staffing summary, and the filters that keep a connected tree. Also loaded by the script tests under Node.
-(function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsOrgChartLogic = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+// positions, the staffing summary, and the filters that keep a connected tree. The script tests load it after pems-dom.js.
+(function () {
     "use strict";
+
+    var Dom = window.PemsDom, text = Dom.text, normalize = Dom.normalize;
 
     // ---- where the rows come from ----
     // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, filter, summary; linkOf gives the
@@ -94,19 +93,6 @@
     }
 
     // ---- the search in the choices of the filter ----
-    // Persian text is typed with either Arabic or Persian letter forms and sometimes with ZWNJ; compare on a
-    // normalised form so "کنترل" finds "كنترل" and "ابزاردقیق" finds "ابزار‌دقیق".
-
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")   // Arabic yeh / alef maksura -> Persian yeh
-            .replace(/ك/g, "ک")          // Arabic kaf -> Persian kaf
-            .replace(/[‌​‍ـ]/g, "")   // ZWNJ, ZWSP, ZWJ, tatweel
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
-
     // options: [{ value, text }] (without the "all" placeholder). The currently selected option is always kept so the
     // select never silently changes its value while the user types.
     function filterOptions(options, query, selectedValue) {
@@ -119,8 +105,6 @@
 
     // ---- rows ----
     // keys = { id, parent }: the fields of the tree. The name of a field matches in any case.
-
-    function text(value) { return value === null || value === undefined ? "" : String(value); }
 
     function field(row, name) {
         if (!row || !name) return "";
@@ -193,8 +177,8 @@
         return values.sort(function (a, b) { return a.localeCompare(b); }).map(function (v) { return { value: v, text: v }; });
     }
 
-    return {
+    window.PemsOrgChartLogic = {
         rowsSource: rowsSource, treeSource: treeSource, rowsOfTree: rowsOfTree, nodes: nodes, normalize: normalize, filterOptions: filterOptions,
         summarizeRows: summarizeRows, filterRowsByField: filterRowsByField, filterRowsByVacancy: filterRowsByVacancy, rowOptions: rowOptions, field: field
     };
-});
+})();

@@ -7,6 +7,27 @@
   "description": { "en": "Shared definitions of the platform (platform administration), by their old keys.", "fa": "تعریف‌های مشترک سامانه (مدیریت سامانه)، با کلیدهای قدیمی‌شان." },
   "payload": {
     "screen": { "module": "core", "slug": "shared-platform" },
+    "shared": {
+      "feed-fields": [
+        { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+        { "name": "entity", "required": true, "maxLength": 100 },
+        { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+        {
+          "name": "keyFields",
+          "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+          "maxLength": 200
+        },
+        {
+          "name": "rows",
+          "kind": "textArea",
+          "label": { "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)", "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)" },
+          "required": true,
+          "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+          "maxLength": 2000000,
+          "span": 2
+        }
+      ]
+    },
     "menu": {
       "in": "definition-studio",
       "order": 60,
@@ -277,28 +298,7 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "required": true, "maxLength": 100 },
-          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
-          {
-            "name": "keyFields",
-            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
-            "maxLength": 200
-          },
-          {
-            "name": "rows",
-            "kind": "textArea",
-            "label": {
-              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
-              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
-            },
-            "required": true,
-            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
-            "maxLength": 2000000,
-            "span": 2
-          }
-        ]
+        "fields": { "use": "feed-fields" }
       },
       "packager-feed-preview": {
         "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
@@ -317,28 +317,7 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "required": true, "maxLength": 100 },
-          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
-          {
-            "name": "keyFields",
-            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
-            "maxLength": 200
-          },
-          {
-            "name": "rows",
-            "kind": "textArea",
-            "label": {
-              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
-              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
-            },
-            "required": true,
-            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
-            "maxLength": 2000000,
-            "span": 2
-          }
-        ]
+        "fields": { "use": "feed-fields" }
       },
       "packager-install": {
         "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
@@ -390,91 +369,13 @@
             "span": 2
           }
         ]
-      },
-      "permission-matrix-edit": {
-        "columns": 1,
-        "title": { "en": "Permissions of the role", "fa": "مجوزهای نقش" },
-        "warnOnLeave": true,
-        "submitActions": [{ "key": "save-now", "label": { "en": "Save now", "fa": "ذخیره‌ی فوری" }, "actionKey": "permission-matrix-edit" }],
-        "autoSave": {
-          "submit": "save-now",
-          "onChange": true,
-          "saved": { "en": "All changes saved", "fa": "همه‌ی تغییرها ذخیره شد" },
-          "failed": { "en": "Could not save.", "fa": "ذخیره ناموفق بود." }
-        },
-        "name": { "en": "Edit permissions of a role", "fa": "ویرایش مجوزهای یک نقش" },
-        "description": { "en": "The permission matrix of one role", "fa": "ماتریس مجوز یک نقش" },
-        "save": {
-          "title": { "en": "Save permissions of a role", "fa": "ذخیره‌ی مجوزهای یک نقش" },
-          "description": { "en": "Save all cells of one role", "fa": "ذخیره‌ی همه‌ی خانه‌های یک نقش" },
-          "success": { "en": "Permissions saved.", "fa": "مجوزها ذخیره شد." },
-          "redirect": "/p/permission-matrix",
-          "handler": "operation.invoke",
-          "model": "PermissionMatrix",
-          "action": "SetRole",
-          "args": { "roleName": "field:id", "cells": "field:cells" },
-          "load": { "operation": { "model": "PermissionMatrix", "action": "CellsOfRole", "args": { "roleName": "param:id" } } }
-        },
-        "fields": [
-          {
-            "name": "cells",
-            "kind": "checkboxMatrix",
-            "label": { "en": "Modules and actions", "fa": "ماژول‌ها و کنش‌ها" },
-            "optionsFrom": "permission-matrix-modules",
-            "columns": [
-              { "value": "View", "label": { "en": "View", "fa": "مشاهده" } },
-              { "value": "Create", "label": { "en": "Create", "fa": "ایجاد" } },
-              { "value": "Edit", "label": { "en": "Edit", "fa": "ویرایش" } },
-              { "value": "Delete", "label": { "en": "Delete", "fa": "حذف" } },
-              { "value": "Approve", "label": { "en": "Approve", "fa": "تأیید" } },
-              { "value": "ManualNumber", "label": { "en": "Manual number", "fa": "شماره‌ی دستی" } },
-              { "value": "Freeze", "label": { "en": "Freeze", "fa": "فریز" } },
-              { "value": "Unfreeze", "label": { "en": "Unfreeze", "fa": "رفع فریز" } },
-              { "value": "Hold", "label": { "en": "Hold", "fa": "نگه‌داشت" } },
-              { "value": "ReleaseHold", "label": { "en": "Release hold", "fa": "رفع نگه‌داشت" } }
-            ],
-            "rowToggles": true,
-            "columnToggles": true,
-            "rowFilter": true
-          }
-        ]
       }
     },
     "sources": {
-      "authorization-effective-user-grid": {
-        "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
-        "description": { "en": "Effective permissions of a user rows", "fa": "ردیف‌های مجوزهای مؤثر یک کاربر" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "EffectiveForUser",
-        "args": { "userId": "param:userId" }
-      },
-      "authorization-simulate-grid": {
-        "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
-        "description": { "en": "Permission simulator rows", "fa": "ردیف‌های شبیه‌ساز مجوز" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "Simulate",
-        "args": { "userId": "param:userId", "resourceName": "param:resourceName", "actionName": "param:actionName", "resourceId": "param:resourceId" }
-      },
-      "authorization-user-assignments-grid": {
-        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
-        "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "AssignmentsOfUser",
-        "args": { "userId": "param:userId" }
-      },
-      "change-sets-grid": {
-        "version": 1,
-        "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "description": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "payload": { "kind": "grid", "provider": "change-sets", "permission": "Definitions.View", "parameters": {} }
-      },
       "definition-payload-grid": {
         "version": 1,
         "title": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
-        "description": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
+        "description": { "en": "One row per part of the content of a definition", "fa": "یک ردیف برای هر جزء از محتوای یک تعریف" },
         "payload": { "kind": "grid", "provider": "definition-payload", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-problems-grid": {
@@ -489,7 +390,7 @@
       "definitions-grid": {
         "version": 1,
         "title": { "en": "Definitions", "fa": "تعریف‌ها" },
-        "description": { "en": "Definitions", "fa": "تعریف‌ها" },
+        "description": { "en": "One row per definition of any kind, with its state", "fa": "یک ردیف برای هر تعریف از هر نوع، با وضعیت آن" },
         "payload": { "kind": "grid", "provider": "definitions", "permission": "Definitions.View", "parameters": {} }
       },
       "designer-model-options": {
@@ -566,33 +467,6 @@
         "description": { "en": "The views of the signed-in user and of the roles they hold, and the roles they may share a view with", "fa": "نماهای کاربر و نقش‌های او" },
         "payload": { "kind": "grid", "provider": "grid-views", "parameters": {} }
       },
-      "navigation-visibility-roles": {
-        "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
-        "description": { "en": "Roles whose navigation can be overridden", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است" },
-        "recordType": "core.role",
-        "fields": ["name", "display-name", "domain", "category"],
-        "as": { "displayName": "display-name", "id": "id" },
-        "search": ["name", "display-name"],
-        "sort": ["name"]
-      },
-      "navigation-visibility-user-rows": {
-        "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
-        "description": { "en": "What a user sees", "fa": "آنچه یک کاربر می‌بیند" },
-        "provider": "operation",
-        "model": "NavigationVisibility",
-        "action": "UserRows",
-        "args": { "userId": "param:userId" }
-      },
-      "permission-matrix-modules": {
-        "title": { "en": "Permission matrix modules", "fa": "ماژول‌های ماتریس مجوز" },
-        "description": { "en": "The rows of the permission matrix", "fa": "ردیف‌های ماتریس مجوز" },
-        "kind": "provider",
-        "provider": "operation-options",
-        "model": "PermissionMatrix",
-        "action": "Modules",
-        "value": "module",
-        "label": "module"
-      },
       "slug-available": {
         "version": 1,
         "title": { "en": "Slug available", "fa": "شناسهٔ آزاد" },
@@ -604,45 +478,6 @@
       }
     },
     "actions": {
-      "change-set-export": {
-        "version": 1,
-        "title": { "en": "Export a change set", "fa": "خروجی بستهٔ تغییر" },
-        "description": {
-          "en": "A published set as one definitions package (.zip) for the definition import or the migrator center",
-          "fa": "بستهٔ منتشرشده به‌صورت یک بستهٔ تعریف (‎.zip) برای ورود تعریف‌ها یا مرکز مهاجرت"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.export", "permission": "Definitions.Approve", "parameters": {} }
-      },
-      "change-set-publish": {
-        "version": 1,
-        "title": { "en": "Publish a change set", "fa": "انتشار بستهٔ تغییر" },
-        "description": {
-          "en": "Publishes every draft of the set and applies its schema in one transaction",
-          "fa": "همهٔ پیش‌نویس‌های بسته را در یک تراکنش منتشر و شِمای آن را اعمال می‌کند"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.publish", "permission": "Definitions.Approve", "parameters": {} }
-      },
-      "change-set-ready": {
-        "version": 1,
-        "title": { "en": "Send a change set to publish", "fa": "فرستادن بستهٔ تغییر برای انتشار" },
-        "description": { "en": "Checks the set and puts it in the administrators' queue", "fa": "بسته را بررسی می‌کند و در صف مدیران می‌گذارد" },
-        "payload": { "kind": "handler", "handler": "change-set.ready", "permission": "Definitions.Edit", "parameters": {} }
-      },
-      "change-set-send-back": {
-        "version": 1,
-        "title": { "en": "Send a change set back", "fa": "برگرداندن بستهٔ تغییر" },
-        "description": { "en": "A set that is ready to publish is open again", "fa": "بستهٔ آمادهٔ انتشار دوباره باز می‌شود" },
-        "payload": { "kind": "handler", "handler": "change-set.send-back", "permission": "Definitions.Edit", "parameters": {} }
-      },
-      "change-set-undo": {
-        "version": 1,
-        "title": { "en": "Undo a change set", "fa": "برگرداندن انتشار بستهٔ تغییر" },
-        "description": {
-          "en": "Publishes the previous versions again; added columns stay and new fields are retired",
-          "fa": "نسخه‌های پیشین را دوباره منتشر می‌کند؛ ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته می‌شوند"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.undo", "permission": "Definitions.Approve", "parameters": {} }
-      },
       "definition-editor-publish": {
         "title": { "en": "Publish the draft (editor)", "fa": "انتشار پیش‌نویس (ویرایشگر)" },
         "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },

@@ -55,7 +55,7 @@
     /** Whether anything on this page is unsaved; the shared form dialog asks before it discards a page. */
     function isDirty() { return guards.some(function (isUnsaved) { return isUnsaved(); }); }
 
-    function stateOf(form) {
+    function formState(form) {
         if (!form.pemsFormState) {
             var state = { changes: 0, saved: 0, busy: false };
             form.pemsFormState = state;
@@ -101,7 +101,7 @@
         if (url && url !== location.href && new URL(url, location.href).origin === location.origin) history.replaceState(history.state, '', url);
     }
 
-    function post(form, data) {
+    function sendForm(form, data) {
         return fetch(form.getAttribute('action') || location.href, {
             method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-Requested-With': 'PemsAutoSave' }
         }).then(function (r) { return r.text().then(function (html) { return { answer: acceptedForm(form, r.ok, html), url: r.url }; }); });
@@ -110,24 +110,26 @@
     function autosave(form) {
         var key = form.getAttribute('data-pems-autosave'), seconds = parseInt(form.getAttribute('data-pems-autosave-seconds') || '30', 10);
         if (!key || !(seconds >= 10)) return;
-        var state = stateOf(form), status = form.querySelector('[data-pems-autosave-status]'), onChange = form.hasAttribute('data-pems-autosave-change');
+        var state = formState(form), status = form.querySelector('[data-pems-autosave-status]'), onChange = form.hasAttribute('data-pems-autosave-change');
         var waiting = null, timer = null;   // waiting: the button of a submit pressed during a save
 
-        function soon() { clearTimeout(timer); timer = setTimeout(save, CHANGE_DELAY_MS); }
-        function show(kind, time) { if (status) status.textContent = (form.getAttribute('data-pems-autosave-' + kind) || '').replace('{0}', time || '{0}'); }
+        function soon() { clearTimeout(timer); timer = setTimeout(autosaveForm, CHANGE_DELAY_MS); }
+        function showSaved(kind, time) {
+            if (status) status.textContent = (form.getAttribute('data-pems-autosave-' + kind) || '').replace('{0}', time || '{0}');
+        }
 
-        function save() {
+        function autosaveForm() {
             // nothing changed since the last background save: a chosen file keeps the form dirty, it is not posted again and again
             if (state.busy || !dirty(state) || state.changes === state.autoSaved) return;
             var at = state.changes, values = valuesOf(form, key, form.getAttribute('data-pems-autosave-flag'));
             state.busy = true;
-            post(form, values.data).then(function (r) {
-                if (!r.answer) { show('failed'); return; }
+            sendForm(form, values.data).then(function (r) {
+                if (!r.answer) { showSaved('failed'); return; }
                 adopt(form, r.answer, r.url);
                 state.autoSaved = at;
                 if (!values.unsentFile) state.saved = at;
-                show('saved', new Date().toTimeString().slice(0, 5));
-            }).catch(function () { show('failed'); }).then(function () {
+                showSaved('saved', new Date().toTimeString().slice(0, 5));
+            }).catch(function () { showSaved('failed'); }).then(function () {
                 state.busy = false;
                 var submitter = waiting;
                 waiting = null;
@@ -141,15 +143,15 @@
             e.preventDefault();
             waiting = { button: e.submitter };
         });
-        setInterval(save, seconds * 1000);
+        setInterval(autosaveForm, seconds * 1000);
         if (onChange) ['change', 'rte-change'].forEach(function (type) { form.addEventListener(type, soon); });
     }
 
-    function init(scope) {
+    function initForms(scope) {
         (scope || document).querySelectorAll('form[data-pems-dirty-guard], form[data-pems-autosave]').forEach(function (form) {
             if (form.dataset.pemsInit) return;
             form.dataset.pemsInit = '1';
-            var state = stateOf(form);
+            var state = formState(form);
             if (form.hasAttribute('data-pems-dirty-guard')) {
                 form.addEventListener('submit', function (e) { if (!e.defaultPrevented) state.saved = state.changes; });
                 guard(function () { return dirty(state); });
@@ -179,7 +181,7 @@
         if (tab && window.bootstrap && window.bootstrap.Tab) window.bootstrap.Tab.getOrCreateInstance(tab).show();
         else if (tab) tab.click();
     }, true);
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(); });
-    else init();
-    window.PemsForm = { init: init, guard: guard, isDirty: isDirty };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initForms(); });
+    else initForms();
+    window.PemsForm = { init: initForms, guard: guard, isDirty: isDirty };
 })();

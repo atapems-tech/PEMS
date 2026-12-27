@@ -2,9 +2,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-1010: a layered diagram: boxes in labelled horizontal layers with arrows from one box to another, across or within the layers (a strategy map's cause and effect,
-// a process map, a dependency view). The server draws it as SVG (no script, no library), mirrored for a right-to-left reader, with a text list of the boxes and their links
-// for a screen reader and for print. The page host fills the nodes and links from permission-checked data sources (bindings.diagram); nothing here reads data.
+// SCRUM-1010: a layered diagram: boxes in labelled horizontal layers with arrows from one box to another, across or within the layers (a strategy map's
+// cause and effect, a process map, a dependency view). The server draws it as SVG (no script, no library), mirrored for a right-to-left reader, with a text
+// list of the boxes and their links for a screen reader and for print. The page host fills the nodes and links from permission-checked data sources
+// (bindings.diagram); nothing here reads data.
 
 /// <summary>A layer (a row of the diagram), in the order given: its key and its title in fa and en.</summary>
 public sealed record DiagramLayer
@@ -39,7 +40,8 @@ public sealed record LayeredDiagramTexts
     public TranslatableText LeadsTo { get; init; } = TranslatableText.Of(("en", "leads to"), ("fa", "منجر می‌شود به"));
 }
 
-/// <summary>Inputs of <see cref="PemsLayeredDiagram"/>. A box whose layer is not one of <see cref="Layers"/>, and a link whose ends are not boxes, are left out.</summary>
+/// <summary>Inputs of <see cref="PemsLayeredDiagram"/>. A box whose layer is not one of <see cref="Layers"/>, and a link whose ends are not boxes, are left
+/// out.</summary>
 public sealed record LayeredDiagramOptions : FrameOptions
 {
     public required string Id { get; init; }

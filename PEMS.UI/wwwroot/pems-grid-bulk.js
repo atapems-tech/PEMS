@@ -7,7 +7,7 @@
 
     function clearSelection(g) { g.selection = {}; g.allMatching = false; }
 
-    function select(g, id, on) {
+    function setSelected(g, id, on) {
         if (on) g.selection[id] = true; else delete g.selection[id];
         g.allMatching = false;
         Grid.draw(g);
@@ -31,7 +31,7 @@
         });
     }
 
-    function run(g, a) {
+    function runBulk(g, a) {
         if (!g.allMatching && !Object.keys(g.selection).length) return;
         function failed() { g.el.status.textContent = g.T.error; }
         function send(ids) {
@@ -46,8 +46,8 @@
                 Grid.reload(g);
             });
         }
-        function start() { (g.allMatching ? Grid.matchingIds(g) : Promise.resolve(Object.keys(g.selection))).then(send).catch(failed); }
-        if (a.formUrl) start(); else Grid.asked(g, a, start);   // a form asks for itself
+        function startBulk() { (g.allMatching ? Grid.matchingIds(g) : Promise.resolve(Object.keys(g.selection))).then(send).catch(failed); }
+        if (a.formUrl) startBulk(); else Grid.asked(g, a, startBulk);   // a form asks for itself
     }
 
     function allMatchingLink(g, holder, count) {
@@ -64,7 +64,7 @@
         actions.forEach(function (a) {
             var item = tpl('dg-bulk-action', { button: a.label }), button = slot(item, 'button');
             button.classList.add('btn-' + (a.tone || 'primary'));
-            button.addEventListener('click', function () { run(g, a); });
+            button.addEventListener('click', function () { runBulk(g, a); });
             holder.appendChild(item);
         });
     }
@@ -81,7 +81,7 @@
         button.classList.add(a.tone === 'danger' ? 'btn-outline-danger' : 'btn-outline-secondary');
         if (a.icon) button.classList.add('pems-grid__bulk-btn--icon');
         button.disabled = !count;
-        button.addEventListener('click', function () { run(g, a); });
+        button.addEventListener('click', function () { runBulk(g, a); });
         return item;
     }
 
@@ -93,7 +93,7 @@
             var item = tpl('dg-bulk-menu-item', { icon: { attrs: { class: 'bi ' + (a.icon || 'bi-dot') } }, text: a.label }), button = slot(item, 'button');
             if (a.tone === 'danger') button.classList.add('text-danger');
             button.disabled = !count;
-            button.addEventListener('click', function () { more.open = false; run(g, a); });
+            button.addEventListener('click', function () { more.open = false; runBulk(g, a); });
             slot(more, 'menu').appendChild(item);
         });
         return more;
@@ -130,6 +130,6 @@
     }
 
     Object.assign(Grid, {
-        clearSelection: clearSelection, fitsPage: fitsPage, select: select, selectLoaded: selectLoaded, drawBulk: drawBulk, setUpBulk: setUpBulk
+        clearSelection: clearSelection, fitsPage: fitsPage, select: setSelected, selectLoaded: selectLoaded, drawBulk: drawBulk, setUpBulk: setUpBulk
     });
 })();

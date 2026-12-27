@@ -46,5 +46,7 @@ public interface IDefinitionWorkbench
     Task<PEMS.Application.Common.OperationAnswer> ResetToShippedAsync(string reference, string actor);
 }
 
-/// <summary>The payload of a definition for the raw JSON form of the editor; the field names of the form are these names in camel case.</summary>
-public sealed record DefinitionDraftRow(string Ref, string Kind, string Key, string AppKey, string Payload, bool IsDraft, string? ChangeSummary);
+/// <summary>The payload of a definition for the raw JSON form of the editor; the field names of the form are these names in camel case. <c>Fixed</c> names the
+/// places nobody changes, with the reason.</summary>
+public sealed record DefinitionDraftRow(string Ref, string Kind, string Key, string AppKey, string Payload, bool IsDraft, string? ChangeSummary,
+    string Fixed = "");

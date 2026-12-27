@@ -16,7 +16,8 @@ namespace PEMS.UI.TagHelpers;
 [PemsFacade(UiKeys.Badge)]
 public sealed class PemsBadgeTagHelper(IPemsComponentRenderer renderer) : TagHelper
 {
-    /// <summary>neutral, primary, danger, success, warning, info, light or dark (lower case in the page); "none" when the page passes the colour classes in <c>css</c>.</summary>
+    /// <summary>neutral, primary, danger, success, warning, info, light or dark (lower case in the page); "none" when the page passes the colour classes in
+    /// <c>css</c>.</summary>
     [HtmlAttributeName("tone")] public string Tone { get; set; } = "neutral";
     [HtmlAttributeName("css")] public string? Css { get; set; }
 

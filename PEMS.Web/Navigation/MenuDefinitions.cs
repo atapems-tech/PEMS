@@ -207,7 +207,8 @@ public static class SidebarMenuSync
         var (store, modules) = (services.GetRequiredService<IDefinitionStore>(), services.GetService<ModuleSwitch>());
         var items = await ItemsAsync(store, modules, ct);
         if (items.Count == 0) return 0;   // no definition was read: what the menu shows stays
-        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, whole: true, before: changed is null ? null : await ItemsAsync(store, modules, ct, changed));
+        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, whole: true,
+            before: changed is null ? null : await ItemsAsync(store, modules, ct, changed));
     }
 
     /// <summary>

@@ -93,7 +93,7 @@ public sealed class SpikeTests(SpikeHost host, ITestOutputHelper output) : IClas
         Assert.DoesNotContain("http://", html);
         Assert.DoesNotContain("https://", html);
 
-        var css = await File.ReadAllTextAsync(FindFile("PEMS.UI/wwwroot/pems-ui.css"));
+        var css = StyleSheets.Text("pems-ui.css");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)|(^|[\s;{])(left|right)\s*:|text-align\s*:\s*(left|right)|float\s*:", css);
         Assert.DoesNotContain("url(", css);
         Assert.DoesNotContain("http", css);

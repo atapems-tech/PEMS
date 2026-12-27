@@ -73,7 +73,8 @@ public sealed class SidebarComponentTests
             Assert.Contains("PemsTemplate.clone('" + name + "')", js);
             Assert.Contains($"data-pems-template=\"{name}\"", razor);
         }
-        Assert.Contains("<button type=\"button\" class=\"pems-sidenav__tree-toggle\" aria-expanded=\"true\"><i class=\"bi bi-chevron-down\" aria-hidden=\"true\"></i></button>", razor);
+        Assert.Contains("<button type=\"button\" class=\"pems-sidenav__tree-toggle\" aria-expanded=\"true\"><i class=\"bi bi-chevron-down\" aria-hidden=\"true\"></i></button>",
+            System.Text.RegularExpressions.Regex.Replace(razor, @"\s*\n\s*", " "));
         Assert.Contains("'باز یا بسته کردن: ' : 'Expand or collapse: '", js);   // fa + en tooltip and aria-label
         Assert.Contains("pems.sidenav.collapsed", js);   // the remembered open/closed state
     }

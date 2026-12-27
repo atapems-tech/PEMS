@@ -28,7 +28,8 @@ public sealed partial class DefinitionService
     {
         var diff = new List<DefinitionDiffEntry>();
         if (customized) DiffNode("", JsonNode.Parse(publishedJson), JsonNode.Parse(shippedJson), diff, MaxDiffEntries);
-        return DefinitionOutcome<DefinitionUpstream>.Ok(new DefinitionUpstream(customized, upstreamChanged, shippedVersion, basedOn, publishedVersion, diff, diff.Count >= MaxDiffEntries));
+        return DefinitionOutcome<DefinitionUpstream>.Ok(new DefinitionUpstream(customized, upstreamChanged, shippedVersion, basedOn, publishedVersion, diff,
+            diff.Count >= MaxDiffEntries));
     }
 
     private static int? BasedOnShipped(Definition def, DefinitionVersion from)

@@ -1,4 +1,5 @@
-/* PEMS.UI client error toast (SCRUM-467): the one toast pems-errors.js shows for a failed request or an uncaught script error. Logical properties, theme tokens. */
+/* PEMS.UI client error toast (SCRUM-467): the one toast pems-errors.js shows for a failed request or an uncaught script error. Logical properties,
+   theme tokens. */
 .pems-error-toasts {
     position: fixed;
     inset-block-end: 16px;

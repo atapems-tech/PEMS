@@ -52,6 +52,7 @@ public class StorageRouteResolver : IStorageRouteResolver
         if (globalDefault != null) return globalDefault;
 
         throw new StorageException(StorageErrorCodes.StorageConfigurationInvalid,
-            T($"هیچ ارائه‌دهنده‌ی ذخیره‌سازی‌ای برای ماژول «{module}» پیکربندی نشده و هیچ ارائه‌دهنده‌ی سراسری پیش‌فرضی هم فعال نیست.", $"No storage provider is configured for the module «{module}», and no global default provider is active."));
+            T($"هیچ ارائه‌دهنده‌ی ذخیره‌سازی‌ای برای ماژول «{module}» پیکربندی نشده ", $"No storage provider is configured for the module «{module}», ")
+                + T("و هیچ ارائه‌دهنده‌ی سراسری پیش‌فرضی هم فعال نیست.", "and no global default provider is active."));
     }
 }

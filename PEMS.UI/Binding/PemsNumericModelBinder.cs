@@ -72,7 +72,8 @@ public sealed class PemsNumericModelBinder(Type modelType) : IModelBinder
     }
 }
 
-/// <summary>Chooses <see cref="PemsNumericModelBinder"/> for numeric and date/time types; every other type, and any property with an explicit binder, keeps the built-in behaviour.</summary>
+/// <summary>Chooses <see cref="PemsNumericModelBinder"/> for numeric and date/time types; every other type, and any property with an explicit binder, keeps
+/// the built-in behaviour.</summary>
 public sealed class PemsNumericModelBinderProvider : IModelBinderProvider
 {
     private static readonly HashSet<Type> Supported =

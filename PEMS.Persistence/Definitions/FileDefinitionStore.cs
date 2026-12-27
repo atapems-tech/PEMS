@@ -37,7 +37,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     private long _generation;
 
     // SCRUM-1313: Descriptions by key (the seeder ships them); FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
-    private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All, IReadOnlyList<DefinitionFileProblem> Problems,
+    private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All,
+        IReadOnlyList<DefinitionFileProblem> Problems,
         IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
 
     public FileDefinitionStore(IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionFileOptions options,

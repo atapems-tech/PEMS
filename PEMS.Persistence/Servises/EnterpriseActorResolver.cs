@@ -235,7 +235,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
     }
 
     /// <summary>Why a candidate may not take the step; null when they may.</summary>
-    private async Task<(string Code, string Detail)?> RefusalAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, int id, EmpInfo? emp, Func<EmpInfo, bool> inScope,
+    private async Task<(string Code, string Detail)?> RefusalAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, int id, EmpInfo? emp,
+        Func<EmpInfo, bool> inScope,
         List<string> roles, CancellationToken ct)
     {
         if (id == req.RequesterEmployeeId)

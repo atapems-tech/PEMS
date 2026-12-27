@@ -63,7 +63,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         {
             dto.State = DatabaseSetupState.Unreachable;
             dto.Summary =
-                T("سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید.", "The database server or database cannot be reached. Check the connection string and that the database exists.");
+                T("سرور پایگاه داده یا خود پایگاه داده در دسترس نیست. ", "The database server or database cannot be reached. ")
+                    + T("رشته‌ی اتصال و وجود پایگاه داده را بررسی کنید.", "Check the connection string and that the database exists.");
             return dto;
         }
 
@@ -77,7 +78,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         var appliedSet = new HashSet<string>(applied, StringComparer.Ordinal);
         dto.PendingMigrations = known.Where(k => !appliedSet.Contains(k)).ToList();
         dto.UnknownMigrations = applied.Except(known, StringComparer.Ordinal).ToList();
-        dto.Summary = Describe(dto);
+        dto.Summary = DatabaseUpdateTexts.Describe(dto);
 
         if (applied.Count > 0)
             dto.RecentRuns = await LoadRecentRunsAsync(ct);
@@ -144,8 +145,10 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             _logger.LogError(ex, "The definitions of this version could not be installed.");
             result.Succeeded = false;
             result.Message +=
-                T($" تعریف‌های این نسخه نصب نشد: {ex.GetBaseException().Message} ", $" The definitions of this version could not be installed: {ex.GetBaseException().Message} ")
-                + T("علت را برطرف کنید و به‌روزرسانی یا برنامه را دوباره اجرا کنید؛ کار از همین‌جا ادامه می‌یابد.", "Fix the cause and run the update or start again; it goes on from here.");
+                T(" تعریف‌های این نسخه ", " The definitions of this version ")
+                    + T($"نصب نشد: {ex.GetBaseException().Message} ", $"could not be installed: {ex.GetBaseException().Message} ")
+                + T("علت را برطرف کنید و به‌روزرسانی یا برنامه را دوباره اجرا کنید؛ ", "Fix the cause and run the update or start again; ")
+                + T("کار از همین‌جا ادامه می‌یابد.", "it goes on from here.");
         }
     }
 
@@ -177,7 +180,7 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         // SCRUM-280: the rollback point of an update is a backup taken right before it. An install has nothing to lose.
         if (_backupBeforeUpdate && !install && await BackupFailureAsync(run, ct) is { } reason)
         {
-            result.Message = NotStarted(reason);
+            result.Message = DatabaseUpdateTexts.NotStarted(reason);
             await RecordRunAsync(run, ct);
             return result;
         }
@@ -201,24 +204,11 @@ public class DatabaseUpdateService : IDatabaseUpdateService
         result.Succeeded = run.Succeeded;
         result.BackupFile = run.BackupFile;
         result.MigrationsApplied = run.MigrationsApplied;
-        result.Message = OutcomeOf(run, install);
+        result.Message = DatabaseUpdateTexts.OutcomeOf(run, install);
         await RecordRunAsync(run, ct);
         result.StateAfter = (await GetStatusAsync(ct)).State;
         return result;
     }
-
-    private static string NotStarted(string reason) =>
-        T($"به‌روزرسانی پایگاه داده آغاز نشد، چون گرفتن نسخه‌ی پشتیبان ناموفق بود: {reason} ", $"Database update was not started because the pre-update backup failed: {reason} ")
-        + T("مشکل پشتیبان‌گیری را برطرف کنید (دسترسی، Database:BackupDirectory، فضای دیسک)، یا خودتان نسخه‌ی پشتیبان بگیرید و Database:BackupBeforeUpdate=false بگذارید.", "Fix the backup (permissions, Database:BackupDirectory, disk space) or take a backup by hand and set Database:BackupBeforeUpdate=false.");
-
-    private static string OutcomeOf(DatabaseUpdateRun run, bool install) => (run.Succeeded, install) switch
-    {
-        (true, true) => T($"پایگاه داده نصب شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database installed ({run.MigrationsApplied} migrations applied)."),
-        (true, false) =>
-            T($"پایگاه داده به‌روز شد ({run.MigrationsApplied} مهاجرت اجرا شد).", $"Database updated ({run.MigrationsApplied} migration(s) applied)."),
-        (_, true) => T($"نصب پایگاه داده ناموفق بود: {run.Error}", $"Database install failed: {run.Error}"),
-        _ => T($"به‌روزرسانی پایگاه داده ناموفق بود: {run.Error}", $"Database update failed: {run.Error}")
-    } + (run.BackupFile is null ? "" : T(" نسخه‌ی پشتیبان پیش از به‌روزرسانی: ", " Pre-update backup: ") + run.BackupFile);
 
     /// <summary>Takes the backup of an update and notes its file in <paramref name="run"/>; returns why it failed, null when it is there.</summary>
     private async Task<string?> BackupFailureAsync(DatabaseUpdateRun run, CancellationToken ct)
@@ -237,29 +227,6 @@ public class DatabaseUpdateService : IDatabaseUpdateService
             return reason;
         }
     }
-
-    private static string First(IEnumerable<string> migrations) => string.Join(", ", migrations.Take(3));
-
-    private static string Describe(DatabaseUpdateStatusDto s) => s.State switch
-    {
-        DatabaseSetupState.FirstRun =>
-            T($"پایگاه داده خالی است. با اجرا، ساختار آن نصب می‌شود ({s.PendingMigrations.Count} مهاجرت).", $"The database is empty. Applying will install the schema ({s.PendingMigrations.Count} migrations)."),
-        DatabaseSetupState.UpdateAvailable =>
-            T($"{s.PendingMigrations.Count} به‌روزرسانی در انتظار است. نسخه‌ی پشتیبان بگیرید و سپس اجرا کنید.", $"{s.PendingMigrations.Count} update(s) are pending. Take a backup, then apply."),
-        DatabaseSetupState.UpToDate =>
-            T("پایگاه داده با این نسخه‌ی برنامه به‌روز است.", "The database is up to date with this application version."),
-        DatabaseSetupState.UnmanagedSchema =>
-            T("پایگاه داده جدول دارد ولی تاریخچه‌ی مهاجرت ندارد (این برنامه آن را نساخته است). ", "The database has tables but no migration history (it was not created by this migrator). ")
-            + T("چنین پایگاهی خودکار تغییر نمی‌کند؛ آن را در یک پایگاه خالی بازیابی کنید یا خط پایه‌ی آن را دستی ثبت کنید.", "It is never changed automatically; restore it into an empty database or baseline it manually."),
-        DatabaseSetupState.DatabaseNewerThanApplication when s.IsMixed =>
-            T($"پایگاه داده آمیخته است: {s.UnknownMigrations.Count} مهاجرت دارد که در این نسخه نیست ({First(s.UnknownMigrations)}) ", $"The database is mixed: it has {s.UnknownMigrations.Count} migration(s) this version does not contain ({First(s.UnknownMigrations)}) ")
-            + T($"و {s.PendingMigrations.Count} مهاجرت این نسخه را ندارد ({First(s.PendingMigrations)}). ", $"and misses {s.PendingMigrations.Count} of this version ({First(s.PendingMigrations)}). ")
-            + T("احتمالاً شاخه‌ی دیگری از آن استفاده کرده است. برای هر شاخه یک پایگاه جدا به کار ببرید: ", "It was probably used by another branch. Use one database per branch: ")
-            + T("در env/local.secrets.env نام تازه‌ای برای Database= بگذارید، یا نسخه‌ی پشتیبان پیش از اجرای شاخه‌ی دیگر را بازیابی کنید.", "give this one a new Database= name in env/local.secrets.env, or restore a backup taken before the other branch ran."),
-        DatabaseSetupState.DatabaseNewerThanApplication =>
-            T("پایگاه داده مهاجرت‌هایی دارد که در این نسخه‌ی برنامه نیست. نسخه‌ی هماهنگ یا جدیدتر برنامه را نصب کنید.", "The database has migrations this application version does not contain. Deploy the matching or newer application version."),
-        _ => T("وضعیت نامشخص است.", "The state is unknown.")
-    };
 
     /// <summary>
     /// Full COPY_ONLY backup of the current database (does not break the customer's own backup chain), with CHECKSUM.
@@ -283,7 +250,8 @@ public class DatabaseUpdateService : IDatabaseUpdateService
                 directory = await folder.ExecuteScalarAsync(ct) as string;
                 if (string.IsNullOrWhiteSpace(directory))
                     throw new InvalidOperationException(
-                        T("پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ تنظیم Database:BackupDirectory را پر کنید.", "The SQL Server default backup folder is unknown; set Database:BackupDirectory."));
+                        T("پوشه‌ی پیش‌فرض پشتیبان SQL Server مشخص نیست؛ ", "The SQL Server default backup folder is unknown; ")
+                            + T("تنظیم Database:BackupDirectory را پر کنید.", "set Database:BackupDirectory."));
             }
 
             var file = BackupFilePath(directory, connection.Database, _clock.GetUtcNow().UtcDateTime);

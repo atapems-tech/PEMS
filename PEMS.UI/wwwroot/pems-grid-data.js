@@ -16,7 +16,7 @@
     }
 
     /** A form post to an action of the site; the answer is JSON. */
-    function post(url, body, options) {
+    function postBody(url, body, options) {
         return fetch(url, Object.assign({
             method: 'POST', credentials: 'same-origin', body: body,
             headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': Dom.token() }
@@ -27,7 +27,7 @@
         return Object.keys(fields).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(fields[k]); }).join('&');
     }
 
-    function postForm(url, fields) { return post(url, encoded(fields)); }
+    function postForm(url, fields) { return postBody(url, encoded(fields)); }
 
     /** The query as address parameters: the sort, the search and the filters (">=5" in a number or date column is an operator); page 0 leaves the page out. */
     function query(g, page) {
@@ -44,14 +44,14 @@
         return p;
     }
 
-    function address(g, params) { return Dom.withQuery(g.cfg.url, params.toString()); }
+    function gridAddress(g, params) { return Dom.withQuery(g.cfg.url, params.toString()); }
 
     function fetchPage(g, n) {
         if (g.pages[n] || g.inflight[n]) return;
         g.inflight[n] = true;
         g.el.scroller.setAttribute('aria-busy', 'true');
         var mine = g.generation;   // a late answer of an older query is ignored
-        Dom.getJson(address(g, query(g, n)), g.abort ? { signal: g.abort.signal } : null)
+        Dom.getJson(gridAddress(g, query(g, n)), g.abort ? { signal: g.abort.signal } : null)
             .then(function (data) {
                 if (mine !== g.generation) return;
                 g.pages[n] = data.items || [];
@@ -72,7 +72,7 @@
     }
 
     /** Forgets the rows and asks again from the first page. */
-    function reload(g, keepSelection) {
+    function reloadGrid(g, keepSelection) {
         g.generation++;
         Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, opened: {}, logicalPage: 1 });
         if (g.abort) g.abort.abort();
@@ -93,18 +93,18 @@
         return page[i % size] || null;
     }
 
-    function idOf(g, item) { return String(item[g.cfg.idField]); }
+    function rowId(g, item) { return String(item[g.cfg.idField]); }
 
     /** The ids of every row of the query, not only the loaded ones. */
     function matchingIds(g) {
         var p = query(g, 0);
         p.set('page', '1');
         p.set('pageSize', String(Math.min(Math.max(g.total || 0, g.cfg.pageSize || 50), 5000)));
-        return Dom.getJson(address(g, p)).then(function (d) { return (d.items || []).map(function (r) { return idOf(g, r); }); });
+        return Dom.getJson(gridAddress(g, p)).then(function (d) { return (d.items || []).map(function (r) { return rowId(g, r); }); });
     }
 
     Object.assign(Grid, {
-        store: store, post: post, postForm: postForm, query: query, fetchPage: fetchPage, reload: reload, rowAt: rowAt, idOf: idOf, matchingIds:
+        store: store, post: postBody, postForm: postForm, query: query, fetchPage: fetchPage, reload: reloadGrid, rowAt: rowAt, idOf: rowId, matchingIds:
         matchingIds
     });
 })();

@@ -4,7 +4,8 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.TagHelpers;
 
-/// <summary>MVC facade for <see cref="PemsNotificationList"/>: <c>&lt;pems-notification-list /&gt;</c> in the layout writes the list of the bell dropdown (SCRUM-841).</summary>
+/// <summary>MVC facade for <see cref="PemsNotificationList"/>: <c>&lt;pems-notification-list /&gt;</c> in the layout writes the list of the bell dropdown
+/// (SCRUM-841).</summary>
 [HtmlTargetElement("pems-notification-list")]
 [PemsFacade(UiKeys.NotificationList)]
 public sealed class PemsNotificationListTagHelper(IPemsComponentRenderer renderer) : TagHelper

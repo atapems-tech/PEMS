@@ -36,8 +36,8 @@ public sealed record CardListTexts
 }
 
 /// <summary>
-/// Inputs of <see cref="PemsCardList"/>: cards in their order. With <see cref="MoveUrl"/> (a stored action, <c>/a/{key}</c>) a card is dragged to its place or moved by its two arrow buttons; the action gets
-/// <c>rowId</c> (the card's key) and <c>to</c> (its new place, from 0), see pems-card-list.js.
+/// Inputs of <see cref="PemsCardList"/>: cards in their order. With <see cref="MoveUrl"/> (a stored action, <c>/a/{key}</c>) a card is dragged to its place
+/// or moved by its two arrow buttons; the action gets <c>rowId</c> (the card's key) and <c>to</c> (its new place, from 0), see pems-card-list.js.
 /// A list whose cards lead nowhere and have no buttons is only read, so its order stays.
 /// </summary>
 public sealed record CardListOptions : FrameOptions
@@ -46,6 +46,8 @@ public sealed record CardListOptions : FrameOptions
     /// <summary>The name of the list for a screen reader, and its heading when <see cref="ShowHeader"/> is on.</summary>
     public required TranslatableText Label { get; init; }
     public bool ShowHeader { get; init; }
+    /// <summary>The cards stand closed under <see cref="Label"/> until it is clicked.</summary>
+    public bool Collapsible { get; init; }
     public IReadOnlyList<CardItem> Items { get; init; } = [];
     public required TranslatableText Empty { get; init; }
     public string? MoveUrl { get; init; }

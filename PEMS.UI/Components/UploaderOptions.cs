@@ -2,10 +2,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-580 (#580): the uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds drag and drop, a list of the chosen
-// files with their sizes, and the same size and type check the server guard makes (UploadOptions), so a user learns before the post and not after it.
+// SCRUM-580 (#580): the uploader. It is a real <input type="file"> inside the page's form, so it posts and works without scripting; pems-upload.js adds
+// drag and drop, a list of the chosen files with their sizes, and the same size and type check the server guard makes (UploadOptions), so a user learns
+// before the post and not after it.
 
-/// <summary>The texts of the uploader; <see cref="Default"/> is used when a page gives none, so the 30 import and attachment inputs do not each repeat them.</summary>
+/// <summary>The texts of the uploader; <see cref="Default"/> is used when a page gives none, so the 30 import and attachment inputs do not each repeat
+/// them.</summary>
 public sealed record UploaderTexts
 {
     public required TranslatableText Drop { get; init; }
@@ -31,7 +33,8 @@ public sealed record UploaderOptions : FrameOptions
 {
     public required string Name { get; init; }
     public string? Id { get; init; }
-    /// <summary>The allowed extensions and types as in the HTML <c>accept</c> attribute (<c>.xlsx,.xlsm</c>); empty allows any type the server allows.</summary>
+    /// <summary>The allowed extensions and types as in the HTML <c>accept</c> attribute (<c>.xlsx,.xlsm</c>); empty allows any type the server
+    /// allows.</summary>
     public string? Accept { get; init; }
     public bool Multiple { get; init; }
     public bool Required { get; init; }

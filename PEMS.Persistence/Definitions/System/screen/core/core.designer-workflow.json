@@ -10,6 +10,22 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "designer-workflow" },
+    "shared": {
+      "tone": {
+        "name": "tone",
+        "kind": "select",
+        "label": { "en": "Colour in the picture", "fa": "رنگ در تصویر" },
+        "options": [
+          { "value": "auto", "label": { "en": "By itself (start and end stand out)", "fa": "خودکار (آغاز و پایان برجسته‌اند)" } },
+          { "value": "primary", "label": { "en": "Blue", "fa": "آبی" } },
+          { "value": "info", "label": { "en": "Light blue", "fa": "آبی روشن" } },
+          { "value": "success", "label": { "en": "Green", "fa": "سبز" } },
+          { "value": "warning", "label": { "en": "Yellow", "fa": "زرد" } },
+          { "value": "danger", "label": { "en": "Red", "fa": "سرخ" } },
+          { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } }
+        ]
+      }
+    },
     "pages": {
       "designer-workflow": {
         "parts": {
@@ -67,7 +83,11 @@
                 "openTab": "workflow",
                 "links": [
                   { "label": { "en": "Module", "fa": "ماژول" }, "icon": "bi-arrow-return-left", "url": "/p/designer-module?module={{params.module|url}}" },
-                  { "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" }, "icon": "bi-clock-history", "url": "/p/definition-history?ref=core:workflow:{{params.key|url}}" },
+                  {
+                    "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" },
+                    "icon": "bi-clock-history",
+                    "url": "/p/definition-history?ref=core:workflow:{{params.key|url}}"
+                  },
                   { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref=core:workflow:{{params.key|url}}" },
                   {
                     "label": { "en": "Publish", "fa": "انتشار" },
@@ -149,6 +169,18 @@
                 "href": "/p/definition-editor?ref=core:workflow:{{params.key|url}}&pointer=%2F"
               },
               "visible": "params.part == 'advanced'"
+            },
+            {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "visible": "params.part == 'advanced'",
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:workflow:{{params.key|url}}@stored", "into": "items" } }
             },
             {
               "id": "parts-title",
@@ -279,20 +311,7 @@
           { "name": "taken", "label": { "en": "Slugs of the other statuses", "fa": "شناسه‌ی وضعیت‌های دیگر" }, "hidden": true, "maxLength": 4000 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
-          {
-            "name": "tone",
-            "kind": "select",
-            "label": { "en": "Colour in the picture", "fa": "رنگ در تصویر" },
-            "options": [
-              { "value": "auto", "label": { "en": "By itself (start and end stand out)", "fa": "خودکار (آغاز و پایان برجسته‌اند)" } },
-              { "value": "primary", "label": { "en": "Blue", "fa": "آبی" } },
-              { "value": "info", "label": { "en": "Light blue", "fa": "آبی روشن" } },
-              { "value": "success", "label": { "en": "Green", "fa": "سبز" } },
-              { "value": "warning", "label": { "en": "Yellow", "fa": "زرد" } },
-              { "value": "danger", "label": { "en": "Red", "fa": "سرخ" } },
-              { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } }
-            ]
-          },
+          { "use": "tone" },
           { "name": "initial", "kind": "switch", "label": { "en": "New records start here", "fa": "رکوردهای تازه از اینجا آغاز می‌شوند" } },
           { "name": "final", "kind": "switch", "label": { "en": "This is an end: the record is closed", "fa": "اینجا پایان است: رکورد بسته می‌شود" } },
           {
@@ -488,27 +507,14 @@
           { "name": "after", "label": { "en": "After the status", "fa": "پس از وضعیت" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
-          {
-            "name": "tone",
-            "kind": "select",
-            "label": { "en": "Colour in the picture", "fa": "رنگ در تصویر" },
-            "options": [
-              { "value": "auto", "label": { "en": "By itself (start and end stand out)", "fa": "خودکار (آغاز و پایان برجسته‌اند)" } },
-              { "value": "primary", "label": { "en": "Blue", "fa": "آبی" } },
-              { "value": "info", "label": { "en": "Light blue", "fa": "آبی روشن" } },
-              { "value": "success", "label": { "en": "Green", "fa": "سبز" } },
-              { "value": "warning", "label": { "en": "Yellow", "fa": "زرد" } },
-              { "value": "danger", "label": { "en": "Red", "fa": "سرخ" } },
-              { "value": "secondary", "label": { "en": "Grey", "fa": "خاکستری" } }
-            ]
-          },
+          { "use": "tone" },
           { "name": "final", "kind": "switch", "label": { "en": "This is an end: the record is closed", "fa": "اینجا پایان است: رکورد بسته می‌شود" } },
           {
             "name": "stepEn",
             "label": { "en": "Name of the step that leads here (English)", "fa": "نام گامی که به اینجا می‌رسد (انگلیسی)" },
             "required": true,
             "maxLength": 200,
-            "placeholder": { "en": "Approve", "fa": "Approve" }
+            "placeholder": { "en": "Approve", "fa": "تایید" }
           },
           {
             "name": "stepFa",

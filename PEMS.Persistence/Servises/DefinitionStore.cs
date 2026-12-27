@@ -195,7 +195,8 @@ public sealed class DefinitionStore : IDefinitionStore
     /// workbench tools (translations, counts, the editor's examples) and the impact check enumerate definitions through this, so an old row archived into
     /// its container is still seen, by its old kind and key.
     /// </summary>
-    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index, IReadOnlyCollection<string> kinds, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<PublishedDefinition>> PublishedOfKindsAsync(PEMSDbContext db, DefinitionSectionIndex index,
+        IReadOnlyCollection<string> kinds, CancellationToken ct = default)
     {
         var wanted = kinds.Distinct(StringComparer.Ordinal).ToList();
         var held = index.All.Select(h => h.Definition).Where(d => wanted.Contains(d.Kind)).ToList();

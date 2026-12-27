@@ -136,41 +136,48 @@ public class AccessControlService : IAccessControlService
 
         if (scopeMatch == null)
             return AccessDecision.Deny(AccessDecisionReason.DeniedByScope,
-                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.", $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
+                T($"نقش‌های کاربر مجوز «{permission.Name}» را فقط در محدوده‌ی خاصی دارند که با درخواست فعلی مطابقت ندارد.",
+                    $"The roles of the user have the permission \"{permission.Name}\" only in a scope that does not match this request."));
 
-        // طبق بخش ۱۰ سند (Separation of Duties): آیا همین کاربر قبلاً یک Action متعارض را روی
-        // همین دقیقاً رکورد انجام داده؟ فقط وقتی ResourceId مشخص باشد قابل‌بررسی است
-        if (!string.IsNullOrWhiteSpace(resourceId))
-        {
-            var conflictingPolicies = await _context.SoDPolicies
-                .Include(p => p.PermissionA)
-                .Include(p => p.PermissionB)
-                .Where(p => p.IsActive &&
-                    (p.PermissionAId == permission.PermissionId || p.PermissionBId == permission.PermissionId))
-                .ToListAsync();
-
-            foreach (var policy in conflictingPolicies)
-            {
-                var pairedPermission = policy.PermissionAId == permission.PermissionId ? policy.PermissionB : policy.PermissionA;
-                if (pairedPermission == null) continue;
-
-                var priorAllow = await _context.AuthorizationAuditLogs.AnyAsync(a =>
-                    a.UserId == userId &&
-                    a.ResourceId == resourceId &&
-                    a.ResourceName == pairedPermission.ResourceName &&
-                    a.ActionName == pairedPermission.ActionName &&
-                    a.Decision == nameof(AccessDecisionReason.Allow));
-
-                if (priorAllow)
-                    return AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
-                        T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده ", $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record ")
-                        + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
-            }
-        }
+        if (!string.IsNullOrWhiteSpace(resourceId) && await DutyConflictAsync(userId, permission, resourceId) is { } conflict) return conflict;
 
         return AccessDecision.Allow(scopeMatch.RoleName,
-            T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})", $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
+            T($"از طریق نقش «{scopeMatch.RoleName}» (محدوده: {scopeMatch.ScopeType})",
+                $"Through the role \"{scopeMatch.RoleName}\" (scope: {scopeMatch.ScopeType})"),
             scopeMatch.ScopeType, scopeMatch.ScopeValue);
+    }
+
+    /// <summary>طبق بخش ۱۰ سند (Separation of Duties): آیا همین کاربر قبلاً یک Action متعارض را روی همین دقیقاً رکورد انجام داده؟
+    /// فقط وقتی ResourceId مشخص باشد قابل‌بررسی است. The refusal, or null when there is no conflict.</summary>
+    private async Task<AccessDecision?> DutyConflictAsync(int userId, Permission permission, string resourceId)
+    {
+        var conflictingPolicies = await _context.SoDPolicies
+            .Include(p => p.PermissionA)
+            .Include(p => p.PermissionB)
+            .Where(p => p.IsActive &&
+                (p.PermissionAId == permission.PermissionId || p.PermissionBId == permission.PermissionId))
+            .ToListAsync();
+
+        foreach (var policy in conflictingPolicies)
+        {
+            var pairedPermission = policy.PermissionAId == permission.PermissionId ? policy.PermissionB : policy.PermissionA;
+            if (pairedPermission == null) continue;
+
+            var priorAllow = await _context.AuthorizationAuditLogs.AnyAsync(a =>
+                a.UserId == userId &&
+                a.ResourceId == resourceId &&
+                a.ResourceName == pairedPermission.ResourceName &&
+                a.ActionName == pairedPermission.ActionName &&
+                a.Decision == nameof(AccessDecisionReason.Allow));
+
+            if (priorAllow)
+                return AccessDecision.Deny(AccessDecisionReason.DeniedBySoD,
+                    T($"طبق سیاست تفکیک وظایف، کاربری که «{pairedPermission.Name}» را روی این رکورد انجام داده ",
+                        $"Under the separation-of-duties policy a user who did \"{pairedPermission.Name}\" on this record ")
+                    + T($"نمی‌تواند «{permission.Name}» را هم روی همان رکورد انجام دهد.", $"may not also do \"{permission.Name}\" on it."));
+        }
+
+        return null;
     }
 
     private async Task<List<RoleGrant>> ResolveUserRoleGrantsAsync(int userId)

@@ -32,7 +32,16 @@
       },
       { "slug": "responsible-employee", "type": "lookup", "title": { "en": "Responsible", "fa": "مسئول" }, "target": "organization.employee" },
       { "slug": "due-date", "type": "datetime", "title": { "en": "Due", "fa": "سررسید" } },
-      { "slug": "status", "multiline": true, "default": "Open" },
+      {
+        "slug": "status",
+        "multiline": true,
+        "default": "Open",
+        "choices": [
+          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "in-progress", "value": "InProgress", "title": { "en": "In progress", "fa": "در جریان" } },
+          { "slug": "completed", "value": "Completed", "title": { "en": "Completed", "fa": "تکمیل" } }
+        ]
+      },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed at", "fa": "زمان تکمیل" } }
     ],
     "access": {

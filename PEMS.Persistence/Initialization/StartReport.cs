@@ -58,7 +58,8 @@ public sealed class StartReport(ILogger logger, Func<TimeSpan>? clock = null, st
         var before = _steps.Where(s => !s.Failed).Select(s => s.Name).ToList();
         return $"{_name} stopped in step '{failed?.Name ?? "?"}' after {Seconds(Total)} s: {reason} " +
                $"Steps done before it: {(before.Count == 0 ? "none" : string.Join(", ", before))}. " +
-               "Fix the cause and start again: every step is safe to run again, so the next start repeats them and goes on from here. No manual database step is needed.";
+               "Fix the cause and start again: every step is safe to run again, so the next start repeats them and goes on from here. "
+                   + "No manual database step is needed.";
     }
 
     private TimeSpan Total => _steps.Aggregate(TimeSpan.Zero, (sum, s) => sum + s.Took);

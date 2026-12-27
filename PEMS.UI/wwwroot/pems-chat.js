@@ -9,7 +9,7 @@
 
     // ---- one panel `c`: its elements, settings and state
 
-    function build(root) {
+    function buildChat(root) {
         var cfg = JSON.parse(root.getAttribute('data-config')), T = cfg.texts, shell = tpl('chat-root', { label: T.label, send: T.send, clear: T.clear });
         var c = {
             root: root, cfg: cfg, T: T, busy: false, generation: 0, log: slot(shell, 'log'), form: slot(shell, 'form'), input: slot(shell, 'text'),
@@ -23,7 +23,7 @@
         return c;
     }
 
-    function say(c, message, bad) {
+    function sayChat(c, message, bad) {
         c.status.textContent = message || '';
         c.status.classList.toggle('is-error', !!bad);
     }
@@ -40,12 +40,12 @@
         return m;
     }
 
-    function show(c, items) {
+    function showMessages(c, items) {
         var F = c.cfg.fields, user = text(c.cfg.userRole).toLowerCase();
         function timeOf(item) { return text(item[F.time] || ''); }
         var rows = items.slice().sort(function (a, b) { return timeOf(a) < timeOf(b) ? -1 : timeOf(a) > timeOf(b) ? 1 : 0; });
         c.log.textContent = '';
-        say(c, rows.length ? '' : c.T.empty);
+        sayChat(c, rows.length ? '' : c.T.empty);
         if (!rows.length) return;
         rows.forEach(function (item) {
             var own = text(item[F.role] || '').toLowerCase() === user;
@@ -54,16 +54,16 @@
         c.log.scrollTop = c.log.scrollHeight;
     }
 
-    function load(c) {
+    function loadMessages(c) {
         var mine = ++c.generation;
-        say(c, c.T.loading);
+        sayChat(c, c.T.loading);
         return Dom.getJson(Dom.withQuery(c.cfg.history, 'page=1&pageSize=500'))
-            .then(function (data) { if (mine === c.generation) show(c, data.items || []); })
-            .catch(function () { if (mine === c.generation) say(c, c.T.error, true); });
+            .then(function (data) { if (mine === c.generation) showMessages(c, data.items || []); })
+            .catch(function () { if (mine === c.generation) sayChat(c, c.T.error, true); });
     }
 
     /** Shows the question and a waiting answer at once; the stored history takes their place when the action has answered. */
-    function ask(c) {
+    function sendQuestion(c) {
         var question = c.input.value.trim(), body = {};
         if (!question) c.input.focus();
         if (c.busy || !question) return;
@@ -71,38 +71,38 @@
         wait.classList.add('is-pending');
         wait.setAttribute('aria-busy', 'true');
         setBusy(c, true);
-        say(c, '');
+        sayChat(c, '');
         c.log.appendChild(mine);
         c.log.appendChild(wait);
         c.log.scrollTop = c.log.scrollHeight;
         body[c.cfg.askField] = question;
-        Dom.postJson(c.cfg.ask, body).then(function () { c.input.value = ''; return load(c); })
-            .catch(function () { wait.remove(); mine.remove(); say(c, c.T.error, true); })
+        Dom.postJson(c.cfg.ask, body).then(function () { c.input.value = ''; return loadMessages(c); })
+            .catch(function () { wait.remove(); mine.remove(); sayChat(c, c.T.error, true); })
             .then(function () { setBusy(c, false); c.input.focus(); });
     }
 
-    function clear(c) {
+    function clearChat(c) {
         if (c.busy || !c.cfg.clear) return;
         setBusy(c, true);
-        Dom.postJson(c.cfg.clear, {}).then(function () { return load(c); })
-            .catch(function () { say(c, c.T.error, true); })
+        Dom.postJson(c.cfg.clear, {}).then(function () { return loadMessages(c); })
+            .catch(function () { sayChat(c, c.T.error, true); })
             .then(function () { setBusy(c, false); });
     }
 
-    function init(root) {
+    function initChat(root) {
         if (root.hasAttribute('data-pems-chat-ready')) return;
         root.setAttribute('data-pems-chat-ready', '');
-        var c = build(root);
-        c.form.addEventListener('submit', function (e) { e.preventDefault(); ask(c); });
+        var c = buildChat(root);
+        c.form.addEventListener('submit', function (e) { e.preventDefault(); sendQuestion(c); });
         c.input.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
             e.preventDefault();
             c.form.requestSubmit();
         });
-        c.clear.addEventListener('click', function () { clear(c); });
-        load(c);
-        root.pemsChat = { reload: function () { return load(c); } };
+        c.clear.addEventListener('click', function () { clearChat(c); });
+        loadMessages(c);
+        root.pemsChat = { reload: function () { return loadMessages(c); } };
     }
 
-    window.PemsChat = { init: init, scan: Dom.mount('[data-pems-chat]', init) };
+    window.PemsChat = { init: initChat, scan: Dom.mount('[data-pems-chat]', initChat) };
 })();

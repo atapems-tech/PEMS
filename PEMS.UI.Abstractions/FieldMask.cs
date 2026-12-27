@@ -1,6 +1,7 @@
 namespace PEMS.UI.Abstractions;
 
-/// <summary>The mask of a field (SCRUM-386): the same rule shapes the text in the browser (pems-mask.js) and cleans the value on the server, so what is stored never carries separators.</summary>
+/// <summary>The mask of a field (SCRUM-386): the same rule shapes the text in the browser (pems-mask.js) and cleans the value on the server, so what is
+/// stored never carries separators.</summary>
 public static class FieldMask
 {
     /// <summary>The value as stored: Persian and Arabic digits become Latin, then only letters and digits are kept.</summary>

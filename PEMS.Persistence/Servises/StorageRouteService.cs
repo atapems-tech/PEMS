@@ -112,7 +112,8 @@ public class StorageRouteService : IStorageRouteService
             x.IsActive && x.Module == request.Module && x.DocumentType == documentType
             && (excludeId == null || x.StorageRouteId != excludeId));
         if (duplicateExists)
-            return T("یک قانون مسیریابی فعال دیگر از قبل برای همین ماژول/نوع سند وجود دارد.", "Another active routing rule already exists for the same module/document type.");
+            return T("یک قانون مسیریابی فعال دیگر ", "Another active routing rule ")
+                + T("از قبل برای همین ماژول/نوع سند وجود دارد.", "already exists for the same module/document type.");
 
         return null;
     }

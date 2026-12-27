@@ -47,7 +47,8 @@ public sealed class StartLock : IAsyncDisposable
     public static string? Refusal(int code, TimeSpan wait) => code switch
     {
         0 or 1 => null,
-        -1 => $"another instance has been starting on this database for more than {Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes))} minute(s). Wait until it has started (or stop it if it hangs), then start this one again; nothing was changed by this start.",
+        -1 => $"another instance has been starting on this database for more than {Math.Max(1, (int)Math.Ceiling(wait.TotalMinutes))} minute(s). "
+            + "Wait until it has started (or stop it if it hangs), then start this one again; nothing was changed by this start.",
         -2 => "the wait for the start lock was cancelled; nothing was changed by this start.",
         -3 => "the wait for the start lock was chosen as a deadlock victim; start again, nothing was changed by this start.",
         _ => $"the start lock could not be taken (sp_getapplock returned {code}); nothing was changed by this start."

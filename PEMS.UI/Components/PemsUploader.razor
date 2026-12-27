@@ -3,7 +3,8 @@
 @using System.Text.Json
 @inject IPemsLocale Locale
 <div class="@Join("pems-upload", Options.Css)" data-pems-upload="" data-config="@Config()">
-    <input @attributes="Options.Attributes" type="file" id="@Options.Id" name="@Options.Name" accept="@(string.IsNullOrWhiteSpace(Options.Accept) ? null : Options.Accept)" multiple="@Options.Multiple" required="@Options.Required"
+    <input @attributes="Options.Attributes" type="file" id="@Options.Id" name="@Options.Name"
+        accept="@(string.IsNullOrWhiteSpace(Options.Accept) ? null : Options.Accept)" multiple="@Options.Multiple" required="@Options.Required"
            class="@Join("form-control", ComponentSize.Class("form-control", Options.Size))" />
 </div>
 @code {
@@ -21,8 +22,10 @@
             maxMb = Options.MaxMb,
             accept = Options.Accept,
             multiple = Options.Multiple,
-            texts = new { drop = Locale.Text(t.Drop), choose = Locale.Text(t.Choose), tooBig = Locale.Text(t.TooBig), wrongType = Locale.Text(t.WrongType), remove = Locale.Text(t.Remove) }
+            texts = new { drop = Locale.Text(t.Drop), choose = Locale.Text(t.Choose), tooBig = Locale.Text(t.TooBig), wrongType = Locale.Text(t.WrongType),
+            remove = Locale.Text(t.Remove) }
         };
-        return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
+        return JsonSerializer.Serialize(config, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull });
     }
 }

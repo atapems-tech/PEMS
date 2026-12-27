@@ -99,7 +99,7 @@
         return (host.getAttribute('dir') || '').toLowerCase() === 'rtl';
     }
 
-    function labelOf(textarea, source) {
+    function editorLabel(textarea, source) {
         var given = source.getAttribute('data-pems-rte-label');
         if (given) return given;
         if (textarea.id) {
@@ -206,7 +206,7 @@
 
     /** The editor in its box; what the user may do depends on the field. */
     function createEditor(Quill, area, textarea, source, readOnly) {
-        var upload = source.getAttribute('data-pems-rte-upload'), label = labelOf(textarea, source);
+        var upload = source.getAttribute('data-pems-rte-upload'), label = editorLabel(textarea, source);
         var quill = new Quill(area, { theme: 'snow', readOnly: readOnly, modules: { toolbar: readOnly ? false : toolbar(!!upload) } });
         if (readOnly) {
             quill.root.setAttribute('aria-label', label);
@@ -220,18 +220,18 @@
     }
 
     /** Keeps the textarea, the form value, equal to what the editor shows; a required field is checked here, because its textarea is hidden. */
-    function follow(quill, textarea, holder, required, changed) {
+    function followEditor(quill, textarea, holder, required, changed) {
         var form = textarea.form || textarea.closest('form');
-        function sync() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
+        function syncText() { textarea.value = isEmpty(quill) ? '' : quill.root.innerHTML; }
         quill.on('text-change', function () {
-            sync();
+            syncText();
             changed();
             holder.classList.remove('pems-rte-box--invalid');
             // the value changes from code, so input/change do not fire; pages that track edits (draft autosave) listen to this
             textarea.dispatchEvent(new Event('rte-change', { bubbles: true }));
         });
         if (form) form.addEventListener('submit', function (e) {
-            sync();
+            syncText();
             if (!required || textarea.value) return;
             e.preventDefault();
             holder.classList.add('pems-rte-box--invalid');
@@ -240,7 +240,7 @@
         });
     }
 
-    function build(Quill, textarea, source) {
+    function buildEditor(Quill, textarea, source) {
         if (textarea.dataset.pemsRteInit === 'done') return;
         textarea.dataset.pemsRteInit = 'done';
         register(Quill);
@@ -262,7 +262,7 @@
 
         function showCount() { if (!readOnly) count.textContent = countText(quill, isRtl); }
         showCount();
-        follow(quill, textarea, holder, required, showCount);
+        followEditor(quill, textarea, holder, required, showCount);
         textarea.quillEditor = quill;
     }
 
@@ -276,15 +276,15 @@
         return list.filter(function (p) { return p[0].dataset.pemsRteInit !== 'done'; });
     }
 
-    function init(root) {
+    function initEditors(root) {
         var list = targets(root);
         if (!list.length) return Promise.resolve();
         return loadQuill().then(function (Quill) {
-            list.forEach(function (p) { build(Quill, p[0], p[1]); });
+            list.forEach(function (p) { buildEditor(Quill, p[0], p[1]); });
         }).catch(function () { /* Quill could not load: the plain textareas stay and still post */ });
     }
 
-    window.PemsRte = { init: init };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { init(document); });
-    else init(document);
+    window.PemsRte = { init: initEditors };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initEditors(document); });
+    else initEditors(document);
 })();

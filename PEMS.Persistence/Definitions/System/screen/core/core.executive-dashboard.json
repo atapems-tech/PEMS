@@ -10,6 +10,14 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "executive-dashboard" },
+    "shared": {
+      "revisions-of-my-disciplines": {
+        "is-active": true,
+        "document.is-active": true,
+        "document.project": "param:projectId?",
+        "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] } }]
+      }
+    },
     "menu": { "order": 15, "key": "exec.dashboard", "icon": "bi-graph-up-arrow" },
     "sources": {
       "executive-documents": {
@@ -132,14 +140,7 @@
       "executive-revisions": {
         "title": { "en": "Revisions of the documents", "fa": "بازنگری‌های مدارک" },
         "recordType": "documents.revision",
-        "where": {
-          "is-active": true,
-          "document.is-active": true,
-          "document.project": "param:projectId?",
-          "$when": [
-            { "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] } }
-          ]
-        },
+        "where": { "use": "revisions-of-my-disciplines" },
         "measures": [{ "name": "totalRevisions", "fn": "count" }, { "name": "issuedRevisions", "fn": "count", "where": { "issued-date": { "null": false } } }]
       },
       "executive-issued": {
@@ -168,14 +169,7 @@
       },
       "executive-pressure": {
         "recordType": "documents.revision",
-        "where": {
-          "is-active": true,
-          "document.is-active": true,
-          "document.project": "param:projectId?",
-          "$when": [
-            { "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] } }
-          ]
-        },
+        "where": { "use": "revisions-of-my-disciplines" },
         "title": { "en": "Documents with the most revisions", "fa": "مدارک با بیشترین بازنگری" },
         "groupBy": "document",
         "lookups": { "number-text": "document.document-no", "title": "document.title", "state": "document.status" },
@@ -335,9 +329,12 @@
                 "response-due-date": { "null": false, "lt": "$today" },
                 "status": { "notIn": ["Closed", "Rejected"] },
                 "notExists": {
+                  "let": {
+                    "isAnswer": "row.status == 'Issued' or row.status == 'Sent' or row.status == 'Acknowledged' or row.status == 'Closed' or row.status == 'Registered' or row.status == 'UnderReview' or row.status == 'Referred'"
+                  },
                   "model": "correspondence.letter",
                   "match": { "parent-letter": "id" },
-                  "expr": "row['is-active'] == true and (row.status == 'Issued' or row.status == 'Sent' or row.status == 'Acknowledged' or row.status == 'Closed' or row.status == 'Registered' or row.status == 'UnderReview' or row.status == 'Referred')"
+                  "expr": "row['is-active'] == true and let.isAnswer"
                 }
               }
             }

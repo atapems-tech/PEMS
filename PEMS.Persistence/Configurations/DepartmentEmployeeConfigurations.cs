@@ -39,10 +39,7 @@ public sealed class EmployeeConfiguration() : Mapping<Employee>(builder =>
     builder.Restrict(x => x.Department, x => x.Discipline);
 
     // طبق سند RBAC-ABAC Authorization Architecture بخش ۳: لینک اختیاری به رکورد واقعی Position
-    builder.HasOne(x => x.PositionRef)
-        .WithMany()
-        .HasForeignKey(x => x.PositionId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.PositionRef, x => x.PositionId);
 });
 
 public sealed class PositionConfiguration() : Mapping<Position>(builder =>
