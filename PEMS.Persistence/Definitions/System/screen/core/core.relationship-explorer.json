@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
-  "description": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "payload": {
     "screen": { "module": "core", "slug": "relationship-explorer" },
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
@@ -65,7 +64,7 @@
               "columns": [
                 { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
               ]
             },
             {
@@ -105,7 +104,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
               ]
             },
             {
@@ -121,7 +120,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/vdr-details?id={id}" }] }
               ],
               "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" }
             },
@@ -155,7 +154,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/Vendor/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/vendor-details?id={id}" }] }
               ],
               "title": { "en": "Vendors", "fa": "فروشندگان" }
             },
@@ -172,7 +171,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/Contract/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/contract-details?id={id}" }] }
               ],
               "title": { "en": "Contracts", "fa": "قراردادها" }
             },
@@ -189,7 +188,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/ProcurementPackage/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/procurement-package-details?id={id}" }] }
               ],
               "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" }
             },
@@ -222,7 +221,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/Tender/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/tender-details?id={id}" }] }
               ],
               "title": { "en": "Tenders", "fa": "مناقصه‌ها" }
             },
@@ -271,7 +270,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/Meeting/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}" }] }
               ],
               "title": { "en": "Kick-off meetings", "fa": "جلسات شروع" }
             },
@@ -305,7 +304,7 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/MaterialRequisition/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/mr-details?id={id}" }] }
               ],
               "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" }
             },
@@ -388,45 +387,13 @@
                 { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
                 { "key": "isConfirmed", "width": 100, "type": "bool" },
                 { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/TechnicalQuery/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }] }
               ],
               "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" }
             }
           ]
         },
         "layout": "detail-page"
-      }
-    },
-    "forms": {
-      "relationship-bulk-confirm": {
-        "columns": 1,
-        "title": { "en": "Confirm suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" },
-        "submitLabel": { "en": "Confirm the selected links", "fa": "تأیید اتصال‌های انتخاب‌شده" },
-        "save": {
-          "title": { "en": "Confirm the selected suggestions", "fa": "تأیید پیشنهادهای انتخاب‌شده" },
-          "permission": "Relationship.Approve",
-          "redirect": "/f/relationship-bulk-confirm",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "max": 500,
-              "choose": "choice",
-              "actions": { "confirm": "relationship-confirm-suggestion" },
-              "result": { "en": "{done} suggestions were confirmed and linked, {failed} failed.", "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود." },
-              "values": { "ids": "field:selectedItems", "choice": "literal:confirm" }
-            }
-          ]
-        },
-        "fields": [
-          {
-            "name": "selectedItems",
-            "kind": "multiSelect",
-            "label": { "en": "Suggestions (they become official links)", "fa": "پیشنهادها (به اتصال رسمی تبدیل می‌شوند)" },
-            "required": true,
-            "optionsFrom": "relationship-suggestion-choices"
-          }
-        ]
       }
     },
     "sources": {
@@ -949,16 +916,6 @@
           ],
           "permission": "Relationship.View"
         }
-      },
-      "relationship-suggestion-choices": {
-        "title": { "en": "Suggested links as choices", "fa": "اتصال‌های پیشنهادی به شکل گزینه" },
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "relationship-suggestions",
-        "args": { "projectId": "param:projectId?" },
-        "value": "id",
-        "label": "{equipmentTag} → {nodeType}: {label} ({rawValue})",
-        "maxRows": 5000
       },
       "relationship-tenders": {
         "title": { "en": "The tenders linked to the start point", "fa": "مناقصه‌های مرتبط با نقطه‌ی شروع" },
@@ -1489,13 +1446,7 @@
         "where": { "package": "param:package?", "contract": "param:contract?" },
         "sort": ["id"],
         "asStored": true,
-        "computed": [
-          {
-            "name": "statusText",
-            "expression": "row.status",
-            "texts": { "draft": { "en": "Draft", "fa": "Draft" }, "active": { "en": "Active", "fa": "Active" }, "closed": { "en": "Closed", "fa": "Closed" } }
-          }
-        ]
+        "computed": [{ "name": "statusText", "expression": "row.status", "texts": "quality.itp.status" }]
       },
       "relationship-ai-links": {
         "title": { "en": "The links the AI proposed from one record", "fa": "ارتباط‌هایی که هوش مصنوعی از یک رکورد پیشنهاد داده" },
@@ -1712,91 +1663,6 @@
             { "where": "not isEmpty(row.nodeId)" },
             { "sort": ["id"] },
             { "select": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" } }
-          ],
-          "permission": "Relationship.View"
-        }
-      },
-      "relationship-context": {
-        "title": {
-          "en": "The start point a text names and what is linked to it, for an answer about it",
-          "fa": "نقطه‌ی شروعی که یک متن نامش را می‌برد و آنچه به آن پیوند دارد، برای پاسخی درباره‌ی آن"
-        },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-head",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "union": {
-                "source": "relationship-documents",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "documents": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-vendor-documents",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "vendorDocuments": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-equipment",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "equipment": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-vendors",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "vendors": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-contracts",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "contracts": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-purchase-orders",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "orders": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-mrs",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "requisitions": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-quotations",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "quotations": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-work-orders",
-                "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-                "columns": { "workOrders": "label", "subLabel": "subLabel" }
-              }
-            },
-            {
-              "compute": {
-                "list": "if(not isEmpty(row.documents), 'documents', if(not isEmpty(row.vendorDocuments), 'vendorDocuments', if(not isEmpty(row.equipment), 'equipment', if(not isEmpty(row.vendors), 'vendors', if(not isEmpty(row.contracts), 'contracts', if(not isEmpty(row.orders), 'orders', if(not isEmpty(row.requisitions), 'requisitions', if(not isEmpty(row.quotations), 'quotations', if(not isEmpty(row.workOrders), 'workOrders', null)))))))))",
-                "label": "coalesce(row.documents, row.vendorDocuments, row.equipment, row.vendors, row.contracts, row.orders, row.requisitions, row.quotations, row.workOrders, row.rootLabel)"
-              }
-            },
-            { "select": { "list": "list", "label": "label", "subLabel": "subLabel", "rootType": "rootType", "rootId": "rootId" } }
           ],
           "permission": "Relationship.View"
         }

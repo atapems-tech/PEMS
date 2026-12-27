@@ -66,6 +66,40 @@
         "title": { "en": "AI reliability insights", "fa": "بینش‌های هوشمند قابلیت اطمینان" },
         "layout": "detail-page",
         "permission": "Reliability.View",
+        "columns": [
+          "equipmentTagNumber",
+          { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" }, "width": null },
+          { "key": "insightTypeText", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "suggestionText", "width": 300 },
+          { "key": "sourceDataSummary", "header": { "en": "Source data", "fa": "داده منبع" }, "width": 240 },
+          { "key": "modelName", "width": 120 },
+          { "key": "confidence", "width": 100 },
+          { "key": "reviewStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
+          { "key": "reviewedByName", "header": { "en": "Reviewed by", "fa": "بازبین" } },
+          { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
+          { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
+          { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+          { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 }
+        ],
+        "width": 130,
+        "buttons": [
+          {
+            "key": "approve",
+            "url": "/a/reliability-ai-insight-approve",
+            "confirm": { "en": "Approve this insight?", "fa": "این بینش تأیید شود؟" },
+            "showWhen": "row.reviewStatus == 'Draft'",
+            "method": "post"
+          },
+          {
+            "key": "reject",
+            "url": "/a/reliability-ai-insight-reject",
+            "confirm": { "en": "Reject this insight?", "fa": "این بینش رد شود؟" },
+            "showWhen": "row.reviewStatus == 'Draft'",
+            "method": "post"
+          }
+        ],
+        "buttonsWidth": 220,
+        "args": { "url": "/d/rel-ai-insights?f.status={{params.status|url}}", "idField": "aiReliabilityInsightId" },
         "parts": {
           "content": [
             {
@@ -94,90 +128,50 @@
                 { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
               ]
             },
-            {
-              "id": "insights",
-              "grid": "/d/rel-ai-insights?f.status={{params.status|url}}",
-              "settings": { "pageSize": 50, "height": 520 },
-              "idField": "aiReliabilityInsightId",
-              "columns": [
-                { "field": "equipmentTagNumber", "width": 130 },
-                { "key": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" } },
-                { "key": "insightTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 130 },
-                { "field": "suggestionText", "width": 300 },
-                { "key": "sourceDataSummary", "header": { "en": "Source data", "fa": "داده منبع" }, "width": 240 },
-                { "field": "modelName", "width": 120 },
-                { "field": "confidence", "width": 100 },
-                { "key": "reviewStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 100 },
-                { "field": "reviewedByName", "width": 130 },
-                { "key": "reviewedDate", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
-                { "key": "reviewComment", "header": { "en": "Comment", "fa": "یادداشت" }, "width": 200 },
-                { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
-                { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
-                {
-                  "width": 220,
-                  "actions": [
-                    {
-                      "key": "approve",
-                      "url": "/a/reliability-ai-insight-approve",
-                      "confirm": { "en": "Approve this insight?", "fa": "این بینش تأیید شود؟" },
-                      "showWhen": "row.reviewStatus == 'Draft'",
-                      "method": "post"
-                    },
-                    {
-                      "key": "reject",
-                      "url": "/a/reliability-ai-insight-reject",
-                      "confirm": { "en": "Reject this insight?", "fa": "این بینش رد شود؟" },
-                      "showWhen": "row.reviewStatus == 'Draft'",
-                      "method": "post"
-                    }
-                  ]
-                }
-              ]
-            }
+            { "id": "insights", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "height": 520 } }
           ]
         },
-        "reads": {
-          "rel-ai-insights": {
-            "title": { "en": "AI reliability insights", "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان" },
-            "permission": "Reliability.View",
-            "where": { "is-active": true },
-            "fields": [
-              "confidence",
-              "status",
-              { "name": "equipment", "hidden": true },
-              { "name": "equipment-class", "hidden": true },
-              { "name": "reviewer", "hidden": true },
-              { "name": "type", "hidden": true },
-              { "name": "suggestion", "hidden": true },
-              { "name": "facts", "hidden": true },
-              { "name": "model-name", "hidden": true },
-              { "name": "reviewed-at", "hidden": true },
-              { "name": "review-comment", "hidden": true },
-              { "name": "generated-date", "hidden": true }
-            ],
-            "sort": ["-generated-date"],
-            "lookups": [
-              { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
-              { "name": "equipmentClassName", "field": "equipment-class", "label": "name", "permission": "Reliability.View" },
-              { "name": "reviewerFirstName", "field": "reviewer", "label": "FirstName", "columns": { "reviewerLastName": "LastName" } }
-            ],
-            "labels": [{ "name": "reviewedByName", "template": "{reviewerFirstName} {reviewerLastName}" }],
-            "computed": [
-              { "name": "provenance", "expression": "'AI_SUGGESTED'", "texts": { "AI_SUGGESTED": { "fa": "پیشنهاد هوش مصنوعی", "en": "Suggested by AI" } } },
-              { "name": "reviewStatusText", "expression": "row.status", "texts": "reliability.ai-insight.status" },
-              { "name": "insightTypeText", "expression": "row.type", "texts": "reliability.ai-insight.type" }
-            ],
-            "as": {
-              "aiReliabilityInsightId": "id",
-              "insightType": "type",
-              "suggestionText": "suggestion",
-              "sourceDataSummary": "facts",
-              "modelName": "model-name",
-              "reviewStatus": "status",
-              "reviewedDate": "reviewed-at",
-              "reviewComment": "review-comment",
-              "generatedDate": "generated-date"
-            }
+        "rows": {
+          "key": "rel-ai-insights",
+          "title": { "en": "AI reliability insights", "fa": "بینش‌های هوش مصنوعی قابلیت اطمینان" },
+          "permission": "Reliability.View",
+          "fields": [
+            "confidence",
+            "status",
+            { "name": "equipment", "hidden": true },
+            { "name": "equipment-class", "hidden": true },
+            { "name": "reviewer", "hidden": true },
+            { "name": "type", "hidden": true },
+            { "name": "suggestion", "hidden": true },
+            { "name": "facts", "hidden": true },
+            { "name": "model-name", "hidden": true },
+            { "name": "reviewed-at", "hidden": true },
+            { "name": "review-comment", "hidden": true },
+            { "name": "generated-date", "hidden": true }
+          ],
+          "where": { "is-active": true },
+          "sort": ["-generated-date"],
+          "lookups": [
+            { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
+            { "name": "equipmentClassName", "field": "equipment-class", "label": "name", "permission": "Reliability.View" },
+            { "name": "reviewerFirstName", "field": "reviewer", "label": "FirstName", "columns": { "reviewerLastName": "LastName" } }
+          ],
+          "labels": [{ "name": "reviewedByName", "template": "{reviewerFirstName} {reviewerLastName}" }],
+          "computed": [
+            { "name": "provenance", "expression": "'AI_SUGGESTED'", "texts": { "AI_SUGGESTED": { "fa": "پیشنهاد هوش مصنوعی", "en": "Suggested by AI" } } },
+            { "name": "reviewStatusText", "expression": "row.status", "texts": "reliability.ai-insight.status" },
+            { "name": "insightTypeText", "expression": "row.type", "texts": "reliability.ai-insight.type" }
+          ],
+          "as": {
+            "aiReliabilityInsightId": "id",
+            "insightType": "type",
+            "suggestionText": "suggestion",
+            "sourceDataSummary": "facts",
+            "modelName": "model-name",
+            "reviewStatus": "status",
+            "reviewedDate": "reviewed-at",
+            "reviewComment": "review-comment",
+            "generatedDate": "generated-date"
           }
         },
         "actions": {

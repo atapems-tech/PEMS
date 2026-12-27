@@ -49,7 +49,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],
@@ -364,7 +364,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],
@@ -530,7 +530,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],

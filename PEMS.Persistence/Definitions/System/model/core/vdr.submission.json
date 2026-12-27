@@ -53,7 +53,19 @@
         "targetLabel": "TransmittalNo"
       },
       { "slug": "vendor-issued-date", "type": "datetime", "title": { "fa": "تاریخ صدور فروشنده", "en": "Vendor issued" } },
-      { "slug": "purpose-code", "title": { "fa": "هدف صدور", "en": "Purpose of issue" }, "maxLength": 50 },
+      {
+        "slug": "purpose-code",
+        "title": { "fa": "هدف صدور", "en": "Purpose of issue" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "ifa", "value": "IFA", "title": { "fa": "IFA - صدور برای تأیید", "en": "IFA - Issued for Approval" } },
+          { "slug": "ifr", "value": "IFR", "title": { "fa": "IFR - صدور برای بازبینی و نظر", "en": "IFR - Issue for Review and Comments" } },
+          { "slug": "ifi", "value": "IFI", "title": { "fa": "IFI - صدور برای اطلاع", "en": "IFI - Issue for Information" } },
+          { "slug": "fi", "value": "FI", "title": { "fa": "FI - صدور نهایی (بدون نظر)", "en": "FI - Final Issue (without comments)" } },
+          { "slug": "ab", "value": "AB", "title": { "fa": "AB (قدیمی)", "en": "AB (legacy)" } },
+          { "slug": "afd", "value": "AFD", "title": { "fa": "AFD (قدیمی)", "en": "AFD (legacy)" } }
+        ]
+      },
       { "slug": "comment-sheet-no", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
       {
@@ -115,6 +127,180 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }] },
       "gates": { "edit": { "permission": "VDR.Edit" } }
+    },
+    "list": {
+      "vdr-submissions": {
+        "title": { "fa": "ارسال‌های مدرک", "en": "Submissions of the document" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "revision", "width": 70 },
+          { "key": "vendorTransmittal", "width": 150, "header": { "en": "Vendor Transmittal", "fa": "ترنسمیتال فروشنده" } },
+          {
+            "key": "clientTransmittal",
+            "width": 150,
+            "header": { "en": "Client Transmittal", "fa": "ترنسمیتال کارفرما" },
+            "href": "/p/transmittal-details?id={raw.clientTransmittalId}"
+          },
+          { "key": "vendorIssued", "type": "date", "header": { "en": "Vendor Issued", "fa": "صادرشده‌ی فروشنده" } },
+          { "key": "purpose", "width": 90, "header": null },
+          { "key": "due", "width": 220 },
+          { "key": "ftp", "width": 110, "header": { "en": "Ftp", "fa": "FTP" } },
+          { "key": "commentSheetNo", "header": { "en": "Comment Sheet No", "fa": "شماره برگه نظر" } },
+          { "key": "commentDate", "type": "date", "header": { "en": "Comment Date", "fa": "تاریخ نظر" } },
+          { "key": "category", "width": 90, "header": null },
+          { "key": "resubmission", "width": 110, "type": "bool", "header": { "en": "Resubmission", "fa": "ارسال مجدد" } }
+        ],
+        "width": 120,
+        "buttons": [
+          {
+            "key": "upload-ftp",
+            "url": "/f/vdr-upload-ftp?vdrItemId={{params.id}}&submissionId={id}",
+            "icon": "bi-cloud-upload",
+            "showWhen": "row.ftp == null",
+            "label": { "en": "Upload to FTP", "fa": "بارگذاری روی FTP" }
+          },
+          {
+            "key": "comment-sheet",
+            "url": "/f/vdr-comment-sheet?vdrItemId={{params.id}}&submissionId={id}",
+            "icon": "bi-file-earmark-arrow-up",
+            "showWhen": "row.canCommentSheet == true",
+            "label": { "en": "Comment sheet", "fa": "برگه‌ی نظر" }
+          },
+          {
+            "key": "reply-sheet",
+            "url": "/f/vdr-reply-sheet?vdrItemId={{params.id}}&submissionId={id}",
+            "icon": "bi-reply-all",
+            "showWhen": "row.canReplySheet == true",
+            "label": { "en": "Reply sheet", "fa": "برگه‌ی پاسخ" }
+          },
+          {
+            "key": "comment-sheet-file",
+            "url": "/Files/Download/{raw.commentSheetFile}",
+            "icon": "bi-file-earmark-text",
+            "showWhen": "row.canCommentSheet == false",
+            "label": { "en": "Comment sheet file", "fa": "فایل برگه‌ی نظر" }
+          },
+          {
+            "key": "reply-sheet-file",
+            "url": "/Files/Download/{raw.replySheetFile}",
+            "icon": "bi-file-earmark-check",
+            "showWhen": "row.canReplySheet == false",
+            "label": { "en": "Reply sheet file", "fa": "فایل برگه‌ی پاسخ" }
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "submissions", "title": null },
+        "rows": {
+          "permission": "VDR.View",
+          "fields": [
+            "id",
+            "vdr-item",
+            "revision-no",
+            "vendor-transmittal-no",
+            "client-transmittal-no",
+            "client-transmittal",
+            "vendor-issued-date",
+            "purpose-code",
+            "comment-sheet-no",
+            "comment-date",
+            "review-category",
+            "reply-sheet-date",
+            "comment-sheet-file",
+            "reply-sheet-file",
+            "ftp-uploaded-date"
+          ],
+          "where": { "vdr-item": "param:id" },
+          "sort": ["revision-no"],
+          "computed": [
+            { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])" },
+            { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
+            {
+              "name": "dueKind",
+              "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
+            },
+            { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
+            {
+              "name": "dueLabel",
+              "expression": "row.dueKind",
+              "texts": {
+                "contractor": { "fa": "مهلت کامنت پیمانکار", "en": "Contractor comment due" },
+                "return": { "fa": "مهلت بازگشت به فروشنده", "en": "Return to vendor due" },
+                "contractorLate": { "fa": "مهلت کامنت پیمانکار", "en": "Contractor comment due" },
+                "returnLate": { "fa": "مهلت بازگشت به فروشنده", "en": "Return to vendor due" }
+              }
+            },
+            {
+              "name": "due",
+              "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')"
+            },
+            { "name": "ftp", "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)" },
+            { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
+            { "name": "canCommentSheet", "expression": "row['comment-sheet-file'] == null" },
+            { "name": "canReplySheet", "expression": "row['reply-sheet-file'] == null" }
+          ],
+          "as": {
+            "revision": "revision-no",
+            "vendorTransmittal": "vendor-transmittal-no",
+            "clientTransmittal": "client-transmittal-no",
+            "vendorIssued": "vendor-issued-date",
+            "purpose": "purpose-code",
+            "commentSheetNo": "comment-sheet-no",
+            "commentDate": "comment-date",
+            "category": "review-category",
+            "commentSheetFile": "comment-sheet-file",
+            "replySheetFile": "reply-sheet-file",
+            "clientTransmittalId": "client-transmittal"
+          }
+        }
+      },
+      "vdr-files": {
+        "title": { "fa": "فایل‌های مدرک", "en": "Files of the document" },
+        "table": "def:related-table",
+        "columns": [{ "key": "fileName", "width": 300, "header": { "en": "File Name", "fa": "نام فایل" } }, { "key": "revision", "width": 70 }, { "key": "kind", "width": 150 }],
+        "buttons": [
+          {
+            "key": "preview",
+            "url": "/Files/Preview/{raw.value}",
+            "icon": "bi-eye",
+            "showWhen": "row.canPreview == true",
+            "label": { "en": "Preview", "fa": "پیش‌نمایش" }
+          },
+          { "key": "download", "url": "/Files/Download/{raw.value}", "icon": "bi-download", "label": { "en": "Download", "fa": "دانلود" } }
+        ],
+        "buttonsWidth": 110,
+        "args": { "idField": "value", "id": "files", "title": null },
+        "rows": {
+          "description": {
+            "fa": "فایل اصلی، برگه نظر و برگه پاسخ هر ارسال، یک ردیف برای هر فایل، از جدیدترین ویرایش.",
+            "en": "The main file, comment sheet and reply sheet of each submission, one row per file, newest revision first."
+          },
+          "permission": "VDR.View",
+          "fields": ["revision-no", "main-file", "comment-sheet-file", "reply-sheet-file"],
+          "where": { "vdr-item": "param:id" },
+          "sort": ["-revision-no"],
+          "lookups": { "mainName": "main-file.FileName", "commentName": "comment-sheet-file.FileName", "replyName": "reply-sheet-file.FileName" },
+          "computed": [
+            { "name": "kindMain", "expression": "'x'", "texts": { "x": { "fa": "فایل اصلی", "en": "Main file" } } },
+            { "name": "kindComment", "expression": "'x'", "texts": { "x": { "fa": "برگه نظر", "en": "Comment sheet" } } },
+            { "name": "kindReply", "expression": "'x'", "texts": { "x": { "fa": "برگه پاسخ", "en": "Reply sheet" } } },
+            { "name": "previewMain", "expression": "row.mainName != null && matches(lower(row.mainName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" },
+            { "name": "previewComment", "expression": "row.commentName != null && matches(lower(row.commentName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" },
+            { "name": "previewReply", "expression": "row.replyName != null && matches(lower(row.replyName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" }
+          ],
+          "rowsFrom": {
+            "columns": ["main-file", "comment-sheet-file", "reply-sheet-file"],
+            "name": "column",
+            "value": "value",
+            "skipEmpty": true,
+            "with": {
+              "fileName": ["mainName", "commentName", "replyName"],
+              "kind": ["kindMain", "kindComment", "kindReply"],
+              "canPreview": ["previewMain", "previewComment", "previewReply"]
+            }
+          },
+          "as": { "revision": "revision-no" }
+        }
+      }
     },
     "form": {
       "vdr-comment-sheet": {
@@ -397,101 +583,6 @@
       }
     },
     "sources": {
-      "vdr-submissions": {
-        "title": { "fa": "ارسال‌های مدرک", "en": "Submissions of the document" },
-        "permission": "VDR.View",
-        "fields": [
-          "id",
-          "vdr-item",
-          "revision-no",
-          "vendor-transmittal-no",
-          "client-transmittal-no",
-          "client-transmittal",
-          "vendor-issued-date",
-          "purpose-code",
-          "comment-sheet-no",
-          "comment-date",
-          "review-category",
-          "reply-sheet-date",
-          "comment-sheet-file",
-          "reply-sheet-file",
-          "ftp-uploaded-date"
-        ],
-        "where": { "vdr-item": "param:id" },
-        "sort": ["revision-no"],
-        "computed": [
-          { "name": "contractorDue", "expression": "addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])" },
-          { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
-          {
-            "name": "dueKind",
-            "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
-          },
-          { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
-          {
-            "name": "dueLabel",
-            "expression": "row.dueKind",
-            "texts": {
-              "contractor": { "fa": "مهلت کامنت پیمانکار", "en": "Contractor comment due" },
-              "return": { "fa": "مهلت بازگشت به فروشنده", "en": "Return to vendor due" },
-              "contractorLate": { "fa": "مهلت کامنت پیمانکار", "en": "Contractor comment due" },
-              "returnLate": { "fa": "مهلت بازگشت به فروشنده", "en": "Return to vendor due" }
-            }
-          },
-          {
-            "name": "due",
-            "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')"
-          },
-          { "name": "ftp", "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)" },
-          { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
-          { "name": "canCommentSheet", "expression": "row['comment-sheet-file'] == null" },
-          { "name": "canReplySheet", "expression": "row['reply-sheet-file'] == null" }
-        ],
-        "as": {
-          "revision": "revision-no",
-          "vendorTransmittal": "vendor-transmittal-no",
-          "clientTransmittal": "client-transmittal-no",
-          "vendorIssued": "vendor-issued-date",
-          "purpose": "purpose-code",
-          "commentSheetNo": "comment-sheet-no",
-          "commentDate": "comment-date",
-          "category": "review-category",
-          "commentSheetFile": "comment-sheet-file",
-          "replySheetFile": "reply-sheet-file",
-          "clientTransmittalId": "client-transmittal"
-        }
-      },
-      "vdr-files": {
-        "title": { "fa": "فایل‌های مدرک", "en": "Files of the document" },
-        "description": {
-          "fa": "فایل اصلی، برگه نظر و برگه پاسخ هر ارسال، یک ردیف برای هر فایل، از جدیدترین ویرایش.",
-          "en": "The main file, comment sheet and reply sheet of each submission, one row per file, newest revision first."
-        },
-        "permission": "VDR.View",
-        "fields": ["revision-no", "main-file", "comment-sheet-file", "reply-sheet-file"],
-        "where": { "vdr-item": "param:id" },
-        "sort": ["-revision-no"],
-        "lookups": { "mainName": "main-file.FileName", "commentName": "comment-sheet-file.FileName", "replyName": "reply-sheet-file.FileName" },
-        "computed": [
-          { "name": "kindMain", "expression": "'x'", "texts": { "x": { "fa": "فایل اصلی", "en": "Main file" } } },
-          { "name": "kindComment", "expression": "'x'", "texts": { "x": { "fa": "برگه نظر", "en": "Comment sheet" } } },
-          { "name": "kindReply", "expression": "'x'", "texts": { "x": { "fa": "برگه پاسخ", "en": "Reply sheet" } } },
-          { "name": "previewMain", "expression": "row.mainName != null && matches(lower(row.mainName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" },
-          { "name": "previewComment", "expression": "row.commentName != null && matches(lower(row.commentName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" },
-          { "name": "previewReply", "expression": "row.replyName != null && matches(lower(row.replyName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')" }
-        ],
-        "rowsFrom": {
-          "columns": ["main-file", "comment-sheet-file", "reply-sheet-file"],
-          "name": "column",
-          "value": "value",
-          "skipEmpty": true,
-          "with": {
-            "fileName": ["mainName", "commentName", "replyName"],
-            "kind": ["kindMain", "kindComment", "kindReply"],
-            "canPreview": ["previewMain", "previewComment", "previewReply"]
-          }
-        },
-        "as": { "revision": "revision-no" }
-      },
       "vdr-preview": {
         "title": { "fa": "فایل نمایشگر مدرک", "en": "Document viewer file" },
         "description": { "fa": "فایل اصلی آخرین ارسالی که فایل دارد.", "en": "The main file of the latest submission that has one." },

@@ -43,6 +43,22 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
       "gates": { "create": { "permission": "CriticalityAssessment.Edit" } }
+    },
+    "list": {
+      "criticality-assessment-evidence": {
+        "title": { "en": "Evidence", "fa": "شواهد" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "sourceTypeText", "header": { "en": "Source type", "fa": "نوع منبع" }, "width": null },
+          { "key": "sourceIdentifier", "header": { "en": "Identifier", "fa": "شناسه" } },
+          "reference",
+          { "key": "description", "width": 320 },
+          { "key": "createdBy", "header": { "en": "By", "fa": "توسط" }, "width": null },
+          { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 120, "type": "date" }
+        ],
+        "width": 160,
+        "args": { "idField": "criticalityAssessmentEvidenceId", "id": "evidence" }
+      }
     }
   }
 }

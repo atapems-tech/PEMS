@@ -49,10 +49,10 @@ public sealed class LetterTemplateShippedTests
     {
         var computed = ShippedDefinitions.Payload("data-source", "letter-template-preview")["parameters"]!["computed"]!.AsArray();
         string? Shown(string name, Dictionary<string, object?> row) => ExpressionCompiler.Compile((string)computed.Single(c => (string?)c!["name"] == name)!["expression"]!, ["row", "user"])
-            .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, new DateTime(2026, 12, 24))) as string;
-        var row = new Dictionary<string, object?> { ["subject"] = "Re {{ParentSubject}} - {{Bogus}} - {{LetterType}}", ["body"] = "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>", ["letter-type"] = null };
-        Assert.Equal("Re Sample subject - {{Bogus}} - Outgoing", Shown("subjectText", row));
-        Assert.Equal("<p>Sample User / Sample Company / LTR-0001</p>", Shown("bodyText", row));
+            .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row, ["user"] = new Dictionary<string, object?> { ["name"] = "sara" } }, new DateTime(2026, 12, 24))) as string;
+        var row = new Dictionary<string, object?> { ["subject"] = "Re {{ParentSubject}} - {{Bogus}} - {{LetterType}}", ["body"] = "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>", ["letter-type"] = null, ["name"] = "Reminder" };
+        Assert.Equal("Re Reminder - {{Bogus}} - Outgoing", Shown("subjectText", row));
+        Assert.Equal("<p>sara / CO-0001 / LTR-0001</p>", Shown("bodyText", row));
     }
 
     [Fact]

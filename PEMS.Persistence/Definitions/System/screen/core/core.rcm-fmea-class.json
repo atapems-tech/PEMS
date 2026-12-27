@@ -4,12 +4,10 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
-  "description": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
   "payload": {
     "screen": { "module": "core", "slug": "rcm-fmea-class" },
     "pages": {
       "rcm-fmea-class": {
-        "title": { "en": "RCM / FMEA of an equipment class", "fa": "RCM / FMEA یک کلاس تجهیز" },
         "parts": {
           "content": [
             {
@@ -53,27 +51,8 @@
               },
               "tab": { "key": "functional", "label": { "en": "Functional requirements", "fa": "الزامات کارکردی" }, "icon": "bi-bullseye" }
             },
-            {
-              "id": "fr",
-              "table": "/d/rcm-fmea-functional-requirements?f.id={{params.id|url}}",
-              "tab": { "key": "functional" },
-              "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
-              "idField": "functionalRequirementId",
-              "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }]
-            },
-            {
-              "id": "ff",
-              "table": "/d/rcm-fmea-functional-failures?f.id={{params.id|url}}",
-              "tab": { "key": "functional" },
-              "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
-              "idField": "functionalFailureId",
-              "columns": [
-                { "key": "requirementCode", "header": { "en": "Requirement", "fa": "الزام" }, "width": 130 },
-                { "key": "code", "width": 110 },
-                { "key": "title", "width": 240 },
-                { "key": "failureDefinition", "header": { "en": "Failure definition", "fa": "تعریف خرابی" }, "width": 320 }
-              ]
-            },
+            { "id": "fr", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-requirements", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "ff", "tab": { "key": "functional" }, "component": "def:rcm-fmea-functional-failures", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "fmea-actions",
               "component": "content-blocks",
@@ -90,42 +69,44 @@
               "id": "fmea",
               "table": "/d/rcm-fmea-analyses?f.id={{params.id|url}}",
               "tab": { "key": "fmea" },
-              "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
               "idField": "fmeaAnalysisId",
+              "title": { "en": "FMEA analyses", "fa": "تحلیل‌های FMEA" },
               "columns": [
                 { "key": "title", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 240 },
                 { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                 { "field": "statusText", "width": 120 },
                 { "key": "preparedBy", "width": 130 },
                 { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
-                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
-              ],
-              "buttons": [
+                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                 {
-                  "key": "submit",
-                  "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
-                  "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                  "showWhen": "row.status == 'DRAFT'"
-                },
-                { "key": "approve", "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
-                {
-                  "key": "reject",
-                  "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
-                  "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
-                  "showWhen": "row.status == 'UNDER_REVIEW'"
+                  "width": 240,
+                  "actions": [
+                    {
+                      "key": "submit",
+                      "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                      "url": "/f/rcm-fmea-submit?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                      "showWhen": "row.status == 'DRAFT'"
+                    },
+                    { "key": "approve", "url": "/f/rcm-fmea-approve?fmeaAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
+                    {
+                      "key": "reject",
+                      "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                      "url": "/f/rcm-fmea-reject?fmeaAnalysisId={id}&equipmentClassId={{params.id}}",
+                      "showWhen": "row.status == 'UNDER_REVIEW'"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 240
+              ]
             },
             {
               "id": "items",
               "table": "/d/rcm-fmea-items?f.id={{params.id|url}}",
               "tab": { "key": "fmea" },
-              "title": { "en": "FMEA items", "fa": "موارد FMEA" },
               "idField": "fmeaItemId",
+              "title": { "en": "FMEA items", "fa": "موارد FMEA" },
               "columns": [
                 { "key": "analysisTitle", "header": { "en": "FMEA", "fa": "FMEA" }, "width": 180 },
-                { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                { "field": "failureModeName", "width": 200 },
                 { "key": "failureCauseName", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
                 { "key": "failureEffectName", "header": { "en": "Effect", "fa": "اثر" }, "width": 150 },
                 { "key": "failureConsequenceName", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 150 },
@@ -155,58 +136,62 @@
               "id": "rcm",
               "table": "/d/rcm-fmea-rcm-analyses?f.id={{params.id|url}}",
               "tab": { "key": "rcm" },
-              "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
               "idField": "rcmAnalysisId",
+              "title": { "en": "RCM analyses", "fa": "تحلیل‌های RCM" },
               "columns": [
                 { "key": "rcmAnalysisId", "header": { "en": "RCM", "fa": "RCM" }, "width": 80, "type": "number" },
                 { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70, "type": "number" },
                 { "field": "statusText", "width": 120 },
                 { "key": "preparedBy", "width": 130 },
                 { "key": "approvedBy", "header": { "en": "Approved by", "fa": "تاییدکننده" }, "width": 130 },
-                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" }
-              ],
-              "buttons": [
+                { "key": "approvedAt", "header": { "en": "Approved", "fa": "تایید" }, "width": 120, "type": "date" },
                 {
-                  "key": "submit",
-                  "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
-                  "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                  "showWhen": "row.status == 'DRAFT'"
-                },
-                { "key": "approve", "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
-                {
-                  "key": "reject",
-                  "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
-                  "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
-                  "showWhen": "row.status == 'UNDER_REVIEW'"
+                  "width": 240,
+                  "actions": [
+                    {
+                      "key": "submit",
+                      "label": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+                      "url": "/f/rcm-submit?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                      "showWhen": "row.status == 'DRAFT'"
+                    },
+                    { "key": "approve", "url": "/f/rcm-approve?rcmAnalysisId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'UNDER_REVIEW'" },
+                    {
+                      "key": "reject",
+                      "label": { "en": "Reject to draft", "fa": "رد به پیش‌نویس" },
+                      "url": "/f/rcm-reject?rcmAnalysisId={id}&equipmentClassId={{params.id}}",
+                      "showWhen": "row.status == 'UNDER_REVIEW'"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 240
+              ]
             },
             {
               "id": "decisions",
               "table": "/d/rcm-fmea-decisions?f.id={{params.id|url}}",
               "tab": { "key": "rcm" },
-              "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
               "idField": "rcmDecisionId",
+              "title": { "en": "RCM decisions", "fa": "تصمیم‌های RCM" },
               "columns": [
                 { "key": "rcmRevision", "header": { "en": "RCM rev", "fa": "ویرایش RCM" }, "width": 90, "type": "number" },
-                { "key": "failureModeName", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 200 },
+                { "field": "failureModeName", "width": 200 },
                 { "key": "decisionTypeText", "header": { "en": "Decision", "fa": "تصمیم" }, "width": 170 },
                 { "key": "strategyTypeName", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 150 },
                 { "key": "pmTemplateName", "header": { "en": "PM template", "fa": "الگوی PM" }, "width": 150 },
                 { "key": "consequenceText", "header": { "en": "Consequence", "fa": "پیامد" }, "width": 120 },
-                { "field": "statusText", "width": 110 }
-              ],
-              "buttons": [
-                { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
+                { "field": "statusText", "width": 110 },
                 {
-                  "key": "apply",
-                  "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
-                  "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
-                  "showWhen": "row.status == 'APPROVED'"
+                  "width": 220,
+                  "actions": [
+                    { "key": "approve", "url": "/f/rcm-decision-approve?rcmDecisionId={id}&equipmentClassId={{params.id}}", "showWhen": "row.status == 'DRAFT'" },
+                    {
+                      "key": "apply",
+                      "label": { "en": "Apply to equipment", "fa": "اعمال روی تجهیز" },
+                      "url": "/f/rcm-decision-apply?rcmDecisionId={id}&equipmentClassId={{params.id}}",
+                      "showWhen": "row.status == 'APPROVED'"
+                    }
+                  ]
                 }
-              ],
-              "buttonsWidth": 220
+              ]
             }
           ]
         },
@@ -214,130 +199,9 @@
         "permission": "RCMFMEA.View"
       }
     },
-    "forms": {
-      "rcm-functional-failure-create": {
-        "openIn": "dialog",
-        "title": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" },
-        "save": {
-          "title": { "en": "Create functional failure", "fa": "ایجاد شکست عملکردی" },
-          "success": { "en": "Functional failure created.", "fa": "Functional Failure ساخته شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "handler": "record.create",
-          "recordType": "reliability.functional-failure",
-          "gate": "create",
-          "map": { "functionalRequirementId": "functional-requirement", "code": "code", "title": "title", "failureDefinition": "failure-definition" },
-          "required": ["functional-requirement", "code", "title"]
-        },
-        "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
-          {
-            "name": "functionalRequirementId",
-            "kind": "select",
-            "label": { "en": "Functional requirement", "fa": "کارکرد الزامی" },
-            "required": true,
-            "optionsFrom": "rcm-functional-requirement-options",
-            "optionsArgs": { "equipmentClassId": "equipmentClassId" }
-          },
-          { "name": "code", "required": true, "maxLength": 50 },
-          { "name": "title", "required": true, "maxLength": 200 },
-          { "name": "failureDefinition", "kind": "textArea", "label": { "en": "Failure definition", "fa": "تعریف خرابی" }, "maxLength": 2000 }
-        ]
-      },
-      "rcm-functional-requirement-create": {
-        "openIn": "dialog",
-        "title": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" },
-        "save": {
-          "title": { "en": "Create functional requirement", "fa": "ایجاد نیازمندی عملکردی" },
-          "success": { "en": "Functional requirement created.", "fa": "Functional Requirement ساخته شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "handler": "record.create",
-          "recordType": "reliability.functional-requirement",
-          "gate": "create",
-          "map": { "code": "code", "title": "title", "equipmentClassId": "equipment-class", "description": "description", "requiredFunction": "required-function" },
-          "required": ["equipment-class", "code", "title"],
-          "unique": [
-            {
-              "fields": ["equipment-class", "code"],
-              "message": {
-                "en": "A functional requirement with this code already exists on this class.",
-                "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
-              }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
-          { "name": "code", "required": true, "maxLength": 50 },
-          { "name": "title", "required": true, "maxLength": 200 },
-          { "name": "requiredFunction", "label": { "en": "Required function", "fa": "کارکرد الزامی" }, "maxLength": 500 },
-          { "name": "description", "kind": "textArea", "maxLength": 2000 }
-        ]
-      }
-    },
     "sources": {
-      "rcm-equipment-options": {
-        "title": { "en": "rcm-equipment-options", "fa": "rcm-equipment-options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "assets.equipment",
-        "byGrant": true,
-        "label": "{tag-number} - {name}",
-        "order": "tag-number",
-        "where": { "equipment-class": "param:equipmentClassId" }
-      },
-      "rcm-failure-mode-options": {
-        "title": { "en": "rcm-failure-mode-options", "fa": "rcm-failure-mode-options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.failure-mode",
-        "label": "name",
-        "where": { "equipment-class": "param:equipmentClassId" }
-      },
-      "rcm-fmea-functional-failures": {
-        "title": { "en": "rcm-fmea-functional-failures", "fa": "rcm-fmea-functional-failures" },
-        "recordType": "reliability.functional-failure",
-        "fields": ["functional-requirement", "code", "title", "failure-definition"],
-        "as": { "functionalRequirementId": "functional-requirement", "failureDefinition": "failure-definition", "functionalFailureId": "id" },
-        "sort": ["title"],
-        "where": { "is-active": true, "functional-requirement.equipment-class": "param:id" },
-        "lookups": { "requirementCode": "functional-requirement.code" }
-      },
-      "rcm-fmea-functional-requirements": {
-        "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
-        "recordType": "reliability.functional-requirement",
-        "fields": ["code", "title"],
-        "as": { "functionalRequirementId": "id" },
-        "sort": ["code"],
-        "where": { "is-active": true, "equipment-class": "param:id" },
-        "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }]
-      },
-      "rcm-functional-failure-options": {
-        "title": { "en": "rcm-functional-failure-options", "fa": "rcm-functional-failure-options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "reliability.functional-failure",
-        "label": "title",
-        "where": { "functional-requirement.equipment-class": "param:equipmentClassId" }
-      },
-      "rcm-functional-requirement-options": {
-        "title": { "en": "rcm-functional-requirement-options", "fa": "rcm-functional-requirement-options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "reliability.functional-requirement",
-        "label": "{code} - {title}",
-        "order": "code",
-        "where": { "equipment-class": "param:equipmentClassId" }
-      },
-      "rcm-pm-template-options": {
-        "title": { "en": "rcm-pm-template-options", "fa": "rcm-pm-template-options" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.pm-template",
-        "label": "name",
-        "where": { "equipment-class": "param:equipmentClassId" }
-      },
       "rcm-strategy-type-options": {
-        "title": { "en": "rcm-strategy-type-options", "fa": "rcm-strategy-type-options" },
+        "title": { "en": "RCM strategy type choices", "fa": "گزینه‌های نوع راهبرد" },
         "kind": "provider",
         "provider": "record-options",
         "recordType": "maintenance.strategy-type",

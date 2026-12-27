@@ -41,7 +41,7 @@
         "slug": "meals-total",
         "type": "number",
         "title": { "fa": "جمع وعده‌ها", "en": "Meals in total" },
-        "formula": "coalesce(values['site-breakfast'], 0) + coalesce(values['site-lunch'], 0) + coalesce(values['site-dinner'], 0) + coalesce(values['site-night'], 0) + coalesce(values['acc-breakfast'], 0) + coalesce(values['acc-lunch'], 0) + coalesce(values['acc-dinner'], 0)"
+        "formula": "sum([values['site-breakfast'], values['site-lunch'], values['site-dinner'], values['site-night'], values['acc-breakfast'], values['acc-lunch'], values['acc-dinner']])"
       },
       { "slug": "note", "maxLength": 400 }
     ],

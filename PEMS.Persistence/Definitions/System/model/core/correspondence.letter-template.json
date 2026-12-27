@@ -21,12 +21,12 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
-      { "slug": "letter-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
-      { "slug": "subject", "type": "text", "title": { "fa": "موضوع", "en": "Subject" }, "required": true, "maxLength": 300, "normalize": ["trim"] },
-      { "slug": "body", "type": "text", "title": { "fa": "متن", "en": "Body" }, "multiline": true, "sanitize": "rich-text" },
-      { "slug": "priority", "type": "text", "required": true, "maxLength": 20 },
-      { "slug": "confidentiality", "type": "text", "title": { "fa": "محرمانگی", "en": "Confidentiality" }, "required": true, "maxLength": 30 }
+      { "slug": "name", "title": { "fa": "نام قالب", "en": "Template name" }, "required": true, "maxLength": 150, "normalize": ["trim"] },
+      { "slug": "letter-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 20, "normalize": ["trim", "emptyNull"] },
+      { "slug": "subject", "required": true, "maxLength": 300, "normalize": ["trim"] },
+      { "slug": "body", "multiline": true, "sanitize": "rich-text" },
+      { "slug": "priority", "required": true, "maxLength": 20 },
+      { "slug": "confidentiality", "required": true, "maxLength": 30 }
     ],
     "rules": {
       "validation": [
@@ -77,6 +77,49 @@
         "description": { "en": "The templates that pre-fill a letter (page definition)", "fa": "قالب‌هایی که نامه را پیش‌پر می‌کنند (تعریف صفحه)" },
         "layout": "detail-page",
         "permission": "Correspondence.Approve",
+        "columns": [
+          { "key": "name", "header": { "en": "Template", "fa": "قالب" }, "width": 220 },
+          { "key": "letterTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
+          { "key": "subject", "width": 300 },
+          {
+            "key": "priorityText",
+            "header": { "en": "Priority", "fa": "اولویت" },
+            "type": "badge",
+            "toneField": "priority",
+            "tones": { "Urgent": "danger", "High": "warning", "Normal": "neutral", "Low": "neutral" }
+          },
+          { "key": "confidentialityLevelText", "header": { "en": "Confidentiality", "fa": "محرمانگی" }, "width": 150 },
+          {
+            "key": "isActive",
+            "header": { "en": "Status", "fa": "وضعیت" },
+            "type": "badge",
+            "tones": { "true": "success", "false": "neutral" },
+            "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+          }
+        ],
+        "width": 100,
+        "buttons": [
+          { "key": "use", "label": { "en": "Use in a letter", "fa": "استفاده در نامه" }, "url": "/f/letter-compose?templateId={id}", "showWhen": "row.isActive == true" },
+          { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}" },
+          { "key": "edit", "url": "/f/letter-template/{id}" },
+          {
+            "key": "activate",
+            "label": { "en": "Activate", "fa": "فعال‌سازی" },
+            "url": "/a/letter-template-activate",
+            "showWhen": "row.isActive == false",
+            "method": "post"
+          },
+          {
+            "key": "deactivate",
+            "url": "/a/letter-template-deactivate",
+            "tone": "danger",
+            "showWhen": "row.isActive == true",
+            "confirm": { "en": "Deactivate this template?", "fa": "این قالب غیرفعال شود؟" },
+            "method": "post"
+          }
+        ],
+        "buttonsWidth": 320,
+        "args": { "idField": "letterTemplateId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] } },
         "parts": {
           "content": [
             {
@@ -86,69 +129,22 @@
                 { "href": "/p/letters", "text": { "en": "Correspondence", "fa": "مکاتبات" } }
               ]
             },
-            {
-              "id": "templates",
-              "grid": "/d/letter-templates",
-              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25, "height": 520, "density": null },
-              "idField": "letterTemplateId",
-              "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg", "bi-envelope"] },
-              "columns": [
-                { "key": "name", "header": { "en": "Template", "fa": "قالب" }, "width": 220 },
-                { "key": "letterTypeText", "header": { "en": "Type", "fa": "نوع" }, "width": 110 },
-                { "field": "subject", "width": 300 },
-                {
-                  "field": "priorityText",
-                  "width": 100,
-                  "type": "badge",
-                  "toneField": "priority",
-                  "tones": { "Urgent": "danger", "High": "warning", "Normal": "neutral", "Low": "neutral" }
-                },
-                { "key": "confidentialityLevelText", "header": { "en": "Confidentiality", "fa": "محرمانگی" }, "width": 150 },
-                {
-                  "key": "isActive",
-                  "header": { "en": "Status", "fa": "وضعیت" },
-                  "width": 100,
-                  "type": "badge",
-                  "tones": { "true": "success", "false": "neutral" },
-                  "labels": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
-                }
-              ],
-              "buttons": [
-                {
-                  "key": "use",
-                  "label": { "en": "Use in a letter", "fa": "استفاده در نامه" },
-                  "url": "/f/letter-compose?templateId={id}",
-                  "showWhen": "row.isActive == true"
-                },
-                { "key": "preview", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "url": "/p/letter-template-preview?id={id}" },
-                { "key": "edit", "url": "/f/letter-template/{id}" },
-                { "key": "activate", "label": { "en": "Activate", "fa": "فعال‌سازی" }, "url": "/a/letter-template-activate", "showWhen": "row.isActive == false" },
-                {
-                  "key": "deactivate",
-                  "url": "/a/letter-template-deactivate",
-                  "tone": "danger",
-                  "showWhen": "row.isActive == true",
-                  "confirm": { "en": "Deactivate this template?", "fa": "این قالب غیرفعال شود؟" }
-                }
-              ],
-              "buttonsWidth": 320
-            }
+            { "id": "templates", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25, "height": 520 } }
           ]
         },
-        "reads": {
-          "letter-templates": {
-            "title": { "fa": "قالب‌های نامه", "en": "Letter templates" },
-            "permission": "Correspondence.Approve",
-            "fields": ["id", "name", "letter-type", "subject", "priority", "confidentiality", "is-active"],
-            "search": ["name", "subject"],
-            "sort": ["name"],
-            "as": { "letterTemplateId": "id", "letterType": "letter-type", "confidentialityLevel": "confidentiality", "isActive": "is-active" },
-            "computed": [
-              { "name": "letterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" },
-              { "name": "confidentialityLevelText", "expression": "row.confidentiality", "texts": "correspondence.letter.confidentiality" }
-            ]
-          }
+        "rows": {
+          "key": "letter-templates",
+          "title": { "fa": "قالب‌های نامه", "en": "Letter templates" },
+          "permission": "Correspondence.Approve",
+          "fields": ["id", "name", "letter-type", "subject", "priority", "confidentiality", "is-active"],
+          "search": ["name", "subject"],
+          "sort": ["name"],
+          "as": { "letterTemplateId": "id", "letterType": "letter-type", "confidentialityLevel": "confidentiality", "isActive": "is-active" },
+          "computed": [
+            { "name": "letterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
+            { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" },
+            { "name": "confidentialityLevelText", "expression": "row.confidentiality", "texts": "correspondence.letter.confidentiality" }
+          ]
         },
         "actions": {
           "letter-template-activate": {
@@ -263,8 +259,8 @@
                 "type",
                 "priority",
                 "confidentiality",
-                { "key": "subjectText", "label": { "en": "Subject", "fa": "موضوع" }, "wide": true },
-                { "key": "bodyText", "label": { "en": "Body", "fa": "متن" }, "type": "html", "wide": true }
+                { "key": "subjectText", "wide": true },
+                { "key": "bodyText", "type": "html", "wide": true }
               ]
             },
             { "id": "edit", "blocks": [{ "href": "/f/letter-template/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } }] }
@@ -278,11 +274,11 @@
             "computed": [
               {
                 "name": "subjectText",
-                "expression": "fillTokens(row.subject, 'Date', today(), 'UserName', 'Sample User', 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', 'Sample subject', 'ParentDate', today(), 'Counterparty', 'Sample Company', 'ParentProject', 'Sample Project')"
+                "expression": "fillTokens(row.subject, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               },
               {
                 "name": "bodyText",
-                "expression": "fillTokensHtml(row.body, 'Date', today(), 'UserName', 'Sample User', 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', 'Sample subject', 'ParentDate', today(), 'Counterparty', 'Sample Company', 'ParentProject', 'Sample Project')"
+                "expression": "fillTokensHtml(row.body, 'Date', today(), 'UserName', user.name, 'LetterType', if(isEmpty(row['letter-type']), 'Outgoing', row['letter-type']), 'ParentNumber', 'LTR-0001', 'ParentSubject', row.name, 'ParentDate', today(), 'Counterparty', 'CO-0001', 'ParentProject', 'PRJ-0001')"
               }
             ],
             "as": { "type": "letter-type" }

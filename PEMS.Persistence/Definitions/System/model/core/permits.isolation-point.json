@@ -110,6 +110,108 @@
         "cancel": { "permission": "LOTO.Cancel" }
       }
     },
+    "list": {
+      "permit-isolation": {
+        "title": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "energyTypeText", "header": { "en": "Energy", "fa": "انرژی" }, "width": 120, "sortable": false, "filterable": false },
+          { "key": "location", "width": 200, "sortable": false, "filterable": false, "header": null },
+          { "key": "requiredState", "header": { "en": "Required state", "fa": "وضعیت لازم" }, "width": 160, "sortable": false, "filterable": false },
+          { "key": "method", "sortable": false, "filterable": false, "header": null, "width": null },
+          { "key": "lockNumber", "header": { "en": "Lock", "fa": "قفل" }, "width": 90, "sortable": false, "filterable": false },
+          { "key": "tagNumber", "width": 90, "sortable": false, "filterable": false, "header": null },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110, "sortable": false, "filterable": false },
+          { "key": "isolatedBy", "header": { "en": "Isolated by", "fa": "ایزوله‌کننده" }, "sortable": false, "filterable": false },
+          { "key": "verifiedBy", "header": { "en": "Verified by", "fa": "تأییدکننده" }, "sortable": false, "filterable": false }
+        ],
+        "width": 150,
+        "buttons": [
+          {
+            "key": "isolate",
+            "label": { "en": "Isolate", "fa": "ایزوله" },
+            "url": "/f/isolation-mark-isolated?id={id}&permitId={{params.id}}",
+            "showWhen": "row.status == 'Requested'"
+          },
+          {
+            "key": "cancel",
+            "label": { "en": "Cancel the point", "fa": "لغو نقطه" },
+            "url": "/f/isolation-cancel?id={id}&permitId={{params.id}}",
+            "showWhen": "row.status == 'Requested'"
+          },
+          {
+            "key": "verify",
+            "label": { "en": "Verify", "fa": "تأیید" },
+            "url": "/f/isolation-verify?id={id}&permitId={{params.id}}",
+            "showWhen": "row.status == 'Isolated'"
+          },
+          {
+            "key": "deisolate",
+            "label": { "en": "De-isolate", "fa": "برداشتن" },
+            "url": "/f/isolation-deisolate?id={id}&permitId={{params.id}}",
+            "showWhen": "row.status == 'Verified'"
+          }
+        ],
+        "buttonsWidth": 360,
+        "args": { "id": "isolation" },
+        "rows": {
+          "permission": "Permit.View",
+          "fields": [
+            "id",
+            "energy-type",
+            "location",
+            "required-state",
+            "method",
+            "lock-number",
+            "tag-number",
+            "isolated-date",
+            "verified-date",
+            "permit",
+            { "name": "state", "hidden": true },
+            { "name": "equipment", "hidden": true },
+            { "name": "isolated-by", "hidden": true },
+            { "name": "verified-by", "hidden": true },
+            { "name": "created-at", "hidden": true }
+          ],
+          "where": { "permit": "param:id", "is-active": true },
+          "sort": ["created-at", "id"],
+          "lookups": [
+            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+            { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+            { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+          ],
+          "counts": [
+            {
+              "name": "openPermits",
+              "recordType": "permits.permit",
+              "parent": "id",
+              "on": "permit",
+              "measure": "count",
+              "where": { "state": { "notIn": ["closed", "cancelled", "rejected", "revoked"] } }
+            }
+          ],
+          "computed": [
+            { "name": "statusWord", "expression": "row.state", "texts": "permits.isolation-point.state.stored" },
+            { "name": "statusText", "expression": "row.state", "texts": "permits.isolation-point.state" },
+            { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
+            { "name": "permitOpen", "expression": "row.openPermits > 0" }
+          ],
+          "as": {
+            "permitId": "permit",
+            "energyType": "energy-type",
+            "requiredState": "required-state",
+            "lockNumber": "lock-number",
+            "tagNumber": "tag-number",
+            "status": "statusWord",
+            "equipment": "equipmentTag",
+            "isolatedBy": "isolatedByName",
+            "isolatedDate": "isolated-date",
+            "verifiedBy": "verifiedByName",
+            "verifiedDate": "verified-date"
+          }
+        }
+      }
+    },
     "form": {
       "isolation-cancel": {
         "title": { "en": "Cancel the isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
@@ -273,65 +375,6 @@
           { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
           { "name": "reason", "maxLength": 1000 }
         ]
-      }
-    },
-    "sources": {
-      "permit-isolation": {
-        "title": { "fa": "نقاط ایزوله‌سازی مجوز", "en": "Isolation points of a permit" },
-        "permission": "Permit.View",
-        "fields": [
-          "id",
-          "energy-type",
-          "location",
-          "required-state",
-          "method",
-          "lock-number",
-          "tag-number",
-          "isolated-date",
-          "verified-date",
-          "permit",
-          { "name": "state", "hidden": true },
-          { "name": "equipment", "hidden": true },
-          { "name": "isolated-by", "hidden": true },
-          { "name": "verified-by", "hidden": true },
-          { "name": "created-at", "hidden": true }
-        ],
-        "where": { "permit": "param:id", "is-active": true },
-        "sort": ["created-at", "id"],
-        "lookups": [
-          { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-          { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-          { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
-        ],
-        "counts": [
-          {
-            "name": "openPermits",
-            "recordType": "permits.permit",
-            "parent": "id",
-            "on": "permit",
-            "measure": "count",
-            "where": { "state": { "notIn": ["closed", "cancelled", "rejected", "revoked"] } }
-          }
-        ],
-        "computed": [
-          { "name": "statusWord", "expression": "row.state", "texts": "permits.isolation-point.state.stored" },
-          { "name": "statusText", "expression": "row.state", "texts": "permits.isolation-point.state" },
-          { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
-          { "name": "permitOpen", "expression": "row.openPermits > 0" }
-        ],
-        "as": {
-          "permitId": "permit",
-          "energyType": "energy-type",
-          "requiredState": "required-state",
-          "lockNumber": "lock-number",
-          "tagNumber": "tag-number",
-          "status": "statusWord",
-          "equipment": "equipmentTag",
-          "isolatedBy": "isolatedByName",
-          "isolatedDate": "isolated-date",
-          "verifiedBy": "verifiedByName",
-          "verifiedDate": "verified-date"
-        }
       }
     }
   }
