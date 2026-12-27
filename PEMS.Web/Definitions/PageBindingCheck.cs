@@ -68,8 +68,7 @@ internal static class PageBindingCheck
         if (!(ni["href"] is JsonValue nh && nh.GetValueKind() == JsonValueKind.String && ((string?)nh)!.StartsWith('/')
             && !((string?)nh)!.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
-        foreach (var extra in ni.Select(x => x.Key)
-            .Where(k => k is not ("source" or "labelField" or "href" or "countField" or "keyField" or "dotField" or "depthField" or "flagField" or "flagIcon"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a navItems binding.");
+        errors.ExpectOnly(ni, CatalogInputs.Of("binding.navItems"), at, "a property of a navItems binding");
     }
 
     /// <summary>The comments of a comments-thread (the conversation of a letter).</summary>
@@ -85,8 +84,7 @@ internal static class PageBindingCheck
         if (ti["href"] is { } th && !(th is JsonValue thv && thv.GetValueKind() == JsonValueKind.String && ((string?)thv)!.StartsWith('/')
             && !((string?)thv)!.StartsWith("//", StringComparison.Ordinal))) errors.Add(new(at + "/href", "invalid", "Def_Err_Binding",
             "href is a path of this site; {field} is replaced by the value of the row."));
-        foreach (var extra in ti.Select(x => x.Key)
-            .Where(k => k is not ("source" or "authorField" or "textField" or "whenField" or "statusField" or "toneField" or "href" or "actionLabel"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a threadItems binding.");
+        errors.ExpectOnly(ti, CatalogInputs.Of("binding.threadItems"), at, "a property of a threadItems binding");
     }
 
     /// <summary>The entries of a workflow-history timeline.</summary>
@@ -124,8 +122,7 @@ internal static class PageBindingCheck
         if (!(ea["map"] is JsonObject em && em.Count > 0 && em.All(x => x.Value is JsonValue xv && xv.GetValueKind() == JsonValueKind.String)))
             errors.Required(at + "/map", "map is an object: option name to row property or template.");
         if (ea["top"] is { } etop && WholeNumber(etop) is not (>= 1 and <= 200)) errors.Add(new(at + "/top", "invalid", "Def_Err_Type", "top is 1 to 200."));
-        foreach (var extra in ea.Select(x => x.Key).Where(k => k is not ("source" or "map" or "top" or "sort")))
-            errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of an each binding.");
+        errors.ExpectOnly(ea, CatalogInputs.Of("binding.each"), at, "a property of an each binding");
     }
 
     /// <summary>The labels and series of a chart; a gauge reads one number of the first row .</summary>
@@ -182,9 +179,7 @@ internal static class PageBindingCheck
             if (inputValue is JsonObject) DataSourceDefinitionKind.CheckLabel(inputValue, at + "/empty/" + inputName, errors);
             else if (inputValue is not JsonValue) errors.WrongType(at + "/empty/" + inputName, "An empty input is a fa/en text or a value.");
     }
-    foreach (var extra in rec.Select(x => x.Key)
-        .Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty" or RecordNumberText.Key))) errors.Unknown(at + "/"
-        + extra, $"'{extra}' is not a property of a record binding.");
+        errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 
     /// <summary><c>fill</c> names its source, and the list option its rows go into.</summary>
@@ -193,7 +188,6 @@ internal static class PageBindingCheck
         if (node is not JsonObject fill) { errors.WrongType(at, "fill is an object (source, into, top)."); return; }
         Source(fill["source"], at, errors);
         if (fill["into"] is { } into && string.IsNullOrWhiteSpace(Str(into))) errors.WrongType(at + "/into", "into names a list option of the component.");
-        foreach (var extra in fill.Select(x => x.Key).Where(k => k is not ("source" or "into" or "top")))
-            errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a fill binding.");
+        errors.ExpectOnly(fill, CatalogInputs.Of("binding.fill"), at, "a property of a fill binding");
     }
 }

@@ -94,7 +94,8 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             var matched = rows.Select(RecordDb.IdOf).ToHashSet();
             var meant = spec.Typed?.Meaning is { } meaning ? await MeantAsync(meaning, term) : [];
             if (meant.Where(id => !matched.Contains(id)).ToList() is { Count: > 0 } missing)
-                rows.AddRange(await Read(filter => filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", missing.Select(id => filter.Param(id)))})")));
+                rows.AddRange(await Read(filter
+                    => filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", missing.Select(id => filter.Param(id)))})")));
             if (spec.Typed is { Near: true } && matched.Count < FewRows && term.Length is >= 2 and <= 25)
             {
                 var known = rows.Select(RecordDb.IdOf).ToHashSet();

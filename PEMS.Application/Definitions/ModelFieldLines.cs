@@ -40,7 +40,8 @@ public sealed class ModelFieldLines
     public static JsonObject BackToList() => Text("بازگشت به فهرست", "Back to the list");
 
     /// <summary>The columns every table has that a page may show, by the name of a record type and of a model.</summary>
-    public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns = new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns =
+        new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
     {
         ["isActive"] = ("فعال", "Active", "bool"), ["is-active"] = ("فعال", "Active", "bool"),
         ["createdAt"] = ("تاریخ ثبت", "Created on", "datetime"), ["created-at"] = ("تاریخ ثبت", "Created on", "datetime"),

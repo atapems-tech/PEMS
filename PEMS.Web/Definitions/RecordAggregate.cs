@@ -253,7 +253,7 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
     }
 
     /// <summary>What the rows are grouped by: one or two fields, or the months of a date field.</summary>
-    private static void CheckGroups(JsonObject? parameters, List<string> groups, List<DefinitionFieldError> errors)
+    private static void CheckGroups(JsonObject? parameters, IReadOnlyList<string> groups, List<DefinitionFieldError> errors)
     {
         var groupNode = parameters?["groupBy"];
         var namesGroups = groups.Count <= 2 && groups.All(g => RecordSql.IsName(g)) && groups.Distinct(StringComparer.Ordinal).Count() == groups.Count;

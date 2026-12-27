@@ -133,7 +133,8 @@ public static partial class ModelAdoptions
             if (map["where"] is { } where && !AreFixed(where, 1, 3, 100))
                 errors.Required(at + "/where", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when "
                     + "the side table holds one row per record.",
-                    "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید."));
+                    "where یک تا سه مقدارِ ثابتِ متنی می‌دهد که همان یک ردیفِ جانبی را مشخص می‌کند؛ "
+                    + "اگر جدولِ جانبی برای هر رکورد یک ردیف دارد، آن را ننویسید."));
             // a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row,
             // {now} = the time of the write)
             var hasTable = map["table"] is not null;

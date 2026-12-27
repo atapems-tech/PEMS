@@ -102,7 +102,8 @@ public static partial class RecordReadColumns
         else if (c["expr"] is not null) errors.WrongType(at + "/expr", "Only a sum has expr.");
         else if (measure != "count" && !RecordSql.IsName(field)) errors.Required(at + "/field", $"A {measure} names the child's field (field).");
         if (measure == Running && Str(c["on"]) != parent)
-            errors.Required(at + "/on", "A running total is over the rows of the source itself: on and parent name the same field, whose value groups the rows.");
+            errors.Required(at + "/on", "A running total is over the rows of the source itself: "
+                + "on and parent name the same field, whose value groups the rows.");
         if (parent == Itself && c["on"] is null) errors.Required(at + "/on", "parent id is the row a field points to: on names that field.");
         if (c["distinct"] is { } distinct && (!IsYesNo(distinct) || measure != "count" || !RecordSql.IsName(field)))
             errors.WrongType(at + "/distinct", "distinct is true or false, on a count that names the child's field: the number of its different values.");

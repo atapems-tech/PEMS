@@ -17,7 +17,9 @@ from section_words import (
 )
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
 from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
-from section_sources import ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, SECTIONS, SOURCE, SOURCE_OWN, TEXTS, action, rows_key, source, step, written_sources   # noqa: F401
+from section_sources import (  # noqa: F401
+    ACTION, ACTION_OWN, BUTTONS_COLUMN, EXPORT, FIELD, Model, ON_ROWS, PAGES, SECTIONS, SOURCE, SOURCE_OWN, TEXTS,
+    action, rows_key, source, step, written_sources)
 
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
 MODES = ("create", "edit")

@@ -129,7 +129,8 @@ public static partial class RecordLookups
                 var namesTarget = Str(l["target"]) is { } target && RecordSql.IsTypeKey(target);
                 if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : !namesTarget)
                     errors.WrongType($"/lookups/{i}/target",
-                        "target is a model (module.model), with from: what the value of from is the id of; with field only next to path: the model of the tree.");
+                        "target is a model (module.model), with from: what the value of from is the id of; "
+                        + "with field only next to path: the model of the tree.");
                 if (l["labelAccess"] is { } access && Str(access) != GridAccess)
                     errors.WrongType($"/lookups/{i}/labelAccess",
                         "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");

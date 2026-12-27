@@ -68,8 +68,7 @@ public static class RecordIndex
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/index", "index is { target, type, text, plain, when, parents }."); return; }
-        foreach (var p in o.Select(x => x.Key).Where(k => k is not ("target" or "type" or "text" or "plain" or "when" or "parents")))
-            errors.Unknown($"/index/{p}", $"'{p}' is not a property of index.");
+        errors.ExpectOnly(o, CatalogInputs.Of("model.index"), "/index", "a property of index");
         if (Str(o["target"]) != KnowledgeBase)
             errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
         if (Str(o["type"]) is not { Length: > 0 and <= MaxType })
@@ -141,7 +140,8 @@ public sealed record RecordIndexEntry(string Type, int Id, string Content);
 public sealed class RecordIndexQueue
 {
     private readonly System.Threading.Channels.Channel<RecordIndexEntry> _channel =
-        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000) { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
+        System.Threading.Channels.Channel.CreateBounded<RecordIndexEntry>(new System.Threading.Channels.BoundedChannelOptions(2000)
+            { FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest, SingleReader = true });
 
     public bool Publish(RecordIndexEntry entry) => _channel.Writer.TryWrite(entry);
 
@@ -152,7 +152,8 @@ public sealed class RecordIndexQueue
 /// and drops them on a rollback.</summary>
 internal static class RecordIndexPending
 {
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMS.Persistence.Context.PEMSDbContext, List<(RecordIndexQueue Queue, RecordIndexEntry Entry)>> Held = new();
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<PEMS.Persistence.Context.PEMSDbContext,
+        List<(RecordIndexQueue Queue, RecordIndexEntry Entry)>> Held = new();
 
     public static void Hold(PEMS.Persistence.Context.PEMSDbContext db, RecordIndexQueue queue, RecordIndexEntry entry)
     {

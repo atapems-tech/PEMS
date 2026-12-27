@@ -107,7 +107,8 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
         {
             var verdict = "";
             var reason = "";
-            if (v.Number != published && v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Retired or PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)
+            if (v.Number != published && v.Status is PEMS.Domain.Entities.Definitions.DefinitionStatus.Retired
+                or PEMS.Domain.Entities.Definitions.DefinitionStatus.Published)
             {
                 var report = served.IsMember ? await impact.PrecheckHeldRollbackAsync(served.Held!, v.Number, ct)
                     : await impact.PrecheckRollbackAsync(id, v.Number, ct);

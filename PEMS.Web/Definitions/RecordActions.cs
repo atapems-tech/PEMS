@@ -277,9 +277,7 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
         }
         if (source["order"] is { } o && !RecordSql.IsName(Str(o))) errors.InvalidName("/source/order", "order is a field of the source.");
         RecordAccess.CheckPermission(source[RecordAccess.Permission], "/source/permission", errors);   // the source rows are read under this permission
-        foreach (var extra in source.Select(x => x.Key)
-            .Where(k => k is not ("recordType" or "where" or "match" or "order" or RecordCreateFromValues.Lookups or RecordAccess.Permission)))
-            errors.Unknown($"/source/{extra}", $"'{extra}' is not a property of source.");
+        errors.ExpectOnly(source, CatalogInputs.Of("action:record.createFrom.source"), "/source", "a property of source");
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(Str(parent)))
             errors.InvalidName("/parent", "parent is the child's lookup field to the parent record.");

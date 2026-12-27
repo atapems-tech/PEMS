@@ -41,7 +41,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// database.</summary>
     public void Among(string column, IReadOnlyCollection<object?> values)
     {
-        string AsOne() => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
+        string AsOne()
+            => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
         Add($"{column} IN ({(values.Count <= MaxListed ? string.Join(", ", values.Select(Param)) : AsOne())})");
     }
 

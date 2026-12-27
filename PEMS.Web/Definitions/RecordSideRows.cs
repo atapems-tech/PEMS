@@ -87,7 +87,8 @@ public static class RecordSideRows
                     place++;
                     statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}, "
                         + $"{text}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1, "
-                        + $"@p2{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
+                        + $"@p2{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}"
+                        + $"{string.Concat(fixedValues.Select(w => ", " + ModelAdoptions.Literal(w.Value)))});",
                         [id, name, value]));
                 }
                 continue;
@@ -97,7 +98,8 @@ public static class RecordSideRows
                 place++;   // a list that keeps its order writes the place of each id
                 statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, "
                     + $"{links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, "
-                    + $"@p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",
+                    + $"@p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}"
+                    + $"{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",
                     [id, linked]));
             }
         }

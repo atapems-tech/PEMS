@@ -143,7 +143,8 @@ public static class RecordSql
 
     /// <summary>The columns of a table with their declared type as the record engine writes it (nvarchar(200), decimal(18,2), int ...).</summary>
     public const string Columns = """
-        SELECT c.name, t.name, c.max_length, c.precision, c.scale FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id WHERE c.object_id = OBJECT_ID(@table, N'U');
+        SELECT c.name, t.name, c.max_length, c.precision, c.scale FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id
+        WHERE c.object_id = OBJECT_ID(@table, N'U');
         """;
 
     /// <summary>The declared type of an existing column in the same words as <see cref="RecordField.SqlType"/>.</summary>

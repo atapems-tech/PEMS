@@ -38,7 +38,8 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 
     /// <summary>The slug address of a model or module screen, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/{id}/edit</c>, <c>/m/s</c> (slugs or
     /// placeholders after the module).</summary>
-    private static readonly Regex SlugAddress = new(@"^/[a-z](?:[a-z0-9]|-(?=[a-z0-9]))*(?:/(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*))+$", RegexOptions.Compiled);
+    private static readonly Regex SlugAddress =
+        new(@"^/[a-z](?:[a-z0-9]|-(?=[a-z0-9]))*(?:/(?:\{[A-Za-z_][A-Za-z0-9_]*\}|[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9]))*))+$", RegexOptions.Compiled);
 
     /// <summary>An old address of this site as the target of a row with <c>oldAddress</c>: segments of letters, digits and hyphens, or placeholders.</summary>
     private static readonly Regex OldAddress = new(@"^(?:/(?:[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9]))*|\{[A-Za-z_][A-Za-z0-9_]*\}))+$",

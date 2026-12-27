@@ -63,6 +63,7 @@ public sealed class FileUploadEachStep(IUploadGuard guard, IServiceScopeFactory 
             var done = await runner.ExecuteAsync(invocation with { Parameters = Steps(p), Values = values, Files = null }, ct);
             if (!done.Ok) return done;
         }
-        return ActionOutcome.Done(returned: new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = files.Count.ToString(CultureInfo.InvariantCulture) });
+        return ActionOutcome.Done(returned: new Dictionary<string, string?>(StringComparer.Ordinal)
+            { ["count"] = files.Count.ToString(CultureInfo.InvariantCulture) });
     }
 }

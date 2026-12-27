@@ -144,7 +144,8 @@ public static class DefinitionEditorProblems
     }
 
     /// <summary>The definition of a reference as the editor works on it and everything validate and publish refuse in it; null when there is none.</summary>
-    public static async Task<(ServedDefinition Served, ServedPayload Version, string Text, List<DefinitionFieldError> Problems)?> FindAsync(IServiceProvider services, string reference, CancellationToken ct)
+    public static async Task<(ServedDefinition Served, ServedPayload Version,
+        string Text, List<DefinitionFieldError> Problems)?> FindAsync(IServiceProvider services, string reference, CancellationToken ct)
     {
         var definitions = services.GetRequiredService<IDefinitionService>();
         var (served, version) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);

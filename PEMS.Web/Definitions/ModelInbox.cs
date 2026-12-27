@@ -209,7 +209,8 @@ public static class ModelInbox
             CROSS APPLY (SELECT TOP (1) [id] AS [inbox:task], [status] AS [inbox:status], [entered-at] AS [inbox:entered] FROM [admin].[workflow-task]
                 WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND [closed-at] IS NULL ORDER BY [id] DESC) AS t
             OUTER APPLY (SELECT TOP (1) [employee] AS [inbox:initiator] FROM [admin].[workflow-history]
-                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{starts}) ORDER BY [id] DESC) AS h
+                WHERE [module] = @p0 AND [model] = @p1 AND [record] = r.{id} AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{starts})
+                ORDER BY [id] DESC) AS h
             WHERE {string.Join(" OR ", any)}
             ORDER BY {(mine is null ? "" : $"CASE WHEN {mine} THEN 0 ELSE 1 END, ")}t.[inbox:task] DESC OFFSET @p3 ROWS FETCH NEXT @p2 ROWS ONLY;
             """;

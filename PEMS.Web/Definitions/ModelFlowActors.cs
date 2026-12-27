@@ -267,7 +267,8 @@ public static partial class ModelFlowActors
 
     public const string TaskInsert = """
         IF OBJECT_ID(N'[admin].[workflow-task]', N'U') IS NOT NULL
-        INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, SYSUTCDATETIME(), @p4, @p5, @p6);
+        INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id]
+        VALUES (@p0, @p1, @p2, @p3, SYSUTCDATETIME(), @p4, @p5, @p6);
         """;
 
     public const string CandidateInsert = """
@@ -281,7 +282,8 @@ public static partial class ModelFlowActors
         """;
 
     public const string OpenTaskSelect = """
-        SELECT TOP (1) [id], [status], [entered-at] FROM [admin].[workflow-task] WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [closed-at] IS NULL ORDER BY [id] DESC;
+        SELECT TOP (1) [id], [status], [entered-at] FROM [admin].[workflow-task]
+        WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [closed-at] IS NULL ORDER BY [id] DESC;
         """;
 
     public const string CandidateSelect = """

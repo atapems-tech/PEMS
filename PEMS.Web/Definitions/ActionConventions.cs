@@ -37,7 +37,8 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         RegexOptions.Compiled);
 
     /// <summary><c>{module}.{model}.{verb}</c>, slugs.</summary>
-    private static readonly Regex ModelKeyPattern = new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
+    private static readonly Regex ModelKeyPattern =
+        new("^(?<type>[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:-[a-z0-9]+)*)\\.(?<verb>create|edit|update|toggle|delete)$", RegexOptions.Compiled);
 
     /// <summary>The record type (or the model address m.x) and the verb a conventional key names; false for any other key.</summary>
     public static bool TryParse(string? key, out string recordType, out string verb)

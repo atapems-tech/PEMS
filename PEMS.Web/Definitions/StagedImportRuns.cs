@@ -165,7 +165,8 @@ public static class StagedImportRuns
 
     /// <summary>The found keys written into the source rows, and the problems (field and text) by the position of the row; a source the user may not read
     /// refuses the file.</summary>
-    internal static async Task<(List<StagedImportClassifier.SourceRow> Rows, IReadOnlyDictionary<(string Sheet, int Row), List<(string Field, TranslatableText Text)>> Problems, TranslatableText? Refusal)> FindAsync(
+    internal static async Task<(List<StagedImportClassifier.SourceRow> Rows,
+        IReadOnlyDictionary<(string Sheet, int Row), List<(string Field, TranslatableText Text)>> Problems, TranslatableText? Refusal)> FindAsync(
         IServiceProvider services, JsonObject p, List<StagedImportClassifier.SourceRow> rows, ActionInvocation invocation, CancellationToken ct)
     {
         var problems = new Dictionary<(string, int), List<(string, TranslatableText)>>();

@@ -161,7 +161,8 @@ public static class RecordNumbering
     /// a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
     /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.
     /// </summary>
-    public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
+    public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|"
+        + @"\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
 
     private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
 

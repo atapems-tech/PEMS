@@ -15,7 +15,8 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class AdoptedTables
 {
-    private const string UserTables = "SELECT s.name, t.name FROM sys.tables t INNER JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE t.is_ms_shipped = 0;";
+    private const string UserTables =
+        "SELECT s.name, t.name FROM sys.tables t INNER JOIN sys.schemas s ON s.schema_id = t.schema_id WHERE t.is_ms_shipped = 0;";
 
     /// <summary>The definition check of the columns and the schemas an adoption names.</summary>
     public static void Check(JsonNode? adopt, EntityCatalog catalog, IModel? model, List<DefinitionFieldError> errors)

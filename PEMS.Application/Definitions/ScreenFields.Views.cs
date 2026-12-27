@@ -170,7 +170,8 @@ public static partial class ScreenFields
 
     /// <summary>The properties of a preview's <c>file</c> and <c>pins</c> that name a field of their own model (checked against that model by
     /// ScreenFieldsCheck).</summary>
-    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PreviewFields = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PreviewFields =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         ["file"] = ["owner", "src", "order"],
         ["pins"] = ["owner", "file", "page", "x", "y", "note"],

@@ -109,10 +109,12 @@ public static class ModelSql
     /// <summary>A row when the column @p1 of the table @p0 takes no NULL and has no default: its type, and 1 when it is part of a foreign key or a unique
     /// index.</summary>
     public const string RequiredColumn = """
-        SELECT TYPE_NAME(c.system_type_id), CASE WHEN EXISTS (SELECT 1 FROM sys.foreign_key_columns f WHERE f.parent_object_id = c.object_id AND f.parent_column_id = c.column_id)
+        SELECT TYPE_NAME(c.system_type_id), CASE WHEN EXISTS (SELECT 1 FROM sys.foreign_key_columns f
+        WHERE f.parent_object_id = c.object_id AND f.parent_column_id = c.column_id)
             OR EXISTS (SELECT 1 FROM sys.index_columns k INNER JOIN sys.indexes i ON i.object_id = k.object_id AND i.index_id = k.index_id
                 WHERE k.object_id = c.object_id AND k.column_id = c.column_id AND k.is_included_column = 0 AND i.is_unique = 1) THEN 1 ELSE 0 END
-        FROM sys.columns c WHERE c.object_id = OBJECT_ID(@p0, N'U') AND c.name = @p1 AND c.is_nullable = 0 AND c.default_object_id = 0 AND c.is_identity = 0 AND c.is_computed = 0;
+        FROM sys.columns c
+        WHERE c.object_id = OBJECT_ID(@p0, N'U') AND c.name = @p1 AND c.is_nullable = 0 AND c.default_object_id = 0 AND c.is_identity = 0 AND c.is_computed = 0;
         """;
 
     /// <summary>The login may not alter an adopted table: what it means and what an administrator does.</summary>
@@ -125,12 +127,14 @@ public static class ModelSql
     /// <summary>The indexes of the table @p0 and the columns each covers.</summary>
     public const string IndexColumns = "SELECT i.name, c.name FROM sys.indexes i INNER JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = "
         + "i.index_id "
-        + "INNER JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
+        + "INNER JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id "
+        + "WHERE i.object_id = OBJECT_ID(@p0, N'U') AND i.name IS NOT NULL;";
 
     /// <summary>One row of <c>[admin].[schema-ledger]</c>, written only when the ledger table exists (it is itself made by this applier from the admin module);
     /// @p9 is the change set or null.</summary>
     public const string Ledger = """
         IF OBJECT_ID(N'[admin].[schema-ledger]', N'U') IS NOT NULL
-        INSERT INTO [admin].[schema-ledger] ([module], [model], [version], [change], [target], [sql], [result], [error], [created-by], [change-set]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);
+        INSERT INTO [admin].[schema-ledger] ([module], [model], [version], [change], [target], [sql], [result], [error], [created-by], [change-set])
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);
         """;
 }

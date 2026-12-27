@@ -325,7 +325,8 @@ public static partial class FormEngine
 
         private void Check(FieldDescriptor f, FieldCheck check, string at)
         {
-            var typed = f.Kind is FieldKind.Text or FieldKind.Number or FieldKind.Money or FieldKind.Date or FieldKind.Time or FieldKind.DateTime or FieldKind.Select;
+            var typed = f.Kind is FieldKind.Text or FieldKind.Number or FieldKind.Money or FieldKind.Date
+                or FieldKind.Time or FieldKind.DateTime or FieldKind.Select;
             if (f.Hidden || !typed) errors.Misplaced(at, "check belongs to a shown text, number, date or select field.");
             WatchSource(check.Source, at + "/source");
             foreach (var (column, place) in Each(check.Columns, at + "/columns"))

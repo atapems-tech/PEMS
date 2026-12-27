@@ -69,7 +69,7 @@ public static partial class FormEngine
     }
 
     // ---- conditions
-    // ----------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// <summary>Visible, required and read only of every field for these values. A field without a condition keeps what its descriptor says.</summary>
     public static IReadOnlyDictionary<string, FieldCondition> Evaluate(FormDefinition form, IReadOnlyDictionary<string, string?> raw,
@@ -131,12 +131,12 @@ public static partial class FormEngine
         };
 
     // ---- messages
-    // -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     private static TranslatableText Pick(TranslatableText? custom, TranslatableText builtIn) => custom is { IsEmpty: false } ? custom : builtIn;
 
     // ---- validation
-    // -----------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     /// <param name="raw">The posted values by field name.</param>
     /// <param name="current">The stored values of the record (edit forms): a read-only field keeps its current value, a posted one is ignored.</param>
@@ -245,7 +245,7 @@ public static partial class FormEngine
     }
 
     // ---- checks at load
-    // -------------------------------------------------------------------------------------------------------------------------------------------------------------
+    // ---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     // optionsArgs and searched say how a source of options is asked
     private static void CheckOptionsAsked(FieldDescriptor f, string at, List<DefinitionFieldError> errors)

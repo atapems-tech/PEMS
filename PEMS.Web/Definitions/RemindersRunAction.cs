@@ -40,7 +40,8 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : Definition
     {
         if (ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = scopes.CreateScope();
-        var culture = CultureInfo.GetCultureInfo(scope.ServiceProvider.GetService<Microsoft.Extensions.Options.IOptions<RecordReminderOptions>>()?.Value.Culture is { Length: > 0 } set ? set : "fa");
+        var culture = CultureInfo.GetCultureInfo(scope.ServiceProvider.GetService<Microsoft.Extensions.Options.IOptions<RecordReminderOptions>>()?.Value.Culture
+            is { Length: > 0 } set ? set : "fa");
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal);
         var total = 0;
         foreach (var (name, model) in Types(invocation.Parameters))

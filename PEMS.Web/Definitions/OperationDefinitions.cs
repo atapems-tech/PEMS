@@ -180,7 +180,8 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         else if (!IsBag(type) && !IsInput(type)
             && (type.GetConstructors().Length == 0 || Widest(type).GetParameters().Any(cp => !ContextNames.Contains(cp.Name!))))
             errors.Add(new("/operation", "unsupported-parameter", "Def_Err_Type",
-                $"The parameter '{p.Name}' of {op.Name} is neither a simple value nor an object built from the context (employeeId, roles, userName, culture)."));
+                $"The parameter '{p.Name}' of {op.Name} is neither a simple value nor an object built from the context "
+                + "(employeeId, roles, userName, culture)."));
     }
 
     /// <summary>A named value of an operation's answer; null when the answer has no such property.</summary>

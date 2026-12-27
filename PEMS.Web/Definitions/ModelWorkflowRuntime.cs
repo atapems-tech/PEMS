@@ -35,13 +35,15 @@ public static partial class ModelFlows
     /// <summary>One history row; written only when the table exists (it is made at start by the schema applier from the admin module).</summary>
     public const string HistoryInsert = """
         IF OBJECT_ID(N'[admin].[workflow-history]', N'U') IS NOT NULL
-        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role], [created-by], [employee], [action]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10);
+        INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role],
+        [created-by], [employee], [action]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10);
         """;
 
     /// <summary>The history of one record, newest first (with the actor's employee, and the legacy mark and old action name of a row carried over from the old
     /// engine).</summary>
     public const string HistorySelect = """
-        SELECT [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action] FROM [admin].[workflow-history]
+        SELECT [transition], [from-status], [to-status], [comment], [role], [created-by], [created-at], [employee], [legacy], [action]
+        FROM [admin].[workflow-history]
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 ORDER BY [id] DESC;
         """;
 

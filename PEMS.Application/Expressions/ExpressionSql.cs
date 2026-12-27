@@ -81,7 +81,8 @@ public static partial class ExpressionCompiler
                 case "contains": return C($"ISNULL({At(c, a)}, 0) > 0");
                 case "startsWith": return C($"ISNULL({At(c, a)}, 0) = 1");
                 case "before": return V($"(CASE WHEN {At(c, a)} > 0 THEN LEFT({Value(a[0])}, {At(c, a)} - 1) ELSE {Value(a[0])} END)");
-                case "after": return V($"(CASE WHEN {At(c, a)} > 0 THEN SUBSTRING({Value(a[0])}, {At(c, a)} + {FixedLength(c)}, LEN({Value(a[0])})) WHEN {Value(a[0])} IS NOT NULL THEN N'' END)");
+                case "after": return V($"(CASE WHEN {At(c, a)} > 0 THEN SUBSTRING({Value(a[0])}, {At(c, a)} + {FixedLength(c)}, LEN({Value(a[0])})) "
+                    + $"WHEN {Value(a[0])} IS NOT NULL THEN N'' END)");
                 case "number": return V($"TRY_CAST(NULLIF(LTRIM(RTRIM({Value(a[0])})), N'') AS float)");   // null for a text that is no number
                 case "abs": return V($"ABS({Value(a[0])})");
                 case "year": return V($"YEAR({Value(a[0])})");

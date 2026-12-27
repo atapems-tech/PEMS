@@ -178,7 +178,8 @@ public static class ModelFlowRows
         }
         var key = RecordSql.Sys(model, "id");
         var columns = string.Join(", ", new[] { key }.Concat(names.Select(n => RecordSql.Column(model, n))));
-        return ($"SELECT {columns} FROM {RecordSql.Quoted(model.Key)}{filter.Sql} ORDER BY {(order is null ? "" : RecordSql.Column(model, order) + ", ")}{key};", parameters);
+        return ($"SELECT {columns} FROM {RecordSql.Quoted(model.Key)}{filter.Sql} "
+            + $"ORDER BY {(order is null ? "" : RecordSql.Column(model, order) + ", ")}{key};", parameters);
     }
 
     /// <summary>The flow of the record's scope and its status rows by id; null when the rows part is not set up (a model or a field is unknown).</summary>

@@ -101,7 +101,8 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes,
 
     /// <summary>A model, its workflow or a screen of a module, by its key <c>m.x</c>.</summary>
     private static bool IsOfModel(PEMS.Application.Definitions.ChangedDefinition changed)
-        => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
+        => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow
+            or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
 
     /// <summary>Runs what follows in its own scope. A problem or a failure is logged, and the install of this version is opened again, so the next start
     /// repeats it .</summary>

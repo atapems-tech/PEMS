@@ -139,8 +139,8 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static List<DefinitionFieldError> ValidateList(JsonObject root, string prefix)
     {
         var errors = new List<DefinitionFieldError>();
-        foreach (var p in root)
-            if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing" or "onlyEmpty" or "file" or "table")) errors.Add(DefinitionFieldError.Unknown(prefix + "/" + p.Key, $"'{p.Key}' is not a property of a reference data list."));
+        foreach (var name in CatalogInputs.Of("reference-data.list").Unknown(root))
+            errors.Add(DefinitionFieldError.Unknown($"{prefix}/{name}", $"'{name}' is not a property of a reference data list."));
         ValidateSeedInputs(root, prefix, errors);
         errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));
         // the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are
@@ -169,9 +169,8 @@ public sealed class ReferenceDataKind : IDefinitionKind
         {
             var at = $"{prefix}/rows/{i}";
             if (rows[i] is not JsonObject row) { errors.Add(new(at, "wrong-type", "Def_Err_Type", "A row is an object.")); continue; }
-            foreach (var p in row)
-                if (p.Key is not ("key" or "owner" or "values" or "fill" or "links"))
-                    errors.Add(DefinitionFieldError.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of a row."));
+            foreach (var name in CatalogInputs.Of("reference-data.row").Unknown(row))
+                errors.Add(DefinitionFieldError.Unknown($"{at}/{name}", $"'{name}' is not a property of a row."));
             if (Str(row["key"]) is not { } key || !KeyShape.IsMatch(key) || key.Length > 80)
                 errors.Add(new($"{at}/key", "invalid-key", "Def_Err_Key", "A row has a stable key (letters, digits and . _ -)."));
             else if (!keys.Add(key)) errors.Add(new($"{at}/key", "duplicate", "Def_Err_Duplicate", $"The row key '{key}' is used twice."));

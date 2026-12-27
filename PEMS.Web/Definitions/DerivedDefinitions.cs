@@ -25,7 +25,8 @@ public sealed class DerivedDefinitions(DefinitionStore store) : IDerivedDefiniti
             if (await definitions.GetPublishedAsync(kind, key, "core", ct) is not null) return true;
             return kind == "action" && await new ActionConventions(definitions, _usages).ResolveAsync(key, null, "core", ct) is not null;
         }
-        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or ArgumentException or InvalidCastException or KeyNotFoundException)
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException
+            or FormatException or ArgumentException or InvalidCastException or KeyNotFoundException)
         {
             return false;   // a screen or model the engines cannot read derives nothing: the reference is missing, and the screen's own check says why
         }

@@ -43,7 +43,8 @@ public static class RecordWholeList
         {
             var (items, total) = await read(request with { Grid = others with { Page = page } });
             if (total > MaxRows)
-                throw new GridQueryException($"A list of more than {MaxRows} rows cannot be filtered or sorted by this column; filter by another column first.");
+                throw new GridQueryException($"A list of more than {MaxRows} rows cannot be filtered or sorted by this column; "
+                    + "filter by another column first.");
             rows.AddRange(items.OfType<IReadOnlyDictionary<string, object?>>());
             if (items.Count < GridRequest.MaxPageSize || rows.Count >= total) break;
         }

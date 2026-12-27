@@ -64,7 +64,8 @@ public static class FlowPlace
     public static readonly RecordField Field = new(Name, "status", null, false, 0, 0, false, false, null, null, null, null, null, null);
 
     private const string Hold = """
-        UPDATE [admin].[workflow-task] SET [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
+        UPDATE [admin].[workflow-task] SET [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4
+        WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
         """;
 
     /// <summary>The record with its place in the flow; null when there is no such record.</summary>

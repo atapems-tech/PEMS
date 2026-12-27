@@ -24,7 +24,8 @@ namespace PEMS.Web.Definitions;
 // rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
 
 public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null,
-    Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null) : DefinitionHandler(RecordBulkAction.HandlerKey), IActionHandler
+    Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null)
+        : DefinitionHandler(RecordBulkAction.HandlerKey), IActionHandler
 {
     public const string HandlerKey = "record.bulk";
     public const int DefaultMax = 200, MaxMax = 500, MaxActions = 16, MaxReasons = 5;

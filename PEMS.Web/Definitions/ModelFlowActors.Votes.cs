@@ -18,7 +18,8 @@ public static partial class ModelFlowActors
         "در این گام رأی ندارید، یا قبلاً رأی داده‌اید.");
 
     public const string VoteInsert = """
-        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, N'Pending', @p6);
+        INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [created-by])
+        VALUES (@p0, @p1, @p2, @p3, @p4, @p5, N'Pending', @p6);
         """;
 
     public const string VoteSelect = """
@@ -27,7 +28,8 @@ public static partial class ModelFlowActors
         """;
 
     public const string VoteCast = """
-        UPDATE [admin].[workflow-vote] SET [decision] = @p1, [comment] = @p2, [who] = @p3, [when] = SYSUTCDATETIME(), [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3
+        UPDATE [admin].[workflow-vote] SET [decision] = @p1, [comment] = @p2, [who] = @p3, [when] = SYSUTCDATETIME(),
+        [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3
         WHERE [id] = @p0 AND [decision] = N'Pending';
         """;
 
@@ -94,7 +96,8 @@ public static partial class ModelFlowActors
         var lines = await RecordDb.RowsAsync(db, """
             SELECT v.[participant], v.[decision], v.[who], v.[when] FROM [admin].[workflow-vote] v JOIN [admin].[workflow-task] t ON t.[id] = v.[task]
             WHERE t.[module] = @p0 AND t.[model] = @p1 AND t.[record] = @p2 AND t.[status] = @p3
-              AND t.[id] = (SELECT MAX(t2.[id]) FROM [admin].[workflow-task] t2 WHERE t2.[module] = @p0 AND t2.[model] = @p1 AND t2.[record] = @p2 AND t2.[status] = @p3) ORDER BY v.[id];
+              AND t.[id] = (SELECT MAX(t2.[id]) FROM [admin].[workflow-task] t2
+              WHERE t2.[module] = @p0 AND t2.[model] = @p1 AND t2.[record] = @p2 AND t2.[status] = @p3) ORDER BY v.[id];
             """, [module, model, id, status.Slug], ["participant", "decision", "who", "when"], ct);
         var shown = lines.Select(line =>
         {

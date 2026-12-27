@@ -196,7 +196,8 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
         if (root["frame"] is { } frame && Str(frame) is not ("card" or "showcase"))
             errors.Add(new("/frame", "invalid", "Def_Err_Type",
-                "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
+                "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); "
+                + "left out, the page stands in the main frame."));
     }
 
     private static bool IsWord(JsonNode node) => Str(node) is not null;

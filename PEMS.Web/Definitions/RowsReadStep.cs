@@ -146,7 +146,8 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
             var compiled = ExpressionCompiler.Compile(where, Roots);
             return rows.Where(row =>
             {
-                try { return compiled.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, Clock.Now)); }
+                try { return compiled.EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
+                    { ["row"] = row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal), ["values"] = given }, Clock.Now)); }
                 catch (ExpressionException) { return false; }
             }).ToList();
         }

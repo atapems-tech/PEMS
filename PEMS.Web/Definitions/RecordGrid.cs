@@ -121,17 +121,20 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         CheckTree(parameters, IsField, errors);
     }
 
-    /// <summary><c>tree</c> reads the whole tree in order, <c>nodes</c> one level at a time: each names its parent lookup, and only one of them stands.</summary>
+    /// <summary><c>tree</c> reads the whole tree in order, <c>nodes</c> one level at a time: each names its parent lookup, and only one of them
+    /// stands.</summary>
     private static void CheckTree(JsonObject? parameters, Func<JsonNode?, bool, bool> isField, List<DefinitionFieldError> errors)
     {
         if (parameters?["tree"] is { } tree)
         {
-            if (!isField((tree as JsonObject)?["parent"], false)) errors.NotExposed("/tree/parent", "tree names its parent lookup (parent), one of the fields.");
+            if (!isField((tree as JsonObject)?["parent"], false))
+                errors.NotExposed("/tree/parent", "tree names its parent lookup (parent), one of the fields.");
             else if (tree["label"] is { } label && !isField(label, false)) errors.NotExposed("/tree/label", "The label of a tree is one of the fields.");
         }
         if (parameters?["nodes"] is { } nodes)
         {
-            if (!isField((nodes as JsonObject)?["parent"], false)) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
+            if (!isField((nodes as JsonObject)?["parent"], false))
+                errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
             else if (nodes["label"] is { } label && !isField(label, true))
                 errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
             if (parameters["tree"] is not null)

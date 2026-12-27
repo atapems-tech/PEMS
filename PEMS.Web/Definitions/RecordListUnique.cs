@@ -40,7 +40,8 @@ public static class RecordListUnique
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         filter.Add("(" + string.Join(" OR ",
-            against.SelectMany(name => entries.Select(entry => $"CHARINDEX({filter.Param(entry.ToLowerInvariant())}, LOWER({RecordSql.Column(type, name)})) > 0"))) + ")");
+            against.SelectMany(name => entries
+                .Select(entry => $"CHARINDEX({filter.Param(entry.ToLowerInvariant())}, LOWER({RecordSql.Column(type, name)})) > 0"))) + ")");
         filter.Fixed(rule["where"] as JsonObject, userName);
         if (self is { } id) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(id)}");
         var sql = $"SELECT {string.Join(", ", against.Select(name => RecordSql.Column(type, name)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";

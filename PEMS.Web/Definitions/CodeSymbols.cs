@@ -15,7 +15,8 @@ namespace PEMS.Web.Definitions;
 public static class CodeSymbols
 {
     public const string Default = "Code128";
-    private static readonly IReadOnlyDictionary<string, (BarcodeFormat Format, bool Square)> Kinds = new Dictionary<string, (BarcodeFormat, bool)>(StringComparer.OrdinalIgnoreCase)
+    private static readonly IReadOnlyDictionary<string, (BarcodeFormat Format, bool Square)> Kinds =
+        new Dictionary<string, (BarcodeFormat, bool)>(StringComparer.OrdinalIgnoreCase)
     {
         [Default] = (BarcodeFormat.CODE_128, false), ["Code39"] = (BarcodeFormat.CODE_39, false), ["QR"] = (BarcodeFormat.QR_CODE, true),
     };

@@ -43,7 +43,8 @@ public static class RecordLabelColumns
         {
             case "eq": return $"LOWER({sql}) = LOWER({param(text)})";
             case "ne": return $"({sql} IS NULL OR LOWER({sql}) <> LOWER({param(text)}))";
-            case "" or "contains" or "startsWith" or "endsWith": return $"{sql} LIKE {param(RecordSql.Like(text, f.Op != "startsWith", f.Op != "endsWith"))} ESCAPE '\\'";
+            case "" or "contains" or "startsWith" or "endsWith":
+                return $"{sql} LIKE {param(RecordSql.Like(text, f.Op != "startsWith", f.Op != "endsWith"))} ESCAPE '\\'";
             case "empty": return $"({sql} IS NULL OR {sql} = N'')";
             case "in":
                 var items = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
