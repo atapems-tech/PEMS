@@ -38,7 +38,7 @@ public sealed class ListsAndFormsShippedTests
             Assert.Contains("'Corrective'", visible); Assert.Contains("'Emergency'", visible); Assert.DoesNotContain("Preventive", visible);
         }
         Assert.Null(Named(form["fields"], "contractorName")["visible"]);
-        Assert.Equal(["display-order", "name"], EntityJson.Names(At("module", "work", "sources/work-order-failure-mode-options-opts/payload/parameters")["order"]));
+        Assert.Equal(["display-order", "name"], EntityJson.Names(ShippedDefinitions.Payload("data-source", "work-order-failure-mode-options-opts")["parameters"]!["order"]));
     }
 
     [Fact]
