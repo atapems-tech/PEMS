@@ -10,7 +10,13 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "strategy-assignment", "titleField": "status" },
-    "shared": { "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }] },
+    "shared": {
+      "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+      "usable": {
+        "permission": "MaintenanceStrategy.Approve",
+        "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } } }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "MaintenanceStrategyAssignment",
@@ -774,9 +780,8 @@
       },
       "strategy-usable": {
         "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
-        "permission": "MaintenanceStrategy.Approve",
+        "use": "usable",
         "parameters": {
-          "recordType": "maintenance.strategy",
           "fields": [
             "strategyType",
             "version-number",
@@ -784,8 +789,6 @@
             { "name": "failure-mode", "hidden": true },
             { "name": "failure-mode-code", "hidden": true }
           ],
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } },
           "sort": ["equipment-class.name", "failure-mode-code"],
           "limit": 500,
           "lookups": [
@@ -801,13 +804,10 @@
       },
       "strategy-usable-codes": {
         "title": { "en": "Usable strategies by their codes", "fa": "استراتژی‌های قابل استفاده با کدهایشان" },
+        "use": "usable",
         "description": { "en": "The approved and active strategies with the codes of their class and failure mode", "fa": "استراتژی‌های تأییدشده و فعال با کد کلاس و حالت خرابی" },
-        "permission": "MaintenanceStrategy.Approve",
         "parameters": {
-          "recordType": "maintenance.strategy",
           "fields": ["strategyType", { "name": "equipment-class", "hidden": true }, { "name": "failure-mode", "hidden": true }],
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } },
           "lookups": [
             { "name": "classCode", "field": "equipment-class", "label": "code", "labelAccess": "grid" },
             { "name": "modeCode", "field": "failure-mode", "label": "code", "labelAccess": "grid" }

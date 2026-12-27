@@ -146,6 +146,15 @@
         "order": "id",
         "optional": true,
         "values": { "on": "literal:true", "text": "field:{field}" }
+      },
+      "orders-of-a-person-or-all": {
+        "permission": "WorkOrder.View",
+        "fields": { "use": "fields" },
+        "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?" },
+        "sort": ["-created-at"],
+        "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
+        "lookups": { "use": "lookups" },
+        "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
       }
     },
     "menu": {
@@ -827,16 +836,7 @@
             { "id": "list", "list": "def:entity-list" }
           ]
         },
-        "rows": {
-          "key": "work-order-list",
-          "permission": "WorkOrder.View",
-          "fields": { "use": "fields" },
-          "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?" },
-          "sort": ["-created-at"],
-          "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
-          "lookups": { "use": "lookups" },
-          "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
-        }
+        "rows": { "key": "work-order-list", "use": "orders-of-a-person-or-all" }
       },
       "work-order-counts": {
         "title": { "en": "Work order counters", "fa": "شمارنده‌های دستورکار" },
@@ -1224,15 +1224,7 @@
         "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستورکار جدید" } },
-        "rows": {
-          "permission": "WorkOrder.View",
-          "fields": { "use": "fields" },
-          "sort": ["-created-at"],
-          "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
-          "lookups": { "use": "lookups" },
-          "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }],
-          "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?", "assigned-employee": "$userEmployee" }
-        }
+        "rows": { "use": "orders-of-a-person-or-all", "where": { "assigned-employee": "$userEmployee" } }
       },
       "work-orders-mine": {
         "title": { "en": "My work orders", "fa": "دستورکارهای من" },

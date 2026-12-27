@@ -114,38 +114,17 @@
         "title": { "en": "Record an input", "fa": "ثبت ورودی" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "save": {
-          "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
-          "redirect": "/p/production-run-details?id={productionRunId}",
-          "permission": "Production.Create",
-          "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }]
-              },
-              "values": { "id": "literal:", "employeeId": "context:employeeId" }
-            },
-            {
-              "as": "log",
-              "handler": "record.create",
-              "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
-              "values": {
-                "id": "literal:",
-                "employeeId": "context:employeeId",
-                "orderId": "step:run.order",
-                "runId": "field:productionRunId",
-                "eventType": "literal:InputConsumed",
-                "details": "text:{quantity} از متریال #{materialItemId}"
-              }
-            }
-          ]
+          "use": "production.recorded-on-a-run",
+          "with": {
+            "success": { "en": "The input was recorded.", "fa": "ورودی ثبت شد." },
+            "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "materialItemId": "material", "sourceProductionBatchId": "source-batch" }],
+            "event": "InputConsumed",
+            "details": "text:{quantity} از متریال #{materialItemId}"
+          }
         },
         "columns": 1,
         "fields": [
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+          { "use": "production.run-id" },
           { "use": "production.material-choice" },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
@@ -187,24 +166,16 @@
               "legs": [
                 {
                   "balance": "warehouse.stock",
-                  "key": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
+                  "key": { "use": "production.place-in-stock" },
                   "add": { "on-hand-quantity": "0 - record.quantity" },
                   "stamp": "last-updated",
                   "ledger": {
-                    "model": "warehouse.movement",
-                    "values": {
-                      "material-item": "record.material",
-                      "warehouse": "number(posted.warehouseId)",
-                      "storage-location": "posted.storageLocationId",
-                      "transaction-type": "'Adjustment'",
-                      "quantity": "delta['on-hand-quantity']",
-                      "uom": "record.uom",
-                      "reference-type": "'ProductionInput'",
-                      "reference-id": "record.id",
-                      "employee": "user.employee",
-                      "transaction-date": "now()",
+                    "use": "production.stock-movement",
+                    "with": {
+                      "type": "Adjustment",
+                      "reference": "ProductionInput",
                       "reason": "'مصرف تولید - اجرای ' + coalesce(posted.runNumber, '')",
-                      "production-batch": "record['source-batch']"
+                      "batch": "record['source-batch']"
                     }
                   },
                   "refuse": [
@@ -240,12 +211,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "productionInputId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی ردیف" }, "required": true },
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
-          { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
-        ]
+        "fields": [{ "name": "productionInputId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی ردیف" }, "required": true }, { "use": "production.run-and-place" }]
       }
     }
   }

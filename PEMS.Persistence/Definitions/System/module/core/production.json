@@ -79,7 +79,59 @@
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "fa": "متریال انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." }, "where": { "is-active": true } }
-      }
+      },
+      "logged": {
+        "as": "log",
+        "handler": "record.create",
+        "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
+        "values": {
+          "id": "literal:",
+          "employeeId": "context:employeeId",
+          "orderId": "step:run.order",
+          "runId": "field:productionRunId",
+          "eventType": "literal:{event}",
+          "details": "{details}"
+        }
+      },
+      "recorded-on-a-run": {
+        "success": "{success}",
+        "redirect": "/p/production-run-details?id={productionRunId}",
+        "permission": "Production.Create",
+        "steps": [
+          { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
+          {
+            "as": "new",
+            "handler": "record.create",
+            "parameters": { "gate": "create", "map": "{map}" },
+            "values": { "id": "literal:", "employeeId": "context:employeeId" }
+          },
+          { "use": "production.logged", "with": { "event": "{event}", "details": "{details}" } }
+        ]
+      },
+      "stock-movement": {
+        "model": "warehouse.movement",
+        "values": {
+          "material-item": "record.material",
+          "warehouse": "number(posted.warehouseId)",
+          "storage-location": "posted.storageLocationId",
+          "transaction-type": "'{type}'",
+          "quantity": "delta['on-hand-quantity']",
+          "uom": "record.uom",
+          "reference-type": "'{reference}'",
+          "reference-id": "record.id",
+          "employee": "user.employee",
+          "transaction-date": "now()",
+          "reason": "{reason}",
+          "production-batch": "{batch}"
+        }
+      },
+      "place-in-stock": { "material-item": "record.material", "warehouse": "number(posted.warehouseId)", "storage-location": "posted.storageLocationId" },
+      "run-id": { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+      "run-and-place": [
+        { "use": "production.run-id" },
+        { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
+        { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
+      ]
     },
     "permissions": {
       "production-defaults": {

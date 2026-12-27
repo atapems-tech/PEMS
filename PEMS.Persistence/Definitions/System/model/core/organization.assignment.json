@@ -47,6 +47,17 @@
           }
         ],
         "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
+      },
+      "issue": {
+        "roles": ["SystemAdmin"],
+        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
+        "sort": ["id"],
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "computed": [
+          { "name": "severity", "expression": "'{severity}'" },
+          { "name": "code", "expression": "'{code}'" },
+          { "name": "message", "expression": "'{code}'", "texts": { "{code}": "{message}" } }
+        ]
       }
     },
     "storage": {
@@ -385,46 +396,28 @@
       },
       "organization-issue-holder-inactive": {
         "title": { "en": "Organization check: holder-inactive", "fa": "کنترل سازمان: دارنده‌ی غیرفعال" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "use": "issue",
+        "with": { "severity": "P1", "code": "HOLDER_EMPLOYEE_INACTIVE", "message": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } },
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
           "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
-        },
-        "computed": [
-          { "name": "severity", "expression": "'P1'" },
-          { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
-          {
-            "name": "message",
-            "expression": "'HOLDER_EMPLOYEE_INACTIVE'",
-            "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
-          }
-        ]
+        }
       },
       "organization-issue-primary-inactive": {
         "title": { "en": "Organization check: primary-inactive", "fa": "کنترل سازمان: سمت اصلی غیرفعال" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "use": "issue",
+        "with": {
+          "severity": "P1",
+          "code": "PRIMARY_POSITION_INACTIVE",
+          "message": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." }
+        },
         "where": {
           "is-active": true,
           "is-primary": true,
           "position.is-active": false,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-        },
-        "computed": [
-          { "name": "severity", "expression": "'P1'" },
-          { "name": "code", "expression": "'PRIMARY_POSITION_INACTIVE'" },
-          {
-            "name": "message",
-            "expression": "'PRIMARY_POSITION_INACTIVE'",
-            "texts": { "PRIMARY_POSITION_INACTIVE": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." } }
-          }
-        ]
+        }
       },
       "team-assignment-history-base": {
         "title": { "en": "Assignment history of a team, all rows", "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها" },

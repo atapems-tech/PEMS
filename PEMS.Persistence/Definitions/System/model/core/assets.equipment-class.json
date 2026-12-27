@@ -19,6 +19,25 @@
             }
           }
         }
+      },
+      "offered": {
+        "permission": "Equipment.View",
+        "parameters": {
+          "source": "equipment-class-line",
+          "args": { "id": "param:id" },
+          "maxRows": 50000,
+          "stages": [
+            { "join": { "source": "{items}", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
+            { "use": "nearest" },
+            { "where": "row.place == 1" },
+            { "join": { "source": "{rows}", "match": { "itemId": "id" }, "columns": "{columns}" } },
+            { "compute": { "{id}": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
+            { "use": "match-text" },
+            { "sort": ["name"] },
+            { "select": "{shown}" }
+          ],
+          "permission": "Equipment.View"
+        }
       }
     },
     "storage": {
@@ -432,66 +451,35 @@
       },
       "equipment-intel-activities": {
         "title": { "en": "Activities the class of an equipment offers", "fa": "فعالیت‌هایی که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-activity-items", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
-            { "use": "nearest" },
-            { "where": "row.place == 1" },
-            { "join": { "source": "activity-names", "match": { "itemId": "id" }, "columns": ["code", "name", "maintenanceGroupName"] } },
-            { "compute": { "maintenanceActivityId": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
-            { "use": "match-text" },
-            { "sort": ["name"] },
-            {
-              "select": { "maintenanceActivityId": "maintenanceActivityId", "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName", "source": "source" }
-            }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-activity-items",
+          "rows": "activity-names",
+          "columns": ["code", "name", "maintenanceGroupName"],
+          "id": "maintenanceActivityId",
+          "shown": { "maintenanceActivityId": "maintenanceActivityId", "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName", "source": "source" }
         }
       },
       "equipment-intel-pm-templates": {
         "title": { "en": "PM templates the class of an equipment offers", "fa": "قالب‌های PM که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-pm-template-items", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
-            { "use": "nearest" },
-            { "where": "row.place == 1" },
-            { "join": { "source": "class-pm-template-rows", "match": { "itemId": "id" }, "columns": ["code", "name", "triggerType", "intervalDays"] } },
-            { "compute": { "pmTemplateId": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
-            { "use": "match-text" },
-            { "sort": ["name"] },
-            {
-              "select": { "pmTemplateId": "pmTemplateId", "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays", "source": "source" }
-            }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-pm-template-items",
+          "rows": "class-pm-template-rows",
+          "columns": ["code", "name", "triggerType", "intervalDays"],
+          "id": "pmTemplateId",
+          "shown": { "pmTemplateId": "pmTemplateId", "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays", "source": "source" }
         }
       },
       "equipment-intel-failure-modes": {
         "title": { "en": "Failure modes the class of an equipment offers", "fa": "مدهای خرابی که کلاس تجهیز پیشنهاد می‌دهد" },
-        "permission": "Equipment.View",
-        "parameters": {
-          "source": "equipment-class-line",
-          "args": { "id": "param:id" },
-          "maxRows": 50000,
-          "stages": [
-            { "join": { "source": "class-failure-mode-items", "many": true, "match": { "overId": "classId" }, "columns": ["itemId"] } },
-            { "use": "nearest" },
-            { "where": "row.place == 1" },
-            { "join": { "source": "failure-mode-names", "match": { "itemId": "id" }, "columns": ["code", "name"] } },
-            { "compute": { "id": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
-            { "use": "match-text" },
-            { "sort": ["name"] },
-            { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
-          ],
-          "permission": "Equipment.View"
+        "use": "offered",
+        "with": {
+          "items": "class-failure-mode-items",
+          "rows": "failure-mode-names",
+          "columns": ["code", "name"],
+          "id": "id",
+          "shown": { "id": "id", "code": "code", "name": "name", "source": "source" }
         }
       },
       "equipment-intel-standard-refs": {

@@ -119,35 +119,17 @@
         "title": { "en": "Record a loss", "fa": "ثبت افت" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "save": {
-          "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
-          "redirect": "/p/production-run-details?id={productionRunId}",
-          "permission": "Production.Create",
-          "steps": [
-            { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
-            {
-              "as": "new",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "lossCategory": "category" }] },
-              "values": { "id": "literal:", "employeeId": "context:employeeId" }
-            },
-            {
-              "as": "log",
-              "handler": "record.create",
-              "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
-              "values": {
-                "id": "literal:",
-                "employeeId": "context:employeeId",
-                "orderId": "step:run.order",
-                "runId": "field:productionRunId",
-                "eventType": "literal:LossRecorded",
-                "details": "text:{quantity} ({lossCategory})"
-              }
-            }
-          ]
+          "use": "production.recorded-on-a-run",
+          "with": {
+            "success": { "en": "The loss was recorded.", "fa": "افت ثبت شد." },
+            "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "lossCategory": "category" }],
+            "event": "LossRecorded",
+            "details": "text:{quantity} ({lossCategory})"
+          }
         },
         "columns": 1,
         "fields": [
-          { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+          { "use": "production.run-id" },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },
           { "field": "category", "name": "lossCategory" },

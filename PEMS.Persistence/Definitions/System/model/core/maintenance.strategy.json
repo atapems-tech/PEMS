@@ -163,6 +163,48 @@
         "modeCode": "step:m.code",
         "typeRef": "step:t.id",
         "equipmentClassId": "step:c.equipmentClassId"
+      },
+      "reviewed": {
+        "title": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
+        "permission": "MaintenanceStrategy.Approve",
+        "success": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
+        "redirect": "/p/strategy-details?id={id}",
+        "steps": [
+          { "use": "read-to-approve" },
+          {
+            "as": "v",
+            "handler": "values.compute",
+            "refuse": "{refuse}",
+            "compute": { "now": "now()" },
+            "values": {
+              "status": "step:s.status",
+              "author": "step:s.author-employee",
+              "submitter": "step:s.submitted-by-employee",
+              "maker": "step:s.created-by",
+              "employee": "context:employeeId"
+            }
+          },
+          {
+            "as": "w",
+            "handler": "workflow.transition",
+            "flow": "maintenance.strategy-approval",
+            "permission": "MaintenanceStrategy.Approve",
+            "values": { "recordId": "field:id", "actionType": "literal:{action}", "comment": "field:comment" }
+          },
+          "{update}",
+          {
+            "handler": "record.create",
+            "parameters": { "use": "log" },
+            "values": {
+              "strategyKey": "field:id",
+              "version": "step:s.version-number",
+              "action": "literal:{logged}",
+              "fromStatus": "literal:InReview",
+              "toStatus": "literal:{to}",
+              "note": "field:comment"
+            }
+          }
+        ]
       }
     },
     "menu": {
@@ -1118,39 +1160,19 @@
         "title": { "en": "Approve the strategy", "fa": "تایید استراتژی" },
         "submitLabel": { "en": "Approve the strategy", "fa": "تایید استراتژی" },
         "save": {
-          "title": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
-          "permission": "MaintenanceStrategy.Approve",
-          "success": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
-          "redirect": "/p/strategy-details?id={id}",
-          "steps": [
-            { "use": "read-to-approve" },
-            {
-              "as": "v",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status != 'InReview'",
-                  "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به Approved مجاز نیست." }
-                },
-                { "use": "not-own" }
-              ],
-              "compute": { "now": "now()" },
-              "values": {
-                "status": "step:s.status",
-                "author": "step:s.author-employee",
-                "submitter": "step:s.submitted-by-employee",
-                "maker": "step:s.created-by",
-                "employee": "context:employeeId"
-              }
-            },
-            {
-              "as": "w",
-              "handler": "workflow.transition",
-              "flow": "maintenance.strategy-approval",
-              "permission": "MaintenanceStrategy.Approve",
-              "values": { "recordId": "field:id", "actionType": "literal:Approve", "comment": "field:comment" }
-            },
-            {
+          "use": "reviewed",
+          "with": {
+            "action": "Approve",
+            "logged": "Approved",
+            "to": "Approved",
+            "refuse": [
+              {
+                "when": "values.status != 'InReview'",
+                "message": { "en": "The transition from {status} to Approved is not allowed.", "fa": "گذار از وضعیت {status} به Approved مجاز نیست." }
+              },
+              { "use": "not-own" }
+            ],
+            "update": {
               "as": "u",
               "handler": "record.update",
               "parameters": {
@@ -1159,20 +1181,8 @@
                 "map": { "toStatus": "status", "by": "approved-by-employee", "byName": "approved-by", "at": "approved-at" }
               },
               "values": { "toStatus": "literal:Approved", "by": "context:employeeId", "byName": "context:userName", "at": "step:v.now" }
-            },
-            {
-              "handler": "record.create",
-              "parameters": { "use": "log" },
-              "values": {
-                "strategyKey": "field:id",
-                "version": "step:s.version-number",
-                "action": "literal:Approved",
-                "fromStatus": "literal:InReview",
-                "toStatus": "literal:Approved",
-                "note": "field:comment"
-              }
             }
-          ]
+          }
         },
         "fields": { "use": "id-and-comment" }
       },
@@ -1180,58 +1190,26 @@
         "title": { "en": "Reject the strategy", "fa": "رد استراتژی" },
         "submitLabel": { "en": "Reject the strategy", "fa": "رد استراتژی" },
         "save": {
-          "title": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
-          "permission": "MaintenanceStrategy.Approve",
-          "success": { "en": "The review was recorded.", "fa": "نتیجه‌ی بازبینی ثبت شد." },
-          "redirect": "/p/strategy-details?id={id}",
-          "steps": [
-            { "use": "read-to-approve" },
-            {
-              "as": "v",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "values.status != 'InReview'",
-                  "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به Draft مجاز نیست." }
-                },
-                { "use": "not-own" },
-                { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }
-              ],
-              "compute": { "now": "now()" },
-              "values": {
-                "status": "step:s.status",
-                "author": "step:s.author-employee",
-                "submitter": "step:s.submitted-by-employee",
-                "maker": "step:s.created-by",
-                "employee": "context:employeeId"
-              }
-            },
-            {
-              "as": "w",
-              "handler": "workflow.transition",
-              "flow": "maintenance.strategy-approval",
-              "permission": "MaintenanceStrategy.Approve",
-              "values": { "recordId": "field:id", "actionType": "literal:Reject", "comment": "field:comment" }
-            },
-            {
+          "use": "reviewed",
+          "with": {
+            "action": "Reject",
+            "logged": "Rejected",
+            "to": "Draft",
+            "refuse": [
+              {
+                "when": "values.status != 'InReview'",
+                "message": { "en": "The transition from {status} to Draft is not allowed.", "fa": "گذار از وضعیت {status} به Draft مجاز نیست." }
+              },
+              { "use": "not-own" },
+              { "when": "isEmpty(values.comment)", "message": { "en": "A comment is required when rejecting.", "fa": "هنگام رد، نوشتن توضیح الزامی است." } }
+            ],
+            "update": {
               "as": "u",
               "handler": "record.update",
               "parameters": { "permission": "MaintenanceStrategy.Approve", "gate": "review", "map": { "toStatus": "status" } },
               "values": { "toStatus": "literal:Draft" }
-            },
-            {
-              "handler": "record.create",
-              "parameters": { "use": "log" },
-              "values": {
-                "strategyKey": "field:id",
-                "version": "step:s.version-number",
-                "action": "literal:Rejected",
-                "fromStatus": "literal:InReview",
-                "toStatus": "literal:Draft",
-                "note": "field:comment"
-              }
             }
-          ]
+          }
         },
         "fields": { "use": "id-and-comment" }
       },

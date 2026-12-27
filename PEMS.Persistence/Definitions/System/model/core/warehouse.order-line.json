@@ -78,7 +78,15 @@
           "everyRow": true
         },
         { "name": "inspectedTenders", "recordType": "core.tender", "parent": "id", "on": "tender", "where": { "package.requires-inspection": true }, "everyRow": true }
-      ]
+      ],
+      "receiving-lines": {
+        "fields": { "use": "fields" },
+        "sort": ["line-no", "id"],
+        "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
+        "counts": { "use": "received" },
+        "computed": { "use": "outstanding" },
+        "as": ["lineNo", "inspectionReleasedAt", { "purchaseOrderLineId": "id", "ordered": "quantity" }]
+      }
     },
     "storage": {
       "adopt": {
@@ -156,14 +164,9 @@
         "args": { "id": "irnPoLines", "idField": "purchaseOrderLineId" },
         "rows": {
           "title": { "en": "Order lines of an incoming receipt", "fa": "ردیف‌های سفارش یک رسید ورودی" },
+          "use": "receiving-lines",
           "permission": "IRN.View",
-          "fields": { "use": "fields" },
-          "where": { "exists": { "model": "warehouse.irn", "match": { "purchase-order": "order" }, "where": { "id": "param:id" } } },
-          "sort": ["line-no", "id"],
-          "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
-          "counts": { "use": "received" },
-          "computed": { "use": "outstanding" },
-          "as": ["lineNo", "inspectionReleasedAt", { "purchaseOrderLineId": "id", "ordered": "quantity" }]
+          "where": { "exists": { "model": "warehouse.irn", "match": { "purchase-order": "order" }, "where": { "id": "param:id" } } }
         }
       },
       "purchase-order-receiving": {
@@ -190,13 +193,8 @@
         "buttonsWidth": 180,
         "args": { "id": "receiving", "idField": "purchaseOrderLineId" },
         "rows": {
-          "fields": { "use": "fields" },
-          "sort": ["line-no", "id"],
-          "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
-          "counts": { "use": "received" },
-          "computed": { "use": "outstanding" },
-          "as": ["lineNo", "inspectionReleasedAt", { "purchaseOrderLineId": "id", "ordered": "quantity" }],
           "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
+          "use": "receiving-lines",
           "permission": "PurchaseOrder.View",
           "where": { "order": "param:id" }
         }
