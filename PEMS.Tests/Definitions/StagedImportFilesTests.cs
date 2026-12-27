@@ -137,12 +137,12 @@ public sealed partial class StagedImportFilesTests
         Assert.Equal(1, wb.Worksheets.First().LastRowUsed()!.RowNumber());
     }
 
-    /// <summary>Record type unchanged: the builder reads only fields the shipped staged-import-row record type has today.</summary>
+    /// <summary>The builder reads only fields the shipped model of the staged rows has.</summary>
     [Fact]
     public void The_error_report_reads_only_fields_the_staged_import_row_has_today()
     {
-        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
-        var staged = new StagedImportTable(RecordTypeKind.Parse("staged-import-row", json));
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", "core.staged-import-row")["payload"]!.ToJsonString();
+        var staged = new StagedImportTable(ModelRecords.Parse("core", "staged-import-row", json));
         Assert.All(StagedImportFiles.ReportRow.StagedFields, f => Assert.True(staged.Has(f), f));
     }
 

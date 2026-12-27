@@ -156,6 +156,31 @@ def filled(piece, words: dict):
     return copy.deepcopy(words[alone]) if alone in words else say(piece)
 
 
+def kept(before: dict, now: dict) -> dict:
+    """The container `now`, written out, with the pieces `before` shares where it used them: each piece says what now stands in its place."""
+    shared, made = before["payload"].get(SHARED) or {}, {}
+
+    def go(old, new):
+        if is_use(old):
+            name = old[USE]
+            said = made.get(name) if name in shared else on_disk().get(name)
+            if said is None and name in shared and set(old) == {USE}:
+                said = made[name] = go(shared[name], new)
+            differs = None if said is None else differing(read(said, {**on_disk(), **made}, ()), new)
+            return new if differs is None else {USE: name, **differs}
+        if isinstance(old, dict) and isinstance(new, dict):
+            return {k: go(old[k], v) if k in old else v for k, v in new.items()}
+        return [go(a, b) for a, b in zip(old, new)] if isinstance(old, list) and isinstance(new, list) and len(old) == len(new) else new
+    payload = {k: go(before["payload"].get(k), v) for k, v in now["payload"].items()}
+    if made:
+        head = next(iter(payload))
+        payload = {head: payload.pop(head), SHARED: {k: made[k] for k in shared if k in made}, **payload}
+    new = {**now, "payload": payload}
+    if whole(new)["payload"] != now["payload"]:
+        raise ValueError("the container would not say the same")
+    return new
+
+
 def differing(base, now):
     """What stands beside `use` so that the piece `base` becomes `now`; None when nothing short says it."""
     if base == now:

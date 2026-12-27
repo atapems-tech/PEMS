@@ -81,7 +81,8 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         string Text(ImportStepError e)
             => (e.Field is null ? "" : (RecordFields.Of(target, e.Field)?.Named(language) ?? e.Field) + ": ") + (language == "fa" ? e.Fa : e.En);
-        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]", errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
+        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]",
+            errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
     }
 
     /// <summary>One statement for many staged rows of the batch: <c>w.[value]</c> is the value of each, by its id.</summary>

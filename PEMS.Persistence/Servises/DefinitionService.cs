@@ -268,6 +268,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));
         // SCRUM-1250 (N5): only what this draft brings in
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));
+        if (!undoing && errors.Count == 0) errors.AddRange(await LostErrorsAsync(def, payloadJson, together is { Count: > 1 }, ct));
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }

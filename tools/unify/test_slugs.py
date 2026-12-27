@@ -139,6 +139,31 @@ class SlugsTests(unittest.TestCase):
         self.assertEqual(p["form"]["shop-line"]["fields"],
             ["code", {"name": "level", "optionsFrom": "shop-level-options"}, {"name": "state", "visible": "values.level > 0"}])
 
+    def test_a_record_type_without_permissions_stays_open_and_its_grant_and_totals_name_slugs(self):
+        given = model(access={"rowAccess": {"rules": [{"roles": ["A"]}], "grant": {"field": "partId", "through": "unitPrice", "source": "shop.read"}}})
+        part = {"key": "shop.part", "payload": {"model": {"origin": {"key": "shop-part"}}, "fields": [{"name": "unitPrice", "type": "decimal"}]}}
+        tax = {"key": "shop.tax", "payload": {"model": {"origin": {"key": "shop-tax"}}, "fields": [{"name": "taxRate", "type": "decimal"}]}}
+        n = slugs.Names([given, part, tax])
+        access = slugs.convert(n, given, {})["payload"]["access"]
+        self.assertEqual((access["everyone"], "permissions" in access, access["derivedOff"][0]), (["read", "create", "edit"], False, "read"))
+        self.assertEqual(access["rowAccess"]["grant"], {"field": "part", "through": "unit-price", "source": "shop.read"})
+        self.assertEqual(slugs.measure(n, "shop-order-line", {"name": "dear", "fn": "count", "where": {"unitPrice": 9}}, "here")["where"], {"unit-price": 9})
+
+    def test_a_change_of_a_row_refuses_what_is_not_posted_as_before(self):
+        fields = [{"name": "reviewState", "type": "text", "required": True}, {"name": "noteText", "type": "text"}]
+        n = slugs.Names([model(fields=fields)])
+        change = {"handler": "record.update", "map": ["reviewState"], "defaults": {"noteText": "x"}}
+        self.assertEqual(slugs.action(n, "shop-order-line", change, "here"), {"handler": "record.update", "map": {"reviewState": "review-state"},
+            "required": ["review-state"], "defaults": {"note-text": "x"}})
+        with self.assertRaisesRegex(slugs.Unknown, "may be emptied"):
+            slugs.action(n, "shop-order-line", {**change, "map": ["noteText"]}, "here")
+
+    def test_a_table_whose_rows_another_source_gives_says_what_its_fields_said(self):
+        lines = {"own": {"columns": ["unitPrice"], "rows": {}}, "apart": {"columns": ["code", {"key": "unitPrice", "width": 80}]}}
+        said = slugs.said_columns(model(list=lines))["payload"]["list"]
+        self.assertEqual(said["own"]["columns"], ["unitPrice"])
+        self.assertEqual(said["apart"]["columns"], ["code", {"key": "unitPrice", "width": 80, "header": T("Price", "قیمت"), "type": "number"}])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
