@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "job-plan", "titleField": "title" },
+    "shared": {
+      "columns": {
+        "title": "title",
+        "scope": "scope",
+        "estimatedDurationHours": "estimated-duration-hours",
+        "safetyRequirements": "safety-requirements",
+        "equipmentClassId": "equipment-class",
+        "permitRequired": "permit-required",
+        "lotoRequired": "loto-required"
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": { "en": "Job Plans", "fa": "برنامه‌های کار" }, "icon": "bi-list-check", "page": "job-plans" },
     "storage": {
       "adopt": {
@@ -114,15 +125,7 @@
             "redirect": "/p/job-plans",
             "handler": "record.create",
             "gate": "create",
-            "map": {
-              "title": "title",
-              "scope": "scope",
-              "estimatedDurationHours": "estimated-duration-hours",
-              "safetyRequirements": "safety-requirements",
-              "equipmentClassId": "equipment-class",
-              "permitRequired": "permit-required",
-              "lotoRequired": "loto-required"
-            },
+            "map": { "use": "columns" },
             "required": ["title"]
           }
         },
@@ -135,24 +138,7 @@
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
             "redirect": "/p/job-plan-details?id={jobPlanId}",
             "steps": [
-              {
-                "as": "plan",
-                "handler": "record.update",
-                "id": "field:jobPlanId",
-                "parameters": {
-                  "gate": "edit",
-                  "required": ["title"],
-                  "map": {
-                    "title": "title",
-                    "scope": "scope",
-                    "estimatedDurationHours": "estimated-duration-hours",
-                    "safetyRequirements": "safety-requirements",
-                    "equipmentClassId": "equipment-class",
-                    "permitRequired": "permit-required",
-                    "lotoRequired": "loto-required"
-                  }
-                }
-              }
+              { "as": "plan", "handler": "record.update", "id": "field:jobPlanId", "parameters": { "gate": "edit", "required": ["title"], "map": { "use": "columns" } } }
             ]
           }
         },

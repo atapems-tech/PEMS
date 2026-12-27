@@ -7,6 +7,19 @@
   "description": { "en": "A shift handover: who hands over to whom, its status and dates.", "fa": "یک تحویل شیفت: چه کسی به چه کسی تحویل می‌دهد، وضعیت و تاریخ‌های آن." },
   "payload": {
     "model": { "module": "work", "slug": "shift-handover", "titleField": "shift-label" },
+    "shared": {
+      "id": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }],
+      "names": {
+        "outgoingEmployeeId": "outgoing-employee",
+        "incomingEmployeeId": "incoming-employee",
+        "shiftLabel": "shift-label",
+        "handoverDate": "handover-date",
+        "preparedDate": "prepared-date",
+        "acknowledgedDate": "acknowledged-date",
+        "completedDate": "completed-date",
+        "shiftHandoverId": "id"
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 110, "key": "cmms.shifthandover", "icon": "bi-arrow-left-right", "page": "shift-handovers" },
     "storage": {
       "adopt": {
@@ -92,16 +105,7 @@
           "key": "shift-handover-list",
           "title": { "en": "Shift handovers", "fa": "تحویل شیفت" },
           "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "prepared-date", "acknowledged-date", "completed-date"],
-          "as": {
-            "outgoingEmployeeId": "outgoing-employee",
-            "incomingEmployeeId": "incoming-employee",
-            "shiftLabel": "shift-label",
-            "handoverDate": "handover-date",
-            "preparedDate": "prepared-date",
-            "acknowledgedDate": "acknowledged-date",
-            "completedDate": "completed-date",
-            "shiftHandoverId": "id"
-          },
+          "as": { "use": "names" },
           "sort": ["-handover-date"],
           "where": { "is-active": true },
           "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" },
@@ -243,7 +247,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }]
+        "fields": { "use": "id" }
       },
       "shift-handover-complete": {
         "columns": 1,
@@ -310,7 +314,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }]
+        "fields": { "use": "id" }
       },
       "shift-handover-prepare": {
         "columns": 1,
@@ -465,7 +469,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Handover id", "fa": "شناسه‌ی تحویل" }, "required": true }]
+        "fields": { "use": "id" }
       }
     },
     "detail": {
@@ -511,16 +515,7 @@
           "shift-handover-head": {
             "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
             "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
-            "as": {
-              "outgoingEmployeeId": "outgoing-employee",
-              "incomingEmployeeId": "incoming-employee",
-              "shiftLabel": "shift-label",
-              "handoverDate": "handover-date",
-              "preparedDate": "prepared-date",
-              "acknowledgedDate": "acknowledged-date",
-              "completedDate": "completed-date",
-              "shiftHandoverId": "id"
-            },
+            "as": { "use": "names" },
             "lookups": { "outgoing": "outgoing-employee.{first-name} {last-name}", "incoming": "incoming-employee.{first-name} {last-name}" }
           }
         }

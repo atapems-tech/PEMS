@@ -10,6 +10,13 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-material", "titleField": "supply-code" },
+    "shared": {
+      "materials": {
+        "model": "warehouse.material-item",
+        "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
+        "by": { "field": "id", "set": "needs", "column": "item" }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "WorkOrderMaterial",
@@ -269,11 +276,7 @@
             "by": { "field": "work-order", "set": "orders", "column": "id" },
             "sort": ["id"]
           },
-          "materials": {
-            "model": "warehouse.material-item",
-            "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-            "by": { "field": "id", "set": "needs", "column": "item" }
-          },
+          "materials": { "use": "materials" },
           "units": { "model": "warehouse.unit", "fields": { "id": "id", "name": "name" } },
           "linked": {
             "model": "warehouse.store-requisition-line",
@@ -293,8 +296,11 @@
             "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
             "when": "not isEmpty(head)",
             "add": {
+              "let": {
+                "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
+              },
               "quantity": "coalesce(row.approved, row.requested)",
-              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + (head.state == 'draft' ? 'Draft' : head.state == 'submitted' ? 'Submitted' : head.state == 'approved' ? 'Approved' : head.state == 'reserved' ? 'Reserved' : head.state == 'partially-issued' ? 'PartiallyIssued' : head.state == 'issued' ? 'Issued' : 'Closed') + ' · ' + text(row.quantity)",
+              "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
               "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
             },
             "sort": ["id"],
@@ -338,7 +344,7 @@
           "answer": {
             "from": "lines",
             "add": {
-              "refusal": "sets.orders.first.status != 'Assigned' and sets.orders.first.status != 'InProgress' and sets.orders.first.status != 'OnHold' ? 'Whi_Err_NotReleased' : row.intakeOpen ? 'Whi_Err_AlreadyRequested' : sets.open.size == 0 ? 'Whi_Err_NothingToRequest' : ''"
+              "refusal": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold']) ? 'Whi_Err_NotReleased' : row.intakeOpen ? 'Whi_Err_AlreadyRequested' : sets.open.size == 0 ? 'Whi_Err_NothingToRequest' : ''"
             }
           }
         },
@@ -365,11 +371,7 @@
             "by": { "field": "work-order", "set": "orders", "column": "id" },
             "sort": ["id"]
           },
-          "materials": {
-            "model": "warehouse.material-item",
-            "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
-            "by": { "field": "id", "set": "needs", "column": "item" }
-          },
+          "materials": { "use": "materials" },
           "raised": {
             "model": "supply.demand",
             "fields": { "id": "id", "source": "source-row" },

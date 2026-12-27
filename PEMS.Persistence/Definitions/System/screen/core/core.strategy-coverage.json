@@ -7,6 +7,13 @@
   "description": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
   "payload": {
     "screen": { "module": "core", "slug": "strategy-coverage" },
+    "shared": {
+      "counts": {
+        "totalEquipment": { "calc": "count" },
+        "withApprovedStrategy": { "calc": "count", "when": "row.covered" },
+        "withoutStrategy": { "calc": "count", "when": "not row.covered" }
+      }
+    },
     "pages": {
       "strategy-coverage": {
         "parts": {
@@ -123,16 +130,7 @@
           "maxRows": 50000,
           "stages": [
             { "compute": { "key": "if(isEmpty(row.equipmentClassName), '', row.equipmentClassName)" } },
-            {
-              "group": {
-                "by": ["key"],
-                "measures": {
-                  "totalEquipment": { "calc": "count" },
-                  "withApprovedStrategy": { "calc": "count", "when": "row.covered" },
-                  "withoutStrategy": { "calc": "count", "when": "not row.covered" }
-                }
-              }
-            },
+            { "group": { "by": ["key"], "measures": { "use": "counts" } } },
             { "compute": { "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))" } },
             { "sort": ["-withoutStrategy", "key"] },
             {
@@ -155,16 +153,7 @@
           "permission": "MaintenanceStrategy.View",
           "maxRows": 50000,
           "stages": [
-            {
-              "group": {
-                "by": ["criticalityClass"],
-                "measures": {
-                  "totalEquipment": { "calc": "count" },
-                  "withApprovedStrategy": { "calc": "count", "when": "row.covered" },
-                  "withoutStrategy": { "calc": "count", "when": "not row.covered" }
-                }
-              }
-            },
+            { "group": { "by": ["criticalityClass"], "measures": { "use": "counts" } } },
             {
               "compute": {
                 "key": "row.criticalityClass",

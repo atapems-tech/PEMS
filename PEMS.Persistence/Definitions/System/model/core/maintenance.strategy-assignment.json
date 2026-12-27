@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "strategy-assignment", "titleField": "status" },
+    "shared": { "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }] },
     "storage": {
       "adopt": {
         "entity": "MaintenanceStrategyAssignment",
@@ -203,7 +204,7 @@
             { "name": "equipmentName", "field": "equipment", "label": "name", "labelAccess": "grid" },
             { "name": "equipmentClass", "from": "classId", "target": "assets.equipment-class", "label": "name", "labelAccess": "grid" }
           ],
-          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+          "counts": { "use": "counts" },
           "computed": [
             {
               "name": "overrideText",
@@ -247,7 +248,7 @@
           "where": { "equipment": "param:equipmentId", "is-active": true },
           "sort": ["strategy"],
           "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
-          "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
+          "counts": { "use": "counts" },
           "as": { "maintenanceStrategyId": "strategy", "overrideStatus": "override-status" }
         }
       },
@@ -329,9 +330,19 @@
               { "join": { "source": "strategy-disciplines", "match": { "disciplineId": "disciplineId" }, "columns": { "ownName": "name", "ownActive": "isActive" } } },
               {
                 "compute": {
+                  "let": {
+                    "class": "isEmpty(param.classId) or not isEmpty(row.classHit)",
+                    "discipline": "isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))",
+                    "type": "isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)",
+                    "plant": "isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)",
+                    "area": "isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)",
+                    "unit": "isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)",
+                    "words": "isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch)))",
+                    "tags": "collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ','))"
+                  },
                   "narrowed": "not (isEmpty(param.classId) and isEmpty(param.disciplineId) and isEmpty(param.equipmentType) and isEmpty(param.plant) and isEmpty(param.area) and isEmpty(param.unit) and isEmpty(param.tagSearch))",
-                  "fits": "(isEmpty(param.classId) or not isEmpty(row.classHit)) and (isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))) and (isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)) and (isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)) and (isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)) and (isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)) and (isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch))))",
-                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ',')), ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
+                  "fits": "let.class and let.discipline and let.type and let.plant and let.area and let.unit and let.words",
+                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(let.tags, ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
                 }
               },
               { "where": "(row.narrowed and row.fits) or row.listed" },
@@ -899,8 +910,9 @@
             { "join": { "source": "class-line", "match": { "equipmentClassId": "id", "strategyClass": "overId" }, "columns": { "classHit": "overId" } } },
             {
               "compute": {
+                "let": { "blocked": "row.criticality == 'A' and row.strategyType in ['RunToFailure', 'Corrective']" },
                 "inScope": "isEmpty(row.strategyClass) or not isEmpty(row.classHit)",
-                "conflict": "isEmpty(row.strategyType) ? '' : not isEmpty(row.sameStrategy) ? 'AlreadyAssigned' : not isEmpty(row.sameMode) ? 'ConflictingStrategy' : row.criticality == 'A' and row.strategyType in ['RunToFailure', 'Corrective'] ? 'CriticalityBlocks' : 'None'"
+                "conflict": "isEmpty(row.strategyType) ? '' : not isEmpty(row.sameStrategy) ? 'AlreadyAssigned' : not isEmpty(row.sameMode) ? 'ConflictingStrategy' : let.blocked ? 'CriticalityBlocks' : 'None'"
               }
             },
             {
