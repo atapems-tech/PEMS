@@ -424,7 +424,8 @@
                 "requiredQuantity": "required-quantity",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.work-order-material"
+              "recordType": "work.work-order-material",
+              "rules": "form"
             },
             "values": {
               "materialItemId": "field:materialItemId",
@@ -487,7 +488,8 @@
                 "skillId": "skill",
                 "workOrderId": "work-order"
               },
-              "recordType": "work.order-skill"
+              "recordType": "work.order-skill",
+              "rules": "form"
             },
             "values": {
               "minimumProficiencyLevel": "field:minimumProficiencyLevel",

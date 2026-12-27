@@ -29,8 +29,8 @@
     "rules": {
       "unique": [
         {
+          "set": "form",
           "fields": ["work-order", "skill"],
-          "whenChanged": true,
           "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
         }
       ]
@@ -95,7 +95,7 @@
               "as": "skill",
               "handler": "record.create",
               "writes": ["work-order", "skill", "planned-hours"],
-              "parameters": { "gate": "add", "map": { "minimumProficiencyLevel": "minimum-level" } },
+              "parameters": { "gate": "add", "rules": "form", "map": { "minimumProficiencyLevel": "minimum-level" } },
               "values": { "minimumProficiencyLevel": "field:minimumProficiencyLevel" }
             },
             {

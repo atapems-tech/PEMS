@@ -124,6 +124,7 @@ public sealed class WorkOrderChildRowsShippedTests
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(parameters));
         Assert.Equal(model, S(parameters["recordType"]));
         var rule = Assert.Single(ShippedDefinitions.Payload("model", model)["unique"]!.AsArray())!;
+        Assert.Equal(S(rule["set"]), S(parameters["rules"]));   // the form asks the rule; an order made from a job plan takes the rows of the plan as they are
         Assert.Equal(["work-order", field], rule["fields"]!.AsArray().Select(f => (string)f!));
         Assert.NotNull(rule["message"]!["fa"]);
         Assert.All(new[] { "work-order", field }, f => Assert.True(Type(model).Field(f)!.Required));
