@@ -848,14 +848,44 @@
             }
           },
           {
+            "texts": {
+              "aiStatusText": {
+                "of": "ai-status",
+                "texts": "ai.file.ai-status"
+              },
+              "confidenceLevelText": {
+                "of": "confidenceLevel",
+                "texts": "ai.classification.confidence-level"
+              },
+              "reviewStatusText": {
+                "of": "reviewStatus",
+                "texts": "ai.classification.review-status"
+              },
+              "routedModuleText": {
+                "of": "routed-module",
+                "texts": "ai.routing-rule.target-module"
+              },
+              "stageText": {
+                "of": "intake-stage",
+                "texts": "ai.file.intake-stage"
+              },
+              "suggestedModuleText": {
+                "of": "suggestedModule",
+                "texts": "ai.routing-rule.target-module"
+              }
+            }
+          },
+          {
             "select": {
               "aiError": "ai-error",
               "aiStatus": "ai-status",
+              "aiStatusText": "aiStatusText",
               "area": "area",
               "attachmentId": "id",
               "category": "category",
               "confidence": "confidence",
               "confidenceLevel": "confidenceLevel",
+              "confidenceLevelText": "confidenceLevelText",
               "discipline": "discipline",
               "documentType": "documentType",
               "equipmentTag": "equipmentTag",
@@ -865,11 +895,15 @@
               "project": "projectName",
               "projectHint": "projectHint",
               "reviewStatus": "reviewStatus",
+              "reviewStatusText": "reviewStatusText",
               "revision": "revision",
               "routedModule": "routed-module",
+              "routedModuleText": "routedModuleText",
               "stage": "intake-stage",
+              "stageText": "stageText",
               "subsystem": "subsystem",
               "suggestedModule": "suggestedModule",
+              "suggestedModuleText": "suggestedModuleText",
               "system": "system",
               "unit": "unit",
               "vendor": "vendor"
@@ -885,12 +919,12 @@
       "key": "intake-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "Code"
+        "byGrant": true,
+        "label": "name",
+        "recordType": "organization.discipline",
+        "value": "code"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -910,7 +944,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "labelAccess": "grid",
             "name": "projectName"
           }
@@ -1156,6 +1190,26 @@
           {
             "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
             "name": "confidence"
+          },
+          {
+            "expression": "row['ai-status']",
+            "name": "aiStatusText",
+            "texts": "ai.file.ai-status"
+          },
+          {
+            "expression": "row['intake-stage']",
+            "name": "stageText",
+            "texts": "ai.file.intake-stage"
+          },
+          {
+            "expression": "row['routed-module']",
+            "name": "routedModuleText",
+            "texts": "ai.routing-rule.target-module"
+          },
+          {
+            "expression": "row.suggestedModule",
+            "name": "suggestedModuleText",
+            "texts": "ai.routing-rule.target-module"
           }
         ],
         "counts": [
@@ -1189,7 +1243,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "labelAccess": "grid",
             "name": "projectName"
           }
@@ -1284,7 +1338,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1325,7 +1378,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1374,7 +1426,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1399,7 +1450,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1425,7 +1475,6 @@
           "name": "disciplineCode",
           "optionsFrom": "intake-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1450,7 +1499,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1475,7 +1523,6 @@
           "multiple": false,
           "name": "issuePurpose",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1501,7 +1548,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1526,7 +1572,6 @@
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1550,59 +1595,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1627,7 +1621,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1676,7 +1669,6 @@
           "multiple": false,
           "name": "area",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1701,7 +1693,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1727,7 +1718,6 @@
           "name": "disciplineCode",
           "optionsFrom": "intake-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1752,7 +1742,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1777,7 +1766,6 @@
           "multiple": false,
           "name": "issuePurpose",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1803,7 +1791,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1828,7 +1815,6 @@
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1852,59 +1838,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1929,7 +1864,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1974,50 +1908,6 @@
                 "fa": "مرحله"
               },
               "name": "stage",
-              "options": [
-                {
-                  "label": {
-                    "en": "Uploaded",
-                    "fa": "بارگذاری‌شده"
-                  },
-                  "value": "Uploaded"
-                },
-                {
-                  "label": {
-                    "en": "Classifying",
-                    "fa": "در حال طبقه‌بندی"
-                  },
-                  "value": "Classifying"
-                },
-                {
-                  "label": {
-                    "en": "PendingEngineeringReview",
-                    "fa": "در انتظار بررسی مهندسی"
-                  },
-                  "value": "PendingEngineeringReview"
-                },
-                {
-                  "label": {
-                    "en": "PendingManualClassification",
-                    "fa": "در انتظار طبقه‌بندی دستی"
-                  },
-                  "value": "PendingManualClassification"
-                },
-                {
-                  "label": {
-                    "en": "Routed",
-                    "fa": "مسیریابی‌شده"
-                  },
-                  "value": "Routed"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "Rejected"
-                }
-              ],
               "value": "{{params.stage}}"
             }
           },
@@ -2029,12 +1919,12 @@
           "columnOrder": [
             "fileName",
             "project",
-            "aiStatus",
-            "stage",
-            "routedModule",
+            "aiStatusText",
+            "stageText",
+            "routedModuleText",
             "confidence",
             "predictedCategory",
-            "suggestedModule",
+            "suggestedModuleText",
             "uploadDate",
             "_actions"
           ],
@@ -2042,6 +1932,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -2068,7 +1959,7 @@
               "type": "actions",
               "width": 120
             },
-            "aiStatus": {
+            "aiStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2078,7 +1969,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "aiStatus",
+              "key": "aiStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2153,7 +2044,7 @@
               "type": "text",
               "width": 180
             },
-            "routedModule": {
+            "routedModuleText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2163,14 +2054,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "routedModule",
+              "key": "routedModuleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 130
             },
-            "stage": {
+            "stageText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2180,14 +2071,14 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "stage",
+              "key": "stageText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
               "type": "text",
               "width": 200
             },
-            "suggestedModule": {
+            "suggestedModuleText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2197,7 +2088,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "suggestedModule",
+              "key": "suggestedModuleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2229,6 +2120,9 @@
         }
       },
       "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "intake",
       "title": {
         "en": "AI Intake Queue",
@@ -2257,13 +2151,13 @@
           "fieldOrder": [
             "fileName",
             "project",
-            "aiStatus",
+            "aiStatusText",
             "aiError",
-            "stage",
-            "routedModule",
+            "stageText",
+            "routedModuleText",
             "confidence",
-            "confidenceLevel",
-            "suggestedModule",
+            "confidenceLevelText",
+            "suggestedModuleText",
             "category",
             "documentType",
             "discipline",
@@ -2277,7 +2171,7 @@
             "issuePurpose",
             "vendor",
             "mrNumber",
-            "reviewStatus"
+            "reviewStatusText"
           ],
           "fields": {
             "aiError": {
@@ -2288,8 +2182,8 @@
               },
               "wide": true
             },
-            "aiStatus": {
-              "key": "aiStatus",
+            "aiStatusText": {
+              "key": "aiStatusText",
               "label": {
                 "en": "AI status",
                 "fa": "وضعیت هوش مصنوعی"
@@ -2316,8 +2210,8 @@
                 "fa": "اطمینان"
               }
             },
-            "confidenceLevel": {
-              "key": "confidenceLevel",
+            "confidenceLevelText": {
+              "key": "confidenceLevelText",
               "label": {
                 "en": "Confidence level",
                 "fa": "سطح اطمینان"
@@ -2380,8 +2274,8 @@
                 "fa": "اشاره‌ی پروژه"
               }
             },
-            "reviewStatus": {
-              "key": "reviewStatus",
+            "reviewStatusText": {
+              "key": "reviewStatusText",
               "label": {
                 "en": "Review status",
                 "fa": "وضعیت بررسی"
@@ -2394,15 +2288,15 @@
                 "fa": "بازنگری"
               }
             },
-            "routedModule": {
-              "key": "routedModule",
+            "routedModuleText": {
+              "key": "routedModuleText",
               "label": {
                 "en": "Routed to",
                 "fa": "مسیریابی به"
               }
             },
-            "stage": {
-              "key": "stage",
+            "stageText": {
+              "key": "stageText",
               "label": {
                 "en": "Stage",
                 "fa": "مرحله"
@@ -2415,8 +2309,8 @@
                 "fa": "زیرسیستم"
               }
             },
-            "suggestedModule": {
-              "key": "suggestedModule",
+            "suggestedModuleText": {
+              "key": "suggestedModuleText",
               "label": {
                 "en": "Suggested module",
                 "fa": "ماژول پیشنهادی"

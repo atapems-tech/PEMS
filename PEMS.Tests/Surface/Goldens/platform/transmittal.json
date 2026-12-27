@@ -321,7 +321,7 @@
               "values": {
                 "name": "row.name",
                 "organization": "isEmpty(row.organization) ? null : row.organization",
-                "recipient-type": "row.type in ['External', 'Internal', 'Vendor', 'Client'] ? row.type : 'External'",
+                "recipient-type": "row.type in choices['documents.transmittal-recipient.recipient-type'] ? row.type : 'External'",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']",
                 "transmittal": "number(values.transmittal)"
               },
@@ -619,62 +619,12 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "acknowledged": {
-                "en": "Acknowledged",
-                "fa": "تاییدشده"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "sent": {
-                "en": "Sent",
-                "fa": "ارسال‌شده"
-              }
-            }
+            "texts": "documents.transmittal.state"
           },
           {
             "expression": "row['purpose-code']",
             "name": "purpose",
-            "texts": {
-              "FI": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "For Approval": {
-                "en": "For Approval",
-                "fa": "برای تأیید"
-              },
-              "For Construction": {
-                "en": "For Construction",
-                "fa": "برای ساخت"
-              },
-              "For Information": {
-                "en": "For Information",
-                "fa": "برای اطلاع"
-              },
-              "For Review": {
-                "en": "For Review",
-                "fa": "برای بازبینی"
-              },
-              "IFA": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "IFI": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "IFR": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              }
-            }
+            "texts": "documents.item.issue-purpose"
           },
           {
             "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
@@ -743,7 +693,7 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           },
           {
@@ -795,12 +745,12 @@
         "lookups": [
           {
             "field": "document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "documentNo"
           },
           {
             "field": "document",
-            "label": "Title",
+            "label": "title",
             "name": "title"
           }
         ],
@@ -831,62 +781,12 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "acknowledged": {
-                "en": "Acknowledged",
-                "fa": "تاییدشده"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "sent": {
-                "en": "Sent",
-                "fa": "ارسال‌شده"
-              }
-            }
+            "texts": "documents.transmittal.state"
           },
           {
             "expression": "row['purpose-code']",
             "name": "purpose",
-            "texts": {
-              "FI": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "For Approval": {
-                "en": "For Approval",
-                "fa": "برای تأیید"
-              },
-              "For Construction": {
-                "en": "For Construction",
-                "fa": "برای ساخت"
-              },
-              "For Information": {
-                "en": "For Information",
-                "fa": "برای اطلاع"
-              },
-              "For Review": {
-                "en": "For Review",
-                "fa": "برای بازبینی"
-              },
-              "IFA": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "IFI": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "IFR": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              }
-            }
+            "texts": "documents.item.issue-purpose"
           },
           {
             "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
@@ -923,7 +823,7 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           }
         ],
@@ -945,13 +845,11 @@
       "key": "transmittal-projects-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "ProjectName",
-        "value": "ProjectId"
+        "label": "project-name",
+        "recordType": "core.project"
       },
       "permission": "Transmittal.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1010,7 +908,7 @@
         "lookups": [
           {
             "field": "acknowledged-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "ackBy"
           }
         ],
@@ -1048,7 +946,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1073,7 +970,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1098,7 +994,6 @@
           "multiple": false,
           "name": "recipientId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1140,7 +1035,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1165,7 +1059,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1190,7 +1083,6 @@
           "multiple": false,
           "name": "recipientId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1231,7 +1123,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1256,7 +1147,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1297,7 +1187,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1322,7 +1211,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1370,7 +1258,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1397,7 +1284,6 @@
           "name": "documentIds",
           "optionsFrom": "transmittal-documents-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1423,7 +1309,6 @@
           "multiple": false,
           "name": "from",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1449,7 +1334,6 @@
           "name": "projectId",
           "optionsFrom": "transmittal-projects-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1474,66 +1358,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "purpose",
-          "options": [
-            {
-              "label": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "value": "IFA"
-            },
-            {
-              "label": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              },
-              "value": "IFR"
-            },
-            {
-              "label": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "value": "IFI"
-            },
-            {
-              "label": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "value": "FI"
-            },
-            {
-              "label": {
-                "en": "For Approval (legacy)",
-                "fa": "برای تأیید (قدیمی)"
-              },
-              "value": "For Approval"
-            },
-            {
-              "label": {
-                "en": "For Construction (legacy)",
-                "fa": "برای ساخت (قدیمی)"
-              },
-              "value": "For Construction"
-            },
-            {
-              "label": {
-                "en": "For Information (legacy)",
-                "fa": "برای اطلاع (قدیمی)"
-              },
-              "value": "For Information"
-            },
-            {
-              "label": {
-                "en": "For Review (legacy)",
-                "fa": "برای بازبینی (قدیمی)"
-              },
-              "value": "For Review"
-            }
-          ],
+          "optionsFrom": "documents.item.issue-purpose.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1562,7 +1388,6 @@
           "multiple": false,
           "name": "recipients",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1588,7 +1413,6 @@
           "multiple": false,
           "name": "responseRequired",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1613,7 +1437,6 @@
           "multiple": false,
           "name": "to",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1638,7 +1461,6 @@
           "multiple": false,
           "name": "transmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1686,7 +1508,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1713,7 +1534,6 @@
           "name": "documentIds",
           "optionsFrom": "transmittal-documents-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1739,7 +1559,6 @@
           "multiple": false,
           "name": "from",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1765,7 +1584,6 @@
           "name": "projectId",
           "optionsFrom": "transmittal-projects-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1790,66 +1608,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "purpose",
-          "options": [
-            {
-              "label": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "value": "IFA"
-            },
-            {
-              "label": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              },
-              "value": "IFR"
-            },
-            {
-              "label": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "value": "IFI"
-            },
-            {
-              "label": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "value": "FI"
-            },
-            {
-              "label": {
-                "en": "For Approval (legacy)",
-                "fa": "برای تأیید (قدیمی)"
-              },
-              "value": "For Approval"
-            },
-            {
-              "label": {
-                "en": "For Construction (legacy)",
-                "fa": "برای ساخت (قدیمی)"
-              },
-              "value": "For Construction"
-            },
-            {
-              "label": {
-                "en": "For Information (legacy)",
-                "fa": "برای اطلاع (قدیمی)"
-              },
-              "value": "For Information"
-            },
-            {
-              "label": {
-                "en": "For Review (legacy)",
-                "fa": "برای بازبینی (قدیمی)"
-              },
-              "value": "For Review"
-            }
-          ],
+          "optionsFrom": "documents.item.issue-purpose.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1878,7 +1638,6 @@
           "multiple": false,
           "name": "recipients",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1904,7 +1663,6 @@
           "multiple": false,
           "name": "responseRequired",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1929,7 +1687,6 @@
           "multiple": false,
           "name": "to",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1954,7 +1711,6 @@
           "multiple": false,
           "name": "transmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1995,7 +1751,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2022,7 +1777,6 @@
           "multiple": false,
           "name": "responseDueWorkingDays",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2063,7 +1817,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2090,7 +1843,6 @@
           "multiple": false,
           "name": "responseDueWorkingDays",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2131,7 +1883,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2156,7 +1907,6 @@
           "multiple": false,
           "name": "responseNote",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2197,7 +1947,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2222,7 +1971,6 @@
           "multiple": false,
           "name": "responseNote",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2252,16 +2000,22 @@
         "hero",
         "back",
         "actions",
+        "actions.table",
         "head",
         "h-recipients",
         "recipients",
-        "recipients.grid",
+        "recipients.table",
+        "recipients.table.grid",
         "h-items",
         "items",
-        "items.grid"
+        "items.table",
+        "items.table.grid"
       ],
       "parts": {
         "actions": {
+          "component": "def:transmittal-head"
+        },
+        "actions.table": {
           "columnOrder": [
             "status",
             "_actions"
@@ -2270,6 +2024,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "mark-sent",
                   "label": {
                     "en": "Mark as sent",
@@ -2282,6 +2037,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "cancel",
                   "label": {
                     "en": "Cancel",
@@ -2294,6 +2050,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "record-response",
                   "label": {
                     "en": "Record the response",
@@ -2306,6 +2063,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reissue",
                   "label": {
                     "en": "Reissue",
@@ -2507,6 +2265,9 @@
           "fields": {}
         },
         "items": {
+          "component": "def:transmittal-items"
+        },
+        "items.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2606,7 +2367,7 @@
             "url": "/d/transmittal-items?f.id={{params.id|url}}"
           }
         },
-        "items.grid": {
+        "items.table.grid": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2707,6 +2468,9 @@
           }
         },
         "recipients": {
+          "component": "def:transmittal-recipients"
+        },
+        "recipients.table": {
           "columnOrder": [
             "name",
             "type",
@@ -2719,6 +2483,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "acknowledge",
                   "label": {
                     "en": "Acknowledge",
@@ -2837,7 +2602,7 @@
             "url": "/d/transmittal-recipients?f.id={{params.id|url}}"
           }
         },
-        "recipients.grid": {
+        "recipients.table.grid": {
           "columnOrder": [
             "name",
             "type",
@@ -2850,6 +2615,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "acknowledge",
                   "label": {
                     "en": "Acknowledge",
@@ -2997,6 +2763,11 @@
       "transmittal-mark-sent",
       "transmittal-record-response",
       "transmittal-reissue"
+    ],
+    "component": [
+      "transmittal-head",
+      "transmittal-items",
+      "transmittal-recipients"
     ],
     "data-source": [
       "transmittal-chosen-documents",
@@ -3292,7 +3063,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -3304,11 +3076,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }
@@ -3347,7 +3121,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -3359,11 +3134,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }
@@ -3402,7 +3179,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -3414,11 +3192,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }
@@ -3456,7 +3236,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -3468,11 +3249,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }
@@ -4627,7 +4410,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -4639,11 +4423,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }
@@ -4672,7 +4458,8 @@
       "menu": {},
       "shows": {
         "/p/transmittal-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "cancel": true,
             "mark-sent": true,
             "record-response": true,
@@ -4684,11 +4471,13 @@
           "head": true,
           "hero": true,
           "items": true,
-          "items.grid": true,
-          "recipients": {
+          "items.table": true,
+          "items.table.grid": true,
+          "recipients": true,
+          "recipients.table": {
             "acknowledge": true
           },
-          "recipients.grid": {
+          "recipients.table.grid": {
             "acknowledge": true
           }
         }

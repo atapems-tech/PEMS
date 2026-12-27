@@ -225,9 +225,7 @@
                 }
               ],
               "values": {
-                "bad": "if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)",
-                "modes": "if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)",
-                "pm": "if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')"
+                "facts": "((if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)) + if((if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)) != '' and (if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)) != '', ' | ', '') + (if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt))) + if(((if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)) + if((if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)) != '' and (if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)) != '', ' | ', '') + (if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt))) != '' and (if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')) != '', ' | ', '') + (if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')'))"
               }
             },
             "values": {
@@ -238,32 +236,6 @@
               "percent": "step:p.percent",
               "status": "step:p.status",
               "total": "step:p.total"
-            }
-          },
-          {
-            "as": "s",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')"
-              }
-            },
-            "values": {
-              "bad": "step:c.bad",
-              "modes": "step:c.modes"
-            }
-          },
-          {
-            "as": "t",
-            "handler": "values.compute",
-            "parameters": {
-              "values": {
-                "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')"
-              }
-            },
-            "values": {
-              "both": "step:s.both",
-              "pm": "step:c.pm"
             }
           },
           {
@@ -283,7 +255,7 @@
               "temperature": 0.1
             },
             "values": {
-              "facts": "step:t.facts"
+              "facts": "step:c.facts"
             }
           },
           {
@@ -312,7 +284,7 @@
             },
             "values": {
               "classId": "field:equipmentClassId",
-              "facts": "step:t.facts",
+              "facts": "step:c.facts",
               "model": "step:ai.model",
               "text": "step:ai.text"
             }
@@ -426,7 +398,7 @@
                     "en": "The variable type is not valid. Allowed values: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation",
                     "fa": "نوع متغیر نامعتبر است. مقادیر مجاز: Vibration, Temperature, Pressure, Flow, Current, Voltage, Lubrication, OilAnalysis, Thermography, Acoustic, ProcessDeviation"
                   },
-                  "when": "not (values.type in ['Vibration','Temperature','Pressure','Flow','Current','Voltage','Lubrication','OilAnalysis','Thermography','Acoustic','ProcessDeviation'])"
+                  "when": "not (values.type in choices['reliability.condition-point.variable-type'])"
                 },
                 {
                   "message": {
@@ -447,19 +419,19 @@
           },
           {
             "as": "q",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Equipment",
               "match": {
-                "EquipmentId": "id"
+                "id": "id"
               },
               "missing": {
                 "en": "The equipment was not found.",
                 "fa": "تجهیز یافت نشد."
               },
               "permission": "Reliability.Edit",
+              "recordType": "assets.equipment",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -532,19 +504,19 @@
           },
           {
             "as": "f",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "EvaluationProfile",
               "match": {
-                "EvaluationProfileId": "id"
+                "id": "id"
               },
               "missing": {
                 "en": "The evaluation profile is not valid.",
                 "fa": "Evaluation Profile معتبر نیست."
               },
               "permission": "Reliability.Edit",
+              "recordType": "maintenance.evaluation-profile",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -600,6 +572,18 @@
             }
           },
           {
+            "as": "words",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "note": {
+                  "en": "[Engineering review asked for on {{at}} by {{by}}; evaluation before: {{before}}]",
+                  "fa": "[بازبینی مهندسی درخواست شد در {{at}} توسط {{by}}؛ ارزیابی پیشین: {{before}}]"
+                }
+              }
+            }
+          },
+          {
             "as": "c",
             "handler": "values.compute",
             "parameters": {
@@ -613,14 +597,15 @@
                 }
               ],
               "values": {
-                "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + '[بازبینی مهندسی درخواست شد در ' + left(now(), 10) + ' ' + right(left(now(), 16), 5) + ' توسط ' + coalesce(values.by, 'نامشخص') + '؛ ارزیابی پیشین: ' + coalesce(values.status, '') + ']'",
+                "notes": "if(isEmpty(values.notes), '', values.notes + '\\n') + fillTokens(values.words, 'at', replace(left(now(), 16), 'T', ' '), 'by', coalesce(values.by, '-'), 'before', coalesce(values.status, '-'))",
                 "status": "'RequiresEngineeringReview'"
               }
             },
             "values": {
               "by": "context:userName",
               "notes": "step:r.notes",
-              "status": "step:r.evaluation-status"
+              "status": "step:r.evaluation-status",
+              "words": "step:words.note"
             }
           },
           {
@@ -680,18 +665,18 @@
           },
           {
             "as": "i",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Instrument",
               "match": {
-                "EquipmentId": "equipment",
-                "InstrumentId": "id"
+                "equipment": "equipment",
+                "id": "id"
               },
               "missing": {
                 "en": "The chosen instrument does not belong to this equipment.",
                 "fa": "ابزار انتخاب‌شده متعلق به این تجهیز نیست."
               },
-              "permission": "Reliability.Edit"
+              "permission": "Reliability.Edit",
+              "recordType": "assets.instrument"
             },
             "values": {
               "equipment": "step:p.equipment",
@@ -701,10 +686,10 @@
           },
           {
             "as": "f",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "EvaluationProfile",
-              "permission": "Reliability.Edit"
+              "permission": "Reliability.Edit",
+              "recordType": "maintenance.evaluation-profile"
             },
             "values": {
               "id": "step:p.evaluation-profile"
@@ -713,30 +698,51 @@
           },
           {
             "as": "l",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "band": {
-                "by": "Status",
-                "high": "HighValue",
-                "highInclusive": "HighInclusive",
-                "low": "LowValue",
-                "lowInclusive": "LowInclusive",
-                "order": [
-                  "Critical",
-                  "Alarm",
-                  "Warning",
-                  "Normal"
-                ],
-                "value": "value"
-              },
-              "entity": "EvaluationLimit",
               "match": {
-                "EvaluationProfileId": "profile"
+                "evaluation-profile": "profile"
               },
               "optional": true,
+              "orderExpr": "pick(row.status, 'Critical', 0, 'Alarm', 1, 'Warning', 2, 'Normal', 3, 4)",
               "permission": "Reliability.Edit",
+              "recordType": "maintenance.evaluation-limit",
               "where": {
-                "IsActive": true
+                "$all": [
+                  {
+                    "$or": [
+                      {},
+                      {
+                        "low-value": {
+                          "lt": "param:value"
+                        }
+                      },
+                      {
+                        "low-inclusive": true,
+                        "low-value": {
+                          "lte": "param:value"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "$or": [
+                      {},
+                      {
+                        "high-value": {
+                          "gt": "param:value"
+                        }
+                      },
+                      {
+                        "high-inclusive": true,
+                        "high-value": {
+                          "gte": "param:value"
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "is-active": true
               }
             },
             "values": {
@@ -759,7 +765,7 @@
               "high": "step:p.alarm-high",
               "low": "step:p.alarm-low",
               "source": "field:source",
-              "status": "step:l.Status",
+              "status": "step:l.status",
               "value": "field:value"
             }
           },
@@ -795,7 +801,7 @@
               "source": "step:c.source",
               "status": "step:c.status",
               "value": "field:value",
-              "version": "step:f.Version"
+              "version": "step:f.version"
             }
           }
         ]
@@ -829,10 +835,10 @@
                 "failure-count": "row.failures",
                 "generated-date": "now()",
                 "reason": "row.reason",
-                "repeat-failure-count": "if(row.failures >= 2, row.failures, null)",
+                "repeat-failure-count": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], row.failures, null)",
                 "status": "'PENDING'",
                 "strategy": "row.strategyId",
-                "window-days": "90"
+                "window-days": "row.windowDays"
               }
             },
             "values": {}
@@ -1039,6 +1045,224 @@
         "format": "xlsx"
       }
     },
+    "/a/reliability.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "reliability.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "reliability.settings"
+      },
+      "permission": "reliability.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/reliability.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "reliability.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "criticality-a-from",
+            "header": {
+              "en": "Criticality class A from score",
+              "fa": "کلاس A از امتیاز"
+            }
+          },
+          {
+            "field": "criticality-b-from",
+            "header": {
+              "en": "Criticality class B from score",
+              "fa": "کلاس B از امتیاز"
+            }
+          },
+          {
+            "field": "weibull-failures-min",
+            "header": {
+              "en": "Fewest failures for a Weibull fit",
+              "fa": "کمترین تعداد خرابی برای برازش وایبل"
+            }
+          },
+          {
+            "field": "weibull-intervals-min",
+            "header": {
+              "en": "Fewest valid intervals for a Weibull fit",
+              "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل"
+            }
+          },
+          {
+            "field": "weibull-intervals-ready",
+            "header": {
+              "en": "Intervals for a fit that is more than indicative",
+              "fa": "تعداد فاصله برای یک برازش قطعی"
+            }
+          },
+          {
+            "field": "weibull-early-below",
+            "header": {
+              "en": "Early-life failures when beta is below",
+              "fa": "خرابی زودرس وقتی β کمتر از"
+            }
+          },
+          {
+            "field": "weibull-wear-above",
+            "header": {
+              "en": "Wear-out when beta is above",
+              "fa": "فرسودگی وقتی β بیشتر از"
+            }
+          },
+          {
+            "field": "window-days",
+            "header": {
+              "en": "Window of comparison and evidence (days)",
+              "fa": "بازه‌ی مقایسه و شواهد (روز)"
+            }
+          },
+          {
+            "field": "trend-change-percent",
+            "header": {
+              "en": "Change that counts as a trend (percent)",
+              "fa": "تغییری که روند شمرده می‌شود (درصد)"
+            }
+          },
+          {
+            "field": "repeat-gap-days",
+            "header": {
+              "en": "Repeat failure: longest gap (days)",
+              "fa": "خرابی تکراری: بیشترین فاصله (روز)"
+            }
+          },
+          {
+            "field": "repeat-failures-min",
+            "header": {
+              "en": "Repeat failure: fewest failures",
+              "fa": "خرابی تکراری: کمترین تعداد"
+            }
+          },
+          {
+            "field": "frequent-failures-min",
+            "header": {
+              "en": "Frequent failures: fewest in the window",
+              "fa": "خرابی پرتعداد: کمترین تعداد در بازه"
+            }
+          },
+          {
+            "field": "downtime-hours-high",
+            "header": {
+              "en": "High downtime in the window from (hours)",
+              "fa": "توقف زیاد در بازه از (ساعت)"
+            }
+          },
+          {
+            "field": "compliance-sample-min",
+            "header": {
+              "en": "Smallest sample for the compliance of preventive work",
+              "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه"
+            }
+          },
+          {
+            "field": "due-soon-days",
+            "header": {
+              "en": "Reading due soon within (days)",
+              "fa": "قرائت نزدیک سررسید تا (روز)"
+            }
+          },
+          {
+            "field": "trend-days-max",
+            "header": {
+              "en": "Longest chosen range of a trend (days)",
+              "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)"
+            }
+          },
+          {
+            "field": "bad-actors-top",
+            "header": {
+              "en": "Bad actors: how many places when none is asked",
+              "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده"
+            }
+          },
+          {
+            "field": "simulation-runs",
+            "header": {
+              "en": "Simulation: runs when none is asked",
+              "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده"
+            }
+          },
+          {
+            "field": "simulation-hours",
+            "header": {
+              "en": "Simulation: horizon in hours when none is asked",
+              "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده"
+            }
+          }
+        ],
+        "dataSource": "reliability.settings",
+        "fileName": "reliability-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Reliability settings",
+          "fa": "تنظیمات قابلیت اطمینان"
+        }
+      },
+      "permission": "reliability.settings.read"
+    },
+    "/a/reliability.settings.save": {
+      "handler": "record.save",
+      "key": "reliability.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "bad-actors-top": "bad-actors-top",
+          "compliance-sample-min": "compliance-sample-min",
+          "criticality-a-from": "criticality-a-from",
+          "criticality-b-from": "criticality-b-from",
+          "downtime-hours-high": "downtime-hours-high",
+          "due-soon-days": "due-soon-days",
+          "frequent-failures-min": "frequent-failures-min",
+          "repeat-failures-min": "repeat-failures-min",
+          "repeat-gap-days": "repeat-gap-days",
+          "simulation-hours": "simulation-hours",
+          "simulation-runs": "simulation-runs",
+          "trend-change-percent": "trend-change-percent",
+          "trend-days-max": "trend-days-max",
+          "weibull-early-below": "weibull-early-below",
+          "weibull-failures-min": "weibull-failures-min",
+          "weibull-intervals-min": "weibull-intervals-min",
+          "weibull-intervals-ready": "weibull-intervals-ready",
+          "weibull-wear-above": "weibull-wear-above",
+          "window-days": "window-days"
+        },
+        "recordType": "reliability.settings"
+      },
+      "permission": "reliability.settings.write",
+      "redirect": "/reliability/settings/{id}",
+      "success": {
+        "en": "Reliability settings saved.",
+        "fa": "تنظیمات قابلیت اطمینان ذخیره شد."
+      }
+    },
+    "/d/reliability-in-dates": {
+      "key": "reliability-in-dates",
+      "kind": "data-source",
+      "parameters": {
+        "maxRows": 50000,
+        "permission": "Reliability.View",
+        "source": "failure-rows",
+        "stages": [
+          {
+            "where": "(isEmpty(param.from) or row.rowDate >= param.from) and (isEmpty(param.to) or row.rowDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to))"
+          }
+        ]
+      },
+      "permission": "Reliability.View",
+      "provider": "rows-pipeline",
+      "providerGate": true,
+      "serves": "grid"
+    },
     "/d/reliability.ai-insight": {
       "key": "reliability.ai-insight",
       "kind": "data-source",
@@ -1062,7 +1286,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -1072,7 +1296,7 @@
           },
           {
             "field": "reviewer",
-            "label": "LastName",
+            "label": "last-name",
             "name": "reviewer_label"
           }
         ],
@@ -1123,12 +1347,12 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "evaluation-profile",
-            "label": "Code",
+            "label": "code",
             "name": "evaluation-profile_label"
           }
         ],
@@ -1158,6 +1382,90 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/reliability.condition-point.variable-type.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Vibration",
+            "fa": "ارتعاش"
+          },
+          "value": "Vibration"
+        },
+        {
+          "label": {
+            "en": "Temperature",
+            "fa": "دما"
+          },
+          "value": "Temperature"
+        },
+        {
+          "label": {
+            "en": "Pressure",
+            "fa": "فشار"
+          },
+          "value": "Pressure"
+        },
+        {
+          "label": {
+            "en": "Flow",
+            "fa": "جریان سیال"
+          },
+          "value": "Flow"
+        },
+        {
+          "label": {
+            "en": "Current",
+            "fa": "جریان الکتریکی"
+          },
+          "value": "Current"
+        },
+        {
+          "label": {
+            "en": "Voltage",
+            "fa": "ولتاژ"
+          },
+          "value": "Voltage"
+        },
+        {
+          "label": {
+            "en": "Lubrication",
+            "fa": "روانکاری"
+          },
+          "value": "Lubrication"
+        },
+        {
+          "label": {
+            "en": "Oil analysis",
+            "fa": "آنالیز روغن"
+          },
+          "value": "OilAnalysis"
+        },
+        {
+          "label": {
+            "en": "Thermography",
+            "fa": "ترموگرافی"
+          },
+          "value": "Thermography"
+        },
+        {
+          "label": {
+            "en": "Acoustic",
+            "fa": "آکوستیک"
+          },
+          "value": "Acoustic"
+        },
+        {
+          "label": {
+            "en": "Process deviation",
+            "fa": "انحراف فرایند"
+          },
+          "value": "ProcessDeviation"
+        }
+      ],
+      "key": "reliability.condition-point.variable-type.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/d/reliability.condition-reading": {
       "key": "reliability.condition-reading",
       "kind": "data-source",
@@ -1181,17 +1489,17 @@
         "lookups": [
           {
             "field": "point",
-            "label": "Tag",
+            "label": "tag",
             "name": "point_label"
           },
           {
             "field": "evaluation-profile",
-            "label": "Name",
+            "label": "name",
             "name": "evaluation-profile_label"
           },
           {
             "field": "instrument",
-            "label": "LoopNumber",
+            "label": "loop-number",
             "name": "instrument_label"
           }
         ],
@@ -1222,6 +1530,41 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/reliability.condition-reading.source.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Manual",
+            "fa": "دستی"
+          },
+          "value": "Manual"
+        },
+        {
+          "label": {
+            "en": "Route",
+            "fa": "مسیر بازدید"
+          },
+          "value": "Route"
+        },
+        {
+          "label": {
+            "en": "Online",
+            "fa": "برخط"
+          },
+          "value": "Online"
+        },
+        {
+          "label": {
+            "en": "Import",
+            "fa": "ورود از فایل"
+          },
+          "value": "Import"
+        }
+      ],
+      "key": "reliability.condition-reading.source.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/d/reliability.criticality-assessment": {
       "key": "reliability.criticality-assessment",
       "kind": "data-source",
@@ -1247,7 +1590,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -1408,12 +1751,12 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "work-order_label"
           },
           {
@@ -1477,7 +1820,7 @@
         "lookups": [
           {
             "field": "equipment-class",
-            "label": "Name",
+            "label": "name",
             "name": "equipment-class_label"
           },
           {
@@ -1553,7 +1896,7 @@
           },
           {
             "field": "functional-failure",
-            "label": "Title",
+            "label": "title",
             "name": "functional-failure_label"
           },
           {
@@ -1665,7 +2008,7 @@
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           }
         ],
@@ -1709,7 +2052,7 @@
         "lookups": [
           {
             "field": "equipment-class",
-            "label": "Name",
+            "label": "name",
             "name": "equipment-class_label"
           },
           {
@@ -1792,7 +2135,7 @@
           },
           {
             "field": "pm-template",
-            "label": "Name",
+            "label": "name",
             "name": "pm-template_label"
           },
           {
@@ -1860,7 +2203,7 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
@@ -1901,6 +2244,55 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/reliability.settings": {
+      "key": "reliability.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "criticality-a-from",
+          "criticality-b-from",
+          "weibull-failures-min",
+          "weibull-intervals-min",
+          "weibull-intervals-ready",
+          "weibull-early-below",
+          "weibull-wear-above",
+          "window-days",
+          "trend-change-percent",
+          "repeat-gap-days",
+          "repeat-failures-min",
+          "frequent-failures-min",
+          "downtime-hours-high",
+          "compliance-sample-min",
+          "due-soon-days",
+          "trend-days-max",
+          "bad-actors-top",
+          "simulation-runs",
+          "simulation-hours",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "reliability.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "reliability.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/reliability.settings.options": {
+      "key": "reliability.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "reliability.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/f/reliability-cbm-strategy-create": {
       "fieldOrder": [
         "equipmentId",
@@ -1921,7 +2313,6 @@
           "multiple": false,
           "name": "conditionMonitoringPointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1947,7 +2338,6 @@
           "name": "equipmentId",
           "optionsFrom": "condition-point-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1973,7 +2363,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2015,7 +2404,6 @@
           "multiple": false,
           "name": "conditionMonitoringPointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2041,7 +2429,6 @@
           "name": "equipmentId",
           "optionsFrom": "condition-point-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2067,7 +2454,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2113,7 +2499,6 @@
           "multiple": false,
           "name": "alarmHigh",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2138,7 +2523,6 @@
           "multiple": false,
           "name": "alarmLow",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2164,7 +2548,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2190,7 +2573,6 @@
           "name": "equipmentId",
           "optionsFrom": "condition-point-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2216,7 +2598,6 @@
           "multiple": false,
           "name": "tag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2242,7 +2623,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2266,52 +2646,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "variableType",
-          "options": [
-            {
-              "label": {
-                "en": "Vibration",
-                "fa": "Vibration"
-              },
-              "value": "Vibration"
-            },
-            {
-              "label": {
-                "en": "Temperature",
-                "fa": "Temperature"
-              },
-              "value": "Temperature"
-            },
-            {
-              "label": {
-                "en": "Pressure",
-                "fa": "Pressure"
-              },
-              "value": "Pressure"
-            },
-            {
-              "label": {
-                "en": "Current",
-                "fa": "Current"
-              },
-              "value": "Current"
-            },
-            {
-              "label": {
-                "en": "Flow",
-                "fa": "Flow"
-              },
-              "value": "Flow"
-            },
-            {
-              "label": {
-                "en": "Level",
-                "fa": "Level"
-              },
-              "value": "Level"
-            }
-          ],
+          "optionsFrom": "reliability.condition-point.variable-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2357,7 +2693,6 @@
           "multiple": false,
           "name": "alarmHigh",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2382,7 +2717,6 @@
           "multiple": false,
           "name": "alarmLow",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2408,7 +2742,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2434,7 +2767,6 @@
           "name": "equipmentId",
           "optionsFrom": "condition-point-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2460,7 +2792,6 @@
           "multiple": false,
           "name": "tag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2486,7 +2817,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2510,52 +2840,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "variableType",
-          "options": [
-            {
-              "label": {
-                "en": "Vibration",
-                "fa": "Vibration"
-              },
-              "value": "Vibration"
-            },
-            {
-              "label": {
-                "en": "Temperature",
-                "fa": "Temperature"
-              },
-              "value": "Temperature"
-            },
-            {
-              "label": {
-                "en": "Pressure",
-                "fa": "Pressure"
-              },
-              "value": "Pressure"
-            },
-            {
-              "label": {
-                "en": "Current",
-                "fa": "Current"
-              },
-              "value": "Current"
-            },
-            {
-              "label": {
-                "en": "Flow",
-                "fa": "Flow"
-              },
-              "value": "Flow"
-            },
-            {
-              "label": {
-                "en": "Level",
-                "fa": "Level"
-              },
-              "value": "Level"
-            }
-          ],
+          "optionsFrom": "reliability.condition-point.variable-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2596,7 +2882,6 @@
           "multiple": false,
           "name": "evaluationProfileId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2621,7 +2906,6 @@
           "multiple": false,
           "name": "pointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2662,7 +2946,6 @@
           "multiple": false,
           "name": "evaluationProfileId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2687,7 +2970,6 @@
           "multiple": false,
           "name": "pointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2727,7 +3009,6 @@
           "multiple": false,
           "name": "readingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2767,7 +3048,6 @@
           "multiple": false,
           "name": "readingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2813,7 +3093,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2838,7 +3117,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2864,7 +3142,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2889,7 +3166,6 @@
           "multiple": false,
           "name": "pointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2914,7 +3190,6 @@
           "multiple": false,
           "name": "readingDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2938,38 +3213,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "source",
-          "options": [
-            {
-              "label": {
-                "en": "Manual",
-                "fa": "Manual"
-              },
-              "value": "Manual"
-            },
-            {
-              "label": {
-                "en": "Route",
-                "fa": "Route"
-              },
-              "value": "Route"
-            },
-            {
-              "label": {
-                "en": "Online",
-                "fa": "Online"
-              },
-              "value": "Online"
-            },
-            {
-              "label": {
-                "en": "Import",
-                "fa": "Import"
-              },
-              "value": "Import"
-            }
-          ],
+          "optionsFrom": "reliability.condition-reading.source.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2994,7 +3239,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3040,7 +3284,6 @@
           "multiple": false,
           "name": "equipmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3065,7 +3308,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3091,7 +3333,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3116,7 +3357,6 @@
           "multiple": false,
           "name": "pointId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3141,7 +3381,6 @@
           "multiple": false,
           "name": "readingDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3165,38 +3404,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "source",
-          "options": [
-            {
-              "label": {
-                "en": "Manual",
-                "fa": "Manual"
-              },
-              "value": "Manual"
-            },
-            {
-              "label": {
-                "en": "Route",
-                "fa": "Route"
-              },
-              "value": "Route"
-            },
-            {
-              "label": {
-                "en": "Online",
-                "fa": "Online"
-              },
-              "value": "Online"
-            },
-            {
-              "label": {
-                "en": "Import",
-                "fa": "Import"
-              },
-              "value": "Import"
-            }
-          ],
+          "optionsFrom": "reliability.condition-reading.source.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3221,7 +3430,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3299,6 +3507,14 @@
       "found": false,
       "kind": "form"
     },
+    "/f/reliability.finding": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/reliability.finding/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/reliability.fmea-analysis": {
       "found": false,
       "kind": "form"
@@ -3312,6 +3528,22 @@
       "kind": "form"
     },
     "/f/reliability.fmea-item/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/reliability.functional-failure": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/reliability.functional-failure/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/reliability.functional-requirement": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/reliability.functional-requirement/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -3362,6 +3594,1108 @@
     "/f/reliability.rcm-recommendation/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/f/reliability.settings": {
+      "fieldOrder": [
+        "criticality-a-from",
+        "criticality-b-from",
+        "weibull-failures-min",
+        "weibull-intervals-min",
+        "weibull-intervals-ready",
+        "weibull-early-below",
+        "weibull-wear-above",
+        "window-days",
+        "trend-change-percent",
+        "repeat-gap-days",
+        "repeat-failures-min",
+        "frequent-failures-min",
+        "downtime-hours-high",
+        "compliance-sample-min",
+        "due-soon-days",
+        "trend-days-max",
+        "bad-actors-top",
+        "simulation-runs",
+        "simulation-hours"
+      ],
+      "fields": {
+        "bad-actors-top": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Bad actors: how many places when none is asked",
+            "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 500,
+          "min": 1,
+          "multiple": false,
+          "name": "bad-actors-top",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "compliance-sample-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Smallest sample for the compliance of preventive work",
+            "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "compliance-sample-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "criticality-a-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Criticality class A from score",
+            "fa": "کلاس A از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "criticality-a-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "criticality-b-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Criticality class B from score",
+            "fa": "کلاس B از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "criticality-b-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "downtime-hours-high": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "24",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High downtime in the window from (hours)",
+            "fa": "توقف زیاد در بازه از (ساعت)"
+          },
+          "labelHidden": false,
+          "max": 100000,
+          "min": 0,
+          "multiple": false,
+          "name": "downtime-hours-high",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.1"
+        },
+        "due-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reading due soon within (days)",
+            "fa": "قرائت نزدیک سررسید تا (روز)"
+          },
+          "labelHidden": false,
+          "max": 365,
+          "min": 1,
+          "multiple": false,
+          "name": "due-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "frequent-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Frequent failures: fewest in the window",
+            "fa": "خرابی پرتعداد: کمترین تعداد در بازه"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "frequent-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "repeat-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Repeat failure: fewest failures",
+            "fa": "خرابی تکراری: کمترین تعداد"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "repeat-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "repeat-gap-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "90",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Repeat failure: longest gap (days)",
+            "fa": "خرابی تکراری: بیشترین فاصله (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "repeat-gap-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "simulation-hours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "8760",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Simulation: horizon in hours when none is asked",
+            "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 1000000,
+          "min": 1,
+          "multiple": false,
+          "name": "simulation-hours",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "simulation-runs": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Simulation: runs when none is asked",
+            "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 100000,
+          "min": 100,
+          "multiple": false,
+          "name": "simulation-runs",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "trend-change-percent": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Change that counts as a trend (percent)",
+            "fa": "تغییری که روند شمرده می‌شود (درصد)"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "trend-change-percent",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.1"
+        },
+        "trend-days-max": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "730",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Longest chosen range of a trend (days)",
+            "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "trend-days-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-early-below": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.9",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Early-life failures when beta is below",
+            "fa": "خرابی زودرس وقتی β کمتر از"
+          },
+          "labelHidden": false,
+          "max": 10,
+          "min": 0.1,
+          "multiple": false,
+          "name": "weibull-early-below",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "weibull-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Fewest failures for a Weibull fit",
+            "fa": "کمترین تعداد خرابی برای برازش وایبل"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 3,
+          "multiple": false,
+          "name": "weibull-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-intervals-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Fewest valid intervals for a Weibull fit",
+            "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "weibull-intervals-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-intervals-ready": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Intervals for a fit that is more than indicative",
+            "fa": "تعداد فاصله برای یک برازش قطعی"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "weibull-intervals-ready",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-wear-above": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Wear-out when beta is above",
+            "fa": "فرسودگی وقتی β بیشتر از"
+          },
+          "labelHidden": false,
+          "max": 10,
+          "min": 0.1,
+          "multiple": false,
+          "name": "weibull-wear-above",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "window-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "90",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Window of comparison and evidence (days)",
+            "fa": "بازه‌ی مقایسه و شواهد (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "window-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "reliability.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "reliability.settings.write",
+      "submits": "/a/reliability.settings.save",
+      "title": {
+        "en": "New Reliability settings",
+        "fa": "ثبت تنظیمات قابلیت اطمینان"
+      }
+    },
+    "/f/reliability.settings/{id}": {
+      "fieldOrder": [
+        "criticality-a-from",
+        "criticality-b-from",
+        "weibull-failures-min",
+        "weibull-intervals-min",
+        "weibull-intervals-ready",
+        "weibull-early-below",
+        "weibull-wear-above",
+        "window-days",
+        "trend-change-percent",
+        "repeat-gap-days",
+        "repeat-failures-min",
+        "frequent-failures-min",
+        "downtime-hours-high",
+        "compliance-sample-min",
+        "due-soon-days",
+        "trend-days-max",
+        "bad-actors-top",
+        "simulation-runs",
+        "simulation-hours"
+      ],
+      "fields": {
+        "bad-actors-top": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "20",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Bad actors: how many places when none is asked",
+            "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 500,
+          "min": 1,
+          "multiple": false,
+          "name": "bad-actors-top",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "compliance-sample-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Smallest sample for the compliance of preventive work",
+            "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "compliance-sample-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "criticality-a-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Criticality class A from score",
+            "fa": "کلاس A از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "criticality-a-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "criticality-b-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Criticality class B from score",
+            "fa": "کلاس B از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 5,
+          "min": 1,
+          "multiple": false,
+          "name": "criticality-b-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "downtime-hours-high": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "24",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High downtime in the window from (hours)",
+            "fa": "توقف زیاد در بازه از (ساعت)"
+          },
+          "labelHidden": false,
+          "max": 100000,
+          "min": 0,
+          "multiple": false,
+          "name": "downtime-hours-high",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.1"
+        },
+        "due-soon-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Reading due soon within (days)",
+            "fa": "قرائت نزدیک سررسید تا (روز)"
+          },
+          "labelHidden": false,
+          "max": 365,
+          "min": 1,
+          "multiple": false,
+          "name": "due-soon-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "frequent-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Frequent failures: fewest in the window",
+            "fa": "خرابی پرتعداد: کمترین تعداد در بازه"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 1,
+          "multiple": false,
+          "name": "frequent-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "repeat-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Repeat failure: fewest failures",
+            "fa": "خرابی تکراری: کمترین تعداد"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "repeat-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "repeat-gap-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "90",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Repeat failure: longest gap (days)",
+            "fa": "خرابی تکراری: بیشترین فاصله (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "repeat-gap-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "simulation-hours": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "8760",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Simulation: horizon in hours when none is asked",
+            "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 1000000,
+          "min": 1,
+          "multiple": false,
+          "name": "simulation-hours",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "simulation-runs": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1000",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Simulation: runs when none is asked",
+            "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده"
+          },
+          "labelHidden": false,
+          "max": 100000,
+          "min": 100,
+          "multiple": false,
+          "name": "simulation-runs",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "trend-change-percent": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Change that counts as a trend (percent)",
+            "fa": "تغییری که روند شمرده می‌شود (درصد)"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0,
+          "multiple": false,
+          "name": "trend-change-percent",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.1"
+        },
+        "trend-days-max": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "730",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Longest chosen range of a trend (days)",
+            "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "trend-days-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-early-below": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.9",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Early-life failures when beta is below",
+            "fa": "خرابی زودرس وقتی β کمتر از"
+          },
+          "labelHidden": false,
+          "max": 10,
+          "min": 0.1,
+          "multiple": false,
+          "name": "weibull-early-below",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "weibull-failures-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Fewest failures for a Weibull fit",
+            "fa": "کمترین تعداد خرابی برای برازش وایبل"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 3,
+          "multiple": false,
+          "name": "weibull-failures-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-intervals-min": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Fewest valid intervals for a Weibull fit",
+            "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "weibull-intervals-min",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-intervals-ready": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Intervals for a fit that is more than indicative",
+            "fa": "تعداد فاصله برای یک برازش قطعی"
+          },
+          "labelHidden": false,
+          "max": 1000,
+          "min": 2,
+          "multiple": false,
+          "name": "weibull-intervals-ready",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weibull-wear-above": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Wear-out when beta is above",
+            "fa": "فرسودگی وقتی β بیشتر از"
+          },
+          "labelHidden": false,
+          "max": 10,
+          "min": 0.1,
+          "multiple": false,
+          "name": "weibull-wear-above",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "window-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "90",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Window of comparison and evidence (days)",
+            "fa": "بازه‌ی مقایسه و شواهد (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "window-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "reliability.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "reliability.settings.write",
+      "submits": "/a/reliability.settings.save",
+      "title": {
+        "en": "Edit Reliability settings",
+        "fa": "ویرایش تنظیمات قابلیت اطمینان"
+      }
     },
     "/p/reliability": {
       "key": "reliability",
@@ -3685,6 +5019,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "detail",
                   "label": {
                     "en": "Reliability",
@@ -3696,6 +5031,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "intel",
                   "label": {
                     "en": "Intelligence",
@@ -3927,6 +5263,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Reliability",
@@ -3938,6 +5275,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "profile",
                   "label": {
                     "en": "Intelligence",
@@ -3949,6 +5287,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "ram",
                   "label": {
                     "en": "RAM / Weibull",
@@ -4327,29 +5666,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "Draft"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "Approved"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "Rejected"
-                  },
-                  "value": "Rejected"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -4368,12 +5684,12 @@
           "columnOrder": [
             "equipmentTagNumber",
             "equipmentClassName",
-            "insightType",
+            "insightTypeText",
             "suggestionText",
             "sourceDataSummary",
             "modelName",
             "confidence",
-            "reviewStatus",
+            "reviewStatusText",
             "reviewedByName",
             "reviewedDate",
             "reviewComment",
@@ -4389,6 +5705,7 @@
                     "en": "Approve this insight?",
                     "fa": "این بینش تأیید شود؟"
                   },
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -4405,6 +5722,7 @@
                     "en": "Reject this insight?",
                     "fa": "این بینش رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -4500,7 +5818,7 @@
               "type": "date",
               "width": 120
             },
-            "insightType": {
+            "insightTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4510,7 +5828,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "insightType",
+              "key": "insightTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4568,7 +5886,7 @@
               "type": "text",
               "width": 200
             },
-            "reviewStatus": {
+            "reviewStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4578,7 +5896,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "reviewStatus",
+              "key": "reviewStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4675,6 +5993,9 @@
         }
       },
       "permission": "Reliability.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "reliability-ai-insights",
       "title": {
         "en": "AI reliability insights",
@@ -4695,9 +6016,9 @@
         "attention": {
           "columnOrder": [
             "equipmentTagNumber",
-            "variableType",
+            "variableTypeText",
             "tag",
-            "evaluationStatus",
+            "evaluationStatusText",
             "lastReadingDate"
           ],
           "columns": {
@@ -4718,7 +6039,7 @@
               "type": "text",
               "width": 140
             },
-            "evaluationStatus": {
+            "evaluationStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4728,7 +6049,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "evaluationStatus",
+              "key": "evaluationStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4769,7 +6090,7 @@
               "type": "text",
               "width": 130
             },
-            "variableType": {
+            "variableTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4779,7 +6100,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "variableType",
+              "key": "variableTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -4809,7 +6130,7 @@
         "overdue": {
           "columnOrder": [
             "equipmentTagNumber",
-            "variableType",
+            "variableTypeText",
             "tag",
             "nextDueDate",
             "daysOverdue"
@@ -4883,7 +6204,7 @@
               "type": "text",
               "width": 130
             },
-            "variableType": {
+            "variableTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -4893,7 +6214,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "variableType",
+              "key": "variableTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -5449,7 +6770,8 @@
         "links",
         "forms",
         "foundation",
-        "points"
+        "points",
+        "points.table"
       ],
       "parts": {
         "filters": {
@@ -5577,9 +6899,12 @@
           }
         },
         "points": {
+          "component": "def:rel-condition-points"
+        },
+        "points.table": {
           "columnOrder": [
             "conditionMonitoringPointId",
-            "variableType",
+            "variableTypeText",
             "tag",
             "unit",
             "alarmThresholdLow",
@@ -5589,7 +6914,7 @@
             "lastValue",
             "lastReadingIsAlarm",
             "evaluationProfileCode",
-            "lastReadingEvaluationStatus",
+            "evaluationStatusText",
             "lastReadingId",
             "_actions"
           ],
@@ -5597,6 +6922,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "trend",
                   "label": {
                     "en": "Trend",
@@ -5608,6 +6934,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "cbm",
                   "label": {
                     "en": "Create CBM strategy",
@@ -5619,6 +6946,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "profile",
                   "label": {
                     "en": "Assign profile",
@@ -5631,6 +6959,7 @@
                 },
                 {
                   "icon": "bi-flag",
+                  "inDialog": false,
                   "key": "finding",
                   "label": {
                     "en": "Raise Finding",
@@ -5726,6 +7055,23 @@
               "type": "text",
               "width": 110
             },
+            "evaluationStatusText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Evaluation",
+                "fa": "ارزیابی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "evaluationStatusText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 110
+            },
             "lastReadingDate": {
               "actions": [],
               "filterable": true,
@@ -5742,23 +7088,6 @@
               "sortable": true,
               "type": "date",
               "width": 120
-            },
-            "lastReadingEvaluationStatus": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Evaluation",
-                "fa": "ارزیابی"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "lastReadingEvaluationStatus",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 110
             },
             "lastReadingId": {
               "actions": [],
@@ -5862,7 +7191,7 @@
               "type": "text",
               "width": 70
             },
-            "variableType": {
+            "variableTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -5872,7 +7201,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "variableType",
+              "key": "variableTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -6139,6 +7468,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "detail",
                   "label": {
                     "en": "Reliability",
@@ -6150,6 +7480,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "intel",
                   "label": {
                     "en": "Intelligence",
@@ -6759,6 +8090,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Reliability",
@@ -6770,6 +8102,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "profile",
                   "label": {
                     "en": "Intelligence",
@@ -6781,6 +8114,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "ram",
                   "label": {
                     "en": "RAM / Weibull",
@@ -10336,7 +11670,8 @@
       "partOrder": [
         "links",
         "readiness",
-        "models"
+        "models",
+        "models.table"
       ],
       "parts": {
         "links": {
@@ -10354,6 +11689,9 @@
           }
         },
         "models": {
+          "component": "def:rel-predictive-models"
+        },
+        "models.table": {
           "columnOrder": [
             "predictiveMaintenanceModelId",
             "targetName",
@@ -11134,29 +12472,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Pending",
-                    "fa": "در انتظار"
-                  },
-                  "value": "PENDING"
-                },
-                {
-                  "label": {
-                    "en": "Accepted",
-                    "fa": "پذیرفته‌شده"
-                  },
-                  "value": "ACCEPTED"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "REJECTED"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -11190,13 +12505,13 @@
             "equipmentTagNumber",
             "maintenanceStrategyType",
             "failureModeCode",
-            "triggerReason",
+            "reasonText",
             "evidence",
             "repeatFailureCount",
             "failureCountInWindow",
             "totalDowntimeHoursInWindow",
             "windowDays",
-            "status",
+            "statusText",
             "generatedDate",
             "reviewedBy",
             "reviewedAt",
@@ -11211,6 +12526,7 @@
                     "en": "Accept this recommendation?",
                     "fa": "این توصیه پذیرفته شود؟"
                   },
+                  "inDialog": false,
                   "key": "accept",
                   "label": {
                     "en": "Accept",
@@ -11227,6 +12543,7 @@
                     "en": "Reject this recommendation?",
                     "fa": "این توصیه رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -11356,6 +12673,23 @@
               "type": "text",
               "width": 130
             },
+            "reasonText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Trigger",
+                "fa": "علت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "reasonText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 180
+            },
             "repeatFailureCount": {
               "actions": [],
               "filterable": true,
@@ -11424,7 +12758,7 @@
               "type": "text",
               "width": 120
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11434,7 +12768,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11457,23 +12791,6 @@
               "sortable": true,
               "type": "number",
               "width": 110
-            },
-            "triggerReason": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Trigger",
-                "fa": "علت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "triggerReason",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 180
             },
             "windowDays": {
               "actions": [],
@@ -11500,6 +12817,9 @@
         }
       },
       "permission": "Reliability.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "reliability-rcm-feedback",
       "title": {
         "en": "RCM feedback",
@@ -11900,36 +13220,36 @@
               "options": [
                 {
                   "label": {
-                    "en": "7",
-                    "fa": "7"
+                    "en": "7 days",
+                    "fa": "۷ روز"
                   },
                   "value": "7"
                 },
                 {
                   "label": {
-                    "en": "30",
-                    "fa": "30"
+                    "en": "30 days",
+                    "fa": "۳۰ روز"
                   },
                   "value": "30"
                 },
                 {
                   "label": {
-                    "en": "90",
-                    "fa": "90"
+                    "en": "90 days",
+                    "fa": "۹۰ روز"
                   },
                   "value": "90"
                 },
                 {
                   "label": {
-                    "en": "365",
-                    "fa": "365"
+                    "en": "365 days",
+                    "fa": "۳۶۵ روز"
                   },
                   "value": "365"
                 },
                 {
                   "label": {
-                    "en": "custom",
-                    "fa": "custom"
+                    "en": "Chosen dates",
+                    "fa": "بازه‌ی دلخواه"
                   },
                   "value": "custom"
                 }
@@ -11952,7 +13272,7 @@
         },
         "head": {
           "columnOrder": [
-            "variableType",
+            "variableTypeText",
             "tag",
             "unit",
             "fromDate",
@@ -12063,7 +13383,7 @@
               "type": "text",
               "width": 70
             },
-            "variableType": {
+            "variableTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -12073,7 +13393,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "variableType",
+              "key": "variableTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12090,11 +13410,11 @@
           "columnOrder": [
             "readingDate",
             "value",
-            "evaluationStatus",
+            "evaluationStatusText",
             "isAlarm"
           ],
           "columns": {
-            "evaluationStatus": {
+            "evaluationStatusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -12104,7 +13424,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "evaluationStatus",
+              "key": "evaluationStatusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -12213,6 +13533,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -12575,6 +13896,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -12869,6 +14191,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -13268,6 +14591,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -13716,6 +15040,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -13929,6 +15254,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -14239,6 +15565,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -14610,6 +15937,14 @@
         "fa": "رکورد خرابی"
       }
     },
+    "/p/reliability.finding": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/reliability.finding._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/reliability.fmea-analysis": {
       "key": "reliability.fmea-analysis",
       "kind": "page",
@@ -14636,6 +15971,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15030,6 +16366,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15447,6 +16784,22 @@
         "fa": "ردیف FMEA"
       }
     },
+    "/p/reliability.functional-failure": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/reliability.functional-failure._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/reliability.functional-requirement": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/reliability.functional-requirement._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/reliability.kpi-target": {
       "found": false,
       "kind": "page"
@@ -15475,6 +16828,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15682,6 +17036,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15833,6 +17188,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -16162,6 +17518,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -16530,6 +17887,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -16937,6 +18295,669 @@
         "fa": "توصیه‌ی بازبینی RCM"
       }
     },
+    "/p/reliability.settings": {
+      "key": "reliability.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "criticality-a-from",
+            "criticality-b-from",
+            "weibull-failures-min",
+            "weibull-intervals-min",
+            "weibull-intervals-ready",
+            "weibull-early-below",
+            "weibull-wear-above",
+            "window-days",
+            "trend-change-percent",
+            "repeat-gap-days",
+            "repeat-failures-min",
+            "frequent-failures-min",
+            "downtime-hours-high",
+            "compliance-sample-min",
+            "due-soon-days",
+            "trend-days-max",
+            "bad-actors-top",
+            "simulation-runs",
+            "simulation-hours",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "reliability.settings.read",
+                  "tone": "secondary",
+                  "url": "/reliability/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "reliability.settings.write",
+                  "tone": "secondary",
+                  "url": "/reliability/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Reliability settings row?",
+                    "fa": "این ردیف «تنظیمات قابلیت اطمینان» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "reliability.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/reliability.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "bad-actors-top": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Bad actors: how many places when none is asked",
+                "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "bad-actors-top",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "compliance-sample-min": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Smallest sample for the compliance of preventive work",
+                "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "compliance-sample-min",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "criticality-a-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality class A from score",
+                "fa": "کلاس A از امتیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticality-a-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "criticality-b-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Criticality class B from score",
+                "fa": "کلاس B از امتیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "criticality-b-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "downtime-hours-high": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "High downtime in the window from (hours)",
+                "fa": "توقف زیاد در بازه از (ساعت)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "downtime-hours-high",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "due-soon-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Reading due soon within (days)",
+                "fa": "قرائت نزدیک سررسید تا (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "due-soon-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "frequent-failures-min": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Frequent failures: fewest in the window",
+                "fa": "خرابی پرتعداد: کمترین تعداد در بازه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "frequent-failures-min",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "repeat-failures-min": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Repeat failure: fewest failures",
+                "fa": "خرابی تکراری: کمترین تعداد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "repeat-failures-min",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "repeat-gap-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Repeat failure: longest gap (days)",
+                "fa": "خرابی تکراری: بیشترین فاصله (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "repeat-gap-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "simulation-hours": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Simulation: horizon in hours when none is asked",
+                "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "simulation-hours",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "simulation-runs": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Simulation: runs when none is asked",
+                "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "simulation-runs",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "trend-change-percent": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Change that counts as a trend (percent)",
+                "fa": "تغییری که روند شمرده می‌شود (درصد)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "trend-change-percent",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "trend-days-max": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Longest chosen range of a trend (days)",
+                "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "trend-days-max",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weibull-early-below": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Early-life failures when beta is below",
+                "fa": "خرابی زودرس وقتی β کمتر از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weibull-early-below",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weibull-failures-min": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Fewest failures for a Weibull fit",
+                "fa": "کمترین تعداد خرابی برای برازش وایبل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weibull-failures-min",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weibull-intervals-min": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Fewest valid intervals for a Weibull fit",
+                "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weibull-intervals-min",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weibull-intervals-ready": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Intervals for a fit that is more than indicative",
+                "fa": "تعداد فاصله برای یک برازش قطعی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weibull-intervals-ready",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weibull-wear-above": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Wear-out when beta is above",
+                "fa": "فرسودگی وقتی β بیشتر از"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weibull-wear-above",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "window-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Window of comparison and evidence (days)",
+                "fa": "بازه‌ی مقایسه و شواهد (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "window-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/reliability/settings/export",
+            "url": "/d/reliability.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/reliability/settings/new"
+          },
+          "permission": "reliability.settings.write"
+        }
+      },
+      "permission": "reliability.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Reliability settings",
+        "fa": "تنظیمات قابلیت اطمینان"
+      }
+    },
+    "/p/reliability.settings._detail": {
+      "key": "reliability.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/reliability/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/reliability/settings/{{params.id|url}}/edit"
+          },
+          "permission": "reliability.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "criticality-a-from",
+            "criticality-b-from",
+            "weibull-failures-min",
+            "weibull-intervals-min",
+            "weibull-intervals-ready",
+            "weibull-early-below",
+            "weibull-wear-above",
+            "window-days",
+            "trend-change-percent",
+            "repeat-gap-days",
+            "repeat-failures-min",
+            "frequent-failures-min",
+            "downtime-hours-high",
+            "compliance-sample-min",
+            "due-soon-days",
+            "trend-days-max",
+            "bad-actors-top",
+            "simulation-runs",
+            "simulation-hours"
+          ],
+          "fields": {
+            "bad-actors-top": {
+              "key": "bad-actors-top",
+              "label": {
+                "en": "Bad actors: how many places when none is asked",
+                "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده"
+              },
+              "type": "number"
+            },
+            "compliance-sample-min": {
+              "key": "compliance-sample-min",
+              "label": {
+                "en": "Smallest sample for the compliance of preventive work",
+                "fa": "کمترین نمونه برای انطباق نگهداری پیشگیرانه"
+              },
+              "type": "number"
+            },
+            "criticality-a-from": {
+              "key": "criticality-a-from",
+              "label": {
+                "en": "Criticality class A from score",
+                "fa": "کلاس A از امتیاز"
+              },
+              "type": "number"
+            },
+            "criticality-b-from": {
+              "key": "criticality-b-from",
+              "label": {
+                "en": "Criticality class B from score",
+                "fa": "کلاس B از امتیاز"
+              },
+              "type": "number"
+            },
+            "downtime-hours-high": {
+              "key": "downtime-hours-high",
+              "label": {
+                "en": "High downtime in the window from (hours)",
+                "fa": "توقف زیاد در بازه از (ساعت)"
+              },
+              "type": "number"
+            },
+            "due-soon-days": {
+              "key": "due-soon-days",
+              "label": {
+                "en": "Reading due soon within (days)",
+                "fa": "قرائت نزدیک سررسید تا (روز)"
+              },
+              "type": "number"
+            },
+            "frequent-failures-min": {
+              "key": "frequent-failures-min",
+              "label": {
+                "en": "Frequent failures: fewest in the window",
+                "fa": "خرابی پرتعداد: کمترین تعداد در بازه"
+              },
+              "type": "number"
+            },
+            "repeat-failures-min": {
+              "key": "repeat-failures-min",
+              "label": {
+                "en": "Repeat failure: fewest failures",
+                "fa": "خرابی تکراری: کمترین تعداد"
+              },
+              "type": "number"
+            },
+            "repeat-gap-days": {
+              "key": "repeat-gap-days",
+              "label": {
+                "en": "Repeat failure: longest gap (days)",
+                "fa": "خرابی تکراری: بیشترین فاصله (روز)"
+              },
+              "type": "number"
+            },
+            "simulation-hours": {
+              "key": "simulation-hours",
+              "label": {
+                "en": "Simulation: horizon in hours when none is asked",
+                "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده"
+              },
+              "type": "number"
+            },
+            "simulation-runs": {
+              "key": "simulation-runs",
+              "label": {
+                "en": "Simulation: runs when none is asked",
+                "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده"
+              },
+              "type": "number"
+            },
+            "trend-change-percent": {
+              "key": "trend-change-percent",
+              "label": {
+                "en": "Change that counts as a trend (percent)",
+                "fa": "تغییری که روند شمرده می‌شود (درصد)"
+              },
+              "type": "number"
+            },
+            "trend-days-max": {
+              "key": "trend-days-max",
+              "label": {
+                "en": "Longest chosen range of a trend (days)",
+                "fa": "بلندترین بازه‌ی دلخواه یک روند (روز)"
+              },
+              "type": "number"
+            },
+            "weibull-early-below": {
+              "key": "weibull-early-below",
+              "label": {
+                "en": "Early-life failures when beta is below",
+                "fa": "خرابی زودرس وقتی β کمتر از"
+              },
+              "type": "number"
+            },
+            "weibull-failures-min": {
+              "key": "weibull-failures-min",
+              "label": {
+                "en": "Fewest failures for a Weibull fit",
+                "fa": "کمترین تعداد خرابی برای برازش وایبل"
+              },
+              "type": "number"
+            },
+            "weibull-intervals-min": {
+              "key": "weibull-intervals-min",
+              "label": {
+                "en": "Fewest valid intervals for a Weibull fit",
+                "fa": "کمترین تعداد فاصله‌ی معتبر برای برازش وایبل"
+              },
+              "type": "number"
+            },
+            "weibull-intervals-ready": {
+              "key": "weibull-intervals-ready",
+              "label": {
+                "en": "Intervals for a fit that is more than indicative",
+                "fa": "تعداد فاصله برای یک برازش قطعی"
+              },
+              "type": "number"
+            },
+            "weibull-wear-above": {
+              "key": "weibull-wear-above",
+              "label": {
+                "en": "Wear-out when beta is above",
+                "fa": "فرسودگی وقتی β بیشتر از"
+              },
+              "type": "number"
+            },
+            "window-days": {
+              "key": "window-days",
+              "label": {
+                "en": "Window of comparison and evidence (days)",
+                "fa": "بازه‌ی مقایسه و شواهد (روز)"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "reliability.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Reliability settings",
+        "fa": "تنظیمات قابلیت اطمینان"
+      }
+    },
     "/reliability/ai-insight": {
       "kind": "slug",
       "target": "/p/reliability.ai-insight"
@@ -17049,6 +19070,22 @@
       "kind": "slug",
       "target": "/f/reliability.failure-record/{id}"
     },
+    "/reliability/finding": {
+      "kind": "slug",
+      "target": "/p/reliability.finding"
+    },
+    "/reliability/finding/new": {
+      "kind": "slug",
+      "target": "/f/reliability.finding"
+    },
+    "/reliability/finding/{id}": {
+      "kind": "slug",
+      "target": "/p/reliability.finding._detail?id={id}"
+    },
+    "/reliability/finding/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/reliability.finding/{id}"
+    },
     "/reliability/fmea-analysis": {
       "kind": "slug",
       "target": "/p/reliability.fmea-analysis"
@@ -17080,6 +19117,38 @@
     "/reliability/fmea-item/{id}/edit": {
       "kind": "slug",
       "target": "/f/reliability.fmea-item/{id}"
+    },
+    "/reliability/functional-failure": {
+      "kind": "slug",
+      "target": "/p/reliability.functional-failure"
+    },
+    "/reliability/functional-failure/new": {
+      "kind": "slug",
+      "target": "/f/reliability.functional-failure"
+    },
+    "/reliability/functional-failure/{id}": {
+      "kind": "slug",
+      "target": "/p/reliability.functional-failure._detail?id={id}"
+    },
+    "/reliability/functional-failure/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/reliability.functional-failure/{id}"
+    },
+    "/reliability/functional-requirement": {
+      "kind": "slug",
+      "target": "/p/reliability.functional-requirement"
+    },
+    "/reliability/functional-requirement/new": {
+      "kind": "slug",
+      "target": "/f/reliability.functional-requirement"
+    },
+    "/reliability/functional-requirement/{id}": {
+      "kind": "slug",
+      "target": "/p/reliability.functional-requirement._detail?id={id}"
+    },
+    "/reliability/functional-requirement/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/reliability.functional-requirement/{id}"
     },
     "/reliability/kpi-target": {
       "kind": "slug",
@@ -17176,6 +19245,26 @@
     "/reliability/rcm-recommendation/{id}/edit": {
       "kind": "slug",
       "target": "/f/reliability.rcm-recommendation/{id}"
+    },
+    "/reliability/settings": {
+      "kind": "slug",
+      "target": "/p/reliability.settings"
+    },
+    "/reliability/settings/new": {
+      "kind": "slug",
+      "target": "/f/reliability.settings"
+    },
+    "/reliability/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/reliability.settings._detail?id={id}"
+    },
+    "/reliability/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/reliability.settings/{id}"
+    },
+    "DELETE /api/reliability/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/reliability.settings.delete"
     },
     "GET /api/reliability/ai-insight": {
       "kind": "api",
@@ -17288,6 +19377,26 @@
     "GET /api/reliability/rcm-recommendation/{id}": {
       "kind": "api",
       "runs": "/d/reliability.rcm-recommendation"
+    },
+    "GET /api/reliability/settings": {
+      "kind": "api",
+      "runs": "/d/reliability.settings"
+    },
+    "GET /api/reliability/settings/export": {
+      "kind": "api",
+      "runs": "/a/reliability.settings.export"
+    },
+    "GET /api/reliability/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/reliability.settings"
+    },
+    "POST /api/reliability/settings": {
+      "kind": "api",
+      "runs": "/a/reliability.settings.save"
+    },
+    "PUT /api/reliability/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/reliability.settings.save"
     },
     "redirect /Reliability/AiInsights": {
       "declared": "/p/reliability-ai-insights",
@@ -17516,12 +19625,19 @@
       "reliability-rcm-recommendation-reject",
       "reliability-trend-export"
     ],
+    "data-source": [
+      "reliability-in-dates"
+    ],
     "form": [
       "reliability-cbm-strategy-create",
       "reliability-cm-point-create",
       "reliability-cm-profile-assign",
       "reliability-cm-reading-mark-review",
       "reliability-cm-reading-record"
+    ],
+    "menu": [
+      "reliability.criticality-assessment-model-menu",
+      "reliability.settings-model-menu"
     ],
     "model": [
       "reliability.ai-insight",
@@ -17531,14 +19647,18 @@
       "reliability.criticality-evidence",
       "reliability.engineering-relationship",
       "reliability.failure-record",
+      "reliability.finding",
       "reliability.fmea-analysis",
       "reliability.fmea-item",
+      "reliability.functional-failure",
+      "reliability.functional-requirement",
       "reliability.kpi-target",
       "reliability.predictive-model",
       "reliability.predictive-result",
       "reliability.rcm-analysis",
       "reliability.rcm-decision",
-      "reliability.rcm-recommendation"
+      "reliability.rcm-recommendation",
+      "reliability.settings"
     ],
     "module": [
       "reliability"
@@ -17767,10 +19887,19 @@
           "reviewed-at": {},
           "reviewer": {},
           "status": {
-            "default": "Draft"
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ],
+            "default": "draft"
           },
           "suggestion": {},
-          "type": {}
+          "type": {
+            "choices": [
+              "investigation-suggestion"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -17792,7 +19921,21 @@
           "evaluation-profile": {},
           "tag": {},
           "unit": {},
-          "variable-type": {}
+          "variable-type": {
+            "choices": [
+              "acoustic",
+              "current",
+              "flow",
+              "lubrication",
+              "oil-analysis",
+              "pressure",
+              "process-deviation",
+              "temperature",
+              "thermography",
+              "vibration",
+              "voltage"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -17810,7 +19953,15 @@
           "evaluation-profile": {},
           "evaluation-profile-version": {},
           "evaluation-status": {
-            "default": "NotEvaluated"
+            "choices": [
+              "alarm",
+              "critical",
+              "normal",
+              "not-evaluated",
+              "requires-engineering-review",
+              "warning"
+            ],
+            "default": "notevaluated"
           },
           "instrument": {},
           "is-alarm": {},
@@ -17822,7 +19973,13 @@
           "reading-date": {},
           "recorded-by": {},
           "source": {
-            "default": "Manual"
+            "choices": [
+              "import",
+              "manual",
+              "online",
+              "route"
+            ],
+            "default": "manual"
           },
           "value": {}
         },
@@ -17847,17 +20004,41 @@
           "approved-at": {},
           "approved-by": {},
           "assessment-date": {},
-          "environment-score": {},
+          "environment-score": {
+            "choices": [
+              "major",
+              "minor",
+              "moderate",
+              "negligible",
+              "severe"
+            ]
+          },
           "equipment": {},
           "framework-version": {
             "default": "PEMS-CRIT-1.0"
           },
           "prepared-by": {},
-          "production-score": {},
+          "production-score": {
+            "choices": [
+              "major",
+              "minor",
+              "moderate",
+              "negligible",
+              "severe"
+            ]
+          },
           "rationale": {},
           "reason-for-change": {},
           "reviewed-by": {},
-          "safety-score": {},
+          "safety-score": {
+            "choices": [
+              "major",
+              "minor",
+              "moderate",
+              "negligible",
+              "severe"
+            ]
+          },
           "state": {},
           "superseded-by": {}
         },
@@ -17879,7 +20060,13 @@
           "reference": {},
           "source-identifier": {},
           "source-type": {
-            "default": "Other"
+            "choices": [
+              "document",
+              "equipment",
+              "equipment-class",
+              "other"
+            ],
+            "default": "other"
           }
         },
         "read": {},
@@ -17899,10 +20086,20 @@
           "ai-proposed": {},
           "confidence": {},
           "relationship-type": {
-            "default": "RelatesTo"
+            "choices": [
+              "references",
+              "relates-to",
+              "semantically-related"
+            ],
+            "default": "relatesto"
           },
           "review-status": {
-            "default": "Draft"
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ],
+            "default": "draft"
           },
           "source-id": {},
           "source-type": {},
@@ -17947,6 +20144,40 @@
           "create": "reliability.failure-record.write",
           "delete": "reliability.failure-record.delete",
           "edit": "reliability.failure-record.write"
+        }
+      },
+      "reliability.finding": {
+        "fields": {
+          "condition": {},
+          "condition-reading": {},
+          "description": {},
+          "equipment": {},
+          "failure-cause": {},
+          "failure-mode": {},
+          "inspection-record": {},
+          "observed-at": {
+            "default": "$now"
+          },
+          "recommended-action": {},
+          "status": {
+            "choices": [
+              "closed",
+              "linked",
+              "open"
+            ],
+            "default": "open"
+          },
+          "work-request": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "CMFinding.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "reliability.finding.delete"
         }
       },
       "reliability.fmea-analysis": {
@@ -18010,6 +20241,45 @@
         "write": {
           "delete": "reliability.fmea-item.delete",
           "edit": "reliability.fmea-item.write"
+        }
+      },
+      "reliability.functional-failure": {
+        "fields": {
+          "code": {},
+          "failure-definition": {},
+          "functional-requirement": {},
+          "title": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "RCMFMEA.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "reliability.functional-failure.delete",
+          "edit": "reliability.functional-failure.write"
+        }
+      },
+      "reliability.functional-requirement": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "equipment-class": {},
+          "required-function": {},
+          "title": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "RCMFMEA.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "reliability.functional-requirement.delete",
+          "edit": "reliability.functional-requirement.write"
         }
       },
       "reliability.kpi-target": {
@@ -18111,9 +20381,27 @@
           "approved-at": {},
           "approved-by": {},
           "consequence-category": {
-            "default": "Operational"
+            "choices": [
+              "economic",
+              "environmental",
+              "operational",
+              "safety"
+            ],
+            "default": "operational"
           },
-          "decision-type": {},
+          "decision-type": {
+            "choices": [
+              "condition-based",
+              "failure-finding",
+              "no-scheduled-maintenance",
+              "other",
+              "predictive",
+              "redesign",
+              "run-to-failure",
+              "time-based",
+              "usage-based"
+            ]
+          },
           "item": {},
           "pm-template": {},
           "rationale": {},
@@ -18139,13 +20427,24 @@
           "evidence": {},
           "failure-count": {},
           "generated-date": {},
-          "reason": {},
+          "reason": {
+            "choices": [
+              "high-downtime",
+              "high-failure-frequency",
+              "repeat-failure"
+            ]
+          },
           "repeat-failure-count": {},
           "review-notes": {},
           "reviewed-at": {},
           "reviewed-by": {},
           "status": {
-            "default": "PENDING"
+            "choices": [
+              "accepted",
+              "pending",
+              "rejected"
+            ],
+            "default": "pending"
           },
           "strategy": {},
           "window-days": {}
@@ -18159,6 +20458,98 @@
         ],
         "write": {
           "delete": "reliability.rcm-recommendation.delete"
+        }
+      },
+      "reliability.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "bad-actors-top": {
+            "default": 20
+          },
+          "compliance-sample-min": {
+            "default": 5
+          },
+          "criticality-a-from": {
+            "default": 4
+          },
+          "criticality-b-from": {
+            "default": 3
+          },
+          "downtime-hours-high": {
+            "default": 24
+          },
+          "due-soon-days": {
+            "default": 7
+          },
+          "frequent-failures-min": {
+            "default": 3
+          },
+          "repeat-failures-min": {
+            "default": 2
+          },
+          "repeat-gap-days": {
+            "default": 90
+          },
+          "simulation-hours": {
+            "default": 8760
+          },
+          "simulation-runs": {
+            "default": 1000
+          },
+          "trend-change-percent": {
+            "default": 10
+          },
+          "trend-days-max": {
+            "default": 730
+          },
+          "weibull-early-below": {
+            "default": 0.9
+          },
+          "weibull-failures-min": {
+            "default": 5
+          },
+          "weibull-intervals-min": {
+            "default": 4
+          },
+          "weibull-intervals-ready": {
+            "default": 7
+          },
+          "weibull-wear-above": {
+            "default": 1.1
+          },
+          "window-days": {
+            "default": 90
+          }
+        },
+        "read": {
+          "permission": "reliability.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "reliability.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "reliability.settings.write",
+          "delete": "reliability.settings.delete",
+          "edit": "reliability.settings.write"
         }
       }
     }
@@ -18176,6 +20567,18 @@
       },
       "titleKey": "Reliability",
       "url": "/p/reliability-dashboard"
+    },
+    "reliability.settings": {
+      "kind": "Link",
+      "order": 130,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Reliability settings",
+        "fa": "تنظیمات قابلیت اطمینان"
+      },
+      "titleKey": "Reliability settings",
+      "url": "/reliability/settings"
     }
   },
   "roles": {
@@ -18185,8 +20588,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -18456,8 +20861,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -18727,8 +21134,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -18998,8 +21407,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -19269,8 +21680,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -19540,8 +21953,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -19811,8 +22226,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -20082,8 +22499,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -20353,8 +22772,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -20624,8 +23045,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -20895,8 +23318,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -21166,8 +23591,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -21437,8 +23864,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -21708,8 +24137,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -21979,8 +24410,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -22258,12 +24691,15 @@
         "/a/reliability-rcm-recommendation-accept": true,
         "/a/reliability-rcm-recommendation-reject": true,
         "/a/reliability-trend-export": true,
+        "/d/reliability-in-dates": true,
         "/d/reliability.ai-insight": true,
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -22450,7 +24886,8 @@
           "forms": true,
           "foundation": true,
           "links": true,
-          "points": {
+          "points": true,
+          "points.table": {
             "cbm": true,
             "finding": true,
             "profile": true,
@@ -22513,6 +24950,7 @@
         "/p/reliability-predictive": {
           "links": true,
           "models": true,
+          "models.table": true,
           "readiness": true
         },
         "/p/reliability-ram": {
@@ -22695,12 +25133,15 @@
         "/a/reliability-rcm-recommendation-accept": true,
         "/a/reliability-rcm-recommendation-reject": true,
         "/a/reliability-trend-export": true,
+        "/d/reliability-in-dates": true,
         "/d/reliability.ai-insight": true,
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -22887,7 +25328,8 @@
           "forms": true,
           "foundation": true,
           "links": true,
-          "points": {
+          "points": true,
+          "points.table": {
             "cbm": true,
             "finding": true,
             "profile": true,
@@ -22950,6 +25392,7 @@
         "/p/reliability-predictive": {
           "links": true,
           "models": true,
+          "models.table": true,
           "readiness": true
         },
         "/p/reliability-ram": {
@@ -23124,8 +25567,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -23395,8 +25840,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -23666,8 +26113,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -23937,8 +26386,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -24208,8 +26659,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -24479,8 +26932,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -24750,8 +27205,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -25021,8 +27478,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -25292,8 +27751,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -25563,8 +28024,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -25834,8 +28297,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -26105,8 +28570,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -26376,8 +28843,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -26647,8 +29116,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -26918,8 +29389,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -27189,8 +29662,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -27460,8 +29935,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -27731,8 +30208,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -28002,8 +30481,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -28273,8 +30754,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -28544,8 +31027,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -28815,8 +31300,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -29086,8 +31573,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -29357,8 +31846,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -29628,8 +32119,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -29903,12 +32396,15 @@
         "/a/reliability-cm-reading-record": true,
         "/a/reliability-rcm-evidence-generate": true,
         "/a/reliability-trend-export": true,
+        "/d/reliability-in-dates": true,
         "/d/reliability.ai-insight": true,
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -30095,7 +32591,8 @@
           "forms": true,
           "foundation": true,
           "links": true,
-          "points": {
+          "points": true,
+          "points.table": {
             "cbm": true,
             "finding": true,
             "profile": true,
@@ -30158,6 +32655,7 @@
         "/p/reliability-predictive": {
           "links": true,
           "models": true,
+          "models.table": true,
           "readiness": true
         },
         "/p/reliability-ram": {
@@ -30332,8 +32830,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -30603,8 +33103,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -30874,8 +33376,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -31145,8 +33649,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -31416,8 +33922,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -31687,8 +34195,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -31958,8 +34468,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -32229,8 +34741,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -32500,8 +35014,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -32771,8 +35287,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -33042,8 +35560,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -33313,8 +35833,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -33584,8 +36106,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -33855,8 +36379,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -34126,8 +36652,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -34397,8 +36925,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -34668,8 +37198,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -34939,8 +37471,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -35210,8 +37744,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -35481,8 +38017,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -35752,8 +38290,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -36023,8 +38563,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -36294,8 +38836,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -36565,8 +39109,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -36836,8 +39382,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -37107,8 +39655,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -37378,8 +39928,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -37649,8 +40201,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -37920,8 +40474,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -38191,8 +40747,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -38462,8 +41020,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -38733,8 +41293,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -39004,8 +41566,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -39275,8 +41839,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -39546,8 +42112,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -39817,8 +42385,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -40096,12 +42666,18 @@
         "/a/reliability-rcm-recommendation-accept": true,
         "/a/reliability-rcm-recommendation-reject": true,
         "/a/reliability-trend-export": true,
+        "/a/reliability.settings.delete": true,
+        "/a/reliability.settings.export": true,
+        "/a/reliability.settings.save": true,
+        "/d/reliability-in-dates": true,
         "/d/reliability.ai-insight": true,
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -40128,6 +42704,8 @@
         "/d/reliability.rcm-decision.workflow": true,
         "/d/reliability.rcm-recommendation": true,
         "/d/reliability.rcm-recommendation.options": true,
+        "/d/reliability.settings": true,
+        "/d/reliability.settings.options": true,
         "/f/reliability-cbm-strategy-create": true,
         "/f/reliability-cbm-strategy-create/{id}": true,
         "/f/reliability-cm-point-create": true,
@@ -40138,6 +42716,8 @@
         "/f/reliability-cm-reading-mark-review/{id}": true,
         "/f/reliability-cm-reading-record": true,
         "/f/reliability-cm-reading-record/{id}": true,
+        "/f/reliability.settings": true,
+        "/f/reliability.settings/{id}": true,
         "/p/reliability": true,
         "/p/reliability-ai-insights": true,
         "/p/reliability-cbm-dashboard": true,
@@ -40182,6 +42762,8 @@
         "/p/reliability.rcm-decision._detail": true,
         "/p/reliability.rcm-recommendation": true,
         "/p/reliability.rcm-recommendation._detail": true,
+        "/p/reliability.settings": true,
+        "/p/reliability.settings._detail": true,
         "/reliability/ai-insight": true,
         "/reliability/ai-insight/{id}": true,
         "/reliability/condition-point": true,
@@ -40210,6 +42792,11 @@
         "/reliability/rcm-decision/{id}": true,
         "/reliability/rcm-recommendation": true,
         "/reliability/rcm-recommendation/{id}": true,
+        "/reliability/settings": true,
+        "/reliability/settings/new": true,
+        "/reliability/settings/{id}": true,
+        "/reliability/settings/{id}/edit": true,
+        "DELETE /api/reliability/settings/{id}": true,
         "GET /api/reliability/ai-insight": true,
         "GET /api/reliability/ai-insight/{id}": true,
         "GET /api/reliability/condition-point": true,
@@ -40237,10 +42824,16 @@
         "GET /api/reliability/rcm-decision": true,
         "GET /api/reliability/rcm-decision/{id}": true,
         "GET /api/reliability/rcm-recommendation": true,
-        "GET /api/reliability/rcm-recommendation/{id}": true
+        "GET /api/reliability/rcm-recommendation/{id}": true,
+        "GET /api/reliability/settings": true,
+        "GET /api/reliability/settings/export": true,
+        "GET /api/reliability/settings/{id}": true,
+        "POST /api/reliability/settings": true,
+        "PUT /api/reliability/settings/{id}": true
       },
       "menu": {
-        "cmms.reliability": true
+        "cmms.reliability": true,
+        "reliability.settings": true
       },
       "shows": {
         "/p/reliability": {
@@ -40288,7 +42881,8 @@
           "forms": true,
           "foundation": true,
           "links": true,
-          "points": {
+          "points": true,
+          "points.table": {
             "cbm": true,
             "finding": true,
             "profile": true,
@@ -40351,6 +42945,7 @@
         "/p/reliability-predictive": {
           "links": true,
           "models": true,
+          "models.table": true,
           "readiness": true
         },
         "/p/reliability-ram": {
@@ -40516,6 +43111,19 @@
         "/p/reliability.rcm-recommendation._detail": {
           "back": true,
           "record": true
+        },
+        "/p/reliability.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/reliability.settings._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         }
       },
       "steps": {
@@ -40537,12 +43145,15 @@
     "Viewer": {
       "may": {
         "/a/reliability-trend-export": true,
+        "/d/reliability-in-dates": true,
         "/d/reliability.ai-insight": true,
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -40729,7 +43340,8 @@
           "forms": true,
           "foundation": true,
           "links": true,
-          "points": {
+          "points": true,
+          "points.table": {
             "cbm": true,
             "finding": true,
             "profile": true,
@@ -40792,6 +43404,7 @@
         "/p/reliability-predictive": {
           "links": true,
           "models": true,
+          "models.table": true,
           "readiness": true
         },
         "/p/reliability-ram": {
@@ -40966,8 +43579,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,
@@ -41237,8 +43852,10 @@
         "/d/reliability.ai-insight.options": true,
         "/d/reliability.condition-point": true,
         "/d/reliability.condition-point.options": true,
+        "/d/reliability.condition-point.variable-type.options": true,
         "/d/reliability.condition-reading": true,
         "/d/reliability.condition-reading.options": true,
+        "/d/reliability.condition-reading.source.options": true,
         "/d/reliability.criticality-assessment": true,
         "/d/reliability.criticality-assessment.options": true,
         "/d/reliability.criticality-assessment.workflow": true,

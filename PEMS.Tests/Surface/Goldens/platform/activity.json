@@ -15,7 +15,7 @@
         "lookups": [
           {
             "field": "group",
-            "label": "Name",
+            "label": "name",
             "name": "maintenanceGroupName"
           }
         ],

@@ -8,8 +8,31 @@
       "parameters": {
         "steps": [
           {
+            "as": "before",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "ShiftHandover.Acknowledge",
+              "recordType": "work.shift-handover"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "at",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "time": "isEmpty(values.held) ? now() : values.held"
+              }
+            },
+            "values": {
+              "held": "step:before.acknowledged-date"
+            }
+          },
+          {
             "as": "upd",
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
               "deny": [
                 {
@@ -17,77 +40,77 @@
                     "en": "Only the incoming employee may acknowledge this shift handover.",
                     "fa": "فقط کارمند ورودی می‌تواند این تحویل شیفت را تایید کند."
                   },
-                  "when": "isEmpty(values.employeeId) or row.IncomingEmployeeId != number(values.employeeId)"
+                  "when": "isEmpty(values.employeeId) or row['incoming-employee'] != number(values.employeeId)"
                 },
                 {
                   "message": {
                     "en": "The step from «Draft» to «Acknowledged» is not allowed.",
                     "fa": "گذار از وضعیت «Draft» به «Acknowledged» مجاز نیست."
                   },
-                  "when": "row.Status == 'Draft'"
+                  "when": "row['status'] == 'Draft'"
                 },
                 {
                   "message": {
                     "en": "The step from «Acknowledged» to «Acknowledged» is not allowed.",
                     "fa": "گذار از وضعیت «Acknowledged» به «Acknowledged» مجاز نیست."
                   },
-                  "when": "row.Status == 'Acknowledged'"
+                  "when": "row['status'] == 'Acknowledged'"
                 },
                 {
                   "message": {
                     "en": "The step from «Completed» to «Acknowledged» is not allowed.",
                     "fa": "گذار از وضعیت «Completed» به «Acknowledged» مجاز نیست."
                   },
-                  "when": "row.Status == 'Completed'"
+                  "when": "row['status'] == 'Completed'"
                 },
                 {
                   "message": {
                     "en": "The step to «Acknowledged» is not allowed from this status.",
                     "fa": "گذار به «Acknowledged» از این وضعیت مجاز نیست."
                   },
-                  "when": "row.Status != 'Prepared'"
+                  "when": "row['status'] != 'Prepared'"
                 }
               ],
-              "entity": "ShiftHandover",
-              "fallbacks": {
-                "AcknowledgedDate": "$now"
-              },
               "map": {
-                "status": "Status"
+                "at": "acknowledged-date",
+                "status": "status"
               },
-              "permission": "ShiftHandover.Acknowledge"
+              "permission": "ShiftHandover.Acknowledge",
+              "recordType": "work.shift-handover"
             },
             "values": {
+              "at": "step:at.time",
               "employeeId": "context:employeeId",
+              "id": "field:id",
               "status": "literal:Acknowledged"
             }
           },
           {
             "as": "history",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "entity": "ShiftHandoverStatusHistory",
+              "gate": "acknowledge",
               "map": {
-                "by": "ChangedById",
-                "from": "FromStatus",
-                "handoverId": "ShiftHandoverId",
-                "reason": "Reason",
-                "to": "ToStatus"
+                "by": "changed-by",
+                "from": "from-status",
+                "handoverId": "shift-handover",
+                "reason": "reason",
+                "to": "to-status"
               },
-              "permission": "ShiftHandover.Acknowledge"
+              "recordType": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
-              "from": "step:upd.before.Status",
+              "from": "step:before.status",
               "handoverId": "field:id",
               "reason": "literal:تایید دریافت توسط کارمند ورودی",
-              "to": "step:upd.after.Status"
+              "to": "step:upd.status"
             }
           }
         ]
       },
       "permission": "ShiftHandover.Acknowledge",
-      "redirect": "/ShiftHandover/Details/{id}",
+      "redirect": "/p/shift-handover-details?id={id}",
       "success": {
         "en": "The handover was acknowledged.",
         "fa": "تحویل شیفت تایید شد."
@@ -101,8 +124,31 @@
       "parameters": {
         "steps": [
           {
+            "as": "before",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "ShiftHandover.Complete",
+              "recordType": "work.shift-handover"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "at",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "time": "isEmpty(values.held) ? now() : values.held"
+              }
+            },
+            "values": {
+              "held": "step:before.completed-date"
+            }
+          },
+          {
             "as": "upd",
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
               "deny": [
                 {
@@ -110,77 +156,77 @@
                     "en": "Only the outgoing employee may complete this shift handover.",
                     "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را نهایی کند."
                   },
-                  "when": "isEmpty(values.employeeId) or row.OutgoingEmployeeId != number(values.employeeId)"
+                  "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)"
                 },
                 {
                   "message": {
                     "en": "The step from «Draft» to «Completed» is not allowed.",
                     "fa": "گذار از وضعیت «Draft» به «Completed» مجاز نیست."
                   },
-                  "when": "row.Status == 'Draft'"
+                  "when": "row['status'] == 'Draft'"
                 },
                 {
                   "message": {
                     "en": "The step from «Prepared» to «Completed» is not allowed.",
                     "fa": "گذار از وضعیت «Prepared» به «Completed» مجاز نیست."
                   },
-                  "when": "row.Status == 'Prepared'"
+                  "when": "row['status'] == 'Prepared'"
                 },
                 {
                   "message": {
                     "en": "The step from «Completed» to «Completed» is not allowed.",
                     "fa": "گذار از وضعیت «Completed» به «Completed» مجاز نیست."
                   },
-                  "when": "row.Status == 'Completed'"
+                  "when": "row['status'] == 'Completed'"
                 },
                 {
                   "message": {
                     "en": "The step to «Completed» is not allowed from this status.",
                     "fa": "گذار به «Completed» از این وضعیت مجاز نیست."
                   },
-                  "when": "row.Status != 'Acknowledged'"
+                  "when": "row['status'] != 'Acknowledged'"
                 }
               ],
-              "entity": "ShiftHandover",
-              "fallbacks": {
-                "CompletedDate": "$now"
-              },
               "map": {
-                "status": "Status"
+                "at": "completed-date",
+                "status": "status"
               },
-              "permission": "ShiftHandover.Complete"
+              "permission": "ShiftHandover.Complete",
+              "recordType": "work.shift-handover"
             },
             "values": {
+              "at": "step:at.time",
               "employeeId": "context:employeeId",
+              "id": "field:id",
               "status": "literal:Completed"
             }
           },
           {
             "as": "history",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "entity": "ShiftHandoverStatusHistory",
+              "gate": "complete",
               "map": {
-                "by": "ChangedById",
-                "from": "FromStatus",
-                "handoverId": "ShiftHandoverId",
-                "reason": "Reason",
-                "to": "ToStatus"
+                "by": "changed-by",
+                "from": "from-status",
+                "handoverId": "shift-handover",
+                "reason": "reason",
+                "to": "to-status"
               },
-              "permission": "ShiftHandover.Complete"
+              "recordType": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
-              "from": "step:upd.before.Status",
+              "from": "step:before.status",
               "handoverId": "field:id",
               "reason": "literal:بستن نهایی توسط کارمند خروجی",
-              "to": "step:upd.after.Status"
+              "to": "step:upd.status"
             }
           }
         ]
       },
       "permission": "ShiftHandover.Complete",
-      "redirect": "/ShiftHandover/Details/{id}",
+      "redirect": "/p/shift-handover-details?id={id}",
       "success": {
         "en": "The handover is complete.",
         "fa": "تحویل شیفت نهایی شد."
@@ -195,7 +241,7 @@
         "steps": [
           {
             "as": "h",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
               "deny": [
                 {
@@ -206,58 +252,38 @@
                   "when": "values.outgoingEmployeeId == values.incomingEmployeeId"
                 }
               ],
-              "entity": "ShiftHandover",
-              "exists": [
-                {
-                  "active": "IsActive",
-                  "entity": "Employee",
-                  "field": "OutgoingEmployeeId",
-                  "message": {
-                    "en": "The outgoing employee was not found.",
-                    "fa": "کارمند خروجی پیدا نشد."
-                  }
-                },
-                {
-                  "active": "IsActive",
-                  "entity": "Employee",
-                  "field": "IncomingEmployeeId",
-                  "message": {
-                    "en": "The incoming employee was not found.",
-                    "fa": "کارمند ورودی پیدا نشد."
-                  }
-                }
-              ],
+              "gate": "create",
               "map": {
-                "handoverDate": "HandoverDate",
-                "incomingEmployeeId": "IncomingEmployeeId",
-                "notes": "Notes",
-                "outgoingEmployeeId": "OutgoingEmployeeId",
-                "shiftLabel": "ShiftLabel"
+                "handoverDate": "handover-date",
+                "incomingEmployeeId": "incoming-employee",
+                "notes": "notes",
+                "outgoingEmployeeId": "outgoing-employee",
+                "shiftLabel": "shift-label"
               },
-              "permission": "ShiftHandover.Create",
+              "recordType": "work.shift-handover",
               "required": [
-                "OutgoingEmployeeId",
-                "IncomingEmployeeId",
-                "HandoverDate"
+                "outgoing-employee",
+                "incoming-employee",
+                "handover-date"
               ]
             }
           },
           {
             "as": "history",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "entity": "ShiftHandoverStatusHistory",
+              "gate": "create",
               "map": {
-                "by": "ChangedById",
-                "handoverId": "ShiftHandoverId",
-                "reason": "Reason",
-                "to": "ToStatus"
+                "by": "changed-by",
+                "handoverId": "shift-handover",
+                "reason": "reason",
+                "to": "to-status"
               },
-              "permission": "ShiftHandover.Create"
+              "recordType": "work.shift-handover-history"
             },
             "values": {
               "by": "field:outgoingEmployeeId",
-              "handoverId": "step:h.ShiftHandoverId",
+              "handoverId": "step:h.id",
               "reason": "literal:ایجاد اولیه",
               "to": "literal:Draft"
             }
@@ -279,8 +305,31 @@
       "parameters": {
         "steps": [
           {
+            "as": "before",
+            "handler": "record.read",
+            "parameters": {
+              "permission": "ShiftHandover.Prepare",
+              "recordType": "work.shift-handover"
+            },
+            "values": {
+              "id": "field:id"
+            }
+          },
+          {
+            "as": "at",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "time": "isEmpty(values.held) ? now() : values.held"
+              }
+            },
+            "values": {
+              "held": "step:before.prepared-date"
+            }
+          },
+          {
             "as": "upd",
-            "handler": "entity.update",
+            "handler": "record.update",
             "parameters": {
               "deny": [
                 {
@@ -288,75 +337,74 @@
                     "en": "Only the outgoing employee may prepare this shift handover.",
                     "fa": "فقط کارمند خروجی می‌تواند این تحویل شیفت را آماده کند."
                   },
-                  "when": "isEmpty(values.employeeId) or row.OutgoingEmployeeId != number(values.employeeId)"
+                  "when": "isEmpty(values.employeeId) or row['outgoing-employee'] != number(values.employeeId)"
                 },
                 {
                   "message": {
                     "en": "The step from «Prepared» to «Prepared» is not allowed.",
                     "fa": "گذار از وضعیت «Prepared» به «Prepared» مجاز نیست."
                   },
-                  "when": "row.Status == 'Prepared'"
+                  "when": "row['status'] == 'Prepared'"
                 },
                 {
                   "message": {
                     "en": "The step from «Acknowledged» to «Prepared» is not allowed.",
                     "fa": "گذار از وضعیت «Acknowledged» به «Prepared» مجاز نیست."
                   },
-                  "when": "row.Status == 'Acknowledged'"
+                  "when": "row['status'] == 'Acknowledged'"
                 },
                 {
                   "message": {
                     "en": "The step from «Completed» to «Prepared» is not allowed.",
                     "fa": "گذار از وضعیت «Completed» به «Prepared» مجاز نیست."
                   },
-                  "when": "row.Status == 'Completed'"
+                  "when": "row['status'] == 'Completed'"
                 },
                 {
                   "message": {
                     "en": "The step to «Prepared» is not allowed from this status.",
                     "fa": "گذار به «Prepared» از این وضعیت مجاز نیست."
                   },
-                  "when": "row.Status != 'Draft'"
+                  "when": "row['status'] != 'Draft'"
                 }
               ],
-              "entity": "ShiftHandover",
-              "fallbacks": {
-                "PreparedDate": "$now"
-              },
               "map": {
-                "status": "Status"
+                "at": "prepared-date",
+                "status": "status"
               },
-              "permission": "ShiftHandover.Prepare"
+              "permission": "ShiftHandover.Prepare",
+              "recordType": "work.shift-handover"
             },
             "values": {
+              "at": "step:at.time",
               "employeeId": "context:employeeId",
+              "id": "field:id",
               "status": "literal:Prepared"
             }
           },
           {
             "as": "items",
-            "handler": "entity.createMany",
+            "handler": "record.createMany",
             "parameters": {
-              "batch": 1000,
-              "entity": "ShiftHandoverItem",
               "permission": "ShiftHandover.Prepare",
+              "recordType": "work.shift-handover-item",
               "sources": [
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit-number} — {permit-type} — {title} — Status: {state.stored}"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "ActivePermit"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "Permit"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.permit",
@@ -372,20 +420,20 @@
                 },
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit-number} — {permit-type} — {title} — Suspended"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "SuspendedPermit"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "Permit"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.permit",
@@ -395,27 +443,27 @@
                   }
                 },
                 {
-                  "entity": "WorkOrder",
                   "map": {
-                    "Description": {
-                      "text": "{WorkOrderNumber} — {WorkOrderType} — Status: {Status}"
+                    "description": {
+                      "text": "{work-order-number} — {work-order-type} — Status: {status}"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "OpenWorkOrder"
                     },
-                    "ReferenceId": {
-                      "from": "WorkOrderId"
+                    "reference": {
+                      "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "WorkOrder"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
+                  "recordType": "work.work-order",
                   "where": {
-                    "IsActive": true,
-                    "Status": {
+                    "is-active": true,
+                    "status": {
                       "notIn": [
                         "Completed",
                         "Closed"
@@ -425,20 +473,20 @@
                 },
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "ActiveIsolation"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "IsolationPoint"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.isolation-point",
@@ -454,20 +502,20 @@
                 },
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "ValidGasTest"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "GasTest"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.gas-test",
@@ -481,20 +529,20 @@
                 },
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit-number} — در انتظار تایید"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "OpenApproval"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "Permit"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.permit",
@@ -505,20 +553,20 @@
                 },
                 {
                   "map": {
-                    "Description": {
+                    "description": {
                       "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}"
                     },
-                    "ItemType": {
+                    "handover": {
+                      "input": "id"
+                    },
+                    "item-type": {
                       "value": "OutstandingHazard"
                     },
-                    "ReferenceId": {
+                    "reference": {
                       "from": "id"
                     },
-                    "ReferenceType": {
+                    "reference-type": {
                       "value": "SimopsConflict"
-                    },
-                    "ShiftHandoverId": {
-                      "input": "id"
                     }
                   },
                   "recordType": "permits.simops-conflict",
@@ -535,49 +583,50 @@
                 {
                   "lines": "notes",
                   "map": {
-                    "Description": {
+                    "description": {
                       "from": "line"
                     },
-                    "ItemType": {
-                      "value": "OutstandingAction"
-                    },
-                    "ShiftHandoverId": {
+                    "handover": {
                       "input": "id"
+                    },
+                    "item-type": {
+                      "value": "OutstandingAction"
                     }
                   }
                 }
               ]
             },
             "values": {
-              "notes": "step:upd.after.Notes"
+              "id": "field:id",
+              "notes": "step:before.notes"
             }
           },
           {
             "as": "history",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "entity": "ShiftHandoverStatusHistory",
+              "gate": "prepare",
               "map": {
-                "by": "ChangedById",
-                "from": "FromStatus",
-                "handoverId": "ShiftHandoverId",
-                "reason": "Reason",
-                "to": "ToStatus"
+                "by": "changed-by",
+                "from": "from-status",
+                "handoverId": "shift-handover",
+                "reason": "reason",
+                "to": "to-status"
               },
-              "permission": "ShiftHandover.Prepare"
+              "recordType": "work.shift-handover-history"
             },
             "values": {
               "by": "context:employeeId",
-              "from": "step:upd.before.Status",
+              "from": "step:before.status",
               "handoverId": "field:id",
               "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات",
-              "to": "step:upd.after.Status"
+              "to": "step:upd.status"
             }
           }
         ]
       },
       "permission": "ShiftHandover.Prepare",
-      "redirect": "/ShiftHandover/Details/{id}",
+      "redirect": "/p/shift-handover-details?id={id}",
       "success": {
         "en": "The handover is prepared.",
         "fa": "تحویل شیفت آماده شد."
@@ -587,34 +636,42 @@
       "key": "shift-handover-head",
       "kind": "data-source",
       "parameters": {
-        "entity": "ShiftHandover",
+        "as": {
+          "acknowledgedDate": "acknowledged-date",
+          "completedDate": "completed-date",
+          "handoverDate": "handover-date",
+          "incomingEmployeeId": "incoming-employee",
+          "outgoingEmployeeId": "outgoing-employee",
+          "preparedDate": "prepared-date",
+          "shiftHandoverId": "id",
+          "shiftLabel": "shift-label"
+        },
         "fields": [
-          "OutgoingEmployeeId",
-          "IncomingEmployeeId",
-          "ShiftLabel",
-          "HandoverDate",
-          "Status",
-          "Notes",
-          "PreparedDate",
-          "AcknowledgedDate",
-          "CompletedDate"
+          "outgoing-employee",
+          "incoming-employee",
+          "shift-label",
+          "handover-date",
+          "status",
+          "notes",
+          "prepared-date",
+          "acknowledged-date",
+          "completed-date"
         ],
         "lookups": [
           {
-            "entity": "Employee",
-            "foreignKey": "OutgoingEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "outgoing-employee",
+            "label": "{first-name} {last-name}",
             "name": "outgoing"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "IncomingEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "incoming-employee",
+            "label": "{first-name} {last-name}",
             "name": "incoming"
           }
-        ]
+        ],
+        "recordType": "work.shift-handover"
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -622,28 +679,35 @@
       "key": "shift-handover-history",
       "kind": "data-source",
       "parameters": {
-        "entity": "ShiftHandoverStatusHistory",
+        "as": {
+          "changedById": "changed-by",
+          "changedDate": "changed-date",
+          "fromStatus": "from-status",
+          "shiftHandoverId": "shift-handover",
+          "shiftHandoverStatusHistoryId": "id",
+          "toStatus": "to-status"
+        },
         "fields": [
-          "ShiftHandoverId",
-          "FromStatus",
-          "ToStatus",
-          "ChangedById",
-          "ChangedDate",
-          "Reason"
+          "shift-handover",
+          "from-status",
+          "to-status",
+          "changed-by",
+          "changed-date",
+          "reason"
         ],
         "lookups": [
           {
-            "entity": "Employee",
-            "foreignKey": "ChangedById",
-            "label": "{FirstName} {LastName}",
+            "field": "changed-by",
+            "label": "{first-name} {last-name}",
             "name": "changedBy"
           }
         ],
+        "recordType": "work.shift-handover-history",
         "sort": [
-          "-ChangedDate"
+          "-changed-date"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -651,16 +715,23 @@
       "key": "shift-handover-items",
       "kind": "data-source",
       "parameters": {
-        "entity": "ShiftHandoverItem",
+        "as": {
+          "itemType": "item-type",
+          "referenceId": "reference",
+          "referenceType": "reference-type",
+          "shiftHandoverId": "handover",
+          "shiftHandoverItemId": "id"
+        },
         "fields": [
-          "ShiftHandoverId",
-          "ItemType",
-          "ReferenceType",
-          "ReferenceId",
-          "Description"
-        ]
+          "handover",
+          "item-type",
+          "reference-type",
+          "reference",
+          "description"
+        ],
+        "recordType": "work.shift-handover-item"
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -668,46 +739,54 @@
       "key": "shift-handover-list",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "acknowledgedDate": "acknowledged-date",
+          "completedDate": "completed-date",
+          "handoverDate": "handover-date",
+          "incomingEmployeeId": "incoming-employee",
+          "outgoingEmployeeId": "outgoing-employee",
+          "preparedDate": "prepared-date",
+          "shiftHandoverId": "id",
+          "shiftLabel": "shift-label"
+        },
         "counts": [
           {
-            "entity": "ShiftHandoverItem",
-            "foreignKey": "ShiftHandoverId",
-            "name": "itemCount"
+            "name": "itemCount",
+            "parent": "handover",
+            "recordType": "work.shift-handover-item"
           }
         ],
-        "entity": "ShiftHandover",
         "fields": [
-          "OutgoingEmployeeId",
-          "IncomingEmployeeId",
-          "ShiftLabel",
-          "HandoverDate",
-          "Status",
-          "PreparedDate",
-          "AcknowledgedDate",
-          "CompletedDate"
+          "outgoing-employee",
+          "incoming-employee",
+          "shift-label",
+          "handover-date",
+          "status",
+          "prepared-date",
+          "acknowledged-date",
+          "completed-date"
         ],
         "lookups": [
           {
-            "entity": "Employee",
-            "foreignKey": "OutgoingEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "outgoing-employee",
+            "label": "{first-name} {last-name}",
             "name": "outgoing"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "IncomingEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "incoming-employee",
+            "label": "{first-name} {last-name}",
             "name": "incoming"
           }
         ],
+        "recordType": "work.shift-handover",
         "sort": [
-          "-HandoverDate"
+          "-handover-date"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -729,7 +808,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -769,7 +847,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -809,7 +886,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -849,7 +925,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -899,7 +974,6 @@
           "multiple": false,
           "name": "handoverDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -930,7 +1004,6 @@
           "name": "incomingEmployeeId",
           "optionsFrom": "production-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -956,7 +1029,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -982,7 +1054,6 @@
           "name": "outgoingEmployeeId",
           "optionsFrom": "production-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1008,7 +1079,6 @@
           "multiple": false,
           "name": "shiftLabel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1058,7 +1128,6 @@
           "multiple": false,
           "name": "handoverDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -1089,7 +1158,6 @@
           "name": "incomingEmployeeId",
           "optionsFrom": "production-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1115,7 +1183,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1141,7 +1208,6 @@
           "name": "outgoingEmployeeId",
           "optionsFrom": "production-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1167,7 +1233,6 @@
           "multiple": false,
           "name": "shiftLabel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1207,7 +1272,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1247,7 +1311,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1277,11 +1340,13 @@
         "record",
         "actions",
         "items",
-        "items.title",
-        "items.grid",
+        "items.table",
+        "items.table.title",
+        "items.table.grid",
         "history",
-        "history.title",
-        "history.grid"
+        "history.table",
+        "history.table.title",
+        "history.table.grid"
       ],
       "parts": {
         "actions": {
@@ -1294,6 +1359,9 @@
           }
         },
         "history": {
+          "component": "def:shift-handover-history"
+        },
+        "history.table": {
           "columnOrder": [
             "changedDate",
             "fromStatus",
@@ -1397,7 +1465,7 @@
             "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}"
           }
         },
-        "history.grid": {
+        "history.table.grid": {
           "columnOrder": [
             "changedDate",
             "fromStatus",
@@ -1497,10 +1565,13 @@
             "url": "/d/shift-handover-history?f.shiftHandoverId=eq:{{params.id|url}}"
           }
         },
-        "history.title": {
+        "history.table.title": {
           "component": "content-blocks"
         },
         "items": {
+          "component": "def:shift-handover-items"
+        },
+        "items.table": {
           "columnOrder": [
             "itemType",
             "referenceType",
@@ -1586,7 +1657,7 @@
             "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}"
           }
         },
-        "items.grid": {
+        "items.table.grid": {
           "columnOrder": [
             "itemType",
             "referenceType",
@@ -1668,7 +1739,7 @@
             "url": "/d/shift-handover-items?f.shiftHandoverId=eq:{{params.id|url}}"
           }
         },
-        "items.title": {
+        "items.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -1788,36 +1859,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "Draft"
-                },
-                {
-                  "label": {
-                    "en": "Prepared",
-                    "fa": "آماده"
-                  },
-                  "value": "Prepared"
-                },
-                {
-                  "label": {
-                    "en": "Acknowledged",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "Acknowledged"
-                },
-                {
-                  "label": {
-                    "en": "Completed",
-                    "fa": "نهایی"
-                  },
-                  "value": "Completed"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -1839,6 +1880,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1981,6 +2023,9 @@
         }
       },
       "permission": "ShiftHandover.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "shift-handovers",
       "title": {
         "en": "Shift Handovers",
@@ -2009,6 +2054,10 @@
       "shift-handover-complete",
       "shift-handover-create",
       "shift-handover-prepare"
+    ],
+    "component": [
+      "shift-handover-history",
+      "shift-handover-items"
     ],
     "data-source": [
       "shift-handover-head",
@@ -2049,6 +2098,10 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2063,6 +2116,10 @@
     },
     "Admin": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2077,6 +2134,10 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2091,6 +2152,10 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2105,6 +2170,10 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2119,6 +2188,10 @@
     },
     "ContractManager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2133,6 +2206,10 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2147,6 +2224,10 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2161,6 +2242,10 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2175,6 +2260,10 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2189,6 +2278,10 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2203,6 +2296,10 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2217,6 +2314,10 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2231,6 +2332,10 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2245,6 +2350,10 @@
     },
     "DocumentController": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2285,11 +2394,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -2329,11 +2440,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -2347,6 +2460,10 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2361,6 +2478,10 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2375,6 +2496,10 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2389,6 +2514,10 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2403,6 +2532,10 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2417,6 +2550,10 @@
     },
     "Finance": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2431,6 +2568,10 @@
     },
     "HSE": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2445,6 +2586,10 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2459,6 +2604,10 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2473,6 +2622,10 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2487,6 +2640,10 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2501,6 +2658,10 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2515,6 +2676,10 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2529,6 +2694,10 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2543,6 +2712,10 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2557,6 +2730,10 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2571,6 +2748,10 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2585,6 +2766,10 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2599,6 +2784,10 @@
     },
     "Legal": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2613,6 +2802,10 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2627,6 +2820,10 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2641,6 +2838,10 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2655,6 +2856,10 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2669,6 +2874,10 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2683,6 +2892,10 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2723,11 +2936,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -2741,6 +2956,10 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2755,6 +2974,10 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2769,6 +2992,10 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2783,6 +3010,10 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2797,6 +3028,10 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2811,6 +3046,10 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2825,6 +3064,10 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2839,6 +3082,10 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2853,6 +3100,10 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2867,6 +3118,10 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2881,6 +3136,10 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2895,6 +3154,10 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2931,11 +3194,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -2949,6 +3214,10 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2963,6 +3232,10 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2977,6 +3250,10 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -2991,6 +3268,10 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3005,6 +3286,10 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3019,6 +3304,10 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3033,6 +3322,10 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3047,6 +3340,10 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3061,6 +3358,10 @@
     },
     "Services.Security": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3075,6 +3376,10 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3089,6 +3394,10 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3103,6 +3412,10 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3117,6 +3430,10 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3131,6 +3448,10 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3145,6 +3466,10 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3159,6 +3484,10 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3173,6 +3502,10 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3187,6 +3520,10 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3201,6 +3538,10 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3215,6 +3556,10 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3229,6 +3574,10 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3243,6 +3592,10 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3257,6 +3610,10 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3297,11 +3654,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -3337,11 +3696,13 @@
         "/p/shift-handover-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         },
         "/p/shift-handovers": {
@@ -3355,6 +3716,10 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,
@@ -3369,6 +3734,10 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/shift-handover-head": true,
+        "/d/shift-handover-history": true,
+        "/d/shift-handover-items": true,
+        "/d/shift-handover-list": true,
         "/f/shift-handover-acknowledge": true,
         "/f/shift-handover-acknowledge/{id}": true,
         "/f/shift-handover-complete": true,

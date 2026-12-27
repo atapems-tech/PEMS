@@ -403,7 +403,7 @@
                   "action": "'AutoReopened'",
                   "from-status": "'Dismissed'",
                   "input-fingerprint": "saved['input-fingerprint']",
-                  "note": "row.shortage > coalesce(current['dismissed-shortage'], 0) ? 'shortage increased from ' + text(coalesce(current['dismissed-shortage'], 0)) + ' (at dismissal) to ' + text(row.shortage) : 'a demand source that did not exist at dismissal now contributes'",
+                  "note": "row.shortage > (coalesce(current['dismissed-shortage'], 0)) ? 'shortage increased from ' + text((coalesce(current['dismissed-shortage'], 0))) + ' (at dismissal) to ' + text(row.shortage) : 'a demand source that did not exist at dismissal now contributes'",
                   "occurred-at": "now()",
                   "revision": "saved.revision",
                   "run": "run.id",
@@ -821,25 +821,29 @@
             }
           },
           "demands": {
-            "entity": "ProcurementDemand",
             "fields": {
-              "id": "ProcurementDemandId",
-              "item": "MaterialItemId",
-              "quantity": "Quantity",
-              "request": "MaterialRequisitionId",
-              "status": "Status",
-              "warehouse": "WarehouseId"
+              "id": "id",
+              "item": "material-item",
+              "quantity": "quantity",
+              "request": "requisition",
+              "status": "status",
+              "warehouse": "warehouse-id"
             },
+            "model": "supply.demand",
             "where": {
-              "MaterialItemId": {},
-              "SourceType": "Replenishment",
-              "Status": {
+              "material-item": {
+                "null": false
+              },
+              "source-type": "Replenishment",
+              "status": {
                 "in": [
                   "Open",
                   "Converted"
                 ]
               },
-              "WarehouseId": {}
+              "warehouse-id": {
+                "null": false
+              }
             }
           },
           "dismissedKeys": {
@@ -1132,20 +1136,20 @@
           "orderLines": {
             "by": {
               "column": "id",
-              "field": "PoId",
+              "field": "order",
               "set": "orders"
             },
-            "entity": "PurchaseOrderLine",
             "fields": {
-              "id": "PurchaseOrderLineId",
-              "item": "MaterialItemId",
-              "order": "PoId",
-              "quantity": "Quantity",
-              "requestItem": "MaterialRequisitionItemId",
-              "stockLine": "IsStockLine",
-              "unit": "Unit",
-              "warehouse": "WarehouseId"
-            }
+              "id": "id",
+              "item": "material-item",
+              "order": "order",
+              "quantity": "quantity",
+              "requestItem": "requisition-item",
+              "stockLine": "is-stock-line",
+              "unit": "unit",
+              "warehouse": "warehouse-id"
+            },
+            "model": "core.po-line"
           },
           "ordered": {
             "add": {
@@ -1267,18 +1271,17 @@
             },
             "by": {
               "column": "id",
-              "field": "PurchaseOrderLineId",
+              "field": "order-line",
               "set": "supplyLines"
             },
-            "entity": "IrnReceiptLine",
             "fields": {
-              "action": "RejectionAction",
-              "holdRejected": "HoldRejectedQuantity",
-              "line": "PurchaseOrderLineId",
-              "receipt": "IrnReceiptId",
-              "received": "ReceivedQuantity",
-              "rejected": "RejectedQuantity",
-              "resolved": "HoldResolvedAt"
+              "action": "rejection-action",
+              "holdRejected": "hold-rejected-quantity",
+              "line": "order-line",
+              "receipt": "irn",
+              "received": "received-quantity",
+              "rejected": "rejected-quantity",
+              "resolved": "hold-resolved-at"
             },
             "join": {
               "ordered": {
@@ -1290,9 +1293,10 @@
                 "set": "receipts"
               }
             },
+            "model": "warehouse.irn-line",
             "when": "not isEmpty(receipt)",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           },
           "receipts": {
@@ -1334,14 +1338,14 @@
           "requestItems": {
             "by": {
               "column": "id",
-              "field": "ProcurementDemandId",
+              "field": "demand",
               "set": "demands"
             },
-            "entity": "MaterialRequisitionItem",
             "fields": {
-              "demand": "ProcurementDemandId",
-              "id": "MRItemId"
-            }
+              "demand": "demand",
+              "id": "id"
+            },
+            "model": "supply.mr-item"
           },
           "requests": {
             "by": {
@@ -1361,7 +1365,7 @@
               "changedAt": "changed.last",
               "counted": "row.fault == ''",
               "covered": "row.counted ? min(row.remaining, row.outstanding) : 0",
-              "fault": "row.state == 'submitted' ? 'PotentialDemandNotCommitted' : isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : row.quantity < 0 or row.issued < 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : not isEmpty(loose) and siblings.lines != 1 ? 'AmbiguousReservationAttribution' : isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : ''",
+              "fault": "row.state == 'submitted' ? 'PotentialDemandNotCommitted' : (isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : (row.quantity < 0 or row.issued < 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : not isEmpty(loose) and siblings.lines != 1 ? 'AmbiguousReservationAttribution' : (isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : '')))",
               "gross": "row.counted ? row.remaining : 0",
               "outstanding": "coalesce(own.quantity, 0) + coalesce(loose.quantity, 0)",
               "remaining": "row.quantity - row.issued",
@@ -1506,12 +1510,12 @@
             ]
           },
           "sites": {
-            "entity": "Warehouse",
             "fields": {
-              "active": "IsActive",
-              "code": "Code",
-              "id": "WarehouseId"
-            }
+              "active": "is-active",
+              "code": "code",
+              "id": "id"
+            },
+            "model": "warehouse.warehouse"
           },
           "stock": {
             "from": "stockRows",
@@ -1625,12 +1629,12 @@
             }
           },
           "units": {
-            "entity": "MaterialUOM",
             "fields": {
-              "code": "Code",
-              "id": "MaterialUOMId",
-              "name": "Name"
-            }
+              "code": "code",
+              "id": "id",
+              "name": "name"
+            },
+            "model": "warehouse.unit"
           },
           "usageLines": {
             "add": {
@@ -1639,18 +1643,18 @@
             },
             "by": {
               "column": "id",
-              "field": "WorkOrderId",
+              "field": "work-order",
               "set": "workOrders"
             },
-            "entity": "MaintenanceSpareUsage",
             "fields": {
-              "item": "MaterialItemId",
-              "quantity": "Quantity",
-              "returned": "ReturnedQuantity",
-              "workOrder": "WorkOrderId"
+              "item": "material-item",
+              "quantity": "quantity",
+              "returned": "returned-quantity",
+              "workOrder": "work-order"
             },
+            "model": "work.spare-usage",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           },
           "usages": {
@@ -1675,8 +1679,8 @@
           },
           "workOrderDemand": {
             "add": {
-              "fault": "order.status == 'Open' ? 'PotentialDemandNotCommitted' : not (order.status == 'Assigned' or order.status == 'InProgress' or order.status == 'OnHold') ? 'UnknownLifecycleStatus' : row.supply == 'DirectPurchase' ? 'DirectPurchaseNotStockDemand' : isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : row.required < 0 ? 'InvalidQuantity' : row.required == 0 ? 'Settled' : not isEmpty(overlap) ? 'AmbiguousOverlapWithStoreRequisition' : coalesce(usage.wrong, 0) > 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : ''",
-              "inherited": "(row.fault == 'PotentialDemandNotCommitted' or row.fault == 'DirectPurchaseNotStockDemand') ? '' : (row.fault == '' or startsWith(row.fault, 'Unit') ? 'WorkOrderDemandNotAttributableToWarehouse' : row.fault)",
+              "fault": "order.status == 'Open' ? 'PotentialDemandNotCommitted' : not (order.status in ['Assigned', 'InProgress', 'OnHold']) ? 'UnknownLifecycleStatus' : (row.supply == 'DirectPurchase' ? 'DirectPurchaseNotStockDemand' : (isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : (row.required < 0 ? 'InvalidQuantity' : row.required == 0 ? 'Settled' : not isEmpty(overlap) ? 'AmbiguousOverlapWithStoreRequisition' : (coalesce(usage.wrong, 0) > 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : (isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : '')))))",
+              "inherited": "row.fault in ['PotentialDemandNotCommitted', 'DirectPurchaseNotStockDemand'] ? '' : row.fault == '' or startsWith(row.fault, 'Unit') ? 'WorkOrderDemandNotAttributableToWarehouse' : row.fault",
               "remaining": "row.required - max(coalesce(usage.consumed, 0), coalesce(sourcing.sourced, 0))"
             },
             "from": "workOrderLines",
@@ -1734,32 +1738,32 @@
           "workOrderLines": {
             "by": {
               "column": "id",
-              "field": "WorkOrderId",
+              "field": "work-order",
               "set": "workOrders"
             },
-            "entity": "WorkOrderMaterial",
             "fields": {
-              "id": "WorkOrderMaterialId",
-              "item": "MaterialItemId",
-              "required": "RequiredQuantity",
-              "supply": "SupplyCode",
-              "uom": "UomId",
-              "workOrder": "WorkOrderId"
+              "id": "id",
+              "item": "material-item",
+              "required": "required-quantity",
+              "supply": "supply-code",
+              "uom": "uom",
+              "workOrder": "work-order"
             },
+            "model": "work.work-order-material",
             "sort": [
               "workOrder",
               "id"
             ]
           },
           "workOrders": {
-            "entity": "WorkOrder",
             "fields": {
-              "id": "WorkOrderId",
-              "status": "Status"
+              "id": "id",
+              "status": "status"
             },
+            "model": "work.work-order",
             "where": {
-              "IsActive": true,
-              "Status": {
+              "is-active": true,
+              "status": {
                 "notIn": [
                   "Completed",
                   "Closed",
@@ -1995,11 +1999,11 @@
             "model": "warehouse.replenishment-run"
           },
           "sites": {
-            "entity": "Warehouse",
             "fields": {
-              "code": "Code",
-              "id": "WarehouseId"
-            }
+              "code": "code",
+              "id": "id"
+            },
+            "model": "warehouse.warehouse"
           }
         }
       },
@@ -2063,15 +2067,15 @@
           "people": {
             "by": {
               "column": "actor",
-              "field": "EmployeeId",
+              "field": "id",
               "set": "events"
             },
-            "entity": "Employee",
             "fields": {
-              "first": "FirstName",
-              "id": "EmployeeId",
-              "last": "LastName"
-            }
+              "first": "first-name",
+              "id": "id",
+              "last": "last-name"
+            },
+            "model": "organization.employee"
           },
           "rows": {
             "add": {
@@ -2214,11 +2218,11 @@
             "when": "(isEmpty(posted.status) or row.status == posted.status) and (isEmpty(posted.definitiveOnly) or posted.definitiveOnly != 'true' or row.definitive) and (isEmpty(posted.q) or contains(lower(row.material), lower(trim(posted.q))) or contains(lower(row.warehouse), lower(trim(posted.q))))"
           },
           "sites": {
-            "entity": "Warehouse",
             "fields": {
-              "code": "Code",
-              "id": "WarehouseId"
-            }
+              "code": "code",
+              "id": "id"
+            },
+            "model": "warehouse.warehouse"
           }
         }
       },
@@ -2357,26 +2361,26 @@
           "orderLines": {
             "by": {
               "column": "orderLine",
-              "field": "WorkOrderMaterialId",
+              "field": "id",
               "set": "parts"
             },
-            "entity": "WorkOrderMaterial",
             "fields": {
-              "id": "WorkOrderMaterialId",
-              "order": "WorkOrderId"
-            }
+              "id": "id",
+              "order": "work-order"
+            },
+            "model": "work.work-order-material"
           },
           "orders": {
             "by": {
               "column": "order",
-              "field": "WorkOrderId",
+              "field": "id",
               "set": "orderLines"
             },
-            "entity": "WorkOrder",
             "fields": {
-              "id": "WorkOrderId",
-              "number": "WorkOrderNumber"
-            }
+              "id": "id",
+              "number": "work-order-number"
+            },
+            "model": "work.work-order"
           },
           "parts": {
             "by": {
@@ -2422,7 +2426,7 @@
           },
           "rows": {
             "add": {
-              "number": "row.type == 1 ? (hasPermission('StoreRequisition.View') ? coalesce(requisition.number, '#' + text(row.line)) : '(restricted)') : hasPermission('WorkOrder.View') ? coalesce(order.number, '#' + text(row.orderLine)) : '(restricted)'",
+              "number": "row.type == 1 ? (hasPermission('StoreRequisition.View') ? coalesce(requisition.number, '#' + text(row.line)) : '(restricted)') : (hasPermission('WorkOrder.View') ? coalesce(order.number, '#' + text(row.orderLine)) : '(restricted)')",
               "sourceType": "row.type == 1 ? 'Store requisition' : 'Work order'"
             },
             "from": "parts",
@@ -2472,7 +2476,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2498,7 +2501,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2539,7 +2541,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2565,7 +2566,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2606,7 +2606,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2632,7 +2631,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2673,7 +2671,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2699,7 +2696,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2739,12 +2735,18 @@
         "fresh",
         "h-attribution",
         "attribution",
+        "attribution.table",
         "h-notrec",
         "not-recommended",
-        "recommendations"
+        "not-recommended.table",
+        "recommendations",
+        "recommendations.table"
       ],
       "parts": {
         "attribution": {
+          "component": "def:replenishment-notes-attribution"
+        },
+        "attribution.table": {
           "columnOrder": [
             "text"
           ],
@@ -2865,6 +2867,9 @@
           "component": "content-blocks"
         },
         "not-recommended": {
+          "component": "def:replenishment-notes-other"
+        },
+        "not-recommended.table": {
           "columnOrder": [
             "text"
           ],
@@ -2896,6 +2901,9 @@
           "component": "content-blocks"
         },
         "recommendations": {
+          "component": "def:replenishment-list"
+        },
+        "recommendations.table": {
           "columnOrder": [
             "material",
             "warehouse",
@@ -2911,6 +2919,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -3167,11 +3176,13 @@
         "record",
         "actions",
         "sources",
-        "sources.title",
-        "sources.grid",
+        "sources.table",
+        "sources.table.title",
+        "sources.table.grid",
         "history",
-        "history.title",
-        "history.grid"
+        "history.table",
+        "history.table.title",
+        "history.table.grid"
       ],
       "parts": {
         "actions": {
@@ -3184,6 +3195,9 @@
           }
         },
         "history": {
+          "component": "def:replenishment-history"
+        },
+        "history.table": {
           "columnOrder": [
             "date",
             "revision",
@@ -3341,7 +3355,7 @@
             "url": "/d/replenishment-history?f.id={{params.id|url}}"
           }
         },
-        "history.grid": {
+        "history.table.grid": {
           "columnOrder": [
             "date",
             "revision",
@@ -3495,7 +3509,7 @@
             "url": "/d/replenishment-history?f.id={{params.id|url}}"
           }
         },
-        "history.title": {
+        "history.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -3701,6 +3715,9 @@
           }
         },
         "sources": {
+          "component": "def:replenishment-sources"
+        },
+        "sources.table": {
           "columnOrder": [
             "sourceType",
             "number",
@@ -3771,6 +3788,16 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "sourceType",
+              "labels": {
+                "Store requisition": {
+                  "en": "Store requisition",
+                  "fa": "درخواست انبار"
+                },
+                "Work order": {
+                  "en": "Work order",
+                  "fa": "دستورکار"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3804,7 +3831,7 @@
             "url": "/d/replenishment-sources?f.id={{params.id|url}}"
           }
         },
-        "sources.grid": {
+        "sources.table.grid": {
           "columnOrder": [
             "sourceType",
             "number",
@@ -3875,6 +3902,16 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "sourceType",
+              "labels": {
+                "Store requisition": {
+                  "en": "Store requisition",
+                  "fa": "درخواست انبار"
+                },
+                "Work order": {
+                  "en": "Work order",
+                  "fa": "دستورکار"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3904,7 +3941,7 @@
             "url": "/d/replenishment-sources?f.id={{params.id|url}}"
           }
         },
-        "sources.title": {
+        "sources.table.title": {
           "component": "content-blocks"
         }
       },
@@ -3940,6 +3977,13 @@
       "replenishment-reopen",
       "replenishment-run"
     ],
+    "component": [
+      "replenishment-history",
+      "replenishment-list",
+      "replenishment-notes-attribution",
+      "replenishment-notes-other",
+      "replenishment-sources"
+    ],
     "data-source": [
       "replenishment-demand-line",
       "replenishment-detail",
@@ -3958,7 +4002,8 @@
       "replenishment"
     ],
     "page": [
-      "replenishment"
+      "replenishment",
+      "replenishment-details"
     ]
   },
   "facts": {
@@ -4797,13 +4842,16 @@
       "shows": {
         "/p/replenishment": {
           "attribution": true,
+          "attribution.table": true,
           "filters": true,
           "fresh": true,
           "h-attribution": true,
           "h-notrec": true,
           "not-recommended": true,
+          "not-recommended.table": true,
           "note": true,
-          "recommendations": {
+          "recommendations": true,
+          "recommendations.table": {
             "details": true
           },
           "run": true,
@@ -4818,12 +4866,14 @@
         "/p/replenishment-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "record": true,
           "sources": true,
-          "sources.grid": true,
-          "sources.title": true
+          "sources.table": true,
+          "sources.table.grid": true,
+          "sources.table.title": true
         }
       }
     },
@@ -4863,13 +4913,16 @@
       "shows": {
         "/p/replenishment": {
           "attribution": true,
+          "attribution.table": true,
           "filters": true,
           "fresh": true,
           "h-attribution": true,
           "h-notrec": true,
           "not-recommended": true,
+          "not-recommended.table": true,
           "note": true,
-          "recommendations": {
+          "recommendations": true,
+          "recommendations.table": {
             "details": true
           },
           "run": true,
@@ -4884,12 +4937,14 @@
         "/p/replenishment-details": {
           "actions": true,
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "record": true,
           "sources": true,
-          "sources.grid": true,
-          "sources.title": true
+          "sources.table": true,
+          "sources.table.grid": true,
+          "sources.table.title": true
         }
       }
     },

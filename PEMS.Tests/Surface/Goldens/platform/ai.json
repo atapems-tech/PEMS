@@ -714,6 +714,174 @@
         "fa": "تگ رد شد."
       }
     },
+    "/a/ai.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "ai.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "ai.settings"
+      },
+      "permission": "ai.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/ai.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "ai.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "confidence-base",
+            "header": {
+              "en": "Base of the confidence",
+              "fa": "پایه‌ی اطمینان"
+            }
+          },
+          {
+            "field": "confidence-tags",
+            "header": {
+              "en": "Added when equipment tags are found",
+              "fa": "افزوده وقتی تگ تجهیز پیدا شد"
+            }
+          },
+          {
+            "field": "confidence-specifications",
+            "header": {
+              "en": "Added when specifications are found",
+              "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد"
+            }
+          },
+          {
+            "field": "confidence-rows",
+            "header": {
+              "en": "Added when rows of a table are found",
+              "fa": "افزوده وقتی ردیف جدول پیدا شد"
+            }
+          },
+          {
+            "field": "confidence-text",
+            "header": {
+              "en": "Added when the text is read without OCR",
+              "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد"
+            }
+          },
+          {
+            "field": "confidence-no-warnings",
+            "header": {
+              "en": "Added when there is no warning",
+              "fa": "افزوده وقتی هشداری نبود"
+            }
+          },
+          {
+            "field": "search-number",
+            "header": {
+              "en": "Document search: weight of the exact number",
+              "fa": "جستجوی مدرک: وزن شماره‌ی دقیق"
+            }
+          },
+          {
+            "field": "search-number-part",
+            "header": {
+              "en": "Document search: weight of a part of the number",
+              "fa": "جستجوی مدرک: وزن بخشی از شماره"
+            }
+          },
+          {
+            "field": "search-title",
+            "header": {
+              "en": "Document search: weight of the title",
+              "fa": "جستجوی مدرک: وزن عنوان"
+            }
+          },
+          {
+            "field": "search-description",
+            "header": {
+              "en": "Document search: weight of the description",
+              "fa": "جستجوی مدرک: وزن شرح"
+            }
+          },
+          {
+            "field": "search-filters",
+            "header": {
+              "en": "Document search: weight when only filters are given",
+              "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده"
+            }
+          },
+          {
+            "field": "search-summary",
+            "header": {
+              "en": "Document search: weight of the summary of a file",
+              "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل"
+            }
+          },
+          {
+            "field": "search-keywords",
+            "header": {
+              "en": "Document search: weight of the keywords of a file",
+              "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل"
+            }
+          },
+          {
+            "field": "search-tags",
+            "header": {
+              "en": "Document search: weight of the tags of a file",
+              "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل"
+            }
+          },
+          {
+            "field": "ncr-pattern-from",
+            "header": {
+              "en": "Recurring NCR pattern from (NCRs of one equipment)",
+              "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+            }
+          }
+        ],
+        "dataSource": "ai.settings",
+        "fileName": "ai-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "AI settings",
+          "fa": "تنظیمات هوش مصنوعی"
+        }
+      },
+      "permission": "ai.settings.read"
+    },
+    "/a/ai.settings.save": {
+      "handler": "record.save",
+      "key": "ai.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "confidence-base": "confidence-base",
+          "confidence-no-warnings": "confidence-no-warnings",
+          "confidence-rows": "confidence-rows",
+          "confidence-specifications": "confidence-specifications",
+          "confidence-tags": "confidence-tags",
+          "confidence-text": "confidence-text",
+          "ncr-pattern-from": "ncr-pattern-from",
+          "search-description": "search-description",
+          "search-filters": "search-filters",
+          "search-keywords": "search-keywords",
+          "search-number": "search-number",
+          "search-number-part": "search-number-part",
+          "search-summary": "search-summary",
+          "search-tags": "search-tags",
+          "search-title": "search-title"
+        },
+        "recordType": "ai.settings"
+      },
+      "permission": "ai.settings.write",
+      "redirect": "/ai/settings/{id}",
+      "success": {
+        "en": "AI settings saved.",
+        "fa": "تنظیمات هوش مصنوعی ذخیره شد."
+      }
+    },
     "/ai/chat-message": {
       "kind": "slug",
       "target": "/p/ai.chat-message"
@@ -825,6 +993,22 @@
     "/ai/routing-rule/{id}/edit": {
       "kind": "slug",
       "target": "/f/ai.routing-rule/{id}"
+    },
+    "/ai/settings": {
+      "kind": "slug",
+      "target": "/p/ai.settings"
+    },
+    "/ai/settings/new": {
+      "kind": "slug",
+      "target": "/f/ai.settings"
+    },
+    "/ai/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/ai.settings._detail?id={id}"
+    },
+    "/ai/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/ai.settings/{id}"
     },
     "/ai/table-batch": {
       "kind": "slug",
@@ -986,6 +1170,13 @@
           "status": "review-status",
           "value": "field-value"
         },
+        "computed": [
+          {
+            "expression": "row['review-status']",
+            "name": "statusText",
+            "texts": "ai.extracted-spec.review-status"
+          }
+        ],
         "fields": [
           "id",
           "file",
@@ -1020,6 +1211,13 @@
           "tagNumber": "tag-number",
           "tagType": "tag-type"
         },
+        "computed": [
+          {
+            "expression": "row['review-status']",
+            "name": "statusText",
+            "texts": "ai.extracted-tag.review-status"
+          }
+        ],
         "fields": [
           "id",
           "file",
@@ -1156,7 +1354,7 @@
         },
         "file": "file-path",
         "head": {
-          "confidence": "round(0.4 + (row.equipmentTagsCount > 0 ? 0.2 : 0) + (row.specificationsCount > 0 ? 0.2 : 0) + (row.usedOcr ? 0 : 0.1), 1)",
+          "confidence": "round((settings['ai.settings']['confidence-base']) + (row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0) + (row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0) + (row.usedOcr ? 0 : settings['ai.settings']['confidence-text']), 1)",
           "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
           "summary": {
             "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
@@ -1444,7 +1642,20 @@
           },
           {
             "compute": {
-              "vendorName": "isEmpty(row.vendorName) ? 'نامشخص' : row.vendorName"
+              "vendorName": "isEmpty(row.vendorName) ? 'none' : row.vendorName"
+            }
+          },
+          {
+            "texts": {
+              "vendorName": {
+                "of": "vendorName",
+                "texts": {
+                  "none": {
+                    "en": "Unknown",
+                    "fa": "نامشخص"
+                  }
+                }
+              }
             }
           },
           {
@@ -1518,8 +1729,21 @@
           {
             "compute": {
               "days": "diffDays(isEmpty(row['actual-date']) ? now() : row['actual-date'], row['planned-date'])",
-              "disciplineName": "isEmpty(row.disciplineName) ? 'نامشخص' : row.disciplineName",
+              "disciplineName": "isEmpty(row.disciplineName) ? 'none' : row.disciplineName",
               "kind": "coalesce(row.kind, 'vendor')"
+            }
+          },
+          {
+            "texts": {
+              "disciplineName": {
+                "of": "disciplineName",
+                "texts": {
+                  "none": {
+                    "en": "Unknown",
+                    "fa": "نامشخص"
+                  }
+                }
+              }
             }
           },
           {
@@ -1563,7 +1787,7 @@
             }
           },
           {
-            "where": "row.ncrCount >= 3"
+            "where": "row.ncrCount >= settings['ai.settings']['ncr-pattern-from']"
           },
           {
             "join": {
@@ -1687,7 +1911,7 @@
       "parameters": {
         "figures": {
           "from": {
-            "expr": "3"
+            "expr": "settings['ai.settings']['ncr-pattern-from']"
           }
         },
         "rows": [
@@ -1722,17 +1946,17 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "{TagNumber}",
+            "label": "{tag-number}",
             "name": "tag"
           },
           {
             "field": "equipment",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "equipmentName"
           },
           {
             "field": "discipline",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "qc"
           }
         ],
@@ -1802,7 +2026,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "disciplineName"
           }
         ],
@@ -1843,12 +2067,12 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "disciplineName"
           },
           {
             "field": "vendor",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "vendorName"
           }
         ],
@@ -1872,20 +2096,22 @@
       "key": "ai-search-disciplines",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "disciplineId": "id"
+        },
         "computed": [
           {
-            "expression": "Name",
+            "expression": "row.name",
             "name": "value"
           }
         ],
-        "entity": "Discipline",
         "fields": [
-          "Name"
+          "name"
         ],
-        "search": []
+        "recordType": "organization.discipline"
       },
       "permission": "EngineeringDocuments.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1956,7 +2182,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "{Name}",
+            "label": "{name}",
             "name": "disciplineName"
           }
         ],
@@ -1989,9 +2215,9 @@
         "stages": [
           {
             "compute": {
-              "keywords": "contains(lower(coalesce(row['ai-keywords'], '')), lower(trim(param.q))) ? 0.4 : 0",
-              "summary": "contains(lower(coalesce(row['ai-summary'], '')), lower(trim(param.q))) ? 0.5 : 0",
-              "tags": "contains(lower(coalesce(row['ai-tags'], '')), lower(trim(param.q))) ? 0.5 : 0"
+              "keywords": "contains(lower(coalesce(row['ai-keywords'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-keywords'] : 0",
+              "summary": "contains(lower(coalesce(row['ai-summary'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-summary'] : 0",
+              "tags": "contains(lower(coalesce(row['ai-tags'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-tags'] : 0"
             }
           },
           {
@@ -2106,14 +2332,15 @@
           },
           {
             "compute": {
-              "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? 0.3 : 0",
-              "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? 0.6 : 0",
-              "number": "row.term == '' ? 0 : (lower(coalesce(row['document-no'], '')) == row.term ? 1 : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 0.7 : 0))"
+              "byNumber": "row.term == '' ? '' : (lower(coalesce(row['document-no'], '')) == row.term ? 'number' : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 'numberPart' : ''))",
+              "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? settings['ai.settings']['search-description'] : 0",
+              "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? settings['ai.settings']['search-title'] : 0",
+              "number": "row.byNumber == 'number' ? settings['ai.settings']['search-number'] : (row.byNumber == 'numberPart' ? settings['ai.settings']['search-number-part'] : 0)"
             }
           },
           {
             "compute": {
-              "score": "row.term == '' ? 0.2 : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
+              "score": "row.term == '' ? settings['ai.settings']['search-filters'] : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
             }
           },
           {
@@ -2121,13 +2348,90 @@
           },
           {
             "compute": {
-              "relevance": "round(min(row.score, 1) * 100, 0)",
-              "why": "row.term == '' ? 'matched by filters, ' : (row.number == 1 ? 'exact document number match, ' : '') + (row.number > 0 and row.number < 1 ? 'document number contains query, ' : '') + (row.inTitle > 0 ? 'title match, ' : '') + (row.inDescription > 0 ? 'description match, ' : '') + (coalesce(row.summary, 0) > 0 ? 'AI summary match, ' : '') + (coalesce(row.keywords, 0) > 0 ? 'AI keyword match, ' : '') + (coalesce(row.tags, 0) > 0 ? 'AI-extracted tag match, ' : '')"
+              "byDescription": "row.inDescription > 0 ? 'description' : ''",
+              "byFilters": "row.term == '' ? 'filters' : ''",
+              "byKeywords": "coalesce(row.keywords, 0) > 0 ? 'keywords' : ''",
+              "bySummary": "coalesce(row.summary, 0) > 0 ? 'summary' : ''",
+              "byTags": "coalesce(row.tags, 0) > 0 ? 'tags' : ''",
+              "byTitle": "row.inTitle > 0 ? 'title' : ''",
+              "relevance": "round(min(row.score, 1) * 100, 0)"
+            }
+          },
+          {
+            "texts": {
+              "byDescription": {
+                "of": "byDescription",
+                "texts": {
+                  "description": {
+                    "en": "description match, ",
+                    "fa": "تطابق در شرح، "
+                  }
+                }
+              },
+              "byFilters": {
+                "of": "byFilters",
+                "texts": {
+                  "filters": {
+                    "en": "matched by filters, ",
+                    "fa": "مطابق فیلترها، "
+                  }
+                }
+              },
+              "byKeywords": {
+                "of": "byKeywords",
+                "texts": {
+                  "keywords": {
+                    "en": "AI keyword match, ",
+                    "fa": "تطابق در کلیدواژه‌ی هوش مصنوعی، "
+                  }
+                }
+              },
+              "byNumber": {
+                "of": "byNumber",
+                "texts": {
+                  "number": {
+                    "en": "exact document number match, ",
+                    "fa": "شماره‌ی مدرک دقیقاً همین است، "
+                  },
+                  "numberPart": {
+                    "en": "document number contains query, ",
+                    "fa": "شماره‌ی مدرک شامل این عبارت است، "
+                  }
+                }
+              },
+              "bySummary": {
+                "of": "bySummary",
+                "texts": {
+                  "summary": {
+                    "en": "AI summary match, ",
+                    "fa": "تطابق در خلاصه‌ی هوش مصنوعی، "
+                  }
+                }
+              },
+              "byTags": {
+                "of": "byTags",
+                "texts": {
+                  "tags": {
+                    "en": "AI-extracted tag match, ",
+                    "fa": "تطابق در برچسب استخراج‌شده با هوش مصنوعی، "
+                  }
+                }
+              },
+              "byTitle": {
+                "of": "byTitle",
+                "texts": {
+                  "title": {
+                    "en": "title match, ",
+                    "fa": "تطابق در عنوان، "
+                  }
+                }
+              }
             }
           },
           {
             "compute": {
-              "reason": "left(row.why, len(row.why) - 2)"
+              "reason": "left(row.why, len(row.why) - 2)",
+              "why": "row.byFilters + row.byNumber + row.byTitle + row.byDescription + row.bySummary + row.byKeywords + row.byTags"
             }
           },
           {
@@ -2226,6 +2530,51 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/ai.settings": {
+      "key": "ai.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "confidence-base",
+          "confidence-tags",
+          "confidence-specifications",
+          "confidence-rows",
+          "confidence-text",
+          "confidence-no-warnings",
+          "search-number",
+          "search-number-part",
+          "search-title",
+          "search-description",
+          "search-filters",
+          "search-summary",
+          "search-keywords",
+          "search-tags",
+          "ncr-pattern-from",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "ai.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "ai.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/ai.settings.options": {
+      "key": "ai.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "ai.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/f/ai-tag-approve": {
       "fieldOrder": [
         "extractedTagId",
@@ -2252,7 +2601,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2284,7 +2632,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2316,7 +2663,6 @@
           "multiple": false,
           "name": "extractedTagId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2364,7 +2710,6 @@
           "multiple": false,
           "name": "attachmentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2396,7 +2741,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2428,7 +2772,6 @@
           "multiple": false,
           "name": "extractedTagId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2506,6 +2849,904 @@
       "found": false,
       "kind": "form"
     },
+    "/f/ai.settings": {
+      "fieldOrder": [
+        "confidence-base",
+        "confidence-tags",
+        "confidence-specifications",
+        "confidence-rows",
+        "confidence-text",
+        "confidence-no-warnings",
+        "search-number",
+        "search-number-part",
+        "search-title",
+        "search-description",
+        "search-filters",
+        "search-summary",
+        "search-keywords",
+        "search-tags",
+        "ncr-pattern-from"
+      ],
+      "fields": {
+        "confidence-base": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Base of the confidence",
+            "fa": "پایه‌ی اطمینان"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-base",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-no-warnings": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when there is no warning",
+            "fa": "افزوده وقتی هشداری نبود"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-no-warnings",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when rows of a table are found",
+            "fa": "افزوده وقتی ردیف جدول پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-rows",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-specifications": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when specifications are found",
+            "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-specifications",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-tags": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when equipment tags are found",
+            "fa": "افزوده وقتی تگ تجهیز پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-tags",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-text": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when the text is read without OCR",
+            "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-text",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "ncr-pattern-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recurring NCR pattern from (NCRs of one equipment)",
+            "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 2,
+          "multiple": false,
+          "name": "ncr-pattern-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "search-description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the description",
+            "fa": "جستجوی مدرک: وزن شرح"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-filters": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight when only filters are given",
+            "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-filters",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-keywords": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the keywords of a file",
+            "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-keywords",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-number": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the exact number",
+            "fa": "جستجوی مدرک: وزن شماره‌ی دقیق"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-number",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-number-part": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of a part of the number",
+            "fa": "جستجوی مدرک: وزن بخشی از شماره"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-number-part",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-summary": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the summary of a file",
+            "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-summary",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-tags": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the tags of a file",
+            "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-tags",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.6",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the title",
+            "fa": "جستجوی مدرک: وزن عنوان"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-title",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "ai.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "ai.settings.write",
+      "submits": "/a/ai.settings.save",
+      "title": {
+        "en": "New AI settings",
+        "fa": "ثبت تنظیمات هوش مصنوعی"
+      }
+    },
+    "/f/ai.settings/{id}": {
+      "fieldOrder": [
+        "confidence-base",
+        "confidence-tags",
+        "confidence-specifications",
+        "confidence-rows",
+        "confidence-text",
+        "confidence-no-warnings",
+        "search-number",
+        "search-number-part",
+        "search-title",
+        "search-description",
+        "search-filters",
+        "search-summary",
+        "search-keywords",
+        "search-tags",
+        "ncr-pattern-from"
+      ],
+      "fields": {
+        "confidence-base": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Base of the confidence",
+            "fa": "پایه‌ی اطمینان"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-base",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-no-warnings": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when there is no warning",
+            "fa": "افزوده وقتی هشداری نبود"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-no-warnings",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-rows": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when rows of a table are found",
+            "fa": "افزوده وقتی ردیف جدول پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-rows",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-specifications": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when specifications are found",
+            "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-specifications",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-tags": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when equipment tags are found",
+            "fa": "افزوده وقتی تگ تجهیز پیدا شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-tags",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "confidence-text": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Added when the text is read without OCR",
+            "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "confidence-text",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "ncr-pattern-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Recurring NCR pattern from (NCRs of one equipment)",
+            "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 2,
+          "multiple": false,
+          "name": "ncr-pattern-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "search-description": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.3",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the description",
+            "fa": "جستجوی مدرک: وزن شرح"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-description",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-filters": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight when only filters are given",
+            "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-filters",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-keywords": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the keywords of a file",
+            "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-keywords",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-number": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the exact number",
+            "fa": "جستجوی مدرک: وزن شماره‌ی دقیق"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-number",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-number-part": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of a part of the number",
+            "fa": "جستجوی مدرک: وزن بخشی از شماره"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-number-part",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-summary": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the summary of a file",
+            "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-summary",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-tags": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the tags of a file",
+            "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-tags",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "search-title": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.6",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Document search: weight of the title",
+            "fa": "جستجوی مدرک: وزن عنوان"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "search-title",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "ai.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "ai.settings.write",
+      "submits": "/a/ai.settings.save",
+      "title": {
+        "en": "Edit AI settings",
+        "fa": "ویرایش تنظیمات هوش مصنوعی"
+      }
+    },
     "/f/ai.table-batch": {
       "found": false,
       "kind": "form"
@@ -2544,6 +3785,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -2698,8 +3940,10 @@
         "back-document",
         "h-tags",
         "tags",
+        "tags.table",
         "h-specs",
-        "specs"
+        "specs",
+        "specs.table"
       ],
       "parts": {
         "back": {
@@ -2735,18 +3979,22 @@
           "component": "content-blocks"
         },
         "specs": {
+          "component": "def:ai-extraction-specs"
+        },
+        "specs.table": {
           "columnOrder": [
             "relatedTag",
             "field",
             "value",
             "unit",
-            "status",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -2763,6 +4011,7 @@
                     "en": "Reject this specification?",
                     "fa": "این مشخصه رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -2824,7 +4073,7 @@
               "type": "text",
               "width": 160
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2834,7 +4083,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2889,19 +4138,23 @@
           }
         },
         "tags": {
+          "component": "def:ai-extraction-tags"
+        },
+        "tags.table": {
           "columnOrder": [
             "tagNumber",
             "tagType",
             "area",
             "service",
             "description",
-            "status",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -2918,6 +4171,7 @@
                     "en": "Reject this tag?",
                     "fa": "این تگ رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -2996,7 +4250,7 @@
               "type": "text",
               "width": 140
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3006,7 +4260,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3464,7 +4718,8 @@
       "problems": {
         "Instance \"delay-average\": the record cannot be read here.": true,
         "Instance \"delay-narrative\": the record cannot be read here.": true,
-        "Instance \"delay-total\": the record cannot be read here.": true
+        "Instance \"delay-total\": the record cannot be read here.": true,
+        "Instance \"intro\": the record cannot be read here.": true
       },
       "route": "ai-insights",
       "title": {
@@ -3547,6 +4802,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3554,7 +4810,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/EngineeringDocuments/Details/{id}",
+                  "url": "/p/eng-doc-details?id={id}",
                   "values": {}
                 }
               ],
@@ -3714,6 +4970,561 @@
       "found": false,
       "kind": "page"
     },
+    "/p/ai.settings": {
+      "key": "ai.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "confidence-base",
+            "confidence-tags",
+            "confidence-specifications",
+            "confidence-rows",
+            "confidence-text",
+            "confidence-no-warnings",
+            "search-number",
+            "search-number-part",
+            "search-title",
+            "search-description",
+            "search-filters",
+            "search-summary",
+            "search-keywords",
+            "search-tags",
+            "ncr-pattern-from",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "ai.settings.read",
+                  "tone": "secondary",
+                  "url": "/ai/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "ai.settings.write",
+                  "tone": "secondary",
+                  "url": "/ai/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this AI settings row?",
+                    "fa": "این ردیف «تنظیمات هوش مصنوعی» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "ai.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/ai.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "confidence-base": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Base of the confidence",
+                "fa": "پایه‌ی اطمینان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-base",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "confidence-no-warnings": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Added when there is no warning",
+                "fa": "افزوده وقتی هشداری نبود"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-no-warnings",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "confidence-rows": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Added when rows of a table are found",
+                "fa": "افزوده وقتی ردیف جدول پیدا شد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-rows",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "confidence-specifications": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Added when specifications are found",
+                "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-specifications",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "confidence-tags": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Added when equipment tags are found",
+                "fa": "افزوده وقتی تگ تجهیز پیدا شد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-tags",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "confidence-text": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Added when the text is read without OCR",
+                "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "confidence-text",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "ncr-pattern-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Recurring NCR pattern from (NCRs of one equipment)",
+                "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ncr-pattern-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-description": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the description",
+                "fa": "جستجوی مدرک: وزن شرح"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-description",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-filters": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight when only filters are given",
+                "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-filters",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-keywords": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the keywords of a file",
+                "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-keywords",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-number": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the exact number",
+                "fa": "جستجوی مدرک: وزن شماره‌ی دقیق"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-number",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-number-part": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of a part of the number",
+                "fa": "جستجوی مدرک: وزن بخشی از شماره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-number-part",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-summary": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the summary of a file",
+                "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-summary",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-tags": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the tags of a file",
+                "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-tags",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "search-title": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Document search: weight of the title",
+                "fa": "جستجوی مدرک: وزن عنوان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "search-title",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/ai/settings/export",
+            "url": "/d/ai.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/ai/settings/new"
+          },
+          "permission": "ai.settings.write"
+        }
+      },
+      "permission": "ai.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "AI settings",
+        "fa": "تنظیمات هوش مصنوعی"
+      }
+    },
+    "/p/ai.settings._detail": {
+      "key": "ai.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/ai/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/ai/settings/{{params.id|url}}/edit"
+          },
+          "permission": "ai.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "confidence-base",
+            "confidence-tags",
+            "confidence-specifications",
+            "confidence-rows",
+            "confidence-text",
+            "confidence-no-warnings",
+            "search-number",
+            "search-number-part",
+            "search-title",
+            "search-description",
+            "search-filters",
+            "search-summary",
+            "search-keywords",
+            "search-tags",
+            "ncr-pattern-from"
+          ],
+          "fields": {
+            "confidence-base": {
+              "key": "confidence-base",
+              "label": {
+                "en": "Base of the confidence",
+                "fa": "پایه‌ی اطمینان"
+              },
+              "type": "number"
+            },
+            "confidence-no-warnings": {
+              "key": "confidence-no-warnings",
+              "label": {
+                "en": "Added when there is no warning",
+                "fa": "افزوده وقتی هشداری نبود"
+              },
+              "type": "number"
+            },
+            "confidence-rows": {
+              "key": "confidence-rows",
+              "label": {
+                "en": "Added when rows of a table are found",
+                "fa": "افزوده وقتی ردیف جدول پیدا شد"
+              },
+              "type": "number"
+            },
+            "confidence-specifications": {
+              "key": "confidence-specifications",
+              "label": {
+                "en": "Added when specifications are found",
+                "fa": "افزوده وقتی مشخصه‌ی فنی پیدا شد"
+              },
+              "type": "number"
+            },
+            "confidence-tags": {
+              "key": "confidence-tags",
+              "label": {
+                "en": "Added when equipment tags are found",
+                "fa": "افزوده وقتی تگ تجهیز پیدا شد"
+              },
+              "type": "number"
+            },
+            "confidence-text": {
+              "key": "confidence-text",
+              "label": {
+                "en": "Added when the text is read without OCR",
+                "fa": "افزوده وقتی متن فایل بدون OCR خوانده شد"
+              },
+              "type": "number"
+            },
+            "ncr-pattern-from": {
+              "key": "ncr-pattern-from",
+              "label": {
+                "en": "Recurring NCR pattern from (NCRs of one equipment)",
+                "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز"
+              },
+              "type": "number"
+            },
+            "search-description": {
+              "key": "search-description",
+              "label": {
+                "en": "Document search: weight of the description",
+                "fa": "جستجوی مدرک: وزن شرح"
+              },
+              "type": "number"
+            },
+            "search-filters": {
+              "key": "search-filters",
+              "label": {
+                "en": "Document search: weight when only filters are given",
+                "fa": "جستجوی مدرک: وزن وقتی فقط فیلتر داده شده"
+              },
+              "type": "number"
+            },
+            "search-keywords": {
+              "key": "search-keywords",
+              "label": {
+                "en": "Document search: weight of the keywords of a file",
+                "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل"
+              },
+              "type": "number"
+            },
+            "search-number": {
+              "key": "search-number",
+              "label": {
+                "en": "Document search: weight of the exact number",
+                "fa": "جستجوی مدرک: وزن شماره‌ی دقیق"
+              },
+              "type": "number"
+            },
+            "search-number-part": {
+              "key": "search-number-part",
+              "label": {
+                "en": "Document search: weight of a part of the number",
+                "fa": "جستجوی مدرک: وزن بخشی از شماره"
+              },
+              "type": "number"
+            },
+            "search-summary": {
+              "key": "search-summary",
+              "label": {
+                "en": "Document search: weight of the summary of a file",
+                "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل"
+              },
+              "type": "number"
+            },
+            "search-tags": {
+              "key": "search-tags",
+              "label": {
+                "en": "Document search: weight of the tags of a file",
+                "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل"
+              },
+              "type": "number"
+            },
+            "search-title": {
+              "key": "search-title",
+              "label": {
+                "en": "Document search: weight of the title",
+                "fa": "جستجوی مدرک: وزن عنوان"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "ai.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "AI settings",
+        "fa": "تنظیمات هوش مصنوعی"
+      }
+    },
     "/p/ai.table-batch": {
       "found": false,
       "kind": "page"
@@ -3729,6 +5540,30 @@
     "/p/ai.table-row._detail": {
       "found": false,
       "kind": "page"
+    },
+    "DELETE /api/ai/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/ai.settings.delete"
+    },
+    "GET /api/ai/settings": {
+      "kind": "api",
+      "runs": "/d/ai.settings"
+    },
+    "GET /api/ai/settings/export": {
+      "kind": "api",
+      "runs": "/a/ai.settings.export"
+    },
+    "GET /api/ai/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/ai.settings"
+    },
+    "POST /api/ai/settings": {
+      "kind": "api",
+      "runs": "/a/ai.settings.save"
+    },
+    "PUT /api/ai/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/ai.settings.save"
     },
     "redirect /AIExtraction/Review": {
       "declared": "/p/ai-extraction-review",
@@ -3777,6 +5612,10 @@
       "ai-tag-approve",
       "ai-tag-reject"
     ],
+    "component": [
+      "ai-extraction-specs",
+      "ai-extraction-tags"
+    ],
     "data-source": [
       "ai-extraction-files",
       "ai-extraction-files-read",
@@ -3816,7 +5655,12 @@
       "ai-tag-approve"
     ],
     "menu": [
-      "ai-menu"
+      "ai-menu",
+      "ai.chat-message-model-menu",
+      "ai.confidence-setting-model-menu",
+      "ai.file-model-menu",
+      "ai.routing-rule-model-menu",
+      "ai.settings-model-menu"
     ],
     "model": [
       "ai.chat-message",
@@ -3826,6 +5670,7 @@
       "ai.extracted-tag",
       "ai.file",
       "ai.routing-rule",
+      "ai.settings",
       "ai.table-batch",
       "ai.table-row"
     ],
@@ -3874,7 +5719,12 @@
             "default": 0
           },
           "confidence-level": {
-            "default": "Low"
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "default": "low"
           },
           "discipline-code": {},
           "document": {},
@@ -3885,7 +5735,12 @@
           "mr-number": {},
           "project-hint": {},
           "review-status": {
-            "default": "Draft"
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ],
+            "default": "draft"
           },
           "reviewed-at": {},
           "reviewed-by": {},
@@ -3942,7 +5797,12 @@
           "related-tag": {},
           "review-comment": {},
           "review-status": {
-            "default": "Draft"
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ],
+            "default": "draft"
           },
           "reviewed-at": {},
           "reviewed-by": {},
@@ -3969,7 +5829,12 @@
           "file": {},
           "review-comment": {},
           "review-status": {
-            "default": "Draft"
+            "choices": [
+              "approved",
+              "draft",
+              "rejected"
+            ],
+            "default": "draft"
           },
           "reviewed-at": {},
           "reviewed-by": {},
@@ -3995,7 +5860,14 @@
           "ai-keywords": {},
           "ai-processed-at": {},
           "ai-status": {
-            "default": "Pending"
+            "choices": [
+              "completed",
+              "failed",
+              "not-applicable",
+              "pending",
+              "processing"
+            ],
+            "default": "pending"
           },
           "ai-summary": {},
           "ai-tags": {},
@@ -4006,7 +5878,16 @@
           "file-path": {},
           "file-role": {},
           "file-size": {},
-          "intake-stage": {},
+          "intake-stage": {
+            "choices": [
+              "classifying",
+              "pending-engineering-review",
+              "pending-manual-classification",
+              "rejected",
+              "routed",
+              "uploaded"
+            ]
+          },
           "letter": {},
           "mime-type": {},
           "official": {
@@ -4065,11 +5946,11 @@
             "pick": false,
             "type": "Attachment",
             "urls": [
-              "/EngineeringDocuments/Details/{document}",
-              "/Letter/Details/{letter}"
+              "/p/eng-doc-details?id={document}",
+              "/p/letter-details?id={letter}"
             ]
           },
-          "url": "/EngineeringDocuments/Details/{document}",
+          "url": "/p/eng-doc-details?id={document}",
           "weights": [
             1,
             0.6,
@@ -4088,7 +5969,17 @@
           },
           "category": {},
           "description": {},
-          "target-module": {}
+          "target-module": {
+            "choices": [
+              "cmms",
+              "contract",
+              "mdr",
+              "mr",
+              "mrq",
+              "unrouted",
+              "vdr"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -4102,6 +5993,86 @@
           "create": "ai.routing-rule.write",
           "delete": "ai.routing-rule.delete",
           "edit": "ai.routing-rule.write"
+        }
+      },
+      "ai.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "confidence-base": {
+            "default": 0.4
+          },
+          "confidence-no-warnings": {
+            "default": 0.1
+          },
+          "confidence-rows": {
+            "default": 0.3
+          },
+          "confidence-specifications": {
+            "default": 0.2
+          },
+          "confidence-tags": {
+            "default": 0.2
+          },
+          "confidence-text": {
+            "default": 0.1
+          },
+          "ncr-pattern-from": {
+            "default": 3
+          },
+          "search-description": {
+            "default": 0.3
+          },
+          "search-filters": {
+            "default": 0.2
+          },
+          "search-keywords": {
+            "default": 0.4
+          },
+          "search-number": {
+            "default": 1
+          },
+          "search-number-part": {
+            "default": 0.7
+          },
+          "search-summary": {
+            "default": 0.5
+          },
+          "search-tags": {
+            "default": 0.5
+          },
+          "search-title": {
+            "default": 0.6
+          }
+        },
+        "read": {
+          "permission": "ai.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "ai.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "ai.settings.write",
+          "delete": "ai.settings.delete",
+          "edit": "ai.settings.write"
         }
       },
       "ai.table-batch": {
@@ -4145,7 +6116,14 @@
           "marshalling-cabinet": {},
           "marshalling-terminal": {},
           "match-status": {
-            "default": "Unmatched"
+            "choices": [
+              "confirmed",
+              "matched-has-instrument",
+              "matched-no-instrument",
+              "rejected",
+              "unmatched"
+            ],
+            "default": "unmatched"
           },
           "raw-extra": {},
           "remarks": {},
@@ -4220,6 +6198,18 @@
       },
       "titleKey": "AI Search",
       "url": "/p/ai-search"
+    },
+    "ai.settings": {
+      "kind": "Link",
+      "order": 120,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "AI settings",
+        "fa": "تنظیمات هوش مصنوعی"
+      },
+      "titleKey": "AI settings",
+      "url": "/ai/settings"
     }
   },
   "roles": {
@@ -4403,12 +6393,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }
@@ -4565,12 +6557,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }
@@ -4663,12 +6657,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }
@@ -4969,12 +6965,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }
@@ -5359,6 +7357,13 @@
         "/a/ai-spec-reject": true,
         "/a/ai-tag-approve": true,
         "/a/ai-tag-reject": true,
+        "/a/ai.settings.delete": true,
+        "/a/ai.settings.export": true,
+        "/a/ai.settings.save": true,
+        "/ai/settings": true,
+        "/ai/settings/new": true,
+        "/ai/settings/{id}": true,
+        "/ai/settings/{id}/edit": true,
         "/d/ai-extraction-files": true,
         "/d/ai-extraction-files-read": true,
         "/d/ai-extraction-review": true,
@@ -5392,17 +7397,30 @@
         "/d/ai-search-statuses": true,
         "/d/ai-search-statuses-used": true,
         "/d/ai-tag-register": true,
+        "/d/ai.settings": true,
+        "/d/ai.settings.options": true,
         "/f/ai-tag-approve": true,
         "/f/ai-tag-approve/{id}": true,
+        "/f/ai.settings": true,
+        "/f/ai.settings/{id}": true,
         "/p/ai-extraction": true,
         "/p/ai-extraction-review": true,
         "/p/ai-insights": true,
-        "/p/ai-search": true
+        "/p/ai-search": true,
+        "/p/ai.settings": true,
+        "/p/ai.settings._detail": true,
+        "DELETE /api/ai/settings/{id}": true,
+        "GET /api/ai/settings": true,
+        "GET /api/ai/settings/export": true,
+        "GET /api/ai/settings/{id}": true,
+        "POST /api/ai/settings": true,
+        "PUT /api/ai/settings/{id}": true
       },
       "menu": {
         "admin.aiextraction": true,
         "ai.copilot": true,
-        "ai.search": true
+        "ai.search": true,
+        "ai.settings": true
       },
       "shows": {
         "/p/ai-extraction": {
@@ -5417,12 +7435,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }
@@ -5447,6 +7467,19 @@
           "results": {
             "open": true
           }
+        },
+        "/p/ai.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/ai.settings._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         }
       }
     },
@@ -5505,12 +7538,14 @@
           "file": true,
           "h-specs": true,
           "h-tags": true,
-          "specs": {
+          "specs": true,
+          "specs.table": {
             "approve": true,
             "reject": true
           },
           "summary": true,
-          "tags": {
+          "tags": true,
+          "tags.table": {
             "approve": true,
             "reject": true
           }

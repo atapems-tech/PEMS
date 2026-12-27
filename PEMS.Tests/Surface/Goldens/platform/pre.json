@@ -70,17 +70,16 @@
           },
           {
             "as": "review",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.pre-procurement",
               "idle": "skip",
-              "objectType": "ProcurementDemand",
-              "objectTypes": [
-                "ProcurementDemand"
-              ]
+              "recordType": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "literal:Accepted",
+              "id": "field:id",
               "recordId": "field:id"
             }
           }
@@ -190,11 +189,14 @@
           },
           {
             "as": "part",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "MaterialItem",
+              "match": {
+                "id": "id"
+              },
               "optional": true,
-              "permission": "PreProcurement.Edit"
+              "permission": "PreProcurement.Edit",
+              "recordType": "warehouse.material-item"
             },
             "values": {
               "id": "step:d.material-item"
@@ -203,11 +205,14 @@
           },
           {
             "as": "unit",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "MaterialUOM",
+              "match": {
+                "id": "id"
+              },
               "optional": true,
-              "permission": "PreProcurement.Edit"
+              "permission": "PreProcurement.Edit",
+              "recordType": "warehouse.unit"
             },
             "values": {
               "id": "step:d.uom-id"
@@ -235,11 +240,11 @@
               "demand": "field:id",
               "description": "step:d.description",
               "materialItem": "step:d.material-item",
-              "partNumber": "step:part.MaterialCode",
+              "partNumber": "step:part.material-code",
               "quantity": "step:d.quantity",
               "remarks": "step:c.remarks",
               "requisition": "field:existingMrId",
-              "unit": "step:unit.Name"
+              "unit": "step:unit.name"
             }
           },
           {
@@ -267,17 +272,16 @@
           },
           {
             "as": "review",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.pre-procurement",
               "idle": "skip",
-              "objectType": "ProcurementDemand",
-              "objectTypes": [
-                "ProcurementDemand"
-              ]
+              "recordType": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "literal:Converted",
+              "id": "field:id",
               "recordId": "field:id"
             }
           }
@@ -360,11 +364,14 @@
           },
           {
             "as": "part",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "MaterialItem",
+              "match": {
+                "id": "id"
+              },
               "optional": true,
-              "permission": "PreProcurement.Edit"
+              "permission": "PreProcurement.Edit",
+              "recordType": "warehouse.material-item"
             },
             "values": {
               "id": "step:d.material-item"
@@ -373,11 +380,14 @@
           },
           {
             "as": "unit",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "MaterialUOM",
+              "match": {
+                "id": "id"
+              },
               "optional": true,
-              "permission": "PreProcurement.Edit"
+              "permission": "PreProcurement.Edit",
+              "recordType": "warehouse.unit"
             },
             "values": {
               "id": "step:d.uom-id"
@@ -404,11 +414,11 @@
               "demand": "field:id",
               "description": "step:d.description",
               "materialItem": "step:d.material-item",
-              "partNumber": "step:part.MaterialCode",
+              "partNumber": "step:part.material-code",
               "quantity": "step:d.quantity",
               "remarks": "step:c.remarks",
               "requisition": "step:mr.id",
-              "unit": "step:unit.Name"
+              "unit": "step:unit.name"
             }
           },
           {
@@ -436,17 +446,16 @@
           },
           {
             "as": "review",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.pre-procurement",
               "idle": "skip",
-              "objectType": "ProcurementDemand",
-              "objectTypes": [
-                "ProcurementDemand"
-              ]
+              "recordType": "supply.demand"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "literal:Converted",
+              "id": "field:id",
               "recordId": "field:id"
             }
           }
@@ -559,17 +568,16 @@
           },
           {
             "as": "review",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.pre-procurement",
               "idle": "skip",
-              "objectType": "ProcurementDemand",
-              "objectTypes": [
-                "ProcurementDemand"
-              ]
+              "recordType": "supply.demand"
             },
             "values": {
               "actionType": "literal:Cancel",
               "comment": "step:c.reason",
+              "id": "field:id",
               "recordId": "field:id"
             }
           }
@@ -646,10 +654,8 @@
               "recordType": "supply.demand",
               "source": "replenishment-demand-line",
               "start": {
-                "objectType": "ProcurementDemand",
-                "permission": "ReplenishmentRecommendation.Edit",
-                "project": "project",
-                "workflow": "supply-pre-procurement"
+                "flow": "supply.pre-procurement",
+                "permission": "ReplenishmentRecommendation.Edit"
               },
               "values": {
                 "description": "row.description",
@@ -711,11 +717,11 @@
             "name": "item"
           },
           {
-            "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))",
+            "expression": "pick(row['source-type'], 'WorkOrderDirectPurchase', row.workOrderNumber, 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition']))",
             "name": "sourceNumber"
           },
           {
-            "expression": "if(row['source-type'] == 'Replenishment', '/p/replenishment-details?id=' + text(row['source-requisition']), if(row['source-type'] == 'WorkOrderDirectPurchase', if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order'])), if(row['source-type'] == 'MaterialRequisition', '/p/mr-details?id=' + text(row['source-requisition']), '')))",
+            "expression": "pick(row['source-type'], 'Replenishment', ('/p/replenishment-details?id=' + text(row['source-requisition'])), 'WorkOrderDirectPurchase', (if(row['work-order'] == null, '', '/p/work-order-details?id=' + text(row['work-order']))), 'MaterialRequisition', ('/p/mr-details?id=' + text(row['source-requisition'])), '')",
             "name": "sourceHref"
           },
           {
@@ -779,25 +785,25 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "materialCode",
             "permission": "PreProcurement.View"
           },
           {
             "field": "uom-id",
-            "label": "Name",
+            "label": "name",
             "name": "unit",
             "permission": "PreProcurement.View"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse",
             "permission": "PreProcurement.View"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "workOrderNumber",
             "permission": "PreProcurement.View"
           },
@@ -822,16 +828,13 @@
       "key": "pre-procurement-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "{Code} - {Name}",
-        "orderBy": [
-          "Code"
-        ],
-        "value": "DisciplineId"
+        "byGrant": true,
+        "label": "{code} - {name}",
+        "order": "code",
+        "recordType": "organization.discipline"
       },
       "permission": "PreProcurement.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -839,19 +842,17 @@
       "key": "pre-procurement-draft-requisitions",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaterialRequisition",
-        "label": "{MRNumber} - {Description}",
-        "orderBy": [
-          "-MRId"
-        ],
-        "value": "MRId",
+        "activeOnly": false,
+        "label": "{mr-number} - {description}",
+        "order": "-id",
+        "recordType": "supply.material-requisition",
         "where": {
-          "IsActive": true,
-          "Status": "Draft"
+          "is-active": true,
+          "state": "draft"
         }
       },
       "permission": "PreProcurement.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -859,16 +860,12 @@
       "key": "pre-procurement-projects",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "{ProjectCode} - {ProjectName}",
-        "orderBy": [
-          "ProjectCode"
-        ],
-        "value": "ProjectId"
+        "label": "{project-code} - {project-name}",
+        "order": "project-code",
+        "recordType": "core.project"
       },
       "permission": "PreProcurement.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -926,25 +923,25 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "materialCode",
             "permission": "PreProcurement.View"
           },
           {
             "field": "uom-id",
-            "label": "Name",
+            "label": "name",
             "name": "unit",
             "permission": "PreProcurement.View"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse",
             "permission": "PreProcurement.View"
           },
           {
             "field": "work-order",
-            "label": "WorkOrderNumber",
+            "label": "work-order-number",
             "name": "workOrderNumber",
             "permission": "PreProcurement.View"
           },
@@ -990,7 +987,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1030,7 +1026,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1072,7 +1067,6 @@
           "name": "existingMrId",
           "optionsFrom": "pre-procurement-draft-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1097,7 +1091,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1139,7 +1132,6 @@
           "name": "existingMrId",
           "optionsFrom": "pre-procurement-draft-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1164,7 +1156,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1210,7 +1201,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1236,7 +1226,6 @@
           "name": "disciplineId",
           "optionsFrom": "pre-procurement-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1261,7 +1250,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1287,7 +1275,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1313,7 +1300,6 @@
           "name": "projectId",
           "optionsFrom": "pre-procurement-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1338,7 +1324,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1384,7 +1369,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1410,7 +1394,6 @@
           "name": "disciplineId",
           "optionsFrom": "pre-procurement-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1435,7 +1418,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1461,7 +1443,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1487,7 +1468,6 @@
           "name": "projectId",
           "optionsFrom": "pre-procurement-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1512,7 +1492,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1553,7 +1532,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1579,7 +1557,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1620,7 +1597,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1646,7 +1622,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1686,7 +1661,6 @@
           "multiple": false,
           "name": "recommendationId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1726,7 +1700,6 @@
           "multiple": false,
           "name": "recommendationId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1776,29 +1749,6 @@
                 "fa": "منبع"
               },
               "name": "source",
-              "options": [
-                {
-                  "label": {
-                    "en": "Stock shortage",
-                    "fa": "کمبود انبار"
-                  },
-                  "value": "Replenishment"
-                },
-                {
-                  "label": {
-                    "en": "Work-order direct purchase",
-                    "fa": "خرید مستقیم دستورکار"
-                  },
-                  "value": "WorkOrderDirectPurchase"
-                },
-                {
-                  "label": {
-                    "en": "Engineering MR",
-                    "fa": "MR مهندسی"
-                  },
-                  "value": "MaterialRequisition"
-                }
-              ],
               "value": "{{params.source}}"
             },
             "status": {
@@ -1812,36 +1762,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Open",
-                    "fa": "در انتظار کارشناس خرید"
-                  },
-                  "value": "Open"
-                },
-                {
-                  "label": {
-                    "en": "Converted",
-                    "fa": "افزوده به MR"
-                  },
-                  "value": "Converted"
-                },
-                {
-                  "label": {
-                    "en": "Accepted",
-                    "fa": "پذیرفته‌شده"
-                  },
-                  "value": "Accepted"
-                },
-                {
-                  "label": {
-                    "en": "Dismissed",
-                    "fa": "ردشده / برگشتی"
-                  },
-                  "value": "Dismissed"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -1867,6 +1787,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2026,6 +1947,9 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Open": "info"
+              },
               "type": "badge",
               "width": 130
             },
@@ -2087,6 +2011,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2246,6 +2171,9 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Open": "info"
+              },
               "type": "badge",
               "width": 130
             },
@@ -2291,6 +2219,9 @@
         }
       },
       "permission": "PreProcurement.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "pre-procurement",
       "title": {
         "en": "Procurement cartable",
@@ -2490,7 +2421,8 @@
       "pre-procurement-send-recommendation"
     ],
     "page": [
-      "pre-procurement"
+      "pre-procurement",
+      "pre-procurement-details"
     ]
   },
   "facts": {
@@ -3830,10 +3762,6 @@
     },
     "SystemAdmin": {
       "may": {
-        "/a/pre-procurement-accept": true,
-        "/a/pre-procurement-convert-existing": true,
-        "/a/pre-procurement-convert-new": true,
-        "/a/pre-procurement-dismiss": true,
         "/a/pre-procurement-send-recommendation": true,
         "/d/pre-procurement-detail": true,
         "/d/pre-procurement-disciplines": true,

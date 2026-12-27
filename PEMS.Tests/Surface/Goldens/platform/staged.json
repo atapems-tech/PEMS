@@ -5,32 +5,32 @@
       "kind": "data-source",
       "parameters": {
         "filterable": [
-          "batchId"
+          "batch"
         ],
         "measures": [
           {
             "fn": "count",
             "name": "newRows",
             "where": {
-              "groupKey": "new"
+              "group-key": "new"
             }
           },
           {
             "fn": "count",
             "name": "changedRows",
             "where": {
-              "groupKey": "changed"
+              "group-key": "changed"
             }
           },
           {
             "fn": "count",
             "name": "sameRows",
             "where": {
-              "groupKey": "same"
+              "group-key": "same"
             }
           }
         ],
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row"
       },
       "provider": "record-aggregate",
       "providerGate": true,
@@ -40,36 +40,57 @@
       "key": "staged-import-review-batch",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "conflictRows": "conflict-rows",
+          "createdAtUtc": "created-at",
+          "createdRows": "created-rows",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "headerWarnings": "header-warnings",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "profileKey": "profile-key",
+          "sheetName": "sheet-name",
+          "skippedRows": "skipped-rows",
+          "targetRecordType": "target-record-type",
+          "totalRows": "total-rows",
+          "unresolvedRows": "unresolved-rows",
+          "updatedRows": "updated-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "profileKey",
-          "targetRecordType",
-          "mappingVersion",
-          "fileName",
-          "sheetName",
-          "headerWarnings",
+          "profile-key",
+          "target-record-type",
+          "mapping-version",
+          "file-name",
+          "sheet-name",
+          "header-warnings",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "conflictRows",
-          "unresolvedRows",
-          "createdRows",
-          "updatedRows",
-          "skippedRows",
-          "committedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "conflict-rows",
+          "unresolved-rows",
+          "created-rows",
+          "updated-rows",
+          "skipped-rows",
+          "committed-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName",
-          "profileKey",
-          "mappingVersion"
+          "file-name",
+          "profile-key",
+          "mapping-version"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ]
       },
       "provider": "record",
@@ -80,35 +101,51 @@
       "key": "staged-import-review-rows",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "batchId": "batch",
+          "committedRecordId": "committed-record-id",
+          "identityKey": "identity-key",
+          "previewSubtitle": "preview-subtitle",
+          "previewTitle": "preview-title",
+          "reviewedAt": "reviewed-at",
+          "reviewedBy": "reviewed-by",
+          "rowAction": "row-action",
+          "rowNumber": "row-number",
+          "rowStatus": "row-status",
+          "sheetName": "sheet-name",
+          "sourceRowNumber": "source-row-number",
+          "targetRecordId": "target-record-id",
+          "validationErrors": "validation-errors"
+        },
         "fields": [
-          "batchId",
-          "rowNumber",
-          "sourceRowNumber",
-          "sheetName",
-          "previewTitle",
-          "previewSubtitle",
+          "batch",
+          "row-number",
+          "source-row-number",
+          "sheet-name",
+          "preview-title",
+          "preview-subtitle",
           "level",
-          "rowStatus",
-          "rowAction",
+          "row-status",
+          "row-action",
           "decision",
-          "validationErrors",
-          "identityKey",
-          "targetRecordId",
-          "committedRecordId",
-          "reviewedBy",
-          "reviewedAt"
+          "validation-errors",
+          "identity-key",
+          "target-record-id",
+          "committed-record-id",
+          "reviewed-by",
+          "reviewed-at"
         ],
-        "recordType": "staged-import-row",
+        "recordType": "core.staged-import-row",
         "search": [
-          "previewTitle",
-          "previewSubtitle",
-          "identityKey",
-          "validationErrors",
-          "rowStatus"
+          "preview-title",
+          "preview-subtitle",
+          "identity-key",
+          "validation-errors",
+          "row-status"
         ],
         "sort": [
-          "sheetName",
-          "rowNumber"
+          "sheet-name",
+          "row-number"
         ]
       },
       "provider": "record",
@@ -134,7 +171,8 @@
         "t-skipped",
         "t-committed",
         "actions",
-        "rows"
+        "rows",
+        "rows.table"
       ],
       "parts": {
         "actions": {
@@ -149,6 +187,9 @@
           }
         },
         "rows": {
+          "component": "def:staged-import-review-rows-table"
+        },
+        "rows.table": {
           "columnOrder": [
             "sourceRowNumber",
             "sheetName",
@@ -166,6 +207,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "include",
                   "label": {
                     "en": "Include",
@@ -177,6 +219,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "exclude",
                   "label": {
                     "en": "Exclude",
@@ -192,6 +235,7 @@
                     "en": "Replace the value the record already has?",
                     "fa": "مقداری که رکورد دارد جایگزین شود؟"
                   },
+                  "inDialog": false,
                   "key": "replace",
                   "label": {
                     "en": "Replace",
@@ -627,6 +671,20 @@
       "kind": "redirect",
       "sample": "/p/mdr-import-review?batchId=1"
     },
+    "redirect /p/mrs-import-review": {
+      "declared": "/p/staged-import-review?import=mrs-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?import=mrs-import",
+      "kind": "redirect",
+      "sample": "/p/mrs-import-review"
+    },
+    "redirect /p/mrs-import-review?batchId={batchId}": {
+      "declared": "/p/staged-import-review?batchId={batchId}&import=mrs-import",
+      "definition": "legacy-redirects",
+      "goesTo": "/p/staged-import-review?batchId=1&import=mrs-import",
+      "kind": "redirect",
+      "sample": "/p/mrs-import-review?batchId=1"
+    },
     "redirect /p/reading-import-review": {
       "declared": "/p/staged-import-review?import=reading-import",
       "definition": "legacy-redirects",
@@ -665,6 +723,10 @@
   },
   "appliers": {},
   "definitions": {
+    "component": [
+      "staged-import-review-rows",
+      "staged-import-review-rows-table"
+    ],
     "data-source": [
       "staged-import-group-counts",
       "staged-import-review-batch",
@@ -672,117 +734,11 @@
     ],
     "page": [
       "staged-import-review"
-    ],
-    "record-type": [
-      "staged-import-batch",
-      "staged-import-row"
     ]
   },
   "facts": {
     "flows": {},
-    "records": {
-      "staged-import-batch": {
-        "afterSave": "list",
-        "fields": {
-          "committedAt": {},
-          "committedBy": {},
-          "committedRows": {},
-          "conflictRows": {},
-          "createdRows": {},
-          "duplicateRows": {},
-          "fileKey": {},
-          "fileName": {},
-          "fileSha256": {},
-          "fileSizeBytes": {},
-          "headerWarnings": {},
-          "invalidRows": {},
-          "mappingVersion": {},
-          "notes": {},
-          "parentRecordId": {},
-          "profileKey": {},
-          "sheetName": {},
-          "skippedRows": {},
-          "status": {
-            "default": "Staged"
-          },
-          "targetRecordType": {},
-          "totalRows": {},
-          "unresolvedRows": {},
-          "updatedRows": {},
-          "validRows": {}
-        },
-        "read": {},
-        "rowAccess": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ],
-        "rowGrant": {
-          "field": "profileKey",
-          "source": "staged-import.read"
-        },
-        "write": {}
-      },
-      "staged-import-row": {
-        "afterSave": "list",
-        "fields": {
-          "batchId": {},
-          "classification": {},
-          "committedRecordId": {},
-          "decision": {
-            "default": "Include"
-          },
-          "groupKey": {},
-          "identityKey": {},
-          "level": {},
-          "payloadJson": {},
-          "previewSubtitle": {},
-          "previewTitle": {},
-          "replaceExisting": {},
-          "resolvedJson": {},
-          "reviewedAt": {},
-          "reviewedBy": {},
-          "rowAction": {},
-          "rowNumber": {},
-          "rowStatus": {},
-          "sheetName": {},
-          "sourceRowNumber": {},
-          "targetRecordId": {},
-          "validationErrors": {}
-        },
-        "read": {},
-        "rowAccess": [
-          {
-            "roles": [
-              "SystemAdmin"
-            ]
-          }
-        ],
-        "rowGrant": {
-          "field": "batchId",
-          "source": "staged-import.read",
-          "through": "profileKey"
-        },
-        "rules": [
-          {
-            "counts": [],
-            "field": "decision",
-            "holds": [],
-            "lookups": {},
-            "message": {
-              "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
-              "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
-            },
-            "missing": false,
-            "show": {},
-            "when": "values.decision == 'Include' && values.level == 'Error'"
-          }
-        ],
-        "write": {}
-      }
-    }
+    "records": {}
   },
   "group": "platform/staged",
   "menus": {},
@@ -798,7 +754,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -830,7 +787,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -862,7 +820,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -894,7 +853,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -926,7 +886,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -958,7 +919,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -990,7 +952,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -1022,7 +985,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -1054,7 +1018,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true
@@ -1086,7 +1051,8 @@
       "shows": {
         "/p/staged-import-review": {
           "actions": true,
-          "rows": {
+          "rows": true,
+          "rows.table": {
             "exclude": true,
             "include": true,
             "replace": true

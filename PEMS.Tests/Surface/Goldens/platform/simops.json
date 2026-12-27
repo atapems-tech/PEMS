@@ -133,7 +133,7 @@
         ]
       },
       "permission": "Simops.AcceptRisk",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The risk was accepted.",
@@ -252,7 +252,7 @@
         ]
       },
       "permission": "Simops.Confirm",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The conflict was confirmed.",
@@ -372,21 +372,35 @@
             "when": "steps.rule.found != 'true'"
           },
           {
-            "as": "basis",
+            "as": "same",
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "basis": "!isEmpty(values.equipment) && values.equipment == values.otherequipment ? (!isEmpty(values.place) && values.place == values.otherplace ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : !isEmpty(values.place) && values.place == values.otherplace ? 'Same Functional Location' : 'Manually raised'",
-                "severity": "coalesce(values.rule, values.reversed, 'Unknown')"
+                "place": "!isEmpty(values.place) and values.place == values.otherplace",
+                "unit": "!isEmpty(values.equipment) and values.equipment == values.otherequipment"
               }
             },
             "values": {
               "equipment": "step:first.equipment",
               "otherequipment": "step:second.equipment",
               "otherplace": "step:second.functional-location",
-              "place": "step:first.functional-location",
+              "place": "step:first.functional-location"
+            }
+          },
+          {
+            "as": "basis",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "basis": "values.unit == 'true' ? (values.place == 'true' ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : values.place == 'true' ? 'Same Functional Location' : 'Manually raised'",
+                "severity": "coalesce(values.rule, values.reversed, 'Unknown')"
+              }
+            },
+            "values": {
+              "place": "step:same.place",
               "reversed": "step:reversed.severity",
-              "rule": "step:rule.severity"
+              "rule": "step:rule.severity",
+              "unit": "step:same.unit"
             }
           },
           {
@@ -426,6 +440,18 @@
             }
           },
           {
+            "as": "words",
+            "handler": "values.compute",
+            "parameters": {
+              "texts": {
+                "first": {
+                  "en": "First record of the conflict",
+                  "fa": "ثبت اولیه‌ی تعارض"
+                }
+              }
+            }
+          },
+          {
             "as": "history",
             "handler": "record.create",
             "parameters": {
@@ -444,14 +470,14 @@
             "values": {
               "by": "context:employeeId",
               "conflict": "step:made.id",
-              "reason": "literal:ثبت اولیه‌ی تعارض",
+              "reason": "step:words.first",
               "to": "literal:Potential"
             }
           }
         ]
       },
       "permission": "Simops.Create",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The conflict was recorded.",
         "fa": "تعارض ثبت شد."
@@ -590,7 +616,7 @@
         ]
       },
       "permission": "Simops.Resolve",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "stepUp": true,
       "success": {
         "en": "The conflict was resolved.",
@@ -617,7 +643,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -643,7 +668,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -668,7 +692,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -710,7 +733,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -736,7 +758,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -761,7 +782,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -803,7 +823,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -828,7 +847,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -854,7 +872,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -896,7 +913,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -921,7 +937,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -947,7 +962,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -988,7 +1002,6 @@
           "multiple": false,
           "name": "otherPermitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1013,7 +1026,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1054,7 +1066,6 @@
           "multiple": false,
           "name": "otherPermitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1079,7 +1090,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1121,7 +1131,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1146,7 +1155,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1172,7 +1180,6 @@
           "multiple": false,
           "name": "resolutionNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1214,7 +1221,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1239,7 +1245,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1265,7 +1270,6 @@
           "multiple": false,
           "name": "resolutionNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

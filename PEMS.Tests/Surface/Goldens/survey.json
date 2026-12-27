@@ -873,7 +873,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -901,7 +900,6 @@
           "multiple": false,
           "name": "rating",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -944,7 +942,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -972,7 +969,6 @@
           "multiple": false,
           "name": "rating",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1021,7 +1017,6 @@
           "multiple": false,
           "name": "audience",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1046,7 +1041,6 @@
           "multiple": false,
           "name": "close-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1072,7 +1066,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1098,7 +1091,6 @@
           "multiple": false,
           "name": "open-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1124,7 +1116,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1150,7 +1141,6 @@
           "name": "questionnaire",
           "optionsFrom": "survey.questionnaire.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1177,7 +1167,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1203,7 +1192,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1264,7 +1252,6 @@
           "multiple": false,
           "name": "audience",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1289,7 +1276,6 @@
           "multiple": false,
           "name": "close-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1315,7 +1301,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1341,7 +1326,6 @@
           "multiple": false,
           "name": "open-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1367,7 +1351,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1393,7 +1376,6 @@
           "name": "questionnaire",
           "optionsFrom": "survey.questionnaire.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1420,7 +1402,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1446,7 +1427,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1494,7 +1474,6 @@
           "multiple": false,
           "name": "audience",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1519,7 +1498,6 @@
           "multiple": false,
           "name": "close-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1545,7 +1523,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1571,7 +1548,6 @@
           "multiple": false,
           "name": "open-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1597,7 +1573,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1623,7 +1598,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1649,7 +1623,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1697,7 +1670,6 @@
           "multiple": false,
           "name": "audience",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1722,7 +1694,6 @@
           "multiple": false,
           "name": "close-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1748,7 +1719,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1774,7 +1744,6 @@
           "multiple": false,
           "name": "open-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1800,7 +1769,6 @@
           "multiple": false,
           "name": "period",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1826,7 +1794,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1852,7 +1819,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1902,7 +1868,6 @@
           "multiple": false,
           "name": "group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1928,7 +1893,6 @@
           "multiple": false,
           "name": "group-name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1953,7 +1917,6 @@
           "multiple": false,
           "name": "item-order",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1994,7 +1957,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2019,7 +1981,6 @@
           "multiple": false,
           "name": "questionnaire",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2056,7 +2017,6 @@
           "multiple": false,
           "name": "text",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2083,7 +2043,6 @@
           "multiple": false,
           "name": "text-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2144,7 +2103,6 @@
           "multiple": false,
           "name": "group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2170,7 +2128,6 @@
           "multiple": false,
           "name": "group-name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2195,7 +2152,6 @@
           "multiple": false,
           "name": "item-order",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2236,7 +2192,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2261,7 +2216,6 @@
           "multiple": false,
           "name": "questionnaire",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2298,7 +2252,6 @@
           "multiple": false,
           "name": "text",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2325,7 +2278,6 @@
           "multiple": false,
           "name": "text-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2385,7 +2337,6 @@
           "multiple": false,
           "name": "group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2411,7 +2362,6 @@
           "multiple": false,
           "name": "group-name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2436,7 +2386,6 @@
           "multiple": false,
           "name": "item-order",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2477,7 +2426,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2514,7 +2462,6 @@
           "multiple": false,
           "name": "text",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2541,7 +2488,6 @@
           "multiple": false,
           "name": "text-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2601,7 +2547,6 @@
           "multiple": false,
           "name": "group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2627,7 +2572,6 @@
           "multiple": false,
           "name": "group-name-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2652,7 +2596,6 @@
           "multiple": false,
           "name": "item-order",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2693,7 +2636,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2730,7 +2672,6 @@
           "multiple": false,
           "name": "text",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2757,7 +2698,6 @@
           "multiple": false,
           "name": "text-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2813,7 +2753,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2839,7 +2778,6 @@
           "multiple": false,
           "name": "description-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2865,7 +2803,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2891,7 +2828,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2936,7 +2872,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2962,7 +2897,6 @@
           "multiple": false,
           "name": "description-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2988,7 +2922,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3014,7 +2947,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3059,7 +2991,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3085,7 +3016,6 @@
           "multiple": false,
           "name": "description-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3111,7 +3041,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3137,7 +3066,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3182,7 +3110,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3208,7 +3135,6 @@
           "multiple": false,
           "name": "description-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3234,7 +3160,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3260,7 +3185,6 @@
           "multiple": false,
           "name": "title-fa",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3303,7 +3227,6 @@
           "name": "campaign",
           "optionsFrom": "survey.campaign.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3330,7 +3253,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3374,7 +3296,6 @@
           "name": "campaign",
           "optionsFrom": "survey.campaign.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3401,7 +3322,6 @@
           "multiple": false,
           "name": "note",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3460,6 +3380,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3981,6 +3902,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4300,6 +4222,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Results",
@@ -4312,6 +4235,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5555,6 +5479,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "answers",
                   "label": {
                     "en": "Answers",
@@ -5653,6 +5578,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "answers",
                   "label": {
                     "en": "Answers",
@@ -6296,6 +6222,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "answers",
                   "label": {
                     "en": "Answers",
@@ -6394,6 +6321,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "answers",
                   "label": {
                     "en": "Answers",
@@ -6510,6 +6438,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Results",
@@ -6522,6 +6451,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -6702,6 +6632,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -6718,6 +6649,7 @@
                     "en": "Delete this Questions row?",
                     "fa": "این ردیف «پرسش‌ها» حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -7079,6 +7011,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -7095,6 +7028,7 @@
                     "en": "Delete this Questions row?",
                     "fa": "این ردیف «پرسش‌ها» حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -7319,6 +7253,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Questions and trend",
@@ -7331,6 +7266,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -7453,6 +7389,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -7468,6 +7405,7 @@
                     "en": "Delete this question? Campaigns already created keep their own copy.",
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند."
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -7638,6 +7576,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -7653,6 +7592,7 @@
                     "en": "Delete this question? Campaigns already created keep their own copy.",
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند."
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -8021,6 +7961,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -8036,6 +7977,7 @@
                     "en": "Delete this question? Campaigns already created keep their own copy.",
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند."
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -8206,6 +8148,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -8221,6 +8164,7 @@
                     "en": "Delete this question? Campaigns already created keep their own copy.",
                     "fa": "این پرسش حذف شود؟ دوره‌های ساخته‌شده نسخه‌ی خود را نگه می‌دارند."
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -8572,6 +8516,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Questions and trend",
@@ -8584,6 +8529,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -8690,6 +8636,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Answers",
@@ -8827,6 +8774,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Answer",
@@ -8979,6 +8927,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Answer",
@@ -9292,6 +9241,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Answer",
@@ -9444,6 +9394,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Answer",
@@ -9743,6 +9694,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Answers",

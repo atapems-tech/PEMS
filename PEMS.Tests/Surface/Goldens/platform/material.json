@@ -1,36 +1,22 @@
 {
   "addresses": {
     "/a/material-categories-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "material-categories-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MaterialCategory",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name",
-          "parentCategoryId": "ParentCategoryId"
+          "code": "code",
+          "description": "description",
+          "name": "name",
+          "parentCategoryId": "parent-category"
         },
+        "recordType": "warehouse.material-category",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "code",
+          "name"
         ]
       },
       "redirect": "/p/material-categories",
@@ -40,30 +26,20 @@
       }
     },
     "/a/material-categories-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "material-categories-edit",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialCategory",
         "map": {
-          "description": "Description",
-          "name": "Name",
-          "parentCategoryId": "ParentCategoryId"
+          "description": "description",
+          "name": "name",
+          "parentCategoryId": "parent-category"
         },
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.material-category",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/material-categories",
@@ -73,13 +49,13 @@
       }
     },
     "/a/material-categories-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "material-categories-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialCategory",
-        "property": "IsActive"
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.material-category"
       },
       "redirect": "/p/material-categories",
       "success": {
@@ -115,17 +91,6 @@
         "required": [
           "material-code",
           "description"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "material-code"
-            ],
-            "message": {
-              "en": "This material code is already used.",
-              "fa": "این کد ماده قبلاً استفاده شده است."
-            }
-          }
         ]
       },
       "permission": "MaterialItem.Create",
@@ -163,17 +128,6 @@
         "required": [
           "material-code",
           "description"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "material-code"
-            ],
-            "message": {
-              "en": "This material code is already used.",
-              "fa": "این کد ماده قبلاً استفاده شده است."
-            }
-          }
         ]
       },
       "permission": "MaterialItem.Edit",
@@ -410,21 +364,26 @@
       "key": "material-categories-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaterialCategory",
+        "as": {
+          "isActive": "is-active",
+          "materialCategoryId": "id",
+          "parentCategoryId": "parent-category"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "Description",
-          "ParentCategoryId",
-          "IsActive"
+          "code",
+          "name",
+          "description",
+          "parent-category",
+          "is-active"
         ],
+        "recordType": "warehouse.material-category",
         "search": [
-          "Code",
-          "Name",
-          "Description"
+          "code",
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -432,12 +391,10 @@
       "key": "material-categories-parent-category-id-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialCategory",
-        "label": "Name",
-        "value": "MaterialCategoryId"
+        "label": "name",
+        "recordType": "warehouse.material-category"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -445,13 +402,11 @@
       "key": "material-item-categories",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialCategory",
-        "label": "Name",
-        "value": "MaterialCategoryId"
+        "label": "name",
+        "recordType": "warehouse.material-category"
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -459,19 +414,22 @@
       "key": "material-item-categories-filter",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaterialCategory",
+        "as": {
+          "materialCategoryId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "warehouse.material-category",
         "sort": [
-          "Name"
+          "name"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "MaterialItem.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -513,22 +471,22 @@
         "lookups": [
           {
             "field": "category",
-            "label": "Name",
+            "label": "name",
             "name": "categoryName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "uomCode"
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -546,14 +504,11 @@
       "key": "material-item-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "orderBy": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -577,16 +532,16 @@
         "lookups": [
           {
             "columns": {
-              "importDate": "ImportDate"
+              "importDate": "import-date"
             },
             "field": "batch",
-            "label": "SourceFileName",
+            "label": "source-file-name",
             "name": "sourceFile"
           }
         ],
         "recordType": "warehouse.import-row",
         "sort": [
-          "-batch.ImportDate",
+          "-batch.import-date",
           "-id"
         ],
         "where": {
@@ -621,7 +576,7 @@
             "texts": {
               "low": {
                 "en": "Low",
-                "fa": "Low"
+                "fa": "کم"
               },
               "ok": {
                 "en": "OK",
@@ -629,7 +584,7 @@
               },
               "out": {
                 "en": "Out of stock",
-                "fa": "Out of stock"
+                "fa": "تمام‌شده"
               }
             }
           }
@@ -653,12 +608,12 @@
         "lookups": [
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "storage-location",
-            "label": "Code",
+            "label": "code",
             "name": "locationCode"
           }
         ],
@@ -724,17 +679,17 @@
         "lookups": [
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employeeName"
           },
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material"
           }
         ],
@@ -755,13 +710,11 @@
       "key": "material-item-uoms",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialUOM",
-        "label": "Code",
-        "value": "MaterialUOMId"
+        "label": "code",
+        "recordType": "warehouse.unit"
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -769,13 +722,12 @@
       "key": "material-item-vendors",
       "kind": "data-source",
       "parameters": {
-        "entity": "Vendor",
-        "label": "Name",
-        "orderBy": "Name",
-        "value": "VendorId"
+        "activeOnly": false,
+        "label": "name",
+        "recordType": "core.vendor"
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -783,13 +735,11 @@
       "key": "material-item-warehouses",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Warehouse",
-        "label": "Code",
-        "value": "WarehouseId"
+        "label": "code",
+        "recordType": "warehouse.warehouse"
       },
       "permission": "MaterialItem.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -868,22 +818,22 @@
         "lookups": [
           {
             "field": "category",
-            "label": "Name",
+            "label": "name",
             "name": "categoryName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "uomCode"
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -957,7 +907,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -983,7 +932,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1016,7 +964,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1042,7 +989,6 @@
           "name": "parentCategoryId",
           "optionsFrom": "material-categories-parent-category-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1092,7 +1038,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -1118,7 +1063,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1151,7 +1095,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1177,7 +1120,6 @@
           "name": "parentCategoryId",
           "optionsFrom": "material-categories-parent-category-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1233,7 +1175,6 @@
           "name": "categoryId",
           "optionsFrom": "material-item-categories",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1259,7 +1200,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1286,7 +1226,6 @@
           "name": "disciplineId",
           "optionsFrom": "material-item-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1311,7 +1250,6 @@
           "multiple": false,
           "name": "isCritical",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1336,7 +1274,6 @@
           "multiple": false,
           "name": "isStockItem",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1362,7 +1299,6 @@
           "multiple": false,
           "name": "longDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1389,7 +1325,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1415,7 +1350,6 @@
           "multiple": false,
           "name": "manufacturerPartNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1441,7 +1375,6 @@
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1467,7 +1400,6 @@
           "multiple": false,
           "name": "materialGrade",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1493,7 +1425,6 @@
           "multiple": false,
           "name": "materialType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1519,7 +1450,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1545,7 +1475,6 @@
           "multiple": false,
           "name": "size",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1571,7 +1500,6 @@
           "multiple": false,
           "name": "specification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1597,7 +1525,6 @@
           "name": "uomId",
           "optionsFrom": "material-item-uoms",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1623,7 +1550,6 @@
           "name": "vendorId",
           "optionsFrom": "material-item-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1679,7 +1605,6 @@
           "name": "categoryId",
           "optionsFrom": "material-item-categories",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1705,7 +1630,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1732,7 +1656,6 @@
           "name": "disciplineId",
           "optionsFrom": "material-item-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1757,7 +1680,6 @@
           "multiple": false,
           "name": "isCritical",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1782,7 +1704,6 @@
           "multiple": false,
           "name": "isStockItem",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1808,7 +1729,6 @@
           "multiple": false,
           "name": "longDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1835,7 +1755,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1861,7 +1780,6 @@
           "multiple": false,
           "name": "manufacturerPartNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1887,7 +1805,6 @@
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1913,7 +1830,6 @@
           "multiple": false,
           "name": "materialGrade",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1939,7 +1855,6 @@
           "multiple": false,
           "name": "materialType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1965,7 +1880,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1991,7 +1905,6 @@
           "multiple": false,
           "name": "size",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2017,7 +1930,6 @@
           "multiple": false,
           "name": "specification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2043,7 +1955,6 @@
           "name": "uomId",
           "optionsFrom": "material-item-uoms",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2069,7 +1980,6 @@
           "name": "vendorId",
           "optionsFrom": "material-item-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2112,7 +2022,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2137,7 +2046,6 @@
           "multiple": false,
           "name": "newOnHandQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2163,7 +2071,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2189,7 +2096,6 @@
           "name": "warehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2232,7 +2138,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2257,7 +2162,6 @@
           "multiple": false,
           "name": "newOnHandQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2283,7 +2187,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2309,7 +2212,6 @@
           "name": "warehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2352,7 +2254,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2377,7 +2278,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2403,7 +2303,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2429,7 +2328,6 @@
           "name": "warehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2472,7 +2370,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2497,7 +2394,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2523,7 +2419,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2549,7 +2444,6 @@
           "name": "warehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2594,7 +2488,6 @@
           "name": "fromWarehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2619,7 +2512,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2644,7 +2536,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2670,7 +2561,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2696,7 +2586,6 @@
           "name": "toWarehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2741,7 +2630,6 @@
           "name": "fromWarehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2766,7 +2654,6 @@
           "multiple": false,
           "name": "materialItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2791,7 +2678,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2817,7 +2703,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2843,7 +2728,6 @@
           "name": "toWarehouseId",
           "optionsFrom": "material-item-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2887,6 +2771,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2902,6 +2787,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -3045,14 +2931,17 @@
         "record",
         "actions",
         "stocks",
-        "stocks.title",
-        "stocks.grid",
+        "stocks.table",
+        "stocks.table.title",
+        "stocks.table.grid",
         "transactions",
-        "transactions.title",
-        "transactions.grid",
+        "transactions.table",
+        "transactions.table.title",
+        "transactions.table.grid",
         "imports",
-        "imports.title",
-        "imports.grid",
+        "imports.table",
+        "imports.table.title",
+        "imports.table.grid",
         "barcode-record",
         "barcode-tab"
       ],
@@ -3124,6 +3013,9 @@
           }
         },
         "imports": {
+          "component": "def:material-item-imports"
+        },
+        "imports.table": {
           "columnOrder": [
             "sourceFile",
             "importDate",
@@ -3228,7 +3120,7 @@
             "url": "/d/material-item-imports?f.materialItemId={{params.id|url}}"
           }
         },
-        "imports.grid": {
+        "imports.table.grid": {
           "columnOrder": [
             "sourceFile",
             "importDate",
@@ -3329,7 +3221,7 @@
             "url": "/d/material-item-imports?f.materialItemId={{params.id|url}}"
           }
         },
-        "imports.title": {
+        "imports.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -3483,6 +3375,9 @@
           }
         },
         "stocks": {
+          "component": "def:material-item-stocks"
+        },
+        "stocks.table": {
           "columnOrder": [
             "warehouseCode",
             "locationCode",
@@ -3658,7 +3553,7 @@
             "url": "/d/material-item-stocks?f.materialItemId={{params.id|url}}"
           }
         },
-        "stocks.grid": {
+        "stocks.table.grid": {
           "columnOrder": [
             "warehouseCode",
             "locationCode",
@@ -3830,10 +3725,13 @@
             "url": "/d/material-item-stocks?f.materialItemId={{params.id|url}}"
           }
         },
-        "stocks.title": {
+        "stocks.table.title": {
           "component": "content-blocks"
         },
         "transactions": {
+          "component": "def:material-item-transactions"
+        },
+        "transactions.table": {
           "columnOrder": [
             "date",
             "type",
@@ -3972,7 +3870,7 @@
             "url": "/d/material-item-transactions?f.materialItemId={{params.id|url}}"
           }
         },
-        "transactions.grid": {
+        "transactions.table.grid": {
           "columnOrder": [
             "date",
             "type",
@@ -4107,7 +4005,7 @@
             "url": "/d/material-item-transactions?f.materialItemId={{params.id|url}}"
           }
         },
-        "transactions.title": {
+        "transactions.table.title": {
           "component": "content-blocks"
         }
       },
@@ -4223,6 +4121,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -4234,6 +4133,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4249,6 +4149,7 @@
                     "en": "Change the status of this material?",
                     "fa": "وضعیت این ماده تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4503,6 +4404,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -4668,9 +4570,11 @@
                 "Closed": "success",
                 "Draft": "neutral",
                 "Evaluated": "success",
+                "Issued to Procurement": "success",
                 "Rejected": "danger",
                 "Sent": "info",
-                "Submitted": "info"
+                "Submitted": "info",
+                "Under Technical Review": "warning"
               },
               "type": "badge",
               "width": 160
@@ -4698,6 +4602,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -4863,9 +4768,11 @@
                 "Closed": "success",
                 "Draft": "neutral",
                 "Evaluated": "success",
+                "Issued to Procurement": "success",
                 "Rejected": "danger",
                 "Sent": "info",
-                "Submitted": "info"
+                "Submitted": "info",
+                "Under Technical Review": "warning"
               },
               "type": "badge",
               "width": 160
@@ -4949,6 +4856,12 @@
       "material-stock-adjust",
       "material-stock-receive",
       "material-stock-transfer"
+    ],
+    "component": [
+      "material-categories-grid",
+      "material-item-imports",
+      "material-item-stocks",
+      "material-item-transactions"
     ],
     "data-source": [
       "material-categories-grid",
@@ -5485,15 +5398,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -5570,15 +5486,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -6320,15 +6239,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -7395,15 +7317,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -7471,15 +7396,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -7543,15 +7471,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,
@@ -7618,15 +7549,18 @@
           "barcode-record": true,
           "barcode-tab": true,
           "imports": true,
-          "imports.grid": true,
-          "imports.title": true,
+          "imports.table": true,
+          "imports.table.grid": true,
+          "imports.table.title": true,
           "record": true,
           "stocks": true,
-          "stocks.grid": true,
-          "stocks.title": true,
+          "stocks.table": true,
+          "stocks.table.grid": true,
+          "stocks.table.title": true,
           "transactions": true,
-          "transactions.grid": true,
-          "transactions.title": true
+          "transactions.table": true,
+          "transactions.table.grid": true,
+          "transactions.table.title": true
         },
         "/p/material-items": {
           "filters": true,

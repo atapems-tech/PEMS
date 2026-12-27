@@ -7,22 +7,22 @@
       "kind": "action",
       "parameters": {
         "map": {
-          "approvalStatus": "approvalStatus",
-          "brandModel": "brandModel",
-          "companyName": "companyName",
+          "approval-status": "approval-status",
+          "brand-model": "brand-model",
+          "company-name": "company-name",
           "discipline": "discipline",
-          "equipmentGroupCode": "equipmentGroupCode",
-          "equipmentGroupName": "equipmentGroupName",
-          "expiryDate": "expiryDate",
-          "listVersionId": "listVersionId",
-          "matchStatus": "matchStatus",
+          "equipment-group-code": "equipment-group-code",
+          "equipment-group-name": "equipment-group-name",
+          "expiry-date": "expiry-date",
+          "list-version": "list-version",
+          "match-status": "match-status",
           "notes": "notes",
           "origin": "origin",
-          "sourcePage": "sourcePage",
-          "sourceRow": "sourceRow",
-          "vendorId": "vendorId"
+          "source-page": "source-page",
+          "source-row": "source-row",
+          "vendor-id": "vendor-id"
         },
-        "recordType": "avl-entry"
+        "recordType": "core.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -37,21 +37,21 @@
       "kind": "action",
       "parameters": {
         "map": {
-          "approvalStatus": "approvalStatus",
-          "brandModel": "brandModel",
-          "companyName": "companyName",
+          "approval-status": "approval-status",
+          "brand-model": "brand-model",
+          "company-name": "company-name",
           "discipline": "discipline",
-          "equipmentGroupCode": "equipmentGroupCode",
-          "equipmentGroupName": "equipmentGroupName",
-          "expiryDate": "expiryDate",
-          "matchStatus": "matchStatus",
+          "equipment-group-code": "equipment-group-code",
+          "equipment-group-name": "equipment-group-name",
+          "expiry-date": "expiry-date",
+          "match-status": "match-status",
           "notes": "notes",
           "origin": "origin",
-          "sourcePage": "sourcePage",
-          "sourceRow": "sourceRow",
-          "vendorId": "vendorId"
+          "source-page": "source-page",
+          "source-row": "source-row",
+          "vendor-id": "vendor-id"
         },
-        "recordType": "avl-entry"
+        "recordType": "core.avl-entry"
       },
       "redirect": "/p/avl",
       "success": {
@@ -67,13 +67,13 @@
       "parameters": {
         "batchField": "id",
         "identityKey": [
-          "listVersionId",
+          "list-version",
           "discipline",
-          "equipmentGroupCode",
-          "companyName",
+          "equipment-group-code",
+          "company-name",
           "origin"
         ],
-        "recordType": "avl-entry",
+        "recordType": "core.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}"
       }
     },
@@ -84,7 +84,7 @@
       "kind": "action",
       "parameters": {
         "batchField": "id",
-        "recordType": "avl-entry",
+        "recordType": "core.avl-entry",
         "redirect": "/p/avl-imports"
       }
     },
@@ -100,7 +100,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row excluded from commit.",
@@ -119,7 +122,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row included for commit.",
@@ -133,104 +139,77 @@
       "kind": "action",
       "parameters": {
         "columns": {
-          "ApprovalStatus": "approvalStatus",
-          "BrandModel": "brandModel",
-          "CompanyName": "companyName",
+          "ApprovalStatus": "approval-status",
+          "BrandModel": "brand-model",
+          "CompanyName": "company-name",
           "Discipline": "discipline",
-          "EquipmentGroupCode": "equipmentGroupCode",
-          "EquipmentGroupName": "equipmentGroupName",
-          "ExpiryDate": "expiryDate",
+          "EquipmentGroupCode": "equipment-group-code",
+          "EquipmentGroupName": "equipment-group-name",
+          "ExpiryDate": "expiry-date",
           "Notes": "notes",
           "Origin": "origin",
-          "SourcePage": "sourcePage",
-          "SourceRow": "sourceRow"
+          "SourcePage": "source-page",
+          "SourceRow": "source-row"
         },
         "contextMap": {
-          "listVersionId": "listVersionId"
+          "list-version": "list-version"
         },
         "defaults": {
-          "approvalStatus": "Approved",
-          "matchStatus": "Unmatched"
+          "approval-status": "Approved",
+          "match-status": "Unmatched"
         },
         "file": "file",
         "folder": "avl/imports",
         "identityKey": [
-          "listVersionId",
+          "list-version",
           "discipline",
-          "equipmentGroupCode",
-          "companyName",
+          "equipment-group-code",
+          "company-name",
           "origin"
         ],
         "mappingVersion": "npc-rev-08-v1",
         "maxRows": 10000,
         "normalizers": {
-          "companyName": "collapse-spaces",
+          "company-name": "collapse-spaces",
           "discipline": "collapse-spaces",
-          "equipmentGroupCode": "upper,collapse-spaces",
-          "equipmentGroupName": "collapse-spaces",
+          "equipment-group-code": "upper,collapse-spaces",
+          "equipment-group-name": "collapse-spaces",
           "origin": "collapse-spaces"
         },
-        "parentField": "listVersionId",
+        "parentField": "list-version",
         "permissions": {
           "read": "Avl.View"
         },
-        "previewSubtitle": "{discipline} | {equipmentGroupCode} | {origin}",
-        "previewTitle": "{companyName} — {equipmentGroupName}",
-        "recordType": "avl-entry",
+        "previewSubtitle": "{discipline} | {equipment-group-code} | {origin}",
+        "previewTitle": "{company-name} — {equipment-group-name}",
+        "recordType": "core.avl-entry",
         "redirect": "/p/avl-import-review?batchId={id}",
         "required": [
-          "listVersionId",
+          "list-version",
           "discipline",
-          "equipmentGroupName",
-          "companyName"
+          "equipment-group-name",
+          "company-name"
         ]
       }
     },
     "/a/avl-version-create": {
-      "handler": "action.steps",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "avl-version-create",
       "kind": "action",
       "parameters": {
-        "steps": [
-          {
-            "as": "pdf",
-            "handler": "file.upload",
-            "parameters": {
-              "field": "sourcePdf",
-              "folder": "avl/versions",
-              "profile": "pdf",
-              "required": false
-            }
-          },
-          {
-            "as": "row",
-            "handler": "record.create",
-            "parameters": {
-              "map": {
-                "authority": "authority",
-                "edition": "edition",
-                "effectiveDate": "effectiveDate",
-                "listType": "listType",
-                "notes": "notes",
-                "sourcePdfKey": "sourcePdf",
-                "sourceSha256": "sourceSha256",
-                "sourceUrl": "sourceUrl",
-                "status": "status"
-              },
-              "recordType": "avl-version",
-              "required": [
-                "authority",
-                "listType",
-                "edition",
-                "effectiveDate"
-              ]
-            },
-            "values": {
-              "sourcePdfKey": "step:pdf.key"
-            }
-          }
-        ]
+        "map": {
+          "authority": "authority",
+          "edition": "edition",
+          "effective-date": "effective-date",
+          "list-type": "list-type",
+          "notes": "notes",
+          "source-pdf": "source-pdf",
+          "source-sha256": "source-sha256",
+          "source-url": "source-url",
+          "status": "status"
+        },
+        "recordType": "core.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -247,14 +226,14 @@
         "map": {
           "authority": "authority",
           "edition": "edition",
-          "effectiveDate": "effectiveDate",
-          "listType": "listType",
+          "effective-date": "effective-date",
+          "list-type": "list-type",
           "notes": "notes",
-          "sourceSha256": "sourceSha256",
-          "sourceUrl": "sourceUrl",
+          "source-sha256": "source-sha256",
+          "source-url": "source-url",
           "status": "status"
         },
-        "recordType": "avl-version"
+        "recordType": "core.avl-version"
       },
       "redirect": "/p/avl-versions",
       "success": {
@@ -266,42 +245,56 @@
       "key": "avl-entries-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "approvalStatus": "approval-status",
+          "brandModel": "brand-model",
+          "companyName": "company-name",
+          "equipmentGroupCode": "equipment-group-code",
+          "equipmentGroupName": "equipment-group-name",
+          "expiryDate": "expiry-date",
+          "isActive": "is-active",
+          "listVersionId": "list-version",
+          "matchStatus": "match-status",
+          "sourcePage": "source-page",
+          "sourceRow": "source-row",
+          "vendorId": "vendor-id"
+        },
         "fields": [
-          "listVersionId",
+          "list-version",
           "discipline",
-          "equipmentGroupCode",
-          "equipmentGroupName",
-          "companyName",
+          "equipment-group-code",
+          "equipment-group-name",
+          "company-name",
           "origin",
-          "brandModel",
-          "approvalStatus",
-          "expiryDate",
-          "sourcePage",
-          "sourceRow",
-          "vendorId",
-          "matchStatus",
-          "isActive"
+          "brand-model",
+          "approval-status",
+          "expiry-date",
+          "source-page",
+          "source-row",
+          "vendor-id",
+          "match-status",
+          "is-active"
         ],
         "lookups": [
           {
-            "field": "listVersionId",
+            "field": "list-version",
             "label": "edition",
             "name": "listVersionIdName"
           }
         ],
-        "recordType": "avl-entry",
+        "recordType": "core.avl-entry",
         "search": [
-          "companyName",
-          "equipmentGroupName",
-          "equipmentGroupCode",
+          "company-name",
+          "equipment-group-name",
+          "equipment-group-code",
           "discipline",
           "origin",
-          "brandModel"
+          "brand-model"
         ],
         "sort": [
           "discipline",
-          "equipmentGroupCode",
-          "companyName"
+          "equipment-group-code",
+          "company-name"
         ]
       },
       "provider": "record",
@@ -312,32 +305,46 @@
       "key": "avl-import-batches-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "createdAtUtc": "created-at",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "fileSha256": "file-sha256",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "parentRecordId": "parent-record-id",
+          "totalRows": "total-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "parentRecordId",
-          "fileName",
-          "fileSha256",
+          "mapping-version",
+          "parent-record-id",
+          "file-name",
+          "file-sha256",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "committedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "committed-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName",
-          "mappingVersion",
-          "fileSha256"
+          "file-name",
+          "mapping-version",
+          "file-sha256"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "targetRecordType": "avl-entry"
+          "target-record-type": "avl-entry"
         }
       },
       "provider": "record",
@@ -348,67 +355,74 @@
       "key": "avl-import-rows-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "batchId": "batch",
+          "committedRecordId": "committed-record-id",
+          "identityKey": "identity-key",
+          "previewSubtitle": "preview-subtitle",
+          "previewTitle": "preview-title",
+          "rowNumber": "row-number",
+          "validationErrors": "validation-errors"
+        },
         "fields": [
-          "batchId",
-          "rowNumber",
-          "previewTitle",
-          "previewSubtitle",
+          "batch",
+          "row-number",
+          "preview-title",
+          "preview-subtitle",
           "classification",
           "decision",
-          "validationErrors",
-          "identityKey",
-          "committedRecordId"
+          "validation-errors",
+          "identity-key",
+          "committed-record-id"
         ],
-        "recordType": "staged-import-row",
+        "recordType": "core.staged-import-row",
         "search": [
-          "previewTitle",
-          "previewSubtitle",
-          "identityKey",
-          "validationErrors"
+          "preview-title",
+          "preview-subtitle",
+          "identity-key",
+          "validation-errors"
         ],
         "sort": [
-          "rowNumber"
+          "row-number"
         ]
       },
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
-    "/d/avl-version-options": {
-      "key": "avl-version-options",
-      "kind": "data-source",
-      "parameters": {
-        "recordType": "avl-version"
-      },
-      "provider": "record-options",
-      "providerGate": true,
-      "serves": "provider"
-    },
     "/d/avl-versions-grid": {
       "key": "avl-versions-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "effectiveDate": "effective-date",
+          "entryCount": "entry-count",
+          "isActive": "is-active",
+          "listType": "list-type",
+          "sourcePdf": "source-pdf",
+          "sourceSha256": "source-sha256"
+        },
         "fields": [
           "code",
           "authority",
-          "listType",
+          "list-type",
           "edition",
-          "effectiveDate",
+          "effective-date",
           "status",
-          "sourcePdf",
-          "sourceSha256",
-          "entryCount",
-          "isActive"
+          "source-pdf",
+          "source-sha256",
+          "entry-count",
+          "is-active"
         ],
-        "recordType": "avl-version",
+        "recordType": "core.avl-version",
         "search": [
           "code",
           "authority",
-          "listType",
+          "list-type",
           "edition"
         ],
         "sort": [
-          "-effectiveDate"
+          "-effective-date"
         ]
       },
       "provider": "record",
@@ -417,23 +431,23 @@
     },
     "/f/avl-entry": {
       "fieldOrder": [
-        "listVersionId",
+        "list-version",
         "discipline",
-        "equipmentGroupCode",
-        "equipmentGroupName",
-        "companyName",
+        "equipment-group-code",
+        "equipment-group-name",
+        "company-name",
         "origin",
-        "brandModel",
-        "approvalStatus",
-        "expiryDate",
-        "sourcePage",
-        "sourceRow",
-        "vendorId",
-        "matchStatus",
+        "brand-model",
+        "approval-status",
+        "expiry-date",
+        "source-page",
+        "source-row",
+        "vendor-id",
+        "match-status",
         "notes"
       ],
       "fields": {
-        "approvalStatus": {
+        "approval-status": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -444,39 +458,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "approvalStatus",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأییدشده"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Conditional",
-                "fa": "مشروط"
-              },
-              "value": "Conditional"
-            },
-            {
-              "label": {
-                "en": "Suspended",
-                "fa": "تعلیق‌شده"
-              },
-              "value": "Suspended"
-            },
-            {
-              "label": {
-                "en": "Expired",
-                "fa": "منقضی‌شده"
-              },
-              "value": "Expired"
-            }
-          ],
+          "name": "approval-status",
+          "optionsFrom": "core.avl-entry.approval-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -488,7 +472,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "brandModel": {
+        "brand-model": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -500,9 +484,8 @@
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
-          "name": "brandModel",
+          "name": "brand-model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -514,7 +497,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "companyName": {
+        "company-name": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -526,9 +509,8 @@
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
-          "name": "companyName",
+          "name": "company-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -552,73 +534,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "options": [
-            {
-              "label": {
-                "en": "Mechanical",
-                "fa": "مکانیک (Mechanical)"
-              },
-              "value": "Mechanical"
-            },
-            {
-              "label": {
-                "en": "Electrical",
-                "fa": "برق (Electrical)"
-              },
-              "value": "Electrical"
-            },
-            {
-              "label": {
-                "en": "Instrumentation",
-                "fa": "ابزار دقیق (Instrumentation)"
-              },
-              "value": "Instrumentation"
-            },
-            {
-              "label": {
-                "en": "Telecommunication",
-                "fa": "مخابرات (Telecommunication)"
-              },
-              "value": "Telecommunication"
-            },
-            {
-              "label": {
-                "en": "HSEQ",
-                "fa": "ایمنی و کیفیت (HSEQ)"
-              },
-              "value": "HSEQ"
-            },
-            {
-              "label": {
-                "en": "Civil & Structure",
-                "fa": "عمران و سازه (Civil & Structure)"
-              },
-              "value": "Civil & Structure"
-            },
-            {
-              "label": {
-                "en": "Catalyst/Chemicals/Oil",
-                "fa": "کاتالیست / مواد شیمیایی / روغن"
-              },
-              "value": "Catalyst/Chemicals/Oil"
-            },
-            {
-              "label": {
-                "en": "Laboratory",
-                "fa": "آزمایشگاه (Laboratory)"
-              },
-              "value": "Laboratory"
-            },
-            {
-              "label": {
-                "en": "Workshop",
-                "fa": "کارگاه (Workshop)"
-              },
-              "value": "Workshop"
-            }
-          ],
+          "optionsFrom": "core.avl-entry.discipline.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -630,7 +547,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentGroupCode": {
+        "equipment-group-code": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -642,9 +559,8 @@
           "labelHidden": false,
           "maxLength": 80,
           "multiple": false,
-          "name": "equipmentGroupCode",
+          "name": "equipment-group-code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -656,7 +572,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentGroupName": {
+        "equipment-group-name": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -668,9 +584,8 @@
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
-          "name": "equipmentGroupName",
+          "name": "equipment-group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -682,7 +597,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "expiryDate": {
+        "expiry-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -693,9 +608,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "expiryDate",
+          "name": "expiry-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -707,7 +621,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "listVersionId": {
+        "list-version": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -718,10 +632,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "listVersionId",
-          "optionsFrom": "avl-version-options",
+          "name": "list-version",
+          "optionsFrom": "core.avl-version.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -733,7 +646,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "matchStatus": {
+        "match-status": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -744,25 +657,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "matchStatus",
-          "options": [
-            {
-              "label": {
-                "en": "Unmatched",
-                "fa": "تطبیق‌نشده"
-              },
-              "value": "Unmatched"
-            },
-            {
-              "label": {
-                "en": "Matched",
-                "fa": "تطبیق‌شده"
-              },
-              "value": "Matched"
-            }
-          ],
+          "name": "match-status",
+          "optionsFrom": "core.avl-entry.match-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -787,7 +684,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -814,7 +710,6 @@
           "multiple": false,
           "name": "origin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -826,7 +721,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "sourcePage": {
+        "source-page": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -837,9 +732,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "sourcePage",
+          "name": "source-page",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -851,7 +745,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "sourceRow": {
+        "source-row": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -862,9 +756,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "sourceRow",
+          "name": "source-row",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -876,7 +769,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "vendorId": {
+        "vendor-id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -887,9 +780,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "vendorId",
+          "name": "vendor-id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -914,21 +806,21 @@
     "/f/avl-entry/{id}": {
       "fieldOrder": [
         "discipline",
-        "equipmentGroupCode",
-        "equipmentGroupName",
-        "companyName",
+        "equipment-group-code",
+        "equipment-group-name",
+        "company-name",
         "origin",
-        "brandModel",
-        "approvalStatus",
-        "expiryDate",
-        "sourcePage",
-        "sourceRow",
-        "vendorId",
-        "matchStatus",
+        "brand-model",
+        "approval-status",
+        "expiry-date",
+        "source-page",
+        "source-row",
+        "vendor-id",
+        "match-status",
         "notes"
       ],
       "fields": {
-        "approvalStatus": {
+        "approval-status": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -939,39 +831,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "approvalStatus",
-          "options": [
-            {
-              "label": {
-                "en": "Approved",
-                "fa": "تأییدشده"
-              },
-              "value": "Approved"
-            },
-            {
-              "label": {
-                "en": "Conditional",
-                "fa": "مشروط"
-              },
-              "value": "Conditional"
-            },
-            {
-              "label": {
-                "en": "Suspended",
-                "fa": "تعلیق‌شده"
-              },
-              "value": "Suspended"
-            },
-            {
-              "label": {
-                "en": "Expired",
-                "fa": "منقضی‌شده"
-              },
-              "value": "Expired"
-            }
-          ],
+          "name": "approval-status",
+          "optionsFrom": "core.avl-entry.approval-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -983,7 +845,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "brandModel": {
+        "brand-model": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -995,9 +857,8 @@
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
-          "name": "brandModel",
+          "name": "brand-model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1009,7 +870,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "companyName": {
+        "company-name": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1021,9 +882,8 @@
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
-          "name": "companyName",
+          "name": "company-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1047,73 +907,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "discipline",
-          "options": [
-            {
-              "label": {
-                "en": "Mechanical",
-                "fa": "مکانیک (Mechanical)"
-              },
-              "value": "Mechanical"
-            },
-            {
-              "label": {
-                "en": "Electrical",
-                "fa": "برق (Electrical)"
-              },
-              "value": "Electrical"
-            },
-            {
-              "label": {
-                "en": "Instrumentation",
-                "fa": "ابزار دقیق (Instrumentation)"
-              },
-              "value": "Instrumentation"
-            },
-            {
-              "label": {
-                "en": "Telecommunication",
-                "fa": "مخابرات (Telecommunication)"
-              },
-              "value": "Telecommunication"
-            },
-            {
-              "label": {
-                "en": "HSEQ",
-                "fa": "ایمنی و کیفیت (HSEQ)"
-              },
-              "value": "HSEQ"
-            },
-            {
-              "label": {
-                "en": "Civil & Structure",
-                "fa": "عمران و سازه (Civil & Structure)"
-              },
-              "value": "Civil & Structure"
-            },
-            {
-              "label": {
-                "en": "Catalyst/Chemicals/Oil",
-                "fa": "کاتالیست / مواد شیمیایی / روغن"
-              },
-              "value": "Catalyst/Chemicals/Oil"
-            },
-            {
-              "label": {
-                "en": "Laboratory",
-                "fa": "آزمایشگاه (Laboratory)"
-              },
-              "value": "Laboratory"
-            },
-            {
-              "label": {
-                "en": "Workshop",
-                "fa": "کارگاه (Workshop)"
-              },
-              "value": "Workshop"
-            }
-          ],
+          "optionsFrom": "core.avl-entry.discipline.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1125,7 +920,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentGroupCode": {
+        "equipment-group-code": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1137,9 +932,8 @@
           "labelHidden": false,
           "maxLength": 80,
           "multiple": false,
-          "name": "equipmentGroupCode",
+          "name": "equipment-group-code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1151,7 +945,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "equipmentGroupName": {
+        "equipment-group-name": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1163,9 +957,8 @@
           "labelHidden": false,
           "maxLength": 300,
           "multiple": false,
-          "name": "equipmentGroupName",
+          "name": "equipment-group-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1177,7 +970,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "expiryDate": {
+        "expiry-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1188,9 +981,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "expiryDate",
+          "name": "expiry-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1202,7 +994,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "matchStatus": {
+        "match-status": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1213,25 +1005,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "matchStatus",
-          "options": [
-            {
-              "label": {
-                "en": "Unmatched",
-                "fa": "تطبیق‌نشده"
-              },
-              "value": "Unmatched"
-            },
-            {
-              "label": {
-                "en": "Matched",
-                "fa": "تطبیق‌شده"
-              },
-              "value": "Matched"
-            }
-          ],
+          "name": "match-status",
+          "optionsFrom": "core.avl-entry.match-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1256,7 +1032,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1283,7 +1058,6 @@
           "multiple": false,
           "name": "origin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1295,7 +1069,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "sourcePage": {
+        "source-page": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1306,9 +1080,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "sourcePage",
+          "name": "source-page",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1320,7 +1093,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "sourceRow": {
+        "source-row": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1331,9 +1104,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "sourceRow",
+          "name": "source-row",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1345,7 +1117,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "vendorId": {
+        "vendor-id": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1356,9 +1128,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "vendorId",
+          "name": "vendor-id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1398,7 +1169,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -1438,7 +1208,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -1478,7 +1247,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -1518,7 +1286,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -1542,7 +1309,7 @@
     },
     "/f/avl-import-stage": {
       "fieldOrder": [
-        "listVersionId",
+        "list-version",
         "file",
         "notes"
       ],
@@ -1560,7 +1327,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1573,7 +1339,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "listVersionId": {
+        "list-version": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1584,10 +1350,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "listVersionId",
-          "optionsFrom": "avl-version-options",
+          "name": "list-version",
+          "optionsFrom": "core.avl-version.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1613,7 +1378,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1638,7 +1402,7 @@
     },
     "/f/avl-import-stage/{id}": {
       "fieldOrder": [
-        "listVersionId",
+        "list-version",
         "file",
         "notes"
       ],
@@ -1656,7 +1420,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1669,7 +1432,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "listVersionId": {
+        "list-version": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1680,10 +1443,9 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "listVersionId",
-          "optionsFrom": "avl-version-options",
+          "name": "list-version",
+          "optionsFrom": "core.avl-version.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1709,7 +1471,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1735,13 +1496,13 @@
     "/f/avl-version": {
       "fieldOrder": [
         "authority",
-        "listType",
+        "list-type",
         "edition",
-        "effectiveDate",
+        "effective-date",
         "status",
-        "sourceUrl",
-        "sourceSha256",
-        "sourcePdf",
+        "source-url",
+        "source-sha256",
+        "source-pdf",
         "notes"
       ],
       "fields": {
@@ -1759,7 +1520,6 @@
           "multiple": false,
           "name": "authority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1785,7 +1545,6 @@
           "multiple": false,
           "name": "edition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1797,7 +1556,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "effectiveDate": {
+        "effective-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1808,9 +1567,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "effectiveDate",
+          "name": "effective-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1822,7 +1580,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "listType": {
+        "list-type": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1834,9 +1592,8 @@
           "labelHidden": false,
           "maxLength": 160,
           "multiple": false,
-          "name": "listType",
+          "name": "list-type",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1861,7 +1618,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1874,7 +1630,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "sourcePdf": {
+        "source-pdf": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1885,9 +1641,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "sourcePdf",
+          "name": "source-pdf",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1900,7 +1655,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "sourceSha256": {
+        "source-sha256": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1912,9 +1667,8 @@
           "labelHidden": false,
           "maxLength": 64,
           "multiple": false,
-          "name": "sourceSha256",
+          "name": "source-sha256",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1927,7 +1681,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "sourceUrl": {
+        "source-url": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -1939,9 +1693,8 @@
           "labelHidden": false,
           "maxLength": 400,
           "multiple": false,
-          "name": "sourceUrl",
+          "name": "source-url",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1965,31 +1718,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "value": "Active"
-            },
-            {
-              "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "Draft"
-            },
-            {
-              "label": {
-                "en": "Superseded",
-                "fa": "جایگزین‌شده (آرشیو)"
-              },
-              "value": "Superseded"
-            }
-          ],
+          "optionsFrom": "core.avl-version.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2014,12 +1744,12 @@
     "/f/avl-version/{id}": {
       "fieldOrder": [
         "authority",
-        "listType",
+        "list-type",
         "edition",
-        "effectiveDate",
+        "effective-date",
         "status",
-        "sourceUrl",
-        "sourceSha256",
+        "source-url",
+        "source-sha256",
         "notes"
       ],
       "fields": {
@@ -2037,7 +1767,6 @@
           "multiple": false,
           "name": "authority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2063,7 +1792,6 @@
           "multiple": false,
           "name": "edition",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2075,7 +1803,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "effectiveDate": {
+        "effective-date": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -2086,9 +1814,8 @@
           },
           "labelHidden": false,
           "multiple": false,
-          "name": "effectiveDate",
+          "name": "effective-date",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2100,7 +1827,7 @@
           "secret": false,
           "slugFrozen": false
         },
-        "listType": {
+        "list-type": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -2112,9 +1839,8 @@
           "labelHidden": false,
           "maxLength": 160,
           "multiple": false,
-          "name": "listType",
+          "name": "list-type",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2139,7 +1865,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2152,7 +1877,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "sourceSha256": {
+        "source-sha256": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -2164,9 +1889,8 @@
           "labelHidden": false,
           "maxLength": 64,
           "multiple": false,
-          "name": "sourceSha256",
+          "name": "source-sha256",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2179,7 +1903,7 @@
           "slugFrozen": false,
           "span": 2
         },
-        "sourceUrl": {
+        "source-url": {
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
@@ -2191,9 +1915,8 @@
           "labelHidden": false,
           "maxLength": 400,
           "multiple": false,
-          "name": "sourceUrl",
+          "name": "source-url",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2217,31 +1940,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Active",
-                "fa": "فعال"
-              },
-              "value": "Active"
-            },
-            {
-              "label": {
-                "en": "Draft",
-                "fa": "پیش‌نویس"
-              },
-              "value": "Draft"
-            },
-            {
-              "label": {
-                "en": "Superseded",
-                "fa": "جایگزین‌شده (آرشیو)"
-              },
-              "value": "Superseded"
-            }
-          ],
+          "optionsFrom": "core.avl-version.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2292,6 +1992,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2527,36 +2228,6 @@
                 "fa": "وضعیت تأیید"
               },
               "name": "approvalStatus",
-              "options": [
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "Approved"
-                },
-                {
-                  "label": {
-                    "en": "Conditional",
-                    "fa": "مشروط"
-                  },
-                  "value": "Conditional"
-                },
-                {
-                  "label": {
-                    "en": "Suspended",
-                    "fa": "تعلیق‌شده"
-                  },
-                  "value": "Suspended"
-                },
-                {
-                  "label": {
-                    "en": "Expired",
-                    "fa": "منقضی‌شده"
-                  },
-                  "value": "Expired"
-                }
-              ],
               "value": "{{params.approvalStatus}}"
             },
             "discipline": {
@@ -2566,71 +2237,6 @@
                 "fa": "دیسیپلین"
               },
               "name": "discipline",
-              "options": [
-                {
-                  "label": {
-                    "en": "Mechanical",
-                    "fa": "مکانیک (Mechanical)"
-                  },
-                  "value": "Mechanical"
-                },
-                {
-                  "label": {
-                    "en": "Electrical",
-                    "fa": "برق (Electrical)"
-                  },
-                  "value": "Electrical"
-                },
-                {
-                  "label": {
-                    "en": "Instrumentation",
-                    "fa": "ابزار دقیق (Instrumentation)"
-                  },
-                  "value": "Instrumentation"
-                },
-                {
-                  "label": {
-                    "en": "Telecommunication",
-                    "fa": "مخابرات (Telecommunication)"
-                  },
-                  "value": "Telecommunication"
-                },
-                {
-                  "label": {
-                    "en": "HSEQ",
-                    "fa": "ایمنی و کیفیت (HSEQ)"
-                  },
-                  "value": "HSEQ"
-                },
-                {
-                  "label": {
-                    "en": "Civil & Structure",
-                    "fa": "عمران و سازه (Civil & Structure)"
-                  },
-                  "value": "Civil & Structure"
-                },
-                {
-                  "label": {
-                    "en": "Catalyst, Chemicals & Oil",
-                    "fa": "کاتالیست / شیمیایی / روغن"
-                  },
-                  "value": "Catalyst, Chemicals & Oil"
-                },
-                {
-                  "label": {
-                    "en": "Laboratory",
-                    "fa": "آزمایشگاه (Laboratory)"
-                  },
-                  "value": "Laboratory"
-                },
-                {
-                  "label": {
-                    "en": "Workshop",
-                    "fa": "کارگاه (Workshop)"
-                  },
-                  "value": "Workshop"
-                }
-              ],
               "value": "{{params.discipline}}"
             },
             "listVersionId": {
@@ -2649,22 +2255,6 @@
                 "fa": "تطبیق فروشنده"
               },
               "name": "matchStatus",
-              "options": [
-                {
-                  "label": {
-                    "en": "Unmatched",
-                    "fa": "تطبیق‌نشده"
-                  },
-                  "value": "Unmatched"
-                },
-                {
-                  "label": {
-                    "en": "Matched",
-                    "fa": "تطبیق‌شده"
-                  },
-                  "value": "Matched"
-                }
-              ],
               "value": "{{params.matchStatus}}"
             }
           },
@@ -2730,6 +2320,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "include",
                   "label": {
                     "en": "Include",
@@ -2741,6 +2332,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "exclude",
                   "label": {
                     "en": "Exclude",
@@ -2976,6 +2568,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -3209,6 +2802,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "entries",
                   "label": {
                     "en": "Entries",
@@ -3220,6 +2814,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -3456,83 +3051,11 @@
     ],
     "permission-set": [
       "avl-access"
-    ],
-    "record-type": [
-      "avl-entry",
-      "avl-version"
     ]
   },
   "facts": {
     "flows": {},
-    "records": {
-      "avl-entry": {
-        "afterSave": "list",
-        "fields": {
-          "approvalStatus": {
-            "default": "Approved"
-          },
-          "brandModel": {},
-          "companyName": {},
-          "discipline": {},
-          "equipmentGroupCode": {},
-          "equipmentGroupName": {},
-          "expiryDate": {},
-          "identityKey": {},
-          "listVersionId": {},
-          "matchStatus": {
-            "default": "Unmatched"
-          },
-          "notes": {},
-          "origin": {},
-          "sourcePage": {},
-          "sourceRow": {},
-          "vendorId": {}
-        },
-        "read": {
-          "permission": "Avl.View"
-        },
-        "write": {
-          "create": "Avl.Manage",
-          "delete": "Avl.Manage",
-          "edit": "Avl.Manage"
-        }
-      },
-      "avl-version": {
-        "afterSave": "list",
-        "fields": {
-          "authority": {},
-          "code": {
-            "numbering": "AVL-{jyyyy}-{seq:3}",
-            "unique": true
-          },
-          "edition": {},
-          "effectiveDate": {},
-          "entryCount": {
-            "rollup": {
-              "measure": "count",
-              "parent": "listVersionId",
-              "recordType": "avl-entry"
-            }
-          },
-          "listType": {},
-          "notes": {},
-          "sourcePdf": {},
-          "sourceSha256": {},
-          "sourceUrl": {},
-          "status": {
-            "default": "Active"
-          }
-        },
-        "read": {
-          "permission": "Avl.View"
-        },
-        "write": {
-          "create": "Avl.Manage",
-          "delete": "Avl.Manage",
-          "edit": "Avl.Manage"
-        }
-      }
-    }
+    "records": {}
   },
   "group": "platform/avl",
   "menus": {
@@ -3624,7 +3147,6 @@
         "/d/avl-entries-grid": true,
         "/d/avl-import-batches-grid": true,
         "/d/avl-import-rows-grid": true,
-        "/d/avl-version-options": true,
         "/d/avl-versions-grid": true,
         "/f/avl-entry": true,
         "/f/avl-entry/{id}": true,
@@ -3696,7 +3218,6 @@
         "/d/avl-entries-grid": true,
         "/d/avl-import-batches-grid": true,
         "/d/avl-import-rows-grid": true,
-        "/d/avl-version-options": true,
         "/d/avl-versions-grid": true,
         "/f/avl-entry": true,
         "/f/avl-entry/{id}": true,
@@ -3761,7 +3282,6 @@
         "/d/avl-entries-grid": true,
         "/d/avl-import-batches-grid": true,
         "/d/avl-import-rows-grid": true,
-        "/d/avl-version-options": true,
         "/d/avl-versions-grid": true,
         "/f/avl-entry": true,
         "/f/avl-entry/{id}": true,
@@ -5161,7 +4681,6 @@
         "/d/avl-entries-grid": true,
         "/d/avl-import-batches-grid": true,
         "/d/avl-import-rows-grid": true,
-        "/d/avl-version-options": true,
         "/d/avl-versions-grid": true,
         "/f/avl-entry": true,
         "/f/avl-entry/{id}": true,

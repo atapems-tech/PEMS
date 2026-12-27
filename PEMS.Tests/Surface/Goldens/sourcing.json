@@ -1,0 +1,33 @@
+{
+  "addresses": {},
+  "appliers": {},
+  "definitions": {
+    "menu": [
+      "sourcing-menu"
+    ],
+    "module": [
+      "sourcing"
+    ]
+  },
+  "facts": {
+    "flows": {},
+    "records": {}
+  },
+  "group": "sourcing",
+  "menus": {
+    "sourcing": {
+      "active": false,
+      "kind": "Section",
+      "order": 760,
+      "rule": "Always",
+      "title": {
+        "en": "Procurement and supply",
+        "fa": "تأمین و تدارکات"
+      },
+      "titleKey": "Procurement and supply"
+    }
+  },
+  "roles": {},
+  "shippedOff": true,
+  "workflows": {}
+}

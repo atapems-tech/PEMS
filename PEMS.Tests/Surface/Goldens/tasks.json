@@ -22,7 +22,7 @@
           },
           {
             "field": "author-employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "author-employee_label"
           }
         ],
@@ -82,7 +82,7 @@
         "lookups": [
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigned-to_label"
           },
           {
@@ -106,7 +106,7 @@
           },
           {
             "field": "reporter",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "reporter_label"
           },
           {
@@ -250,7 +250,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employee_label"
           }
         ],
@@ -493,7 +493,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employee_label"
           }
         ],
@@ -533,7 +533,7 @@
         "lookups": [
           {
             "field": "owner-department",
-            "label": "Name",
+            "label": "name",
             "name": "owner-department_label"
           }
         ],
@@ -688,6 +688,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -940,6 +941,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1611,6 +1613,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1791,6 +1794,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1967,6 +1971,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2266,6 +2271,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2490,6 +2496,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2665,6 +2672,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2914,6 +2922,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3062,6 +3071,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3544,6 +3554,8 @@
   "definitions": {
     "menu": [
       "tasks-menu",
+      "tasks.item-model-menu",
+      "tasks.meeting-model-menu",
       "tasks.work-space-model-menu"
     ],
     "model": [
@@ -3732,7 +3744,13 @@
           "item-key": {},
           "parent": {},
           "priority": {
-            "default": "Normal"
+            "choices": [
+              "high",
+              "low",
+              "normal",
+              "urgent"
+            ],
+            "default": "normal"
           },
           "rank": {
             "default": {
@@ -3744,7 +3762,12 @@
             }
           },
           "related-id": {},
-          "related-type": {},
+          "related-type": {
+            "choices": [
+              "letter",
+              "meeting"
+            ]
+          },
           "reporter": {},
           "sprint": {},
           "start-date": {},
@@ -3961,7 +3984,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "not isEmpty(values.priority) and values.priority != 'Low' and values.priority != 'Normal' and values.priority != 'High' and values.priority != 'Urgent'"
+            "when": "not isEmpty(values.priority) and not (values.priority in ['Low', 'Normal', 'High', 'Urgent'])"
           },
           {
             "counts": [],
@@ -3981,14 +4004,13 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "assigned-to"
+                  "id": "assigned-to"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               },
               {
@@ -4003,15 +4025,14 @@
                 }
               },
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "assigned-to"
+                  "id": "assigned-to"
                 },
                 "name": "department",
-                "recordType": "",
+                "recordType": "organization.employee",
                 "where": {
-                  "DepartmentId": "lookups.space.owner-department",
-                  "IsActive": true
+                  "department": "lookups.space.owner-department",
+                  "is-active": true
                 }
               }
             ],
@@ -4031,14 +4052,13 @@
           {
             "counts": [
               {
-                "entity": "Employee",
                 "match": {
-                  "EmployeeId": "assigned-to"
+                  "id": "assigned-to"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "organization.employee",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -4060,7 +4080,13 @@
       },
       "tasks.link": {
         "fields": {
-          "link-type": {},
+          "link-type": {
+            "choices": [
+              "blocks",
+              "duplicates",
+              "relates-to"
+            ]
+          },
           "source": {},
           "target": {}
         },
@@ -4088,14 +4114,23 @@
           "location": {},
           "meeting-date": {},
           "meeting-type": {
-            "default": "General"
+            "choices": [
+              "general",
+              "kick-off"
+            ],
+            "default": "general"
           },
           "minutes-notes": {},
           "organizer-name": {},
           "package": {},
           "project": {},
           "status": {
-            "default": "Scheduled"
+            "choices": [
+              "cancelled",
+              "completed",
+              "scheduled"
+            ],
+            "default": "scheduled"
           },
           "title": {}
         },
@@ -4107,7 +4142,12 @@
       "tasks.member": {
         "fields": {
           "employee": {},
-          "role": {},
+          "role": {
+            "choices": [
+              "lead",
+              "member"
+            ]
+          },
           "work-space": {}
         },
         "read": {},
@@ -4145,6 +4185,20 @@
             }
           }
         ],
+        "rules": [
+          {
+            "counts": [],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Invalid role.",
+              "fa": "نقش نامعتبر است."
+            },
+            "missing": false,
+            "show": {},
+            "when": "not (values.role in ['Member', 'Lead'])"
+          }
+        ],
         "write": {
           "create": "tasks.member.write",
           "delete": "tasks.member.delete",
@@ -4169,13 +4223,33 @@
             "roles": []
           }
         ],
+        "rules": [
+          {
+            "counts": [],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Start date must not be after the end/due date.",
+              "fa": "تاریخ شروع نباید بعد از تاریخ پایان/سررسید باشد."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values['start-date'] != null and values['end-date'] != null and values['start-date'] > values['end-date']"
+          }
+        ],
         "write": {
           "delete": "tasks.sprint.delete"
         }
       },
       "tasks.status": {
         "fields": {
-          "category": {},
+          "category": {
+            "choices": [
+              "done",
+              "in-progress",
+              "to-do"
+            ]
+          },
           "name": {},
           "name-fa": {},
           "sort-order": {
@@ -4310,6 +4384,30 @@
             "on": "update",
             "show": {},
             "when": "values['is-active'] == false and row.category == 'ToDo' and counts.otherToDo == 0"
+          },
+          {
+            "counts": [],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "Invalid status category.",
+              "fa": "دسته‌ی وضعیت نامعتبر است."
+            },
+            "missing": false,
+            "show": {},
+            "when": "not (values.category in ['ToDo', 'InProgress', 'Done'])"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "work-space",
+              "name"
+            ],
+            "message": {
+              "en": "This name already exists in the space.",
+              "fa": "این نام در فضا وجود دارد."
+            }
           }
         ],
         "write": {

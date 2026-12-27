@@ -183,8 +183,8 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "class": "if(number(values.top) >= 4, 'A', if(number(values.top) == 3, 'B', 'C'))",
-                "risk": "if(number(values.top) >= 4, 'High', if(number(values.top) == 3, 'Medium', 'Low'))"
+                "class": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'A', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'B', 'C'))",
+                "risk": "if(number(values.top) >= settings['reliability.settings']['criticality-a-from'], 'High', if(number(values.top) >= settings['reliability.settings']['criticality-b-from'], 'Medium', 'Low'))"
               }
             },
             "values": {
@@ -266,19 +266,19 @@
         "steps": [
           {
             "as": "q",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Equipment",
               "match": {
-                "EquipmentId": "id"
+                "id": "id"
               },
               "missing": {
                 "en": "The equipment was not found or is not active.",
                 "fa": "تجهیز یافت نشد یا فعال نیست."
               },
               "permission": "CriticalityAssessment.Create",
+              "recordType": "assets.equipment",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -700,10 +700,10 @@
         "lookups": [
           {
             "columns": {
-              "equipmentClassId": "EquipmentClassId"
+              "equipmentClassId": "equipment-class"
             },
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           }
         ],
@@ -778,19 +778,20 @@
       "key": "criticality-assessment-equipment-total",
       "kind": "data-source",
       "parameters": {
-        "entity": "Equipment",
+        "byGrant": true,
         "measures": [
           {
             "fn": "count",
             "name": "total"
           }
         ],
+        "recordType": "assets.equipment",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "CriticalityAssessment.View",
-      "provider": "entity-aggregate",
+      "provider": "record-aggregate",
       "providerGate": true,
       "serves": "grid"
     },
@@ -806,6 +807,13 @@
           "sourceIdentifier": "source-identifier",
           "sourceType": "source-type"
         },
+        "computed": [
+          {
+            "expression": "row['source-type']",
+            "name": "sourceTypeText",
+            "texts": "reliability.criticality-evidence.source-type"
+          }
+        ],
         "fields": [
           "source-type",
           "source-identifier",
@@ -841,27 +849,7 @@
         "source": "criticality-assessment-row",
         "stages": [
           {
-            "join": {
-              "columns": {
-                "equipmentClass": "name"
-              },
-              "default": "",
-              "match": {
-                "equipmentClassId": "id"
-              },
-              "source": "criticality-assessment-classes"
-            }
-          },
-          {
-            "compute": {
-              "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))",
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
-            }
-          },
-          {
-            "compute": {
-              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))"
-            }
+            "stages": "criticality-assessment-queue"
           }
         ]
       },
@@ -893,27 +881,7 @@
             "where": "row.equipmentId == row.shownEquipmentId and row.id != row.shownId"
           },
           {
-            "join": {
-              "columns": {
-                "equipmentClass": "name"
-              },
-              "default": "",
-              "match": {
-                "equipmentClassId": "id"
-              },
-              "source": "criticality-assessment-classes"
-            }
-          },
-          {
-            "compute": {
-              "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))",
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
-            }
-          },
-          {
-            "compute": {
-              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))"
-            }
+            "stages": "criticality-assessment-queue"
           }
         ]
       },
@@ -985,13 +953,20 @@
           },
           {
             "compute": {
-              "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))",
-              "status": "if(row.state == 'draft', 'DRAFT', if(row.state == 'under-review', 'UNDER_REVIEW', upper(row.state)))"
+              "calculatedMaxScore": "if(isEmpty(row.safetyScore) or isEmpty(row.productionScore) or isEmpty(row.environmentScore), null, max(number(row.safetyScore), number(row.productionScore), number(row.environmentScore)))"
             }
           },
           {
             "compute": {
-              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= 4, 'A', if(row.calculatedMaxScore == 3, 'B', 'C')))"
+              "proposedClass": "if(isEmpty(row.calculatedMaxScore), '', if(row.calculatedMaxScore >= (settings['reliability.settings']['criticality-a-from']), 'A', if(row.calculatedMaxScore >= (settings['reliability.settings']['criticality-b-from']), 'B', 'C')))"
+            }
+          },
+          {
+            "texts": {
+              "statusText": {
+                "of": "state",
+                "texts": "reliability.criticality-assessment.state"
+              }
             }
           }
         ]
@@ -1041,10 +1016,10 @@
         "lookups": [
           {
             "columns": {
-              "equipmentClassId": "EquipmentClassId"
+              "equipmentClassId": "equipment-class"
             },
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           }
         ],
@@ -1101,10 +1076,10 @@
         "lookups": [
           {
             "columns": {
-              "equipmentClassId": "EquipmentClassId"
+              "equipmentClassId": "equipment-class"
             },
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           }
         ],
@@ -1193,7 +1168,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1218,7 +1192,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1244,7 +1217,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1270,7 +1242,6 @@
           "multiple": false,
           "name": "sourceIdentifier",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1294,38 +1265,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "sourceType",
-          "options": [
-            {
-              "label": {
-                "en": "Equipment record",
-                "fa": "رکورد تجهیز"
-              },
-              "value": "Equipment"
-            },
-            {
-              "label": {
-                "en": "Equipment class",
-                "fa": "کلاس تجهیز"
-              },
-              "value": "EquipmentClass"
-            },
-            {
-              "label": {
-                "en": "Document",
-                "fa": "سند"
-              },
-              "value": "Document"
-            },
-            {
-              "label": {
-                "en": "Other",
-                "fa": "سایر"
-              },
-              "value": "Other"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-evidence.source-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1370,7 +1311,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1395,7 +1335,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1421,7 +1360,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1447,7 +1385,6 @@
           "multiple": false,
           "name": "sourceIdentifier",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1471,38 +1408,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "sourceType",
-          "options": [
-            {
-              "label": {
-                "en": "Equipment record",
-                "fa": "رکورد تجهیز"
-              },
-              "value": "Equipment"
-            },
-            {
-              "label": {
-                "en": "Equipment class",
-                "fa": "کلاس تجهیز"
-              },
-              "value": "EquipmentClass"
-            },
-            {
-              "label": {
-                "en": "Document",
-                "fa": "سند"
-              },
-              "value": "Document"
-            },
-            {
-              "label": {
-                "en": "Other",
-                "fa": "سایر"
-              },
-              "value": "Other"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-evidence.source-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1542,7 +1449,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1582,7 +1488,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1624,7 +1529,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1650,7 +1554,6 @@
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1692,7 +1595,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1718,7 +1620,6 @@
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1758,7 +1659,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1798,7 +1698,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1841,45 +1740,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "environmentScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.environment-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1904,7 +1766,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1928,45 +1789,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "productionScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.production-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1992,7 +1816,6 @@
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2016,45 +1839,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "safetyScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.safety-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2097,45 +1883,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "environmentScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.environment-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2160,7 +1909,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2184,45 +1932,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "productionScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.production-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2248,7 +1959,6 @@
           "multiple": false,
           "name": "rationale",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2272,45 +1982,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "safetyScore",
-          "options": [
-            {
-              "label": {
-                "en": "1 - Negligible",
-                "fa": "۱ - ناچیز"
-              },
-              "value": "1"
-            },
-            {
-              "label": {
-                "en": "2 - Minor",
-                "fa": "۲ - جزئی"
-              },
-              "value": "2"
-            },
-            {
-              "label": {
-                "en": "3 - Moderate",
-                "fa": "۳ - متوسط"
-              },
-              "value": "3"
-            },
-            {
-              "label": {
-                "en": "4 - Major",
-                "fa": "۴ - عمده"
-              },
-              "value": "4"
-            },
-            {
-              "label": {
-                "en": "5 - Severe",
-                "fa": "۵ - شدید"
-              },
-              "value": "5"
-            }
-          ],
+          "optionsFrom": "reliability.criticality-assessment.safety-score.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2350,7 +2023,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2390,7 +2062,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2671,8 +2342,9 @@
         "actions",
         "scores",
         "evidence",
-        "evidence.title",
-        "evidence.grid",
+        "evidence.table",
+        "evidence.table.title",
+        "evidence.table.grid",
         "history",
         "history.title",
         "history.grid"
@@ -2690,8 +2362,11 @@
           }
         },
         "evidence": {
+          "component": "def:criticality-assessment-evidence"
+        },
+        "evidence.table": {
           "columnOrder": [
-            "sourceType",
+            "sourceTypeText",
             "sourceIdentifier",
             "reference",
             "description",
@@ -2784,7 +2459,7 @@
               "type": "text",
               "width": 160
             },
-            "sourceType": {
+            "sourceTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2794,7 +2469,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "sourceType",
+              "key": "sourceTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2811,9 +2486,9 @@
             "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}"
           }
         },
-        "evidence.grid": {
+        "evidence.table.grid": {
           "columnOrder": [
-            "sourceType",
+            "sourceTypeText",
             "sourceIdentifier",
             "reference",
             "description",
@@ -2906,7 +2581,7 @@
               "type": "text",
               "width": 160
             },
-            "sourceType": {
+            "sourceTypeText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -2916,7 +2591,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "sourceType",
+              "key": "sourceTypeText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -2929,12 +2604,12 @@
             "url": "/d/criticality-assessment-evidence?f.criticalityAssessmentId=eq:{{params.id|url}}"
           }
         },
-        "evidence.title": {
+        "evidence.table.title": {
           "component": "content-blocks"
         },
         "history": {
           "columnOrder": [
-            "status",
+            "statusText",
             "proposedClass",
             "preparedBy",
             "approvedBy",
@@ -2945,6 +2620,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3039,7 +2715,7 @@
               "type": "text",
               "width": 110
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3049,7 +2725,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3068,7 +2744,7 @@
         },
         "history.grid": {
           "columnOrder": [
-            "status",
+            "statusText",
             "proposedClass",
             "preparedBy",
             "approvedBy",
@@ -3079,6 +2755,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3173,7 +2850,7 @@
               "type": "text",
               "width": 110
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3183,7 +2860,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3204,7 +2881,7 @@
           "fieldOrder": [
             "equipmentTag",
             "equipmentClass",
-            "status",
+            "statusText",
             "frameworkVersion",
             "assessmentDate",
             "preparedBy",
@@ -3280,8 +2957,8 @@
                 "fa": "بازبین"
               }
             },
-            "status": {
-              "key": "status",
+            "statusText": {
+              "key": "statusText",
               "label": {
                 "en": "Status",
                 "fa": "وضعیت"
@@ -3390,36 +3067,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Draft",
-                    "fa": "پیش‌نویس"
-                  },
-                  "value": "DRAFT"
-                },
-                {
-                  "label": {
-                    "en": "Under review",
-                    "fa": "در حال بازبینی"
-                  },
-                  "value": "UNDER_REVIEW"
-                },
-                {
-                  "label": {
-                    "en": "Approved",
-                    "fa": "تأییدشده"
-                  },
-                  "value": "APPROVED"
-                },
-                {
-                  "label": {
-                    "en": "Superseded",
-                    "fa": "جایگزین‌شده"
-                  },
-                  "value": "SUPERSEDED"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -3439,7 +3086,7 @@
             "equipmentTag",
             "equipmentClass",
             "frameworkVersion",
-            "status",
+            "statusText",
             "proposedClass",
             "preparedBy",
             "approvedBy",
@@ -3450,6 +3097,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3595,7 +3243,7 @@
               "type": "text",
               "width": 130
             },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -3605,7 +3253,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -3615,7 +3263,7 @@
           },
           "component": "data-grid",
           "links": {
-            "url": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}"
+            "url": "/d/criticality-assessment-queue?f.state={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}"
           }
         }
       },
@@ -3667,6 +3315,9 @@
       "criticality-assessment-reject",
       "criticality-assessment-set-scores",
       "criticality-assessment-submit"
+    ],
+    "component": [
+      "criticality-assessment-evidence"
     ],
     "data-source": [
       "criticality-assessment-all-rows",
@@ -4030,8 +3681,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.grid": true,
-          "evidence.title": true,
+          "evidence.table": true,
+          "evidence.table.grid": true,
+          "evidence.table.title": true,
           "history": {
             "open": true
           },
@@ -4095,8 +3747,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.grid": true,
-          "evidence.title": true,
+          "evidence.table": true,
+          "evidence.table.grid": true,
+          "evidence.table.title": true,
           "history": {
             "open": true
           },
@@ -4610,8 +4263,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.grid": true,
-          "evidence.title": true,
+          "evidence.table": true,
+          "evidence.table.grid": true,
+          "evidence.table.title": true,
           "history": {
             "open": true
           },
@@ -5326,8 +4980,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.grid": true,
-          "evidence.title": true,
+          "evidence.table": true,
+          "evidence.table.grid": true,
+          "evidence.table.title": true,
           "history": {
             "open": true
           },
@@ -5388,8 +5043,9 @@
         "/p/criticality-assessment-details": {
           "actions": true,
           "evidence": true,
-          "evidence.grid": true,
-          "evidence.title": true,
+          "evidence.table": true,
+          "evidence.table.grid": true,
+          "evidence.table.title": true,
           "history": {
             "open": true
           },

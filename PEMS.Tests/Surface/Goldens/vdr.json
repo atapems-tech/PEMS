@@ -935,7 +935,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row excluded from commit.",
@@ -954,7 +957,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row included for commit.",
@@ -2109,7 +2115,7 @@
               "into": [
                 "ftp-folder"
               ],
-              "pattern": "{field:project.ProjectCode}/{field:vendor.Name}/{field:document-number}",
+              "pattern": "{field:project.project-code}/{field:vendor.name}/{field:document-number}",
               "recordType": "vdr.item"
             },
             "values": {
@@ -2164,6 +2170,70 @@
         "fa": "روی FTP بارگذاری شد."
       }
     },
+    "/a/vdr.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "vdr.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "vdr.settings"
+      },
+      "permission": "vdr.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/vdr.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "vdr.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "comment-working-days",
+            "header": {
+              "en": "Contractor comment due after (working days)",
+              "fa": "مهلت نظر پیمانکار (روز کاری)"
+            }
+          },
+          {
+            "field": "return-working-days",
+            "header": {
+              "en": "Return to vendor due after (working days)",
+              "fa": "مهلت بازگشت به فروشنده (روز کاری)"
+            }
+          }
+        ],
+        "dataSource": "vdr.settings",
+        "fileName": "vdr-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Vendor document settings",
+          "fa": "تنظیمات مدارک فروشندگان"
+        }
+      },
+      "permission": "vdr.settings.read"
+    },
+    "/a/vdr.settings.save": {
+      "handler": "record.save",
+      "key": "vdr.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "comment-working-days": "comment-working-days",
+          "return-working-days": "return-working-days"
+        },
+        "recordType": "vdr.settings"
+      },
+      "permission": "vdr.settings.write",
+      "redirect": "/vdr/settings/{id}",
+      "success": {
+        "en": "Vendor document settings saved.",
+        "fa": "تنظیمات مدارک فروشندگان ذخیره شد."
+      }
+    },
     "/d/vdr-comments": {
       "key": "vdr-comments",
       "kind": "data-source",
@@ -2180,88 +2250,17 @@
           {
             "expression": "row['comment-category']",
             "name": "category",
-            "texts": {
-              "Calculation": {
-                "en": "Calculation",
-                "fa": "محاسبات"
-              },
-              "Clarification": {
-                "en": "Clarification",
-                "fa": "شفاف‌سازی"
-              },
-              "Constructability": {
-                "en": "Constructability",
-                "fa": "قابلیت اجرا"
-              },
-              "Documentation": {
-                "en": "Documentation",
-                "fa": "مستندسازی"
-              },
-              "Safety": {
-                "en": "Safety",
-                "fa": "ایمنی"
-              },
-              "Specification": {
-                "en": "Specification",
-                "fa": "مشخصات"
-              },
-              "Technical": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "Typographical": {
-                "en": "Typographical",
-                "fa": "تایپی"
-              }
-            }
+            "texts": "vdr.comment.comment-category"
           },
           {
             "expression": "row['comment-severity']",
             "name": "severity",
-            "texts": {
-              "Critical": {
-                "en": "Critical",
-                "fa": "بحرانی"
-              },
-              "High": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "Low": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "Medium": {
-                "en": "Medium",
-                "fa": "متوسط"
-              }
-            }
+            "texts": "vdr.comment.comment-severity"
           },
           {
             "expression": "row['action-status']",
             "name": "status",
-            "texts": {
-              "Closed": {
-                "en": "Closed",
-                "fa": "بسته‌شده"
-              },
-              "NoActionRequired": {
-                "en": "No action required",
-                "fa": "نیازی به اقدام نیست"
-              },
-              "OpenComment": {
-                "en": "Open",
-                "fa": "باز"
-              },
-              "VendorResponsePending": {
-                "en": "Vendor response pending",
-                "fa": "در انتظار پاسخ فروشنده"
-              },
-              "Verified": {
-                "en": "Verified",
-                "fa": "تاییدشده"
-              }
-            }
+            "texts": "vdr.comment.action-status"
           },
           {
             "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))",
@@ -2343,7 +2342,7 @@
             "name": "slaOverdue",
             "where": {
               "exists": {
-                "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], 10)) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], 15))",
+                "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
                 "match": {
                   "vdr-item": "id"
                 },
@@ -2387,13 +2386,11 @@
       "key": "vdr-disciplines-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
       "permission": "VDR.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2457,17 +2454,17 @@
         "lookups": [
           {
             "field": "main-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "mainName"
           },
           {
             "field": "comment-sheet-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "commentName"
           },
           {
             "field": "reply-sheet-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "replyName"
           }
         ],
@@ -2543,28 +2540,7 @@
           {
             "expression": "row['workflow-status']",
             "name": "statusText",
-            "texts": {
-              "Closed": {
-                "en": "Closed",
-                "fa": "بسته‌شده"
-              },
-              "PendingResubmission": {
-                "en": "Pending Resubmission",
-                "fa": "در انتظار ارسال مجدد"
-              },
-              "Planned": {
-                "en": "Planned",
-                "fa": "برنامه‌ریزی‌شده"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "UnderReview": {
-                "en": "Under Review",
-                "fa": "در حال بازبینی"
-              }
-            }
+            "texts": "vdr.item.workflow-status"
           },
           {
             "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
@@ -2677,22 +2653,22 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           },
           {
             "field": "po",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "poNumber"
           },
           {
@@ -2715,32 +2691,46 @@
       "key": "vdr-import-batches-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "createdAtUtc": "created-at",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "fileSha256": "file-sha256",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "parentRecordId": "parent-record-id",
+          "totalRows": "total-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "parentRecordId",
-          "fileName",
-          "fileSha256",
+          "mapping-version",
+          "parent-record-id",
+          "file-name",
+          "file-sha256",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "committedRows",
-          "committedBy",
-          "committedAt",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "committed-rows",
+          "committed-by",
+          "committed-at",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName",
-          "mappingVersion",
-          "fileSha256"
+          "file-name",
+          "mapping-version",
+          "file-sha256"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "targetRecordType": "vdr.item"
+          "target-record-type": "vdr.item"
         }
       },
       "provider": "record",
@@ -2751,13 +2741,11 @@
       "key": "vdr-import-project-options-opts",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "ProjectName",
-        "value": "ProjectId"
+        "label": "project-name",
+        "recordType": "core.project"
       },
       "permission": "VDR.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2765,6 +2753,18 @@
       "key": "vdr-letters",
       "kind": "data-source",
       "parameters": {
+        "computed": [
+          {
+            "expression": "row['letter-type']",
+            "name": "typeText",
+            "texts": "correspondence.letter.letter-type"
+          },
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "correspondence.letter.state"
+          }
+        ],
         "fields": [
           "letter-type",
           "letter-number",
@@ -2804,28 +2804,7 @@
           {
             "expression": "row['workflow-status']",
             "name": "status",
-            "texts": {
-              "Closed": {
-                "en": "Closed",
-                "fa": "بسته‌شده"
-              },
-              "PendingResubmission": {
-                "en": "Pending Resubmission",
-                "fa": "در انتظار ارسال مجدد"
-              },
-              "Planned": {
-                "en": "Planned",
-                "fa": "برنامه‌ریزی‌شده"
-              },
-              "Submitted": {
-                "en": "Submitted",
-                "fa": "ارسال‌شده"
-              },
-              "UnderReview": {
-                "en": "Under Review",
-                "fa": "در حال بازبینی"
-              }
-            }
+            "texts": "vdr.item.workflow-status"
           },
           {
             "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
@@ -2891,17 +2870,17 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "projectName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -2909,7 +2888,7 @@
         "search": [
           "document-number",
           "document-description",
-          "vendor.Name"
+          "vendor.name"
         ],
         "searchParam": "search",
         "sort": [
@@ -2994,7 +2973,7 @@
         "lookups": [
           {
             "field": "main-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "mainName"
           }
         ],
@@ -3018,16 +2997,20 @@
       "key": "vdr-projects",
       "kind": "data-source",
       "parameters": {
-        "entity": "Project",
+        "as": {
+          "projectId": "id",
+          "projectName": "project-name"
+        },
         "fields": [
-          "ProjectName"
+          "project-name"
         ],
+        "recordType": "core.project",
         "sort": [
-          "ProjectName"
+          "project-name"
         ]
       },
       "permission": "VDR.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -3066,15 +3049,15 @@
         },
         "computed": [
           {
-            "expression": "addWorkingDays(row['vendor-issued-date'], 10)",
+            "expression": "addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])",
             "name": "contractorDue"
           },
           {
-            "expression": "addWorkingDays(row['comment-date'], 15)",
+            "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])",
             "name": "returnDue"
           },
           {
-            "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)",
+            "expression": "(row['comment-date'] == null and row.contractorDue != null) ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null) ? (now() > row.returnDue ? 'returnLate' : 'return') : null",
             "name": "dueKind"
           },
           {
@@ -3110,7 +3093,7 @@
             }
           },
           {
-            "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')",
+            "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left((row.dueKind == 'contractor' or row.dueKind == 'contractorLate') ? row.contractorDue : row.returnDue, 10) + ((row.dueKind == 'contractorLate' or row.dueKind == 'returnLate') ? ' ' + row.overdueWord : '')",
             "name": "due"
           },
           {
@@ -3164,16 +3147,19 @@
       "key": "vdr-vendors",
       "kind": "data-source",
       "parameters": {
-        "entity": "Vendor",
+        "as": {
+          "vendorId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "core.vendor",
         "sort": [
-          "Name"
+          "name"
         ]
       },
       "permission": "VDR.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -3186,12 +3172,12 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
             "field": "vendor",
-            "label": "RiskLevel",
+            "label": "risk-level",
             "name": "riskLevel"
           }
         ],
@@ -3294,17 +3280,17 @@
           },
           {
             "field": "attachment",
-            "label": "FileName",
+            "label": "file-name",
             "name": "attachment_label"
           },
           {
             "field": "reply-attachment",
-            "label": "FileName",
+            "label": "file-name",
             "name": "reply-attachment_label"
           },
           {
             "field": "triggered-revision",
-            "label": "RevisionNo",
+            "label": "revision-no",
             "name": "triggered-revision_label"
           }
         ],
@@ -3331,6 +3317,146 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/vdr.comment.action-status.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Open",
+            "fa": "باز"
+          },
+          "value": "OpenComment"
+        },
+        {
+          "label": {
+            "en": "Vendor response pending",
+            "fa": "در انتظار پاسخ فروشنده"
+          },
+          "value": "VendorResponsePending"
+        },
+        {
+          "label": {
+            "en": "Verified",
+            "fa": "تاییدشده"
+          },
+          "value": "Verified"
+        },
+        {
+          "label": {
+            "en": "No action required",
+            "fa": "نیازی به اقدام نیست"
+          },
+          "value": "NoActionRequired"
+        },
+        {
+          "label": {
+            "en": "Closed",
+            "fa": "بسته‌شده"
+          },
+          "value": "Closed"
+        }
+      ],
+      "key": "vdr.comment.action-status.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
+    "/d/vdr.comment.comment-category.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Technical",
+            "fa": "فنی"
+          },
+          "value": "Technical"
+        },
+        {
+          "label": {
+            "en": "Safety",
+            "fa": "ایمنی"
+          },
+          "value": "Safety"
+        },
+        {
+          "label": {
+            "en": "Constructability",
+            "fa": "قابلیت اجرا"
+          },
+          "value": "Constructability"
+        },
+        {
+          "label": {
+            "en": "Documentation",
+            "fa": "مستندسازی"
+          },
+          "value": "Documentation"
+        },
+        {
+          "label": {
+            "en": "Specification",
+            "fa": "مشخصات"
+          },
+          "value": "Specification"
+        },
+        {
+          "label": {
+            "en": "Calculation",
+            "fa": "محاسبات"
+          },
+          "value": "Calculation"
+        },
+        {
+          "label": {
+            "en": "Typographical",
+            "fa": "تایپی"
+          },
+          "value": "Typographical"
+        },
+        {
+          "label": {
+            "en": "Clarification",
+            "fa": "شفاف‌سازی"
+          },
+          "value": "Clarification"
+        }
+      ],
+      "key": "vdr.comment.comment-category.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
+    "/d/vdr.comment.comment-severity.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Low",
+            "fa": "کم"
+          },
+          "value": "Low"
+        },
+        {
+          "label": {
+            "en": "Medium",
+            "fa": "متوسط"
+          },
+          "value": "Medium"
+        },
+        {
+          "label": {
+            "en": "High",
+            "fa": "زیاد"
+          },
+          "value": "High"
+        },
+        {
+          "label": {
+            "en": "Critical",
+            "fa": "بحرانی"
+          },
+          "value": "Critical"
+        }
+      ],
+      "key": "vdr.comment.comment-severity.options",
+      "kind": "data-source",
+      "serves": "static"
     },
     "/d/vdr.comment.options": {
       "key": "vdr.comment.options",
@@ -3416,17 +3542,17 @@
           },
           {
             "field": "hold-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "hold-by_label"
           },
           {
             "field": "release-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "release-by_label"
           },
           {
             "field": "responsible-discipline",
-            "label": "Name",
+            "label": "name",
             "name": "responsible-discipline_label"
           }
         ],
@@ -3507,32 +3633,32 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           },
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project_label"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline_label"
           },
           {
             "field": "mr",
-            "label": "MRNumber",
+            "label": "mr-number",
             "name": "mr_label"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "po",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "po_label"
           },
           {
@@ -3598,6 +3724,38 @@
       "providerGate": true,
       "serves": "grid"
     },
+    "/d/vdr.settings": {
+      "key": "vdr.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "comment-working-days",
+          "return-working-days",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "vdr.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "vdr.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/vdr.settings.options": {
+      "key": "vdr.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "vdr.settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/vdr.submission": {
       "key": "vdr.submission",
       "kind": "data-source",
@@ -3631,22 +3789,22 @@
           },
           {
             "field": "client-transmittal",
-            "label": "TransmittalNo",
+            "label": "transmittal-no",
             "name": "client-transmittal_label"
           },
           {
             "field": "main-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "main-file_label"
           },
           {
             "field": "comment-sheet-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "comment-sheet-file_label"
           },
           {
             "field": "reply-sheet-file",
-            "label": "FileName",
+            "label": "file-name",
             "name": "reply-sheet-file_label"
           }
         ],
@@ -3679,6 +3837,55 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/vdr.submission.purpose-code.options": {
+      "items": [
+        {
+          "label": {
+            "en": "IFA - Issued for Approval",
+            "fa": "IFA - صدور برای تأیید"
+          },
+          "value": "IFA"
+        },
+        {
+          "label": {
+            "en": "IFR - Issue for Review and Comments",
+            "fa": "IFR - صدور برای بازبینی و نظر"
+          },
+          "value": "IFR"
+        },
+        {
+          "label": {
+            "en": "IFI - Issue for Information",
+            "fa": "IFI - صدور برای اطلاع"
+          },
+          "value": "IFI"
+        },
+        {
+          "label": {
+            "en": "FI - Final Issue (without comments)",
+            "fa": "FI - صدور نهایی (بدون نظر)"
+          },
+          "value": "FI"
+        },
+        {
+          "label": {
+            "en": "AB (legacy)",
+            "fa": "AB (قدیمی)"
+          },
+          "value": "AB"
+        },
+        {
+          "label": {
+            "en": "AFD (legacy)",
+            "fa": "AFD (قدیمی)"
+          },
+          "value": "AFD"
+        }
+      ],
+      "key": "vdr.submission.purpose-code.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
     "/f/vdr-comment-action": {
       "fieldOrder": [
         "vdrItemId",
@@ -3698,45 +3905,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "actionStatus",
-          "options": [
-            {
-              "label": {
-                "en": "OpenComment",
-                "fa": "OpenComment"
-              },
-              "value": "OpenComment"
-            },
-            {
-              "label": {
-                "en": "VendorResponsePending",
-                "fa": "VendorResponsePending"
-              },
-              "value": "VendorResponsePending"
-            },
-            {
-              "label": {
-                "en": "Verified",
-                "fa": "Verified"
-              },
-              "value": "Verified"
-            },
-            {
-              "label": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "value": "Closed"
-            },
-            {
-              "label": {
-                "en": "NoActionRequired",
-                "fa": "NoActionRequired"
-              },
-              "value": "NoActionRequired"
-            }
-          ],
+          "optionsFrom": "vdr.comment.action-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3761,7 +3931,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3786,7 +3955,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3827,45 +3995,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "actionStatus",
-          "options": [
-            {
-              "label": {
-                "en": "OpenComment",
-                "fa": "OpenComment"
-              },
-              "value": "OpenComment"
-            },
-            {
-              "label": {
-                "en": "VendorResponsePending",
-                "fa": "VendorResponsePending"
-              },
-              "value": "VendorResponsePending"
-            },
-            {
-              "label": {
-                "en": "Verified",
-                "fa": "Verified"
-              },
-              "value": "Verified"
-            },
-            {
-              "label": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "value": "Closed"
-            },
-            {
-              "label": {
-                "en": "NoActionRequired",
-                "fa": "NoActionRequired"
-              },
-              "value": "NoActionRequired"
-            }
-          ],
+          "optionsFrom": "vdr.comment.action-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3890,7 +4021,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3915,7 +4045,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3969,7 +4098,6 @@
           "multiple": false,
           "name": "attachment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3994,66 +4122,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "Technical"
-            },
-            {
-              "label": {
-                "en": "Safety",
-                "fa": "ایمنی"
-              },
-              "value": "Safety"
-            },
-            {
-              "label": {
-                "en": "Constructability",
-                "fa": "قابلیت ساخت"
-              },
-              "value": "Constructability"
-            },
-            {
-              "label": {
-                "en": "Documentation",
-                "fa": "مستندات"
-              },
-              "value": "Documentation"
-            },
-            {
-              "label": {
-                "en": "Specification",
-                "fa": "مشخصات"
-              },
-              "value": "Specification"
-            },
-            {
-              "label": {
-                "en": "Calculation",
-                "fa": "محاسبات"
-              },
-              "value": "Calculation"
-            },
-            {
-              "label": {
-                "en": "Typographical",
-                "fa": "تایپی"
-              },
-              "value": "Typographical"
-            },
-            {
-              "label": {
-                "en": "Clarification",
-                "fa": "شفاف‌سازی"
-              },
-              "value": "Clarification"
-            }
-          ],
+          "optionsFrom": "vdr.comment.comment-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4078,7 +4148,6 @@
           "multiple": false,
           "name": "commentText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4104,7 +4173,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4129,7 +4197,6 @@
           "multiple": false,
           "name": "pageNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4154,7 +4221,6 @@
           "multiple": false,
           "name": "pinX",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4179,7 +4245,6 @@
           "multiple": false,
           "name": "pinY",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4204,7 +4269,6 @@
           "multiple": false,
           "name": "raisedByName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4229,7 +4293,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4254,7 +4317,6 @@
           "multiple": false,
           "name": "requiredAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4278,38 +4340,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "severity",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "متوسط"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "بحرانی"
-              },
-              "value": "Critical"
-            }
-          ],
+          "optionsFrom": "vdr.comment.comment-severity.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4334,7 +4366,6 @@
           "multiple": false,
           "name": "sheet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4359,7 +4390,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4388,7 +4418,6 @@
           },
           "optionsFrom": "vdr-submission-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4413,7 +4442,6 @@
           "multiple": false,
           "name": "zone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4467,7 +4495,6 @@
           "multiple": false,
           "name": "attachment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4492,66 +4519,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "category",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "Technical"
-            },
-            {
-              "label": {
-                "en": "Safety",
-                "fa": "ایمنی"
-              },
-              "value": "Safety"
-            },
-            {
-              "label": {
-                "en": "Constructability",
-                "fa": "قابلیت ساخت"
-              },
-              "value": "Constructability"
-            },
-            {
-              "label": {
-                "en": "Documentation",
-                "fa": "مستندات"
-              },
-              "value": "Documentation"
-            },
-            {
-              "label": {
-                "en": "Specification",
-                "fa": "مشخصات"
-              },
-              "value": "Specification"
-            },
-            {
-              "label": {
-                "en": "Calculation",
-                "fa": "محاسبات"
-              },
-              "value": "Calculation"
-            },
-            {
-              "label": {
-                "en": "Typographical",
-                "fa": "تایپی"
-              },
-              "value": "Typographical"
-            },
-            {
-              "label": {
-                "en": "Clarification",
-                "fa": "شفاف‌سازی"
-              },
-              "value": "Clarification"
-            }
-          ],
+          "optionsFrom": "vdr.comment.comment-category.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4576,7 +4545,6 @@
           "multiple": false,
           "name": "commentText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4602,7 +4570,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4627,7 +4594,6 @@
           "multiple": false,
           "name": "pageNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4652,7 +4618,6 @@
           "multiple": false,
           "name": "pinX",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4677,7 +4642,6 @@
           "multiple": false,
           "name": "pinY",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4702,7 +4666,6 @@
           "multiple": false,
           "name": "raisedByName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4727,7 +4690,6 @@
           "multiple": false,
           "name": "reference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4752,7 +4714,6 @@
           "multiple": false,
           "name": "requiredAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4776,38 +4737,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "severity",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "کم"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "متوسط"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "زیاد"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "بحرانی"
-              },
-              "value": "Critical"
-            }
-          ],
+          "optionsFrom": "vdr.comment.comment-severity.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4832,7 +4763,6 @@
           "multiple": false,
           "name": "sheet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4857,7 +4787,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4886,7 +4815,6 @@
           },
           "optionsFrom": "vdr-submission-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4911,7 +4839,6 @@
           "multiple": false,
           "name": "zone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4954,7 +4881,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4979,7 +4905,6 @@
           "multiple": false,
           "name": "replyAttachment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5005,7 +4930,6 @@
           "multiple": false,
           "name": "responseText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5031,7 +4955,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5074,7 +4997,6 @@
           "multiple": false,
           "name": "commentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5099,7 +5021,6 @@
           "multiple": false,
           "name": "replyAttachment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5125,7 +5046,6 @@
           "multiple": false,
           "name": "responseText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5151,7 +5071,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5193,7 +5112,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5218,7 +5136,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5243,7 +5160,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5285,7 +5201,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5310,7 +5225,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5335,7 +5249,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5388,7 +5301,6 @@
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "ME / EL / IN / PI / PM / HV / HS",
             "fa": "ME / EL / IN / PI / PM / HV / HS"
@@ -5419,7 +5331,6 @@
           "multiple": false,
           "name": "documentClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5444,7 +5355,6 @@
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5470,7 +5380,6 @@
           "multiple": false,
           "name": "documentNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5496,7 +5405,6 @@
           "multiple": false,
           "name": "documentTypeCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "DWG / DSH / PRC ...",
             "fa": "DWG / DSH / PRC ..."
@@ -5526,7 +5434,6 @@
           "name": "equipmentId",
           "optionsFrom": "mdb-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5555,7 +5462,6 @@
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. 0611",
             "fa": "مثلاً 0611"
@@ -5584,7 +5490,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5609,7 +5514,6 @@
           "multiple": false,
           "name": "plannedFirstIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5635,7 +5539,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5660,10 +5563,9 @@
           "multiple": false,
           "name": "responsiblePartyCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
-            "en": "PJPC-Eng / QC / Procurement ...",
-            "fa": "PJPC-Eng / QC / Procurement ..."
+            "en": "Engineering / QC / Procurement ...",
+            "fa": "مهندسی / کنترل کیفیت / تدارکات ..."
           },
           "readOnly": false,
           "reload": false,
@@ -5689,7 +5591,6 @@
           "multiple": false,
           "name": "sequenceNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5718,7 +5619,6 @@
           "multiple": false,
           "name": "typologyCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. GS, LG, IS ...",
             "fa": "مثلاً GS، LG، IS ..."
@@ -5748,7 +5648,6 @@
           "name": "vendorId",
           "optionsFrom": "mdb-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5802,7 +5701,6 @@
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "ME / EL / IN / PI / PM / HV / HS",
             "fa": "ME / EL / IN / PI / PM / HV / HS"
@@ -5833,7 +5731,6 @@
           "multiple": false,
           "name": "documentClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5858,7 +5755,6 @@
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5884,7 +5780,6 @@
           "multiple": false,
           "name": "documentNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5910,7 +5805,6 @@
           "multiple": false,
           "name": "documentTypeCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "DWG / DSH / PRC ...",
             "fa": "DWG / DSH / PRC ..."
@@ -5940,7 +5834,6 @@
           "name": "equipmentId",
           "optionsFrom": "mdb-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5969,7 +5862,6 @@
           "multiple": false,
           "name": "materialCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. 0611",
             "fa": "مثلاً 0611"
@@ -5998,7 +5890,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6023,7 +5914,6 @@
           "multiple": false,
           "name": "plannedFirstIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6049,7 +5939,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6074,10 +5963,9 @@
           "multiple": false,
           "name": "responsiblePartyCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
-            "en": "PJPC-Eng / QC / Procurement ...",
-            "fa": "PJPC-Eng / QC / Procurement ..."
+            "en": "Engineering / QC / Procurement ...",
+            "fa": "مهندسی / کنترل کیفیت / تدارکات ..."
           },
           "readOnly": false,
           "reload": false,
@@ -6103,7 +5991,6 @@
           "multiple": false,
           "name": "sequenceNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -6132,7 +6019,6 @@
           "multiple": false,
           "name": "typologyCode",
           "ordered": false,
-          "owner": "application",
           "placeholder": {
             "en": "e.g. GS, LG, IS ...",
             "fa": "مثلاً GS، LG، IS ..."
@@ -6162,7 +6048,6 @@
           "name": "vendorId",
           "optionsFrom": "mdb-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6204,7 +6089,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6229,7 +6113,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6270,7 +6153,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6295,7 +6177,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6335,7 +6216,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6375,7 +6255,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6416,7 +6295,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6441,7 +6319,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6482,7 +6359,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6507,7 +6383,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6548,7 +6423,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6573,7 +6447,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6614,7 +6487,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6639,7 +6511,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6680,7 +6551,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6705,7 +6575,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6746,7 +6615,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6771,7 +6639,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -6811,7 +6678,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -6851,7 +6717,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -6891,7 +6756,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -6931,7 +6795,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -6973,7 +6836,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -6999,7 +6861,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7025,7 +6886,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7067,7 +6927,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -7093,7 +6952,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7119,7 +6977,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7160,7 +7017,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7186,7 +7042,6 @@
           "name": "projectId",
           "optionsFrom": "vdr-import-project-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7227,7 +7082,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7253,7 +7107,6 @@
           "name": "projectId",
           "optionsFrom": "vdr-import-project-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7296,7 +7149,6 @@
           "multiple": false,
           "name": "clientCommentDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7321,7 +7173,6 @@
           "multiple": false,
           "name": "clientCommentSheetNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7383,7 +7234,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7408,7 +7258,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7451,7 +7300,6 @@
           "multiple": false,
           "name": "clientCommentDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7476,7 +7324,6 @@
           "multiple": false,
           "name": "clientCommentSheetNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7538,7 +7385,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7563,7 +7409,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7604,7 +7449,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7629,7 +7473,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7670,7 +7513,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7695,7 +7537,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7737,7 +7578,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7762,7 +7602,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7787,7 +7626,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7829,7 +7667,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7854,7 +7691,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7879,7 +7715,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -7921,7 +7756,6 @@
           "multiple": false,
           "name": "clientTransmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7946,7 +7780,6 @@
           "multiple": false,
           "name": "replySheetNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -7971,7 +7804,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8013,7 +7845,6 @@
           "multiple": false,
           "name": "clientTransmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8038,7 +7869,6 @@
           "multiple": false,
           "name": "replySheetNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8063,7 +7893,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8106,7 +7935,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8154,7 +7982,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8183,7 +8010,6 @@
           },
           "optionsFrom": "vdr-submission-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8208,7 +8034,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8251,7 +8076,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8299,7 +8123,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8328,7 +8151,6 @@
           },
           "optionsFrom": "vdr-submission-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8353,7 +8175,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8399,14 +8220,13 @@
           "name": "disciplineIds",
           "optionsFrom": "vdr-disciplines-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -8424,52 +8244,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "purposeOfIssueCode",
-          "options": [
-            {
-              "label": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "value": "IFA"
-            },
-            {
-              "label": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              },
-              "value": "IFR"
-            },
-            {
-              "label": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "value": "IFI"
-            },
-            {
-              "label": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "value": "FI"
-            },
-            {
-              "label": {
-                "en": "AB (legacy)",
-                "fa": "AB (قدیمی)"
-              },
-              "value": "AB"
-            },
-            {
-              "label": {
-                "en": "AFD (legacy)",
-                "fa": "AFD (قدیمی)"
-              },
-              "value": "AFD"
-            }
-          ],
+          "optionsFrom": "vdr.submission.purpose-code.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8494,7 +8270,6 @@
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8519,7 +8294,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8544,7 +8318,6 @@
           "multiple": false,
           "name": "vendorActualIssuedDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8569,7 +8342,6 @@
           "multiple": false,
           "name": "vendorTransmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8615,14 +8387,13 @@
           "name": "disciplineIds",
           "optionsFrom": "vdr-disciplines-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
           "reveal": false,
           "rowFilter": false,
           "rowToggles": false,
-          "searchable": false,
+          "searchable": true,
           "searched": false,
           "secret": false,
           "slugFrozen": false,
@@ -8640,52 +8411,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "purposeOfIssueCode",
-          "options": [
-            {
-              "label": {
-                "en": "IFA - Issued for Approval",
-                "fa": "IFA - صدور برای تأیید"
-              },
-              "value": "IFA"
-            },
-            {
-              "label": {
-                "en": "IFR - Issue for Review and Comments",
-                "fa": "IFR - صدور برای بازبینی و نظر"
-              },
-              "value": "IFR"
-            },
-            {
-              "label": {
-                "en": "IFI - Issue for Information",
-                "fa": "IFI - صدور برای اطلاع"
-              },
-              "value": "IFI"
-            },
-            {
-              "label": {
-                "en": "FI - Final Issue (without comments)",
-                "fa": "FI - صدور نهایی (بدون نظر)"
-              },
-              "value": "FI"
-            },
-            {
-              "label": {
-                "en": "AB (legacy)",
-                "fa": "AB (قدیمی)"
-              },
-              "value": "AB"
-            },
-            {
-              "label": {
-                "en": "AFD (legacy)",
-                "fa": "AFD (قدیمی)"
-              },
-              "value": "AFD"
-            }
-          ],
+          "optionsFrom": "vdr.submission.purpose-code.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8710,7 +8437,6 @@
           "multiple": false,
           "name": "revisionNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8735,7 +8461,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8760,7 +8485,6 @@
           "multiple": false,
           "name": "vendorActualIssuedDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8785,7 +8509,6 @@
           "multiple": false,
           "name": "vendorTransmittalNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8831,7 +8554,6 @@
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8857,7 +8579,6 @@
           "multiple": false,
           "name": "documentClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8882,7 +8603,6 @@
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8908,7 +8628,6 @@
           "multiple": false,
           "name": "equipmentTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8933,7 +8652,6 @@
           "multiple": false,
           "name": "plannedFirstIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -8958,7 +8676,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -8983,7 +8700,6 @@
           "multiple": false,
           "name": "vendorFormatDocumentNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9030,7 +8746,6 @@
           "multiple": false,
           "name": "disciplineCodeRaw",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9056,7 +8771,6 @@
           "multiple": false,
           "name": "documentClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9081,7 +8795,6 @@
           "multiple": false,
           "name": "documentDescription",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9107,7 +8820,6 @@
           "multiple": false,
           "name": "equipmentTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9132,7 +8844,6 @@
           "multiple": false,
           "name": "plannedFirstIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9157,7 +8868,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9182,7 +8892,6 @@
           "multiple": false,
           "name": "vendorFormatDocumentNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -9229,7 +8938,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9254,7 +8962,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9279,7 +8986,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9325,7 +9031,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9350,7 +9055,6 @@
           "multiple": false,
           "name": "submissionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9375,7 +9079,6 @@
           "multiple": false,
           "name": "vdrItemId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -9429,6 +9132,148 @@
       "found": false,
       "kind": "form"
     },
+    "/f/vdr.settings": {
+      "fieldOrder": [
+        "comment-working-days",
+        "return-working-days"
+      ],
+      "fields": {
+        "comment-working-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Contractor comment due after (working days)",
+            "fa": "مهلت نظر پیمانکار (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "comment-working-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "return-working-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "15",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Return to vendor due after (working days)",
+            "fa": "مهلت بازگشت به فروشنده (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "return-working-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vdr.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "vdr.settings.write",
+      "submits": "/a/vdr.settings.save",
+      "title": {
+        "en": "New Vendor document settings",
+        "fa": "ثبت تنظیمات مدارک فروشندگان"
+      }
+    },
+    "/f/vdr.settings/{id}": {
+      "fieldOrder": [
+        "comment-working-days",
+        "return-working-days"
+      ],
+      "fields": {
+        "comment-working-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "10",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Contractor comment due after (working days)",
+            "fa": "مهلت نظر پیمانکار (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "comment-working-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "return-working-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "15",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Return to vendor due after (working days)",
+            "fa": "مهلت بازگشت به فروشنده (روز کاری)"
+          },
+          "labelHidden": false,
+          "max": 366,
+          "min": 1,
+          "multiple": false,
+          "name": "return-working-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "vdr.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "vdr.settings.write",
+      "submits": "/a/vdr.settings.save",
+      "title": {
+        "en": "Edit Vendor document settings",
+        "fa": "ویرایش تنظیمات مدارک فروشندگان"
+      }
+    },
     "/f/vdr.submission": {
       "found": false,
       "kind": "form"
@@ -9445,6 +9290,7 @@
         "nav",
         "vdr-filters",
         "vdr-counts",
+        "vdr-counts.table",
         "vdr-vendor-risk",
         "actions",
         "list",
@@ -9476,6 +9322,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "View",
@@ -9591,7 +9438,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "projectName"
+                "en": "Project",
+                "fa": "پروژه"
               },
               "hidden": false,
               "hideZero": false,
@@ -9658,7 +9506,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "vendorName"
+                "en": "Vendor",
+                "fa": "فروشنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -9696,6 +9545,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "View",
@@ -9811,7 +9661,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "projectName"
+                "en": "Project",
+                "fa": "پروژه"
               },
               "hidden": false,
               "hideZero": false,
@@ -9878,7 +9729,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "*": "vendorName"
+                "en": "Vendor",
+                "fa": "فروشنده"
               },
               "hidden": false,
               "hideZero": false,
@@ -9917,6 +9769,9 @@
           }
         },
         "vdr-counts": {
+          "component": "def:vdr-dashboard"
+        },
+        "vdr-counts.table": {
           "columnOrder": [
             "total",
             "overdue",
@@ -10032,43 +9887,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Planned",
-                    "fa": "برنامه‌ریزی‌شده"
-                  },
-                  "value": "Planned"
-                },
-                {
-                  "label": {
-                    "en": "Submitted",
-                    "fa": "ارسال‌شده"
-                  },
-                  "value": "Submitted"
-                },
-                {
-                  "label": {
-                    "en": "Under Review",
-                    "fa": "در حال بازبینی"
-                  },
-                  "value": "UnderReview"
-                },
-                {
-                  "label": {
-                    "en": "Pending Resubmission",
-                    "fa": "در انتظار ارسال مجدد"
-                  },
-                  "value": "PendingResubmission"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "value": "Closed"
-                }
-              ],
               "value": "{{params.status}}"
             },
             "vendorId": {
@@ -10114,31 +9932,38 @@
         "back",
         "stepper",
         "actions",
+        "actions.table",
         "head",
         "h-review",
         "review",
         "review.grid",
         "h-history",
+        "workflow-timeline",
         "history",
         "history.grid",
         "h-sub",
         "submissions",
-        "submissions.grid",
+        "submissions.table",
+        "submissions.table.grid",
         "h-files",
         "files",
-        "files.grid",
-        "h-viewer",
+        "files.table",
+        "files.table.grid",
         "viewer",
-        "viewer.file",
         "h-comments",
         "comments",
-        "comments.grid",
+        "comments.table",
+        "comments.table.grid",
         "h-letters",
         "letters",
-        "letters.grid"
+        "letters.table",
+        "letters.table.grid"
       ],
       "parts": {
         "actions": {
+          "component": "def:vdr-head"
+        },
+        "actions.table": {
           "columnOrder": [
             "stage",
             "_actions"
@@ -10147,6 +9972,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-play-circle",
+                  "inDialog": false,
                   "key": "start",
                   "label": {
                     "en": "Start",
@@ -10159,6 +9986,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-check-circle",
+                  "inDialog": false,
                   "key": "approve",
                   "label": {
                     "en": "Approve",
@@ -10171,6 +10000,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-chat-left-text",
+                  "inDialog": false,
                   "key": "comment",
                   "label": {
                     "en": "Comment",
@@ -10183,6 +10014,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-x-circle",
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -10195,6 +10028,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-clipboard-check",
+                  "inDialog": false,
                   "key": "final",
                   "label": {
                     "en": "Final",
@@ -10207,6 +10042,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-reply",
+                  "inDialog": false,
                   "key": "return",
                   "label": {
                     "en": "Return",
@@ -10219,6 +10056,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-pencil",
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -10231,6 +10070,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-hash",
+                  "inDialog": false,
                   "key": "number-official",
                   "label": {
                     "en": "Official number",
@@ -10243,6 +10084,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-upc",
+                  "inDialog": false,
                   "key": "number-vendor",
                   "label": {
                     "en": "Vendor-format number",
@@ -10255,6 +10098,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-pause-circle",
+                  "inDialog": false,
                   "key": "hold",
                   "label": {
                     "en": "Hold",
@@ -10267,6 +10112,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-play-fill",
+                  "inDialog": false,
                   "key": "release",
                   "label": {
                     "en": "Release",
@@ -10279,6 +10126,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-archive",
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -10291,6 +10140,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-chat-square-plus",
+                  "inDialog": false,
                   "key": "add-comment",
                   "label": {
                     "en": "Add a comment",
@@ -10303,6 +10154,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-upload",
+                  "inDialog": false,
                   "key": "upload-file",
                   "label": {
                     "en": "Upload a file",
@@ -10315,6 +10168,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-gear",
+                  "inDialog": false,
                   "key": "equipment",
                   "label": {
                     "en": "Equipment",
@@ -10327,6 +10182,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-building",
+                  "inDialog": false,
                   "key": "vendor",
                   "label": {
                     "en": "Vendor",
@@ -10398,6 +10255,9 @@
           }
         },
         "comments": {
+          "component": "def:vdr-comments"
+        },
+        "comments.table": {
           "columnOrder": [
             "no",
             "revision",
@@ -10416,6 +10276,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-sliders",
+                  "inDialog": false,
                   "key": "status",
                   "label": {
                     "en": "Status",
@@ -10427,6 +10289,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-reply",
+                  "inDialog": false,
                   "key": "reply",
                   "label": {
                     "en": "Reply",
@@ -10439,6 +10303,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-paperclip",
+                  "inDialog": false,
                   "key": "attachment",
                   "label": {
                     "en": "Attachment",
@@ -10451,6 +10317,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-arrow-down",
+                  "inDialog": false,
                   "key": "reply-attachment",
                   "label": {
                     "en": "Reply attachment",
@@ -10476,7 +10344,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 320
+              "width": 150
             },
             "category": {
               "actions": [],
@@ -10671,7 +10539,7 @@
             "url": "/d/vdr-comments?f.id={{params.id|url}}"
           }
         },
-        "comments.grid": {
+        "comments.table.grid": {
           "columnOrder": [
             "no",
             "revision",
@@ -10690,6 +10558,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-sliders",
+                  "inDialog": false,
                   "key": "status",
                   "label": {
                     "en": "Status",
@@ -10701,6 +10571,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-reply",
+                  "inDialog": false,
                   "key": "reply",
                   "label": {
                     "en": "Reply",
@@ -10713,6 +10585,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-paperclip",
+                  "inDialog": false,
                   "key": "attachment",
                   "label": {
                     "en": "Attachment",
@@ -10725,6 +10599,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-arrow-down",
+                  "inDialog": false,
                   "key": "reply-attachment",
                   "label": {
                     "en": "Reply attachment",
@@ -10750,7 +10626,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 320
+              "width": 150
             },
             "category": {
               "actions": [],
@@ -10946,6 +10822,9 @@
           }
         },
         "files": {
+          "component": "def:vdr-files"
+        },
+        "files.table": {
           "columnOrder": [
             "fileName",
             "revision",
@@ -10956,6 +10835,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-eye",
+                  "inDialog": true,
                   "key": "preview",
                   "label": {
                     "en": "Preview",
@@ -10968,6 +10849,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-download",
+                  "inDialog": false,
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -10992,7 +10875,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 220
+              "width": 110
             },
             "fileName": {
               "actions": [],
@@ -11051,7 +10934,7 @@
             "url": "/d/vdr-files?f.id={{params.id|url}}"
           }
         },
-        "files.grid": {
+        "files.table.grid": {
           "columnOrder": [
             "fileName",
             "revision",
@@ -11062,6 +10945,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-eye",
+                  "inDialog": true,
                   "key": "preview",
                   "label": {
                     "en": "Preview",
@@ -11074,6 +10959,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-download",
+                  "inDialog": false,
                   "key": "download",
                   "label": {
                     "en": "Download",
@@ -11098,7 +10985,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 220
+              "width": 110
             },
             "fileName": {
               "actions": [],
@@ -11173,9 +11060,6 @@
           "component": "content-blocks"
         },
         "h-sub": {
-          "component": "content-blocks"
-        },
-        "h-viewer": {
           "component": "content-blocks"
         },
         "head": {
@@ -11469,18 +11353,22 @@
           }
         },
         "letters": {
+          "component": "def:vdr-letters"
+        },
+        "letters.table": {
           "columnOrder": [
-            "letter-type",
+            "typeText",
             "letter-number",
             "subject",
             "letter-date",
-            "status",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -11488,7 +11376,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Letter/Details/{id}",
+                  "url": "/p/letter-details?id={id}",
                   "values": {}
                 }
               ],
@@ -11541,24 +11429,7 @@
               "type": "text",
               "width": 150
             },
-            "letter-type": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "letter-type",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11568,7 +11439,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11591,6 +11462,23 @@
               "sortable": true,
               "type": "text",
               "width": 320
+            },
+            "typeText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "typeText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
             }
           },
           "component": "def:related-table",
@@ -11598,19 +11486,20 @@
             "url": "/d/vdr-letters?f.id={{params.id|url}}"
           }
         },
-        "letters.grid": {
+        "letters.table.grid": {
           "columnOrder": [
-            "letter-type",
+            "typeText",
             "letter-number",
             "subject",
             "letter-date",
-            "status",
+            "statusText",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -11618,7 +11507,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Letter/Details/{id}",
+                  "url": "/p/letter-details?id={id}",
                   "values": {}
                 }
               ],
@@ -11671,24 +11560,7 @@
               "type": "text",
               "width": 150
             },
-            "letter-type": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Type",
-                "fa": "نوع"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "letter-type",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 100
-            },
-            "status": {
+            "statusText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -11698,7 +11570,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "status",
+              "key": "statusText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -11721,6 +11593,23 @@
               "sortable": true,
               "type": "text",
               "width": 320
+            },
+            "typeText": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Type",
+                "fa": "نوع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "typeText",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 100
             }
           },
           "component": "data-grid",
@@ -11900,6 +11789,9 @@
           }
         },
         "submissions": {
+          "component": "def:vdr-submissions"
+        },
+        "submissions.table": {
           "columnOrder": [
             "revision",
             "vendorTransmittal",
@@ -11918,6 +11810,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-cloud-upload",
+                  "inDialog": false,
                   "key": "upload-ftp",
                   "label": {
                     "en": "Upload to FTP",
@@ -11930,6 +11824,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-arrow-up",
+                  "inDialog": false,
                   "key": "comment-sheet",
                   "label": {
                     "en": "Comment sheet",
@@ -11942,6 +11838,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-reply-all",
+                  "inDialog": false,
                   "key": "reply-sheet",
                   "label": {
                     "en": "Reply sheet",
@@ -11954,6 +11852,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-text",
+                  "inDialog": false,
                   "key": "comment-sheet-file",
                   "label": {
                     "en": "Comment sheet file",
@@ -11966,6 +11866,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-check",
+                  "inDialog": false,
                   "key": "reply-sheet-file",
                   "label": {
                     "en": "Reply sheet file",
@@ -11991,7 +11893,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 420
+              "width": 160
             },
             "category": {
               "actions": [],
@@ -12187,7 +12089,7 @@
             "url": "/d/vdr-submissions?f.id={{params.id|url}}"
           }
         },
-        "submissions.grid": {
+        "submissions.table.grid": {
           "columnOrder": [
             "revision",
             "vendorTransmittal",
@@ -12206,6 +12108,8 @@
             "_actions": {
               "actions": [
                 {
+                  "icon": "bi-cloud-upload",
+                  "inDialog": false,
                   "key": "upload-ftp",
                   "label": {
                     "en": "Upload to FTP",
@@ -12218,6 +12122,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-arrow-up",
+                  "inDialog": false,
                   "key": "comment-sheet",
                   "label": {
                     "en": "Comment sheet",
@@ -12230,6 +12136,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-reply-all",
+                  "inDialog": false,
                   "key": "reply-sheet",
                   "label": {
                     "en": "Reply sheet",
@@ -12242,6 +12150,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-text",
+                  "inDialog": false,
                   "key": "comment-sheet-file",
                   "label": {
                     "en": "Comment sheet file",
@@ -12254,6 +12164,8 @@
                   "values": {}
                 },
                 {
+                  "icon": "bi-file-earmark-check",
+                  "inDialog": false,
                   "key": "reply-sheet-file",
                   "label": {
                     "en": "Reply sheet file",
@@ -12279,7 +12191,7 @@
               "showAvatar": false,
               "sortable": false,
               "type": "actions",
-              "width": 420
+              "width": 160
             },
             "category": {
               "actions": [],
@@ -12476,19 +12388,14 @@
           }
         },
         "viewer": {
-          "component": "def:entity-file-preview",
-          "links": {
-            "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
-            "saveUrl": "/a/vdr-comment-pin",
-            "url": "/d/vdr-preview?f.id={{params.id|url}}"
-          }
-        },
-        "viewer.file": {
           "component": "file-preview",
           "links": {
             "annotationsUrl": "/d/vdr-pins?f.id={{params.id|url}}",
             "saveUrl": "/a/vdr-comment-pin"
           }
+        },
+        "workflow-timeline": {
+          "component": "workflow-history"
         }
       },
       "permission": "VDR.View",
@@ -12497,7 +12404,8 @@
         "Instance \"head\": the record cannot be read here.": true,
         "Instance \"hero\": the record cannot be read here.": true,
         "Instance \"stepper\": the steps cannot be read here.": true,
-        "Instance \"viewer.file\": the record cannot be read here.": true
+        "Instance \"viewer\": the record cannot be read here.": true,
+        "Instance \"workflow-timeline\": the workflow history cannot be read here.": true
       },
       "route": "vdr-details",
       "title": {
@@ -12531,6 +12439,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "review",
                   "label": {
                     "en": "Review",
@@ -12757,6 +12666,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -13482,6 +13392,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -13765,6 +13676,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -14082,6 +13994,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15244,6 +15157,210 @@
         "fa": "مدرک فروشنده"
       }
     },
+    "/p/vdr.settings": {
+      "key": "vdr.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "comment-working-days",
+            "return-working-days",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "vdr.settings.read",
+                  "tone": "secondary",
+                  "url": "/vdr/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "vdr.settings.write",
+                  "tone": "secondary",
+                  "url": "/vdr/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Vendor document settings row?",
+                    "fa": "این ردیف «تنظیمات مدارک فروشندگان» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "vdr.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/vdr.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "comment-working-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Contractor comment due after (working days)",
+                "fa": "مهلت نظر پیمانکار (روز کاری)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "comment-working-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "return-working-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Return to vendor due after (working days)",
+                "fa": "مهلت بازگشت به فروشنده (روز کاری)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "return-working-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/vdr/settings/export",
+            "url": "/d/vdr.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/vdr/settings/new"
+          },
+          "permission": "vdr.settings.write"
+        }
+      },
+      "permission": "vdr.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Vendor document settings",
+        "fa": "تنظیمات مدارک فروشندگان"
+      }
+    },
+    "/p/vdr.settings._detail": {
+      "key": "vdr.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/vdr/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/vdr/settings/{{params.id|url}}/edit"
+          },
+          "permission": "vdr.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "comment-working-days",
+            "return-working-days"
+          ],
+          "fields": {
+            "comment-working-days": {
+              "key": "comment-working-days",
+              "label": {
+                "en": "Contractor comment due after (working days)",
+                "fa": "مهلت نظر پیمانکار (روز کاری)"
+              },
+              "type": "number"
+            },
+            "return-working-days": {
+              "key": "return-working-days",
+              "label": {
+                "en": "Return to vendor due after (working days)",
+                "fa": "مهلت بازگشت به فروشنده (روز کاری)"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "vdr.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Vendor document settings",
+        "fa": "تنظیمات مدارک فروشندگان"
+      }
+    },
     "/p/vdr.submission": {
       "key": "vdr.submission",
       "kind": "page",
@@ -15277,6 +15394,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -15858,6 +15976,22 @@
       "kind": "slug",
       "target": "/f/vdr.item/{id}"
     },
+    "/vdr/settings": {
+      "kind": "slug",
+      "target": "/p/vdr.settings"
+    },
+    "/vdr/settings/new": {
+      "kind": "slug",
+      "target": "/f/vdr.settings"
+    },
+    "/vdr/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/vdr.settings._detail?id={id}"
+    },
+    "/vdr/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/vdr.settings/{id}"
+    },
     "/vdr/submission": {
       "kind": "slug",
       "target": "/p/vdr.submission"
@@ -15873,6 +16007,10 @@
     "/vdr/submission/{id}/edit": {
       "kind": "slug",
       "target": "/f/vdr.submission/{id}"
+    },
+    "DELETE /api/vdr/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/vdr.settings.delete"
     },
     "GET /api/vdr/comment": {
       "kind": "api",
@@ -15906,6 +16044,18 @@
       "kind": "api",
       "runs": "/d/vdr.item"
     },
+    "GET /api/vdr/settings": {
+      "kind": "api",
+      "runs": "/d/vdr.settings"
+    },
+    "GET /api/vdr/settings/export": {
+      "kind": "api",
+      "runs": "/a/vdr.settings.export"
+    },
+    "GET /api/vdr/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/vdr.settings"
+    },
     "GET /api/vdr/submission": {
       "kind": "api",
       "runs": "/d/vdr.submission"
@@ -15913,6 +16063,14 @@
     "GET /api/vdr/submission/{id}": {
       "kind": "api",
       "runs": "/d/vdr.submission"
+    },
+    "POST /api/vdr/settings": {
+      "kind": "api",
+      "runs": "/a/vdr.settings.save"
+    },
+    "PUT /api/vdr/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/vdr.settings.save"
     },
     "redirect /VDR/Export": {
       "declared": "/a/vdr-export",
@@ -15976,6 +16134,14 @@
       "vdr-update-details",
       "vdr-upload-ftp"
     ],
+    "component": [
+      "vdr-comments",
+      "vdr-dashboard",
+      "vdr-files",
+      "vdr-head",
+      "vdr-letters",
+      "vdr-submissions"
+    ],
     "data-source": [
       "vdr-comments",
       "vdr-dashboard",
@@ -16019,13 +16185,16 @@
       "vdr-upload-ftp"
     ],
     "menu": [
-      "vdr-menu"
+      "vdr-menu",
+      "vdr.item-model-menu",
+      "vdr.settings-model-menu"
     ],
     "model": [
       "vdr.comment",
       "vdr.file",
       "vdr.hold-cycle",
       "vdr.item",
+      "vdr.settings",
       "vdr.submission"
     ],
     "module": [
@@ -16033,6 +16202,7 @@
     ],
     "page": [
       "vdr",
+      "vdr-details",
       "vdr-import"
     ],
     "permission-set": [
@@ -16185,17 +16355,43 @@
     "records": {
       "vdr.comment": {
         "fields": {
-          "action-status": {},
+          "action-status": {
+            "choices": [
+              "closed",
+              "no-action-required",
+              "open-comment",
+              "vendor-response-pending",
+              "verified"
+            ]
+          },
           "attachment": {},
           "closed-by": {},
           "closed-date": {
             "formula": "values['action-status'] == 'Closed' ? coalesce(values['closed-date'], now()) : values['closed-date']"
           },
-          "comment-category": {},
+          "comment-category": {
+            "choices": [
+              "calculation",
+              "clarification",
+              "constructability",
+              "documentation",
+              "safety",
+              "specification",
+              "technical",
+              "typographical"
+            ]
+          },
           "comment-no": {
             "numbering": "C-{seq:3}"
           },
-          "comment-severity": {},
+          "comment-severity": {
+            "choices": [
+              "critical",
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "comment-text": {},
           "due-date": {},
           "marks-revision-required": {},
@@ -16295,14 +16491,27 @@
           "actual-date": {},
           "ai-stage": {},
           "area": {},
-          "comment-status": {},
+          "comment-status": {
+            "choices": [
+              "ac",
+              "ap",
+              "co",
+              "nc",
+              "re"
+            ]
+          },
           "commercial-expeditor-name": {},
           "discipline": {},
           "discipline-code": {},
           "document-class": {},
           "document-class-raw": {},
           "document-description": {},
-          "document-kind": {},
+          "document-kind": {
+            "choices": [
+              "engineering",
+              "vendor"
+            ]
+          },
           "document-no": {},
           "document-number": {},
           "document-type": {},
@@ -16331,7 +16540,15 @@
           "typology-code": {},
           "vendor": {},
           "vendor-format-number": {},
-          "workflow-status": {},
+          "workflow-status": {
+            "choices": [
+              "closed",
+              "pending-resubmission",
+              "planned",
+              "submitted",
+              "under-review"
+            ]
+          },
           "wrap-up-status-imported": {}
         },
         "read": {},
@@ -16344,7 +16561,7 @@
         "search": {
           "fields": [
             "document-number",
-            "vendor.Name",
+            "vendor.name",
             "document-description",
             "workflow-status",
             "discipline-code"
@@ -16354,14 +16571,14 @@
           "subLabel": "document-description",
           "subLabels": [
             "document-description",
-            "vendor.Name",
+            "vendor.name",
             "workflow-status"
           ],
           "title": {
             "en": "Vendor documents (VDR)",
             "fa": "مدارک وندور (VDR)"
           },
-          "url": "/VDR/Details/{id}",
+          "url": "/p/vdr-details?id={id}",
           "weights": [
             1,
             0.8,
@@ -16372,6 +16589,47 @@
         },
         "write": {
           "delete": "vdr.item.delete"
+        }
+      },
+      "vdr.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "comment-working-days": {
+            "default": 10
+          },
+          "return-working-days": {
+            "default": 15
+          }
+        },
+        "read": {
+          "permission": "vdr.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "vdr.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "vdr.settings.write",
+          "delete": "vdr.settings.delete",
+          "edit": "vdr.settings.write"
         }
       },
       "vdr.submission": {
@@ -16386,11 +16644,28 @@
             "formula": "isEmpty(values['ftp-remote-path']) ? values['ftp-uploaded-date'] : coalesce(values['ftp-uploaded-date'], now())"
           },
           "main-file": {},
-          "purpose-code": {},
+          "purpose-code": {
+            "choices": [
+              "ab",
+              "afd",
+              "fi",
+              "ifa",
+              "ifi",
+              "ifr"
+            ]
+          },
           "reply-sheet-date": {},
           "reply-sheet-file": {},
           "reply-sheet-no": {},
-          "review-category": {},
+          "review-category": {
+            "choices": [
+              "ac",
+              "ap",
+              "co",
+              "nc",
+              "re"
+            ]
+          },
           "revision-no": {},
           "vdr-item": {},
           "vendor-issued-date": {},
@@ -16446,6 +16721,18 @@
         "fa": "مدارک سازندگان (VDR)"
       },
       "titleKey": "Vendor documents (VDR)"
+    },
+    "vdr.settings": {
+      "kind": "Link",
+      "order": 90,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Vendor document settings",
+        "fa": "تنظیمات مدارک فروشندگان"
+      },
+      "titleKey": "Vendor document settings",
+      "url": "/vdr/settings"
     }
   },
   "roles": {
@@ -16462,11 +16749,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -16565,11 +16856,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -16669,11 +16964,15 @@
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -16773,11 +17072,15 @@
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -16877,11 +17180,15 @@
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -16980,11 +17287,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17083,11 +17394,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17186,11 +17501,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17289,11 +17608,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17392,11 +17715,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17495,11 +17822,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17598,11 +17929,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17701,11 +18036,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17827,11 +18166,15 @@
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -17905,11 +18248,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -17929,23 +18274,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -17955,28 +18302,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -17984,7 +18332,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -18060,11 +18408,15 @@
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -18140,11 +18492,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -18164,23 +18518,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -18190,28 +18546,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -18219,7 +18576,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -18301,11 +18658,15 @@
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -18381,11 +18742,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -18405,23 +18768,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -18431,28 +18796,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -18460,7 +18826,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -18533,11 +18899,15 @@
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -18611,11 +18981,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -18635,23 +19007,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -18661,28 +19035,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -18690,7 +19065,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -18745,11 +19120,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -18848,11 +19227,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -18951,11 +19334,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19054,11 +19441,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19157,11 +19548,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19260,11 +19655,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19363,11 +19762,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19466,11 +19869,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19569,11 +19976,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19672,11 +20083,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19775,11 +20190,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19878,11 +20297,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -19981,11 +20404,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20084,11 +20511,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20187,11 +20618,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20290,11 +20725,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20393,11 +20832,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20496,11 +20939,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20599,11 +21046,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20702,11 +21153,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20805,11 +21260,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -20908,11 +21367,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21011,11 +21474,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21114,11 +21581,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21217,11 +21688,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21321,11 +21796,15 @@
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
         "/d/vdr-import-batches-grid": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21424,11 +21903,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21527,11 +22010,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21630,11 +22117,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21733,11 +22224,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21836,11 +22331,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -21939,11 +22438,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22042,11 +22545,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22145,11 +22652,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22248,11 +22759,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22351,11 +22866,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22454,11 +22973,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22557,11 +23080,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22660,11 +23187,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22763,11 +23294,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22866,11 +23401,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -22969,11 +23508,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23072,11 +23615,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23175,11 +23722,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23278,11 +23829,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23381,11 +23936,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23484,11 +24043,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23587,11 +24150,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23690,11 +24257,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23793,11 +24364,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23896,11 +24471,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -23999,11 +24578,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24102,11 +24685,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24205,11 +24792,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24308,11 +24899,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24411,11 +25006,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24514,11 +25113,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24617,11 +25220,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24720,11 +25327,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24823,11 +25434,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -24926,11 +25541,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -25029,11 +25648,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -25150,6 +25773,9 @@
         "/a/vdr-submit-review": true,
         "/a/vdr-update-details": true,
         "/a/vdr-upload-ftp": true,
+        "/a/vdr.settings.delete": true,
+        "/a/vdr.settings.export": true,
+        "/a/vdr.settings.save": true,
         "/d/vdr-comments": true,
         "/d/vdr-dashboard": true,
         "/d/vdr-disciplines-opts": true,
@@ -25167,6 +25793,9 @@
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
         "/d/vdr.comment": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.comment.options": true,
         "/d/vdr.file": true,
         "/d/vdr.file.options": true,
@@ -25175,8 +25804,11 @@
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
+        "/d/vdr.settings": true,
+        "/d/vdr.settings.options": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -25221,6 +25853,8 @@
         "/f/vdr-update-details/{id}": true,
         "/f/vdr-upload-ftp": true,
         "/f/vdr-upload-ftp/{id}": true,
+        "/f/vdr.settings": true,
+        "/f/vdr.settings/{id}": true,
         "/p/vdr": true,
         "/p/vdr-details": true,
         "/p/vdr-import": true,
@@ -25232,6 +25866,8 @@
         "/p/vdr.hold-cycle._detail": true,
         "/p/vdr.item": true,
         "/p/vdr.item._detail": true,
+        "/p/vdr.settings": true,
+        "/p/vdr.settings._detail": true,
         "/p/vdr.submission": true,
         "/p/vdr.submission._detail": true,
         "/vdr/comment": true,
@@ -25242,8 +25878,13 @@
         "/vdr/hold-cycle/{id}": true,
         "/vdr/item": true,
         "/vdr/item/{id}": true,
+        "/vdr/settings": true,
+        "/vdr/settings/new": true,
+        "/vdr/settings/{id}": true,
+        "/vdr/settings/{id}/edit": true,
         "/vdr/submission": true,
         "/vdr/submission/{id}": true,
+        "DELETE /api/vdr/settings/{id}": true,
         "GET /api/vdr/comment": true,
         "GET /api/vdr/comment/{id}": true,
         "GET /api/vdr/file": true,
@@ -25252,11 +25893,17 @@
         "GET /api/vdr/hold-cycle/{id}": true,
         "GET /api/vdr/item": true,
         "GET /api/vdr/item/{id}": true,
+        "GET /api/vdr/settings": true,
+        "GET /api/vdr/settings/export": true,
+        "GET /api/vdr/settings/{id}": true,
         "GET /api/vdr/submission": true,
-        "GET /api/vdr/submission/{id}": true
+        "GET /api/vdr/submission/{id}": true,
+        "POST /api/vdr/settings": true,
+        "PUT /api/vdr/settings/{id}": true
       },
       "menu": {
-        "eng.vdr": true
+        "eng.vdr": true,
+        "vdr.settings": true
       },
       "shows": {
         "/p/vdr": {
@@ -25270,11 +25917,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -25294,23 +25943,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -25320,28 +25971,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -25349,7 +26001,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -25396,6 +26048,19 @@
           "workflow": true,
           "workflow.history": true,
           "workflow.stages": true
+        },
+        "/p/vdr.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/vdr.settings._detail": {
+          "back": true,
+          "edit-at": true,
+          "record": true
         },
         "/p/vdr.submission": {
           "grid": {
@@ -25448,11 +26113,15 @@
         "/d/vdr-submissions": true,
         "/d/vdr-vendors": true,
         "/d/vdr-vendors-at-risk": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -25526,11 +26195,13 @@
           "list.new": true,
           "nav": true,
           "vdr-counts": true,
+          "vdr-counts.table": true,
           "vdr-filters": true,
           "vdr-vendor-risk": true
         },
         "/p/vdr-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "add-comment": true,
             "approve": true,
             "comment": true,
@@ -25550,23 +26221,25 @@
           },
           "back": true,
           "breadcrumb": true,
-          "comments": {
+          "comments": true,
+          "comments.table": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "comments.grid": {
+          "comments.table.grid": {
             "attachment": true,
             "reply": true,
             "reply-attachment": true,
             "status": true
           },
-          "files": {
+          "files": true,
+          "files.table": {
             "download": true,
             "preview": true
           },
-          "files.grid": {
+          "files.table.grid": {
             "download": true,
             "preview": true
           },
@@ -25576,28 +26249,29 @@
           "h-letters": true,
           "h-review": true,
           "h-sub": true,
-          "h-viewer": true,
           "head": true,
           "hero": true,
           "history": true,
           "history.grid": true,
-          "letters": {
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
           "review": true,
           "review.grid": true,
           "stepper": true,
-          "submissions": {
+          "submissions": true,
+          "submissions.table": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
             "reply-sheet-file": true,
             "upload-ftp": true
           },
-          "submissions.grid": {
+          "submissions.table.grid": {
             "comment-sheet": true,
             "comment-sheet-file": true,
             "reply-sheet": true,
@@ -25605,7 +26279,7 @@
             "upload-ftp": true
           },
           "viewer": true,
-          "viewer.file": true
+          "workflow-timeline": true
         },
         "/p/vdr-import": {
           "batches": {
@@ -25655,11 +26329,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,
@@ -25758,11 +26436,15 @@
         "/a/vdr-lead-review": true,
         "/a/vdr-reply-sheet": true,
         "/a/vdr-return-to-vendor": true,
+        "/d/vdr.comment.action-status.options": true,
+        "/d/vdr.comment.comment-category.options": true,
+        "/d/vdr.comment.comment-severity.options": true,
         "/d/vdr.item": true,
         "/d/vdr.item.options": true,
         "/d/vdr.item.workflow": true,
         "/d/vdr.submission": true,
         "/d/vdr.submission.options": true,
+        "/d/vdr.submission.purpose-code.options": true,
         "/f/vdr-comment-action": true,
         "/f/vdr-comment-action/{id}": true,
         "/f/vdr-comment-add": true,

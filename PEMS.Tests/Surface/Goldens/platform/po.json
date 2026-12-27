@@ -307,16 +307,15 @@
           },
           {
             "as": "task",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.purchase-order-approval",
               "idle": "skip",
-              "objectType": "PurchaseOrder",
-              "objectTypes": [
-                "PurchaseOrder"
-              ]
+              "recordType": "core.purchase-order"
             },
             "values": {
               "actionType": "literal:Approve",
+              "id": "field:id",
               "recordId": "field:id"
             }
           }
@@ -530,19 +529,19 @@
           },
           {
             "as": "vendor",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Vendor",
               "match": {
-                "VendorId": "vendorId"
+                "id": "vendorId"
               },
               "missing": {
                 "en": "Choose an active vendor.",
                 "fa": "یک فروشنده‌ی فعال انتخاب کنید."
               },
               "permission": "PurchaseOrder.Create",
+              "recordType": "core.vendor",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             }
           },
@@ -824,7 +823,7 @@
                     "en": "Only the approver role of this PO's authority level can decide it.",
                     "fa": "فقط نقش تأییدکننده‌ی سطح حد اختیار این سفارش می‌تواند درباره‌ی آن تصمیم بگیرد."
                   },
-                  "when": "!isEmpty(values.role) && !(!isEmpty(values.role) && !(values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role))) && !hasRole(values.role)"
+                  "when": "!isEmpty(values.role) && (values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role)) && !hasRole(values.role)"
                 }
               ],
               "values": {
@@ -853,17 +852,16 @@
           },
           {
             "as": "task",
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "supply.purchase-order-approval",
               "idle": "skip",
-              "objectType": "PurchaseOrder",
-              "objectTypes": [
-                "PurchaseOrder"
-              ]
+              "recordType": "core.purchase-order"
             },
             "values": {
               "actionType": "literal:Reject",
               "comment": "step:ask.reason",
+              "id": "field:id",
               "recordId": "field:id"
             },
             "when": "steps.c.transition == 'reject'"
@@ -872,8 +870,9 @@
             "as": "stop",
             "handler": "workflow.cancel",
             "parameters": {
-              "objectType": "PurchaseOrder",
-              "recordType": "core.purchase-order"
+              "flow": "supply.purchase-order-approval",
+              "recordType": "core.purchase-order",
+              "transition": "cancel"
             },
             "values": {
               "reason": "step:ask.reason",
@@ -917,17 +916,17 @@
           },
           {
             "as": "po",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "PurchaseOrder",
               "match": {
-                "PoId": "orderId"
+                "id": "orderId"
               },
               "missing": {
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "IRN.Approve"
+              "permission": "IRN.Approve",
+              "recordType": "core.purchase-order"
             },
             "values": {
               "orderId": "step:line.order"
@@ -959,7 +958,7 @@
             },
             "values": {
               "released": "step:line.inspection-released-at",
-              "status": "step:po.Status"
+              "status": "step:po.state.stored"
             }
           },
           {
@@ -1170,8 +1169,9 @@
             "as": "stop",
             "handler": "workflow.cancel",
             "parameters": {
-              "objectType": "PurchaseOrder",
-              "recordType": "core.purchase-order"
+              "flow": "supply.purchase-order-approval",
+              "recordType": "core.purchase-order",
+              "transition": "cancel"
             },
             "values": {
               "reason": "literal:Re-routed: the routed role is no longer a valid approver",
@@ -1235,10 +1235,8 @@
             "as": "task",
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "PurchaseOrder",
-              "project": "project-id",
-              "recordType": "core.purchase-order",
-              "workflow": "supply-purchase-order-approval"
+              "flow": "supply.purchase-order-approval",
+              "recordType": "core.purchase-order"
             },
             "values": {
               "participants": "step:rule.approver-role",
@@ -1437,10 +1435,8 @@
             "as": "task",
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "PurchaseOrder",
-              "project": "project-id",
-              "recordType": "core.purchase-order",
-              "workflow": "supply-purchase-order-approval"
+              "flow": "supply.purchase-order-approval",
+              "recordType": "core.purchase-order"
             },
             "values": {
               "participants": "step:rule.approver-role",
@@ -1535,19 +1531,19 @@
           },
           {
             "as": "store",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Warehouse",
               "match": {
-                "WarehouseId": "warehouseId"
+                "id": "warehouseId"
               },
               "missing": {
                 "en": "The selected warehouse was not found or is inactive.",
                 "fa": "انبار انتخاب‌شده پیدا نشد یا غیرفعال است."
               },
               "permission": "PurchaseOrder.Edit",
+              "recordType": "warehouse.warehouse",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "when": "!isEmpty(values.warehouseId)"
@@ -1657,13 +1653,11 @@
       "key": "po-projects",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "ProjectName",
-        "value": "ProjectId"
+        "label": "project-name",
+        "recordType": "core.project"
       },
       "permission": "PurchaseOrder.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1764,13 +1758,11 @@
       "key": "po-vendors",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Vendor",
-        "label": "Name",
-        "value": "VendorId"
+        "label": "name",
+        "recordType": "core.vendor"
       },
       "permission": "PurchaseOrder.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1793,7 +1785,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1819,7 +1810,6 @@
           "name": "mrId",
           "optionsFrom": "po-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1860,7 +1850,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1886,7 +1875,6 @@
           "name": "mrId",
           "optionsFrom": "po-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1926,7 +1914,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1966,7 +1953,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2019,7 +2005,6 @@
           "name": "approverRole",
           "optionsFrom": "po-authority-approver-role-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2051,7 +2036,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2077,7 +2061,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2102,7 +2085,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2134,7 +2116,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2160,7 +2141,6 @@
           "multiple": false,
           "name": "maxAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2192,7 +2172,6 @@
           "multiple": false,
           "name": "minAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2245,7 +2224,6 @@
           "name": "approverRole",
           "optionsFrom": "po-authority-approver-role-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2277,7 +2255,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2303,7 +2280,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2328,7 +2304,6 @@
           "multiple": false,
           "name": "isActive",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2360,7 +2335,6 @@
           "multiple": false,
           "name": "level",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2386,7 +2360,6 @@
           "multiple": false,
           "name": "maxAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2418,7 +2391,6 @@
           "multiple": false,
           "name": "minAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2464,7 +2436,6 @@
           "name": "contractId",
           "optionsFrom": "po-contracts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2490,7 +2461,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2517,7 +2487,6 @@
           "multiple": false,
           "name": "poNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2543,7 +2512,6 @@
           "name": "projectId",
           "optionsFrom": "po-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2568,7 +2536,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2594,7 +2561,6 @@
           "name": "vendorId",
           "optionsFrom": "po-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2638,7 +2604,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2664,7 +2629,6 @@
           "name": "mrId",
           "optionsFrom": "po-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2690,7 +2654,6 @@
           "multiple": false,
           "name": "poNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2716,7 +2679,6 @@
           "name": "vendorId",
           "optionsFrom": "po-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2760,7 +2722,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2786,7 +2747,6 @@
           "name": "mrId",
           "optionsFrom": "po-requisitions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2812,7 +2772,6 @@
           "multiple": false,
           "name": "poNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2838,7 +2797,6 @@
           "name": "vendorId",
           "optionsFrom": "po-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2884,7 +2842,6 @@
           "name": "contractId",
           "optionsFrom": "po-contracts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2910,7 +2867,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2937,7 +2893,6 @@
           "multiple": false,
           "name": "poNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2963,7 +2918,6 @@
           "name": "projectId",
           "optionsFrom": "po-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2988,7 +2942,6 @@
           "multiple": false,
           "name": "value",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3014,7 +2967,6 @@
           "name": "vendorId",
           "optionsFrom": "po-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3054,7 +3006,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3094,7 +3045,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3135,7 +3085,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3161,7 +3110,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3202,7 +3150,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3228,7 +3175,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3270,7 +3216,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3295,7 +3240,6 @@
           "multiple": false,
           "name": "inspectionTestPlanId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3320,7 +3264,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3362,7 +3305,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3387,7 +3329,6 @@
           "multiple": false,
           "name": "inspectionTestPlanId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3412,7 +3353,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3453,7 +3393,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3478,7 +3417,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3519,7 +3457,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3544,7 +3481,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3584,7 +3520,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3624,7 +3559,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3664,7 +3598,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3704,7 +3637,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3752,7 +3684,6 @@
           "multiple": false,
           "name": "commodityGroupId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3778,7 +3709,6 @@
           "multiple": false,
           "name": "freeTextReason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3803,7 +3733,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3828,7 +3757,6 @@
           "multiple": false,
           "name": "isStockLine",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3853,7 +3781,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3878,7 +3805,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3903,7 +3829,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3928,7 +3853,6 @@
           "multiple": false,
           "name": "unitPrice",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3953,7 +3877,6 @@
           "multiple": false,
           "name": "warehouseId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4001,7 +3924,6 @@
           "multiple": false,
           "name": "commodityGroupId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4027,7 +3949,6 @@
           "multiple": false,
           "name": "freeTextReason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4052,7 +3973,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4077,7 +3997,6 @@
           "multiple": false,
           "name": "isStockLine",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4102,7 +4021,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4127,7 +4045,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4152,7 +4069,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4177,7 +4093,6 @@
           "multiple": false,
           "name": "unitPrice",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4202,7 +4117,6 @@
           "multiple": false,
           "name": "warehouseId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4248,6 +4162,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4263,6 +4178,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",

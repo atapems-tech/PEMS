@@ -56,12 +56,15 @@
       "parameters": {
         "defaults": {
           "decision": "Exclude",
-          "replaceExisting": false
+          "replace-existing": false
         },
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row excluded from commit.",
@@ -80,7 +83,10 @@
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "success": {
         "en": "Row included for commit.",
@@ -95,12 +101,15 @@
       "parameters": {
         "defaults": {
           "decision": "Include",
-          "replaceExisting": true
+          "replace-existing": true
         },
         "map": {
           "decision": "decision"
         },
-        "recordType": "staged-import-row"
+        "recordType": "core.staged-import-row",
+        "required": [
+          "decision"
+        ]
       },
       "permission": "EquipmentFunctionalLocationAssignment.Approve",
       "success": {
@@ -243,32 +252,48 @@
       "key": "efla-batches",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "committedAt": "committed-at",
+          "committedBy": "committed-by",
+          "committedRows": "committed-rows",
+          "conflictRows": "conflict-rows",
+          "createdAtUtc": "created-at",
+          "createdBy": "created-by",
+          "createdRows": "created-rows",
+          "duplicateRows": "duplicate-rows",
+          "fileName": "file-name",
+          "invalidRows": "invalid-rows",
+          "mappingVersion": "mapping-version",
+          "totalRows": "total-rows",
+          "unresolvedRows": "unresolved-rows",
+          "validRows": "valid-rows"
+        },
         "fields": [
-          "mappingVersion",
-          "fileName",
+          "mapping-version",
+          "file-name",
           "status",
-          "totalRows",
-          "validRows",
-          "invalidRows",
-          "duplicateRows",
-          "conflictRows",
-          "unresolvedRows",
-          "committedRows",
-          "createdRows",
-          "committedBy",
-          "committedAt",
-          "createdBy",
-          "createdAtUtc"
+          "total-rows",
+          "valid-rows",
+          "invalid-rows",
+          "duplicate-rows",
+          "conflict-rows",
+          "unresolved-rows",
+          "committed-rows",
+          "created-rows",
+          "committed-by",
+          "committed-at",
+          "created-by",
+          "created-at"
         ],
-        "recordType": "staged-import-batch",
+        "recordType": "core.staged-import-batch",
         "search": [
-          "fileName"
+          "file-name"
         ],
         "sort": [
-          "-createdAtUtc"
+          "-created-at"
         ],
         "where": {
-          "profileKey": "efla-stage"
+          "profile-key": "efla-stage"
         }
       },
       "provider": "record",
@@ -293,7 +318,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -333,7 +357,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -373,7 +396,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -413,7 +435,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -455,7 +476,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -481,7 +501,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -507,7 +526,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -549,7 +567,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -575,7 +592,6 @@
           "multiple": false,
           "name": "rows",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -601,7 +617,6 @@
           "multiple": false,
           "name": "status",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -641,7 +656,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -681,7 +695,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -709,10 +722,14 @@
       "layout": "detail-page",
       "partOrder": [
         "new",
-        "batches"
+        "batches",
+        "batches.table"
       ],
       "parts": {
         "batches": {
+          "component": "def:efla-batches"
+        },
+        "batches.table": {
           "columnOrder": [
             "fileName",
             "createdAtUtc",
@@ -730,6 +747,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Review",
@@ -988,6 +1006,9 @@
       "efla-row-replace",
       "efla-stage",
       "efla-template"
+    ],
+    "component": [
+      "efla-batches"
     ],
     "data-source": [
       "efla-batches"
@@ -1279,7 +1300,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -1728,7 +1750,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -2336,7 +2359,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true
@@ -2361,7 +2385,8 @@
       "menu": {},
       "shows": {
         "/p/efla": {
-          "batches": {
+          "batches": true,
+          "batches.table": {
             "open": true
           },
           "new": true

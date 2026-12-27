@@ -28,6 +28,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -205,6 +206,7 @@
               "showAvatar": false,
               "sortable": true,
               "tones": {
+                "Active": "success",
                 "Approved": "neutral",
                 "Cancelled": "danger",
                 "Closed": "info",
@@ -262,6 +264,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -439,6 +442,7 @@
               "showAvatar": false,
               "sortable": true,
               "tones": {
+                "Active": "success",
                 "Approved": "neutral",
                 "Cancelled": "danger",
                 "Closed": "info",

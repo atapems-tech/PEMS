@@ -349,7 +349,7 @@
         "lookups": [
           {
             "field": "document",
-            "label": "DocumentNo",
+            "label": "document-no",
             "name": "documentNo"
           }
         ],
@@ -371,14 +371,12 @@
       "key": "mdb-equipment-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Equipment",
         "field": "equipment-id",
-        "label": "TagNumber",
+        "label": "tag-number",
         "model": "documents.mdb",
-        "value": "EquipmentId"
+        "recordType": "assets.equipment"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -387,47 +385,25 @@
       "kind": "data-source",
       "parameters": {
         "as": {
+          "hardCopyCount": "hard-copy-count",
+          "hardCopyShipped": "hard-copy-shipped-date",
           "indexSubmitted": "index-submitted-date",
-          "plannedIssue": "planned-final-issue-date"
+          "plannedIssue": "planned-final-issue-date",
+          "softCopyDelivered": "soft-copy-delivered-date"
         },
         "computed": [
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "delivered": {
-                "en": "Delivered",
-                "fa": "تحویل‌شده"
-              },
-              "final-issued": {
-                "en": "Final issued",
-                "fa": "صدور نهایی"
-              },
-              "index-submitted": {
-                "en": "Index submitted",
-                "fa": "فهرست محتوا ارسال شد"
-              },
-              "planned": {
-                "en": "Planned",
-                "fa": "برنامه‌ریزی‌شده"
-              }
-            }
+            "texts": "documents.mdb.state"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null",
+            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null",
             "name": "indexDue"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()",
+            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()",
             "name": "indexOverdue"
-          },
-          {
-            "expression": "row['hard-copy-shipped-date'] != null ? 'Shipped ' + left(text(row['hard-copy-shipped-date']), 10) + ' (' + text(coalesce(row['hard-copy-count'], 0)) + ' vol)' : 'Not shipped'",
-            "name": "hardCopy"
-          },
-          {
-            "expression": "row['soft-copy-delivered-date'] != null ? 'Delivered ' + left(text(row['soft-copy-delivered-date']), 10) : 'Not delivered'",
-            "name": "softCopy"
           },
           {
             "expression": "row['index-submitted-date'] == null",
@@ -474,22 +450,22 @@
         "lookups": [
           {
             "field": "equipment-id",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor"
           },
           {
             "field": "po-id",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "po"
           },
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           }
         ],
@@ -514,31 +490,14 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "delivered": {
-                "en": "Delivered",
-                "fa": "تحویل‌شده"
-              },
-              "final-issued": {
-                "en": "Final issued",
-                "fa": "صدور نهایی"
-              },
-              "index-submitted": {
-                "en": "Index submitted",
-                "fa": "فهرست محتوا ارسال شد"
-              },
-              "planned": {
-                "en": "Planned",
-                "fa": "برنامه‌ریزی‌شده"
-              }
-            }
+            "texts": "documents.mdb.state"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -28) : null",
+            "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null",
             "name": "indexDue"
           },
           {
-            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -28) < now()",
+            "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()",
             "name": "indexOverdue"
           },
           {
@@ -593,22 +552,22 @@
         "lookups": [
           {
             "field": "equipment-id",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor"
           },
           {
             "field": "po-id",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "po"
           },
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           }
         ],
@@ -631,13 +590,13 @@
       "key": "mdb-po-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "PurchaseOrder",
+        "activeOnly": false,
         "field": "po-id",
-        "label": "PoNumber",
+        "label": "po-number",
         "model": "documents.mdb",
-        "value": "PoId"
+        "recordType": "core.purchase-order"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -645,16 +604,20 @@
       "key": "mdb-projects",
       "kind": "data-source",
       "parameters": {
-        "entity": "Project",
+        "as": {
+          "projectId": "id",
+          "projectName": "project-name"
+        },
         "fields": [
-          "ProjectName"
+          "project-name"
         ],
+        "recordType": "core.project",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "MDB.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -662,14 +625,12 @@
       "key": "mdb-vendor-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Vendor",
         "field": "vendor-id",
-        "label": "Name",
+        "label": "name",
         "model": "documents.mdb",
-        "value": "VendorId"
+        "recordType": "core.vendor"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -677,16 +638,19 @@
       "key": "mdb-vendors",
       "kind": "data-source",
       "parameters": {
-        "entity": "Vendor",
+        "as": {
+          "vendorId": "id"
+        },
         "fields": [
-          "Name"
+          "name"
         ],
+        "recordType": "core.vendor",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "MDB.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -718,7 +682,6 @@
           },
           "optionsFrom": "mdb-document-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -743,7 +706,6 @@
           "multiple": false,
           "name": "dvdVolumeNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -768,7 +730,6 @@
           "multiple": false,
           "name": "isNotApplicable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -793,7 +754,6 @@
           "multiple": false,
           "name": "mdbId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -818,7 +778,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -844,7 +803,6 @@
           "multiple": false,
           "name": "part",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -869,7 +827,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -919,7 +876,6 @@
           },
           "optionsFrom": "mdb-document-options-opts",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -944,7 +900,6 @@
           "multiple": false,
           "name": "dvdVolumeNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -969,7 +924,6 @@
           "multiple": false,
           "name": "isNotApplicable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -994,7 +948,6 @@
           "multiple": false,
           "name": "mdbId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1019,7 +972,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1045,7 +997,6 @@
           "multiple": false,
           "name": "part",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1070,7 +1021,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1115,7 +1065,6 @@
           "name": "equipmentId",
           "optionsFrom": "mdb-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1140,7 +1089,6 @@
           "multiple": false,
           "name": "plannedFinalIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1166,7 +1114,6 @@
           "name": "poId",
           "optionsFrom": "mdb-po-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1192,7 +1139,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1218,7 +1164,6 @@
           "name": "vendorId",
           "optionsFrom": "mdb-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1263,7 +1208,6 @@
           "name": "equipmentId",
           "optionsFrom": "mdb-equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1288,7 +1232,6 @@
           "multiple": false,
           "name": "plannedFinalIssueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1314,7 +1257,6 @@
           "name": "poId",
           "optionsFrom": "mdb-po-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1340,7 +1282,6 @@
           "name": "projectId",
           "optionsFrom": "report-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1366,7 +1307,6 @@
           "name": "vendorId",
           "optionsFrom": "mdb-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1407,7 +1347,6 @@
           "multiple": false,
           "name": "hardCopyCount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1432,7 +1371,6 @@
           "multiple": false,
           "name": "mdbId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1473,7 +1411,6 @@
           "multiple": false,
           "name": "hardCopyCount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1498,7 +1435,6 @@
           "multiple": false,
           "name": "mdbId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1549,6 +1485,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1771,6 +1708,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2033,21 +1971,28 @@
         "back",
         "head",
         "actions",
+        "actions.table",
         "h-a",
         "part-a",
-        "part-a.grid",
+        "part-a.table",
+        "part-a.table.grid",
         "add-a",
         "h-b",
         "part-b",
-        "part-b.grid",
+        "part-b.table",
+        "part-b.table.grid",
         "add-b",
         "h-c",
         "part-c",
-        "part-c.grid",
+        "part-c.table",
+        "part-c.table.grid",
         "add-c"
       ],
       "parts": {
         "actions": {
+          "component": "def:mdb-head"
+        },
+        "actions.table": {
           "columnOrder": [
             "status",
             "_actions"
@@ -2056,6 +2001,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "index-submitted",
                   "label": {
                     "en": "Index submitted",
@@ -2068,6 +2014,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "final-issued",
                   "label": {
                     "en": "Final issued",
@@ -2080,6 +2027,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "hard-copy-shipped",
                   "label": {
                     "en": "Hard copy shipped",
@@ -2092,6 +2040,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "soft-copy-delivered",
                   "label": {
                     "en": "Soft copy delivered",
@@ -2191,8 +2140,9 @@
             "indexDue",
             "indexOverdue",
             "indexSubmitted",
-            "hardCopy",
-            "softCopy"
+            "hardCopyShipped",
+            "hardCopyCount",
+            "softCopyDelivered"
           ],
           "fields": {
             "equipment": {
@@ -2202,12 +2152,21 @@
                 "fa": "تجهیز"
               }
             },
-            "hardCopy": {
-              "key": "hardCopy",
+            "hardCopyCount": {
+              "key": "hardCopyCount",
               "label": {
-                "en": "Hard copy",
-                "fa": "نسخه کاغذی"
-              }
+                "en": "Hard copy volumes",
+                "fa": "تعداد جلد نسخه‌ی کاغذی"
+              },
+              "type": "number"
+            },
+            "hardCopyShipped": {
+              "key": "hardCopyShipped",
+              "label": {
+                "en": "Hard copy shipped",
+                "fa": "ارسال نسخه‌ی کاغذی"
+              },
+              "type": "date"
             },
             "indexDue": {
               "key": "indexDue",
@@ -2255,12 +2214,13 @@
                 "fa": "پروژه"
               }
             },
-            "softCopy": {
-              "key": "softCopy",
+            "softCopyDelivered": {
+              "key": "softCopyDelivered",
               "label": {
-                "en": "Soft copy",
-                "fa": "نسخه الکترونیک"
-              }
+                "en": "Soft copy delivered",
+                "fa": "تحویل نسخه‌ی الکترونیک"
+              },
+              "type": "date"
             },
             "status": {
               "key": "status",
@@ -2279,6 +2239,9 @@
           }
         },
         "part-a": {
+          "component": "def:mdb-documents"
+        },
+        "part-a.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2291,6 +2254,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -2408,7 +2372,7 @@
             "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a"
           }
         },
-        "part-a.grid": {
+        "part-a.table.grid": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2421,6 +2385,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -2539,6 +2504,9 @@
           }
         },
         "part-b": {
+          "component": "def:mdb-details-part-b"
+        },
+        "part-b.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2551,6 +2519,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -2668,7 +2637,7 @@
             "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b"
           }
         },
-        "part-b.grid": {
+        "part-b.table.grid": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2681,6 +2650,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -2799,6 +2769,9 @@
           }
         },
         "part-c": {
+          "component": "def:mdb-details-part-c"
+        },
+        "part-c.table": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2811,6 +2784,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -2928,7 +2902,7 @@
             "url": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c"
           }
         },
-        "part-c.grid": {
+        "part-c.table.grid": {
           "columnOrder": [
             "documentNo",
             "title",
@@ -2941,6 +2915,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -3095,6 +3070,12 @@
       "mdb-remove-document",
       "mdb-soft-copy-delivered"
     ],
+    "component": [
+      "mdb-details-part-b",
+      "mdb-details-part-c",
+      "mdb-documents",
+      "mdb-head"
+    ],
     "data-source": [
       "mdb-document-options-opts",
       "mdb-documents",
@@ -3112,7 +3093,8 @@
       "mdb-hard-copy-shipped"
     ],
     "page": [
-      "mdb"
+      "mdb",
+      "mdb-details"
     ]
   },
   "facts": {
@@ -4836,7 +4818,8 @@
           "mdb-filters": true
         },
         "/p/mdb-details": {
-          "actions": {
+          "actions": true,
+          "actions.table": {
             "final-issued": true,
             "hard-copy-shipped": true,
             "index-submitted": true,
@@ -4850,22 +4833,25 @@
           "h-b": true,
           "h-c": true,
           "head": true,
-          "part-a": {
+          "part-a": true,
+          "part-a.table": {
             "remove": true
           },
-          "part-a.grid": {
+          "part-a.table.grid": {
             "remove": true
           },
-          "part-b": {
+          "part-b": true,
+          "part-b.table": {
             "remove": true
           },
-          "part-b.grid": {
+          "part-b.table.grid": {
             "remove": true
           },
-          "part-c": {
+          "part-c": true,
+          "part-c.table": {
             "remove": true
           },
-          "part-c.grid": {
+          "part-c.table.grid": {
             "remove": true
           }
         }

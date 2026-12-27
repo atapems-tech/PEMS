@@ -1,34 +1,20 @@
 {
   "addresses": {
     "/a/skills-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "skills-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Skill",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "recordType": "maintenance.skill",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A skill with this name already exists.",
-              "fa": "مهارتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/skills",
@@ -38,30 +24,20 @@
       }
     },
     "/a/skills-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "skills-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Skill",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.skill",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A skill with this name already exists.",
-              "fa": "مهارتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/skills",
@@ -71,13 +47,13 @@
       }
     },
     "/a/skills-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "skills-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Skill",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.skill"
       },
       "redirect": "/p/skills",
       "success": {
@@ -89,12 +65,10 @@
       "key": "skills-discipline-id-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -102,27 +76,32 @@
       "key": "skills-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "Skill",
+        "as": {
+          "discipline": "disciplineText",
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "skillId": "id"
+        },
         "fields": [
-          "Name",
-          "Description",
-          "IsActive",
-          "DisciplineId"
+          "name",
+          "description",
+          "is-active",
+          "discipline"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
-            "name": "discipline"
+            "field": "discipline",
+            "label": "name",
+            "name": "disciplineText"
           }
         ],
+        "recordType": "maintenance.skill",
         "search": [
-          "Name",
-          "Description"
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -147,7 +126,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -174,7 +152,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -206,7 +183,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -249,7 +225,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -276,7 +251,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -308,7 +282,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -351,6 +324,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -366,6 +340,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -519,6 +494,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -536,6 +513,8 @@
     },
     "Admin": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -553,6 +532,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -570,6 +551,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -587,6 +570,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -605,6 +590,7 @@
     "ContractManager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -622,6 +608,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -639,6 +627,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -656,6 +646,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -673,6 +665,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -690,6 +684,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -707,6 +703,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -724,6 +722,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -742,6 +742,7 @@
     "DisciplineEngineer": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -760,6 +761,7 @@
     "DocumentController": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -821,6 +823,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -838,6 +842,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -855,6 +861,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -872,6 +880,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -889,6 +899,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -906,6 +918,8 @@
     },
     "Finance": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -923,6 +937,8 @@
     },
     "HSE": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -940,6 +956,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -957,6 +975,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -974,6 +994,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -991,6 +1013,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1008,6 +1032,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1025,6 +1051,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1042,6 +1070,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1059,6 +1089,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1076,6 +1108,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1093,6 +1127,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1110,6 +1146,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1127,6 +1165,8 @@
     },
     "Legal": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1145,6 +1185,7 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1163,6 +1204,7 @@
     "MNT.Expert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1181,6 +1223,7 @@
     "MNT.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1199,6 +1242,7 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1217,6 +1261,7 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1235,6 +1280,7 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1274,6 +1320,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1291,6 +1339,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1309,6 +1359,7 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1327,6 +1378,7 @@
     "PRC.Buyer": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1345,6 +1397,7 @@
     "PRC.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1362,6 +1415,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1379,6 +1434,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1396,6 +1453,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1413,6 +1472,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1430,6 +1491,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1447,6 +1510,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1464,6 +1529,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1481,6 +1548,8 @@
     },
     "QAManager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1498,6 +1567,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1515,6 +1586,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1532,6 +1605,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1549,6 +1624,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1566,6 +1643,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1583,6 +1662,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1600,6 +1681,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1617,6 +1700,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1634,6 +1719,8 @@
     },
     "Services.Security": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1651,6 +1738,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1668,6 +1757,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1685,6 +1776,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1702,6 +1795,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1719,6 +1814,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1736,6 +1833,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1753,6 +1852,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1770,6 +1871,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1787,6 +1890,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1804,6 +1909,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1821,6 +1928,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1838,6 +1947,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1855,6 +1966,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1872,6 +1985,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1931,6 +2046,7 @@
     "WH.Manager": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true
@@ -1949,6 +2065,7 @@
     "WH.Storekeeper": {
       "may": {
         "/d/skills-discipline-id-options": true,
+        "/d/skills-grid": true,
         "/f/skills": true,
         "/f/skills/{id}": true,
         "/p/skills": true

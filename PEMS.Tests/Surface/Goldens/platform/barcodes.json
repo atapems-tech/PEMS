@@ -32,6 +32,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "label",
                   "label": {
                     "en": "Label (PDF)",
@@ -43,6 +44,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "print",
                   "label": {
                     "en": "Print and record",

@@ -1434,8 +1434,8 @@
               "values": {
                 "all": "isEmpty(values.vendorIds) ? 'true' : ''",
                 "company": "site.name",
-                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0') : left(values.due, 10))",
-                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0') : left(values.issue, 10))",
+                "deadline": "isEmpty(values.due) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.due)) + '/' + padLeft(text(jalaliMonth(values.due)), 2, '0') + '/' + padLeft(text(jalaliDay(values.due)), 2, '0')) : left(values.due, 10))",
+                "issueDate": "isEmpty(values.issue) ? '-' : (values.lang == 'fa' ? (text(jalaliYear(values.issue)) + '/' + padLeft(text(jalaliMonth(values.issue)), 2, '0') + '/' + padLeft(text(jalaliDay(values.issue)), 2, '0')) : left(values.issue, 10))",
                 "one": "isEmpty(values.vendorIds) ? '' : 'true'",
                 "requirements": "(isEmpty(values.technical) ? '' : '\\n\\n' + trim(values.technical)) + (isEmpty(values.commercial) ? '' : '\\n\\n' + trim(values.commercial)) + (isEmpty(values.inspection) ? '' : '\\n\\n' + trim(values.inspection)) + (isEmpty(values.contractual) ? '' : '\\n\\n' + trim(values.contractual))",
                 "stamp": "now()"
@@ -1457,8 +1457,8 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "body": "replace(replace(replace(replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)",
-                "subject": "replace(replace(replace(replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)"
+                "body": "replace(replace(replace((replace(replace(replace(replace(values.body, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate)), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)",
+                "subject": "replace(replace(replace((replace(replace(replace(replace(values.subject, '{TenderNumber}', values.number), '{Title}', values.title), '{Package}', values.package), '{IssueDate}', values.issueDate)), '{Deadline}', values.deadline), '{Requirements}', (isEmpty(values.requirements) ? '-' : after(values.requirements, '\\n\\n'))), '{Company}', values.company)"
               }
             },
             "values": {
@@ -1514,7 +1514,7 @@
                             }
                           },
                           {
-                            "$expr": "len(trim(row['contact-email'])) > 3 and len(trim(row['contact-email'])) <= 256 and len(before(trim(row['contact-email']), '@')) > 0 and contains(after(trim(row['contact-email']), '@'), '.') and !startsWith(after(trim(row['contact-email']), '@'), '.') and !contains(after(trim(row['contact-email']), '@'), '@') and !contains(trim(row['contact-email']), ' ')"
+                            "$expr": "len((trim(row['contact-email']))) > 3 and len((trim(row['contact-email']))) <= 256 and len(before((trim(row['contact-email'])), '@')) > 0 and contains((after((trim(row['contact-email'])), '@')), '.') and !startsWith((after((trim(row['contact-email'])), '@')), '.') and !contains((after((trim(row['contact-email'])), '@')), '@') and !contains((trim(row['contact-email'])), ' ')"
                           }
                         ],
                         "notExists": {
@@ -1895,7 +1895,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
@@ -1960,7 +1960,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -2053,12 +2053,12 @@
           },
           {
             "columns": {
-              "awardedCurrency": "Currency",
-              "awardedValue": "FinalValue",
-              "awardedVendor": "VendorId.Name"
+              "awardedCurrency": "currency",
+              "awardedValue": "final-value",
+              "awardedVendor": "vendor.name"
             },
             "field": "awarded-bid",
-            "label": "BidNumber",
+            "label": "bid-number",
             "name": "awardedBidNumber",
             "permission": "Tender.View"
           }
@@ -2110,7 +2110,7 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
@@ -2137,16 +2137,18 @@
       "key": "tender-invited-vendor-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "TenderInvitedVendor",
-        "label": "{Vendor.Name}",
-        "value": "VendorId",
+        "activeOnly": false,
+        "label": "{vendor.name}",
+        "permission": "Tender.View",
+        "recordType": "core.tender-invited-vendor",
+        "value": "vendor",
         "where": {
-          "IsActive": true,
-          "TenderId": "param:tenderId"
+          "is-active": true,
+          "tender": "param:tenderId"
         }
       },
       "permission": "Tender.View",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2203,13 +2205,11 @@
       "key": "tender-vendor-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Vendor",
-        "label": "Name",
-        "value": "VendorId"
+        "label": "name",
+        "recordType": "core.vendor"
       },
       "permission": "Tender.Edit",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2217,27 +2217,33 @@
       "key": "tender-vendors",
       "kind": "data-source",
       "parameters": {
-        "entity": "TenderInvitedVendor",
+        "as": {
+          "qualificationConfirmed": "qualification-confirmed",
+          "tenderId": "tender",
+          "tenderInvitedVendorId": "id",
+          "vendor": "vendorText",
+          "vendorId": "vendor"
+        },
         "fields": [
-          "TenderId",
-          "VendorId",
-          "QualificationConfirmed"
+          "tender",
+          "vendor",
+          "qualification-confirmed"
         ],
         "lookups": [
           {
-            "entity": "Vendor",
-            "foreignKey": "VendorId",
-            "label": "Name",
-            "name": "vendor"
+            "field": "vendor",
+            "label": "name",
+            "name": "vendorText"
           }
         ],
-        "search": [],
+        "permission": "Tender.View",
+        "recordType": "core.tender-invited-vendor",
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
       "permission": "Tender.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -2260,7 +2266,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2285,7 +2290,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2326,7 +2330,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2351,7 +2354,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2391,7 +2393,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2431,7 +2432,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2480,7 +2480,6 @@
           "multiple": false,
           "name": "commercialRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2506,7 +2505,6 @@
           "multiple": false,
           "name": "contractualRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2532,7 +2530,6 @@
           "multiple": false,
           "name": "inspectionRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2557,7 +2554,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2582,7 +2578,6 @@
           "multiple": false,
           "name": "procurementPackageId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2607,7 +2602,6 @@
           "multiple": false,
           "name": "requiresVendorQualification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2632,7 +2626,6 @@
           "multiple": false,
           "name": "responseDeadline",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2658,7 +2651,6 @@
           "multiple": false,
           "name": "technicalRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2684,7 +2676,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2728,7 +2719,6 @@
           "multiple": false,
           "name": "contractNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2753,7 +2743,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2778,7 +2767,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2803,7 +2791,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2847,7 +2834,6 @@
           "multiple": false,
           "name": "contractNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2872,7 +2858,6 @@
           "multiple": false,
           "name": "endDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2897,7 +2882,6 @@
           "multiple": false,
           "name": "startDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2922,7 +2906,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2971,7 +2954,6 @@
           "multiple": false,
           "name": "commercialRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2997,7 +2979,6 @@
           "multiple": false,
           "name": "contractualRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3023,7 +3004,6 @@
           "multiple": false,
           "name": "inspectionRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3048,7 +3028,6 @@
           "multiple": false,
           "name": "issueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3073,7 +3052,6 @@
           "multiple": false,
           "name": "procurementPackageId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3098,7 +3076,6 @@
           "multiple": false,
           "name": "requiresVendorQualification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3123,7 +3100,6 @@
           "multiple": false,
           "name": "responseDeadline",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3149,7 +3125,6 @@
           "multiple": false,
           "name": "technicalRequirements",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3175,7 +3150,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3216,7 +3190,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3242,7 +3215,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3283,7 +3255,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3309,7 +3280,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3349,7 +3319,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3389,7 +3358,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3434,7 +3402,6 @@
           "multiple": false,
           "name": "body",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3460,7 +3427,6 @@
           "multiple": false,
           "name": "subject",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3485,7 +3451,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3509,38 +3474,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "type",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "TechnicalClarification"
-            },
-            {
-              "label": {
-                "en": "Commercial",
-                "fa": "بازرگانی"
-              },
-              "value": "CommercialClarification"
-            },
-            {
-              "label": {
-                "en": "Contractual",
-                "fa": "قراردادی"
-              },
-              "value": "ContractualClarification"
-            },
-            {
-              "label": {
-                "en": "General",
-                "fa": "عمومی"
-              },
-              "value": "VendorInquiry"
-            }
-          ],
+          "optionsFrom": "core.procurement-communication.type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3566,7 +3501,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3611,7 +3545,6 @@
           "multiple": false,
           "name": "body",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3637,7 +3570,6 @@
           "multiple": false,
           "name": "subject",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3662,7 +3594,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3686,38 +3617,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "type",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "TechnicalClarification"
-            },
-            {
-              "label": {
-                "en": "Commercial",
-                "fa": "بازرگانی"
-              },
-              "value": "CommercialClarification"
-            },
-            {
-              "label": {
-                "en": "Contractual",
-                "fa": "قراردادی"
-              },
-              "value": "ContractualClarification"
-            },
-            {
-              "label": {
-                "en": "General",
-                "fa": "عمومی"
-              },
-              "value": "VendorInquiry"
-            }
-          ],
+          "optionsFrom": "core.procurement-communication.type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3743,7 +3644,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3787,7 +3687,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3813,7 +3712,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3837,24 +3735,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Passed",
-                "fa": "قبول"
-              },
-              "value": "Passed"
-            },
-            {
-              "label": {
-                "en": "Failed",
-                "fa": "رد"
-              },
-              "value": "Failed"
-            }
-          ],
+          "optionsFrom": "core.bid-evaluation.decision.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3878,24 +3760,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "evaluationType",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "Technical"
-            },
-            {
-              "label": {
-                "en": "Commercial",
-                "fa": "بازرگانی"
-              },
-              "value": "Commercial"
-            }
-          ],
+          "optionsFrom": "core.bid-evaluation.evaluation-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3920,7 +3786,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3964,7 +3829,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3990,7 +3854,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4014,24 +3877,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "decision",
-          "options": [
-            {
-              "label": {
-                "en": "Passed",
-                "fa": "قبول"
-              },
-              "value": "Passed"
-            },
-            {
-              "label": {
-                "en": "Failed",
-                "fa": "رد"
-              },
-              "value": "Failed"
-            }
-          ],
+          "optionsFrom": "core.bid-evaluation.decision.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4055,24 +3902,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "evaluationType",
-          "options": [
-            {
-              "label": {
-                "en": "Technical",
-                "fa": "فنی"
-              },
-              "value": "Technical"
-            },
-            {
-              "label": {
-                "en": "Commercial",
-                "fa": "بازرگانی"
-              },
-              "value": "Commercial"
-            }
-          ],
+          "optionsFrom": "core.bid-evaluation.evaluation-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4097,7 +3928,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4140,7 +3970,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4166,7 +3995,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4191,7 +4019,6 @@
           "multiple": false,
           "name": "negotiatedValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4216,7 +4043,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4259,7 +4085,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4285,7 +4110,6 @@
           "multiple": false,
           "name": "justification",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4310,7 +4134,6 @@
           "multiple": false,
           "name": "negotiatedValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4335,7 +4158,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4377,7 +4199,6 @@
           "multiple": false,
           "name": "communicationId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4403,7 +4224,6 @@
           "multiple": false,
           "name": "responseText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4428,7 +4248,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4470,7 +4289,6 @@
           "multiple": false,
           "name": "communicationId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4496,7 +4314,6 @@
           "multiple": false,
           "name": "responseText",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4521,7 +4338,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4562,7 +4378,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4587,7 +4402,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4628,7 +4442,6 @@
           "multiple": false,
           "name": "bidId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4653,7 +4466,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4694,7 +4506,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4719,7 +4530,6 @@
           "multiple": false,
           "name": "vendorIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4760,7 +4570,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4785,7 +4594,6 @@
           "multiple": false,
           "name": "vendorIds",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4831,7 +4639,6 @@
           "multiple": false,
           "name": "commercialSubmissionReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4857,7 +4664,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4882,7 +4688,6 @@
           "multiple": false,
           "name": "originalValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4908,7 +4713,6 @@
           "multiple": false,
           "name": "technicalSubmissionReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4933,7 +4737,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4959,7 +4762,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5005,7 +4807,6 @@
           "multiple": false,
           "name": "commercialSubmissionReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5031,7 +4832,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5056,7 +4856,6 @@
           "multiple": false,
           "name": "originalValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5082,7 +4881,6 @@
           "multiple": false,
           "name": "technicalSubmissionReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5107,7 +4905,6 @@
           "multiple": false,
           "name": "tenderId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5133,7 +4930,6 @@
           "name": "vendorId",
           "optionsFrom": "tender-invited-vendor-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5163,17 +4959,21 @@
         "back",
         "head",
         "vendors",
-        "vendors.title",
-        "vendors.grid",
+        "vendors.table",
+        "vendors.table.title",
+        "vendors.table.grid",
         "invitation-log",
-        "invitation-log.title",
-        "invitation-log.grid",
+        "invitation-log.table",
+        "invitation-log.table.title",
+        "invitation-log.table.grid",
         "bids",
-        "bids.title",
-        "bids.grid",
+        "bids.table",
+        "bids.table.title",
+        "bids.table.grid",
         "clarifications",
-        "clarifications.title",
-        "clarifications.grid"
+        "clarifications.table",
+        "clarifications.table.title",
+        "clarifications.table.grid"
       ],
       "parts": {
         "back": {
@@ -5184,6 +4984,9 @@
           }
         },
         "bids": {
+          "component": "def:tender-bids"
+        },
+        "bids.table": {
           "columnOrder": [
             "vendorName",
             "bidNumber",
@@ -5199,6 +5002,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "evaluate",
                   "label": {
                     "en": "Record an evaluation",
@@ -5211,6 +5015,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "negotiate",
                   "label": {
                     "en": "Propose a negotiation",
@@ -5223,6 +5028,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve-negotiation",
                   "label": {
                     "en": "Approve the negotiation",
@@ -5235,6 +5041,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "winner",
                   "label": {
                     "en": "Select as winner",
@@ -5408,7 +5215,7 @@
             "url": "/d/tender-bids?f.id={{params.id|url}}"
           }
         },
-        "bids.grid": {
+        "bids.table.grid": {
           "columnOrder": [
             "vendorName",
             "bidNumber",
@@ -5424,6 +5231,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "evaluate",
                   "label": {
                     "en": "Record an evaluation",
@@ -5436,6 +5244,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "negotiate",
                   "label": {
                     "en": "Propose a negotiation",
@@ -5448,6 +5257,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "approve-negotiation",
                   "label": {
                     "en": "Approve the negotiation",
@@ -5460,6 +5270,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "winner",
                   "label": {
                     "en": "Select as winner",
@@ -5629,10 +5440,13 @@
             "url": "/d/tender-bids?f.id={{params.id|url}}"
           }
         },
-        "bids.title": {
+        "bids.table.title": {
           "component": "content-blocks"
         },
         "clarifications": {
+          "component": "def:tender-clarifications"
+        },
+        "clarifications.table": {
           "columnOrder": [
             "type",
             "subject",
@@ -5646,6 +5460,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "respond",
                   "label": {
                     "en": "Respond",
@@ -5785,7 +5600,7 @@
             "url": "/d/tender-clarifications?f.id={{params.id|url}}"
           }
         },
-        "clarifications.grid": {
+        "clarifications.table.grid": {
           "columnOrder": [
             "type",
             "subject",
@@ -5799,6 +5614,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "respond",
                   "label": {
                     "en": "Respond",
@@ -5934,7 +5750,7 @@
             "url": "/d/tender-clarifications?f.id={{params.id|url}}"
           }
         },
-        "clarifications.title": {
+        "clarifications.table.title": {
           "component": "content-blocks"
         },
         "head": {
@@ -6016,6 +5832,9 @@
           }
         },
         "invitation-log": {
+          "component": "def:tender-invitation-log"
+        },
+        "invitation-log.table": {
           "columnOrder": [
             "vendorName",
             "toAddress",
@@ -6031,6 +5850,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "resend",
                   "label": {
                     "en": "Resend",
@@ -6204,7 +6024,7 @@
             "url": "/d/tender-invitation-log?f.id={{params.id|url}}"
           }
         },
-        "invitation-log.grid": {
+        "invitation-log.table.grid": {
           "columnOrder": [
             "vendorName",
             "toAddress",
@@ -6220,6 +6040,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "resend",
                   "label": {
                     "en": "Resend",
@@ -6389,10 +6210,13 @@
             "url": "/d/tender-invitation-log?f.id={{params.id|url}}"
           }
         },
-        "invitation-log.title": {
+        "invitation-log.table.title": {
           "component": "content-blocks"
         },
         "vendors": {
+          "component": "def:tender-vendors"
+        },
+        "vendors.table": {
           "columnOrder": [
             "vendor",
             "qualificationConfirmed"
@@ -6442,7 +6266,7 @@
             "url": "/d/tender-vendors?f.tenderId=eq:{{params.id|url}}"
           }
         },
-        "vendors.grid": {
+        "vendors.table.grid": {
           "columnOrder": [
             "vendor",
             "qualificationConfirmed"
@@ -6488,7 +6312,7 @@
             "url": "/d/tender-vendors?f.tenderId=eq:{{params.id|url}}"
           }
         },
-        "vendors.title": {
+        "vendors.table.title": {
           "component": "content-blocks"
         }
       },
@@ -6525,6 +6349,12 @@
       "tender-select-winner",
       "tender-send-invitations",
       "tender-submit-bid"
+    ],
+    "component": [
+      "tender-bids",
+      "tender-clarifications",
+      "tender-invitation-log",
+      "tender-vendors"
     ],
     "data-source": [
       "tender-bids",
@@ -6596,37 +6426,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -6664,37 +6498,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -6732,37 +6570,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -6800,37 +6642,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -6868,37 +6714,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -6957,37 +6807,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7025,37 +6879,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7093,37 +6951,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7161,37 +7023,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7229,37 +7095,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7297,37 +7167,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7365,37 +7239,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7433,37 +7311,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7519,37 +7401,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7587,37 +7473,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7672,37 +7562,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7740,37 +7634,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7808,37 +7706,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7876,37 +7778,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -7944,37 +7850,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8012,37 +7922,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8080,37 +7994,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8165,37 +8083,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8233,37 +8155,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8301,37 +8227,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8369,37 +8299,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8437,37 +8371,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8505,37 +8443,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8573,37 +8515,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8641,37 +8587,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8709,37 +8659,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8777,37 +8731,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8845,37 +8803,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8913,37 +8875,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -8981,37 +8947,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9049,37 +9019,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9117,37 +9091,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9185,37 +9163,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9253,37 +9235,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9321,37 +9307,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9389,37 +9379,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9457,37 +9451,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9525,37 +9523,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9593,37 +9595,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9661,37 +9667,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9729,37 +9739,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9797,37 +9811,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9865,37 +9883,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -9933,37 +9955,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10001,37 +10027,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10069,37 +10099,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10137,37 +10171,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10205,37 +10243,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10273,37 +10315,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10341,37 +10387,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10426,37 +10476,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10494,37 +10548,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10562,37 +10620,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10630,37 +10692,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10698,37 +10764,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10766,37 +10836,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10834,37 +10908,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10902,37 +10980,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -10970,37 +11052,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11038,37 +11124,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11106,37 +11196,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11174,37 +11268,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11242,37 +11340,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11310,37 +11412,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11378,37 +11484,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11446,37 +11556,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11514,37 +11628,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11582,37 +11700,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11650,37 +11772,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11718,37 +11844,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11786,37 +11916,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11854,37 +11988,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11922,37 +12060,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -11990,37 +12132,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -12076,37 +12222,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -12151,37 +12301,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -12219,37 +12373,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     },
@@ -12287,37 +12445,41 @@
       "shows": {
         "/p/tender-details": {
           "back": true,
-          "bids": {
+          "bids": true,
+          "bids.table": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.grid": {
+          "bids.table.grid": {
             "approve-negotiation": true,
             "evaluate": true,
             "negotiate": true,
             "winner": true
           },
-          "bids.title": true,
-          "clarifications": {
+          "bids.table.title": true,
+          "clarifications": true,
+          "clarifications.table": {
             "respond": true
           },
-          "clarifications.grid": {
+          "clarifications.table.grid": {
             "respond": true
           },
-          "clarifications.title": true,
+          "clarifications.table.title": true,
           "head": true,
-          "invitation-log": {
+          "invitation-log": true,
+          "invitation-log.table": {
             "resend": true
           },
-          "invitation-log.grid": {
+          "invitation-log.table.grid": {
             "resend": true
           },
-          "invitation-log.title": true,
+          "invitation-log.table.title": true,
           "vendors": true,
-          "vendors.grid": true,
-          "vendors.title": true
+          "vendors.table": true,
+          "vendors.table.grid": true,
+          "vendors.table.title": true
         }
       }
     }

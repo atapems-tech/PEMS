@@ -4,28 +4,35 @@
       "key": "audit-log-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "AuditLog",
+        "as": {
+          "auditLogId": "id",
+          "changedFieldsSummary": "changed-fields-summary",
+          "entityKeyValue": "entity-key-value",
+          "entityName": "entity-name",
+          "isAIAssisted": "is-ai-assisted",
+          "userName": "user-name"
+        },
         "fields": [
-          "AuditLogId",
-          "Timestamp",
-          "EntityName",
-          "EntityKeyValue",
-          "Action",
-          "ChangedFieldsSummary",
-          "UserName",
-          "IsAIAssisted"
+          "timestamp",
+          "entity-name",
+          "entity-key-value",
+          "action",
+          "changed-fields-summary",
+          "user-name",
+          "is-ai-assisted"
         ],
+        "recordType": "core.audit-log",
         "search": [
-          "EntityName",
-          "EntityKeyValue",
-          "UserName"
+          "entity-name",
+          "entity-key-value",
+          "user-name"
         ],
         "sort": [
-          "-Timestamp",
-          "-AuditLogId"
+          "-timestamp",
+          "-id"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -327,7 +334,8 @@
       "audit-log-grid"
     ],
     "page": [
-      "audit-log"
+      "audit-log",
+      "audit-log-details"
     ]
   },
   "facts": {

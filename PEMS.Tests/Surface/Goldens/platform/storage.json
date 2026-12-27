@@ -1,32 +1,29 @@
 {
   "addresses": {
     "/a/storage-locations-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "storage-locations-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "StorageLocation",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "name": "Name",
-          "parentLocationId": "ParentLocationId",
-          "warehouseId": "WarehouseId"
+          "code": "code",
+          "name": "name",
+          "parentLocationId": "parent-location",
+          "warehouseId": "warehouse"
         },
+        "recordType": "warehouse.storage-location",
         "required": [
-          "Code",
-          "Name",
-          "WarehouseId"
+          "code",
+          "name",
+          "warehouse"
         ],
         "unique": [
           {
             "fields": [
-              "WarehouseId",
-              "Code"
+              "warehouse",
+              "code"
             ],
             "message": {
               "en": "A location with this code already exists in this warehouse.",
@@ -42,24 +39,25 @@
       }
     },
     "/a/storage-locations-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "storage-locations-edit",
       "kind": "action",
       "parameters": {
-        "entity": "StorageLocation",
         "map": {
-          "name": "Name",
-          "parentLocationId": "ParentLocationId"
+          "name": "name",
+          "parentLocationId": "parent-location"
         },
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.storage-location",
         "required": [
-          "Name"
+          "name"
         ],
         "unique": [
           {
             "fields": [
-              "WarehouseId",
-              "Code"
+              "warehouse",
+              "code"
             ],
             "message": {
               "en": "A location with this code already exists in this warehouse.",
@@ -75,13 +73,13 @@
       }
     },
     "/a/storage-locations-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "storage-locations-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "StorageLocation",
-        "property": "IsActive"
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.storage-location"
       },
       "redirect": "/p/storage-locations",
       "success": {
@@ -191,23 +189,23 @@
           }
         },
         "load": {
-          "entity": "StorageProvider",
           "map": {
-            "allowDelete": "AllowDelete",
-            "allowRead": "AllowRead",
-            "allowWrite": "AllowWrite",
-            "baseUrl": "BaseUrl",
-            "code": "Code",
-            "host": "Host",
-            "isEnabled": "IsEnabled",
-            "name": "Name",
-            "port": "Port",
-            "providerType": "ProviderType",
-            "rootPath": "RootPath",
-            "usePassiveMode": "UsePassiveMode",
-            "useSsl": "UseSsl",
-            "username": "Username"
-          }
+            "allowDelete": "allow-delete",
+            "allowRead": "allow-read",
+            "allowWrite": "allow-write",
+            "baseUrl": "base-url",
+            "code": "code",
+            "host": "host",
+            "isEnabled": "is-enabled",
+            "name": "name",
+            "port": "port",
+            "providerType": "provider-type",
+            "rootPath": "root-path",
+            "usePassiveMode": "use-passive-mode",
+            "useSsl": "use-ssl",
+            "username": "username"
+          },
+          "recordType": "core.storage-provider"
         },
         "model": "StorageProvider"
       },
@@ -340,16 +338,16 @@
           }
         },
         "load": {
-          "entity": "StorageRoute",
           "map": {
-            "documentType": "DocumentType",
-            "isDefault": "IsDefault",
-            "isEnabled": "IsEnabled",
-            "module": "Module",
-            "priority": "Priority",
-            "relativeRootPath": "RelativeRootPath",
-            "storageProviderId": "StorageProviderId"
-          }
+            "documentType": "document-type",
+            "isDefault": "is-default",
+            "isEnabled": "is-enabled",
+            "module": "module",
+            "priority": "priority",
+            "relativeRootPath": "relative-root-path",
+            "storageProviderId": "storage-provider"
+          },
+          "recordType": "core.storage-route"
         },
         "model": "StorageRoute"
       },
@@ -363,34 +361,39 @@
       "key": "storage-locations-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "StorageLocation",
+        "as": {
+          "isActive": "is-active",
+          "parentLocationId": "parent-location",
+          "storageLocationId": "id",
+          "warehouse": "warehouseText",
+          "warehouseId": "warehouse"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "IsActive",
-          "WarehouseId",
-          "ParentLocationId"
+          "code",
+          "name",
+          "is-active",
+          "warehouse",
+          "parent-location"
         ],
         "lookups": [
           {
-            "entity": "Warehouse",
-            "foreignKey": "WarehouseId",
-            "label": "Name",
-            "name": "warehouse"
+            "field": "warehouse",
+            "label": "name",
+            "name": "warehouseText"
           },
           {
-            "entity": "StorageLocation",
-            "foreignKey": "ParentLocationId",
-            "label": "Name",
+            "field": "parent-location",
+            "label": "name",
             "name": "parent"
           }
         ],
+        "recordType": "warehouse.storage-location",
         "search": [
-          "Code",
-          "Name"
+          "code",
+          "name"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -398,12 +401,10 @@
       "key": "storage-locations-parent-location-id-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "StorageLocation",
-        "label": "Name",
-        "value": "StorageLocationId"
+        "label": "name",
+        "recordType": "warehouse.storage-location"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -411,12 +412,10 @@
       "key": "storage-locations-warehouse-id-options",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Warehouse",
-        "label": "Name",
-        "value": "WarehouseId"
+        "label": "name",
+        "recordType": "warehouse.warehouse"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -424,37 +423,46 @@
       "key": "storage-providers-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "isDefault": "is-default",
+          "isEnabled": "is-enabled",
+          "lastHealthCheckAt": "last-health-check-at",
+          "lastHealthStatus": "last-health-status",
+          "providerType": "provider-type",
+          "rootPath": "root-path",
+          "storageProviderId": "id"
+        },
         "counts": [
           {
-            "entity": "StorageRoute",
-            "foreignKey": "StorageProviderId",
             "name": "activeRouteCount",
+            "parent": "storage-provider",
+            "recordType": "core.storage-route",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         ],
-        "entity": "StorageProvider",
         "fields": [
-          "Name",
-          "Code",
-          "ProviderType",
-          "RootPath",
-          "IsEnabled",
-          "IsDefault",
-          "LastHealthStatus",
-          "LastHealthCheckAt"
+          "name",
+          "code",
+          "provider-type",
+          "root-path",
+          "is-enabled",
+          "is-default",
+          "last-health-status",
+          "last-health-check-at"
         ],
+        "recordType": "core.storage-provider",
         "search": [
-          "Name",
-          "Code",
-          "RootPath"
+          "name",
+          "code",
+          "root-path"
         ],
         "sort": [
-          "Name"
+          "name"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -462,34 +470,41 @@
       "key": "storage-routing-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "StorageRoute",
+        "as": {
+          "documentType": "document-type",
+          "isDefault": "is-default",
+          "isEnabled": "is-enabled",
+          "relativeRootPath": "relative-root-path",
+          "storageProviderId": "storage-provider",
+          "storageRouteId": "id"
+        },
         "fields": [
-          "Module",
-          "DocumentType",
-          "RelativeRootPath",
-          "IsEnabled",
-          "IsDefault",
-          "Priority",
-          "StorageProviderId"
+          "module",
+          "document-type",
+          "relative-root-path",
+          "is-enabled",
+          "is-default",
+          "priority",
+          "storage-provider"
         ],
         "lookups": [
           {
-            "entity": "StorageProvider",
-            "foreignKey": "StorageProviderId",
-            "label": "Name",
+            "field": "storage-provider",
+            "label": "name",
             "name": "provider"
           }
         ],
+        "recordType": "core.storage-route",
         "search": [
-          "Module",
-          "DocumentType"
+          "module",
+          "document-type"
         ],
         "sort": [
-          "Module",
-          "Priority"
+          "module",
+          "priority"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -497,11 +512,11 @@
       "key": "storage-routing-storage-provider-id-options",
       "kind": "data-source",
       "parameters": {
-        "entity": "StorageProvider",
-        "label": "Name",
-        "value": "StorageProviderId"
+        "activeOnly": false,
+        "label": "name",
+        "recordType": "core.storage-provider"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -533,7 +548,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -565,7 +579,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -591,7 +604,6 @@
           "name": "parentLocationId",
           "optionsFrom": "storage-locations-parent-location-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -623,7 +635,6 @@
           "name": "warehouseId",
           "optionsFrom": "storage-locations-warehouse-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -673,7 +684,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -705,7 +715,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -731,7 +740,6 @@
           "name": "parentLocationId",
           "optionsFrom": "storage-locations-parent-location-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -763,7 +771,6 @@
           "name": "warehouseId",
           "optionsFrom": "storage-locations-warehouse-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -813,7 +820,6 @@
           "multiple": false,
           "name": "baseUrl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -845,7 +851,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -871,7 +876,6 @@
           "multiple": false,
           "name": "host",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -904,7 +908,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -929,7 +932,6 @@
           "multiple": false,
           "name": "password",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -957,7 +959,6 @@
           "multiple": false,
           "name": "port",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -988,38 +989,8 @@
           },
           "multiple": false,
           "name": "providerType",
-          "options": [
-            {
-              "label": {
-                "en": "Local",
-                "fa": "Local"
-              },
-              "value": "Local"
-            },
-            {
-              "label": {
-                "en": "NetworkShare",
-                "fa": "NetworkShare"
-              },
-              "value": "NetworkShare"
-            },
-            {
-              "label": {
-                "en": "Ftp",
-                "fa": "Ftp"
-              },
-              "value": "Ftp"
-            },
-            {
-              "label": {
-                "en": "Sftp",
-                "fa": "Sftp"
-              },
-              "value": "Sftp"
-            }
-          ],
+          "optionsFrom": "core.storage-provider.provider-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1051,7 +1022,6 @@
           "multiple": false,
           "name": "rootPath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1077,7 +1047,6 @@
           "multiple": false,
           "name": "useSsl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1104,7 +1073,6 @@
           "multiple": false,
           "name": "username",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1159,7 +1127,6 @@
           "multiple": false,
           "name": "allowDelete",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1184,7 +1151,6 @@
           "multiple": false,
           "name": "allowRead",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1209,7 +1175,6 @@
           "multiple": false,
           "name": "allowWrite",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1235,7 +1200,6 @@
           "multiple": false,
           "name": "baseUrl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1267,7 +1231,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1293,7 +1256,6 @@
           "multiple": false,
           "name": "host",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1319,7 +1281,6 @@
           "multiple": false,
           "name": "isEnabled",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1351,7 +1312,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1376,7 +1336,6 @@
           "multiple": false,
           "name": "password",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1404,7 +1363,6 @@
           "multiple": false,
           "name": "port",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1435,38 +1393,8 @@
           },
           "multiple": false,
           "name": "providerType",
-          "options": [
-            {
-              "label": {
-                "en": "Local",
-                "fa": "Local"
-              },
-              "value": "Local"
-            },
-            {
-              "label": {
-                "en": "NetworkShare",
-                "fa": "NetworkShare"
-              },
-              "value": "NetworkShare"
-            },
-            {
-              "label": {
-                "en": "Ftp",
-                "fa": "Ftp"
-              },
-              "value": "Ftp"
-            },
-            {
-              "label": {
-                "en": "Sftp",
-                "fa": "Sftp"
-              },
-              "value": "Sftp"
-            }
-          ],
+          "optionsFrom": "core.storage-provider.provider-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1498,7 +1426,6 @@
           "multiple": false,
           "name": "rootPath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1524,7 +1451,6 @@
           "multiple": false,
           "name": "usePassiveMode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1550,7 +1476,6 @@
           "multiple": false,
           "name": "useSsl",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1577,7 +1502,6 @@
           "multiple": false,
           "name": "username",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1625,7 +1549,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1650,7 +1573,6 @@
           "multiple": false,
           "name": "isDefault",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1675,7 +1597,6 @@
           "multiple": false,
           "name": "isEnabled",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1707,7 +1628,6 @@
           "multiple": false,
           "name": "module",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1732,7 +1652,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1758,7 +1677,6 @@
           "multiple": false,
           "name": "relativeRootPath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1790,7 +1708,6 @@
           "name": "storageProviderId",
           "optionsFrom": "storage-routing-storage-provider-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1837,7 +1754,6 @@
           "multiple": false,
           "name": "documentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1862,7 +1778,6 @@
           "multiple": false,
           "name": "isDefault",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1887,7 +1802,6 @@
           "multiple": false,
           "name": "isEnabled",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1919,7 +1833,6 @@
           "multiple": false,
           "name": "module",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1944,7 +1857,6 @@
           "multiple": false,
           "name": "priority",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1970,7 +1882,6 @@
           "multiple": false,
           "name": "relativeRootPath",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2002,7 +1913,6 @@
           "name": "storageProviderId",
           "optionsFrom": "storage-routing-storage-provider-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2046,6 +1956,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2061,6 +1972,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -2223,6 +2135,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2238,6 +2151,7 @@
                     "en": "Remove this record?",
                     "fa": "این رکورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Remove",
@@ -2253,6 +2167,7 @@
                     "en": "Test the connection now?",
                     "fa": "اتصال همین حالا آزموده شود؟"
                   },
+                  "inDialog": false,
                   "key": "test",
                   "label": {
                     "en": "Test connection",
@@ -2268,6 +2183,7 @@
                     "en": "Make this the default provider?",
                     "fa": "این ارائه‌دهنده پیش‌فرض شود؟"
                   },
+                  "inDialog": false,
                   "key": "set-default",
                   "label": {
                     "en": "Set as default",
@@ -2284,6 +2200,7 @@
                     "en": "Enable this provider?",
                     "fa": "این ارائه‌دهنده فعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "enable",
                   "label": {
                     "en": "Enable",
@@ -2300,6 +2217,7 @@
                     "en": "Disable this provider?",
                     "fa": "این ارائه‌دهنده غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "disable",
                   "label": {
                     "en": "Disable",
@@ -2646,6 +2564,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -2661,6 +2580,7 @@
                     "en": "Remove this record?",
                     "fa": "این رکورد حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Remove",
@@ -3008,7 +2928,9 @@
     "page": [
       "storage-locations",
       "storage-providers",
-      "storage-routing"
+      "storage-providers-details",
+      "storage-routing",
+      "storage-routing-details"
     ]
   },
   "facts": {

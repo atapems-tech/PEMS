@@ -1,33 +1,28 @@
 {
   "addresses": {
     "/a/spare-parts-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "spare-parts-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "SparePart",
         "map": {
-          "description": "Description",
-          "manufacturer": "Manufacturer",
-          "minStockLevel": "MinStockLevel",
-          "model": "Model",
-          "partName": "PartName",
-          "partNumber": "PartNumber",
-          "quantityOnHand": "QuantityOnHand",
-          "reorderPoint": "ReorderPoint",
-          "storageLocation": "StorageLocation",
-          "unit": "Unit"
+          "description": "description",
+          "manufacturer": "manufacturer",
+          "minStockLevel": "min-stock-level",
+          "model": "model",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "storageLocation": "storage-location",
+          "unit": "unit"
         },
+        "recordType": "warehouse.spare-part",
         "required": [
-          "PartNumber",
-          "PartName"
-        ],
-        "unique": []
+          "part-number",
+          "part-name"
+        ]
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -36,14 +31,13 @@
       }
     },
     "/a/spare-parts-delete": {
-      "handler": "entity.delete",
+      "handler": "record.delete",
       "handlerGate": true,
       "key": "spare-parts-delete",
       "kind": "action",
       "parameters": {
-        "deactivate": "IsActive",
-        "deny": [],
-        "entity": "SparePart"
+        "deactivate": true,
+        "recordType": "warehouse.spare-part"
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -52,29 +46,28 @@
       }
     },
     "/a/spare-parts-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "spare-parts-edit",
       "kind": "action",
       "parameters": {
-        "entity": "SparePart",
         "map": {
-          "description": "Description",
-          "manufacturer": "Manufacturer",
-          "minStockLevel": "MinStockLevel",
-          "model": "Model",
-          "partName": "PartName",
-          "partNumber": "PartNumber",
-          "quantityOnHand": "QuantityOnHand",
-          "reorderPoint": "ReorderPoint",
-          "storageLocation": "StorageLocation",
-          "unit": "Unit"
+          "description": "description",
+          "manufacturer": "manufacturer",
+          "minStockLevel": "min-stock-level",
+          "model": "model",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "storageLocation": "storage-location",
+          "unit": "unit"
         },
+        "recordType": "warehouse.spare-part",
         "required": [
-          "PartNumber",
-          "PartName"
-        ],
-        "unique": []
+          "part-number",
+          "part-name"
+        ]
       },
       "redirect": "/p/spare-parts",
       "success": {
@@ -86,36 +79,38 @@
       "key": "spare-parts-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "SparePart",
-        "fields": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "Model",
-          "Unit",
-          "QuantityOnHand",
-          "MinStockLevel",
-          "ReorderPoint",
-          "StorageLocation"
-        ],
-        "presets": {
-          "lowStock": {
-            "left": "QuantityOnHand",
-            "op": "lte",
-            "right": "ReorderPoint"
-          }
+        "as": {
+          "minStockLevel": "min-stock-level",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "sparePartId": "id",
+          "storageLocation": "storage-location"
         },
+        "fields": [
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "model",
+          "unit",
+          "quantity-on-hand",
+          "min-stock-level",
+          "reorder-point",
+          "storage-location"
+        ],
+        "recordType": "warehouse.spare-part",
         "search": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "StorageLocation"
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "storage-location"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -123,39 +118,39 @@
       "key": "spare-parts-low-stock-grid",
       "kind": "data-source",
       "parameters": {
-        "apply": [
-          "lowStock"
-        ],
-        "entity": "SparePart",
-        "fields": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "Model",
-          "Unit",
-          "QuantityOnHand",
-          "MinStockLevel",
-          "ReorderPoint",
-          "StorageLocation"
-        ],
-        "presets": {
-          "lowStock": {
-            "left": "QuantityOnHand",
-            "op": "lte",
-            "right": "ReorderPoint"
-          }
+        "as": {
+          "minStockLevel": "min-stock-level",
+          "partName": "part-name",
+          "partNumber": "part-number",
+          "quantityOnHand": "quantity-on-hand",
+          "reorderPoint": "reorder-point",
+          "sparePartId": "id",
+          "storageLocation": "storage-location"
         },
+        "fields": [
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "model",
+          "unit",
+          "quantity-on-hand",
+          "min-stock-level",
+          "reorder-point",
+          "storage-location"
+        ],
+        "recordType": "warehouse.spare-part",
         "search": [
-          "PartNumber",
-          "PartName",
-          "Manufacturer",
-          "StorageLocation"
+          "part-number",
+          "part-name",
+          "manufacturer",
+          "storage-location"
         ],
         "where": {
-          "IsActive": true
+          "$expr": "row['quantity-on-hand'] <= row['reorder-point']",
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -187,7 +182,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -214,7 +208,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -240,7 +233,6 @@
           "multiple": false,
           "name": "minStockLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -266,7 +258,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -298,7 +289,6 @@
           "multiple": false,
           "name": "partName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -330,7 +320,6 @@
           "multiple": false,
           "name": "partNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -356,7 +345,6 @@
           "multiple": false,
           "name": "quantityOnHand",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -382,7 +370,6 @@
           "multiple": false,
           "name": "reorderPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -408,7 +395,6 @@
           "multiple": false,
           "name": "storageLocation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -434,7 +420,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -484,7 +469,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -511,7 +495,6 @@
           "multiple": false,
           "name": "manufacturer",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -537,7 +520,6 @@
           "multiple": false,
           "name": "minStockLevel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -563,7 +545,6 @@
           "multiple": false,
           "name": "model",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -595,7 +576,6 @@
           "multiple": false,
           "name": "partName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -627,7 +607,6 @@
           "multiple": false,
           "name": "partNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -653,7 +632,6 @@
           "multiple": false,
           "name": "quantityOnHand",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -679,7 +657,6 @@
           "multiple": false,
           "name": "reorderPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -705,7 +682,6 @@
           "multiple": false,
           "name": "storageLocation",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -731,7 +707,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -780,6 +755,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -795,6 +771,7 @@
                     "en": "Deactivate this record?",
                     "fa": "این رکورد غیرفعال کردن شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Deactivate",
@@ -1034,6 +1011,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -1049,6 +1027,7 @@
                     "en": "Deactivate this record?",
                     "fa": "این رکورد غیرفعال کردن شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Deactivate",

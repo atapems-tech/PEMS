@@ -1,31 +1,28 @@
 {
   "addresses": {
     "/a/maintenance-groups-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "maintenance-groups-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MaintenanceGroup",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "code": "code",
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "recordType": "organization.maintenance-group",
         "required": [
-          "Code",
-          "Name",
-          "DisciplineId"
+          "code",
+          "name",
+          "discipline"
         ],
         "unique": [
           {
             "fields": [
-              "Name"
+              "name"
             ],
             "message": {
               "en": "A maintenance group with this name already exists.",
@@ -34,7 +31,7 @@
           },
           {
             "fields": [
-              "Code"
+              "code"
             ],
             "message": {
               "en": "A maintenance group with this code already exists.",
@@ -50,25 +47,26 @@
       }
     },
     "/a/maintenance-groups-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "maintenance-groups-edit",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceGroup",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "organization.maintenance-group",
         "required": [
-          "Name",
-          "DisciplineId"
+          "name",
+          "discipline"
         ],
         "unique": [
           {
             "fields": [
-              "Name"
+              "name"
             ],
             "message": {
               "en": "A maintenance group with this name already exists.",
@@ -77,7 +75,7 @@
           },
           {
             "fields": [
-              "Code"
+              "code"
             ],
             "message": {
               "en": "A maintenance group with this code already exists.",
@@ -93,13 +91,13 @@
       }
     },
     "/a/maintenance-groups-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "maintenance-groups-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "MaintenanceGroup",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "organization.maintenance-group"
       },
       "redirect": "/p/maintenance-groups",
       "success": {
@@ -767,11 +765,14 @@
           },
           {
             "as": "discipline",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Discipline",
+              "match": {
+                "id": "id"
+              },
               "optional": true,
-              "permission": "MaintenancePlan.Edit"
+              "permission": "MaintenancePlan.Edit",
+              "recordType": "organization.discipline"
             },
             "values": {
               "id": "step:strategy.owner-discipline"
@@ -815,9 +816,9 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "first": "if(values.mode != 'Floating' and number(text(values.interval)) > 0, addHours(values.from, 24 * number(values.interval)), '')",
-                "level": "min(4, max(if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2)), if(values.hidden == 'true', 3, 1)) + if(values.class == 'A', 1, 0))",
-                "moves": "values.mode != 'Floating' and number(text(values.interval)) > 0"
+                "first": "if((values.mode != 'Floating' and number(text(values.interval)) > 0), addHours(values.from, 24 * number(values.interval)), '')",
+                "level": "min(4, max((if(values.key in ['safety', 'ایمنی', 'environmental', 'environment', 'زیستمحیطی', 'محیطزیست', 'hidden', 'پنهان'], 3, if(values.key in ['economic', 'nonoperational', 'اقتصادی', 'غیرعملیاتی'], 1, 2))), (if(values.hidden == 'true', 3, 1))) + if(values.class == 'A', 1, 0))",
+                "moves": "(values.mode != 'Floating' and number(text(values.interval)) > 0)"
               }
             },
             "values": {
@@ -849,7 +850,7 @@
               "values": {
                 "description": "text(values.title) + if(text(values.text) == '', '', ' - ' + text(values.text)) + if(isEmpty(values.note), '', ' | ' + values.note) + if(isEmpty(values.skills), '', ' | Skills: ' + values.skills)",
                 "discipline": "if(values.usable == 'true', text(values.discipline), '')",
-                "due": "if(values.moves != 'true', text(values.due), if(values.first > values.now, values.first, addHours(values.first, 24 * (number(values.days) - number(values.days) % number(values.interval) + number(values.interval)))))",
+                "due": "if(values.moves != 'true', text(values.due), if(values.first > values.now, values.first, addHours(values.first, (24 * (number(values.days) - number(values.days) % number(values.interval) + number(values.interval))))))",
                 "organization": "if(values.usable == 'true', 'Maintenance', '')",
                 "priority": "if(values.level == '4', 'Critical', if(values.level == '3', 'High', if(values.level == '1', 'Low', 'Medium')))"
               }
@@ -867,7 +868,7 @@
               "skills": "step:strategy.required-skills",
               "text": "step:plan.description",
               "title": "step:plan.title",
-              "usable": "step:discipline.IsActive"
+              "usable": "step:discipline.is-active"
             }
           },
           {
@@ -1091,115 +1092,253 @@
         "fa": "قرائت Meter ثبت شد."
       }
     },
+    "/a/maintenance.settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "maintenance.settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "maintenance.settings"
+      },
+      "permission": "maintenance.settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/maintenance.settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "maintenance.settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "daily-days",
+            "header": {
+              "en": "Daily (days)",
+              "fa": "روزانه (روز)"
+            }
+          },
+          {
+            "field": "weekly-days",
+            "header": {
+              "en": "Weekly (days)",
+              "fa": "هفتگی (روز)"
+            }
+          },
+          {
+            "field": "monthly-days",
+            "header": {
+              "en": "Monthly (days)",
+              "fa": "ماهانه (روز)"
+            }
+          },
+          {
+            "field": "quarterly-days",
+            "header": {
+              "en": "Quarterly (days)",
+              "fa": "فصلی (روز)"
+            }
+          },
+          {
+            "field": "semi-annual-days",
+            "header": {
+              "en": "Semi-annual (days)",
+              "fa": "شش‌ماهه (روز)"
+            }
+          },
+          {
+            "field": "yearly-days",
+            "header": {
+              "en": "Yearly (days)",
+              "fa": "سالانه (روز)"
+            }
+          },
+          {
+            "field": "ready-from-plans",
+            "header": {
+              "en": "Data is ready from (determined plans)",
+              "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
+            }
+          },
+          {
+            "field": "class-a-factor",
+            "header": {
+              "en": "Interval factor for criticality A",
+              "fa": "ضریب بازه برای بحرانیت A"
+            }
+          },
+          {
+            "field": "class-c-factor",
+            "header": {
+              "en": "Interval factor for criticality C",
+              "fa": "ضریب بازه برای بحرانیت C"
+            }
+          }
+        ],
+        "dataSource": "maintenance.settings",
+        "fileName": "maintenance-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Maintenance settings",
+          "fa": "تنظیمات نگهداری"
+        }
+      },
+      "permission": "maintenance.settings.read"
+    },
+    "/a/maintenance.settings.save": {
+      "handler": "record.save",
+      "key": "maintenance.settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "class-a-factor": "class-a-factor",
+          "class-c-factor": "class-c-factor",
+          "daily-days": "daily-days",
+          "monthly-days": "monthly-days",
+          "quarterly-days": "quarterly-days",
+          "ready-from-plans": "ready-from-plans",
+          "semi-annual-days": "semi-annual-days",
+          "weekly-days": "weekly-days",
+          "yearly-days": "yearly-days"
+        },
+        "recordType": "maintenance.settings"
+      },
+      "permission": "maintenance.settings.write",
+      "redirect": "/maintenance/settings/{id}",
+      "success": {
+        "en": "Maintenance settings saved.",
+        "fa": "تنظیمات نگهداری ذخیره شد."
+      }
+    },
     "/d/maintenance-backlog-grid": {
       "key": "maintenance-backlog-grid",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "assignedEmployeeId": "assigned-employee",
+          "assignedTeamId": "assigned-team",
+          "createdDate": "created-at",
+          "dueDate": "due-date",
+          "equipmentId": "equipment",
+          "workOrderId": "id",
+          "workOrderNumber": "work-order-number",
+          "workOrderType": "work-order-type"
+        },
         "computed": [
           {
-            "expression": "DueDate == null",
-            "name": "noDueDate",
-            "sortable": true
+            "expression": "row['due-date'] == null",
+            "name": "noDueDate"
           },
           {
-            "expression": "Priority == 'Critical'",
-            "name": "criticalFirst",
-            "sortable": true
+            "expression": "row.priority == 'Critical'",
+            "name": "criticalFirst"
           },
           {
-            "expression": "overdueCount > 0",
+            "expression": "row.overdueCount > 0",
             "name": "isOverdue"
           },
           {
-            "expression": "diffDays(today(), CreatedDate)",
+            "expression": "diffDays(today(), row['created-at'])",
             "name": "ageDays"
           }
         ],
         "counts": [
           {
-            "entity": "WorkOrder",
-            "foreignKey": "WorkOrderId",
             "name": "overdueCount",
+            "on": "id",
+            "parent": "id",
+            "recordType": "work.work-order",
             "where": {
-              "DueDate": {
+              "due-date": {
                 "lt": "$now"
               }
             }
           }
         ],
-        "entity": "WorkOrder",
         "fields": [
-          "WorkOrderNumber",
-          "EquipmentId",
-          "WorkOrderType",
-          "Priority",
-          "Status",
-          "DueDate",
-          "CreatedDate",
-          "AssignedEmployeeId",
-          "AssignedTeamId"
+          "work-order-number",
+          "equipment",
+          "work-order-type",
+          "priority",
+          "status",
+          "due-date",
+          "created-at",
+          "assigned-employee",
+          "assigned-team"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "TagNumber",
+            "field": "equipment",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "equipmentTagNumber"
           },
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "Description",
+            "field": "equipment",
+            "label": "description",
             "labelAccess": "grid",
             "name": "equipmentDescription"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "AssignedEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "assigned-employee",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "assignedEmployeeName"
           },
           {
-            "entity": "Team",
-            "foreignKey": "AssignedTeamId",
-            "label": "Name",
+            "field": "assigned-team",
+            "label": "name",
             "labelAccess": "grid",
             "name": "assignedTeamName"
           }
         ],
+        "orderBy": [
+          {
+            "expression": "row['due-date'] == null"
+          },
+          {
+            "expression": "row['due-date']"
+          },
+          {
+            "desc": true,
+            "expression": "row.priority == 'Critical'"
+          }
+        ],
+        "recordType": "work.work-order",
         "search": [
-          "WorkOrderNumber",
-          "WorkOrderType",
-          "Priority",
-          "Status"
+          "work-order-number",
+          "work-order-type",
+          "priority",
+          "status"
         ],
         "sort": [
-          "noDueDate",
-          "DueDate",
-          "-criticalFirst",
-          "CreatedDate"
+          "created-at"
         ],
         "where": {
-          "IsActive": true,
-          "Priority": "param:priority?",
-          "Status": "param:status?"
-        },
-        "whereUnless": {
-          "status": {
-            "Status": {
-              "in": [
-                "Open",
-                "Assigned",
-                "InProgress",
-                "OnHold"
-              ]
+          "$when": [
+            {
+              "given": false,
+              "param": "status",
+              "where": {
+                "status": {
+                  "in": [
+                    "Open",
+                    "Assigned",
+                    "InProgress",
+                    "OnHold"
+                  ]
+                }
+              }
             }
-          }
+          ],
+          "is-active": true,
+          "priority": "param:priority?",
+          "status": "param:status?"
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1207,30 +1346,41 @@
       "key": "maintenance-calendar-items",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "assignedEmployeeId": "assigned-employee",
+          "assignedTeamId": "assigned-team",
+          "equipmentId": "equipment",
+          "plannedFinish": "planned-finish",
+          "plannedStart": "planned-start",
+          "workOrderId": "id",
+          "workOrderNumber": "work-order-number",
+          "workOrderType": "work-order-type"
+        },
         "computed": [
           {
-            "expression": "isEmpty(tag) ? WorkOrderNumber : WorkOrderNumber + ' - ' + tag",
+            "expression": "isEmpty(row.tag) ? row['work-order-number'] : row['work-order-number'] + ' - ' + row.tag",
             "name": "title"
           },
           {
-            "expression": "isEmpty(team) ? coalesce(employee, '') : (isEmpty(employee) ? team : team + ' - ' + employee)",
+            "expression": "isEmpty(row.team) ? coalesce(row.employee, '') : (isEmpty(row.employee) ? row.team : row.team + ' - ' + row.employee)",
             "name": "subtitle"
           },
           {
-            "expression": "overdueCount > 0 ? (inConflict ? 'overdue,conflict' : 'overdue') : (inConflict ? 'conflict' : '')",
+            "expression": "row.overdueCount > 0 ? (row.inConflict ? 'overdue,conflict' : 'overdue') : (row.inConflict ? 'conflict' : '')",
             "name": "flags"
           }
         ],
         "counts": [
           {
-            "entity": "WorkOrder",
-            "foreignKey": "WorkOrderId",
             "name": "overdueCount",
+            "on": "id",
+            "parent": "id",
+            "recordType": "work.work-order",
             "where": {
-              "PlannedFinish": {
+              "planned-finish": {
                 "lt": "$now"
               },
-              "Status": {
+              "status": {
                 "in": [
                   "Open",
                   "Assigned",
@@ -1241,75 +1391,72 @@
             }
           }
         ],
-        "entity": "WorkOrder",
         "fields": [
-          "WorkOrderNumber",
-          "EquipmentId",
-          "WorkOrderType",
-          "Priority",
-          "Status",
-          "PlannedStart",
-          "PlannedFinish",
-          "AssignedTeamId",
-          "AssignedEmployeeId"
+          "work-order-number",
+          "equipment",
+          "work-order-type",
+          "priority",
+          "status",
+          "planned-start",
+          "planned-finish",
+          "assigned-team",
+          "assigned-employee"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "TagNumber",
+            "field": "equipment",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "tag"
           },
           {
-            "entity": "Team",
-            "foreignKey": "AssignedTeamId",
-            "label": "Name",
+            "field": "assigned-team",
+            "label": "name",
             "labelAccess": "grid",
             "name": "team"
           },
           {
-            "entity": "Employee",
-            "foreignKey": "AssignedEmployeeId",
-            "label": "{FirstName} {LastName}",
+            "field": "assigned-employee",
+            "label": "{first-name} {last-name}",
             "labelAccess": "grid",
             "name": "employee"
           }
         ],
         "overlaps": [
           {
-            "by": "AssignedEmployeeId",
-            "end": "PlannedFinish",
+            "by": "assigned-employee",
+            "end": "planned-finish",
             "except": {
-              "Status": [
+              "status": [
                 "Cancelled",
                 "Rejected"
               ]
             },
             "name": "inConflict",
             "over": "all",
-            "start": "PlannedStart"
+            "start": "planned-start"
           }
         ],
+        "recordType": "work.work-order",
         "sort": [
-          "PlannedStart"
+          "planned-start"
         ],
         "where": {
-          "AssignedEmployeeId": "param:employeeId?",
-          "AssignedTeamId": "param:teamId?",
-          "IsActive": true,
-          "PlannedFinish": {
+          "assigned-employee": "param:employeeId?",
+          "assigned-team": "param:teamId?",
+          "is-active": true,
+          "planned-finish": {
             "afterDayStart": "$today-90d"
           },
-          "PlannedStart": {
+          "planned-start": {
             "beforeDayEnd": "$today+364d"
           },
-          "Priority": "param:priority?",
-          "Status": "param:status?",
-          "WorkOrderType": "param:workOrderType?"
+          "priority": "param:priority?",
+          "status": "param:status?",
+          "work-order-type": "param:workOrderType?"
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1317,58 +1464,69 @@
       "key": "maintenance-calendar-unscheduled",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "assignedTeamId": "assigned-team",
+          "createdDate": "created-at",
+          "equipment": "equipmentText",
+          "equipmentId": "equipment",
+          "workOrderId": "id",
+          "workOrderNumber": "work-order-number",
+          "workOrderType": "work-order-type"
+        },
         "computed": [
           {
-            "expression": "Priority == 'Critical'",
-            "name": "criticalFirst",
-            "sortable": true
+            "expression": "row.priority == 'Critical'",
+            "name": "criticalFirst"
           }
         ],
-        "entity": "WorkOrder",
         "fields": [
-          "WorkOrderNumber",
-          "EquipmentId",
-          "Priority",
-          "WorkOrderType",
-          "AssignedTeamId",
-          "CreatedDate"
+          "work-order-number",
+          "equipment",
+          "priority",
+          "work-order-type",
+          "assigned-team",
+          "created-at"
         ],
         "lookups": [
           {
-            "entity": "Equipment",
-            "foreignKey": "EquipmentId",
-            "label": "TagNumber",
+            "field": "equipment",
+            "label": "tag-number",
             "labelAccess": "grid",
-            "name": "equipment"
+            "name": "equipmentText"
           },
           {
-            "entity": "Team",
-            "foreignKey": "AssignedTeamId",
-            "label": "Name",
+            "field": "assigned-team",
+            "label": "name",
             "labelAccess": "grid",
             "name": "team"
           }
         ],
+        "orderBy": [
+          {
+            "desc": true,
+            "expression": "row.priority == 'Critical'"
+          }
+        ],
+        "recordType": "work.work-order",
         "sort": [
-          "-criticalFirst",
-          "CreatedDate"
+          "created-at"
         ],
         "where": {
-          "AssignedEmployeeId": "param:employeeId?",
-          "AssignedTeamId": "param:teamId?",
-          "IsActive": true,
-          "PlannedStart": {
+          "assigned-employee": "param:employeeId?",
+          "assigned-team": "param:teamId?",
+          "is-active": true,
+          "planned-start": {
             "null": true
           },
-          "Priority": "param:priority?",
-          "ResponsibleDisciplineId": {
+          "priority": "param:priority?",
+          "responsible-discipline": {
             "null": false
           },
-          "Status": "Assigned",
-          "WorkOrderType": "param:workOrderType?"
+          "status": "Assigned",
+          "work-order-type": "param:workOrderType?"
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1376,29 +1534,35 @@
       "key": "maintenance-groups-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaintenanceGroup",
+        "as": {
+          "discipline": "disciplineText",
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "maintenanceGroupId": "id"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "Description",
-          "IsActive",
-          "DisciplineId"
+          "code",
+          "name",
+          "description",
+          "is-active",
+          "discipline"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
-            "name": "discipline"
+            "field": "discipline",
+            "label": "name",
+            "name": "disciplineText"
           }
         ],
+        "permission": "MaintenanceMasterData.View",
+        "recordType": "organization.maintenance-group",
         "search": [
-          "Code",
-          "Name",
-          "Description"
+          "code",
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1406,7 +1570,6 @@
       "key": "maintenance-plan-assignments",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "as": {
           "equipmentId": "equipment",
           "maintenanceStrategyAssignmentId": "id",
@@ -1425,10 +1588,10 @@
         "lookups": [
           {
             "columns": {
-              "equipmentClassId": "EquipmentClassId"
+              "equipmentClassId": "equipment-class"
             },
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "labelAccess": "grid",
             "name": "tag"
           },
@@ -1444,22 +1607,23 @@
           },
           {
             "columns": {
-              "failureModeNameFa": "NameFa"
+              "failureModeNameFa": "name-fa"
             },
             "from": "failureModeId",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "failureModeName",
-            "target": "entity:FailureMode"
+            "target": "maintenance.failure-mode"
           },
           {
             "from": "equipmentClassId",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "equipmentClass",
-            "target": "entity:EquipmentClass"
+            "target": "assets.equipment-class"
           }
         ],
+        "permission": "MaintenancePlan.Create",
         "recordType": "maintenance.strategy-assignment",
         "sort": [
           "equipment",
@@ -1582,7 +1746,7 @@
           "scheduleMode": "literal:Fixed",
           "strategy": "step:v.strategy",
           "suggestedInterval": "step:v.suggestedInterval",
-          "tag": "step:e.TagNumber",
+          "tag": "step:e.tag-number",
           "title": "step:v.title",
           "triggerType": "step:v.triggerType"
         },
@@ -1619,17 +1783,17 @@
           },
           {
             "as": "e",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "Equipment",
               "match": {
-                "EquipmentId": "eid"
+                "id": "eid"
               },
               "missing": {
                 "en": "The assignment was not found.",
                 "fa": "تخصیص یافت نشد."
               },
-              "permission": "MaintenancePlan.Create"
+              "permission": "MaintenancePlan.Create",
+              "recordType": "assets.equipment"
             },
             "values": {
               "eid": "step:a.equipment"
@@ -1637,14 +1801,14 @@
           },
           {
             "as": "f",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "FailureMode",
               "match": {
-                "FailureModeId": "fid"
+                "id": "fid"
               },
               "optional": true,
-              "permission": "MaintenancePlan.Create"
+              "permission": "MaintenancePlan.Create",
+              "recordType": "maintenance.failure-mode"
             },
             "values": {
               "fid": "step:s.failure-mode"
@@ -1653,16 +1817,16 @@
           },
           {
             "as": "c",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "EquipmentCriticality",
               "match": {
-                "EquipmentId": "eid"
+                "equipment": "eid"
               },
               "optional": true,
               "permission": "MaintenancePlan.Create",
+              "recordType": "assets.equipment-criticality",
               "where": {
-                "IsActive": true
+                "is-active": true
               }
             },
             "values": {
@@ -1674,14 +1838,14 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "approved": "values.ostatus == 'Approved' and not isEmpty(values.ointerval)",
-                "base": "if(values.ostatus == 'Approved' and not isEmpty(values.ointerval), values.ointerval, if(values.type in ['CBM', 'Predictive'] and not isEmpty(values.inspection), values.inspection, text(values.defaultinterval)))",
+                "approved": "(values.ostatus == 'Approved' and not isEmpty(values.ointerval))",
+                "base": "if((values.ostatus == 'Approved' and not isEmpty(values.ointerval)), values.ointerval, if(values.type in ['CBM', 'Predictive'] and not isEmpty(values.inspection), values.inspection, text(values.defaultinterval)))",
                 "cls": "if(isEmpty(values.cls), 'Unrated', values.cls)",
-                "factor": "if(values.cls == 'A', 0.5, if(values.cls == 'C', 1.5, 1))"
+                "factor": "if(values.cls == 'A', settings['maintenance.settings']['class-a-factor'], if(values.cls == 'C', settings['maintenance.settings']['class-c-factor'], 1))"
               }
             },
             "values": {
-              "cls": "step:c.CriticalityClass",
+              "cls": "step:c.criticality-class",
               "defaultinterval": "step:s.default-interval-days",
               "inspection": "step:s.inspection-interval-days",
               "ointerval": "step:a.override-interval-days",
@@ -1707,7 +1871,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, if(round(number(values.x) * 2) == number(values.x) * 2 and round(number(values.x)) != number(values.x) and round(round(number(values.x)) / 2) * 2 != round(number(values.x)), round(number(values.x)) - 1, round(number(values.x)))))))"
+                "days": "if(isEmpty(values.base), '', if(values.approved == 'true' or not (number(values.base) > 0), values.base, text(max(1, roundEven(number(values.x))))))"
               }
             },
             "values": {
@@ -1731,11 +1895,11 @@
             "values": {
               "cls": "step:b.cls",
               "days": "step:i.days",
-              "fmfa": "step:f.NameFa",
-              "fmname": "step:f.Name",
+              "fmfa": "step:f.name-fa",
+              "fmname": "step:f.name",
               "recommended": "step:s.recommended-trigger-type",
               "sid": "step:s.id",
-              "tag": "step:e.TagNumber",
+              "tag": "step:e.tag-number",
               "type": "step:s.strategy-type",
               "ver": "step:s.version-number"
             }
@@ -1751,13 +1915,11 @@
       "key": "maintenance-plan-job-plans",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "JobPlan",
-        "label": "{JobPlanNumber} - {Title}",
-        "orderBy": "JobPlanNumber",
-        "value": "JobPlanId"
+        "label": "{job-plan-number} - {title}",
+        "order": "job-plan-number",
+        "recordType": "work.job-plan"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1826,10 +1988,10 @@
         "lookups": [
           {
             "columns": {
-              "equipmentName": "Name"
+              "equipmentName": "name"
             },
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           },
           {
@@ -1863,14 +2025,24 @@
           "standards",
           "strategy-types",
           "group",
+          "description",
+          "display-order",
+          "is-system-default",
+          "maintenance-type",
+          "name-fa",
           "is-active",
           "created-at"
         ],
         "lookups": [
           {
             "field": "group",
-            "label": "Name",
+            "label": "name",
             "name": "group_label"
+          },
+          {
+            "field": "maintenance-type",
+            "label": "name",
+            "name": "maintenance-type_label"
           }
         ],
         "recordType": "maintenance.activity",
@@ -1879,7 +2051,9 @@
           "name",
           "classes",
           "standards",
-          "strategy-types"
+          "strategy-types",
+          "description",
+          "name-fa"
         ],
         "sort": [
           "-created-at"
@@ -2042,7 +2216,7 @@
         "lookups": [
           {
             "field": "equipment-class",
-            "label": "Name",
+            "label": "name",
             "name": "equipment-class_label"
           },
           {
@@ -2078,6 +2252,45 @@
       "parameters": {
         "label": "name",
         "recordType": "maintenance.failure-mode"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/maintenance.settings": {
+      "key": "maintenance.settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "daily-days",
+          "weekly-days",
+          "monthly-days",
+          "quarterly-days",
+          "semi-annual-days",
+          "yearly-days",
+          "ready-from-plans",
+          "class-a-factor",
+          "class-c-factor",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "maintenance.settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "maintenance.settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/maintenance.settings.options": {
+      "key": "maintenance.settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "maintenance.settings"
       },
       "provider": "record-options",
       "providerGate": true,
@@ -2136,22 +2349,22 @@
         "lookups": [
           {
             "field": "failure-mode",
-            "label": "Name",
+            "label": "name",
             "name": "failure-mode_label"
           },
           {
             "field": "equipment-class",
-            "label": "Name",
+            "label": "name",
             "name": "equipment-class_label"
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "owner-discipline",
-            "label": "Name",
+            "label": "name",
             "name": "owner-discipline_label"
           },
           {
@@ -2166,22 +2379,22 @@
           },
           {
             "field": "failure-cause",
-            "label": "Name",
+            "label": "name",
             "name": "failure-cause_label"
           },
           {
             "field": "author-employee",
-            "label": "EmployeeCode",
+            "label": "personnel-code",
             "name": "author-employee_label"
           },
           {
             "field": "submitted-by-employee",
-            "label": "EmployeeCode",
+            "label": "personnel-code",
             "name": "submitted-by-employee_label"
           },
           {
             "field": "approved-by-employee",
-            "label": "EmployeeCode",
+            "label": "personnel-code",
             "name": "approved-by-employee_label"
           },
           {
@@ -2247,22 +2460,22 @@
           },
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipment_label"
           },
           {
             "field": "assigned-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigned-by_label"
           },
           {
             "field": "override-requested-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "override-requested-by_label"
           },
           {
             "field": "override-approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "override-approved-by_label"
           }
         ],
@@ -2324,7 +2537,7 @@
           },
           {
             "field": "actor-employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "actor-employee_label"
           }
         ],
@@ -2366,6 +2579,7 @@
           "name-fa",
           "display-order",
           "system-default",
+          "description",
           "is-active",
           "created-at"
         ],
@@ -2374,7 +2588,8 @@
         "search": [
           "code",
           "name",
-          "name-fa"
+          "name-fa",
+          "description"
         ],
         "sort": [
           "-created-at"
@@ -2434,7 +2649,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2460,7 +2674,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2493,7 +2706,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2525,7 +2737,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2575,7 +2786,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -2601,7 +2811,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2634,7 +2843,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2666,7 +2874,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2719,7 +2926,6 @@
           "multiple": false,
           "name": "allowPastDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2746,7 +2952,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2771,7 +2976,6 @@
           "multiple": false,
           "name": "failureMode",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -2797,7 +3001,6 @@
           "multiple": false,
           "name": "intervalDays",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2830,7 +3033,6 @@
           "name": "jobPlanId",
           "optionsFrom": "maintenance-plan-job-plans",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2856,7 +3058,6 @@
           "multiple": false,
           "name": "meterInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2881,31 +3082,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "meterType",
-          "options": [
-            {
-              "label": {
-                "en": "RunningHours",
-                "fa": "RunningHours"
-              },
-              "value": "RunningHours"
-            },
-            {
-              "label": {
-                "en": "Cycles",
-                "fa": "Cycles"
-              },
-              "value": "Cycles"
-            },
-            {
-              "label": {
-                "en": "ProductionUnits",
-                "fa": "ProductionUnits"
-              },
-              "value": "ProductionUnits"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.meter-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2931,7 +3109,6 @@
           "multiple": false,
           "name": "nextDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2956,24 +3133,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "scheduleMode",
-          "options": [
-            {
-              "label": {
-                "en": "Fixed",
-                "fa": "ثابت"
-              },
-              "value": "Fixed"
-            },
-            {
-              "label": {
-                "en": "Floating",
-                "fa": "شناور"
-              },
-              "value": "Floating"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.schedule-mode.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2998,7 +3159,6 @@
           "multiple": false,
           "name": "strategy",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3023,7 +3183,6 @@
           "multiple": false,
           "name": "suggestedInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3048,7 +3207,6 @@
           "multiple": false,
           "name": "tag",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3081,7 +3239,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3105,31 +3262,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "triggerType",
-          "options": [
-            {
-              "label": {
-                "en": "Calendar",
-                "fa": "Calendar"
-              },
-              "value": "Calendar"
-            },
-            {
-              "label": {
-                "en": "Meter",
-                "fa": "Meter"
-              },
-              "value": "Meter"
-            },
-            {
-              "label": {
-                "en": "Both",
-                "fa": "Both"
-              },
-              "value": "Both"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.trigger-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3183,7 +3317,6 @@
           "multiple": false,
           "name": "allowPastDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3210,7 +3343,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3235,7 +3367,6 @@
           "multiple": false,
           "name": "failureMode",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3261,7 +3392,6 @@
           "multiple": false,
           "name": "intervalDays",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3294,7 +3424,6 @@
           "name": "jobPlanId",
           "optionsFrom": "maintenance-plan-job-plans",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3320,7 +3449,6 @@
           "multiple": false,
           "name": "meterInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3345,31 +3473,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "meterType",
-          "options": [
-            {
-              "label": {
-                "en": "RunningHours",
-                "fa": "RunningHours"
-              },
-              "value": "RunningHours"
-            },
-            {
-              "label": {
-                "en": "Cycles",
-                "fa": "Cycles"
-              },
-              "value": "Cycles"
-            },
-            {
-              "label": {
-                "en": "ProductionUnits",
-                "fa": "ProductionUnits"
-              },
-              "value": "ProductionUnits"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.meter-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3395,7 +3500,6 @@
           "multiple": false,
           "name": "nextDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3420,24 +3524,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "scheduleMode",
-          "options": [
-            {
-              "label": {
-                "en": "Fixed",
-                "fa": "ثابت"
-              },
-              "value": "Fixed"
-            },
-            {
-              "label": {
-                "en": "Floating",
-                "fa": "شناور"
-              },
-              "value": "Floating"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.schedule-mode.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3462,7 +3550,6 @@
           "multiple": false,
           "name": "strategy",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3487,7 +3574,6 @@
           "multiple": false,
           "name": "suggestedInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3512,7 +3598,6 @@
           "multiple": false,
           "name": "tag",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -3545,7 +3630,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3569,31 +3653,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "triggerType",
-          "options": [
-            {
-              "label": {
-                "en": "Calendar",
-                "fa": "Calendar"
-              },
-              "value": "Calendar"
-            },
-            {
-              "label": {
-                "en": "Meter",
-                "fa": "Meter"
-              },
-              "value": "Meter"
-            },
-            {
-              "label": {
-                "en": "Both",
-                "fa": "Both"
-              },
-              "value": "Both"
-            }
-          ],
+          "optionsFrom": "work.pm-plan.trigger-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3640,7 +3701,6 @@
           "multiple": false,
           "name": "confirm",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3686,7 +3746,6 @@
           "multiple": false,
           "name": "confirm",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3726,7 +3785,6 @@
           "multiple": false,
           "name": "planId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3766,7 +3824,6 @@
           "multiple": false,
           "name": "planId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3807,7 +3864,6 @@
           "multiple": false,
           "name": "currentReading",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3832,7 +3888,6 @@
           "multiple": false,
           "name": "planId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3873,7 +3928,6 @@
           "multiple": false,
           "name": "currentReading",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3898,7 +3952,6 @@
           "multiple": false,
           "name": "planId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3925,6 +3978,38 @@
       "kind": "form"
     },
     "/f/maintenance.activity/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.certification": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.certification/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.condition-priority": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.condition-priority/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.evaluation-limit": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.evaluation-limit/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.evaluation-profile": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.evaluation-profile/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -3960,6 +4045,582 @@
       "found": false,
       "kind": "form"
     },
+    "/f/maintenance.pm-template": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.pm-template/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.qualification": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.qualification/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.role": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.role/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.settings": {
+      "fieldOrder": [
+        "daily-days",
+        "weekly-days",
+        "monthly-days",
+        "quarterly-days",
+        "semi-annual-days",
+        "yearly-days",
+        "ready-from-plans",
+        "class-a-factor",
+        "class-c-factor"
+      ],
+      "fields": {
+        "class-a-factor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval factor for criticality A",
+            "fa": "ضریب بازه برای بحرانیت A"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0.01,
+          "multiple": false,
+          "name": "class-a-factor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "class-c-factor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval factor for criticality C",
+            "fa": "ضریب بازه برای بحرانیت C"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0.01,
+          "multiple": false,
+          "name": "class-c-factor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "daily-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Daily (days)",
+            "fa": "روزانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "daily-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "monthly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Monthly (days)",
+            "fa": "ماهانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "monthly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "quarterly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "91",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quarterly (days)",
+            "fa": "فصلی (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "quarterly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ready-from-plans": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Data is ready from (determined plans)",
+            "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "ready-from-plans",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "semi-annual-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "182",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Semi-annual (days)",
+            "fa": "شش‌ماهه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "semi-annual-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weekly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weekly (days)",
+            "fa": "هفتگی (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "weekly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "yearly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "365",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Yearly (days)",
+            "fa": "سالانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "yearly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance.settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "maintenance.settings.write",
+      "submits": "/a/maintenance.settings.save",
+      "title": {
+        "en": "New Maintenance settings",
+        "fa": "ثبت تنظیمات نگهداری"
+      }
+    },
+    "/f/maintenance.settings/{id}": {
+      "fieldOrder": [
+        "daily-days",
+        "weekly-days",
+        "monthly-days",
+        "quarterly-days",
+        "semi-annual-days",
+        "yearly-days",
+        "ready-from-plans",
+        "class-a-factor",
+        "class-c-factor"
+      ],
+      "fields": {
+        "class-a-factor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval factor for criticality A",
+            "fa": "ضریب بازه برای بحرانیت A"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0.01,
+          "multiple": false,
+          "name": "class-a-factor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "class-c-factor": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1.5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Interval factor for criticality C",
+            "fa": "ضریب بازه برای بحرانیت C"
+          },
+          "labelHidden": false,
+          "max": 100,
+          "min": 0.01,
+          "multiple": false,
+          "name": "class-c-factor",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "daily-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Daily (days)",
+            "fa": "روزانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "daily-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "monthly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "30",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Monthly (days)",
+            "fa": "ماهانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "monthly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "quarterly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "91",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Quarterly (days)",
+            "fa": "فصلی (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "quarterly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "ready-from-plans": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Data is ready from (determined plans)",
+            "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
+          },
+          "labelHidden": false,
+          "min": 1,
+          "multiple": false,
+          "name": "ready-from-plans",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "semi-annual-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "182",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Semi-annual (days)",
+            "fa": "شش‌ماهه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "semi-annual-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "weekly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "7",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weekly (days)",
+            "fa": "هفتگی (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "weekly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        },
+        "yearly-days": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "365",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Yearly (days)",
+            "fa": "سالانه (روز)"
+          },
+          "labelHidden": false,
+          "max": 3660,
+          "min": 1,
+          "multiple": false,
+          "name": "yearly-days",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
+        }
+      },
+      "key": "maintenance.settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "maintenance.settings.write",
+      "submits": "/a/maintenance.settings.save",
+      "title": {
+        "en": "Edit Maintenance settings",
+        "fa": "ویرایش تنظیمات نگهداری"
+      }
+    },
+    "/f/maintenance.skill": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.skill/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.standard-reference": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.standard-reference/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/maintenance.strategy": {
       "found": false,
       "kind": "form"
@@ -3992,6 +4653,14 @@
       "found": false,
       "kind": "form"
     },
+    "/f/maintenance.type": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/maintenance.type/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/maintenance/activity": {
       "kind": "slug",
       "target": "/p/maintenance.activity"
@@ -4007,6 +4676,70 @@
     "/maintenance/activity/{id}/edit": {
       "kind": "slug",
       "target": "/f/maintenance.activity/{id}"
+    },
+    "/maintenance/certification": {
+      "kind": "slug",
+      "target": "/p/maintenance.certification"
+    },
+    "/maintenance/certification/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.certification"
+    },
+    "/maintenance/certification/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.certification._detail?id={id}"
+    },
+    "/maintenance/certification/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.certification/{id}"
+    },
+    "/maintenance/condition-priority": {
+      "kind": "slug",
+      "target": "/p/maintenance.condition-priority"
+    },
+    "/maintenance/condition-priority/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.condition-priority"
+    },
+    "/maintenance/condition-priority/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.condition-priority._detail?id={id}"
+    },
+    "/maintenance/condition-priority/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.condition-priority/{id}"
+    },
+    "/maintenance/evaluation-limit": {
+      "kind": "slug",
+      "target": "/p/maintenance.evaluation-limit"
+    },
+    "/maintenance/evaluation-limit/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.evaluation-limit"
+    },
+    "/maintenance/evaluation-limit/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.evaluation-limit._detail?id={id}"
+    },
+    "/maintenance/evaluation-limit/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.evaluation-limit/{id}"
+    },
+    "/maintenance/evaluation-profile": {
+      "kind": "slug",
+      "target": "/p/maintenance.evaluation-profile"
+    },
+    "/maintenance/evaluation-profile/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.evaluation-profile"
+    },
+    "/maintenance/evaluation-profile/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.evaluation-profile._detail?id={id}"
+    },
+    "/maintenance/evaluation-profile/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.evaluation-profile/{id}"
     },
     "/maintenance/failure-cause": {
       "kind": "slug",
@@ -4072,6 +4805,102 @@
       "kind": "slug",
       "target": "/f/maintenance.failure-mode/{id}"
     },
+    "/maintenance/pm-template": {
+      "kind": "slug",
+      "target": "/p/maintenance.pm-template"
+    },
+    "/maintenance/pm-template/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.pm-template"
+    },
+    "/maintenance/pm-template/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.pm-template._detail?id={id}"
+    },
+    "/maintenance/pm-template/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.pm-template/{id}"
+    },
+    "/maintenance/qualification": {
+      "kind": "slug",
+      "target": "/p/maintenance.qualification"
+    },
+    "/maintenance/qualification/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.qualification"
+    },
+    "/maintenance/qualification/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.qualification._detail?id={id}"
+    },
+    "/maintenance/qualification/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.qualification/{id}"
+    },
+    "/maintenance/role": {
+      "kind": "slug",
+      "target": "/p/maintenance.role"
+    },
+    "/maintenance/role/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.role"
+    },
+    "/maintenance/role/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.role._detail?id={id}"
+    },
+    "/maintenance/role/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.role/{id}"
+    },
+    "/maintenance/settings": {
+      "kind": "slug",
+      "target": "/p/maintenance.settings"
+    },
+    "/maintenance/settings/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.settings"
+    },
+    "/maintenance/settings/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.settings._detail?id={id}"
+    },
+    "/maintenance/settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.settings/{id}"
+    },
+    "/maintenance/skill": {
+      "kind": "slug",
+      "target": "/p/maintenance.skill"
+    },
+    "/maintenance/skill/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.skill"
+    },
+    "/maintenance/skill/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.skill._detail?id={id}"
+    },
+    "/maintenance/skill/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.skill/{id}"
+    },
+    "/maintenance/standard-reference": {
+      "kind": "slug",
+      "target": "/p/maintenance.standard-reference"
+    },
+    "/maintenance/standard-reference/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.standard-reference"
+    },
+    "/maintenance/standard-reference/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.standard-reference._detail?id={id}"
+    },
+    "/maintenance/standard-reference/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.standard-reference/{id}"
+    },
     "/maintenance/strategy": {
       "kind": "slug",
       "target": "/p/maintenance.strategy"
@@ -4136,6 +4965,22 @@
       "kind": "slug",
       "target": "/f/maintenance.strategy/{id}"
     },
+    "/maintenance/type": {
+      "kind": "slug",
+      "target": "/p/maintenance.type"
+    },
+    "/maintenance/type/new": {
+      "kind": "slug",
+      "target": "/f/maintenance.type"
+    },
+    "/maintenance/type/{id}": {
+      "kind": "slug",
+      "target": "/p/maintenance.type._detail?id={id}"
+    },
+    "/maintenance/type/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/maintenance.type/{id}"
+    },
     "/p/maintenance-backlog": {
       "key": "maintenance-backlog",
       "kind": "page",
@@ -4163,6 +5008,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4170,7 +5016,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/WorkOrder/Details/{id}",
+                  "url": "/p/work-order-details?id={id}",
                   "values": {}
                 }
               ],
@@ -4430,36 +5276,6 @@
                 "fa": "اولویت"
               },
               "name": "priority",
-              "options": [
-                {
-                  "label": {
-                    "en": "Low",
-                    "fa": "کم"
-                  },
-                  "value": "Low"
-                },
-                {
-                  "label": {
-                    "en": "Medium",
-                    "fa": "متوسط"
-                  },
-                  "value": "Medium"
-                },
-                {
-                  "label": {
-                    "en": "High",
-                    "fa": "زیاد"
-                  },
-                  "value": "High"
-                },
-                {
-                  "label": {
-                    "en": "Critical",
-                    "fa": "بحرانی"
-                  },
-                  "value": "Critical"
-                }
-              ],
               "value": "{{params.priority}}"
             },
             "status": {
@@ -4473,50 +5289,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Open",
-                    "fa": "باز"
-                  },
-                  "value": "Open"
-                },
-                {
-                  "label": {
-                    "en": "Assigned",
-                    "fa": "تخصیص‌یافته"
-                  },
-                  "value": "Assigned"
-                },
-                {
-                  "label": {
-                    "en": "InProgress",
-                    "fa": "در حال انجام"
-                  },
-                  "value": "InProgress"
-                },
-                {
-                  "label": {
-                    "en": "OnHold",
-                    "fa": "معلق"
-                  },
-                  "value": "OnHold"
-                },
-                {
-                  "label": {
-                    "en": "Completed",
-                    "fa": "تکمیل‌شده"
-                  },
-                  "value": "Completed"
-                },
-                {
-                  "label": {
-                    "en": "Closed",
-                    "fa": "بسته‌شده"
-                  },
-                  "value": "Closed"
-                }
-              ],
               "value": "{{params.status}}"
             },
             "teamId": {
@@ -4539,36 +5311,6 @@
                 "fa": "نوع کار"
               },
               "name": "workOrderType",
-              "options": [
-                {
-                  "label": {
-                    "en": "Preventive",
-                    "fa": "پیشگیرانه"
-                  },
-                  "value": "Preventive"
-                },
-                {
-                  "label": {
-                    "en": "Corrective",
-                    "fa": "اصلاحی"
-                  },
-                  "value": "Corrective"
-                },
-                {
-                  "label": {
-                    "en": "Emergency",
-                    "fa": "اضطراری"
-                  },
-                  "value": "Emergency"
-                },
-                {
-                  "label": {
-                    "en": "Predictive",
-                    "fa": "پیش‌بینانه"
-                  },
-                  "value": "Predictive"
-                }
-              ],
               "value": "{{params.workOrderType}}"
             }
           },
@@ -4621,6 +5363,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4771,6 +5514,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4786,6 +5530,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -4929,45 +5674,62 @@
         "h-groups",
         "new-groups",
         "g-groups",
+        "g-groups.table",
         "h-skills",
         "new-skills",
         "g-skills",
+        "g-skills.table",
         "h-qualifications",
         "new-qualifications",
         "g-qualifications",
+        "g-qualifications.table",
         "h-certifications",
         "new-certifications",
         "g-certifications",
+        "g-certifications.table",
         "h-maintenance-types",
         "new-maintenance-types",
         "g-maintenance-types",
+        "g-maintenance-types.table",
         "h-strategy-types",
         "new-strategy-types",
         "g-strategy-types",
+        "g-strategy-types.table",
         "h-equipment-classes",
         "new-equipment-classes",
         "g-equipment-classes",
+        "g-equipment-classes.table",
         "h-standards",
         "new-standards",
         "g-standards",
+        "g-standards.table",
         "h-activities",
         "new-activities",
         "g-activities",
+        "g-activities.table",
         "h-failure-modes",
         "g-failure-modes",
+        "g-failure-modes.table",
         "h-pm-templates",
         "g-pm-templates",
+        "g-pm-templates.table",
         "h-evaluation-profiles",
         "new-evaluation-profiles",
         "g-evaluation-profiles",
+        "g-evaluation-profiles.table",
         "h-evaluation-limits",
         "g-evaluation-limits",
+        "g-evaluation-limits.table",
         "h-condition-priorities",
         "new-condition-priorities",
-        "g-condition-priorities"
+        "g-condition-priorities",
+        "g-condition-priorities.table"
       ],
       "parts": {
         "g-activities": {
+          "component": "def:mmd-activities"
+        },
+        "g-activities.table": {
           "columnOrder": [
             "code",
             "name",
@@ -4980,6 +5742,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5098,6 +5861,9 @@
           }
         },
         "g-certifications": {
+          "component": "def:mmd-certifications"
+        },
+        "g-certifications.table": {
           "columnOrder": [
             "name",
             "detail",
@@ -5108,6 +5874,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5192,6 +5959,9 @@
           }
         },
         "g-condition-priorities": {
+          "component": "def:mmd-condition-priorities"
+        },
+        "g-condition-priorities.table": {
           "columnOrder": [
             "condition",
             "priority",
@@ -5202,6 +5972,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5286,6 +6057,9 @@
           }
         },
         "g-equipment-classes": {
+          "component": "def:mmd-equipment-classes"
+        },
+        "g-equipment-classes.table": {
           "columnOrder": [
             "code",
             "name",
@@ -5297,6 +6071,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5398,6 +6173,9 @@
           }
         },
         "g-evaluation-limits": {
+          "component": "def:mmd-evaluation-limits"
+        },
+        "g-evaluation-limits.table": {
           "columnOrder": [
             "evaluationProfile",
             "status",
@@ -5412,6 +6190,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5564,6 +6343,9 @@
           }
         },
         "g-evaluation-profiles": {
+          "component": "def:mmd-evaluation-profiles"
+        },
+        "g-evaluation-profiles.table": {
           "columnOrder": [
             "code",
             "name",
@@ -5578,6 +6360,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5730,6 +6513,9 @@
           }
         },
         "g-failure-modes": {
+          "component": "def:mmd-failure-modes"
+        },
+        "g-failure-modes.table": {
           "columnOrder": [
             "code",
             "name",
@@ -5743,6 +6529,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5878,6 +6665,9 @@
           }
         },
         "g-groups": {
+          "component": "def:mmd-groups"
+        },
+        "g-groups.table": {
           "columnOrder": [
             "code",
             "name",
@@ -5889,6 +6679,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -5990,6 +6781,9 @@
           }
         },
         "g-maintenance-types": {
+          "component": "def:mmd-maintenance-types"
+        },
+        "g-maintenance-types.table": {
           "columnOrder": [
             "code",
             "name",
@@ -6001,6 +6795,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6102,6 +6897,9 @@
           }
         },
         "g-pm-templates": {
+          "component": "def:mmd-pm-templates"
+        },
+        "g-pm-templates.table": {
           "columnOrder": [
             "code",
             "name",
@@ -6114,6 +6912,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6232,6 +7031,9 @@
           }
         },
         "g-qualifications": {
+          "component": "def:mmd-qualifications"
+        },
+        "g-qualifications.table": {
           "columnOrder": [
             "name",
             "detail",
@@ -6242,6 +7044,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6326,6 +7129,9 @@
           }
         },
         "g-skills": {
+          "component": "def:mmd-skills"
+        },
+        "g-skills.table": {
           "columnOrder": [
             "name",
             "detail",
@@ -6336,6 +7142,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6420,6 +7227,9 @@
           }
         },
         "g-standards": {
+          "component": "def:mmd-standards"
+        },
+        "g-standards.table": {
           "columnOrder": [
             "code",
             "title",
@@ -6432,6 +7242,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6550,6 +7361,9 @@
           }
         },
         "g-strategy-types": {
+          "component": "def:mmd-strategy-types"
+        },
+        "g-strategy-types.table": {
           "columnOrder": [
             "code",
             "name",
@@ -6561,6 +7375,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Toggle active",
@@ -6802,6 +7617,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "create",
                   "label": {
                     "en": "Create a plan",
@@ -6963,6 +7779,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "wo",
                   "label": {
                     "en": "Generate work order",
@@ -6974,6 +7791,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "meter",
                   "label": {
                     "en": "Record meter reading",
@@ -6989,6 +7807,7 @@
                     "en": "Deactivate this plan?",
                     "fa": "این برنامه غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "off",
                   "label": {
                     "en": "Deactivate",
@@ -7249,12 +8068,17 @@
             "standards",
             "strategy-types",
             "group_label",
+            "display-order",
+            "is-system-default",
+            "maintenance-type_label",
+            "name-fa",
             "_actions"
           ],
           "columns": {
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7315,6 +8139,23 @@
               "type": "text",
               "width": 140
             },
+            "display-order": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "display-order",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
             "group_label": {
               "actions": [],
               "filterable": false,
@@ -7332,6 +8173,40 @@
               "type": "text",
               "width": 140
             },
+            "is-system-default": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Shipped",
+                "fa": "همراه سامانه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "is-system-default",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "bool",
+              "width": 140
+            },
+            "maintenance-type_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Maintenance type",
+                "fa": "نوع تعمیرات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "maintenance-type_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
             "name": {
               "actions": [],
               "filterable": true,
@@ -7343,6 +8218,23 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "name-fa": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "name-fa",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -7423,7 +8315,12 @@
             "classes",
             "standards",
             "strategy-types",
-            "group_label"
+            "group_label",
+            "description",
+            "display-order",
+            "is-system-default",
+            "maintenance-type_label",
+            "name-fa"
           ],
           "fields": {
             "classes": {
@@ -7442,6 +8339,23 @@
               },
               "type": "text"
             },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "display-order": {
+              "key": "display-order",
+              "label": {
+                "en": "Order",
+                "fa": "ترتیب"
+              },
+              "type": "number"
+            },
             "group_label": {
               "key": "group_label",
               "label": {
@@ -7450,11 +8364,35 @@
               },
               "type": "text"
             },
+            "is-system-default": {
+              "key": "is-system-default",
+              "label": {
+                "en": "Shipped",
+                "fa": "همراه سامانه"
+              },
+              "type": "bool"
+            },
+            "maintenance-type_label": {
+              "key": "maintenance-type_label",
+              "label": {
+                "en": "Maintenance type",
+                "fa": "نوع تعمیرات"
+              },
+              "type": "text"
+            },
             "name": {
               "key": "name",
               "label": {
                 "en": "Name",
                 "fa": "نام"
+              },
+              "type": "text"
+            },
+            "name-fa": {
+              "key": "name-fa",
+              "label": {
+                "en": "Persian name",
+                "fa": "نام فارسی"
               },
               "type": "text"
             },
@@ -7486,6 +8424,38 @@
         "fa": "فعالیت نگهداری"
       }
     },
+    "/p/maintenance.certification": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.certification._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.condition-priority": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.condition-priority._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.evaluation-limit": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.evaluation-limit._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.evaluation-profile": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.evaluation-profile._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/maintenance.failure-cause": {
       "key": "maintenance.failure-cause",
       "kind": "page",
@@ -7508,6 +8478,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -7761,6 +8732,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8013,6 +8985,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8243,6 +9216,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -8562,6 +9536,439 @@
         "fa": "حالت خرابی"
       }
     },
+    "/p/maintenance.pm-template": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.pm-template._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.qualification": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.qualification._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.role": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.role._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.settings": {
+      "key": "maintenance.settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "daily-days",
+            "weekly-days",
+            "monthly-days",
+            "quarterly-days",
+            "semi-annual-days",
+            "yearly-days",
+            "ready-from-plans",
+            "class-a-factor",
+            "class-c-factor",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "maintenance.settings.read",
+                  "tone": "secondary",
+                  "url": "/maintenance/settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "maintenance.settings.write",
+                  "tone": "secondary",
+                  "url": "/maintenance/settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Maintenance settings row?",
+                    "fa": "این ردیف «تنظیمات نگهداری» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "maintenance.settings.delete",
+                  "tone": "danger",
+                  "url": "/a/maintenance.settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "class-a-factor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Interval factor for criticality A",
+                "fa": "ضریب بازه برای بحرانیت A"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "class-a-factor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "class-c-factor": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Interval factor for criticality C",
+                "fa": "ضریب بازه برای بحرانیت C"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "class-c-factor",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "daily-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Daily (days)",
+                "fa": "روزانه (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "daily-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "monthly-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Monthly (days)",
+                "fa": "ماهانه (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "monthly-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "quarterly-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Quarterly (days)",
+                "fa": "فصلی (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "quarterly-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "ready-from-plans": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Data is ready from (determined plans)",
+                "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "ready-from-plans",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "semi-annual-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Semi-annual (days)",
+                "fa": "شش‌ماهه (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "semi-annual-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "weekly-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Weekly (days)",
+                "fa": "هفتگی (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "weekly-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "yearly-days": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Yearly (days)",
+                "fa": "سالانه (روز)"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "yearly-days",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/maintenance/settings/export",
+            "url": "/d/maintenance.settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/maintenance/settings/new"
+          },
+          "permission": "maintenance.settings.write"
+        }
+      },
+      "permission": "maintenance.settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Maintenance settings",
+        "fa": "تنظیمات نگهداری"
+      }
+    },
+    "/p/maintenance.settings._detail": {
+      "key": "maintenance.settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/maintenance/settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/maintenance/settings/{{params.id|url}}/edit"
+          },
+          "permission": "maintenance.settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "daily-days",
+            "weekly-days",
+            "monthly-days",
+            "quarterly-days",
+            "semi-annual-days",
+            "yearly-days",
+            "ready-from-plans",
+            "class-a-factor",
+            "class-c-factor"
+          ],
+          "fields": {
+            "class-a-factor": {
+              "key": "class-a-factor",
+              "label": {
+                "en": "Interval factor for criticality A",
+                "fa": "ضریب بازه برای بحرانیت A"
+              },
+              "type": "number"
+            },
+            "class-c-factor": {
+              "key": "class-c-factor",
+              "label": {
+                "en": "Interval factor for criticality C",
+                "fa": "ضریب بازه برای بحرانیت C"
+              },
+              "type": "number"
+            },
+            "daily-days": {
+              "key": "daily-days",
+              "label": {
+                "en": "Daily (days)",
+                "fa": "روزانه (روز)"
+              },
+              "type": "number"
+            },
+            "monthly-days": {
+              "key": "monthly-days",
+              "label": {
+                "en": "Monthly (days)",
+                "fa": "ماهانه (روز)"
+              },
+              "type": "number"
+            },
+            "quarterly-days": {
+              "key": "quarterly-days",
+              "label": {
+                "en": "Quarterly (days)",
+                "fa": "فصلی (روز)"
+              },
+              "type": "number"
+            },
+            "ready-from-plans": {
+              "key": "ready-from-plans",
+              "label": {
+                "en": "Data is ready from (determined plans)",
+                "fa": "داده آماده است از چند برنامه‌ی تعیین‌شده"
+              },
+              "type": "number"
+            },
+            "semi-annual-days": {
+              "key": "semi-annual-days",
+              "label": {
+                "en": "Semi-annual (days)",
+                "fa": "شش‌ماهه (روز)"
+              },
+              "type": "number"
+            },
+            "weekly-days": {
+              "key": "weekly-days",
+              "label": {
+                "en": "Weekly (days)",
+                "fa": "هفتگی (روز)"
+              },
+              "type": "number"
+            },
+            "yearly-days": {
+              "key": "yearly-days",
+              "label": {
+                "en": "Yearly (days)",
+                "fa": "سالانه (روز)"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "maintenance.settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Maintenance settings",
+        "fa": "تنظیمات نگهداری"
+      }
+    },
+    "/p/maintenance.skill": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.skill._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.standard-reference": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.standard-reference._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/maintenance.strategy": {
       "key": "maintenance.strategy",
       "kind": "page",
@@ -8618,6 +10025,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -9365,6 +10773,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -9777,6 +11186,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -10127,6 +11537,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -10277,7 +11688,8 @@
             "name",
             "name-fa",
             "display-order",
-            "system-default"
+            "system-default",
+            "description"
           ],
           "fields": {
             "code": {
@@ -10287,6 +11699,15 @@
                 "fa": "کد"
               },
               "type": "text"
+            },
+            "description": {
+              "key": "description",
+              "label": {
+                "en": "Description",
+                "fa": "شرح"
+              },
+              "type": "text",
+              "wide": true
             },
             "display-order": {
               "key": "display-order",
@@ -10748,6 +12169,18 @@
         "fa": "استراتژی نگهداری"
       }
     },
+    "/p/maintenance.type": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/maintenance.type._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "DELETE /api/maintenance/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/maintenance.settings.delete"
+    },
     "GET /api/maintenance/activity": {
       "kind": "api",
       "runs": "/d/maintenance.activity"
@@ -10788,6 +12221,18 @@
       "kind": "api",
       "runs": "/d/maintenance.failure-mode"
     },
+    "GET /api/maintenance/settings": {
+      "kind": "api",
+      "runs": "/d/maintenance.settings"
+    },
+    "GET /api/maintenance/settings/export": {
+      "kind": "api",
+      "runs": "/a/maintenance.settings.export"
+    },
+    "GET /api/maintenance/settings/{id}": {
+      "kind": "api",
+      "runs": "/d/maintenance.settings"
+    },
     "GET /api/maintenance/strategy": {
       "kind": "api",
       "runs": "/d/maintenance.strategy"
@@ -10819,6 +12264,14 @@
     "GET /api/maintenance/strategy/{id}": {
       "kind": "api",
       "runs": "/d/maintenance.strategy"
+    },
+    "POST /api/maintenance/settings": {
+      "kind": "api",
+      "runs": "/a/maintenance.settings.save"
+    },
+    "PUT /api/maintenance/settings/{id}": {
+      "kind": "api",
+      "runs": "/a/maintenance.settings.save"
     },
     "redirect /CmmsOperations/Backlog": {
       "declared": "/p/maintenance-backlog",
@@ -10909,16 +12362,31 @@
       "maintenance-plan-generate-wo",
       "maintenance-plan-record-meter"
     ],
+    "menu": [
+      "maintenance.settings-model-menu",
+      "maintenance.strategy-model-menu"
+    ],
     "model": [
       "maintenance.activity",
+      "maintenance.certification",
+      "maintenance.condition-priority",
+      "maintenance.evaluation-limit",
+      "maintenance.evaluation-profile",
       "maintenance.failure-cause",
       "maintenance.failure-consequence",
       "maintenance.failure-effect",
       "maintenance.failure-mode",
+      "maintenance.pm-template",
+      "maintenance.qualification",
+      "maintenance.role",
+      "maintenance.settings",
+      "maintenance.skill",
+      "maintenance.standard-reference",
       "maintenance.strategy",
       "maintenance.strategy-assignment",
       "maintenance.strategy-history",
-      "maintenance.strategy-type"
+      "maintenance.strategy-type",
+      "maintenance.type"
     ],
     "page": [
       "maintenance-backlog",
@@ -10934,12 +12402,16 @@
     ],
     "reference-data": [
       "maintenance-activities",
+      "maintenance-cause-mechanisms",
       "maintenance-certifications",
       "maintenance-condition-priorities",
+      "maintenance-equipment-classes",
       "maintenance-failure-causes",
       "maintenance-failure-consequences",
       "maintenance-failure-effects",
+      "maintenance-failure-modes",
       "maintenance-groups",
+      "maintenance-mode-causes",
       "maintenance-pm-templates",
       "maintenance-qualifications",
       "maintenance-roles",
@@ -10947,7 +12419,7 @@
       "maintenance-strategy-types"
     ],
     "workflow": [
-      "maintenance-strategy-approval"
+      "maintenance.strategy-approval"
     ]
   },
   "facts": {
@@ -10957,7 +12429,9 @@
           "strategyreview": {
             "actors": {
               "roles": [
-                "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+                "EngineeringManager",
+                "EngineeringSupervisor",
+                "SystemAdmin"
               ]
             }
           }
@@ -10971,14 +12445,18 @@
           "strategyreview > (completed)": {
             "from": "strategyreview",
             "roles": [
-              "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+              "EngineeringManager",
+              "EngineeringSupervisor",
+              "SystemAdmin"
             ],
             "to": "(completed)"
           },
           "strategyreview > (rejected)": {
             "from": "strategyreview",
             "roles": [
-              "SystemAdmin,EngineeringSupervisor,EngineeringManager"
+              "EngineeringManager",
+              "EngineeringSupervisor",
+              "SystemAdmin"
             ],
             "to": "(rejected)"
           }
@@ -10990,8 +12468,17 @@
         "fields": {
           "classes": {},
           "code": {},
+          "description": {},
+          "display-order": {
+            "default": 0
+          },
           "group": {},
+          "is-system-default": {
+            "default": false
+          },
+          "maintenance-type": {},
           "name": {},
+          "name-fa": {},
           "standards": {},
           "strategy-types": {}
         },
@@ -11002,10 +12489,131 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A maintenance activity with this code already exists.",
+              "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.activity.write",
-          "delete": "maintenance.activity.delete",
-          "edit": "maintenance.activity.write"
+          "delete": "maintenance.activity.delete"
+        }
+      },
+      "maintenance.certification": {
+        "fields": {
+          "description": {},
+          "discipline": {},
+          "name": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A certification with the same name already exists.",
+              "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.certification.delete"
+        }
+      },
+      "maintenance.condition-priority": {
+        "fields": {
+          "condition": {},
+          "is-system-default": {
+            "default": false
+          },
+          "priority": {
+            "default": "Medium"
+          }
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "maintenance.condition-priority.delete"
+        }
+      },
+      "maintenance.evaluation-limit": {
+        "fields": {
+          "evaluation-profile": {},
+          "high-inclusive": {
+            "default": false
+          },
+          "high-value": {},
+          "low-inclusive": {
+            "default": false
+          },
+          "low-value": {},
+          "status": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "delete": "maintenance.evaluation-limit.delete"
+        }
+      },
+      "maintenance.evaluation-profile": {
+        "fields": {
+          "code": {},
+          "effective-from": {
+            "default": "$now"
+          },
+          "effective-to": {},
+          "equipment-class": {},
+          "name": {},
+          "name-fa": {},
+          "operating-condition": {},
+          "standard-reference": {},
+          "variable-type": {},
+          "version": {
+            "default": 1
+          }
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "An evaluation profile with this code already exists.",
+              "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.evaluation-profile.delete"
         }
       },
       "maintenance.failure-cause": {
@@ -11032,7 +12640,16 @@
       },
       "maintenance.failure-consequence": {
         "fields": {
-          "category": {},
+          "category": {
+            "choices": [
+              "cost",
+              "environment",
+              "none",
+              "production",
+              "quality",
+              "safety"
+            ]
+          },
           "code": {},
           "display-order": {},
           "name": {},
@@ -11140,6 +12757,256 @@
           "delete": "maintenance.failure-mode.delete"
         }
       },
+      "maintenance.pm-template": {
+        "fields": {
+          "applicable-criticality-classes": {},
+          "code": {},
+          "description": {},
+          "display-order": {
+            "default": 0
+          },
+          "equipment-class": {},
+          "interval-days": {},
+          "is-system-default": {
+            "default": false
+          },
+          "job-plan": {},
+          "maintenance-strategy-type": {},
+          "maintenance-type": {},
+          "meter-interval": {},
+          "meter-type": {
+            "choices": [
+              "cycles",
+              "production-units",
+              "running-hours"
+            ]
+          },
+          "name": {},
+          "name-fa": {},
+          "standard-reference": {},
+          "trigger-type": {
+            "choices": [
+              "both",
+              "calendar",
+              "meter"
+            ],
+            "default": "calendar"
+          }
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "create": "maintenance.pm-template.write",
+          "delete": "maintenance.pm-template.delete"
+        }
+      },
+      "maintenance.qualification": {
+        "fields": {
+          "description": {},
+          "discipline": {},
+          "name": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A qualification with this name already exists.",
+              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.qualification.delete"
+        }
+      },
+      "maintenance.role": {
+        "fields": {
+          "discipline": {},
+          "is-crew-lead-role": {},
+          "level": {
+            "choices": [
+              "junior",
+              "lead",
+              "senior"
+            ]
+          },
+          "name": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "Crew.View",
+            "roles": []
+          }
+        ],
+        "write": {
+          "create": "maintenance.role.write",
+          "delete": "maintenance.role.delete",
+          "edit": "maintenance.role.write"
+        }
+      },
+      "maintenance.settings": {
+        "afterSave": "detail",
+        "fields": {
+          "class-a-factor": {
+            "default": 0.5
+          },
+          "class-c-factor": {
+            "default": 1.5
+          },
+          "daily-days": {
+            "default": 1
+          },
+          "monthly-days": {
+            "default": 30
+          },
+          "quarterly-days": {
+            "default": 91
+          },
+          "ready-from-plans": {
+            "default": 5
+          },
+          "semi-annual-days": {
+            "default": 182
+          },
+          "weekly-days": {
+            "default": 7
+          },
+          "yearly-days": {
+            "default": 365
+          }
+        },
+        "read": {
+          "permission": "maintenance.settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "maintenance.settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "maintenance.settings.write",
+          "delete": "maintenance.settings.delete",
+          "edit": "maintenance.settings.write"
+        }
+      },
+      "maintenance.skill": {
+        "fields": {
+          "description": {},
+          "discipline": {},
+          "name": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A skill with this name already exists.",
+              "fa": "مهارتی با همین نام از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.skill.delete"
+        }
+      },
+      "maintenance.standard-reference": {
+        "fields": {
+          "category": {},
+          "code": {},
+          "description": {},
+          "edition": {},
+          "effective-from": {},
+          "effective-to": {},
+          "is-system-default": {
+            "default": false
+          },
+          "organization": {},
+          "published-date": {},
+          "standard-number": {},
+          "status": {
+            "choices": [
+              "current",
+              "superseded",
+              "under-revision",
+              "withdrawn"
+            ],
+            "default": "current"
+          },
+          "title": {},
+          "title-fa": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "This standard (its code, or its organization and number) is already registered.",
+              "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+            }
+          },
+          {
+            "fields": [
+              "organization",
+              "standard-number"
+            ],
+            "message": {
+              "en": "This standard (its code, or its organization and number) is already registered.",
+              "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.standard-reference.delete"
+        }
+      },
       "maintenance.strategy": {
         "fields": {
           "alarm-threshold": {},
@@ -11149,7 +13016,15 @@
           "author-employee": {},
           "cbm-parameter": {},
           "condition-point": {},
-          "consequence-category": {},
+          "consequence-category": {
+            "choices": [
+              "environmental",
+              "hidden",
+              "non-operational",
+              "operational",
+              "safety"
+            ]
+          },
           "default-interval-days": {},
           "description": {},
           "equipment": {},
@@ -11162,7 +13037,16 @@
           "family-id": {
             "default": "$guid"
           },
-          "frequency": {},
+          "frequency": {
+            "choices": [
+              "daily",
+              "monthly",
+              "quarterly",
+              "semi-annual",
+              "weekly",
+              "yearly"
+            ]
+          },
           "functional-failure": {},
           "inspection-interval-days": {},
           "is-hidden-failure": {
@@ -11172,21 +13056,63 @@
           "owner-discipline": {},
           "pf-interval-days": {},
           "recommended-trigger-type": {
-            "default": "Calendar"
+            "choices": [
+              "both",
+              "calendar",
+              "meter"
+            ],
+            "default": "calendar"
           },
           "required-skills": {},
           "retired-at": {},
           "review-date": {},
-          "source": {},
+          "source": {
+            "choices": [
+              "history",
+              "oem",
+              "rcm-study",
+              "regulation",
+              "standard"
+            ]
+          },
           "start-date": {},
           "status": {
-            "default": "Draft"
+            "choices": [
+              "active",
+              "approved",
+              "draft",
+              "in-review",
+              "retired",
+              "superseded"
+            ],
+            "default": "draft"
           },
-          "strategy-type": {},
+          "strategy-type": {
+            "choices": [
+              "cbm",
+              "corrective",
+              "failure-finding",
+              "predictive",
+              "preventive",
+              "redesign",
+              "run-to-failure"
+            ]
+          },
           "submitted-at": {},
           "submitted-by-employee": {},
           "supersedes": {},
-          "task-type": {},
+          "task-type": {
+            "choices": [
+              "calibration",
+              "condition-monitoring",
+              "function-test",
+              "inspection",
+              "lubrication",
+              "overhaul",
+              "replacement",
+              "restoration"
+            ]
+          },
           "threshold-unit": {},
           "title": {},
           "trip-threshold": {},
@@ -11500,14 +13426,13 @@
           {
             "counts": [
               {
-                "entity": "EquipmentClass",
                 "match": {
-                  "EquipmentClassId": "equipment-class"
+                  "id": "equipment-class"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "assets.equipment-class",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -11526,14 +13451,13 @@
           {
             "counts": [
               {
-                "entity": "FailureMode",
                 "match": {
-                  "FailureModeId": "failure-mode"
+                  "id": "failure-mode"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "maintenance.failure-mode",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -11556,12 +13480,10 @@
                 "recordType": "maintenance.failure-mode",
                 "where": {
                   "equipment-class": {
-                    "inTree": {
-                      "entity": "EquipmentClass",
+                    "tree": {
+                      "model": "assets.equipment-class",
                       "of": "param:equipment-class",
-                      "orEmpty": true,
-                      "parent": "ParentEquipmentClassId",
-                      "side": "up"
+                      "orEmpty": true
                     }
                   },
                   "id": "param:failure-mode"
@@ -11583,14 +13505,13 @@
           {
             "counts": [
               {
-                "entity": "FailureCause",
                 "match": {
-                  "FailureCauseId": "failure-cause"
+                  "id": "failure-cause"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "maintenance.failure-cause",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -11609,14 +13530,13 @@
           {
             "counts": [
               {
-                "entity": "Discipline",
                 "match": {
-                  "DisciplineId": "owner-discipline"
+                  "id": "owner-discipline"
                 },
                 "name": "active",
-                "recordType": "",
+                "recordType": "organization.discipline",
                 "where": {
-                  "IsActive": true
+                  "is-active": true
                 }
               }
             ],
@@ -11688,11 +13608,22 @@
           "override-justification": {},
           "override-requested-by": {},
           "override-status": {
-            "default": "None"
+            "choices": [
+              "approved",
+              "none",
+              "pending",
+              "rejected"
+            ],
+            "default": "none"
           },
           "override-task-note": {},
           "status": {
-            "default": "Active"
+            "choices": [
+              "active",
+              "retired",
+              "suspended"
+            ],
+            "default": "active"
           },
           "strategy": {}
         },
@@ -11724,12 +13655,30 @@
           "assignment": {},
           "changes-summary": {},
           "comment": {},
-          "from-status": {},
+          "from-status": {
+            "choices": [
+              "active",
+              "approved",
+              "draft",
+              "in-review",
+              "retired",
+              "superseded"
+            ]
+          },
           "strategy": {},
           "timestamp": {
             "default": "$now"
           },
-          "to-status": {},
+          "to-status": {
+            "choices": [
+              "active",
+              "approved",
+              "draft",
+              "in-review",
+              "retired",
+              "superseded"
+            ]
+          },
           "version-number": {
             "default": 1
           }
@@ -11754,10 +13703,15 @@
       "maintenance.strategy-type": {
         "fields": {
           "code": {},
-          "display-order": {},
+          "description": {},
+          "display-order": {
+            "default": 0
+          },
           "name": {},
           "name-fa": {},
-          "system-default": {}
+          "system-default": {
+            "default": false
+          }
         },
         "read": {},
         "rowAccess": [
@@ -11766,10 +13720,54 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A strategy type with the same code already exists.",
+              "fa": "نوع استراتژی با همین کد از قبل وجود دارد."
+            }
+          }
+        ],
         "write": {
-          "create": "maintenance.strategy-type.write",
-          "delete": "maintenance.strategy-type.delete",
-          "edit": "maintenance.strategy-type.write"
+          "delete": "maintenance.strategy-type.delete"
+        }
+      },
+      "maintenance.type": {
+        "fields": {
+          "code": {},
+          "description": {},
+          "display-order": {
+            "default": 0
+          },
+          "is-system-default": {
+            "default": false
+          },
+          "name": {},
+          "name-fa": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "permission": "MaintenanceMasterData.View",
+            "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A maintenance type with the same code already exists.",
+              "fa": "نوع نگهداری با همین کد از قبل وجود دارد."
+            }
+          }
+        ],
+        "write": {
+          "delete": "maintenance.type.delete"
         }
       }
     }
@@ -11823,11 +13821,27 @@
       },
       "titleKey": "Maintenance Plan",
       "url": "/p/maintenance-plans"
+    },
+    "maintenance.settings": {
+      "kind": "Link",
+      "order": 20,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Maintenance settings",
+        "fa": "تنظیمات نگهداری"
+      },
+      "titleKey": "Maintenance settings",
+      "url": "/maintenance/settings"
     }
   },
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12010,6 +14024,10 @@
     },
     "Admin": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12192,6 +14210,10 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12374,6 +14396,10 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12556,6 +14582,10 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12738,6 +14768,10 @@
     },
     "ContractManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -12920,6 +14954,10 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -13102,6 +15140,10 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -13284,6 +15326,10 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -13466,6 +15512,10 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -13648,6 +15698,10 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -13830,6 +15884,10 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -14012,6 +16070,10 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -14197,6 +16259,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -14398,6 +16461,10 @@
     },
     "DocumentController": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -14717,46 +16784,60 @@
           "new": true
         },
         "/p/maintenance-master-data": {
-          "g-activities": {
+          "g-activities": true,
+          "g-activities.table": {
             "toggle": true
           },
-          "g-certifications": {
+          "g-certifications": true,
+          "g-certifications.table": {
             "toggle": true
           },
-          "g-condition-priorities": {
+          "g-condition-priorities": true,
+          "g-condition-priorities.table": {
             "toggle": true
           },
-          "g-equipment-classes": {
+          "g-equipment-classes": true,
+          "g-equipment-classes.table": {
             "toggle": true
           },
-          "g-evaluation-limits": {
+          "g-evaluation-limits": true,
+          "g-evaluation-limits.table": {
             "toggle": true
           },
-          "g-evaluation-profiles": {
+          "g-evaluation-profiles": true,
+          "g-evaluation-profiles.table": {
             "toggle": true
           },
-          "g-failure-modes": {
+          "g-failure-modes": true,
+          "g-failure-modes.table": {
             "toggle": true
           },
-          "g-groups": {
+          "g-groups": true,
+          "g-groups.table": {
             "toggle": true
           },
-          "g-maintenance-types": {
+          "g-maintenance-types": true,
+          "g-maintenance-types.table": {
             "toggle": true
           },
-          "g-pm-templates": {
+          "g-pm-templates": true,
+          "g-pm-templates.table": {
             "toggle": true
           },
-          "g-qualifications": {
+          "g-qualifications": true,
+          "g-qualifications.table": {
             "toggle": true
           },
-          "g-skills": {
+          "g-skills": true,
+          "g-skills.table": {
             "toggle": true
           },
-          "g-standards": {
+          "g-standards": true,
+          "g-standards.table": {
             "toggle": true
           },
-          "g-strategy-types": {
+          "g-strategy-types": true,
+          "g-strategy-types.table": {
             "toggle": true
           },
           "h-activities": true,
@@ -15020,46 +17101,60 @@
           "new": true
         },
         "/p/maintenance-master-data": {
-          "g-activities": {
+          "g-activities": true,
+          "g-activities.table": {
             "toggle": true
           },
-          "g-certifications": {
+          "g-certifications": true,
+          "g-certifications.table": {
             "toggle": true
           },
-          "g-condition-priorities": {
+          "g-condition-priorities": true,
+          "g-condition-priorities.table": {
             "toggle": true
           },
-          "g-equipment-classes": {
+          "g-equipment-classes": true,
+          "g-equipment-classes.table": {
             "toggle": true
           },
-          "g-evaluation-limits": {
+          "g-evaluation-limits": true,
+          "g-evaluation-limits.table": {
             "toggle": true
           },
-          "g-evaluation-profiles": {
+          "g-evaluation-profiles": true,
+          "g-evaluation-profiles.table": {
             "toggle": true
           },
-          "g-failure-modes": {
+          "g-failure-modes": true,
+          "g-failure-modes.table": {
             "toggle": true
           },
-          "g-groups": {
+          "g-groups": true,
+          "g-groups.table": {
             "toggle": true
           },
-          "g-maintenance-types": {
+          "g-maintenance-types": true,
+          "g-maintenance-types.table": {
             "toggle": true
           },
-          "g-pm-templates": {
+          "g-pm-templates": true,
+          "g-pm-templates.table": {
             "toggle": true
           },
-          "g-qualifications": {
+          "g-qualifications": true,
+          "g-qualifications.table": {
             "toggle": true
           },
-          "g-skills": {
+          "g-skills": true,
+          "g-skills.table": {
             "toggle": true
           },
-          "g-standards": {
+          "g-standards": true,
+          "g-standards.table": {
             "toggle": true
           },
-          "g-strategy-types": {
+          "g-strategy-types": true,
+          "g-strategy-types.table": {
             "toggle": true
           },
           "h-activities": true,
@@ -15186,6 +17281,10 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -15368,6 +17467,10 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -15550,6 +17653,10 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -15732,6 +17839,10 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -15914,6 +18025,10 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -16096,6 +18211,10 @@
     },
     "Finance": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -16278,6 +18397,10 @@
     },
     "HSE": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -16460,6 +18583,10 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -16642,6 +18769,10 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -16824,6 +18955,10 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17006,6 +19141,10 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17188,6 +19327,10 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17370,6 +19513,10 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17552,6 +19699,10 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17734,6 +19885,10 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -17916,6 +20071,10 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -18098,6 +20257,10 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -18280,6 +20443,10 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -18462,6 +20629,10 @@
     },
     "Legal": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -18647,6 +20818,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -18851,6 +21023,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -19055,6 +21228,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -19259,6 +21433,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -19463,6 +21638,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -19667,6 +21843,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -20005,46 +22182,60 @@
           "new": true
         },
         "/p/maintenance-master-data": {
-          "g-activities": {
+          "g-activities": true,
+          "g-activities.table": {
             "toggle": true
           },
-          "g-certifications": {
+          "g-certifications": true,
+          "g-certifications.table": {
             "toggle": true
           },
-          "g-condition-priorities": {
+          "g-condition-priorities": true,
+          "g-condition-priorities.table": {
             "toggle": true
           },
-          "g-equipment-classes": {
+          "g-equipment-classes": true,
+          "g-equipment-classes.table": {
             "toggle": true
           },
-          "g-evaluation-limits": {
+          "g-evaluation-limits": true,
+          "g-evaluation-limits.table": {
             "toggle": true
           },
-          "g-evaluation-profiles": {
+          "g-evaluation-profiles": true,
+          "g-evaluation-profiles.table": {
             "toggle": true
           },
-          "g-failure-modes": {
+          "g-failure-modes": true,
+          "g-failure-modes.table": {
             "toggle": true
           },
-          "g-groups": {
+          "g-groups": true,
+          "g-groups.table": {
             "toggle": true
           },
-          "g-maintenance-types": {
+          "g-maintenance-types": true,
+          "g-maintenance-types.table": {
             "toggle": true
           },
-          "g-pm-templates": {
+          "g-pm-templates": true,
+          "g-pm-templates.table": {
             "toggle": true
           },
-          "g-qualifications": {
+          "g-qualifications": true,
+          "g-qualifications.table": {
             "toggle": true
           },
-          "g-skills": {
+          "g-skills": true,
+          "g-skills.table": {
             "toggle": true
           },
-          "g-standards": {
+          "g-standards": true,
+          "g-standards.table": {
             "toggle": true
           },
-          "g-strategy-types": {
+          "g-strategy-types": true,
+          "g-strategy-types.table": {
             "toggle": true
           },
           "h-activities": true,
@@ -20171,6 +22362,10 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -20353,6 +22548,10 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -20538,6 +22737,7 @@
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -20739,6 +22939,10 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -20921,6 +23125,10 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -21103,6 +23311,10 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -21285,6 +23497,10 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -21467,6 +23683,10 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -21649,6 +23869,10 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -21831,6 +24055,10 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22013,6 +24241,10 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22195,6 +24427,10 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22377,6 +24613,10 @@
     },
     "QAManager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22559,6 +24799,10 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22741,6 +24985,10 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -22923,6 +25171,10 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -23105,6 +25357,10 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -23287,6 +25543,10 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -23469,6 +25729,10 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -23651,6 +25915,10 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -23833,6 +26101,10 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24015,6 +26287,10 @@
     },
     "Services.Security": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24197,6 +26473,10 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24379,6 +26659,10 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24561,6 +26845,10 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24743,6 +27031,10 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -24925,6 +27217,10 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -25107,6 +27403,10 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -25289,6 +27589,10 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -25471,6 +27775,10 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -25653,6 +27961,10 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -25835,6 +28147,10 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -26017,6 +28333,10 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -26199,6 +28519,10 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -26381,6 +28705,10 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -26563,6 +28891,10 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -26754,6 +29086,9 @@
         "/a/maintenance-plan-generate-due": true,
         "/a/maintenance-plan-generate-wo": true,
         "/a/maintenance-plan-record-meter": true,
+        "/a/maintenance.settings.delete": true,
+        "/a/maintenance.settings.export": true,
+        "/a/maintenance.settings.save": true,
         "/d/maintenance-backlog-grid": true,
         "/d/maintenance-calendar-items": true,
         "/d/maintenance-calendar-unscheduled": true,
@@ -26774,6 +29109,8 @@
         "/d/maintenance.failure-effect.options": true,
         "/d/maintenance.failure-mode": true,
         "/d/maintenance.failure-mode.options": true,
+        "/d/maintenance.settings": true,
+        "/d/maintenance.settings.options": true,
         "/d/maintenance.strategy": true,
         "/d/maintenance.strategy-assignment": true,
         "/d/maintenance.strategy-assignment.options": true,
@@ -26792,6 +29129,8 @@
         "/f/maintenance-plan-generate-wo/{id}": true,
         "/f/maintenance-plan-record-meter": true,
         "/f/maintenance-plan-record-meter/{id}": true,
+        "/f/maintenance.settings": true,
+        "/f/maintenance.settings/{id}": true,
         "/maintenance/activity": true,
         "/maintenance/activity/{id}": true,
         "/maintenance/failure-cause": true,
@@ -26802,6 +29141,10 @@
         "/maintenance/failure-effect/{id}": true,
         "/maintenance/failure-mode": true,
         "/maintenance/failure-mode/{id}": true,
+        "/maintenance/settings": true,
+        "/maintenance/settings/new": true,
+        "/maintenance/settings/{id}": true,
+        "/maintenance/settings/{id}/edit": true,
         "/maintenance/strategy": true,
         "/maintenance/strategy-assignment": true,
         "/maintenance/strategy-assignment/{id}": true,
@@ -26826,6 +29169,8 @@
         "/p/maintenance.failure-effect._detail": true,
         "/p/maintenance.failure-mode": true,
         "/p/maintenance.failure-mode._detail": true,
+        "/p/maintenance.settings": true,
+        "/p/maintenance.settings._detail": true,
         "/p/maintenance.strategy": true,
         "/p/maintenance.strategy-assignment": true,
         "/p/maintenance.strategy-assignment._detail": true,
@@ -26834,6 +29179,7 @@
         "/p/maintenance.strategy-type": true,
         "/p/maintenance.strategy-type._detail": true,
         "/p/maintenance.strategy._detail": true,
+        "DELETE /api/maintenance/settings/{id}": true,
         "GET /api/maintenance/activity": true,
         "GET /api/maintenance/activity/{id}": true,
         "GET /api/maintenance/failure-cause": true,
@@ -26844,6 +29190,9 @@
         "GET /api/maintenance/failure-effect/{id}": true,
         "GET /api/maintenance/failure-mode": true,
         "GET /api/maintenance/failure-mode/{id}": true,
+        "GET /api/maintenance/settings": true,
+        "GET /api/maintenance/settings/export": true,
+        "GET /api/maintenance/settings/{id}": true,
         "GET /api/maintenance/strategy": true,
         "GET /api/maintenance/strategy-assignment": true,
         "GET /api/maintenance/strategy-assignment/{id}": true,
@@ -26851,13 +29200,16 @@
         "GET /api/maintenance/strategy-history/{id}": true,
         "GET /api/maintenance/strategy-type": true,
         "GET /api/maintenance/strategy-type/{id}": true,
-        "GET /api/maintenance/strategy/{id}": true
+        "GET /api/maintenance/strategy/{id}": true,
+        "POST /api/maintenance/settings": true,
+        "PUT /api/maintenance/settings/{id}": true
       },
       "menu": {
         "cmms.backlog": true,
         "cmms.calendar": true,
         "cmms.masterdata": true,
-        "cmms.plan": true
+        "cmms.plan": true,
+        "maintenance.settings": true
       },
       "shows": {
         "/p/maintenance-backlog": {
@@ -26882,46 +29234,60 @@
           "new": true
         },
         "/p/maintenance-master-data": {
-          "g-activities": {
+          "g-activities": true,
+          "g-activities.table": {
             "toggle": true
           },
-          "g-certifications": {
+          "g-certifications": true,
+          "g-certifications.table": {
             "toggle": true
           },
-          "g-condition-priorities": {
+          "g-condition-priorities": true,
+          "g-condition-priorities.table": {
             "toggle": true
           },
-          "g-equipment-classes": {
+          "g-equipment-classes": true,
+          "g-equipment-classes.table": {
             "toggle": true
           },
-          "g-evaluation-limits": {
+          "g-evaluation-limits": true,
+          "g-evaluation-limits.table": {
             "toggle": true
           },
-          "g-evaluation-profiles": {
+          "g-evaluation-profiles": true,
+          "g-evaluation-profiles.table": {
             "toggle": true
           },
-          "g-failure-modes": {
+          "g-failure-modes": true,
+          "g-failure-modes.table": {
             "toggle": true
           },
-          "g-groups": {
+          "g-groups": true,
+          "g-groups.table": {
             "toggle": true
           },
-          "g-maintenance-types": {
+          "g-maintenance-types": true,
+          "g-maintenance-types.table": {
             "toggle": true
           },
-          "g-pm-templates": {
+          "g-pm-templates": true,
+          "g-pm-templates.table": {
             "toggle": true
           },
-          "g-qualifications": {
+          "g-qualifications": true,
+          "g-qualifications.table": {
             "toggle": true
           },
-          "g-skills": {
+          "g-skills": true,
+          "g-skills.table": {
             "toggle": true
           },
-          "g-standards": {
+          "g-standards": true,
+          "g-standards.table": {
             "toggle": true
           },
-          "g-strategy-types": {
+          "g-strategy-types": true,
+          "g-strategy-types.table": {
             "toggle": true
           },
           "h-activities": true,
@@ -27006,6 +29372,19 @@
         },
         "/p/maintenance.failure-mode._detail": {
           "back": true,
+          "record": true
+        },
+        "/p/maintenance.settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/maintenance.settings._detail": {
+          "back": true,
+          "edit-at": true,
           "record": true
         },
         "/p/maintenance.strategy": {
@@ -27170,46 +29549,60 @@
           "new": true
         },
         "/p/maintenance-master-data": {
-          "g-activities": {
+          "g-activities": true,
+          "g-activities.table": {
             "toggle": true
           },
-          "g-certifications": {
+          "g-certifications": true,
+          "g-certifications.table": {
             "toggle": true
           },
-          "g-condition-priorities": {
+          "g-condition-priorities": true,
+          "g-condition-priorities.table": {
             "toggle": true
           },
-          "g-equipment-classes": {
+          "g-equipment-classes": true,
+          "g-equipment-classes.table": {
             "toggle": true
           },
-          "g-evaluation-limits": {
+          "g-evaluation-limits": true,
+          "g-evaluation-limits.table": {
             "toggle": true
           },
-          "g-evaluation-profiles": {
+          "g-evaluation-profiles": true,
+          "g-evaluation-profiles.table": {
             "toggle": true
           },
-          "g-failure-modes": {
+          "g-failure-modes": true,
+          "g-failure-modes.table": {
             "toggle": true
           },
-          "g-groups": {
+          "g-groups": true,
+          "g-groups.table": {
             "toggle": true
           },
-          "g-maintenance-types": {
+          "g-maintenance-types": true,
+          "g-maintenance-types.table": {
             "toggle": true
           },
-          "g-pm-templates": {
+          "g-pm-templates": true,
+          "g-pm-templates.table": {
             "toggle": true
           },
-          "g-qualifications": {
+          "g-qualifications": true,
+          "g-qualifications.table": {
             "toggle": true
           },
-          "g-skills": {
+          "g-skills": true,
+          "g-skills.table": {
             "toggle": true
           },
-          "g-standards": {
+          "g-standards": true,
+          "g-standards.table": {
             "toggle": true
           },
-          "g-strategy-types": {
+          "g-strategy-types": true,
+          "g-strategy-types.table": {
             "toggle": true
           },
           "h-activities": true,
@@ -27336,6 +29729,10 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -27518,6 +29915,10 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/maintenance-backlog-grid": true,
+        "/d/maintenance-calendar-items": true,
+        "/d/maintenance-calendar-unscheduled": true,
+        "/d/maintenance-plan-job-plans": true,
         "/d/maintenance.activity": true,
         "/d/maintenance.activity.options": true,
         "/d/maintenance.failure-cause": true,
@@ -27700,27 +30101,67 @@
     }
   },
   "workflows": {
-    "maintenance-strategy-approval": {
-      "context": "StrategyApproval",
-      "kind": "platform",
-      "module": "CMMS",
-      "name": "تایید استراتژی نگهداری (RCM)",
+    "maintenance.strategy-approval": {
+      "kind": "model",
+      "model": "maintenance.strategy-approval",
       "statuses": {
+        "completed": {
+          "final": true,
+          "title": {
+            "en": "Completed",
+            "fa": "تکمیل‌شده"
+          }
+        },
+        "rejected": {
+          "final": true,
+          "title": {
+            "en": "Rejected",
+            "fa": "ردشده"
+          }
+        },
         "strategyreview": {
-          "approval": "AllApprovalsRequired",
-          "order": 1,
-          "role": "SystemAdmin,EngineeringSupervisor,EngineeringManager",
+          "initial": true,
           "title": {
             "en": "StrategyReview",
             "fa": "بازبینی استراتژی"
-          },
-          "type": "Sequential"
+          }
         }
       },
       "transitions": {
-        "(start) > strategyreview : Start": {},
-        "strategyreview > (end) : Approve": {},
-        "strategyreview > (end) : Reject": {}
+        "approve": {
+          "effects": [],
+          "from": [
+            "strategyreview"
+          ],
+          "permission": "maintenance.strategy-approval.approve",
+          "roles": [
+            "EngineeringManager",
+            "EngineeringSupervisor",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Approve",
+            "fa": "تأیید"
+          },
+          "to": "completed"
+        },
+        "reject": {
+          "effects": [],
+          "from": [
+            "strategyreview"
+          ],
+          "permission": "maintenance.strategy-approval.reject",
+          "roles": [
+            "EngineeringManager",
+            "EngineeringSupervisor",
+            "SystemAdmin"
+          ],
+          "title": {
+            "en": "Reject",
+            "fa": "رد"
+          },
+          "to": "rejected"
+        }
       }
     }
   }

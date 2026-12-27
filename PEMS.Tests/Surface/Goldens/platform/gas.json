@@ -394,20 +394,23 @@
             "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
           },
           {
-            "as": "pass",
-            "handler": "workflow.transition",
+            "as": "outcome",
+            "handler": "values.compute",
             "parameters": {
-              "permission": "GasTest.Create",
-              "recordType": "permits.gas-test"
+              "values": {
+                "transition": "if(values.o2 == 'Pass' and values.lel == 'Pass' and values.h2s == 'Pass' and values.co == 'Pass' and coalesce(values.other, 'Pass') == 'Pass', 'pass', 'fail')"
+              }
             },
             "values": {
-              "id": "step:made.id",
-              "transition": "literal:pass"
-            },
-            "when": "steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass')"
+              "co": "step:co.result",
+              "h2s": "step:h2s.result",
+              "lel": "step:lel.result",
+              "o2": "step:o2.result",
+              "other": "step:otherValue.result"
+            }
           },
           {
-            "as": "fail",
+            "as": "judged",
             "handler": "workflow.transition",
             "parameters": {
               "permission": "GasTest.Create",
@@ -415,14 +418,13 @@
             },
             "values": {
               "id": "step:made.id",
-              "transition": "literal:fail"
-            },
-            "when": "not (steps.o2.result == 'Pass' && steps.lel.result == 'Pass' && steps.h2s.result == 'Pass' && steps.co.result == 'Pass' && (isEmpty(values.otherValue) || isEmpty(values.otherUnit) || steps.otherValue.result == 'Pass'))"
+              "transition": "step:outcome.transition"
+            }
           }
         ]
       },
       "permission": "GasTest.Create",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The gas test was recorded.",
         "fa": "تست گاز ثبت شد."
@@ -512,7 +514,7 @@
         ]
       },
       "permission": "GasTest.Invalidate",
-      "redirect": "/Permit/Details/{permitId}",
+      "redirect": "/p/permit-details?id={permitId}",
       "success": {
         "en": "The gas test was invalidated.",
         "fa": "تست گاز باطل شد."
@@ -617,7 +619,6 @@
           "multiple": false,
           "name": "co",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -642,7 +643,6 @@
           "multiple": false,
           "name": "h2s",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -667,7 +667,6 @@
           "multiple": false,
           "name": "instrumentCalibrationDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -693,7 +692,6 @@
           "multiple": false,
           "name": "instrumentTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -718,7 +716,6 @@
           "multiple": false,
           "name": "lel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -744,7 +741,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -769,7 +765,6 @@
           "multiple": false,
           "name": "o2",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -795,7 +790,6 @@
           "multiple": false,
           "name": "otherUnit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -820,7 +814,6 @@
           "multiple": false,
           "name": "otherValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -845,7 +838,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -871,7 +863,6 @@
           "multiple": false,
           "name": "testedAt",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -921,7 +912,6 @@
           "multiple": false,
           "name": "co",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -946,7 +936,6 @@
           "multiple": false,
           "name": "h2s",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -971,7 +960,6 @@
           "multiple": false,
           "name": "instrumentCalibrationDueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -997,7 +985,6 @@
           "multiple": false,
           "name": "instrumentTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1022,7 +1009,6 @@
           "multiple": false,
           "name": "lel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1048,7 +1034,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1073,7 +1058,6 @@
           "multiple": false,
           "name": "o2",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1099,7 +1083,6 @@
           "multiple": false,
           "name": "otherUnit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1124,7 +1107,6 @@
           "multiple": false,
           "name": "otherValue",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1149,7 +1131,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1175,7 +1156,6 @@
           "multiple": false,
           "name": "testedAt",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1217,7 +1197,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1242,7 +1221,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1268,7 +1246,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1310,7 +1287,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1335,7 +1311,6 @@
           "multiple": false,
           "name": "permitId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1361,7 +1336,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

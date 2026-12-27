@@ -574,32 +574,40 @@
       "key": "instrument-alarms",
       "kind": "data-source",
       "parameters": {
-        "entity": "Alarm",
+        "as": {
+          "alarmId": "id",
+          "alarmTag": "alarm-tag",
+          "alarmType": "alarm-type",
+          "instrumentId": "instrument",
+          "isActive": "is-active",
+          "setPoint": "set-point"
+        },
         "fields": [
-          "InstrumentId",
-          "AlarmTag",
-          "AlarmType",
-          "Priority",
-          "SetPoint",
-          "Unit",
-          "Description",
-          "Action",
-          "IsActive"
+          "instrument",
+          "alarm-tag",
+          "alarm-type",
+          "priority",
+          "set-point",
+          "unit",
+          "description",
+          "action",
+          "is-active"
         ],
+        "recordType": "assets.alarm",
         "search": [
-          "AlarmTag",
-          "AlarmType",
-          "Priority",
-          "Description"
+          "alarm-tag",
+          "alarm-type",
+          "priority",
+          "description"
         ],
         "sort": [
-          "AlarmType"
+          "alarm-type"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -632,7 +640,7 @@
         "lookups": [
           {
             "field": "technician-employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "technician"
           }
         ],
@@ -686,26 +694,35 @@
       "key": "instrument-control-loop",
       "kind": "data-source",
       "parameters": {
-        "entity": "ControlLoop",
+        "as": {
+          "controllerSystem": "controller-system",
+          "controllerType": "controller-type",
+          "instrumentId": "instrument",
+          "isActive": "is-active",
+          "loopId": "id",
+          "loopNumber": "loop-number",
+          "processArea": "process-area"
+        },
         "fields": [
-          "InstrumentId",
-          "LoopNumber",
-          "Description",
-          "ProcessArea",
-          "ControllerType",
-          "ControllerSystem",
-          "IsActive"
+          "instrument",
+          "loop-number",
+          "description",
+          "process-area",
+          "controller-type",
+          "controller-system",
+          "is-active"
         ],
+        "recordType": "assets.control-loop",
         "search": [
-          "LoopNumber",
-          "Description",
-          "ProcessArea"
+          "loop-number",
+          "description",
+          "process-area"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -731,7 +748,7 @@
             "fn": "count",
             "name": "dueSoon",
             "where": {
-              "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), 31)"
+              "$expr": "row['next-calibration-due'] != null && row['next-calibration-due'] >= today() && row['next-calibration-due'] < addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1)"
             }
           },
           {
@@ -767,7 +784,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))",
+            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : ((diffDays(today(), row['next-calibration-due']) > 0) ? 'Overdue' : ((diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0) ? 'DueSoon' : 'OK'))",
             "name": "calibrationStatus"
           }
         ],
@@ -783,23 +800,23 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           },
           {
             "field": "equipment",
-            "label": "Manufacturer",
+            "label": "manufacturer",
             "name": "manufacturer"
           },
           {
             "field": "equipment",
-            "label": "Model",
+            "label": "model",
             "name": "model"
           }
         ],
         "recordType": "assets.instrument",
         "sort": [
-          "equipment.TagNumber"
+          "equipment.tag-number"
         ],
         "where": {
           "is-active": true
@@ -844,7 +861,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (diffDays(today(), row['next-calibration-due']) > 0 ? 'Overdue' : (diffDays(addDays(today(), 31), row['next-calibration-due']) > 0 ? 'DueSoon' : 'OK'))",
+            "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : ((diffDays(today(), row['next-calibration-due']) > 0) ? 'Overdue' : ((diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row['next-calibration-due']) > 0) ? 'DueSoon' : 'OK'))",
             "name": "calibrationStatus"
           },
           {
@@ -935,27 +952,27 @@
         "lookups": [
           {
             "field": "equipment",
-            "label": "TagNumber",
+            "label": "tag-number",
             "name": "equipmentTag"
           },
           {
             "field": "equipment",
-            "label": "Name",
+            "label": "name",
             "name": "equipmentName"
           },
           {
             "field": "equipment",
-            "label": "Manufacturer",
+            "label": "manufacturer",
             "name": "manufacturer"
           },
           {
             "field": "equipment",
-            "label": "Model",
+            "label": "model",
             "name": "model"
           },
           {
             "field": "equipment",
-            "label": "Description",
+            "label": "description",
             "name": "description"
           }
         ],
@@ -972,31 +989,40 @@
       "key": "instrument-io-points",
       "kind": "data-source",
       "parameters": {
-        "entity": "IOPoint",
+        "as": {
+          "iOPointId": "id",
+          "iOType": "io-type",
+          "instrumentId": "instrument",
+          "isActive": "is-active",
+          "pLCName": "plc-name",
+          "signalType": "signal-type",
+          "tagNumber": "tag-number"
+        },
         "fields": [
-          "InstrumentId",
-          "TagNumber",
-          "IOType",
-          "SignalType",
-          "PLCName",
-          "Rack",
-          "Slot",
-          "Channel",
-          "Address",
-          "Description",
-          "IsActive"
+          "instrument",
+          "tag-number",
+          "io-type",
+          "signal-type",
+          "plc-name",
+          "rack",
+          "slot",
+          "channel",
+          "address",
+          "description",
+          "is-active"
         ],
+        "recordType": "assets.io-point",
         "search": [
-          "TagNumber",
-          "PLCName",
-          "Address",
-          "Description"
+          "tag-number",
+          "plc-name",
+          "address",
+          "description"
         ],
         "where": {
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1026,7 +1052,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1052,7 +1077,6 @@
           "multiple": false,
           "name": "alarmTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1076,38 +1100,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "alarmType",
-          "options": [
-            {
-              "label": {
-                "en": "High",
-                "fa": "High"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Low",
-                "fa": "Low"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "HighHigh",
-                "fa": "HighHigh"
-              },
-              "value": "HighHigh"
-            },
-            {
-              "label": {
-                "en": "LowLow",
-                "fa": "LowLow"
-              },
-              "value": "LowLow"
-            }
-          ],
+          "optionsFrom": "assets.alarm.alarm-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1133,7 +1127,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1158,7 +1151,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1182,38 +1174,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "Low"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "Medium"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "High"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "Critical"
-              },
-              "value": "Critical"
-            }
-          ],
+          "optionsFrom": "assets.alarm.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1238,7 +1200,6 @@
           "multiple": false,
           "name": "setPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1264,7 +1225,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1312,7 +1272,6 @@
           "multiple": false,
           "name": "action",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1338,7 +1297,6 @@
           "multiple": false,
           "name": "alarmTag",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1362,38 +1320,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "alarmType",
-          "options": [
-            {
-              "label": {
-                "en": "High",
-                "fa": "High"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Low",
-                "fa": "Low"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "HighHigh",
-                "fa": "HighHigh"
-              },
-              "value": "HighHigh"
-            },
-            {
-              "label": {
-                "en": "LowLow",
-                "fa": "LowLow"
-              },
-              "value": "LowLow"
-            }
-          ],
+          "optionsFrom": "assets.alarm.alarm-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1419,7 +1347,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1444,7 +1371,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1468,38 +1394,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "priority",
-          "options": [
-            {
-              "label": {
-                "en": "Low",
-                "fa": "Low"
-              },
-              "value": "Low"
-            },
-            {
-              "label": {
-                "en": "Medium",
-                "fa": "Medium"
-              },
-              "value": "Medium"
-            },
-            {
-              "label": {
-                "en": "High",
-                "fa": "High"
-              },
-              "value": "High"
-            },
-            {
-              "label": {
-                "en": "Critical",
-                "fa": "Critical"
-              },
-              "value": "Critical"
-            }
-          ],
+          "optionsFrom": "assets.alarm.priority.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1524,7 +1420,6 @@
           "multiple": false,
           "name": "setPoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1550,7 +1445,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1593,14 +1487,13 @@
           "kind": "text",
           "label": {
             "en": "As found",
-            "fa": "As found"
+            "fa": "پیش از تنظیم"
           },
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
           "name": "asFound",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1619,14 +1512,13 @@
           "kind": "text",
           "label": {
             "en": "As left",
-            "fa": "As left"
+            "fa": "پس از تنظیم"
           },
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
           "name": "asLeft",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1651,7 +1543,6 @@
           "multiple": false,
           "name": "calibrationDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1675,31 +1566,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "calibrationType",
-          "options": [
-            {
-              "label": {
-                "en": "Routine",
-                "fa": "Routine"
-              },
-              "value": "Routine"
-            },
-            {
-              "label": {
-                "en": "PostRepair",
-                "fa": "PostRepair"
-              },
-              "value": "PostRepair"
-            },
-            {
-              "label": {
-                "en": "PreCommissioning",
-                "fa": "PreCommissioning"
-              },
-              "value": "PreCommissioning"
-            }
-          ],
+          "optionsFrom": "assets.calibration.calibration-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1725,7 +1593,6 @@
           "multiple": false,
           "name": "certificateNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1750,7 +1617,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1776,7 +1642,6 @@
           "multiple": false,
           "name": "remarks",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1800,31 +1665,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "result",
-          "options": [
-            {
-              "label": {
-                "en": "Pass",
-                "fa": "Pass"
-              },
-              "value": "Pass"
-            },
-            {
-              "label": {
-                "en": "Fail",
-                "fa": "Fail"
-              },
-              "value": "Fail"
-            },
-            {
-              "label": {
-                "en": "Adjusted",
-                "fa": "Adjusted"
-              },
-              "value": "Adjusted"
-            }
-          ],
+          "optionsFrom": "assets.calibration.result.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1850,7 +1692,6 @@
           "multiple": false,
           "name": "standardReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1876,7 +1717,6 @@
           "name": "technicianEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1919,14 +1759,13 @@
           "kind": "text",
           "label": {
             "en": "As found",
-            "fa": "As found"
+            "fa": "پیش از تنظیم"
           },
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
           "name": "asFound",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1945,14 +1784,13 @@
           "kind": "text",
           "label": {
             "en": "As left",
-            "fa": "As left"
+            "fa": "پس از تنظیم"
           },
           "labelHidden": false,
           "maxLength": 200,
           "multiple": false,
           "name": "asLeft",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1977,7 +1815,6 @@
           "multiple": false,
           "name": "calibrationDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2001,31 +1838,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "calibrationType",
-          "options": [
-            {
-              "label": {
-                "en": "Routine",
-                "fa": "Routine"
-              },
-              "value": "Routine"
-            },
-            {
-              "label": {
-                "en": "PostRepair",
-                "fa": "PostRepair"
-              },
-              "value": "PostRepair"
-            },
-            {
-              "label": {
-                "en": "PreCommissioning",
-                "fa": "PreCommissioning"
-              },
-              "value": "PreCommissioning"
-            }
-          ],
+          "optionsFrom": "assets.calibration.calibration-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2051,7 +1865,6 @@
           "multiple": false,
           "name": "certificateNo",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2076,7 +1889,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2102,7 +1914,6 @@
           "multiple": false,
           "name": "remarks",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2126,31 +1937,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "result",
-          "options": [
-            {
-              "label": {
-                "en": "Pass",
-                "fa": "Pass"
-              },
-              "value": "Pass"
-            },
-            {
-              "label": {
-                "en": "Fail",
-                "fa": "Fail"
-              },
-              "value": "Fail"
-            },
-            {
-              "label": {
-                "en": "Adjusted",
-                "fa": "Adjusted"
-              },
-              "value": "Adjusted"
-            }
-          ],
+          "optionsFrom": "assets.calibration.result.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2176,7 +1964,6 @@
           "multiple": false,
           "name": "standardReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2202,7 +1989,6 @@
           "name": "technicianEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2246,45 +2032,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "actionType",
-          "options": [
-            {
-              "label": {
-                "en": "Trip",
-                "fa": "Trip"
-              },
-              "value": "Trip"
-            },
-            {
-              "label": {
-                "en": "Shutdown",
-                "fa": "Shutdown"
-              },
-              "value": "Shutdown"
-            },
-            {
-              "label": {
-                "en": "Alarm",
-                "fa": "Alarm"
-              },
-              "value": "Alarm"
-            },
-            {
-              "label": {
-                "en": "Start",
-                "fa": "Start"
-              },
-              "value": "Start"
-            },
-            {
-              "label": {
-                "en": "Stop",
-                "fa": "Stop"
-              },
-              "value": "Stop"
-            }
-          ],
+          "optionsFrom": "assets.cause-effect.action-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2309,7 +2058,6 @@
           "multiple": false,
           "name": "alarmId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2335,7 +2083,6 @@
           "multiple": false,
           "name": "cause",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2361,7 +2108,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2387,7 +2133,6 @@
           "multiple": false,
           "name": "effect",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2413,7 +2158,6 @@
           "multiple": false,
           "name": "tripSignal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2457,45 +2201,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "actionType",
-          "options": [
-            {
-              "label": {
-                "en": "Trip",
-                "fa": "Trip"
-              },
-              "value": "Trip"
-            },
-            {
-              "label": {
-                "en": "Shutdown",
-                "fa": "Shutdown"
-              },
-              "value": "Shutdown"
-            },
-            {
-              "label": {
-                "en": "Alarm",
-                "fa": "Alarm"
-              },
-              "value": "Alarm"
-            },
-            {
-              "label": {
-                "en": "Start",
-                "fa": "Start"
-              },
-              "value": "Start"
-            },
-            {
-              "label": {
-                "en": "Stop",
-                "fa": "Stop"
-              },
-              "value": "Stop"
-            }
-          ],
+          "optionsFrom": "assets.cause-effect.action-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2520,7 +2227,6 @@
           "multiple": false,
           "name": "alarmId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2546,7 +2252,6 @@
           "multiple": false,
           "name": "cause",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2572,7 +2277,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2598,7 +2302,6 @@
           "multiple": false,
           "name": "effect",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2624,7 +2327,6 @@
           "multiple": false,
           "name": "tripSignal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2670,7 +2372,6 @@
           "multiple": false,
           "name": "controllerSystem",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2696,7 +2397,6 @@
           "multiple": false,
           "name": "controllerType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2722,7 +2422,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2747,7 +2446,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2773,7 +2471,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2799,7 +2496,6 @@
           "multiple": false,
           "name": "processArea",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2845,7 +2541,6 @@
           "multiple": false,
           "name": "controllerSystem",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2871,7 +2566,6 @@
           "multiple": false,
           "name": "controllerType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2897,7 +2591,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2922,7 +2615,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2948,7 +2640,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2974,7 +2665,6 @@
           "multiple": false,
           "name": "processArea",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3026,7 +2716,6 @@
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3051,7 +2740,6 @@
           "multiple": false,
           "name": "calibrationInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3077,7 +2765,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3103,7 +2790,6 @@
           "multiple": false,
           "name": "instrumentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3129,7 +2815,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3155,7 +2840,6 @@
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3180,7 +2864,6 @@
           "multiple": false,
           "name": "rangeMax",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3205,7 +2888,6 @@
           "multiple": false,
           "name": "rangeMin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3231,7 +2913,6 @@
           "multiple": false,
           "name": "signalClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3257,7 +2938,6 @@
           "multiple": false,
           "name": "signalType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3283,7 +2963,6 @@
           "multiple": false,
           "name": "system",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3309,7 +2988,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3361,7 +3039,6 @@
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3386,7 +3063,6 @@
           "multiple": false,
           "name": "calibrationInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3412,7 +3088,6 @@
           "name": "equipmentId",
           "optionsFrom": "equipment-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3438,7 +3113,6 @@
           "multiple": false,
           "name": "instrumentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3464,7 +3138,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3490,7 +3163,6 @@
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3515,7 +3187,6 @@
           "multiple": false,
           "name": "rangeMax",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3540,7 +3211,6 @@
           "multiple": false,
           "name": "rangeMin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3566,7 +3236,6 @@
           "multiple": false,
           "name": "signalClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3592,7 +3261,6 @@
           "multiple": false,
           "name": "signalType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3618,7 +3286,6 @@
           "multiple": false,
           "name": "system",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3644,7 +3311,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3717,7 +3383,6 @@
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3742,7 +3407,6 @@
           "multiple": false,
           "name": "alarmSetpoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3768,7 +3432,6 @@
           "multiple": false,
           "name": "barrierRelay",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3794,7 +3457,6 @@
           "multiple": false,
           "name": "cableNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3819,7 +3481,6 @@
           "multiple": false,
           "name": "calibrationInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3845,7 +3506,6 @@
           "multiple": false,
           "name": "communication",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3869,45 +3529,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "currentStatus",
-          "options": [
-            {
-              "label": {
-                "en": "In service",
-                "fa": "در سرویس"
-              },
-              "value": "InService"
-            },
-            {
-              "label": {
-                "en": "Out of service",
-                "fa": "خارج از سرویس"
-              },
-              "value": "OutOfService"
-            },
-            {
-              "label": {
-                "en": "Under calibration",
-                "fa": "در حال کالیبراسیون"
-              },
-              "value": "UnderCalibration"
-            },
-            {
-              "label": {
-                "en": "Under maintenance",
-                "fa": "در حال تعمیر"
-              },
-              "value": "UnderMaintenance"
-            },
-            {
-              "label": {
-                "en": "Decommissioned",
-                "fa": "از رده خارج"
-              },
-              "value": "Decommissioned"
-            }
-          ],
+          "optionsFrom": "assets.instrument.current-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3933,7 +3556,6 @@
           "multiple": false,
           "name": "electricalConnection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3959,7 +3581,6 @@
           "multiple": false,
           "name": "exProtection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3985,7 +3606,6 @@
           "multiple": false,
           "name": "failAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4011,7 +3631,6 @@
           "multiple": false,
           "name": "gasGroup",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4037,7 +3656,6 @@
           "multiple": false,
           "name": "hazardousArea",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4063,7 +3681,6 @@
           "multiple": false,
           "name": "instrumentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4089,7 +3706,6 @@
           "multiple": false,
           "name": "ioCardChannel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4115,7 +3731,6 @@
           "multiple": false,
           "name": "ipRating",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4141,7 +3756,6 @@
           "multiple": false,
           "name": "junctionBox",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4167,7 +3781,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4193,7 +3806,6 @@
           "multiple": false,
           "name": "marshallingCabinet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4219,7 +3831,6 @@
           "multiple": false,
           "name": "outputSignal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4245,7 +3856,6 @@
           "multiple": false,
           "name": "powerSupply",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4271,7 +3881,6 @@
           "multiple": false,
           "name": "processConnection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4297,7 +3906,6 @@
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4322,7 +3930,6 @@
           "multiple": false,
           "name": "rangeMax",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4347,7 +3954,6 @@
           "multiple": false,
           "name": "rangeMin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4373,7 +3979,6 @@
           "multiple": false,
           "name": "signalClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4399,7 +4004,6 @@
           "multiple": false,
           "name": "signalType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4425,7 +4029,6 @@
           "multiple": false,
           "name": "sil",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4451,7 +4054,6 @@
           "multiple": false,
           "name": "system",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4477,7 +4079,6 @@
           "multiple": false,
           "name": "systemCabinet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4503,7 +4104,6 @@
           "multiple": false,
           "name": "tempClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4528,7 +4128,6 @@
           "multiple": false,
           "name": "tripSetpoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4554,7 +4153,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4580,7 +4178,6 @@
           "multiple": false,
           "name": "zone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4653,7 +4250,6 @@
           "multiple": false,
           "name": "accuracy",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4678,7 +4274,6 @@
           "multiple": false,
           "name": "alarmSetpoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4704,7 +4299,6 @@
           "multiple": false,
           "name": "barrierRelay",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4730,7 +4324,6 @@
           "multiple": false,
           "name": "cableNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4755,7 +4348,6 @@
           "multiple": false,
           "name": "calibrationInterval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4781,7 +4373,6 @@
           "multiple": false,
           "name": "communication",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4805,45 +4396,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "currentStatus",
-          "options": [
-            {
-              "label": {
-                "en": "In service",
-                "fa": "در سرویس"
-              },
-              "value": "InService"
-            },
-            {
-              "label": {
-                "en": "Out of service",
-                "fa": "خارج از سرویس"
-              },
-              "value": "OutOfService"
-            },
-            {
-              "label": {
-                "en": "Under calibration",
-                "fa": "در حال کالیبراسیون"
-              },
-              "value": "UnderCalibration"
-            },
-            {
-              "label": {
-                "en": "Under maintenance",
-                "fa": "در حال تعمیر"
-              },
-              "value": "UnderMaintenance"
-            },
-            {
-              "label": {
-                "en": "Decommissioned",
-                "fa": "از رده خارج"
-              },
-              "value": "Decommissioned"
-            }
-          ],
+          "optionsFrom": "assets.instrument.current-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4869,7 +4423,6 @@
           "multiple": false,
           "name": "electricalConnection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4895,7 +4448,6 @@
           "multiple": false,
           "name": "exProtection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4921,7 +4473,6 @@
           "multiple": false,
           "name": "failAction",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4947,7 +4498,6 @@
           "multiple": false,
           "name": "gasGroup",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4973,7 +4523,6 @@
           "multiple": false,
           "name": "hazardousArea",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4999,7 +4548,6 @@
           "multiple": false,
           "name": "instrumentType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5025,7 +4573,6 @@
           "multiple": false,
           "name": "ioCardChannel",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5051,7 +4598,6 @@
           "multiple": false,
           "name": "ipRating",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5077,7 +4623,6 @@
           "multiple": false,
           "name": "junctionBox",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5103,7 +4648,6 @@
           "multiple": false,
           "name": "loopNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5129,7 +4673,6 @@
           "multiple": false,
           "name": "marshallingCabinet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5155,7 +4698,6 @@
           "multiple": false,
           "name": "outputSignal",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5181,7 +4723,6 @@
           "multiple": false,
           "name": "powerSupply",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5207,7 +4748,6 @@
           "multiple": false,
           "name": "processConnection",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5233,7 +4773,6 @@
           "multiple": false,
           "name": "processVariable",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5258,7 +4797,6 @@
           "multiple": false,
           "name": "rangeMax",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5283,7 +4821,6 @@
           "multiple": false,
           "name": "rangeMin",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5309,7 +4846,6 @@
           "multiple": false,
           "name": "signalClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5335,7 +4871,6 @@
           "multiple": false,
           "name": "signalType",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5361,7 +4896,6 @@
           "multiple": false,
           "name": "sil",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5387,7 +4921,6 @@
           "multiple": false,
           "name": "system",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5413,7 +4946,6 @@
           "multiple": false,
           "name": "systemCabinet",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5439,7 +4971,6 @@
           "multiple": false,
           "name": "tempClass",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5464,7 +4995,6 @@
           "multiple": false,
           "name": "tripSetpoint",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5490,7 +5020,6 @@
           "multiple": false,
           "name": "unit",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5516,7 +5045,6 @@
           "multiple": false,
           "name": "zone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -5556,7 +5084,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5596,7 +5123,6 @@
           "multiple": false,
           "name": "instrumentId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5636,7 +5162,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5676,7 +5201,6 @@
           "multiple": false,
           "name": "file",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -5706,20 +5230,25 @@
         "record",
         "actions",
         "calibrations",
-        "calibrations.title",
-        "calibrations.grid",
+        "calibrations.table",
+        "calibrations.table.title",
+        "calibrations.table.grid",
         "alarms",
-        "alarms.title",
-        "alarms.grid",
+        "alarms.table",
+        "alarms.table.title",
+        "alarms.table.grid",
         "cause-effects",
-        "cause-effects.title",
-        "cause-effects.grid",
+        "cause-effects.table",
+        "cause-effects.table.title",
+        "cause-effects.table.grid",
         "control-loop",
-        "control-loop.title",
-        "control-loop.grid",
+        "control-loop.table",
+        "control-loop.table.title",
+        "control-loop.table.grid",
         "io-points",
-        "io-points.title",
-        "io-points.grid"
+        "io-points.table",
+        "io-points.table.title",
+        "io-points.table.grid"
       ],
       "parts": {
         "actions": {
@@ -5734,6 +5263,9 @@
           }
         },
         "alarms": {
+          "component": "def:instrument-alarms"
+        },
+        "alarms.table": {
           "columnOrder": [
             "alarmId",
             "alarmTag",
@@ -5749,6 +5281,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "cause-effect",
                   "label": {
                     "en": "Add a cause and effect",
@@ -5921,7 +5454,7 @@
             "url": "/d/instrument-alarms?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "alarms.grid": {
+        "alarms.table.grid": {
           "columnOrder": [
             "alarmId",
             "alarmTag",
@@ -5937,6 +5470,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "cause-effect",
                   "label": {
                     "en": "Add a cause and effect",
@@ -6105,10 +5639,13 @@
             "url": "/d/instrument-alarms?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "alarms.title": {
+        "alarms.table.title": {
           "component": "content-blocks"
         },
         "calibrations": {
+          "component": "def:instrument-calibrations"
+        },
+        "calibrations.table": {
           "columnOrder": [
             "calibrationDate",
             "calibrationType",
@@ -6127,7 +5664,7 @@
               "filterable": true,
               "header": {
                 "en": "As found",
-                "fa": "As found"
+                "fa": "پیش از تنظیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -6144,7 +5681,7 @@
               "filterable": true,
               "header": {
                 "en": "As left",
-                "fa": "As left"
+                "fa": "پس از تنظیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -6302,7 +5839,7 @@
             "url": "/d/instrument-calibrations?f.id={{params.id|url}}"
           }
         },
-        "calibrations.grid": {
+        "calibrations.table.grid": {
           "columnOrder": [
             "calibrationDate",
             "calibrationType",
@@ -6321,7 +5858,7 @@
               "filterable": true,
               "header": {
                 "en": "As found",
-                "fa": "As found"
+                "fa": "پیش از تنظیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -6338,7 +5875,7 @@
               "filterable": true,
               "header": {
                 "en": "As left",
-                "fa": "As left"
+                "fa": "پس از تنظیم"
               },
               "hidden": false,
               "hideZero": false,
@@ -6492,10 +6029,13 @@
             "url": "/d/instrument-calibrations?f.id={{params.id|url}}"
           }
         },
-        "calibrations.title": {
+        "calibrations.table.title": {
           "component": "content-blocks"
         },
         "cause-effects": {
+          "component": "def:instrument-cause-effects"
+        },
+        "cause-effects.table": {
           "columnOrder": [
             "alarmTag",
             "cause",
@@ -6512,6 +6052,7 @@
                     "en": "Create a work request from this cause and effect?",
                     "fa": "از این علت و معلول درخواست کار ساخته شود؟"
                   },
+                  "inDialog": false,
                   "key": "raise",
                   "label": {
                     "en": "Raise a work request",
@@ -6633,7 +6174,7 @@
             "url": "/d/instrument-cause-effects?f.id={{params.id|url}}"
           }
         },
-        "cause-effects.grid": {
+        "cause-effects.table.grid": {
           "columnOrder": [
             "alarmTag",
             "cause",
@@ -6650,6 +6191,7 @@
                     "en": "Create a work request from this cause and effect?",
                     "fa": "از این علت و معلول درخواست کار ساخته شود؟"
                   },
+                  "inDialog": false,
                   "key": "raise",
                   "label": {
                     "en": "Raise a work request",
@@ -6767,10 +6309,13 @@
             "url": "/d/instrument-cause-effects?f.id={{params.id|url}}"
           }
         },
-        "cause-effects.title": {
+        "cause-effects.table.title": {
           "component": "content-blocks"
         },
         "control-loop": {
+          "component": "def:instrument-control-loop"
+        },
+        "control-loop.table": {
           "columnOrder": [
             "loopNumber",
             "description",
@@ -6874,7 +6419,7 @@
             "url": "/d/instrument-control-loop?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "control-loop.grid": {
+        "control-loop.table.grid": {
           "columnOrder": [
             "loopNumber",
             "description",
@@ -6974,10 +6519,13 @@
             "url": "/d/instrument-control-loop?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "control-loop.title": {
+        "control-loop.table.title": {
           "component": "content-blocks"
         },
         "io-points": {
+          "component": "def:instrument-io-points"
+        },
+        "io-points.table": {
           "columnOrder": [
             "tagNumber",
             "iOType",
@@ -7153,7 +6701,7 @@
             "url": "/d/instrument-io-points?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "io-points.grid": {
+        "io-points.table.grid": {
           "columnOrder": [
             "tagNumber",
             "iOType",
@@ -7325,7 +6873,7 @@
             "url": "/d/instrument-io-points?f.instrumentId=eq:{{params.id|url}}"
           }
         },
-        "io-points.title": {
+        "io-points.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -7717,6 +7265,13 @@
       "instrument-raise-work-request",
       "instrument-toggle-active"
     ],
+    "component": [
+      "instrument-alarms",
+      "instrument-calibrations",
+      "instrument-cause-effects",
+      "instrument-control-loop",
+      "instrument-io-points"
+    ],
     "data-source": [
       "instrument-alarms",
       "instrument-calibrations",
@@ -7791,29 +7346,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -7861,29 +7421,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -7931,29 +7496,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8001,29 +7571,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8071,29 +7646,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8141,29 +7721,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8211,29 +7796,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8281,29 +7871,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8351,29 +7946,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8421,29 +8021,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8491,29 +8096,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8561,29 +8171,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8631,29 +8246,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8701,29 +8321,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8771,29 +8396,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8841,29 +8471,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8911,29 +8546,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -8981,29 +8621,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9051,29 +8696,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9121,29 +8771,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9191,29 +8846,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9261,29 +8921,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9331,29 +8996,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9401,29 +9071,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9471,29 +9146,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9541,29 +9221,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9611,29 +9296,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9681,29 +9371,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9751,29 +9446,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9821,29 +9521,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9891,29 +9596,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -9961,29 +9671,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10031,29 +9746,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10101,29 +9821,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10171,29 +9896,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10241,29 +9971,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10311,29 +10046,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10381,29 +10121,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10451,29 +10196,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10521,29 +10271,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10591,29 +10346,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10661,29 +10421,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10731,29 +10496,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10801,29 +10571,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10871,29 +10646,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -10941,29 +10721,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11011,29 +10796,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11081,29 +10871,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11151,29 +10946,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11221,29 +11021,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11291,29 +11096,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11361,29 +11171,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11431,29 +11246,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11501,29 +11321,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11571,29 +11396,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11641,29 +11471,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11711,29 +11546,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11781,29 +11621,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11851,29 +11696,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11921,29 +11771,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -11991,29 +11846,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12061,29 +11921,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12131,29 +11996,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12201,29 +12071,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12271,29 +12146,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12341,29 +12221,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12411,29 +12296,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12481,29 +12371,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12551,29 +12446,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12621,29 +12521,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12691,29 +12596,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12761,29 +12671,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12831,29 +12746,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12901,29 +12821,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -12971,29 +12896,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13041,29 +12971,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13111,29 +13046,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13181,29 +13121,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13251,29 +13196,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13321,29 +13271,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13391,29 +13346,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13461,29 +13421,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }
@@ -13531,29 +13496,34 @@
       "shows": {
         "/p/instrument-passport": {
           "actions": true,
-          "alarms": {
+          "alarms": true,
+          "alarms.table": {
             "cause-effect": true
           },
-          "alarms.grid": {
+          "alarms.table.grid": {
             "cause-effect": true
           },
-          "alarms.title": true,
+          "alarms.table.title": true,
           "calibrations": true,
-          "calibrations.grid": true,
-          "calibrations.title": true,
-          "cause-effects": {
+          "calibrations.table": true,
+          "calibrations.table.grid": true,
+          "calibrations.table.title": true,
+          "cause-effects": true,
+          "cause-effects.table": {
             "raise": true
           },
-          "cause-effects.grid": {
+          "cause-effects.table.grid": {
             "raise": true
           },
-          "cause-effects.title": true,
+          "cause-effects.table.title": true,
           "control-loop": true,
-          "control-loop.grid": true,
-          "control-loop.title": true,
+          "control-loop.table": true,
+          "control-loop.table.grid": true,
+          "control-loop.table.title": true,
           "io-points": true,
-          "io-points.grid": true,
-          "io-points.title": true,
+          "io-points.table": true,
+          "io-points.table.grid": true,
+          "io-points.table.title": true,
           "record": true
         }
       }

@@ -226,7 +226,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1354,6 +1354,40 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "group",
+              "labels": {
+                "By confidence": {
+                  "en": "By confidence",
+                  "fa": "به تفکیک اطمینان"
+                },
+                "By equipment class": {
+                  "en": "By equipment class",
+                  "fa": "به تفکیک کلاس تجهیز"
+                },
+                "By source": {
+                  "en": "By source",
+                  "fa": "به تفکیک منبع"
+                },
+                "Pending suggestions by confidence": {
+                  "en": "Pending suggestions by confidence",
+                  "fa": "پیشنهادهای در انتظار به تفکیک اطمینان"
+                },
+                "Top unclassified equipment names": {
+                  "en": "Top unclassified equipment names",
+                  "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده"
+                },
+                "Top unclassified equipment types": {
+                  "en": "Top unclassified equipment types",
+                  "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده"
+                },
+                "Top unclassified tag patterns": {
+                  "en": "Top unclassified tag patterns",
+                  "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده"
+                },
+                "Unclassified by discipline": {
+                  "en": "Unclassified by discipline",
+                  "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1371,6 +1405,12 @@
               "hideZero": false,
               "inlineActions": 1,
               "key": "key",
+              "labels": {
+                "(بدون الگوی مشخص)": {
+                  "en": "(no clear pattern)",
+                  "fa": "(بدون الگوی مشخص)"
+                }
+              },
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -1505,7 +1545,8 @@
       "partOrder": [
         "filters",
         "links",
-        "queue"
+        "queue",
+        "queue.table"
       ],
       "parts": {
         "filters": {
@@ -1521,29 +1562,6 @@
                 "fa": "وضعیت"
               },
               "name": "status",
-              "options": [
-                {
-                  "label": {
-                    "en": "Pending",
-                    "fa": "در انتظار"
-                  },
-                  "value": "PENDING"
-                },
-                {
-                  "label": {
-                    "en": "Accepted",
-                    "fa": "پذیرفته‌شده"
-                  },
-                  "value": "ACCEPTED"
-                },
-                {
-                  "label": {
-                    "en": "Rejected",
-                    "fa": "ردشده"
-                  },
-                  "value": "REJECTED"
-                }
-              ],
               "value": "{{params.status}}"
             }
           },
@@ -1559,6 +1577,9 @@
           }
         },
         "queue": {
+          "component": "def:classification-review-queue-queue"
+        },
+        "queue.table": {
           "columnOrder": [
             "tagNumber",
             "equipmentName",
@@ -1582,6 +1603,7 @@
                     "en": "Accept this classification and apply it?",
                     "fa": "این طبقه‌بندی پذیرفته و اعمال شود؟"
                   },
+                  "inDialog": false,
                   "key": "accept",
                   "label": {
                     "en": "Accept",
@@ -1598,6 +1620,7 @@
                     "en": "Reject this suggestion?",
                     "fa": "این پیشنهاد رد شود؟"
                   },
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Reject",
@@ -1837,6 +1860,9 @@
         }
       },
       "permission": "MaintenanceMasterData.View",
+      "problems": {
+        "Instance \"filters\": the filter choices cannot be read here.": true
+      },
       "route": "classification-review-queue",
       "title": {
         "en": "Classification review queue",
@@ -1898,6 +1924,9 @@
     "action": [
       "classification-accept",
       "classification-reject"
+    ],
+    "component": [
+      "classification-review-queue-queue"
     ],
     "data-source": [
       "classification-breakdown",
@@ -1998,7 +2027,8 @@
         "/p/classification-review-queue": {
           "filters": true,
           "links": true,
-          "queue": {
+          "queue": true,
+          "queue.table": {
             "accept": true,
             "reject": true
           }
@@ -2053,7 +2083,8 @@
         "/p/classification-review-queue": {
           "filters": true,
           "links": true,
-          "queue": {
+          "queue": true,
+          "queue.table": {
             "accept": true,
             "reject": true
           }
@@ -2108,7 +2139,8 @@
         "/p/classification-review-queue": {
           "filters": true,
           "links": true,
-          "queue": {
+          "queue": true,
+          "queue.table": {
             "accept": true,
             "reject": true
           }
@@ -2163,7 +2195,8 @@
         "/p/classification-review-queue": {
           "filters": true,
           "links": true,
-          "queue": {
+          "queue": true,
+          "queue.table": {
             "accept": true,
             "reject": true
           }
@@ -2216,7 +2249,8 @@
         "/p/classification-review-queue": {
           "filters": true,
           "links": true,
-          "queue": {
+          "queue": true,
+          "queue.table": {
             "accept": true,
             "reject": true
           }

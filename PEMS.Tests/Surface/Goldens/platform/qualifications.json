@@ -1,34 +1,20 @@
 {
   "addresses": {
     "/a/qualifications-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "qualifications-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Qualification",
+        "gate": "create",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "recordType": "maintenance.qualification",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A qualification with this name already exists.",
-              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/qualifications",
@@ -38,30 +24,20 @@
       }
     },
     "/a/qualifications-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "qualifications-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Qualification",
         "map": {
-          "description": "Description",
-          "disciplineId": "DisciplineId",
-          "name": "Name"
+          "description": "description",
+          "disciplineId": "discipline",
+          "name": "name"
         },
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.qualification",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Name"
-            ],
-            "message": {
-              "en": "A qualification with this name already exists.",
-              "fa": "صلاحیتی با همین نام از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/qualifications",
@@ -71,13 +47,13 @@
       }
     },
     "/a/qualifications-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "qualifications-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Qualification",
-        "property": "IsActive"
+        "permission": "MaintenanceMasterData.Edit",
+        "recordType": "maintenance.qualification"
       },
       "redirect": "/p/qualifications",
       "success": {
@@ -89,27 +65,32 @@
       "key": "qualifications-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "Qualification",
+        "as": {
+          "discipline": "disciplineText",
+          "disciplineId": "discipline",
+          "isActive": "is-active",
+          "qualificationId": "id"
+        },
         "fields": [
-          "Name",
-          "Description",
-          "IsActive",
-          "DisciplineId"
+          "name",
+          "description",
+          "is-active",
+          "discipline"
         ],
         "lookups": [
           {
-            "entity": "Discipline",
-            "foreignKey": "DisciplineId",
-            "label": "Name",
-            "name": "discipline"
+            "field": "discipline",
+            "label": "name",
+            "name": "disciplineText"
           }
         ],
+        "recordType": "maintenance.qualification",
         "search": [
-          "Name",
-          "Description"
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -134,7 +115,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -161,7 +141,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -193,7 +172,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -236,7 +214,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -263,7 +240,6 @@
           "name": "disciplineId",
           "optionsFrom": "skills-discipline-id-options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -295,7 +271,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -338,6 +313,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -353,6 +329,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -505,6 +482,7 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -522,6 +500,7 @@
     },
     "Admin": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -539,6 +518,7 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -556,6 +536,7 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -573,6 +554,7 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -590,6 +572,7 @@
     },
     "ContractManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -607,6 +590,7 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -624,6 +608,7 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -641,6 +626,7 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -658,6 +644,7 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -675,6 +662,7 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -692,6 +680,7 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -709,6 +698,7 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -726,6 +716,7 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -743,6 +734,7 @@
     },
     "DocumentController": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -802,6 +794,7 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -819,6 +812,7 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -836,6 +830,7 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -853,6 +848,7 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -870,6 +866,7 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -887,6 +884,7 @@
     },
     "Finance": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -904,6 +902,7 @@
     },
     "HSE": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -921,6 +920,7 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -938,6 +938,7 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -955,6 +956,7 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -972,6 +974,7 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -989,6 +992,7 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1006,6 +1010,7 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1023,6 +1028,7 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1040,6 +1046,7 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1057,6 +1064,7 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1074,6 +1082,7 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1091,6 +1100,7 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1108,6 +1118,7 @@
     },
     "Legal": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1125,6 +1136,7 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1142,6 +1154,7 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1159,6 +1172,7 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1176,6 +1190,7 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1193,6 +1208,7 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1210,6 +1226,7 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1248,6 +1265,7 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1265,6 +1283,7 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1282,6 +1301,7 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1299,6 +1319,7 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1316,6 +1337,7 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1333,6 +1355,7 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1350,6 +1373,7 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1367,6 +1391,7 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1384,6 +1409,7 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1401,6 +1427,7 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1418,6 +1445,7 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1435,6 +1463,7 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1452,6 +1481,7 @@
     },
     "QAManager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1469,6 +1499,7 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1486,6 +1517,7 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1503,6 +1535,7 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1520,6 +1553,7 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1537,6 +1571,7 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1554,6 +1589,7 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1571,6 +1607,7 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1588,6 +1625,7 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1605,6 +1643,7 @@
     },
     "Services.Security": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1622,6 +1661,7 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1639,6 +1679,7 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1656,6 +1697,7 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1673,6 +1715,7 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1690,6 +1733,7 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1707,6 +1751,7 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1724,6 +1769,7 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1741,6 +1787,7 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1758,6 +1805,7 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1775,6 +1823,7 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1792,6 +1841,7 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1809,6 +1859,7 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1826,6 +1877,7 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1843,6 +1895,7 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1899,6 +1952,7 @@
     },
     "WH.Manager": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true
@@ -1916,6 +1970,7 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/qualifications-grid": true,
         "/f/qualifications": true,
         "/f/qualifications/{id}": true,
         "/p/qualifications": true

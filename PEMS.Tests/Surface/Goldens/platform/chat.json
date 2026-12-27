@@ -288,7 +288,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "data": "'Documents by status: ' + coalesce(values.states, '') + '\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects) + '\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files + '\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest)"
+                "data": "('Documents by status: ' + coalesce(values.states, '')) + ('\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects)) + ('\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files) + ('\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest))"
               }
             },
             "values": {
@@ -529,7 +529,6 @@
           "multiple": false,
           "name": "message",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -576,7 +575,6 @@
           "multiple": false,
           "name": "message",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

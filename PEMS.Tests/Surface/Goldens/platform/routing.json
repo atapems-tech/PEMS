@@ -83,6 +83,13 @@
           "routingRuleId": "id",
           "targetModule": "target-module"
         },
+        "computed": [
+          {
+            "expression": "row['target-module']",
+            "name": "targetModuleText",
+            "texts": "ai.routing-rule.target-module"
+          }
+        ],
         "fields": [
           "id",
           "category",
@@ -134,7 +141,6 @@
           "multiple": false,
           "name": "highThreshold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -167,7 +173,6 @@
           "multiple": false,
           "name": "mediumThreshold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -216,7 +221,6 @@
           "multiple": false,
           "name": "highThreshold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -249,7 +253,6 @@
           "multiple": false,
           "name": "mediumThreshold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -292,7 +295,6 @@
           "multiple": false,
           "name": "allowAutoRouting",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -318,7 +320,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -344,7 +345,6 @@
           "multiple": false,
           "name": "documentCategory",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -374,59 +374,8 @@
           },
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -469,7 +418,6 @@
           "multiple": false,
           "name": "allowAutoRouting",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -495,7 +443,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -521,7 +468,6 @@
           "multiple": false,
           "name": "documentCategory",
           "ordered": false,
-          "owner": "application",
           "readOnly": true,
           "reload": false,
           "required": false,
@@ -551,59 +497,8 @@
           },
           "multiple": false,
           "name": "targetModule",
-          "options": [
-            {
-              "label": {
-                "en": "MDR",
-                "fa": "MDR"
-              },
-              "value": "MDR"
-            },
-            {
-              "label": {
-                "en": "VDR",
-                "fa": "VDR"
-              },
-              "value": "VDR"
-            },
-            {
-              "label": {
-                "en": "MR",
-                "fa": "MR"
-              },
-              "value": "MR"
-            },
-            {
-              "label": {
-                "en": "MRQ",
-                "fa": "MRQ"
-              },
-              "value": "MRQ"
-            },
-            {
-              "label": {
-                "en": "Contract",
-                "fa": "Contract"
-              },
-              "value": "Contract"
-            },
-            {
-              "label": {
-                "en": "CMMS",
-                "fa": "CMMS"
-              },
-              "value": "CMMS"
-            },
-            {
-              "label": {
-                "en": "Unrouted",
-                "fa": "Unrouted"
-              },
-              "value": "Unrouted"
-            }
-          ],
+          "optionsFrom": "ai.routing-rule.target-module.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -644,6 +539,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -821,7 +717,7 @@
         "grid": {
           "columnOrder": [
             "documentCategory",
-            "targetModule",
+            "targetModuleText",
             "allowAutoRouting",
             "description",
             "_actions"
@@ -830,6 +726,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -907,7 +804,7 @@
               "type": "text",
               "width": 220
             },
-            "targetModule": {
+            "targetModuleText": {
               "actions": [],
               "filterable": true,
               "header": {
@@ -917,7 +814,7 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "targetModule",
+              "key": "targetModuleText",
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
@@ -975,7 +872,7 @@
           "component": "record-view",
           "fieldOrder": [
             "documentCategory",
-            "targetModule",
+            "targetModuleText",
             "allowAutoRouting",
             "description"
           ],
@@ -1003,8 +900,8 @@
                 "fa": "دسته"
               }
             },
-            "targetModule": {
-              "key": "targetModule",
+            "targetModuleText": {
+              "key": "targetModuleText",
               "label": {
                 "en": "Target module",
                 "fa": "ماژول مقصد"
@@ -1060,7 +957,9 @@
     ],
     "page": [
       "routing-confidence",
-      "routing-rules"
+      "routing-confidence-details",
+      "routing-rules",
+      "routing-rules-details"
     ]
   },
   "facts": {

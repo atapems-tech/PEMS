@@ -19,7 +19,7 @@
           "meeting"
         ]
       },
-      "redirect": "/Meeting/Details/{meeting}",
+      "redirect": "/p/meeting-details?id={meeting}",
       "success": {
         "en": "The attendee was added.",
         "fa": "شرکت‌کننده افزوده شد."
@@ -62,7 +62,7 @@
         },
         "recordType": "tasks.attendee"
       },
-      "redirect": "/Meeting/Details/{meetingId}",
+      "redirect": "/p/meeting-details?id={meetingId}",
       "success": {
         "en": "Attendance was recorded.",
         "fa": "حضور ثبت شد."
@@ -84,7 +84,7 @@
           "status"
         ]
       },
-      "redirect": "/Meeting/Details/{meetingId}",
+      "redirect": "/p/meeting-details?id={meetingId}",
       "success": {
         "en": "The minutes were updated.",
         "fa": "صورت‌جلسه به‌روزرسانی شد."
@@ -94,16 +94,29 @@
       "key": "meeting-action-items",
       "kind": "data-source",
       "parameters": {
-        "allRows": true,
         "as": {
           "assignedTo": "assigneeName",
           "dueDate": "due-date",
-          "isOverdue": "overdue"
+          "isOverdue": "overdue",
+          "priority": "priorityText",
+          "priorityCode": "priority",
+          "status": "statusText",
+          "statusCode": "status"
         },
         "computed": [
           {
             "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'",
             "name": "overdue"
+          },
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "tasks.item.status"
+          },
+          {
+            "expression": "row.priority",
+            "name": "priorityText",
+            "texts": "tasks.item.priority"
           }
         ],
         "fields": [
@@ -121,10 +134,11 @@
         "lookups": [
           {
             "field": "assigned-to",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "assigneeName"
           }
         ],
+        "permission": "Task.View",
         "recordType": "tasks.item",
         "sort": [
           "-created-at"
@@ -164,7 +178,7 @@
         "lookups": [
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employeeName"
           }
         ],
@@ -185,8 +199,17 @@
           "meetingDate": "meeting-date",
           "meetingId": "id",
           "minutesNotes": "minutes-notes",
-          "organizerName": "organizer-name"
+          "organizerName": "organizer-name",
+          "status": "statusText",
+          "statusCode": "status"
         },
+        "computed": [
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "tasks.meeting.status"
+          }
+        ],
         "fields": [
           "title",
           "meeting-date",
@@ -200,7 +223,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "{ProjectName}",
+            "label": "{project-name}",
             "name": "projectName"
           }
         ],
@@ -220,8 +243,17 @@
         "as": {
           "meetingDate": "meeting-date",
           "meetingId": "id",
-          "organizerName": "organizer-name"
+          "organizerName": "organizer-name",
+          "status": "statusText",
+          "statusCode": "status"
         },
+        "computed": [
+          {
+            "expression": "row.status",
+            "name": "statusText",
+            "texts": "tasks.meeting.status"
+          }
+        ],
         "counts": [
           {
             "name": "attendeeCount",
@@ -250,7 +282,7 @@
         "lookups": [
           {
             "field": "project",
-            "label": "{ProjectName}",
+            "label": "{project-name}",
             "name": "projectName"
           }
         ],
@@ -292,7 +324,6 @@
           "multiple": false,
           "name": "assignedToEmployeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -317,7 +348,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -342,7 +372,6 @@
           "multiple": false,
           "name": "relatedId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -368,7 +397,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -411,7 +439,6 @@
           "multiple": false,
           "name": "assignedToEmployeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -436,7 +463,6 @@
           "multiple": false,
           "name": "dueDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -461,7 +487,6 @@
           "multiple": false,
           "name": "relatedId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -487,7 +512,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -529,7 +553,6 @@
           "multiple": false,
           "name": "employee",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -555,7 +578,6 @@
           "multiple": false,
           "name": "external-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -580,7 +602,6 @@
           "multiple": false,
           "name": "meeting",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -622,7 +643,6 @@
           "multiple": false,
           "name": "employee",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -648,7 +668,6 @@
           "multiple": false,
           "name": "external-name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -673,7 +692,6 @@
           "multiple": false,
           "name": "meeting",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -719,7 +737,6 @@
           "multiple": false,
           "name": "agenda",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -745,7 +762,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -776,7 +792,6 @@
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -807,7 +822,6 @@
           "multiple": false,
           "name": "organizerName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -832,7 +846,6 @@
           "multiple": false,
           "name": "projectId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -858,7 +871,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -904,7 +916,6 @@
           "multiple": false,
           "name": "agenda",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -930,7 +941,6 @@
           "multiple": false,
           "name": "location",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -961,7 +971,6 @@
           "multiple": false,
           "name": "meetingDate",
           "ordered": false,
-          "owner": "application",
           "pattern": "[0-9۰-۹]{4}-[0-9۰-۹]{2}-[0-9۰-۹]{2}[ T][0-9۰-۹]{2}:[0-9۰-۹]{2}(:[0-9۰-۹]{2})?",
           "placeholder": {
             "en": "YYYY-MM-DD HH:mm",
@@ -992,7 +1001,6 @@
           "multiple": false,
           "name": "organizerName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1017,7 +1025,6 @@
           "multiple": false,
           "name": "projectId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1043,7 +1050,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1084,7 +1090,6 @@
           "multiple": false,
           "name": "attended",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1109,7 +1114,6 @@
           "multiple": false,
           "name": "meetingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1150,7 +1154,6 @@
           "multiple": false,
           "name": "attended",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1175,7 +1178,6 @@
           "multiple": false,
           "name": "meetingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1217,7 +1219,6 @@
           "multiple": false,
           "name": "meetingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1243,7 +1244,6 @@
           "multiple": false,
           "name": "minutesNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1267,31 +1267,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Scheduled",
-                "fa": "برنامه‌ریزی‌شده"
-              },
-              "value": "Scheduled"
-            },
-            {
-              "label": {
-                "en": "Completed",
-                "fa": "انجام‌شده"
-              },
-              "value": "Completed"
-            },
-            {
-              "label": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "value": "Cancelled"
-            }
-          ],
+          "optionsFrom": "tasks.meeting.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1333,7 +1310,6 @@
           "multiple": false,
           "name": "meetingId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1359,7 +1335,6 @@
           "multiple": false,
           "name": "minutesNotes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1383,31 +1358,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "status",
-          "options": [
-            {
-              "label": {
-                "en": "Scheduled",
-                "fa": "برنامه‌ریزی‌شده"
-              },
-              "value": "Scheduled"
-            },
-            {
-              "label": {
-                "en": "Completed",
-                "fa": "انجام‌شده"
-              },
-              "value": "Completed"
-            },
-            {
-              "label": {
-                "en": "Cancelled",
-                "fa": "لغوشده"
-              },
-              "value": "Cancelled"
-            }
-          ],
+          "optionsFrom": "tasks.meeting.status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1437,11 +1389,13 @@
         "record",
         "actions",
         "attendees",
-        "attendees.title",
-        "attendees.grid",
+        "attendees.table",
+        "attendees.table.title",
+        "attendees.table.grid",
         "items",
-        "items.title",
-        "items.grid"
+        "items.table",
+        "items.table.title",
+        "items.table.grid"
       ],
       "parts": {
         "actions": {
@@ -1454,6 +1408,9 @@
           }
         },
         "attendees": {
+          "component": "def:meeting-attendees"
+        },
+        "attendees.table": {
           "columnOrder": [
             "name",
             "isRequired",
@@ -1464,6 +1421,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "mark",
                   "label": {
                     "en": "Mark attendance",
@@ -1551,7 +1509,7 @@
             "url": "/d/meeting-attendees?f.id={{params.id|url}}"
           }
         },
-        "attendees.grid": {
+        "attendees.table.grid": {
           "columnOrder": [
             "name",
             "isRequired",
@@ -1562,6 +1520,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "mark",
                   "label": {
                     "en": "Mark attendance",
@@ -1645,10 +1604,13 @@
             "url": "/d/meeting-attendees?f.id={{params.id|url}}"
           }
         },
-        "attendees.title": {
+        "attendees.table.title": {
           "component": "content-blocks"
         },
         "items": {
+          "component": "def:meeting-action-items"
+        },
+        "items.table": {
           "columnOrder": [
             "title",
             "assignedTo",
@@ -1770,7 +1732,7 @@
             "url": "/d/meeting-action-items?f.id={{params.id|url}}"
           }
         },
-        "items.grid": {
+        "items.table.grid": {
           "columnOrder": [
             "title",
             "assignedTo",
@@ -1888,7 +1850,7 @@
             "url": "/d/meeting-action-items?f.id={{params.id|url}}"
           }
         },
-        "items.title": {
+        "items.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -1991,6 +1953,10 @@
       "meeting-mark-attended",
       "meeting-update-minutes"
     ],
+    "component": [
+      "meeting-action-items",
+      "meeting-attendees"
+    ],
     "data-source": [
       "meeting-action-items",
       "meeting-attendees",
@@ -2021,7 +1987,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2041,16 +2006,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2061,7 +2028,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2081,16 +2047,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2101,7 +2069,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2121,16 +2088,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2141,7 +2110,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2161,16 +2129,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2181,7 +2151,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2201,16 +2170,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2241,16 +2212,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2261,7 +2234,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2281,16 +2253,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2301,7 +2275,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2321,16 +2294,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2341,7 +2316,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2361,16 +2335,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2381,7 +2357,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2401,16 +2376,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2421,7 +2398,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2441,16 +2417,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2461,7 +2439,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2481,16 +2458,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2501,7 +2480,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2521,16 +2499,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2561,16 +2541,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2601,16 +2583,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2641,16 +2625,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2681,16 +2667,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2701,7 +2689,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2721,16 +2708,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2741,7 +2730,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2761,16 +2749,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2781,7 +2771,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2801,16 +2790,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2821,7 +2812,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2841,16 +2831,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2861,7 +2853,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2881,16 +2872,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2901,7 +2894,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2921,16 +2913,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2941,7 +2935,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -2961,16 +2954,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -2981,7 +2976,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3001,16 +2995,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3021,7 +3017,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3041,16 +3036,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3061,7 +3058,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3081,16 +3077,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3101,7 +3099,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3121,16 +3118,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3141,7 +3140,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3161,16 +3159,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3181,7 +3181,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3201,16 +3200,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3221,7 +3222,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3241,16 +3241,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3261,7 +3263,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3281,16 +3282,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3301,7 +3304,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3321,16 +3323,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3341,7 +3345,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3361,16 +3364,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3381,7 +3386,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3401,16 +3405,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3421,7 +3427,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3441,16 +3446,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3461,7 +3468,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3481,16 +3487,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3501,7 +3509,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3521,16 +3528,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3541,7 +3550,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3561,16 +3569,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3581,7 +3591,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3601,16 +3610,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3621,7 +3632,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3641,16 +3651,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3661,7 +3673,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3681,16 +3692,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3721,16 +3734,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3741,7 +3756,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3761,16 +3775,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3781,7 +3797,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3801,16 +3816,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3821,7 +3838,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3841,16 +3857,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3861,7 +3879,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3881,16 +3898,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3901,7 +3920,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3921,16 +3939,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3941,7 +3961,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -3961,16 +3980,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -3981,7 +4002,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4001,16 +4021,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4021,7 +4043,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4041,16 +4062,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4061,7 +4084,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4081,16 +4103,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4101,7 +4125,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4121,16 +4144,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4141,7 +4166,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4161,16 +4185,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4181,7 +4207,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4201,16 +4226,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4241,16 +4268,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4261,7 +4290,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4281,16 +4309,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4301,7 +4331,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4321,16 +4350,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4341,7 +4372,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4361,16 +4391,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4381,7 +4413,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4401,16 +4432,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4421,7 +4454,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4441,16 +4473,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4461,7 +4495,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4481,16 +4514,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4501,7 +4536,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4521,16 +4555,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4541,7 +4577,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4561,16 +4596,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4581,7 +4618,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4601,16 +4637,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4621,7 +4659,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4641,16 +4678,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4661,7 +4700,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4681,16 +4719,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4701,7 +4741,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4721,16 +4760,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4741,7 +4782,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4761,16 +4801,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4781,7 +4823,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4801,16 +4842,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4821,7 +4864,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4841,16 +4883,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4861,7 +4905,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4881,16 +4924,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4901,7 +4946,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4921,16 +4965,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4941,7 +4987,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -4961,16 +5006,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -4981,7 +5028,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5001,16 +5047,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5021,7 +5069,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5041,16 +5088,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5061,7 +5110,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5081,16 +5129,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5101,7 +5151,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5121,16 +5170,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5141,7 +5192,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5161,16 +5211,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5201,16 +5253,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5241,16 +5295,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5261,7 +5317,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5281,16 +5336,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }
@@ -5301,7 +5358,6 @@
         "/a/meeting-create": true,
         "/a/meeting-mark-attended": true,
         "/a/meeting-update-minutes": true,
-        "/d/meeting-action-items": true,
         "/d/meeting-attendees": true,
         "/d/meeting-head": true,
         "/d/meeting-list": true,
@@ -5321,16 +5377,18 @@
       "shows": {
         "/p/meeting-details": {
           "actions": true,
-          "attendees": {
+          "attendees": true,
+          "attendees.table": {
             "mark": true
           },
-          "attendees.grid": {
+          "attendees.table.grid": {
             "mark": true
           },
-          "attendees.title": true,
+          "attendees.table.title": true,
           "items": true,
-          "items.grid": true,
-          "items.title": true,
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
           "record": true
         }
       }

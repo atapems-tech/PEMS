@@ -188,7 +188,7 @@
                     "en": "The target type \"{targetType}\" is not supported.",
                     "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود."
                   },
-                  "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])"
+                  "when": "not (values.targetType in choices['barcode.identity.target-type'])"
                 }
               ],
               "values": {
@@ -711,7 +711,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "labelAccess": "grid",
             "name": "label"
           }
@@ -1022,7 +1022,7 @@
         "stages": [
           {
             "compute": {
-              "label": "coalesce(row.targetType == 'Equipment' ? row.equipmentName : row.targetType == 'MaterialItem' ? row.materialItemName : row.targetType == 'Warehouse' ? row.warehouseName : row.targetType == 'StorageLocation' ? row.storageLocationName : row.targetType == 'ProductionBatch' ? row.productionBatchName : '', '')"
+              "label": "coalesce(pick(row.targetType, 'Equipment', row.equipmentName, 'MaterialItem', row.materialItemName, 'Warehouse', row.warehouseName, 'StorageLocation', row.storageLocationName, 'ProductionBatch', row.productionBatchName, ''), '')"
             }
           },
           {
@@ -1169,9 +1169,9 @@
           {
             "compute": {
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
-              "mismatch": "row.status == 'Active' and not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
+              "mismatch": "row.status == 'Active' and (not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId)) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
               "success": "row.status == 'Active'",
-              "targetUrl": "row.status != 'Active' ? '' : row.targetType == 'Equipment' ? '/Equipment/Details/' + text(row.targetId) : row.targetType == 'MaterialItem' ? '/p/material-item-details?id=' + text(row.targetId) : row.targetType in ['Warehouse', 'StorageLocation'] ? '/p/inventory-master-data' : ''"
+              "targetUrl": "row.status != 'Active' ? '' : pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', '')"
             }
           },
           {
@@ -1256,38 +1256,38 @@
         "lookups": [
           {
             "from": "target-id",
-            "label": "{TagNumber} - {Name}",
+            "label": "{tag-number} - {name}",
             "labelAccess": "grid",
             "name": "equipmentName",
-            "target": "entity:Equipment"
+            "target": "assets.equipment"
           },
           {
             "from": "target-id",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "labelAccess": "grid",
             "name": "materialItemName",
-            "target": "entity:MaterialItem"
+            "target": "supply.material-part"
           },
           {
             "from": "target-id",
-            "label": "{Code} - {Name}",
+            "label": "{code} - {name}",
             "labelAccess": "grid",
             "name": "warehouseName",
-            "target": "entity:Warehouse"
+            "target": "warehouse.warehouse"
           },
           {
             "from": "target-id",
-            "label": "{Code} - {Name}",
+            "label": "{code} - {name}",
             "labelAccess": "grid",
             "name": "storageLocationName",
-            "target": "entity:StorageLocation"
+            "target": "warehouse.storage-location"
           },
           {
             "from": "target-id",
-            "label": "{BatchNumber} - {QualityStatus}",
+            "label": "{batch-number} - {quality-status}",
             "labelAccess": "grid",
             "name": "productionBatchName",
-            "target": "entity:ProductionBatch"
+            "target": "production.batch"
           }
         ],
         "recordType": "barcode.identity",
@@ -1446,16 +1446,19 @@
       "key": "barcode-target-location",
       "kind": "data-source",
       "parameters": {
-        "entity": "StorageLocation",
+        "as": {
+          "storageLocationId": "id"
+        },
         "fields": [
-          "Code"
+          "code"
         ],
+        "recordType": "warehouse.storage-location",
         "where": {
-          "StorageLocationId": "param:id"
+          "id": "param:id"
         }
       },
       "permission": "Barcode.Create",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -1481,18 +1484,84 @@
       "key": "barcode-target-warehouse",
       "kind": "data-source",
       "parameters": {
-        "entity": "Warehouse",
+        "as": {
+          "warehouseId": "id"
+        },
         "fields": [
-          "Code"
+          "code"
         ],
+        "recordType": "warehouse.warehouse",
         "where": {
-          "WarehouseId": "param:id"
+          "id": "param:id"
         }
       },
       "permission": "Barcode.Create",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
+    },
+    "/d/barcode.identity.symbology.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Code 128",
+            "fa": "Code 128"
+          },
+          "value": "Code128"
+        },
+        {
+          "label": {
+            "en": "QR",
+            "fa": "QR"
+          },
+          "value": "QR"
+        }
+      ],
+      "key": "barcode.identity.symbology.options",
+      "kind": "data-source",
+      "serves": "static"
+    },
+    "/d/barcode.identity.target-type.options": {
+      "items": [
+        {
+          "label": {
+            "en": "Equipment",
+            "fa": "تجهیز"
+          },
+          "value": "Equipment"
+        },
+        {
+          "label": {
+            "en": "Material",
+            "fa": "متریال"
+          },
+          "value": "MaterialItem"
+        },
+        {
+          "label": {
+            "en": "Warehouse",
+            "fa": "انبار"
+          },
+          "value": "Warehouse"
+        },
+        {
+          "label": {
+            "en": "Storage location",
+            "fa": "محل نگهداری"
+          },
+          "value": "StorageLocation"
+        },
+        {
+          "label": {
+            "en": "Production batch",
+            "fa": "بچ تولید"
+          },
+          "value": "ProductionBatch"
+        }
+      ],
+      "key": "barcode.identity.target-type.options",
+      "kind": "data-source",
+      "serves": "static"
     },
     "/f/barcode-bulk-generate": {
       "fieldOrder": [
@@ -1517,7 +1586,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1541,24 +1609,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1603,7 +1655,6 @@
           "multiple": false,
           "name": "ids",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1627,24 +1678,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1685,7 +1720,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1711,7 +1745,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1752,7 +1785,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1778,7 +1810,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1819,24 +1850,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1861,7 +1876,6 @@
           "multiple": false,
           "name": "targetId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1877,7 +1891,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Target type",
             "fa": "نوع هدف"
@@ -1885,8 +1899,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetType",
+          "optionsFrom": "barcode.identity.target-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1927,24 +1941,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1969,7 +1967,6 @@
           "multiple": false,
           "name": "targetId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1985,7 +1982,7 @@
           "autoFocus": false,
           "columnToggles": false,
           "hidden": false,
-          "kind": "text",
+          "kind": "select",
           "label": {
             "en": "Target type",
             "fa": "نوع هدف"
@@ -1993,8 +1990,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "targetType",
+          "optionsFrom": "barcode.identity.target-type.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2034,7 +2031,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2074,7 +2070,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2115,7 +2110,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2139,24 +2133,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2197,7 +2175,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2221,24 +2198,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "symbology",
-          "options": [
-            {
-              "label": {
-                "en": "Code 128",
-                "fa": "Code 128"
-              },
-              "value": "Code128"
-            },
-            {
-              "label": {
-                "en": "QR",
-                "fa": "QR"
-              },
-              "value": "QR"
-            }
-          ],
+          "optionsFrom": "barcode.identity.symbology.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2279,7 +2240,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2305,7 +2265,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2346,7 +2305,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2372,7 +2330,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3036,6 +2993,9 @@
       "barcode-replace",
       "barcode-revoke"
     ],
+    "menu": [
+      "barcode.identity-model-menu"
+    ],
     "model": [
       "barcode.identity"
     ],
@@ -3073,13 +3033,31 @@
           "revoked-at": {},
           "revoked-by": {},
           "status": {
-            "default": "Active"
+            "choices": [
+              "active",
+              "disabled",
+              "replaced",
+              "revoked"
+            ],
+            "default": "active"
           },
           "symbology": {
-            "default": "Code128"
+            "choices": [
+              "code128",
+              "qr"
+            ],
+            "default": "code128"
           },
           "target-id": {},
-          "target-type": {}
+          "target-type": {
+            "choices": [
+              "equipment",
+              "material-item",
+              "production-batch",
+              "storage-location",
+              "warehouse"
+            ]
+          }
         },
         "read": {},
         "rowAccess": [
@@ -3111,6 +3089,8 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3129,6 +3109,8 @@
     },
     "Admin": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3147,6 +3129,8 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3165,6 +3149,8 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3183,6 +3169,8 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3201,6 +3189,8 @@
     },
     "ContractManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3219,6 +3209,8 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3237,6 +3229,8 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3255,6 +3249,8 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3273,6 +3269,8 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3291,6 +3289,8 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3309,6 +3309,8 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3327,6 +3329,8 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3345,6 +3349,8 @@
     },
     "DisciplineEngineer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3363,6 +3369,8 @@
     },
     "DocumentController": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3413,6 +3421,8 @@
         "/d/barcode-target-location": true,
         "/d/barcode-target-material": true,
         "/d/barcode-target-warehouse": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3448,6 +3458,8 @@
     },
     "EngineeringSupervisor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3466,6 +3478,8 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3484,6 +3498,8 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3502,6 +3518,8 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3520,6 +3538,8 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3538,6 +3558,8 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3556,6 +3578,8 @@
     },
     "Finance": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3574,6 +3598,8 @@
     },
     "HSE": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3592,6 +3618,8 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3610,6 +3638,8 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3628,6 +3658,8 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3646,6 +3678,8 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3664,6 +3698,8 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3682,6 +3718,8 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3700,6 +3738,8 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3718,6 +3758,8 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3736,6 +3778,8 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3754,6 +3798,8 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3772,6 +3818,8 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3790,6 +3838,8 @@
     },
     "Legal": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3808,6 +3858,8 @@
     },
     "MNT.DisciplineHead": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3826,6 +3878,8 @@
     },
     "MNT.Expert": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3844,6 +3898,8 @@
     },
     "MNT.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3862,6 +3918,8 @@
     },
     "MNT.PlanningExpert": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3880,6 +3938,8 @@
     },
     "MNT.PlanningHead": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3898,6 +3958,8 @@
     },
     "MNT.SeniorExpert": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3948,6 +4010,8 @@
         "/d/barcode-target-location": true,
         "/d/barcode-target-material": true,
         "/d/barcode-target-warehouse": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -3983,6 +4047,8 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4001,6 +4067,8 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4019,6 +4087,8 @@
     },
     "OPS.IssueAuthority": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4037,6 +4107,8 @@
     },
     "PRC.Buyer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4055,6 +4127,8 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4073,6 +4147,8 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4091,6 +4167,8 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4109,6 +4187,8 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4127,6 +4207,8 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4145,6 +4227,8 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4163,6 +4247,8 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4181,6 +4267,8 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4199,6 +4287,8 @@
     },
     "QAManager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4217,6 +4307,8 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4235,6 +4327,8 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4253,6 +4347,8 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4271,6 +4367,8 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4289,6 +4387,8 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4307,6 +4407,8 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4325,6 +4427,8 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4343,6 +4447,8 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4361,6 +4467,8 @@
     },
     "Services.Security": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4379,6 +4487,8 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4397,6 +4507,8 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4415,6 +4527,8 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4433,6 +4547,8 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4451,6 +4567,8 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4469,6 +4587,8 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4487,6 +4607,8 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4505,6 +4627,8 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4523,6 +4647,8 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4541,6 +4667,8 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4559,6 +4687,8 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4577,6 +4707,8 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4595,6 +4727,8 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4613,6 +4747,8 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4663,6 +4799,8 @@
         "/d/barcode-target-location": true,
         "/d/barcode-target-material": true,
         "/d/barcode-target-warehouse": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4710,6 +4848,8 @@
         "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4751,6 +4891,8 @@
         "/d/barcode-resolve-json": true,
         "/d/barcode-rows": true,
         "/d/barcode-svg": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,
@@ -4800,6 +4942,8 @@
         "/d/barcode-target-location": true,
         "/d/barcode-target-material": true,
         "/d/barcode-target-warehouse": true,
+        "/d/barcode.identity.symbology.options": true,
+        "/d/barcode.identity.target-type.options": true,
         "/f/barcode-bulk-generate": true,
         "/f/barcode-bulk-generate/{id}": true,
         "/f/barcode-disable": true,

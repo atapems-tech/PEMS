@@ -436,6 +436,7 @@
               "recordType": "organization.team"
             },
             "values": {
+              "id": "field:id",
               "isActive": "literal:false"
             }
           }
@@ -1251,7 +1252,7 @@
           },
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employeeName"
           }
         ],
@@ -1297,7 +1298,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "label"
           }
         ],
@@ -1307,12 +1308,12 @@
         ],
         "where": {
           "exists": {
-            "entity": "Discipline",
             "match": {
-              "DisciplineId": "discipline"
+              "id": "discipline"
             },
+            "model": "organization.discipline",
             "where": {
-              "IsActive": true
+              "is-active": true
             }
           }
         }
@@ -1352,7 +1353,7 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           }
         ],
@@ -1400,7 +1401,7 @@
             "name": "employeeName",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
             }
@@ -1468,7 +1469,7 @@
         "lookups": [
           {
             "field": "supervisor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "supervisorName"
           }
         ],
@@ -1487,16 +1488,14 @@
       "key": "team-employees",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
-        "label": "{FirstName} {LastName}",
-        "orderBy": [
-          "FirstName",
-          "LastName"
+        "label": "{first-name} {last-name}",
+        "order": [
+          "first-name",
+          "last-name"
         ],
-        "value": "EmployeeId"
+        "recordType": "organization.employee"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1504,15 +1503,11 @@
       "key": "team-groups",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceGroup",
-        "label": "{Name} ({Discipline.Name})",
-        "orderBy": [
-          "Name"
-        ],
-        "value": "MaintenanceGroupId"
+        "label": "{name} ({discipline.name})",
+        "order": "name",
+        "recordType": "organization.maintenance-group"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1550,13 +1545,13 @@
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline",
             "via": "maintenance-group"
           },
           {
             "field": "supervisor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "supervisorName"
           }
         ],
@@ -1577,56 +1572,13 @@
       "key": "team-maintenance-roles",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaintenanceRole",
-        "label": "{Name} ({Discipline.Name})",
-        "orderBy": [
-          "Name"
-        ],
-        "value": "MaintenanceRoleId"
+        "label": "{name} ({discipline.name})",
+        "order": "name",
+        "recordType": "maintenance.role"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
-    },
-    "/d/team-member-choices": {
-      "key": "team-member-choices",
-      "kind": "data-source",
-      "parameters": {
-        "allRows": true,
-        "as": {
-          "employeeId": "employee",
-          "role": "roleName"
-        },
-        "fields": [
-          "employee",
-          "role"
-        ],
-        "lookups": [
-          {
-            "field": "employee",
-            "label": "{FirstName} {LastName}",
-            "name": "name"
-          },
-          {
-            "field": "role",
-            "label": "Name",
-            "name": "roleName"
-          }
-        ],
-        "recordType": "organization.team-member",
-        "sort": [
-          "id"
-        ],
-        "where": {
-          "is-active": true,
-          "team": "param:teamId"
-        }
-      },
-      "permission": "Team.View",
-      "provider": "record",
-      "providerGate": true,
-      "serves": "grid"
     },
     "/d/team-members": {
       "key": "team-members",
@@ -1646,18 +1598,18 @@
         "lookups": [
           {
             "field": "employee",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "employeeName"
           },
           {
             "field": "role",
-            "label": "Name",
+            "label": "name",
             "name": "roleName"
           }
         ],
         "recordType": "organization.team-member",
         "sort": [
-          "employee.FirstName"
+          "employee.first-name"
         ],
         "where": {
           "is-active": true,
@@ -1668,19 +1620,6 @@
       "provider": "record",
       "providerGate": true,
       "serves": "grid"
-    },
-    "/d/team-members-of": {
-      "key": "team-members-of",
-      "kind": "data-source",
-      "parameters": {
-        "pass": [
-          "teamId"
-        ],
-        "source": "team-member-choices"
-      },
-      "permission": "Team.View",
-      "provider": "rows-tree",
-      "serves": "provider"
     },
     "/d/team-organization-tree": {
       "key": "team-organization-tree",
@@ -1764,7 +1703,7 @@
             "name": "occupant",
             "parent": "position",
             "recordType": "organization.assignment",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true
             }
@@ -1857,13 +1796,13 @@
         "lookups": [
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline",
             "via": "maintenance-group"
           },
           {
             "field": "supervisor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "supervisorName"
           }
         ],
@@ -1949,7 +1888,7 @@
         "lookups": [
           {
             "field": "supervisor",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "supervisorName"
           }
         ],
@@ -1970,15 +1909,12 @@
       "key": "team-team-nodes",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Team",
-        "label": "{Name} ({NodeKind})",
-        "orderBy": [
-          "Name"
-        ],
-        "value": "TeamId"
+        "label": "{name} ({node-kind})",
+        "order": "name",
+        "permission": "Team.View",
+        "recordType": "organization.team"
       },
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -2063,7 +1999,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2095,7 +2030,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2127,7 +2061,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2153,7 +2086,6 @@
           "multiple": false,
           "name": "shift",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2179,7 +2111,6 @@
           "name": "supervisorEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2231,7 +2162,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2263,7 +2193,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2295,7 +2224,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2321,7 +2249,6 @@
           "multiple": false,
           "name": "shift",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2347,7 +2274,6 @@
           "name": "supervisorEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2397,7 +2323,6 @@
           "name": "employeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2429,7 +2354,6 @@
           "name": "roleId",
           "optionsFrom": "team-maintenance-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2460,7 +2384,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2509,7 +2432,6 @@
           "name": "employeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2541,7 +2463,6 @@
           "name": "roleId",
           "optionsFrom": "team-maintenance-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2572,7 +2493,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2621,7 +2541,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2652,7 +2571,6 @@
           "multiple": false,
           "name": "fromTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2684,7 +2602,6 @@
           "name": "roleId",
           "optionsFrom": "team-maintenance-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2716,7 +2633,6 @@
           "name": "toTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2765,7 +2681,6 @@
           "multiple": false,
           "name": "employeeId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2796,7 +2711,6 @@
           "multiple": false,
           "name": "fromTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2828,7 +2742,6 @@
           "name": "roleId",
           "optionsFrom": "team-maintenance-roles",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2860,7 +2773,6 @@
           "name": "toTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2903,7 +2815,6 @@
           "name": "newMaintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2929,7 +2840,6 @@
           "name": "newParentTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2960,7 +2870,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3003,7 +2912,6 @@
           "name": "newMaintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3029,7 +2937,6 @@
           "name": "newParentTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3060,7 +2967,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3110,7 +3016,6 @@
           "name": "employeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3136,7 +3041,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3168,7 +3072,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3199,7 +3102,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3249,7 +3151,6 @@
           "name": "employeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3275,7 +3176,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3307,7 +3207,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3338,7 +3237,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3382,7 +3280,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3414,7 +3311,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3445,7 +3341,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3477,7 +3372,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3521,7 +3415,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3553,7 +3446,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3584,7 +3476,6 @@
           "multiple": false,
           "name": "teamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3616,7 +3507,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3665,7 +3555,6 @@
           "name": "newTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3696,7 +3585,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3727,7 +3615,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3776,7 +3663,6 @@
           "multiple": false,
           "name": "fromPositionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3802,7 +3688,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3834,7 +3719,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3866,7 +3750,6 @@
           "name": "toPositionId",
           "optionsFrom": "team-vacant-positions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3915,7 +3798,6 @@
           "multiple": false,
           "name": "fromPositionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3941,7 +3823,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3973,7 +3854,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4005,7 +3885,6 @@
           "name": "toPositionId",
           "optionsFrom": "team-vacant-positions",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4054,7 +3933,6 @@
           "name": "newTeamId",
           "optionsFrom": "team-team-nodes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4085,7 +3963,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4116,7 +3993,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4161,7 +4037,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4193,7 +4068,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4224,7 +4098,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4255,7 +4128,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4287,7 +4159,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4332,7 +4203,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4364,7 +4234,6 @@
           "multiple": false,
           "name": "positionId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4395,7 +4264,6 @@
           "multiple": false,
           "name": "returnTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4426,7 +4294,6 @@
           "multiple": false,
           "name": "sortOrder",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4458,7 +4325,6 @@
           "multiple": false,
           "name": "title",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4510,7 +4376,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4542,7 +4407,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4574,7 +4438,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4604,31 +4467,8 @@
           },
           "multiple": false,
           "name": "nodeKind",
-          "options": [
-            {
-              "label": {
-                "en": "Team",
-                "fa": "تیم"
-              },
-              "value": "Team"
-            },
-            {
-              "label": {
-                "en": "Shift",
-                "fa": "شیفت"
-              },
-              "value": "Shift"
-            },
-            {
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              },
-              "value": "Unit"
-            }
-          ],
+          "optionsFrom": "organization.team.node-kind.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4659,7 +4499,6 @@
           "multiple": false,
           "name": "parentTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4685,7 +4524,6 @@
           "name": "supervisorEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4737,7 +4575,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4769,7 +4606,6 @@
           "name": "maintenanceGroupId",
           "optionsFrom": "team-groups",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4801,7 +4637,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4831,31 +4666,8 @@
           },
           "multiple": false,
           "name": "nodeKind",
-          "options": [
-            {
-              "label": {
-                "en": "Team",
-                "fa": "تیم"
-              },
-              "value": "Team"
-            },
-            {
-              "label": {
-                "en": "Shift",
-                "fa": "شیفت"
-              },
-              "value": "Shift"
-            },
-            {
-              "label": {
-                "en": "Unit",
-                "fa": "واحد"
-              },
-              "value": "Unit"
-            }
-          ],
+          "optionsFrom": "organization.team.node-kind.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4886,7 +4698,6 @@
           "multiple": false,
           "name": "parentTeamId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -4912,7 +4723,6 @@
           "name": "supervisorEmployeeId",
           "optionsFrom": "team-employees",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -4952,6 +4762,7 @@
         "h-members",
         "add-member",
         "members",
+        "members.table",
         "h-nodes",
         "add-node",
         "nodes",
@@ -5105,6 +4916,9 @@
           }
         },
         "members": {
+          "component": "def:team-members"
+        },
+        "members.table": {
           "columnOrder": [
             "employeeName",
             "roleName",
@@ -5115,6 +4929,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "move",
                   "label": {
                     "en": "Move",
@@ -5130,6 +4945,7 @@
                     "en": "Remove this member from the team?",
                     "fa": "این عضو از تیم خارج شود؟"
                   },
+                  "inDialog": false,
                   "key": "remove",
                   "label": {
                     "en": "Remove",
@@ -5228,6 +5044,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5239,6 +5056,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "move",
                   "label": {
                     "en": "Move",
@@ -5254,6 +5072,7 @@
                     "en": "Deactivate this node?",
                     "fa": "این گره غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -5419,6 +5238,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "assign",
                   "label": {
                     "en": "Assign",
@@ -5434,6 +5254,7 @@
                     "en": "Make this position vacant?",
                     "fa": "این سمت خالی شود؟"
                   },
+                  "inDialog": false,
                   "key": "vacate",
                   "label": {
                     "en": "Vacate",
@@ -5445,6 +5266,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "move-employee",
                   "label": {
                     "en": "Move employee",
@@ -5456,6 +5278,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -5467,6 +5290,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "move",
                   "label": {
                     "en": "Move",
@@ -5482,6 +5306,7 @@
                     "en": "Deactivate this position?",
                     "fa": "این سمت غیرفعال شود؟"
                   },
+                  "inDialog": false,
                   "key": "deactivate",
                   "label": {
                     "en": "Deactivate",
@@ -5755,6 +5580,9 @@
       "team-position-vacate",
       "team-sub-create"
     ],
+    "component": [
+      "team-members"
+    ],
     "data-source": [
       "team-assignment-history",
       "team-assignment-history-base",
@@ -5768,9 +5596,7 @@
       "team-groups",
       "team-list-base",
       "team-maintenance-roles",
-      "team-member-choices",
       "team-members",
-      "team-members-of",
       "team-organization-tree",
       "team-positions",
       "team-positions-base",
@@ -5807,6 +5633,9 @@
   "roles": {
     "(nothing)": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5833,6 +5662,9 @@
     },
     "Admin": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5859,6 +5691,9 @@
     },
     "Avl.Manager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5885,6 +5720,9 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5911,6 +5749,9 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5938,6 +5779,8 @@
     "ContractManager": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5964,6 +5807,9 @@
     },
     "CorpStrategy.Committee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -5990,6 +5836,9 @@
     },
     "CorpStrategy.Council": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6016,6 +5865,9 @@
     },
     "CorpStrategy.Office": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6042,6 +5894,9 @@
     },
     "CorpStrategy.UnitManager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6068,6 +5923,9 @@
     },
     "CorpStrategy.UnitRep": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6094,6 +5952,9 @@
     },
     "CorpStrategy.Viewer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6120,6 +5981,9 @@
     },
     "Definitions.Editor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6158,9 +6022,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -6206,7 +6068,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -6240,6 +6103,8 @@
     "DocumentController": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6292,9 +6157,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -6340,7 +6203,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -6399,9 +6263,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -6447,7 +6309,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -6480,6 +6343,9 @@
     },
     "Erm.Auditor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6506,6 +6372,9 @@
     },
     "Erm.Committee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6532,6 +6401,9 @@
     },
     "Erm.RiskExpert": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6558,6 +6430,9 @@
     },
     "Erm.RiskManager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6584,6 +6459,9 @@
     },
     "Erm.RiskOwner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6610,6 +6488,9 @@
     },
     "Finance": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6636,6 +6517,9 @@
     },
     "HSE": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6662,6 +6546,9 @@
     },
     "Indicators.BankKeeper": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6688,6 +6575,9 @@
     },
     "Indicators.Owner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6714,6 +6604,9 @@
     },
     "Knowledge.Committee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6740,6 +6633,9 @@
     },
     "Knowledge.Contributor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6766,6 +6662,9 @@
     },
     "Knowledge.ExpertReviewer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6792,6 +6691,9 @@
     },
     "Knowledge.Hr": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6818,6 +6720,9 @@
     },
     "Knowledge.ProcessOwner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6844,6 +6749,9 @@
     },
     "Knowledge.Specialist": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6870,6 +6778,9 @@
     },
     "Knowledge.SuggestionCommittee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6896,6 +6807,9 @@
     },
     "Knowledge.SuggestionSecretary": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6922,6 +6836,9 @@
     },
     "Knowledge.UnitManager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6948,6 +6865,9 @@
     },
     "Legal": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -6975,6 +6895,8 @@
     "MNT.DisciplineHead": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7002,6 +6924,8 @@
     "MNT.Expert": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7029,6 +6953,8 @@
     "MNT.Manager": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7056,6 +6982,8 @@
     "MNT.PlanningExpert": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7083,6 +7011,8 @@
     "MNT.PlanningHead": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7110,6 +7040,8 @@
     "MNT.SeniorExpert": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7162,9 +7094,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -7210,7 +7140,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -7243,6 +7174,9 @@
     },
     "Maturity.Assessor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7269,6 +7203,9 @@
     },
     "Maturity.ProcessOwner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7296,6 +7233,8 @@
     "OPS.IssueAuthority": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7323,6 +7262,8 @@
     "PRC.Buyer": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7349,6 +7290,9 @@
     },
     "PRC.Manager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7375,6 +7319,9 @@
     },
     "Productivity.Assessor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7401,6 +7348,9 @@
     },
     "Productivity.Committee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7427,6 +7377,9 @@
     },
     "Productivity.FinanceReviewer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7453,6 +7406,9 @@
     },
     "Productivity.ProcessOwner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7479,6 +7435,9 @@
     },
     "Productivity.ProjectLeader": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7505,6 +7464,9 @@
     },
     "Productivity.Specialist": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7531,6 +7493,9 @@
     },
     "Productivity.UnitManager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7558,6 +7523,8 @@
     "QAManager": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7584,6 +7551,9 @@
     },
     "Services.AccommodationOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7610,6 +7580,9 @@
     },
     "Services.Analyst": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7636,6 +7609,9 @@
     },
     "Services.CateringSupervisor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7662,6 +7638,9 @@
     },
     "Services.GeneralServicesOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7688,6 +7667,9 @@
     },
     "Services.GroundsOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7714,6 +7696,9 @@
     },
     "Services.Manager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7740,6 +7725,9 @@
     },
     "Services.NutritionOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7766,6 +7754,9 @@
     },
     "Services.Requester": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7792,6 +7783,9 @@
     },
     "Services.Security": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7818,6 +7812,9 @@
     },
     "Services.SportOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7844,6 +7841,9 @@
     },
     "Services.TravelOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7870,6 +7870,9 @@
     },
     "Services.VehicleOfficer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7896,6 +7899,9 @@
     },
     "Supply.Buyer": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7922,6 +7928,9 @@
     },
     "Supply.Committee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7948,6 +7957,9 @@
     },
     "Supply.Evaluator": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -7974,6 +7986,9 @@
     },
     "Supply.Expeditor": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8000,6 +8015,9 @@
     },
     "Supply.FinanceGuarantee": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8026,6 +8044,9 @@
     },
     "Supply.Manager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8052,6 +8073,9 @@
     },
     "Supply.Planner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8078,6 +8102,9 @@
     },
     "Supply.ProcessOwner": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8104,6 +8131,9 @@
     },
     "Survey.Analyst": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8130,6 +8160,9 @@
     },
     "Survey.Manager": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8156,6 +8189,9 @@
     },
     "Survey.Respondent": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8208,9 +8244,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -8256,7 +8290,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -8301,9 +8336,7 @@
         "/d/team-groups": true,
         "/d/team-list-base": true,
         "/d/team-maintenance-roles": true,
-        "/d/team-member-choices": true,
         "/d/team-members": true,
-        "/d/team-members-of": true,
         "/d/team-organization-tree": true,
         "/d/team-positions": true,
         "/d/team-positions-base": true,
@@ -8349,7 +8382,8 @@
           "h-nodes": true,
           "h-positions": true,
           "history": true,
-          "members": {
+          "members": true,
+          "members.table": {
             "move": true,
             "remove": true
           },
@@ -8383,6 +8417,8 @@
     "WH.Manager": {
       "may": {
         "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,
@@ -8409,6 +8445,9 @@
     },
     "WH.Storekeeper": {
       "may": {
+        "/d/team-employees": true,
+        "/d/team-groups": true,
+        "/d/team-maintenance-roles": true,
         "/f/team-create": true,
         "/f/team-create/{id}": true,
         "/f/team-member-add": true,

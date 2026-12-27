@@ -63,17 +63,17 @@
         "lookups": [
           {
             "field": "department",
-            "label": "Name",
+            "label": "name",
             "name": "departmentName"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "disciplineName"
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           }
         ],
@@ -133,6 +133,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "details",
                   "label": {
                     "en": "Details",
@@ -144,6 +145,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -159,6 +161,7 @@
                     "en": "Change the status of this employee?",
                     "fa": "وضعیت این کارمند تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",

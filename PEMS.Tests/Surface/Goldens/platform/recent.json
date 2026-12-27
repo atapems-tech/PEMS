@@ -8,7 +8,7 @@
         "source": "work-order-kinds",
         "stages": [
           {
-            "where": "row.createdDate >= addHours(now(), -2160) and row.createdDate <= now()"
+            "where": "row.createdDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.createdDate <= now()"
           },
           {
             "group": {
@@ -48,7 +48,7 @@
         "source": "pm-work-states",
         "stages": [
           {
-            "where": "not isEmpty(row.dueDate) and row.dueDate >= addHours(now(), -2160) and row.dueDate <= now()"
+            "where": "not isEmpty(row.dueDate) and row.dueDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.dueDate <= now()"
           },
           {
             "group": {
@@ -89,7 +89,7 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "row.failureDate >= addHours(now(), -2160) and row.failureDate <= now()"
+            "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()"
           },
           {
             "compute": {
@@ -115,7 +115,7 @@
               "measures": {
                 "repeatFailureGroupCount": {
                   "calc": "count",
-                  "when": "row.times >= 2"
+                  "when": "row.times >= settings['reliability.settings']['repeat-failures-min']"
                 }
               }
             }
@@ -142,14 +142,6 @@
   "group": "platform/recent",
   "menus": {},
   "roles": {
-    "DisciplineEngineer": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
     "EngineeringManager": {
       "may": {
         "/d/recent-kind-total": true,
@@ -168,67 +160,11 @@
       "menu": {},
       "shows": {}
     },
-    "MNT.DisciplineHead": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.Expert": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.Manager": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.PlanningExpert": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.PlanningHead": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "MNT.SeniorExpert": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
     "MaintenanceEngineer": {
       "may": {
         "/d/recent-kind-total": true,
         "/d/recent-pm-total": true,
         "/d/recent-repeat-total": true
-      },
-      "menu": {},
-      "shows": {}
-    },
-    "OPS.IssueAuthority": {
-      "may": {
-        "/d/recent-kind-total": true,
-        "/d/recent-pm-total": true
       },
       "menu": {},
       "shows": {}

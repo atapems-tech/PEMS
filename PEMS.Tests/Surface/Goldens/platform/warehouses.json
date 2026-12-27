@@ -1,35 +1,21 @@
 {
   "addresses": {
     "/a/warehouses-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "warehouses-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Warehouse",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name"
+          "code": "code",
+          "description": "description",
+          "name": "name"
         },
+        "recordType": "warehouse.warehouse",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "code",
+          "name"
         ]
       },
       "redirect": "/p/warehouses",
@@ -47,57 +33,40 @@
         "steps": [
           {
             "as": "warehouse",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "defaults": {
-                "CreatedDate": "$now",
-                "IsActive": true
-              },
-              "entity": "Warehouse",
+              "gate": "create",
               "map": {
-                "code": "Code",
-                "description": "Description",
-                "name": "Name"
+                "code": "code",
+                "description": "description",
+                "name": "name"
               },
+              "recordType": "warehouse.warehouse",
               "required": [
-                "Code",
-                "Name"
-              ],
-              "unique": [
-                {
-                  "fields": [
-                    "Code"
-                  ],
-                  "message": {
-                    "en": "This code already exists.",
-                    "fa": "این کد از قبل وجود دارد."
-                  }
-                }
+                "code",
+                "name"
               ]
             }
           },
           {
             "as": "location",
-            "handler": "entity.create",
+            "handler": "record.create",
             "parameters": {
-              "defaults": {
-                "CreatedDate": "$now",
-                "IsActive": true
-              },
-              "entity": "StorageLocation",
+              "gate": "create",
               "map": {
-                "locationCode": "Code",
-                "locationName": "Name",
-                "warehouseId": "WarehouseId"
+                "locationCode": "code",
+                "locationName": "name",
+                "warehouseId": "warehouse"
               },
+              "recordType": "warehouse.storage-location",
               "required": [
-                "Code",
-                "Name",
-                "WarehouseId"
+                "code",
+                "name",
+                "warehouse"
               ]
             },
             "values": {
-              "warehouseId": "step:warehouse.WarehouseId"
+              "warehouseId": "step:warehouse.id"
             }
           }
         ],
@@ -110,29 +79,19 @@
       }
     },
     "/a/warehouses-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "warehouses-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Warehouse",
         "map": {
-          "description": "Description",
-          "name": "Name"
+          "description": "description",
+          "name": "name"
         },
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.warehouse",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/warehouses",
@@ -142,13 +101,13 @@
       }
     },
     "/a/warehouses-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "warehouses-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Warehouse",
-        "property": "IsActive"
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.warehouse"
       },
       "redirect": "/p/warehouses",
       "success": {
@@ -160,20 +119,24 @@
       "key": "warehouses-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "Warehouse",
+        "as": {
+          "isActive": "is-active",
+          "warehouseId": "id"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "Description",
-          "IsActive"
+          "code",
+          "name",
+          "description",
+          "is-active"
         ],
+        "recordType": "warehouse.warehouse",
         "search": [
-          "Code",
-          "Name",
-          "Description"
+          "code",
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -204,7 +167,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -230,7 +192,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -263,7 +224,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -314,7 +274,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -340,7 +299,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -373,7 +331,6 @@
           "multiple": false,
           "name": "locationCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -405,7 +362,6 @@
           "multiple": false,
           "name": "locationName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -437,7 +393,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -488,7 +443,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -514,7 +468,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -547,7 +500,6 @@
           "multiple": false,
           "name": "locationCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -579,7 +531,6 @@
           "multiple": false,
           "name": "locationName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -611,7 +562,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -660,7 +610,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -686,7 +635,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -719,7 +667,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -762,6 +709,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -777,6 +725,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -910,6 +859,9 @@
       "warehouses-create-with-location",
       "warehouses-edit",
       "warehouses-toggle"
+    ],
+    "component": [
+      "warehouses-grid"
     ],
     "data-source": [
       "warehouses-grid"

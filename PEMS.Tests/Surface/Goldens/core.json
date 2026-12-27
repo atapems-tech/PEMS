@@ -56,6 +56,158 @@
         "fa": "تنظیمات تدارکات ذخیره شد."
       }
     },
+    "/a/core.vendor-risk-settings.delete": {
+      "handler": "record.delete",
+      "handlerGate": true,
+      "key": "core.vendor-risk-settings.delete",
+      "kind": "action",
+      "parameters": {
+        "recordType": "core.vendor-risk-settings"
+      },
+      "permission": "core.vendor-risk-settings.delete",
+      "success": {
+        "en": "Row deleted.",
+        "fa": "ردیف حذف شد."
+      }
+    },
+    "/a/core.vendor-risk-settings.export": {
+      "handler": "file.export",
+      "handlerGate": true,
+      "key": "core.vendor-risk-settings.export",
+      "kind": "action",
+      "parameters": {
+        "columns": [
+          {
+            "field": "overdue-weight",
+            "header": {
+              "en": "Weight of overdue documents",
+              "fa": "وزن مدارک دیرکرد"
+            }
+          },
+          {
+            "field": "resubmitted-weight",
+            "header": {
+              "en": "Weight of resubmissions",
+              "fa": "وزن ارسال دوباره"
+            }
+          },
+          {
+            "field": "open-weight",
+            "header": {
+              "en": "Weight of open documents",
+              "fa": "وزن مدارک باز"
+            }
+          },
+          {
+            "field": "medium-from",
+            "header": {
+              "en": "Medium risk from (score)",
+              "fa": "ریسک متوسط از امتیاز"
+            }
+          },
+          {
+            "field": "high-from",
+            "header": {
+              "en": "High risk from (score)",
+              "fa": "ریسک بالا از امتیاز"
+            }
+          }
+        ],
+        "dataSource": "core.vendor-risk-settings",
+        "fileName": "core-vendor-risk-settings",
+        "format": "xlsx",
+        "title": {
+          "en": "Vendor risk settings",
+          "fa": "تنظیمات ریسک فروشنده"
+        }
+      },
+      "permission": "core.vendor-risk-settings.read"
+    },
+    "/a/core.vendor-risk-settings.save": {
+      "handler": "record.save",
+      "key": "core.vendor-risk-settings.save",
+      "kind": "action",
+      "parameters": {
+        "map": {
+          "high-from": "high-from",
+          "medium-from": "medium-from",
+          "open-weight": "open-weight",
+          "overdue-weight": "overdue-weight",
+          "resubmitted-weight": "resubmitted-weight"
+        },
+        "recordType": "core.vendor-risk-settings"
+      },
+      "permission": "core.vendor-risk-settings.write",
+      "redirect": "/core/vendor-risk-settings/{id}",
+      "success": {
+        "en": "Vendor risk settings saved.",
+        "fa": "تنظیمات ریسک فروشنده ذخیره شد."
+      }
+    },
+    "/core/audit-log": {
+      "kind": "slug",
+      "target": "/p/core.audit-log"
+    },
+    "/core/audit-log/new": {
+      "kind": "slug",
+      "target": "/f/core.audit-log"
+    },
+    "/core/audit-log/{id}": {
+      "kind": "slug",
+      "target": "/p/core.audit-log._detail?id={id}"
+    },
+    "/core/audit-log/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.audit-log/{id}"
+    },
+    "/core/authorization-audit": {
+      "kind": "slug",
+      "target": "/p/core.authorization-audit"
+    },
+    "/core/authorization-audit/new": {
+      "kind": "slug",
+      "target": "/f/core.authorization-audit"
+    },
+    "/core/authorization-audit/{id}": {
+      "kind": "slug",
+      "target": "/p/core.authorization-audit._detail?id={id}"
+    },
+    "/core/authorization-audit/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.authorization-audit/{id}"
+    },
+    "/core/avl-entry": {
+      "kind": "slug",
+      "target": "/p/core.avl-entry"
+    },
+    "/core/avl-entry/new": {
+      "kind": "slug",
+      "target": "/f/core.avl-entry"
+    },
+    "/core/avl-entry/{id}": {
+      "kind": "slug",
+      "target": "/p/core.avl-entry._detail?id={id}"
+    },
+    "/core/avl-entry/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.avl-entry/{id}"
+    },
+    "/core/avl-version": {
+      "kind": "slug",
+      "target": "/p/core.avl-version"
+    },
+    "/core/avl-version/new": {
+      "kind": "slug",
+      "target": "/f/core.avl-version"
+    },
+    "/core/avl-version/{id}": {
+      "kind": "slug",
+      "target": "/p/core.avl-version._detail?id={id}"
+    },
+    "/core/avl-version/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.avl-version/{id}"
+    },
     "/core/bid": {
       "kind": "slug",
       "target": "/p/core.bid"
@@ -103,6 +255,38 @@
     "/core/bid/{id}/edit": {
       "kind": "slug",
       "target": "/f/core.bid/{id}"
+    },
+    "/core/definition-grant": {
+      "kind": "slug",
+      "target": "/p/core.definition-grant"
+    },
+    "/core/definition-grant/new": {
+      "kind": "slug",
+      "target": "/f/core.definition-grant"
+    },
+    "/core/definition-grant/{id}": {
+      "kind": "slug",
+      "target": "/p/core.definition-grant._detail?id={id}"
+    },
+    "/core/definition-grant/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.definition-grant/{id}"
+    },
+    "/core/permission": {
+      "kind": "slug",
+      "target": "/p/core.permission"
+    },
+    "/core/permission/new": {
+      "kind": "slug",
+      "target": "/f/core.permission"
+    },
+    "/core/permission/{id}": {
+      "kind": "slug",
+      "target": "/p/core.permission._detail?id={id}"
+    },
+    "/core/permission/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.permission/{id}"
     },
     "/core/po-authority-rule": {
       "kind": "slug",
@@ -248,6 +432,150 @@
       "kind": "slug",
       "target": "/f/core.purchase-order/{id}"
     },
+    "/core/role": {
+      "kind": "slug",
+      "target": "/p/core.role"
+    },
+    "/core/role-permission": {
+      "kind": "slug",
+      "target": "/p/core.role-permission"
+    },
+    "/core/role-permission-grant": {
+      "kind": "slug",
+      "target": "/p/core.role-permission-grant"
+    },
+    "/core/role-permission-grant/new": {
+      "kind": "slug",
+      "target": "/f/core.role-permission-grant"
+    },
+    "/core/role-permission-grant/{id}": {
+      "kind": "slug",
+      "target": "/p/core.role-permission-grant._detail?id={id}"
+    },
+    "/core/role-permission-grant/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.role-permission-grant/{id}"
+    },
+    "/core/role-permission/new": {
+      "kind": "slug",
+      "target": "/f/core.role-permission"
+    },
+    "/core/role-permission/{id}": {
+      "kind": "slug",
+      "target": "/p/core.role-permission._detail?id={id}"
+    },
+    "/core/role-permission/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.role-permission/{id}"
+    },
+    "/core/role/new": {
+      "kind": "slug",
+      "target": "/f/core.role"
+    },
+    "/core/role/{id}": {
+      "kind": "slug",
+      "target": "/p/core.role._detail?id={id}"
+    },
+    "/core/role/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.role/{id}"
+    },
+    "/core/security-event": {
+      "kind": "slug",
+      "target": "/p/core.security-event"
+    },
+    "/core/security-event/new": {
+      "kind": "slug",
+      "target": "/f/core.security-event"
+    },
+    "/core/security-event/{id}": {
+      "kind": "slug",
+      "target": "/p/core.security-event._detail?id={id}"
+    },
+    "/core/security-event/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.security-event/{id}"
+    },
+    "/core/sod-policy": {
+      "kind": "slug",
+      "target": "/p/core.sod-policy"
+    },
+    "/core/sod-policy/new": {
+      "kind": "slug",
+      "target": "/f/core.sod-policy"
+    },
+    "/core/sod-policy/{id}": {
+      "kind": "slug",
+      "target": "/p/core.sod-policy._detail?id={id}"
+    },
+    "/core/sod-policy/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.sod-policy/{id}"
+    },
+    "/core/staged-import-batch": {
+      "kind": "slug",
+      "target": "/p/core.staged-import-batch"
+    },
+    "/core/staged-import-batch/new": {
+      "kind": "slug",
+      "target": "/f/core.staged-import-batch"
+    },
+    "/core/staged-import-batch/{id}": {
+      "kind": "slug",
+      "target": "/p/core.staged-import-batch._detail?id={id}"
+    },
+    "/core/staged-import-batch/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.staged-import-batch/{id}"
+    },
+    "/core/staged-import-row": {
+      "kind": "slug",
+      "target": "/p/core.staged-import-row"
+    },
+    "/core/staged-import-row/new": {
+      "kind": "slug",
+      "target": "/f/core.staged-import-row"
+    },
+    "/core/staged-import-row/{id}": {
+      "kind": "slug",
+      "target": "/p/core.staged-import-row._detail?id={id}"
+    },
+    "/core/staged-import-row/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.staged-import-row/{id}"
+    },
+    "/core/storage-provider": {
+      "kind": "slug",
+      "target": "/p/core.storage-provider"
+    },
+    "/core/storage-provider/new": {
+      "kind": "slug",
+      "target": "/f/core.storage-provider"
+    },
+    "/core/storage-provider/{id}": {
+      "kind": "slug",
+      "target": "/p/core.storage-provider._detail?id={id}"
+    },
+    "/core/storage-provider/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.storage-provider/{id}"
+    },
+    "/core/storage-route": {
+      "kind": "slug",
+      "target": "/p/core.storage-route"
+    },
+    "/core/storage-route/new": {
+      "kind": "slug",
+      "target": "/f/core.storage-route"
+    },
+    "/core/storage-route/{id}": {
+      "kind": "slug",
+      "target": "/p/core.storage-route._detail?id={id}"
+    },
+    "/core/storage-route/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.storage-route/{id}"
+    },
     "/core/tender": {
       "kind": "slug",
       "target": "/p/core.tender"
@@ -296,6 +624,38 @@
       "kind": "slug",
       "target": "/f/core.tender/{id}"
     },
+    "/core/user": {
+      "kind": "slug",
+      "target": "/p/core.user"
+    },
+    "/core/user-role": {
+      "kind": "slug",
+      "target": "/p/core.user-role"
+    },
+    "/core/user-role/new": {
+      "kind": "slug",
+      "target": "/f/core.user-role"
+    },
+    "/core/user-role/{id}": {
+      "kind": "slug",
+      "target": "/p/core.user-role._detail?id={id}"
+    },
+    "/core/user-role/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.user-role/{id}"
+    },
+    "/core/user/new": {
+      "kind": "slug",
+      "target": "/f/core.user"
+    },
+    "/core/user/{id}": {
+      "kind": "slug",
+      "target": "/p/core.user._detail?id={id}"
+    },
+    "/core/user/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.user/{id}"
+    },
     "/core/vendor": {
       "kind": "slug",
       "target": "/p/core.vendor"
@@ -316,6 +676,22 @@
       "kind": "slug",
       "target": "/f/core.vendor-qualification/{id}"
     },
+    "/core/vendor-risk-settings": {
+      "kind": "slug",
+      "target": "/p/core.vendor-risk-settings"
+    },
+    "/core/vendor-risk-settings/new": {
+      "kind": "slug",
+      "target": "/f/core.vendor-risk-settings"
+    },
+    "/core/vendor-risk-settings/{id}": {
+      "kind": "slug",
+      "target": "/p/core.vendor-risk-settings._detail?id={id}"
+    },
+    "/core/vendor-risk-settings/{id}/edit": {
+      "kind": "slug",
+      "target": "/f/core.vendor-risk-settings/{id}"
+    },
     "/core/vendor/new": {
       "kind": "slug",
       "target": "/f/core.vendor"
@@ -327,6 +703,127 @@
     "/core/vendor/{id}/edit": {
       "kind": "slug",
       "target": "/f/core.vendor/{id}"
+    },
+    "/d/core.avl-entry": {
+      "key": "core.avl-entry",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "list-version",
+          "discipline",
+          "equipment-group-code",
+          "equipment-group-name",
+          "company-name",
+          "origin",
+          "brand-model",
+          "approval-status",
+          "expiry-date",
+          "source-page",
+          "source-row",
+          "identity-key",
+          "vendor-id",
+          "match-status",
+          "notes",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "list-version",
+            "label": "edition",
+            "name": "list-version_label"
+          },
+          {
+            "field": "match-status",
+            "name": "match-status_label"
+          }
+        ],
+        "recordType": "core.avl-entry",
+        "search": [
+          "discipline",
+          "equipment-group-code",
+          "equipment-group-name",
+          "company-name",
+          "origin",
+          "brand-model",
+          "approval-status",
+          "identity-key",
+          "notes"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "Avl.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/core.avl-entry.options": {
+      "key": "core.avl-entry.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "company-name",
+        "recordType": "core.avl-entry"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
+    "/d/core.avl-version": {
+      "key": "core.avl-version",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "code",
+          "authority",
+          "list-type",
+          "edition",
+          "effective-date",
+          "status",
+          "source-pdf",
+          "source-url",
+          "source-sha256",
+          "entry-count",
+          "notes",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [
+          {
+            "field": "status",
+            "name": "status_label"
+          }
+        ],
+        "recordType": "core.avl-version",
+        "search": [
+          "code",
+          "authority",
+          "list-type",
+          "edition",
+          "source-url",
+          "source-sha256",
+          "notes"
+        ],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "Avl.View",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/core.avl-version.options": {
+      "key": "core.avl-version.options",
+      "kind": "data-source",
+      "parameters": {
+        "label": "edition",
+        "recordType": "core.avl-version"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
     },
     "/d/core.bid": {
       "key": "core.bid",
@@ -355,7 +852,7 @@
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           }
         ],
@@ -397,16 +894,22 @@
             "name": "bid_label"
           },
           {
+            "field": "evaluation-type",
+            "name": "evaluation-type_label"
+          },
+          {
             "field": "evaluator",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "evaluator_label"
+          },
+          {
+            "field": "decision",
+            "name": "decision_label"
           }
         ],
         "recordType": "core.bid-evaluation",
         "search": [
-          "evaluation-type",
           "discipline-role",
-          "decision",
           "comment"
         ],
         "sort": [
@@ -458,7 +961,7 @@
           },
           {
             "field": "approved-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "approved-by_label"
           }
         ],
@@ -584,12 +1087,12 @@
           },
           {
             "field": "commodity-group-id",
-            "label": "{Code} - {Description}",
+            "label": "description",
             "name": "commodity-group-id_label"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse-id_label"
           }
         ],
@@ -693,14 +1196,17 @@
             "name": "package_label"
           },
           {
+            "field": "type",
+            "name": "type_label"
+          },
+          {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           }
         ],
         "recordType": "core.procurement-communication",
         "search": [
-          "type",
           "subject",
           "body",
           "raised-by-name",
@@ -793,12 +1299,12 @@
         "lookups": [
           {
             "field": "project",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project_label"
           },
           {
             "field": "discipline",
-            "label": "Name",
+            "label": "name",
             "name": "discipline_label"
           }
         ],
@@ -890,17 +1396,17 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project-id_label"
           },
           {
             "field": "vendor-id",
-            "label": "Name",
+            "label": "name",
             "name": "vendor-id_label"
           },
           {
             "field": "contract-id",
-            "label": "ContractNo",
+            "label": "contract-no",
             "name": "contract-id_label"
           },
           {
@@ -988,12 +1494,12 @@
           },
           {
             "field": "awarded-bid",
-            "label": "{BidNumber} - {FinalValue} {Currency}",
+            "label": "{bid-number} - {final-value} {currency}",
             "name": "awarded-bid_label"
           },
           {
             "field": "awarded-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "awarded-by_label"
           }
         ],
@@ -1043,7 +1549,7 @@
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           }
         ],
@@ -1096,7 +1602,7 @@
           },
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendor_label"
           }
         ],
@@ -1159,7 +1665,7 @@
         "lookups": [
           {
             "field": "qualification-reviewed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "qualification-reviewed-by_label"
           }
         ],
@@ -1210,15 +1716,18 @@
             "name": "vendor_label"
           },
           {
+            "field": "new-status",
+            "name": "new-status_label"
+          },
+          {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "changed-by_label"
           }
         ],
         "recordType": "core.vendor-qualification",
         "search": [
           "previous-status",
-          "new-status",
           "category",
           "evidence-reference",
           "reason"
@@ -1242,6 +1751,41 @@
       "providerGate": true,
       "serves": "provider"
     },
+    "/d/core.vendor-risk-settings": {
+      "key": "core.vendor-risk-settings",
+      "kind": "data-source",
+      "parameters": {
+        "fields": [
+          "overdue-weight",
+          "resubmitted-weight",
+          "open-weight",
+          "medium-from",
+          "high-from",
+          "is-active",
+          "created-at"
+        ],
+        "lookups": [],
+        "recordType": "core.vendor-risk-settings",
+        "search": [],
+        "sort": [
+          "-created-at"
+        ]
+      },
+      "permission": "core.vendor-risk-settings.read",
+      "provider": "record",
+      "providerGate": true,
+      "serves": "grid"
+    },
+    "/d/core.vendor-risk-settings.options": {
+      "key": "core.vendor-risk-settings.options",
+      "kind": "data-source",
+      "parameters": {
+        "recordType": "core.vendor-risk-settings"
+      },
+      "provider": "record-options",
+      "providerGate": true,
+      "serves": "provider"
+    },
     "/d/core.vendor.options": {
       "key": "core.vendor.options",
       "kind": "data-source",
@@ -1252,6 +1796,38 @@
       "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
+    },
+    "/f/core.audit-log": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.audit-log/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.authorization-audit": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.authorization-audit/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.avl-entry": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.avl-entry/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.avl-version": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.avl-version/{id}": {
+      "found": false,
+      "kind": "form"
     },
     "/f/core.bid": {
       "found": false,
@@ -1274,6 +1850,22 @@
       "kind": "form"
     },
     "/f/core.bid/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.definition-grant": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.definition-grant/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.permission": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.permission/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -1343,7 +1935,6 @@
           "multiple": false,
           "name": "catalogue-only-lines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1384,7 +1975,6 @@
           "multiple": false,
           "name": "catalogue-only-lines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1423,6 +2013,78 @@
       "found": false,
       "kind": "form"
     },
+    "/f/core.role": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.role-permission": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.role-permission-grant": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.role-permission-grant/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.role-permission/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.role/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.security-event": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.security-event/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.sod-policy": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.sod-policy/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.staged-import-batch": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.staged-import-batch/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.staged-import-row": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.staged-import-row/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.storage-provider": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.storage-provider/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.storage-route": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.storage-route/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/core.tender": {
       "found": false,
       "kind": "form"
@@ -1447,6 +2109,22 @@
       "found": false,
       "kind": "form"
     },
+    "/f/core.user": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.user-role": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.user-role/{id}": {
+      "found": false,
+      "kind": "form"
+    },
+    "/f/core.user/{id}": {
+      "found": false,
+      "kind": "form"
+    },
     "/f/core.vendor": {
       "found": false,
       "kind": "form"
@@ -1459,9 +2137,1203 @@
       "found": false,
       "kind": "form"
     },
+    "/f/core.vendor-risk-settings": {
+      "fieldOrder": [
+        "overdue-weight",
+        "resubmitted-weight",
+        "open-weight",
+        "medium-from",
+        "high-from"
+      ],
+      "fields": {
+        "high-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.55",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High risk from (score)",
+            "fa": "ریسک بالا از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "high-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "medium-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.25",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Medium risk from (score)",
+            "fa": "ریسک متوسط از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "medium-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "open-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of open documents",
+            "fa": "وزن مدارک باز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "open-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "overdue-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of overdue documents",
+            "fa": "وزن مدارک دیرکرد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "overdue-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "resubmitted-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of resubmissions",
+            "fa": "وزن ارسال دوباره"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "resubmitted-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "core.vendor-risk-settings",
+      "kind": "form",
+      "mode": "create",
+      "permission": "core.vendor-risk-settings.write",
+      "submits": "/a/core.vendor-risk-settings.save",
+      "title": {
+        "en": "New Vendor risk settings",
+        "fa": "ثبت تنظیمات ریسک فروشنده"
+      }
+    },
+    "/f/core.vendor-risk-settings/{id}": {
+      "fieldOrder": [
+        "overdue-weight",
+        "resubmitted-weight",
+        "open-weight",
+        "medium-from",
+        "high-from"
+      ],
+      "fields": {
+        "high-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.55",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "High risk from (score)",
+            "fa": "ریسک بالا از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "high-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "medium-from": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.25",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Medium risk from (score)",
+            "fa": "ریسک متوسط از امتیاز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "medium-from",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "open-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.2",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of open documents",
+            "fa": "وزن مدارک باز"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "open-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "overdue-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of overdue documents",
+            "fa": "وزن مدارک دیرکرد"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "overdue-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        },
+        "resubmitted-weight": {
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "0.4",
+          "hidden": false,
+          "kind": "number",
+          "label": {
+            "en": "Weight of resubmissions",
+            "fa": "وزن ارسال دوباره"
+          },
+          "labelHidden": false,
+          "max": 1,
+          "min": 0,
+          "multiple": false,
+          "name": "resubmitted-weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": true,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false,
+          "step": "0.01"
+        }
+      },
+      "key": "core.vendor-risk-settings",
+      "kind": "form",
+      "mode": "edit",
+      "permission": "core.vendor-risk-settings.write",
+      "submits": "/a/core.vendor-risk-settings.save",
+      "title": {
+        "en": "Edit Vendor risk settings",
+        "fa": "ویرایش تنظیمات ریسک فروشنده"
+      }
+    },
     "/f/core.vendor/{id}": {
       "found": false,
       "kind": "form"
+    },
+    "/p/core.audit-log": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.audit-log._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.authorization-audit": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.authorization-audit._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.avl-entry": {
+      "key": "core.avl-entry",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "list-version_label",
+            "discipline",
+            "equipment-group-code",
+            "equipment-group-name",
+            "company-name",
+            "origin",
+            "brand-model",
+            "approval-status",
+            "expiry-date",
+            "source-page",
+            "source-row",
+            "identity-key",
+            "vendor-id",
+            "match-status_label",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "Avl.View",
+                  "tone": "secondary",
+                  "url": "/core/avl-entry/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "approval-status": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approval status",
+                "fa": "وضعیت تأیید"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "approval-status",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "brand-model": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Brand / Model",
+                "fa": "برند / مدل"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "brand-model",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "company-name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Company / Manufacturer",
+                "fa": "نام شرکت / سازنده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "company-name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "discipline": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "discipline",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "equipment-group-code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment / Material group code",
+                "fa": "کد گروه تجهیز / کالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment-group-code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "equipment-group-name": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Equipment / Material group",
+                "fa": "نام گروه تجهیز / کالا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "equipment-group-name",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "expiry-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Expiry date",
+                "fa": "تاریخ انقضا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "expiry-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "identity-key": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Identity key",
+                "fa": "کلید یکتا"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "identity-key",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "list-version_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "AVL version",
+                "fa": "نسخه‌ی AVL"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "list-version_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "match-status_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Vendor match status",
+                "fa": "وضعیت تطبیق با فروشندگان"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "match-status_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            },
+            "origin": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Origin / Country",
+                "fa": "کشور مبدأ"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "origin",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source-page": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source page",
+                "fa": "صفحه‌ی منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-page",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "source-row": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-row",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "vendor-id": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Linked Vendor ID",
+                "fa": "شناسه فروشنده در سیستم"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "vendor-id",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/core.avl-entry"
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Approved Vendor List (AVL) entry",
+        "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)"
+      }
+    },
+    "/p/core.avl-entry._detail": {
+      "key": "core.avl-entry._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/core/avl-entry"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "list-version_label",
+            "discipline",
+            "equipment-group-code",
+            "equipment-group-name",
+            "company-name",
+            "origin",
+            "brand-model",
+            "approval-status",
+            "expiry-date",
+            "source-page",
+            "source-row",
+            "identity-key",
+            "vendor-id",
+            "match-status_label",
+            "notes"
+          ],
+          "fields": {
+            "approval-status": {
+              "key": "approval-status",
+              "label": {
+                "en": "Approval status",
+                "fa": "وضعیت تأیید"
+              },
+              "type": "text"
+            },
+            "brand-model": {
+              "key": "brand-model",
+              "label": {
+                "en": "Brand / Model",
+                "fa": "برند / مدل"
+              },
+              "type": "text"
+            },
+            "company-name": {
+              "key": "company-name",
+              "label": {
+                "en": "Company / Manufacturer",
+                "fa": "نام شرکت / سازنده"
+              },
+              "type": "text"
+            },
+            "discipline": {
+              "key": "discipline",
+              "label": {
+                "en": "Discipline",
+                "fa": "دیسیپلین"
+              },
+              "type": "text"
+            },
+            "equipment-group-code": {
+              "key": "equipment-group-code",
+              "label": {
+                "en": "Equipment / Material group code",
+                "fa": "کد گروه تجهیز / کالا"
+              },
+              "type": "text"
+            },
+            "equipment-group-name": {
+              "key": "equipment-group-name",
+              "label": {
+                "en": "Equipment / Material group",
+                "fa": "نام گروه تجهیز / کالا"
+              },
+              "type": "text"
+            },
+            "expiry-date": {
+              "key": "expiry-date",
+              "label": {
+                "en": "Expiry date",
+                "fa": "تاریخ انقضا"
+              },
+              "type": "date"
+            },
+            "identity-key": {
+              "key": "identity-key",
+              "label": {
+                "en": "Identity key",
+                "fa": "کلید یکتا"
+              },
+              "type": "text"
+            },
+            "list-version_label": {
+              "key": "list-version_label",
+              "label": {
+                "en": "AVL version",
+                "fa": "نسخه‌ی AVL"
+              },
+              "type": "text"
+            },
+            "match-status_label": {
+              "key": "match-status_label",
+              "label": {
+                "en": "Vendor match status",
+                "fa": "وضعیت تطبیق با فروشندگان"
+              },
+              "type": "text"
+            },
+            "notes": {
+              "key": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "توضیحات"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "origin": {
+              "key": "origin",
+              "label": {
+                "en": "Origin / Country",
+                "fa": "کشور مبدأ"
+              },
+              "type": "text"
+            },
+            "source-page": {
+              "key": "source-page",
+              "label": {
+                "en": "Source page",
+                "fa": "صفحه‌ی منبع"
+              },
+              "type": "number"
+            },
+            "source-row": {
+              "key": "source-row",
+              "label": {
+                "en": "Source row",
+                "fa": "ردیف منبع"
+              },
+              "type": "number"
+            },
+            "vendor-id": {
+              "key": "vendor-id",
+              "label": {
+                "en": "Linked Vendor ID",
+                "fa": "شناسه فروشنده در سیستم"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Approved Vendor List (AVL) entry",
+        "fa": "ردیف فهرست تأمین‌کنندگان مجاز (AVL)"
+      }
+    },
+    "/p/core.avl-version": {
+      "key": "core.avl-version",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "code",
+            "authority",
+            "list-type",
+            "edition",
+            "effective-date",
+            "status_label",
+            "source-pdf",
+            "source-url",
+            "source-sha256",
+            "entry-count",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "Avl.View",
+                  "tone": "secondary",
+                  "url": "/core/avl-version/{id}",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "authority": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Issuing authority",
+                "fa": "مرجع صادرکننده"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "authority",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "code": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Version code",
+                "fa": "کد نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "code",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "edition": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Edition / Revision",
+                "fa": "ویرایش / نسخه"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "edition",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "effective-date": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Effective / Published date",
+                "fa": "تاریخ انتشار / اعتبار"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "effective-date",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "date",
+              "width": 140
+            },
+            "entry-count": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Approved entries",
+                "fa": "تعداد ردیف‌های مجاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "entry-count",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "list-type": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "List type",
+                "fa": "نوع فهرست"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "list-type",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source-pdf": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source PDF evidence",
+                "fa": "فایل PDF مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-pdf",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source-sha256": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Source SHA-256 checksum",
+                "fa": "هش SHA-256 فایل مرجع"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-sha256",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "source-url": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Official source URL",
+                "fa": "نشانی منبع رسمی"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "source-url",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "text",
+              "width": 140
+            },
+            "status_label": {
+              "actions": [],
+              "filterable": false,
+              "header": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "status_label",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "text",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "url": "/d/core.avl-version"
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "template": "entity-list",
+      "title": {
+        "en": "Oil & Gas AVL version",
+        "fa": "نسخه‌ی AVL صنعت نفت و گاز"
+      }
+    },
+    "/p/core.avl-version._detail": {
+      "key": "core.avl-version._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/core/avl-version"
+          }
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "code",
+            "authority",
+            "list-type",
+            "edition",
+            "effective-date",
+            "status_label",
+            "source-pdf",
+            "source-url",
+            "source-sha256",
+            "entry-count",
+            "notes"
+          ],
+          "fields": {
+            "authority": {
+              "key": "authority",
+              "label": {
+                "en": "Issuing authority",
+                "fa": "مرجع صادرکننده"
+              },
+              "type": "text"
+            },
+            "code": {
+              "key": "code",
+              "label": {
+                "en": "Version code",
+                "fa": "کد نسخه"
+              },
+              "type": "text"
+            },
+            "edition": {
+              "key": "edition",
+              "label": {
+                "en": "Edition / Revision",
+                "fa": "ویرایش / نسخه"
+              },
+              "type": "text"
+            },
+            "effective-date": {
+              "key": "effective-date",
+              "label": {
+                "en": "Effective / Published date",
+                "fa": "تاریخ انتشار / اعتبار"
+              },
+              "type": "date"
+            },
+            "entry-count": {
+              "key": "entry-count",
+              "label": {
+                "en": "Approved entries",
+                "fa": "تعداد ردیف‌های مجاز"
+              },
+              "type": "number"
+            },
+            "list-type": {
+              "key": "list-type",
+              "label": {
+                "en": "List type",
+                "fa": "نوع فهرست"
+              },
+              "type": "text"
+            },
+            "notes": {
+              "key": "notes",
+              "label": {
+                "en": "Notes",
+                "fa": "توضیحات"
+              },
+              "type": "text",
+              "wide": true
+            },
+            "source-pdf": {
+              "key": "source-pdf",
+              "label": {
+                "en": "Source PDF evidence",
+                "fa": "فایل PDF مرجع"
+              },
+              "type": "text"
+            },
+            "source-sha256": {
+              "key": "source-sha256",
+              "label": {
+                "en": "Source SHA-256 checksum",
+                "fa": "هش SHA-256 فایل مرجع"
+              },
+              "type": "text"
+            },
+            "source-url": {
+              "key": "source-url",
+              "label": {
+                "en": "Official source URL",
+                "fa": "نشانی منبع رسمی"
+              },
+              "type": "text"
+            },
+            "status_label": {
+              "key": "status_label",
+              "label": {
+                "en": "Status",
+                "fa": "وضعیت"
+              },
+              "type": "text"
+            }
+          }
+        }
+      },
+      "permission": "Avl.View",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Oil & Gas AVL version",
+        "fa": "نسخه‌ی AVL صنعت نفت و گاز"
+      }
     },
     "/p/core.bid": {
       "key": "core.bid",
@@ -1490,6 +3362,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1727,10 +3600,10 @@
         "grid": {
           "columnOrder": [
             "bid_label",
-            "evaluation-type",
+            "evaluation-type_label",
             "evaluator_label",
             "discipline-role",
-            "decision",
+            "decision_label",
             "evaluation-date",
             "_actions"
           ],
@@ -1738,6 +3611,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -1781,9 +3655,9 @@
               "type": "text",
               "width": 140
             },
-            "decision": {
+            "decision_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Decision",
                 "fa": "تصمیم"
@@ -1791,10 +3665,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "decision",
+              "key": "decision_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -1832,9 +3706,9 @@
               "type": "datetime",
               "width": 140
             },
-            "evaluation-type": {
+            "evaluation-type_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Evaluation",
                 "fa": "نوع ارزیابی"
@@ -1842,10 +3716,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "evaluation-type",
+              "key": "evaluation-type_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -1902,10 +3776,10 @@
           "component": "record-view",
           "fieldOrder": [
             "bid_label",
-            "evaluation-type",
+            "evaluation-type_label",
             "evaluator_label",
             "discipline-role",
-            "decision",
+            "decision_label",
             "comment",
             "evaluation-date"
           ],
@@ -1927,8 +3801,8 @@
               "type": "text",
               "wide": true
             },
-            "decision": {
-              "key": "decision",
+            "decision_label": {
+              "key": "decision_label",
               "label": {
                 "en": "Decision",
                 "fa": "تصمیم"
@@ -1951,8 +3825,8 @@
               },
               "type": "datetime"
             },
-            "evaluation-type": {
-              "key": "evaluation-type",
+            "evaluation-type_label": {
+              "key": "evaluation-type_label",
               "label": {
                 "en": "Evaluation",
                 "fa": "نوع ارزیابی"
@@ -2005,6 +3879,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2515,6 +4390,22 @@
         "fa": "پیشنهاد"
       }
     },
+    "/p/core.definition-grant": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.definition-grant._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.permission": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.permission._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.po-authority-rule": {
       "key": "core.po-authority-rule",
       "kind": "page",
@@ -2537,6 +4428,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2807,6 +4699,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3422,6 +5315,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3623,7 +5517,7 @@
           "columnOrder": [
             "package_label",
             "tender",
-            "type",
+            "type_label",
             "subject",
             "vendor_label",
             "raised-by-name",
@@ -3638,6 +5532,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -3817,9 +5712,9 @@
               "type": "number",
               "width": 140
             },
-            "type": {
+            "type_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "Type",
                 "fa": "نوع"
@@ -3827,10 +5722,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "type",
+              "key": "type_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -3883,6 +5778,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4070,7 +5966,7 @@
           "fieldOrder": [
             "package_label",
             "tender",
-            "type",
+            "type_label",
             "subject",
             "body",
             "vendor_label",
@@ -4173,8 +6069,8 @@
               },
               "type": "number"
             },
-            "type": {
-              "key": "type",
+            "type_label": {
+              "key": "type_label",
               "label": {
                 "en": "Type",
                 "fa": "نوع"
@@ -4227,6 +6123,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4600,6 +6497,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -4612,6 +6510,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -4628,6 +6527,7 @@
                     "en": "Delete this Procurement settings row?",
                     "fa": "این ردیف «تنظیمات تدارکات» حذف شود؟"
                   },
+                  "inDialog": false,
                   "key": "delete",
                   "label": {
                     "en": "Delete",
@@ -4794,6 +6694,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5274,6 +7175,78 @@
         "fa": "سفارش خرید"
       }
     },
+    "/p/core.role": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.role-permission": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.role-permission-grant": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.role-permission-grant._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.role-permission._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.role._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.security-event": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.security-event._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.sod-policy": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.sod-policy._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.staged-import-batch": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.staged-import-batch._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.staged-import-row": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.staged-import-row._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.storage-provider": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.storage-provider._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.storage-route": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.storage-route._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.tender": {
       "key": "core.tender",
       "kind": "page",
@@ -5301,6 +7274,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5554,6 +7528,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5945,6 +7920,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6299,6 +8275,22 @@
         "fa": "مناقصه"
       }
     },
+    "/p/core.user": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.user-role": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.user-role._detail": {
+      "found": false,
+      "kind": "page"
+    },
+    "/p/core.user._detail": {
+      "found": false,
+      "kind": "page"
+    },
     "/p/core.vendor": {
       "key": "core.vendor",
       "kind": "page",
@@ -6309,20 +8301,12 @@
       "parts": {
         "grid": {
           "columnOrder": [
-            "name",
-            "vendor-code",
-            "country",
-            "contact-name",
-            "contact-email",
-            "contact-phone",
             "risk-level",
             "risk-score",
             "risk-assessed-date",
             "qualification-status",
-            "qualification-category",
             "qualification-effective-date",
             "qualification-expiry-date",
-            "qualification-evidence-reference",
             "qualification-reviewed-by_label",
             "_actions"
           ],
@@ -6330,6 +8314,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6356,108 +8341,6 @@
               "type": "actions",
               "width": 140
             },
-            "contact-email": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Contact email",
-                "fa": "ایمیل رابط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "contact-email",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "contact-name": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Contact name",
-                "fa": "نام رابط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "contact-name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "contact-phone": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Contact phone",
-                "fa": "تلفن رابط"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "contact-phone",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "country": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Country",
-                "fa": "کشور"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "country",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "name": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Name",
-                "fa": "نام"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "name",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
-            "qualification-category": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Qualification category",
-                "fa": "دسته‌ی صلاحیت"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "qualification-category",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
-            },
             "qualification-effective-date": {
               "actions": [],
               "filterable": true,
@@ -6473,23 +8356,6 @@
               "showAvatar": false,
               "sortable": true,
               "type": "date",
-              "width": 140
-            },
-            "qualification-evidence-reference": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Evidence reference",
-                "fa": "مرجع مدرک"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "qualification-evidence-reference",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
               "width": 140
             },
             "qualification-expiry-date": {
@@ -6593,23 +8459,6 @@
               "sortable": true,
               "type": "number",
               "width": 140
-            },
-            "vendor-code": {
-              "actions": [],
-              "filterable": true,
-              "header": {
-                "en": "Vendor code",
-                "fa": "کد فروشنده"
-              },
-              "hidden": false,
-              "hideZero": false,
-              "inlineActions": 1,
-              "key": "vendor-code",
-              "revealOnHover": false,
-              "showAvatar": false,
-              "sortable": true,
-              "type": "text",
-              "width": 140
             }
           },
           "component": "data-grid",
@@ -6636,7 +8485,7 @@
           "columnOrder": [
             "vendor_label",
             "previous-status",
-            "new-status",
+            "new-status_label",
             "category",
             "effective-date",
             "expiry-date",
@@ -6649,6 +8498,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -6777,9 +8627,9 @@
               "type": "date",
               "width": 140
             },
-            "new-status": {
+            "new-status_label": {
               "actions": [],
-              "filterable": true,
+              "filterable": false,
               "header": {
                 "en": "To",
                 "fa": "به"
@@ -6787,10 +8637,10 @@
               "hidden": false,
               "hideZero": false,
               "inlineActions": 1,
-              "key": "new-status",
+              "key": "new-status_label",
               "revealOnHover": false,
               "showAvatar": false,
-              "sortable": true,
+              "sortable": false,
               "type": "text",
               "width": 140
             },
@@ -6865,7 +8715,7 @@
           "fieldOrder": [
             "vendor_label",
             "previous-status",
-            "new-status",
+            "new-status_label",
             "category",
             "effective-date",
             "expiry-date",
@@ -6923,8 +8773,8 @@
               },
               "type": "date"
             },
-            "new-status": {
-              "key": "new-status",
+            "new-status_label": {
+              "key": "new-status_label",
               "label": {
                 "en": "To",
                 "fa": "به"
@@ -6966,6 +8816,291 @@
       "title": {
         "en": "Vendor qualification history",
         "fa": "تاریخچه‌ی صلاحیت فروشنده"
+      }
+    },
+    "/p/core.vendor-risk-settings": {
+      "key": "core.vendor-risk-settings",
+      "kind": "page",
+      "layout": "list-page",
+      "partOrder": [
+        "new",
+        "grid"
+      ],
+      "parts": {
+        "grid": {
+          "columnOrder": [
+            "overdue-weight",
+            "resubmitted-weight",
+            "open-weight",
+            "medium-from",
+            "high-from",
+            "_actions"
+          ],
+          "columns": {
+            "_actions": {
+              "actions": [
+                {
+                  "inDialog": false,
+                  "key": "open",
+                  "label": {
+                    "en": "Open",
+                    "fa": "باز کردن"
+                  },
+                  "method": "get",
+                  "permission": "core.vendor-risk-settings.read",
+                  "tone": "secondary",
+                  "url": "/core/vendor-risk-settings/{id}",
+                  "values": {}
+                },
+                {
+                  "inDialog": false,
+                  "key": "edit",
+                  "label": {
+                    "en": "Edit",
+                    "fa": "ویرایش"
+                  },
+                  "method": "get",
+                  "permission": "core.vendor-risk-settings.write",
+                  "tone": "secondary",
+                  "url": "/core/vendor-risk-settings/{id}/edit",
+                  "values": {}
+                },
+                {
+                  "confirm": {
+                    "en": "Delete this Vendor risk settings row?",
+                    "fa": "این ردیف «تنظیمات ریسک فروشنده» حذف شود؟"
+                  },
+                  "inDialog": false,
+                  "key": "delete",
+                  "label": {
+                    "en": "Delete",
+                    "fa": "حذف"
+                  },
+                  "method": "post",
+                  "permission": "core.vendor-risk-settings.delete",
+                  "tone": "danger",
+                  "url": "/a/core.vendor-risk-settings.delete",
+                  "values": {}
+                }
+              ],
+              "filterable": false,
+              "header": {
+                "en": "Actions",
+                "fa": "عملیات"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "_actions",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": false,
+              "type": "actions",
+              "width": 140
+            },
+            "high-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "High risk from (score)",
+                "fa": "ریسک بالا از امتیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "high-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "medium-from": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Medium risk from (score)",
+                "fa": "ریسک متوسط از امتیاز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "medium-from",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "open-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Weight of open documents",
+                "fa": "وزن مدارک باز"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "open-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "overdue-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Weight of overdue documents",
+                "fa": "وزن مدارک دیرکرد"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "overdue-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            },
+            "resubmitted-weight": {
+              "actions": [],
+              "filterable": true,
+              "header": {
+                "en": "Weight of resubmissions",
+                "fa": "وزن ارسال دوباره"
+              },
+              "hidden": false,
+              "hideZero": false,
+              "inlineActions": 1,
+              "key": "resubmitted-weight",
+              "revealOnHover": false,
+              "showAvatar": false,
+              "sortable": true,
+              "type": "number",
+              "width": 140
+            }
+          },
+          "component": "data-grid",
+          "links": {
+            "exportUrl": "/api/core/vendor-risk-settings/export",
+            "url": "/d/core.vendor-risk-settings"
+          }
+        },
+        "new": {
+          "component": "button",
+          "label": {
+            "en": "New",
+            "fa": "جدید"
+          },
+          "links": {
+            "href": "/core/vendor-risk-settings/new"
+          },
+          "permission": "core.vendor-risk-settings.write"
+        }
+      },
+      "permission": "core.vendor-risk-settings.read",
+      "template": "entity-list",
+      "title": {
+        "en": "Vendor risk settings",
+        "fa": "تنظیمات ریسک فروشنده"
+      }
+    },
+    "/p/core.vendor-risk-settings._detail": {
+      "key": "core.vendor-risk-settings._detail",
+      "kind": "page",
+      "layout": "detail-page",
+      "partOrder": [
+        "back",
+        "edit-at",
+        "record"
+      ],
+      "parts": {
+        "back": {
+          "component": "button",
+          "label": {
+            "en": "Back to the list",
+            "fa": "بازگشت به فهرست"
+          },
+          "links": {
+            "href": "/core/vendor-risk-settings"
+          }
+        },
+        "edit-at": {
+          "component": "button",
+          "label": {
+            "en": "Edit",
+            "fa": "ویرایش"
+          },
+          "links": {
+            "href": "/core/vendor-risk-settings/{{params.id|url}}/edit"
+          },
+          "permission": "core.vendor-risk-settings.write"
+        },
+        "record": {
+          "component": "record-view",
+          "fieldOrder": [
+            "overdue-weight",
+            "resubmitted-weight",
+            "open-weight",
+            "medium-from",
+            "high-from"
+          ],
+          "fields": {
+            "high-from": {
+              "key": "high-from",
+              "label": {
+                "en": "High risk from (score)",
+                "fa": "ریسک بالا از امتیاز"
+              },
+              "type": "number"
+            },
+            "medium-from": {
+              "key": "medium-from",
+              "label": {
+                "en": "Medium risk from (score)",
+                "fa": "ریسک متوسط از امتیاز"
+              },
+              "type": "number"
+            },
+            "open-weight": {
+              "key": "open-weight",
+              "label": {
+                "en": "Weight of open documents",
+                "fa": "وزن مدارک باز"
+              },
+              "type": "number"
+            },
+            "overdue-weight": {
+              "key": "overdue-weight",
+              "label": {
+                "en": "Weight of overdue documents",
+                "fa": "وزن مدارک دیرکرد"
+              },
+              "type": "number"
+            },
+            "resubmitted-weight": {
+              "key": "resubmitted-weight",
+              "label": {
+                "en": "Weight of resubmissions",
+                "fa": "وزن ارسال دوباره"
+              },
+              "type": "number"
+            }
+          }
+        }
+      },
+      "permission": "core.vendor-risk-settings.read",
+      "problems": {
+        "Instance \"record\": the record cannot be read here.": true
+      },
+      "template": "entity-details",
+      "title": {
+        "en": "Vendor risk settings",
+        "fa": "تنظیمات ریسک فروشنده"
       }
     },
     "/p/core.vendor._detail": {
@@ -7014,7 +9149,8 @@
                 "en": "Contact email",
                 "fa": "ایمیل رابط"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "contact-name": {
               "key": "contact-name",
@@ -7022,7 +9158,8 @@
                 "en": "Contact name",
                 "fa": "نام رابط"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "contact-phone": {
               "key": "contact-phone",
@@ -7030,7 +9167,8 @@
                 "en": "Contact phone",
                 "fa": "تلفن رابط"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "country": {
               "key": "country",
@@ -7038,7 +9176,8 @@
                 "en": "Country",
                 "fa": "کشور"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "name": {
               "key": "name",
@@ -7046,7 +9185,8 @@
                 "en": "Name",
                 "fa": "نام"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "qualification-category": {
               "key": "qualification-category",
@@ -7054,7 +9194,8 @@
                 "en": "Qualification category",
                 "fa": "دسته‌ی صلاحیت"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "qualification-effective-date": {
               "key": "qualification-effective-date",
@@ -7070,7 +9211,8 @@
                 "en": "Evidence reference",
                 "fa": "مرجع مدرک"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             },
             "qualification-expiry-date": {
               "key": "qualification-expiry-date",
@@ -7135,7 +9277,8 @@
                 "en": "Vendor code",
                 "fa": "کد فروشنده"
               },
-              "type": "text"
+              "type": "text",
+              "wide": true
             }
           }
         }
@@ -7152,6 +9295,26 @@
     "DELETE /api/core/procurement-settings/{id}": {
       "kind": "api",
       "runs": "/a/core.procurement-settings.delete"
+    },
+    "DELETE /api/core/vendor-risk-settings/{id}": {
+      "kind": "api",
+      "runs": "/a/core.vendor-risk-settings.delete"
+    },
+    "GET /api/core/avl-entry": {
+      "kind": "api",
+      "runs": "/d/core.avl-entry"
+    },
+    "GET /api/core/avl-entry/{id}": {
+      "kind": "api",
+      "runs": "/d/core.avl-entry"
+    },
+    "GET /api/core/avl-version": {
+      "kind": "api",
+      "runs": "/d/core.avl-version"
+    },
+    "GET /api/core/avl-version/{id}": {
+      "kind": "api",
+      "runs": "/d/core.avl-version"
     },
     "GET /api/core/bid": {
       "kind": "api",
@@ -7281,6 +9444,18 @@
       "kind": "api",
       "runs": "/d/core.vendor-qualification"
     },
+    "GET /api/core/vendor-risk-settings": {
+      "kind": "api",
+      "runs": "/d/core.vendor-risk-settings"
+    },
+    "GET /api/core/vendor-risk-settings/export": {
+      "kind": "api",
+      "runs": "/a/core.vendor-risk-settings.export"
+    },
+    "GET /api/core/vendor-risk-settings/{id}": {
+      "kind": "api",
+      "runs": "/d/core.vendor-risk-settings"
+    },
     "GET /api/core/vendor/{id}": {
       "kind": "api",
       "runs": "/d/core.vendor"
@@ -7289,128 +9464,82 @@
       "kind": "api",
       "runs": "/a/core.procurement-settings.save"
     },
+    "POST /api/core/vendor-risk-settings": {
+      "kind": "api",
+      "runs": "/a/core.vendor-risk-settings.save"
+    },
     "PUT /api/core/procurement-settings/{id}": {
       "kind": "api",
       "runs": "/a/core.procurement-settings.save"
+    },
+    "PUT /api/core/vendor-risk-settings/{id}": {
+      "kind": "api",
+      "runs": "/a/core.vendor-risk-settings.save"
     }
   },
   "appliers": {},
   "definitions": {
     "menu": [
-      "core.ai-extraction-screen-menu",
       "core.ai-insights-screen-menu",
-      "core.ai-search-screen-menu",
-      "core.assets-screen-menu",
-      "core.audit-log-screen-menu",
-      "core.authorization-audit-screen-menu",
-      "core.avl-imports-screen-menu",
-      "core.avl-screen-menu",
-      "core.avl-versions-screen-menu",
-      "core.barcodes-screen-menu",
-      "core.change-set-queue-screen-menu",
-      "core.change-sets-screen-menu",
-      "core.chat-assistant-screen-menu",
-      "core.classification-dashboard-screen-menu",
+      "core.audit-log-model-menu",
+      "core.authorization-audit-model-menu",
+      "core.avl-entry-model-menu",
+      "core.avl-version-model-menu",
       "core.cmms-operations-screen-menu",
       "core.cmms-readiness-screen-menu",
       "core.component-catalog-screen-menu",
-      "core.contract-approval-authority-screen-menu",
-      "core.contracts-screen-menu",
-      "core.crews-screen-menu",
-      "core.criticality-assessment-dashboard-screen-menu",
       "core.database-update-screen-menu",
       "core.dcc-screen-menu",
       "core.definition-kinds-screen-menu",
       "core.definition-studio-screen-menu",
       "core.definition-workbench-screen-menu",
-      "core.departments-screen-menu",
       "core.designer-menu-screen-menu",
       "core.designer-modules-screen-menu",
       "core.discipline-workspaces-screen-menu",
-      "core.disciplines-screen-menu",
-      "core.document-register-screen-menu",
-      "core.document-revisions-screen-menu",
-      "core.document-workflow-screen-menu",
-      "core.employees-screen-menu",
-      "core.eng-docs-screen-menu",
-      "core.eng-intel-screen-menu",
-      "core.engineering-dashboard-screen-menu",
-      "core.equipment-criticalities-screen-menu",
-      "core.equipments-screen-menu",
       "core.executive-dashboard-screen-menu",
-      "core.functional-locations-screen-menu",
       "core.home-screen-menu",
       "core.import-center-screen-menu",
-      "core.inspections-screen-menu",
-      "core.instruments-screen-menu",
-      "core.intake-screen-menu",
-      "core.inventory-ledger-screen-menu",
       "core.inventory-master-data-screen-menu",
       "core.inventory-screen-menu",
-      "core.irn-receipts-screen-menu",
-      "core.job-plans-screen-menu",
       "core.knowledge-base-screen-menu",
       "core.kpi-screen-menu",
-      "core.letter-my-referrals-screen-menu",
-      "core.letters-screen-menu",
       "core.license-screen-menu",
-      "core.maintenance-backlog-screen-menu",
-      "core.maintenance-calendar-screen-menu",
       "core.maintenance-master-data-screen-menu",
-      "core.maintenance-plans-screen-menu",
-      "core.material-items-screen-menu",
-      "core.material-requisitions-screen-menu",
-      "core.meetings-screen-menu",
       "core.migrator-history-screen-menu",
       "core.my-work-screen-menu",
       "core.navigation-menu-screen-menu",
       "core.numbering-screen-menu",
-      "core.ocr-processing-screen-menu",
-      "core.organization-chart-screen-menu",
-      "core.organization-positions-screen-menu",
       "core.pc-admin-screen-menu",
       "core.pc-report-screen-menu",
-      "core.pc-requests-screen-menu",
-      "core.performance-screen-menu",
-      "core.permits-screen-menu",
       "core.po-authority-rule-model-menu",
-      "core.pre-procurement-screen-menu",
-      "core.procurement-packages-screen-menu",
+      "core.procurement-package-model-menu",
       "core.production-dashboard-screen-menu",
-      "core.production-orders-screen-menu",
-      "core.projects-screen-menu",
-      "core.purchase-orders-screen-menu",
+      "core.project-model-menu",
+      "core.purchase-order-model-menu",
       "core.qc-screen-menu",
       "core.quick-setup-screen-menu",
       "core.rcm-fmea-screen-menu",
       "core.relationship-explorer-screen-menu",
       "core.reliability-dashboard-screen-menu",
-      "core.replenishment-screen-menu",
-      "core.report-correspondence-screen-menu",
-      "core.roles-screen-menu",
-      "core.routing-confidence-screen-menu",
-      "core.routing-rules-screen-menu",
+      "core.role-model-menu",
       "core.settings-screen-menu",
       "core.shared-platform-screen-menu",
-      "core.shift-handovers-screen-menu",
-      "core.spare-parts-screen-menu",
-      "core.store-requisitions-screen-menu",
-      "core.strategy-list-screen-menu",
-      "core.table-extraction-screen-menu",
-      "core.task-actions-screen-menu",
-      "core.teams-screen-menu",
-      "core.tenders-screen-menu",
-      "core.users-screen-menu",
-      "core.vdr-screen-menu",
-      "core.vendors-screen-menu",
-      "core.work-orders-screen-menu",
-      "core.work-requests-screen-menu",
-      "core.workflow-management-screen-menu"
+      "core.staged-import-batch-model-menu",
+      "core.tender-model-menu",
+      "core.user-model-menu",
+      "core.vendor-model-menu",
+      "core.vendor-risk-settings-model-menu"
     ],
     "model": [
+      "core.audit-log",
+      "core.authorization-audit",
+      "core.avl-entry",
+      "core.avl-version",
       "core.bid",
       "core.bid-evaluation",
       "core.bid-negotiation",
+      "core.definition-grant",
+      "core.permission",
       "core.po-authority-rule",
       "core.po-line",
       "core.procurement-approval",
@@ -7420,11 +9549,23 @@
       "core.procurement-settings",
       "core.project",
       "core.purchase-order",
+      "core.role",
+      "core.role-permission",
+      "core.role-permission-grant",
+      "core.security-event",
+      "core.sod-policy",
+      "core.staged-import-batch",
+      "core.staged-import-row",
+      "core.storage-provider",
+      "core.storage-route",
       "core.tender",
       "core.tender-invitation-dispatch",
       "core.tender-invited-vendor",
+      "core.user",
+      "core.user-role",
       "core.vendor",
-      "core.vendor-qualification"
+      "core.vendor-qualification",
+      "core.vendor-risk-settings"
     ],
     "module": [
       "core"
@@ -7506,13 +9647,163 @@
       }
     },
     "records": {
+      "avl-entry": {
+        "fields": {
+          "approvalStatus": {
+            "choices": [
+              "approved",
+              "conditional",
+              "expired",
+              "suspended"
+            ],
+            "default": "approved"
+          },
+          "brandModel": {},
+          "companyName": {},
+          "discipline": {
+            "choices": [
+              "catalyst-chemicals-and-oil",
+              "catalyst-chemicals-oil",
+              "civil-and-structure",
+              "electrical",
+              "hseq",
+              "instrumentation",
+              "laboratory",
+              "mechanical",
+              "telecommunication",
+              "workshop"
+            ]
+          },
+          "equipmentGroupCode": {},
+          "equipmentGroupName": {},
+          "expiryDate": {},
+          "identityKey": {},
+          "listVersionId": {},
+          "matchStatus": {
+            "choices": [
+              "matched",
+              "unmatched"
+            ],
+            "default": "unmatched"
+          },
+          "notes": {},
+          "origin": {},
+          "sourcePage": {},
+          "sourceRow": {},
+          "vendorId": {}
+        },
+        "read": {
+          "permission": "Avl.View"
+        },
+        "write": {
+          "create": "Avl.Manage",
+          "delete": "Avl.Manage",
+          "edit": "Avl.Manage"
+        }
+      },
+      "avl-version": {
+        "fields": {
+          "authority": {},
+          "code": {
+            "numbering": "AVL-{jyyyy}-{seq:3}",
+            "unique": true
+          },
+          "edition": {},
+          "effectiveDate": {},
+          "entryCount": {
+            "rollup": {
+              "measure": "count",
+              "parent": "list-version",
+              "recordType": "core.avl-entry"
+            }
+          },
+          "listType": {},
+          "notes": {},
+          "sourcePdf": {},
+          "sourceSha256": {},
+          "sourceUrl": {},
+          "status": {
+            "choices": [
+              "active",
+              "draft",
+              "superseded"
+            ],
+            "default": "active"
+          }
+        },
+        "read": {
+          "permission": "Avl.View"
+        },
+        "write": {
+          "create": "Avl.Manage",
+          "delete": "Avl.Manage",
+          "edit": "Avl.Manage"
+        }
+      },
+      "core.audit-log": {
+        "fields": {
+          "action": {},
+          "changed-fields-summary": {},
+          "entity-key-value": {},
+          "entity-name": {},
+          "is-ai-assisted": {},
+          "timestamp": {},
+          "user-id": {},
+          "user-name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.audit-log.write",
+          "delete": "core.audit-log.delete",
+          "edit": "core.audit-log.write",
+          "roles": []
+        }
+      },
+      "core.authorization-audit": {
+        "fields": {
+          "action-name": {},
+          "decision": {},
+          "ip-address": {},
+          "reason": {},
+          "resource-id": {},
+          "resource-name": {},
+          "scope-type": {},
+          "scope-value": {},
+          "timestamp": {},
+          "user": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.authorization-audit.write",
+          "delete": "core.authorization-audit.delete",
+          "edit": "core.authorization-audit.write",
+          "roles": []
+        }
+      },
       "core.bid": {
         "fields": {
           "bid-number": {
             "numbering": "BID-{yyyy}-{counter:Bid:{yyyy}:4}"
           },
           "bid-status": {
-            "default": "Submitted"
+            "choices": [
+              "lost",
+              "submitted",
+              "under-commercial-evaluation",
+              "under-negotiation",
+              "under-technical-evaluation",
+              "withdrawn",
+              "won"
+            ],
+            "default": "submitted"
           },
           "commercial-submission-reference": {},
           "currency": {
@@ -7563,12 +9854,22 @@
         "fields": {
           "bid": {},
           "comment": {},
-          "decision": {},
+          "decision": {
+            "choices": [
+              "failed",
+              "passed"
+            ]
+          },
           "discipline-role": {},
           "evaluation-date": {
             "default": "$now"
           },
-          "evaluation-type": {},
+          "evaluation-type": {
+            "choices": [
+              "commercial",
+              "technical"
+            ]
+          },
           "evaluator": {}
         },
         "read": {},
@@ -7603,7 +9904,12 @@
             "default": "$now"
           },
           "negotiation-status": {
-            "default": "Proposed"
+            "choices": [
+              "approved",
+              "proposed",
+              "rejected"
+            ],
+            "default": "proposed"
           },
           "participants": {},
           "previous-value": {},
@@ -7628,6 +9934,45 @@
         ],
         "write": {
           "delete": "core.bid-negotiation.delete"
+        }
+      },
+      "core.definition-grant": {
+        "fields": {
+          "definition-key": {},
+          "effect": {
+            "default": "allow"
+          },
+          "granted-by": {},
+          "kind": {},
+          "reason": {},
+          "role-name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "edit": "core.definition-grant.write",
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      },
+      "core.permission": {
+        "fields": {
+          "name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.permission.write",
+          "delete": "core.permission.delete",
+          "edit": "core.permission.write",
+          "roles": []
         }
       },
       "core.po-authority-rule": {
@@ -7759,7 +10104,9 @@
         "fields": {
           "bid": {},
           "catalogue-request": {},
-          "commodity-group-id": {},
+          "commodity-group-id": {
+            "choices": []
+          },
           "description": {},
           "free-text-reason": {},
           "inspection-plan": {},
@@ -7816,7 +10163,12 @@
             "default": "$user"
           },
           "comment": {},
-          "decision": {},
+          "decision": {
+            "choices": [
+              "approved",
+              "rejected"
+            ]
+          },
           "package": {}
         },
         "read": {},
@@ -7834,7 +10186,12 @@
       "core.procurement-communication": {
         "fields": {
           "action-status": {
-            "default": "Open"
+            "choices": [
+              "answered",
+              "closed",
+              "open"
+            ],
+            "default": "open"
           },
           "attachment": {},
           "body": {},
@@ -7850,7 +10207,14 @@
           "response-text": {},
           "subject": {},
           "tender": {},
-          "type": {},
+          "type": {
+            "choices": [
+              "commercial-clarification",
+              "contractual-clarification",
+              "technical-clarification",
+              "vendor-inquiry"
+            ]
+          },
           "vendor": {}
         },
         "read": {},
@@ -7890,19 +10254,37 @@
       "core.procurement-package": {
         "fields": {
           "closed-date": {},
-          "criticality-class": {},
+          "criticality-class": {
+            "choices": [
+              "a",
+              "b",
+              "c"
+            ]
+          },
           "description": {},
           "discipline": {},
           "inspection-notes": {},
           "package-number": {},
           "package-status": {
-            "default": "Open"
+            "choices": [
+              "cancelled",
+              "closed",
+              "in-progress",
+              "open"
+            ],
+            "default": "open"
           },
           "project": {},
           "requires-inspection": {
             "default": false
           },
-          "risk-level": {},
+          "risk-level": {
+            "choices": [
+              "high",
+              "low",
+              "medium"
+            ]
+          },
           "stage": {
             "default": "MR"
           },
@@ -7919,12 +10301,11 @@
           {
             "counts": [
               {
-                "entity": "InspectionTestPlan",
                 "match": {
-                  "ProcurementPackageId": "id"
+                  "package": "id"
                 },
                 "name": "plans",
-                "recordType": ""
+                "recordType": "quality.itp"
               }
             ],
             "holds": [],
@@ -7941,22 +10322,20 @@
           {
             "counts": [
               {
-                "entity": "InspectionTestPlan",
                 "match": {
-                  "ProcurementPackageId": "id"
+                  "package": "id"
                 },
                 "name": "plans",
-                "recordType": ""
+                "recordType": "quality.itp"
               },
               {
-                "entity": "InspectionTestPlan",
                 "match": {
-                  "ProcurementPackageId": "id"
+                  "package": "id"
                 },
                 "name": "closed",
-                "recordType": "",
+                "recordType": "quality.itp",
                 "where": {
-                  "Status": "Closed"
+                  "status": "closed"
                 }
               }
             ],
@@ -8026,9 +10405,23 @@
       "core.project": {
         "fields": {
           "client-name": {},
+          "end-date": {},
+          "job-number": {},
+          "location": {},
+          "plant-code": {},
           "project-code": {},
           "project-name": {},
-          "status": {}
+          "start-date": {},
+          "status": {
+            "choices": [
+              "active",
+              "cancelled",
+              "completed",
+              "planning"
+            ],
+            "default": "planning"
+          },
+          "unit-code": {}
         },
         "read": {},
         "search": {
@@ -8068,9 +10461,7 @@
           ]
         },
         "write": {
-          "create": "core.project.write",
-          "delete": "core.project.delete",
-          "edit": "core.project.write"
+          "delete": "core.project.delete"
         }
       },
       "core.purchase-order": {
@@ -8144,6 +10535,164 @@
           "delete": "core.purchase-order.delete"
         }
       },
+      "core.role": {
+        "fields": {
+          "category": {},
+          "description": {},
+          "display-name": {},
+          "domain": {},
+          "is-system-role": {},
+          "name": {},
+          "sort-order": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.role.write",
+          "delete": "core.role.delete",
+          "edit": "core.role.write",
+          "roles": []
+        }
+      },
+      "core.role-permission": {
+        "fields": {
+          "module-name": {},
+          "role-name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.role-permission.write",
+          "delete": "core.role-permission.delete",
+          "edit": "core.role-permission.write",
+          "roles": []
+        }
+      },
+      "core.role-permission-grant": {
+        "fields": {
+          "role": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.role-permission-grant.write",
+          "delete": "core.role-permission-grant.delete",
+          "edit": "core.role-permission-grant.write",
+          "roles": []
+        }
+      },
+      "core.security-event": {
+        "fields": {
+          "actor-user-name": {},
+          "event-type": {},
+          "failure-reason": {},
+          "forwarded-to-siem-at": {},
+          "ip-address": {},
+          "method": {},
+          "occurred-at-utc": {},
+          "result": {},
+          "target-user-name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.security-event.write",
+          "delete": "core.security-event.delete",
+          "edit": "core.security-event.write",
+          "roles": []
+        }
+      },
+      "core.sod-policy": {
+        "fields": {
+          "description": {},
+          "permission-a": {},
+          "permission-b": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "delete": "core.sod-policy.delete",
+          "roles": [
+            "SystemAdmin"
+          ]
+        }
+      },
+      "core.storage-provider": {
+        "fields": {
+          "allow-delete": {},
+          "allow-read": {},
+          "allow-write": {},
+          "base-url": {},
+          "code": {},
+          "host": {},
+          "is-default": {},
+          "is-enabled": {},
+          "last-health-check-at": {},
+          "last-health-status": {},
+          "name": {},
+          "port": {},
+          "provider-type": {
+            "choices": [
+              "ftp",
+              "local",
+              "network-share",
+              "sftp"
+            ]
+          },
+          "root-path": {},
+          "use-passive-mode": {},
+          "use-ssl": {},
+          "username": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.storage-provider.write",
+          "delete": "core.storage-provider.delete",
+          "edit": "core.storage-provider.write",
+          "roles": []
+        }
+      },
+      "core.storage-route": {
+        "fields": {
+          "document-type": {},
+          "is-default": {},
+          "is-enabled": {},
+          "module": {},
+          "priority": {},
+          "relative-root-path": {},
+          "storage-provider": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.storage-route.write",
+          "delete": "core.storage-route.delete",
+          "edit": "core.storage-route.write",
+          "roles": []
+        }
+      },
       "core.tender": {
         "fields": {
           "awarded-bid": {},
@@ -8164,7 +10713,15 @@
             "numbering": "TND-{yyyy}-{counter:Tender:{yyyy}:4}"
           },
           "tender-status": {
-            "default": "Draft"
+            "choices": [
+              "awarded",
+              "cancelled",
+              "closed",
+              "draft",
+              "issued",
+              "open"
+            ],
+            "default": "draft"
           },
           "title": {}
         },
@@ -8234,7 +10791,13 @@
           },
           "body": {},
           "dispatch-status": {
-            "default": "Queued"
+            "choices": [
+              "failed",
+              "queued",
+              "sent",
+              "skipped"
+            ],
+            "default": "queued"
           },
           "last-error": {},
           "queued-at": {
@@ -8309,6 +10872,40 @@
           "delete": "core.tender-invited-vendor.delete"
         }
       },
+      "core.user": {
+        "fields": {
+          "employee-id": {},
+          "full-name": {},
+          "user-name": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.user.write",
+          "delete": "core.user.delete",
+          "edit": "core.user.write",
+          "roles": []
+        }
+      },
+      "core.user-role": {
+        "fields": {
+          "role": {}
+        },
+        "read": {
+          "roles": [
+            "SystemAdmin"
+          ]
+        },
+        "write": {
+          "create": "core.user-role.write",
+          "delete": "core.user-role.delete",
+          "edit": "core.user-role.write",
+          "roles": []
+        }
+      },
       "core.vendor": {
         "fields": {
           "contact-email": {},
@@ -8323,11 +10920,24 @@
           "qualification-notes": {},
           "qualification-reviewed-by": {},
           "qualification-status": {
-            "default": "NotQualified"
+            "choices": [
+              "expired",
+              "not-qualified",
+              "pending",
+              "qualified",
+              "suspended"
+            ],
+            "default": "notqualified"
           },
           "risk-assessed-date": {},
           "risk-level": {
-            "default": "Unknown"
+            "choices": [
+              "high",
+              "low",
+              "medium",
+              "unknown"
+            ],
+            "default": "unknown"
           },
           "risk-score": {},
           "vendor-code": {}
@@ -8364,10 +10974,10 @@
             "pick": false,
             "type": "Vendor",
             "urls": [
-              "/Vendor/Details/{id}"
+              "/p/vendor-details?id={id}"
             ]
           },
-          "url": "/Vendor/Details/{id}",
+          "url": "/p/vendor-details?id={id}",
           "weights": [
             1,
             0.5,
@@ -8388,8 +10998,24 @@
           "effective-date": {},
           "evidence-reference": {},
           "expiry-date": {},
-          "new-status": {},
-          "previous-status": {},
+          "new-status": {
+            "choices": [
+              "expired",
+              "not-qualified",
+              "pending",
+              "qualified",
+              "suspended"
+            ]
+          },
+          "previous-status": {
+            "choices": [
+              "expired",
+              "not-qualified",
+              "pending",
+              "qualified",
+              "suspended"
+            ]
+          },
           "reason": {},
           "vendor": {}
         },
@@ -8404,11 +11030,178 @@
           "delete": "core.vendor-qualification.delete",
           "edit": "core.vendor-qualification.write"
         }
+      },
+      "core.vendor-risk-settings": {
+        "afterSave": "detail",
+        "fields": {
+          "high-from": {
+            "default": 0.55
+          },
+          "medium-from": {
+            "default": 0.25
+          },
+          "open-weight": {
+            "default": 0.2
+          },
+          "overdue-weight": {
+            "default": 0.4
+          },
+          "resubmitted-weight": {
+            "default": 0.4
+          }
+        },
+        "read": {
+          "permission": "core.vendor-risk-settings.read"
+        },
+        "rules": [
+          {
+            "counts": [
+              {
+                "name": "active",
+                "recordType": "core.vendor-risk-settings",
+                "where": {
+                  "is-active": true
+                }
+              }
+            ],
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "These settings have one active row; edit it instead of adding another.",
+              "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "counts.active > 0"
+          }
+        ],
+        "write": {
+          "create": "core.vendor-risk-settings.write",
+          "delete": "core.vendor-risk-settings.delete",
+          "edit": "core.vendor-risk-settings.write"
+        }
+      },
+      "staged-import-batch": {
+        "fields": {
+          "committedAt": {},
+          "committedBy": {},
+          "committedRows": {},
+          "conflictRows": {},
+          "createdRows": {},
+          "duplicateRows": {},
+          "fileKey": {},
+          "fileName": {},
+          "fileSha256": {},
+          "fileSizeBytes": {},
+          "headerWarnings": {},
+          "invalidRows": {},
+          "mappingVersion": {},
+          "notes": {},
+          "parentRecordId": {},
+          "profileKey": {},
+          "sheetName": {},
+          "skippedRows": {},
+          "status": {
+            "default": "Staged"
+          },
+          "targetRecordType": {},
+          "totalRows": {},
+          "unresolvedRows": {},
+          "updatedRows": {},
+          "validRows": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "profile-key",
+          "source": "staged-import.read"
+        },
+        "write": {
+          "delete": "core.staged-import-batch.delete"
+        }
+      },
+      "staged-import-row": {
+        "fields": {
+          "batchId": {},
+          "classification": {},
+          "committedRecordId": {},
+          "decision": {
+            "default": "Include"
+          },
+          "groupKey": {},
+          "identityKey": {},
+          "level": {},
+          "payloadJson": {},
+          "previewSubtitle": {},
+          "previewTitle": {},
+          "replaceExisting": {},
+          "resolvedJson": {},
+          "reviewedAt": {},
+          "reviewedBy": {},
+          "rowAction": {},
+          "rowNumber": {},
+          "rowStatus": {},
+          "sheetName": {},
+          "sourceRowNumber": {},
+          "targetRecordId": {},
+          "validationErrors": {},
+          "validationErrorsFa": {}
+        },
+        "read": {},
+        "rowAccess": [
+          {
+            "roles": [
+              "SystemAdmin"
+            ]
+          }
+        ],
+        "rowGrant": {
+          "field": "batch",
+          "source": "staged-import.read",
+          "through": "profile-key"
+        },
+        "rules": [
+          {
+            "counts": [],
+            "field": "decision",
+            "holds": [],
+            "lookups": {},
+            "message": {
+              "en": "A row with errors cannot be included for commit; fix the file and stage it again.",
+              "fa": "ردیفی که خطا دارد برای ثبت نهایی انتخاب نمی‌شود؛ فایل را اصلاح و دوباره بارگذاری کنید."
+            },
+            "missing": false,
+            "show": {},
+            "when": "values.decision == 'Include' && values.level == 'Error'"
+          }
+        ],
+        "write": {
+          "delete": "core.staged-import-row.delete"
+        }
       }
     }
   },
   "group": "core",
-  "menus": {},
+  "menus": {
+    "core.vendor-risk-settings": {
+      "kind": "Link",
+      "order": 70,
+      "parent": "admin.sub.settings",
+      "rule": "Always",
+      "title": {
+        "en": "Vendor risk settings",
+        "fa": "تنظیمات ریسک فروشنده"
+      },
+      "titleKey": "Vendor risk settings",
+      "url": "/core/vendor-risk-settings"
+    }
+  },
   "roles": {
     "(nothing)": {
       "may": {
@@ -8924,6 +11717,10 @@
     },
     "Avl.Manager": {
       "may": {
+        "/core/avl-entry": true,
+        "/core/avl-entry/{id}": true,
+        "/core/avl-version": true,
+        "/core/avl-version/{id}": true,
         "/core/bid": true,
         "/core/bid-evaluation": true,
         "/core/bid-evaluation/{id}": true,
@@ -8952,6 +11749,10 @@
         "/core/vendor-qualification": true,
         "/core/vendor-qualification/{id}": true,
         "/core/vendor/{id}": true,
+        "/d/core.avl-entry": true,
+        "/d/core.avl-entry.options": true,
+        "/d/core.avl-version": true,
+        "/d/core.avl-version.options": true,
         "/d/core.bid": true,
         "/d/core.bid-evaluation": true,
         "/d/core.bid-evaluation.options": true,
@@ -8981,6 +11782,10 @@
         "/d/core.vendor-qualification": true,
         "/d/core.vendor-qualification.options": true,
         "/d/core.vendor.options": true,
+        "/p/core.avl-entry": true,
+        "/p/core.avl-entry._detail": true,
+        "/p/core.avl-version": true,
+        "/p/core.avl-version._detail": true,
         "/p/core.bid": true,
         "/p/core.bid-evaluation": true,
         "/p/core.bid-evaluation._detail": true,
@@ -9009,6 +11814,10 @@
         "/p/core.vendor-qualification": true,
         "/p/core.vendor-qualification._detail": true,
         "/p/core.vendor._detail": true,
+        "GET /api/core/avl-entry": true,
+        "GET /api/core/avl-entry/{id}": true,
+        "GET /api/core/avl-version": true,
+        "GET /api/core/avl-version/{id}": true,
         "GET /api/core/bid": true,
         "GET /api/core/bid-evaluation": true,
         "GET /api/core/bid-evaluation/{id}": true,
@@ -9040,6 +11849,24 @@
       },
       "menu": {},
       "shows": {
+        "/p/core.avl-entry": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-entry._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/core.avl-version": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-version._detail": {
+          "back": true,
+          "record": true
+        },
         "/p/core.bid": {
           "grid": {
             "open": true
@@ -9180,6 +12007,10 @@
     },
     "Avl.Specialist": {
       "may": {
+        "/core/avl-entry": true,
+        "/core/avl-entry/{id}": true,
+        "/core/avl-version": true,
+        "/core/avl-version/{id}": true,
         "/core/bid": true,
         "/core/bid-evaluation": true,
         "/core/bid-evaluation/{id}": true,
@@ -9208,6 +12039,10 @@
         "/core/vendor-qualification": true,
         "/core/vendor-qualification/{id}": true,
         "/core/vendor/{id}": true,
+        "/d/core.avl-entry": true,
+        "/d/core.avl-entry.options": true,
+        "/d/core.avl-version": true,
+        "/d/core.avl-version.options": true,
         "/d/core.bid": true,
         "/d/core.bid-evaluation": true,
         "/d/core.bid-evaluation.options": true,
@@ -9237,6 +12072,10 @@
         "/d/core.vendor-qualification": true,
         "/d/core.vendor-qualification.options": true,
         "/d/core.vendor.options": true,
+        "/p/core.avl-entry": true,
+        "/p/core.avl-entry._detail": true,
+        "/p/core.avl-version": true,
+        "/p/core.avl-version._detail": true,
         "/p/core.bid": true,
         "/p/core.bid-evaluation": true,
         "/p/core.bid-evaluation._detail": true,
@@ -9265,6 +12104,10 @@
         "/p/core.vendor-qualification": true,
         "/p/core.vendor-qualification._detail": true,
         "/p/core.vendor._detail": true,
+        "GET /api/core/avl-entry": true,
+        "GET /api/core/avl-entry/{id}": true,
+        "GET /api/core/avl-version": true,
+        "GET /api/core/avl-version/{id}": true,
         "GET /api/core/bid": true,
         "GET /api/core/bid-evaluation": true,
         "GET /api/core/bid-evaluation/{id}": true,
@@ -9296,6 +12139,24 @@
       },
       "menu": {},
       "shows": {
+        "/p/core.avl-entry": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-entry._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/core.avl-version": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-version._detail": {
+          "back": true,
+          "record": true
+        },
         "/p/core.bid": {
           "grid": {
             "open": true
@@ -9436,6 +12297,10 @@
     },
     "Avl.Viewer": {
       "may": {
+        "/core/avl-entry": true,
+        "/core/avl-entry/{id}": true,
+        "/core/avl-version": true,
+        "/core/avl-version/{id}": true,
         "/core/bid": true,
         "/core/bid-evaluation": true,
         "/core/bid-evaluation/{id}": true,
@@ -9464,6 +12329,10 @@
         "/core/vendor-qualification": true,
         "/core/vendor-qualification/{id}": true,
         "/core/vendor/{id}": true,
+        "/d/core.avl-entry": true,
+        "/d/core.avl-entry.options": true,
+        "/d/core.avl-version": true,
+        "/d/core.avl-version.options": true,
         "/d/core.bid": true,
         "/d/core.bid-evaluation": true,
         "/d/core.bid-evaluation.options": true,
@@ -9493,6 +12362,10 @@
         "/d/core.vendor-qualification": true,
         "/d/core.vendor-qualification.options": true,
         "/d/core.vendor.options": true,
+        "/p/core.avl-entry": true,
+        "/p/core.avl-entry._detail": true,
+        "/p/core.avl-version": true,
+        "/p/core.avl-version._detail": true,
         "/p/core.bid": true,
         "/p/core.bid-evaluation": true,
         "/p/core.bid-evaluation._detail": true,
@@ -9521,6 +12394,10 @@
         "/p/core.vendor-qualification": true,
         "/p/core.vendor-qualification._detail": true,
         "/p/core.vendor._detail": true,
+        "GET /api/core/avl-entry": true,
+        "GET /api/core/avl-entry/{id}": true,
+        "GET /api/core/avl-version": true,
+        "GET /api/core/avl-version/{id}": true,
         "GET /api/core/bid": true,
         "GET /api/core/bid-evaluation": true,
         "GET /api/core/bid-evaluation/{id}": true,
@@ -9552,6 +12429,24 @@
       },
       "menu": {},
       "shows": {
+        "/p/core.avl-entry": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-entry._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/core.avl-version": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-version._detail": {
+          "back": true,
+          "record": true
+        },
         "/p/core.bid": {
           "grid": {
             "open": true
@@ -28639,6 +31534,13 @@
         "/a/core.procurement-settings.delete": true,
         "/a/core.procurement-settings.export": true,
         "/a/core.procurement-settings.save": true,
+        "/a/core.vendor-risk-settings.delete": true,
+        "/a/core.vendor-risk-settings.export": true,
+        "/a/core.vendor-risk-settings.save": true,
+        "/core/avl-entry": true,
+        "/core/avl-entry/{id}": true,
+        "/core/avl-version": true,
+        "/core/avl-version/{id}": true,
         "/core/bid": true,
         "/core/bid-evaluation": true,
         "/core/bid-evaluation/{id}": true,
@@ -28672,7 +31574,15 @@
         "/core/vendor": true,
         "/core/vendor-qualification": true,
         "/core/vendor-qualification/{id}": true,
+        "/core/vendor-risk-settings": true,
+        "/core/vendor-risk-settings/new": true,
+        "/core/vendor-risk-settings/{id}": true,
+        "/core/vendor-risk-settings/{id}/edit": true,
         "/core/vendor/{id}": true,
+        "/d/core.avl-entry": true,
+        "/d/core.avl-entry.options": true,
+        "/d/core.avl-version": true,
+        "/d/core.avl-version.options": true,
         "/d/core.bid": true,
         "/d/core.bid-evaluation": true,
         "/d/core.bid-evaluation.options": true,
@@ -28705,9 +31615,17 @@
         "/d/core.vendor": true,
         "/d/core.vendor-qualification": true,
         "/d/core.vendor-qualification.options": true,
+        "/d/core.vendor-risk-settings": true,
+        "/d/core.vendor-risk-settings.options": true,
         "/d/core.vendor.options": true,
         "/f/core.procurement-settings": true,
         "/f/core.procurement-settings/{id}": true,
+        "/f/core.vendor-risk-settings": true,
+        "/f/core.vendor-risk-settings/{id}": true,
+        "/p/core.avl-entry": true,
+        "/p/core.avl-entry._detail": true,
+        "/p/core.avl-version": true,
+        "/p/core.avl-version._detail": true,
         "/p/core.bid": true,
         "/p/core.bid-evaluation": true,
         "/p/core.bid-evaluation._detail": true,
@@ -28739,8 +31657,15 @@
         "/p/core.vendor": true,
         "/p/core.vendor-qualification": true,
         "/p/core.vendor-qualification._detail": true,
+        "/p/core.vendor-risk-settings": true,
+        "/p/core.vendor-risk-settings._detail": true,
         "/p/core.vendor._detail": true,
         "DELETE /api/core/procurement-settings/{id}": true,
+        "DELETE /api/core/vendor-risk-settings/{id}": true,
+        "GET /api/core/avl-entry": true,
+        "GET /api/core/avl-entry/{id}": true,
+        "GET /api/core/avl-version": true,
+        "GET /api/core/avl-version/{id}": true,
         "GET /api/core/bid": true,
         "GET /api/core/bid-evaluation": true,
         "GET /api/core/bid-evaluation/{id}": true,
@@ -28773,12 +31698,37 @@
         "GET /api/core/vendor": true,
         "GET /api/core/vendor-qualification": true,
         "GET /api/core/vendor-qualification/{id}": true,
+        "GET /api/core/vendor-risk-settings": true,
+        "GET /api/core/vendor-risk-settings/export": true,
+        "GET /api/core/vendor-risk-settings/{id}": true,
         "GET /api/core/vendor/{id}": true,
         "POST /api/core/procurement-settings": true,
-        "PUT /api/core/procurement-settings/{id}": true
+        "POST /api/core/vendor-risk-settings": true,
+        "PUT /api/core/procurement-settings/{id}": true,
+        "PUT /api/core/vendor-risk-settings/{id}": true
       },
-      "menu": {},
+      "menu": {
+        "core.vendor-risk-settings": true
+      },
       "shows": {
+        "/p/core.avl-entry": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-entry._detail": {
+          "back": true,
+          "record": true
+        },
+        "/p/core.avl-version": {
+          "grid": {
+            "open": true
+          }
+        },
+        "/p/core.avl-version._detail": {
+          "back": true,
+          "record": true
+        },
         "/p/core.bid": {
           "grid": {
             "open": true
@@ -28924,6 +31874,19 @@
         },
         "/p/core.vendor-qualification._detail": {
           "back": true,
+          "record": true
+        },
+        "/p/core.vendor-risk-settings": {
+          "grid": {
+            "delete": true,
+            "edit": true,
+            "open": true
+          },
+          "new": true
+        },
+        "/p/core.vendor-risk-settings._detail": {
+          "back": true,
+          "edit-at": true,
           "record": true
         },
         "/p/core.vendor._detail": {
@@ -29716,40 +32679,40 @@
         "approved": {
           "title": {
             "en": "Approved",
-            "fa": "Approved"
+            "fa": "تاییدشده"
           }
         },
         "cancelled": {
           "final": true,
           "title": {
             "en": "Cancelled",
-            "fa": "Cancelled"
+            "fa": "لغوشده"
           }
         },
         "closed": {
           "final": true,
           "title": {
             "en": "Closed",
-            "fa": "Closed"
+            "fa": "بسته‌شده"
           }
         },
         "draft": {
           "initial": true,
           "title": {
             "en": "Draft",
-            "fa": "Draft"
+            "fa": "پیش‌نویس"
           }
         },
         "issued": {
           "title": {
             "en": "Issued",
-            "fa": "Issued"
+            "fa": "صادرشده"
           }
         },
         "submitted": {
           "title": {
             "en": "Submitted",
-            "fa": "Submitted"
+            "fa": "ارسال‌شده"
           }
         }
       },
@@ -29767,7 +32730,7 @@
           "roles": [],
           "title": {
             "en": "Approve",
-            "fa": "Approve"
+            "fa": "تایید"
           },
           "to": "approved"
         },
@@ -29780,7 +32743,7 @@
           "roles": [],
           "title": {
             "en": "Issue",
-            "fa": "Issue"
+            "fa": "صدور"
           },
           "to": "issued"
         },
@@ -29796,7 +32759,7 @@
           "roles": [],
           "title": {
             "en": "Return to draft",
-            "fa": "Return to draft"
+            "fa": "بازگشت به پیش‌نویس"
           },
           "to": "draft"
         },
@@ -29813,7 +32776,7 @@
           "roles": [],
           "title": {
             "en": "Submit for approval",
-            "fa": "Submit for approval"
+            "fa": "ارسال برای تأیید"
           },
           "to": "submitted"
         },
@@ -29828,7 +32791,7 @@
           "roles": [],
           "title": {
             "en": "Take back to draft",
-            "fa": "Take back to draft"
+            "fa": "بازگرداندن به پیش‌نویس"
           },
           "to": "draft"
         }

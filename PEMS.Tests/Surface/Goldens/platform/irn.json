@@ -67,9 +67,8 @@
           {
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "IrnHold",
-              "recordType": "warehouse.irn",
-              "workflow": "warehouse-irn-hold-resolution"
+              "flow": "warehouse.irn-hold-resolution",
+              "recordType": "warehouse.irn"
             },
             "values": {
               "recordId": "field:id"
@@ -444,17 +443,17 @@
           },
           {
             "as": "po",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "PurchaseOrder",
               "match": {
-                "PoId": "orderId"
+                "id": "orderId"
               },
               "missing": {
                 "en": "Not found.",
                 "fa": "پیدا نشد."
               },
-              "permission": "IRN.Create"
+              "permission": "IRN.Create",
+              "recordType": "core.purchase-order"
             },
             "values": {
               "orderId": "step:irn.purchase-order"
@@ -485,8 +484,8 @@
               }
             },
             "values": {
-              "orderVendor": "step:po.VendorId",
-              "status": "step:po.Status",
+              "orderVendor": "step:po.vendor-id",
+              "status": "step:po.state.stored",
               "vendor": "step:irn.vendor"
             }
           },
@@ -532,17 +531,17 @@
           },
           {
             "as": "material",
-            "handler": "entity.read",
+            "handler": "record.read",
             "parameters": {
-              "entity": "MaterialItem",
               "match": {
-                "MaterialItemId": "materialId"
+                "id": "materialId"
               },
               "missing": {
                 "en": "A non-catalogued PO line cannot be received into stock.",
                 "fa": "ردیف PO بدون کد کالا را نمی‌توان به انبار وارد کرد."
               },
-              "permission": "IRN.Create"
+              "permission": "IRN.Create",
+              "recordType": "warehouse.material-item"
             },
             "values": {
               "materialId": "step:line.material-item"
@@ -566,7 +565,7 @@
               "lineKey": "step:line.id",
               "materialId": "step:line.material-item",
               "quantity": "field:quantity",
-              "uomId": "step:material.UomId"
+              "uomId": "step:material.uom"
             }
           }
         ]
@@ -627,18 +626,17 @@
             }
           },
           {
-            "handler": "workflow.execute",
+            "handler": "workflow.transition",
             "parameters": {
+              "flow": "warehouse.irn-hold-resolution",
               "idle": "skip",
-              "objectType": "IrnHold",
-              "objectTypes": [
-                "IrnHold"
-              ],
+              "recordType": "warehouse.irn",
               "unavailable": "skip"
             },
             "values": {
               "actionType": "literal:Complete",
               "comment": "literal:Hold resolved",
+              "id": "field:id",
               "recordId": "field:id"
             },
             "when": "number(steps.holds.open) == 0"
@@ -694,28 +692,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "pending-approval": {
-                "en": "PendingApproval",
-                "fa": "PendingApproval"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "warehouse.irn.state"
           }
         ],
         "fields": [
@@ -747,22 +724,22 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "purchase-order",
-            "label": "PoNumber",
+            "label": "po-number",
             "name": "poNumber"
           },
           {
             "field": "received-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "receivedBy"
           }
         ],
@@ -799,7 +776,7 @@
         "lookups": [
           {
             "field": "dispositioned-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "by"
           }
         ],
@@ -829,28 +806,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "pending-approval": {
-                "en": "PendingApproval",
-                "fa": "PendingApproval"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              }
-            }
+            "texts": "warehouse.irn.state"
           }
         ],
         "counts": [
@@ -884,17 +840,17 @@
         "lookups": [
           {
             "field": "vendor",
-            "label": "Name",
+            "label": "name",
             "name": "vendorName"
           },
           {
             "field": "warehouse",
-            "label": "Code",
+            "label": "code",
             "name": "warehouseCode"
           },
           {
             "field": "received-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "receivedBy"
           }
         ],
@@ -936,7 +892,7 @@
         "lookups": [
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "by"
           }
         ],
@@ -1003,12 +959,12 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "{MaterialCode} - {Description}",
+            "label": "{material-code} - {description}",
             "name": "material"
           },
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -1161,7 +1117,7 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material"
           },
           {
@@ -1342,12 +1298,12 @@
         "lookups": [
           {
             "field": "material-item",
-            "label": "MaterialCode",
+            "label": "material-code",
             "name": "material"
           },
           {
             "field": "warehouse-id",
-            "label": "Code",
+            "label": "code",
             "name": "warehouse"
           },
           {
@@ -1382,17 +1338,15 @@
       "key": "irn-purchase-orders",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "PurchaseOrder",
-        "label": "{PoNumber} - {Vendor.Name}",
-        "orderBy": "-PoId",
-        "value": "PoId",
+        "label": "{po-number} - {vendor-id.name}",
+        "order": "-id",
+        "recordType": "core.purchase-order",
         "where": {
-          "Status": "Issued"
+          "state": "issued"
         }
       },
       "permission": "IRN.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1400,17 +1354,15 @@
       "key": "irn-stock-materials",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "MaterialItem",
-        "label": "{MaterialCode} - {Description}",
-        "orderBy": "MaterialCode",
-        "value": "MaterialItemId",
+        "label": "{material-code} - {description}",
+        "order": "material-code",
+        "recordType": "warehouse.material-item",
         "where": {
-          "IsStockItem": true
+          "is-stock-item": true
         }
       },
       "permission": "IRN.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1418,13 +1370,11 @@
       "key": "irn-vendors",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Vendor",
-        "label": "Name",
-        "value": "VendorId"
+        "label": "name",
+        "recordType": "core.vendor"
       },
       "permission": "IRN.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1432,13 +1382,11 @@
       "key": "irn-warehouses",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Warehouse",
-        "label": "Code",
-        "value": "WarehouseId"
+        "label": "code",
+        "recordType": "warehouse.warehouse"
       },
       "permission": "IRN.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -1462,7 +1410,6 @@
           "multiple": false,
           "name": "irnReceiptId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1488,7 +1435,6 @@
           "name": "materialItemId",
           "optionsFrom": "irn-stock-materials",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1513,7 +1459,6 @@
           "multiple": false,
           "name": "receivedQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1555,7 +1500,6 @@
           "multiple": false,
           "name": "irnReceiptId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1581,7 +1525,6 @@
           "name": "materialItemId",
           "optionsFrom": "irn-stock-materials",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1606,7 +1549,6 @@
           "multiple": false,
           "name": "receivedQuantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1649,7 +1591,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1690,7 +1631,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1715,7 +1655,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1758,7 +1697,6 @@
           "multiple": false,
           "name": "comment",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1799,7 +1737,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1824,7 +1761,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1865,7 +1801,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1891,7 +1826,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1932,7 +1866,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1958,7 +1891,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2003,7 +1935,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2030,7 +1961,6 @@
           "name": "purchaseOrderId",
           "optionsFrom": "irn-purchase-orders",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2055,7 +1985,6 @@
           "multiple": false,
           "name": "receivingDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2081,7 +2010,6 @@
           "name": "vendorId",
           "optionsFrom": "irn-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2107,7 +2035,6 @@
           "name": "warehouseId",
           "optionsFrom": "irn-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2152,7 +2079,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2179,7 +2105,6 @@
           "name": "purchaseOrderId",
           "optionsFrom": "irn-purchase-orders",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2204,7 +2129,6 @@
           "multiple": false,
           "name": "receivingDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2230,7 +2154,6 @@
           "name": "vendorId",
           "optionsFrom": "irn-vendors",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2256,7 +2179,6 @@
           "name": "warehouseId",
           "optionsFrom": "irn-warehouses",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2314,7 +2236,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2339,7 +2260,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2364,7 +2284,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2422,7 +2341,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2447,7 +2365,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2472,7 +2389,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2514,7 +2430,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2562,7 +2477,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2588,7 +2502,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2632,7 +2545,6 @@
           "multiple": false,
           "name": "accepted",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2657,7 +2569,6 @@
           "multiple": false,
           "name": "hold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2682,7 +2593,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2707,7 +2617,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2732,7 +2641,6 @@
           "multiple": false,
           "name": "rejected",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2776,7 +2684,6 @@
           "multiple": false,
           "name": "accepted",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2801,7 +2708,6 @@
           "multiple": false,
           "name": "hold",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2826,7 +2732,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2851,7 +2756,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2876,7 +2780,6 @@
           "multiple": false,
           "name": "rejected",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2918,7 +2821,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2944,7 +2846,6 @@
           "multiple": false,
           "name": "lines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2970,7 +2871,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3012,7 +2912,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3038,7 +2937,6 @@
           "multiple": false,
           "name": "lines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3064,7 +2962,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3106,7 +3003,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3154,7 +3050,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3180,7 +3075,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3222,7 +3116,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3247,7 +3140,6 @@
           "multiple": false,
           "name": "purchaseOrderLineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3276,7 +3168,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3318,7 +3209,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3343,7 +3233,6 @@
           "multiple": false,
           "name": "purchaseOrderLineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3372,7 +3261,6 @@
           "multiple": false,
           "name": "quantity",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3416,7 +3304,6 @@
           "multiple": false,
           "name": "accepted",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3441,7 +3328,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3466,7 +3352,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3492,7 +3377,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3518,7 +3402,6 @@
           "multiple": false,
           "name": "rejected",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3562,7 +3445,6 @@
           "multiple": false,
           "name": "accepted",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3587,7 +3469,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3612,7 +3493,6 @@
           "multiple": false,
           "name": "lineId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3638,7 +3518,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3664,7 +3543,6 @@
           "multiple": false,
           "name": "rejected",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3705,7 +3583,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3731,7 +3608,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3772,7 +3648,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -3798,7 +3673,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -3828,17 +3702,21 @@
         "record",
         "actions",
         "irnLines",
-        "irnLines.title",
-        "irnLines.grid",
+        "irnLines.table",
+        "irnLines.table.title",
+        "irnLines.table.grid",
         "irnPoLines",
-        "irnPoLines.title",
-        "irnPoLines.grid",
+        "irnPoLines.table",
+        "irnPoLines.table.title",
+        "irnPoLines.table.grid",
         "irnDispositions",
-        "irnDispositions.title",
-        "irnDispositions.grid",
+        "irnDispositions.table",
+        "irnDispositions.table.title",
+        "irnDispositions.table.grid",
         "irnHistory",
-        "irnHistory.title",
-        "irnHistory.grid"
+        "irnHistory.table",
+        "irnHistory.table.title",
+        "irnHistory.table.grid"
       ],
       "parts": {
         "actions": {
@@ -3856,6 +3734,9 @@
           }
         },
         "irnDispositions": {
+          "component": "def:irn-dispositions"
+        },
+        "irnDispositions.table": {
           "columnOrder": [
             "date",
             "by",
@@ -3959,7 +3840,7 @@
             "url": "/d/irn-dispositions?f.id={{params.id|url}}"
           }
         },
-        "irnDispositions.grid": {
+        "irnDispositions.table.grid": {
           "columnOrder": [
             "date",
             "by",
@@ -4059,10 +3940,13 @@
             "url": "/d/irn-dispositions?f.id={{params.id|url}}"
           }
         },
-        "irnDispositions.title": {
+        "irnDispositions.table.title": {
           "component": "content-blocks"
         },
         "irnHistory": {
+          "component": "def:irn-history"
+        },
+        "irnHistory.table": {
           "columnOrder": [
             "date",
             "from",
@@ -4166,7 +4050,7 @@
             "url": "/d/irn-history?f.id={{params.id|url}}"
           }
         },
-        "irnHistory.grid": {
+        "irnHistory.table.grid": {
           "columnOrder": [
             "date",
             "from",
@@ -4266,10 +4150,13 @@
             "url": "/d/irn-history?f.id={{params.id|url}}"
           }
         },
-        "irnHistory.title": {
+        "irnHistory.table.title": {
           "component": "content-blocks"
         },
         "irnLines": {
+          "component": "def:irn-lines"
+        },
+        "irnLines.table": {
           "columnOrder": [
             "material",
             "received",
@@ -4285,6 +4172,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "disposition",
                   "label": {
                     "en": "Record the disposition",
@@ -4296,6 +4184,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Decide the rejection",
@@ -4307,6 +4196,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "hold",
                   "label": {
                     "en": "Resolve the hold",
@@ -4479,7 +4369,7 @@
             "url": "/d/irn-lines?f.id={{params.id|url}}"
           }
         },
-        "irnLines.grid": {
+        "irnLines.table.grid": {
           "columnOrder": [
             "material",
             "received",
@@ -4495,6 +4385,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "disposition",
                   "label": {
                     "en": "Record the disposition",
@@ -4506,6 +4397,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "reject",
                   "label": {
                     "en": "Decide the rejection",
@@ -4517,6 +4409,7 @@
                   "values": {}
                 },
                 {
+                  "inDialog": false,
                   "key": "hold",
                   "label": {
                     "en": "Resolve the hold",
@@ -4685,10 +4578,13 @@
             "url": "/d/irn-lines?f.id={{params.id|url}}"
           }
         },
-        "irnLines.title": {
+        "irnLines.table.title": {
           "component": "content-blocks"
         },
         "irnPoLines": {
+          "component": "def:irn-po-lines"
+        },
+        "irnPoLines.table": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -4709,6 +4605,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "receive",
                   "label": {
                     "en": "Receive this line",
@@ -4970,7 +4867,7 @@
             "url": "/d/irn-po-lines?f.id={{params.id|url}}"
           }
         },
-        "irnPoLines.grid": {
+        "irnPoLines.table.grid": {
           "columnOrder": [
             "lineNo",
             "description",
@@ -4991,6 +4888,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "receive",
                   "label": {
                     "en": "Receive this line",
@@ -5248,7 +5146,7 @@
             "url": "/d/irn-po-lines?f.id={{params.id|url}}"
           }
         },
-        "irnPoLines.title": {
+        "irnPoLines.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -5268,7 +5166,7 @@
               "key": "irnNumber",
               "label": {
                 "en": "IRN",
-                "fa": "IRN"
+                "fa": "رسید کالا (IRN)"
               },
               "mono": true
             },
@@ -5343,7 +5241,8 @@
       "partOrder": [
         "record",
         "back",
-        "osd"
+        "osd",
+        "osd.table"
       ],
       "parts": {
         "back": {
@@ -5353,6 +5252,9 @@
           }
         },
         "osd": {
+          "component": "def:irn-osd-osd"
+        },
+        "osd.table": {
           "columnOrder": [
             "poLineNo",
             "material",
@@ -5595,7 +5497,7 @@
               "key": "irnNumber",
               "label": {
                 "en": "IRN",
-                "fa": "IRN"
+                "fa": "رسید کالا (IRN)"
               },
               "mono": true
             },
@@ -5756,6 +5658,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -5787,7 +5690,7 @@
               "filterable": true,
               "header": {
                 "en": "IRN",
-                "fa": "IRN"
+                "fa": "رسید کالا (IRN)"
               },
               "hidden": false,
               "hideZero": false,
@@ -5971,6 +5874,13 @@
       "irn-receive-from-po",
       "irn-resolve-hold",
       "irn-submit"
+    ],
+    "component": [
+      "irn-dispositions",
+      "irn-history",
+      "irn-lines",
+      "irn-osd-osd",
+      "irn-po-lines"
     ],
     "data-source": [
       "irn-detail",
@@ -6455,7 +6365,6 @@
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -6501,34 +6410,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -7278,7 +7192,6 @@
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -7324,34 +7237,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -7455,7 +7373,6 @@
         "/a/irn-disposition": true,
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -7497,34 +7414,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -7767,7 +7689,6 @@
         "/a/irn-disposition": true,
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -7809,34 +7730,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -8503,7 +8429,6 @@
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -8549,34 +8474,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -8595,7 +8525,6 @@
         "/a/irn-disposition": true,
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -8637,34 +8566,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -8725,34 +8659,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {
@@ -8774,7 +8713,6 @@
         "/a/irn-disposition-line": true,
         "/a/irn-disposition-lines": true,
         "/a/irn-receive-from-po": true,
-        "/a/irn-resolve-hold": true,
         "/a/irn-submit": true,
         "/d/irn-detail": true,
         "/d/irn-dispositions": true,
@@ -8820,34 +8758,39 @@
         "/p/irn-details": {
           "actions": true,
           "irnDispositions": true,
-          "irnDispositions.grid": true,
-          "irnDispositions.title": true,
+          "irnDispositions.table": true,
+          "irnDispositions.table.grid": true,
+          "irnDispositions.table.title": true,
           "irnHistory": true,
-          "irnHistory.grid": true,
-          "irnHistory.title": true,
-          "irnLines": {
+          "irnHistory.table": true,
+          "irnHistory.table.grid": true,
+          "irnHistory.table.title": true,
+          "irnLines": true,
+          "irnLines.table": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.grid": {
+          "irnLines.table.grid": {
             "disposition": true,
             "hold": true,
             "reject": true
           },
-          "irnLines.title": true,
-          "irnPoLines": {
+          "irnLines.table.title": true,
+          "irnPoLines": true,
+          "irnPoLines.table": {
             "receive": true
           },
-          "irnPoLines.grid": {
+          "irnPoLines.table.grid": {
             "receive": true
           },
-          "irnPoLines.title": true,
+          "irnPoLines.table.title": true,
           "record": true
         },
         "/p/irn-osd": {
           "back": true,
           "osd": true,
+          "osd.table": true,
           "record": true
         },
         "/p/irn-receipts": {

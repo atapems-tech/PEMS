@@ -70,59 +70,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "color",
-          "options": [
-            {
-              "label": {
-                "en": "secondary",
-                "fa": "secondary"
-              },
-              "value": "secondary"
-            },
-            {
-              "label": {
-                "en": "primary",
-                "fa": "primary"
-              },
-              "value": "primary"
-            },
-            {
-              "label": {
-                "en": "success",
-                "fa": "success"
-              },
-              "value": "success"
-            },
-            {
-              "label": {
-                "en": "danger",
-                "fa": "danger"
-              },
-              "value": "danger"
-            },
-            {
-              "label": {
-                "en": "warning",
-                "fa": "warning"
-              },
-              "value": "warning"
-            },
-            {
-              "label": {
-                "en": "info",
-                "fa": "info"
-              },
-              "value": "info"
-            },
-            {
-              "label": {
-                "en": "dark",
-                "fa": "dark"
-              },
-              "value": "dark"
-            }
-          ],
+          "optionsFrom": "correspondence.tag.color.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -154,7 +103,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -194,59 +142,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "color",
-          "options": [
-            {
-              "label": {
-                "en": "secondary",
-                "fa": "secondary"
-              },
-              "value": "secondary"
-            },
-            {
-              "label": {
-                "en": "primary",
-                "fa": "primary"
-              },
-              "value": "primary"
-            },
-            {
-              "label": {
-                "en": "success",
-                "fa": "success"
-              },
-              "value": "success"
-            },
-            {
-              "label": {
-                "en": "danger",
-                "fa": "danger"
-              },
-              "value": "danger"
-            },
-            {
-              "label": {
-                "en": "warning",
-                "fa": "warning"
-              },
-              "value": "warning"
-            },
-            {
-              "label": {
-                "en": "info",
-                "fa": "info"
-              },
-              "value": "info"
-            },
-            {
-              "label": {
-                "en": "dark",
-                "fa": "dark"
-              },
-              "value": "dark"
-            }
-          ],
+          "optionsFrom": "correspondence.tag.color.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -278,7 +175,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,

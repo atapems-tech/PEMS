@@ -1,31 +1,28 @@
 {
   "addresses": {
     "/a/vendor-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "vendor-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "Vendor",
+        "gate": "create",
         "map": {
-          "contactEmail": "ContactEmail",
-          "contactName": "ContactName",
-          "contactPhone": "ContactPhone",
-          "country": "Country",
-          "name": "Name",
-          "vendorCode": "VendorCode"
+          "contactEmail": "contact-email",
+          "contactName": "contact-name",
+          "contactPhone": "contact-phone",
+          "country": "country",
+          "name": "name",
+          "vendorCode": "vendor-code"
         },
+        "recordType": "core.vendor",
         "required": [
-          "Name"
+          "name"
         ],
         "unique": [
           {
             "fields": [
-              "Name"
+              "name"
             ],
             "message": {
               "en": "A vendor with this name already exists.",
@@ -41,27 +38,28 @@
       }
     },
     "/a/vendor-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "vendor-edit",
       "kind": "action",
       "parameters": {
-        "entity": "Vendor",
         "map": {
-          "contactEmail": "ContactEmail",
-          "contactName": "ContactName",
-          "contactPhone": "ContactPhone",
-          "country": "Country",
-          "name": "Name",
-          "vendorCode": "VendorCode"
+          "contactEmail": "contact-email",
+          "contactName": "contact-name",
+          "contactPhone": "contact-phone",
+          "country": "country",
+          "name": "name",
+          "vendorCode": "vendor-code"
         },
+        "permission": "Vendors.Edit",
+        "recordType": "core.vendor",
         "required": [
-          "Name"
+          "name"
         ],
         "unique": [
           {
             "fields": [
-              "Name"
+              "name"
             ],
             "message": {
               "en": "A vendor with this name already exists.",
@@ -282,34 +280,11 @@
             }
           },
           {
-            "as": "risk",
-            "handler": "entity.update",
+            "as": "score",
+            "handler": "values.compute",
             "parameters": {
-              "entity": "Vendor",
-              "map": {
-                "riskAssessedDate": "RiskAssessedDate",
-                "riskLevel": "RiskLevel",
-                "riskScore": "RiskScore"
-              },
-              "transform": {
-                "RiskAssessedDate": [
-                  {
-                    "expression": "now()",
-                    "kind": "compute"
-                  }
-                ],
-                "RiskLevel": [
-                  {
-                    "expression": "if(row.RiskScore == null, \"Unknown\", if(row.RiskScore < 0.25, \"Low\", if(row.RiskScore < 0.55, \"Medium\", \"High\")))",
-                    "kind": "compute"
-                  }
-                ],
-                "RiskScore": [
-                  {
-                    "expression": "if(number(values.items) == 0, null, round(min(1, max(0, 0.4 * number(values.overdue) / max(number(values.items), 1) + 0.4 * number(values.resub) / max(number(values.reviewed), 1) + 0.2 * (1 - number(values.closed) / max(number(values.items), 1)))), 4))",
-                    "kind": "compute"
-                  }
-                ]
+              "values": {
+                "value": "if(number(values.items) == 0, null, round(min(1, max(0, (settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / (max(number(values.items), 1))) + (settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1)) + (settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / (max(number(values.items), 1)))))), 4))"
               }
             },
             "values": {
@@ -318,6 +293,37 @@
               "overdue": "step:m.overdue",
               "resub": "step:m.resub",
               "reviewed": "step:m.reviewed"
+            }
+          },
+          {
+            "as": "level",
+            "handler": "values.compute",
+            "parameters": {
+              "values": {
+                "value": "if(isEmpty(values.score), 'Unknown', if(number(values.score) < (settings['core.vendor-risk-settings']['medium-from']), 'Low', if(number(values.score) < (settings['core.vendor-risk-settings']['high-from']), 'Medium', 'High')))"
+              }
+            },
+            "values": {
+              "score": "step:score.value"
+            }
+          },
+          {
+            "as": "risk",
+            "handler": "record.update",
+            "parameters": {
+              "map": {
+                "riskAssessedDate": "risk-assessed-date",
+                "riskLevel": "risk-level",
+                "riskScore": "risk-score"
+              },
+              "permission": "Vendors.Edit",
+              "recordType": "core.vendor"
+            },
+            "values": {
+              "id": "field:id",
+              "riskAssessedDate": "literal:$now",
+              "riskLevel": "step:level.value",
+              "riskScore": "step:score.value"
             }
           }
         ]
@@ -329,13 +335,13 @@
       }
     },
     "/a/vendor-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "vendor-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "Vendor",
-        "property": "IsActive"
+        "permission": "Vendors.Edit",
+        "recordType": "core.vendor"
       },
       "redirect": "/p/vendors",
       "success": {
@@ -347,21 +353,43 @@
       "key": "vendor-detail",
       "kind": "data-source",
       "parameters": {
+        "as": {
+          "contactEmail": "contact-email",
+          "contactName": "contact-name",
+          "contactPhone": "contact-phone",
+          "isActive": "is-active",
+          "qualificationCategory": "qualification-category",
+          "qualificationEffectiveDate": "qualification-effective-date",
+          "qualificationEvidenceReference": "qualification-evidence-reference",
+          "qualificationExpiryDate": "qualification-expiry-date",
+          "qualificationNotes": "qualification-notes",
+          "qualificationStatus": "qualification-status",
+          "riskAssessedDate": "risk-assessed-date",
+          "riskLevel": "risk-level",
+          "riskScore": "risk-score",
+          "vendorCode": "vendor-code",
+          "vendorId": "id"
+        },
         "counts": [
           {
-            "entity": "Contract",
-            "foreignKey": "VendorId",
-            "name": "contracts"
+            "name": "contracts",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "supply.contract"
           },
           {
-            "foreignKey": "vendor",
-            "model": "vdr.item",
-            "name": "vdrItems"
+            "everyRow": true,
+            "name": "vdrItems",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "vdr.item"
           },
           {
-            "foreignKey": "vendor",
-            "model": "vdr.item",
+            "everyRow": true,
             "name": "overdueVdrItems",
+            "on": "id",
+            "parent": "vendor",
+            "recordType": "vdr.item",
             "where": {
               "notExists": {
                 "match": {
@@ -378,29 +406,28 @@
             }
           }
         ],
-        "entity": "Vendor",
         "fields": [
-          "Name",
-          "VendorCode",
-          "Country",
-          "ContactName",
-          "ContactEmail",
-          "ContactPhone",
-          "RiskLevel",
-          "RiskScore",
-          "RiskAssessedDate",
-          "IsActive",
-          "QualificationStatus",
-          "QualificationCategory",
-          "QualificationEffectiveDate",
-          "QualificationExpiryDate",
-          "QualificationEvidenceReference",
-          "QualificationNotes"
+          "name",
+          "vendor-code",
+          "country",
+          "contact-name",
+          "contact-email",
+          "contact-phone",
+          "risk-level",
+          "risk-score",
+          "risk-assessed-date",
+          "is-active",
+          "qualification-status",
+          "qualification-category",
+          "qualification-effective-date",
+          "qualification-expiry-date",
+          "qualification-evidence-reference",
+          "qualification-notes"
         ],
-        "search": []
+        "recordType": "core.vendor"
       },
       "permission": "Vendors.View",
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -435,7 +462,7 @@
         "lookups": [
           {
             "field": "changed-by",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "by"
           }
         ],
@@ -477,7 +504,6 @@
           "multiple": false,
           "name": "contactEmail",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -503,7 +529,6 @@
           "multiple": false,
           "name": "contactName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -529,7 +554,6 @@
           "multiple": false,
           "name": "contactPhone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -555,7 +579,6 @@
           "multiple": false,
           "name": "country",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -581,7 +604,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -608,7 +630,6 @@
           "multiple": false,
           "name": "vendorCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -655,7 +676,6 @@
           "multiple": false,
           "name": "category",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -680,7 +700,6 @@
           "multiple": false,
           "name": "effectiveDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -706,7 +725,6 @@
           "multiple": false,
           "name": "evidenceReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -732,7 +750,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -757,7 +774,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -781,45 +797,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "newStatus",
-          "options": [
-            {
-              "label": {
-                "en": "NotQualified",
-                "fa": "فاقد صلاحیت"
-              },
-              "value": "NotQualified"
-            },
-            {
-              "label": {
-                "en": "Pending",
-                "fa": "در انتظار"
-              },
-              "value": "Pending"
-            },
-            {
-              "label": {
-                "en": "Qualified",
-                "fa": "واجد صلاحیت"
-              },
-              "value": "Qualified"
-            },
-            {
-              "label": {
-                "en": "Suspended",
-                "fa": "معلق"
-              },
-              "value": "Suspended"
-            },
-            {
-              "label": {
-                "en": "Expired",
-                "fa": "منقضی"
-              },
-              "value": "Expired"
-            }
-          ],
+          "optionsFrom": "core.vendor-qualification.new-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -845,7 +824,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -893,7 +871,6 @@
           "multiple": false,
           "name": "category",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -918,7 +895,6 @@
           "multiple": false,
           "name": "effectiveDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -944,7 +920,6 @@
           "multiple": false,
           "name": "evidenceReference",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -970,7 +945,6 @@
           "multiple": false,
           "name": "expiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -995,7 +969,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1019,45 +992,8 @@
           "labelHidden": false,
           "multiple": false,
           "name": "newStatus",
-          "options": [
-            {
-              "label": {
-                "en": "NotQualified",
-                "fa": "فاقد صلاحیت"
-              },
-              "value": "NotQualified"
-            },
-            {
-              "label": {
-                "en": "Pending",
-                "fa": "در انتظار"
-              },
-              "value": "Pending"
-            },
-            {
-              "label": {
-                "en": "Qualified",
-                "fa": "واجد صلاحیت"
-              },
-              "value": "Qualified"
-            },
-            {
-              "label": {
-                "en": "Suspended",
-                "fa": "معلق"
-              },
-              "value": "Suspended"
-            },
-            {
-              "label": {
-                "en": "Expired",
-                "fa": "منقضی"
-              },
-              "value": "Expired"
-            }
-          ],
+          "optionsFrom": "core.vendor-qualification.new-status.options",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1083,7 +1019,6 @@
           "multiple": false,
           "name": "reason",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1124,7 +1059,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1164,7 +1098,6 @@
           "multiple": false,
           "name": "id",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1210,7 +1143,6 @@
           "multiple": false,
           "name": "contactEmail",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1236,7 +1168,6 @@
           "multiple": false,
           "name": "contactName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1262,7 +1193,6 @@
           "multiple": false,
           "name": "contactPhone",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1288,7 +1218,6 @@
           "multiple": false,
           "name": "country",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1314,7 +1243,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1341,7 +1269,6 @@
           "multiple": false,
           "name": "vendorCode",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1370,11 +1297,15 @@
       "partOrder": [
         "record",
         "history",
-        "history.title",
-        "history.grid"
+        "history.table",
+        "history.table.title",
+        "history.table.grid"
       ],
       "parts": {
         "history": {
+          "component": "def:vendor-qualification-history"
+        },
+        "history.table": {
           "columnOrder": [
             "date",
             "from",
@@ -1550,7 +1481,7 @@
             "url": "/d/vendor-qualification-history?f.id={{params.id|url}}"
           }
         },
-        "history.grid": {
+        "history.table.grid": {
           "columnOrder": [
             "date",
             "from",
@@ -1722,7 +1653,7 @@
             "url": "/d/vendor-qualification-history?f.id={{params.id|url}}"
           }
         },
-        "history.title": {
+        "history.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -1933,6 +1864,9 @@
       "vendor-recalculate-risk",
       "vendor-toggle"
     ],
+    "component": [
+      "vendor-qualification-history"
+    ],
     "data-source": [
       "vendor-detail",
       "vendor-qualification-history"
@@ -2034,8 +1968,9 @@
       "shows": {
         "/p/vendor-details": {
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "record": true
         }
       }
@@ -2937,8 +2872,9 @@
       "shows": {
         "/p/vendor-details": {
           "history": true,
-          "history.grid": true,
-          "history.title": true,
+          "history.table": true,
+          "history.table.grid": true,
+          "history.table.title": true,
           "record": true
         }
       }

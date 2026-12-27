@@ -70,11 +70,9 @@
             "as": "queue",
             "handler": "workflow.start",
             "parameters": {
-              "objectType": "ProcurementDemand",
+              "flow": "supply.pre-procurement",
               "permission": "MaterialRequisition.Edit",
-              "project": "project",
-              "recordType": "supply.demand",
-              "workflow": "supply-pre-procurement"
+              "recordType": "supply.demand"
             },
             "values": {
               "recordId": "step:demand.id"
@@ -190,39 +188,10 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued to Procurement",
-                "fa": "Issued to Procurement"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "technical-review": {
-                "en": "Under Technical Review",
-                "fa": "Under Technical Review"
-              }
-            }
+            "texts": "supply.material-requisition.state"
           },
           {
-            "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0",
+            "expression": "hasPermission('PurchaseOrder.Create') && (row['is-active'] && row.state != 'closed' && row.state != 'cancelled') && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0",
             "name": "canCreatePo"
           }
         ],
@@ -285,17 +254,17 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           },
           {
             "field": "discipline-id",
-            "label": "Name",
+            "label": "name",
             "name": "discipline"
           },
           {
             "field": "engineer-id",
-            "label": "{FirstName} {LastName}",
+            "label": "{first-name} {last-name}",
             "name": "responsible"
           }
         ],
@@ -313,13 +282,11 @@
       "key": "mr-disciplines",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Discipline",
-        "label": "Name",
-        "value": "DisciplineId"
+        "label": "name",
+        "recordType": "organization.discipline"
       },
       "permission": "MaterialRequisition.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -327,13 +294,11 @@
       "key": "mr-engineers",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Employee",
-        "label": "{FirstName} {LastName}",
-        "value": "EmployeeId"
+        "label": "{first-name} {last-name}",
+        "recordType": "organization.employee"
       },
       "permission": "MaterialRequisition.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -351,36 +316,7 @@
           {
             "expression": "row.state",
             "name": "status",
-            "texts": {
-              "approved": {
-                "en": "Approved",
-                "fa": "Approved"
-              },
-              "cancelled": {
-                "en": "Cancelled",
-                "fa": "Cancelled"
-              },
-              "closed": {
-                "en": "Closed",
-                "fa": "Closed"
-              },
-              "draft": {
-                "en": "Draft",
-                "fa": "Draft"
-              },
-              "issued": {
-                "en": "Issued to Procurement",
-                "fa": "Issued to Procurement"
-              },
-              "submitted": {
-                "en": "Submitted",
-                "fa": "Submitted"
-              },
-              "technical-review": {
-                "en": "Under Technical Review",
-                "fa": "Under Technical Review"
-              }
-            }
+            "texts": "supply.material-requisition.state"
           }
         ],
         "counts": [
@@ -412,12 +348,12 @@
         "lookups": [
           {
             "field": "project-id",
-            "label": "ProjectName",
+            "label": "project-name",
             "name": "project"
           },
           {
             "field": "discipline-id",
-            "label": "Name",
+            "label": "name",
             "name": "discipline"
           }
         ],
@@ -565,7 +501,7 @@
         "lookups": [
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -619,7 +555,7 @@
         "lookups": [
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -710,7 +646,7 @@
         "lookups": [
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -789,7 +725,7 @@
         "lookups": [
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -854,7 +790,7 @@
         "lookups": [
           {
             "field": "uom",
-            "label": "Code",
+            "label": "code",
             "name": "unit"
           }
         ],
@@ -881,13 +817,11 @@
       "key": "mr-projects",
       "kind": "data-source",
       "parameters": {
-        "active": "IsActive",
-        "entity": "Project",
-        "label": "ProjectName",
-        "value": "ProjectId"
+        "label": "project-name",
+        "recordType": "core.project"
       },
       "permission": "MaterialRequisition.Create",
-      "provider": "entity-options",
+      "provider": "record-options",
       "providerGate": true,
       "serves": "provider"
     },
@@ -963,7 +897,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -988,7 +921,6 @@
           "multiple": false,
           "name": "inquiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1013,7 +945,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1039,7 +970,6 @@
           "multiple": false,
           "name": "mrqNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1065,7 +995,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1090,7 +1019,6 @@
           "multiple": false,
           "name": "quotedAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1116,7 +1044,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1163,7 +1090,6 @@
           "multiple": false,
           "name": "currency",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1188,7 +1114,6 @@
           "multiple": false,
           "name": "inquiryDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1213,7 +1138,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1239,7 +1163,6 @@
           "multiple": false,
           "name": "mrqNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1265,7 +1188,6 @@
           "multiple": false,
           "name": "notes",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1290,7 +1212,6 @@
           "multiple": false,
           "name": "quotedAmount",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1316,7 +1237,6 @@
           "multiple": false,
           "name": "vendorName",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1357,7 +1277,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1426,7 +1345,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1467,7 +1385,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1536,7 +1453,6 @@
             }
           ],
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1584,7 +1500,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1611,7 +1526,6 @@
           "name": "disciplineId",
           "optionsFrom": "mr-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1637,7 +1551,6 @@
           "multiple": false,
           "name": "equipmentTagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1706,7 +1619,6 @@
           "multiple": false,
           "name": "items",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1733,7 +1645,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1759,7 +1670,6 @@
           "name": "projectId",
           "optionsFrom": "mr-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1784,7 +1694,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1810,7 +1719,6 @@
           "name": "responsibleEngineerId",
           "optionsFrom": "mr-engineers",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1858,7 +1766,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1885,7 +1792,6 @@
           "name": "disciplineId",
           "optionsFrom": "mr-disciplines",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -1911,7 +1817,6 @@
           "multiple": false,
           "name": "equipmentTagNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -1980,7 +1885,6 @@
           "multiple": false,
           "name": "items",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2007,7 +1911,6 @@
           "multiple": false,
           "name": "mrNumber",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2033,7 +1936,6 @@
           "name": "projectId",
           "optionsFrom": "mr-projects",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2058,7 +1960,6 @@
           "multiple": false,
           "name": "requiredDate",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2084,7 +1985,6 @@
           "name": "responsibleEngineerId",
           "optionsFrom": "mr-engineers",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -2128,7 +2028,6 @@
           "multiple": false,
           "name": "approval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2153,7 +2052,6 @@
           "multiple": false,
           "name": "commercial",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2178,7 +2076,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2203,7 +2100,6 @@
           "multiple": false,
           "name": "mrqId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2228,7 +2124,6 @@
           "multiple": false,
           "name": "technical",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2272,7 +2167,6 @@
           "multiple": false,
           "name": "approval",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2297,7 +2191,6 @@
           "multiple": false,
           "name": "commercial",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2322,7 +2215,6 @@
           "multiple": false,
           "name": "mrId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2347,7 +2239,6 @@
           "multiple": false,
           "name": "mrqId",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2372,7 +2263,6 @@
           "multiple": false,
           "name": "technical",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -2401,17 +2291,23 @@
       "partOrder": [
         "record",
         "items",
-        "items.title",
-        "items.grid",
+        "items.table",
+        "items.table.title",
+        "items.table.grid",
         "quotations",
-        "quotations.title",
-        "quotations.grid",
+        "quotations.table",
+        "quotations.table.title",
+        "quotations.table.grid",
         "letters",
-        "letters.title",
-        "letters.grid"
+        "letters.table",
+        "letters.table.title",
+        "letters.table.grid"
       ],
       "parts": {
         "items": {
+          "component": "def:mr-items"
+        },
+        "items.table": {
           "columnOrder": [
             "description",
             "partNumber",
@@ -2515,7 +2411,7 @@
             "url": "/d/mr-items?f.id={{params.id|url}}"
           }
         },
-        "items.grid": {
+        "items.table.grid": {
           "columnOrder": [
             "description",
             "partNumber",
@@ -2615,10 +2511,13 @@
             "url": "/d/mr-items?f.id={{params.id|url}}"
           }
         },
-        "items.title": {
+        "items.table.title": {
           "component": "content-blocks"
         },
         "letters": {
+          "component": "def:mr-letters"
+        },
+        "letters.table": {
           "columnOrder": [
             "type",
             "number",
@@ -2631,6 +2530,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2638,7 +2538,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Letter/Details/{id}",
+                  "url": "/p/letter-details?id={id}",
                   "values": {}
                 }
               ],
@@ -2752,7 +2652,7 @@
             "url": "/d/mr-letters?f.id={{params.id|url}}"
           }
         },
-        "letters.grid": {
+        "letters.table.grid": {
           "columnOrder": [
             "type",
             "number",
@@ -2765,6 +2665,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "open",
                   "label": {
                     "en": "Open",
@@ -2772,7 +2673,7 @@
                   },
                   "method": "get",
                   "tone": "secondary",
-                  "url": "/Letter/Details/{id}",
+                  "url": "/p/letter-details?id={id}",
                   "values": {}
                 }
               ],
@@ -2882,10 +2783,13 @@
             "url": "/d/mr-letters?f.id={{params.id|url}}"
           }
         },
-        "letters.title": {
+        "letters.table.title": {
           "component": "content-blocks"
         },
         "quotations": {
+          "component": "def:mr-details-quotations"
+        },
+        "quotations.table": {
           "columnOrder": [
             "mrqNumber",
             "vendor",
@@ -2902,6 +2806,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "evaluate",
                   "label": {
                     "en": "Evaluate",
@@ -3001,7 +2906,7 @@
               "filterable": true,
               "header": {
                 "en": "MRQ",
-                "fa": "MRQ"
+                "fa": "درخواست استعلام بها"
               },
               "hidden": false,
               "hideZero": false,
@@ -3091,7 +2996,7 @@
             "url": "/d/mr-quotations?f.id={{params.id|url}}"
           }
         },
-        "quotations.grid": {
+        "quotations.table.grid": {
           "columnOrder": [
             "mrqNumber",
             "vendor",
@@ -3108,6 +3013,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "evaluate",
                   "label": {
                     "en": "Evaluate",
@@ -3207,7 +3113,7 @@
               "filterable": true,
               "header": {
                 "en": "MRQ",
-                "fa": "MRQ"
+                "fa": "درخواست استعلام بها"
               },
               "hidden": false,
               "hideZero": false,
@@ -3293,7 +3199,7 @@
             "url": "/d/mr-quotations?f.id={{params.id|url}}"
           }
         },
-        "quotations.title": {
+        "quotations.table.title": {
           "component": "content-blocks"
         },
         "record": {
@@ -3415,6 +3321,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "mr",
                   "label": {
                     "en": "Open the MR",
@@ -3531,7 +3438,7 @@
               "filterable": true,
               "header": {
                 "en": "MRQ",
-                "fa": "MRQ"
+                "fa": "درخواست استعلام بها"
               },
               "hidden": false,
               "hideZero": false,
@@ -3574,6 +3481,10 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Not Sent": "neutral",
+                "Sent": "info"
+              },
               "type": "badge",
               "width": 120
             },
@@ -3635,6 +3546,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "mr",
                   "label": {
                     "en": "Open the MR",
@@ -3751,7 +3663,7 @@
               "filterable": true,
               "header": {
                 "en": "MRQ",
-                "fa": "MRQ"
+                "fa": "درخواست استعلام بها"
               },
               "hidden": false,
               "hideZero": false,
@@ -3794,6 +3706,10 @@
               "revealOnHover": false,
               "showAvatar": false,
               "sortable": true,
+              "tones": {
+                "Not Sent": "neutral",
+                "Sent": "info"
+              },
               "type": "badge",
               "width": 120
             },
@@ -3888,6 +3804,11 @@
       "mr-change-status",
       "mr-create",
       "mr-update-quotation"
+    ],
+    "component": [
+      "mr-details-quotations",
+      "mr-items",
+      "mr-letters"
     ],
     "data-source": [
       "mr-detail",
@@ -4142,22 +4063,25 @@
       "shows": {
         "/p/mr-details": {
           "items": true,
-          "items.grid": true,
-          "items.title": true,
-          "letters": {
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
-          "letters.title": true,
-          "quotations": {
+          "letters.table.title": true,
+          "quotations": true,
+          "quotations.table": {
             "evaluate": true
           },
-          "quotations.grid": {
+          "quotations.table.grid": {
             "evaluate": true
           },
-          "quotations.title": true,
+          "quotations.table.title": true,
           "record": true
         },
         "/p/mr-quotations": {
@@ -4220,22 +4144,25 @@
       "shows": {
         "/p/mr-details": {
           "items": true,
-          "items.grid": true,
-          "items.title": true,
-          "letters": {
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
-          "letters.title": true,
-          "quotations": {
+          "letters.table.title": true,
+          "quotations": true,
+          "quotations.table": {
             "evaluate": true
           },
-          "quotations.grid": {
+          "quotations.table.grid": {
             "evaluate": true
           },
-          "quotations.title": true,
+          "quotations.table.title": true,
           "record": true
         },
         "/p/mr-quotations": {
@@ -4704,22 +4631,25 @@
       "shows": {
         "/p/mr-details": {
           "items": true,
-          "items.grid": true,
-          "items.title": true,
-          "letters": {
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
-          "letters.title": true,
-          "quotations": {
+          "letters.table.title": true,
+          "quotations": true,
+          "quotations.table": {
             "evaluate": true
           },
-          "quotations.grid": {
+          "quotations.table.grid": {
             "evaluate": true
           },
-          "quotations.title": true,
+          "quotations.table.title": true,
           "record": true
         },
         "/p/mr-quotations": {
@@ -4757,22 +4687,25 @@
       "shows": {
         "/p/mr-details": {
           "items": true,
-          "items.grid": true,
-          "items.title": true,
-          "letters": {
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
-          "letters.title": true,
-          "quotations": {
+          "letters.table.title": true,
+          "quotations": true,
+          "quotations.table": {
             "evaluate": true
           },
-          "quotations.grid": {
+          "quotations.table.grid": {
             "evaluate": true
           },
-          "quotations.title": true,
+          "quotations.table.title": true,
           "record": true
         },
         "/p/mr-quotations": {
@@ -5255,22 +5188,25 @@
       "shows": {
         "/p/mr-details": {
           "items": true,
-          "items.grid": true,
-          "items.title": true,
-          "letters": {
+          "items.table": true,
+          "items.table.grid": true,
+          "items.table.title": true,
+          "letters": true,
+          "letters.table": {
             "open": true
           },
-          "letters.grid": {
+          "letters.table.grid": {
             "open": true
           },
-          "letters.title": true,
-          "quotations": {
+          "letters.table.title": true,
+          "quotations": true,
+          "quotations.table": {
             "evaluate": true
           },
-          "quotations.grid": {
+          "quotations.table.grid": {
             "evaluate": true
           },
-          "quotations.title": true,
+          "quotations.table.title": true,
           "record": true
         },
         "/p/mr-quotations": {

@@ -157,7 +157,55 @@
           },
           {
             "compute": {
-              "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+              "intentional": "if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'yes', '')",
+              "noActivity": "if(row.equipmentCount > 0 and row.activities == 0, 'yes', '')",
+              "noFailureMode": "if(row.equipmentCount > 0 and row.failureModes == 0, 'yes', '')",
+              "noTemplate": "if(row.equipmentCount > 0 and row.pmTemplates == 0, 'yes', '')"
+            }
+          },
+          {
+            "texts": {
+              "intentional": {
+                "of": "intentional",
+                "texts": {
+                  "yes": {
+                    "en": "Intentional: no equipment currently assigned to this class and no master data defined yet.",
+                    "fa": "آگاهانه: اکنون تجهیزی در این کلاس نیست و داده‌ی پایه‌ای هم تعریف نشده است."
+                  }
+                }
+              },
+              "noActivity": {
+                "of": "noActivity",
+                "texts": {
+                  "yes": {
+                    "en": "Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited).",
+                    "fa": "نبود کاربرد: این کلاس تجهیز دارد ولی هیچ فعالیت نگهداری به آن وصل نیست (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noFailureMode": {
+                "of": "noFailureMode",
+                "texts": {
+                  "yes": {
+                    "en": "Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited).",
+                    "fa": "نبود طبقه‌بندی خرابی: تجهیز وجود دارد ولی هیچ حالت خرابی برای این کلاس تعریف نشده است (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noTemplate": {
+                "of": "noTemplate",
+                "texts": {
+                  "yes": {
+                    "en": "Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited).",
+                    "fa": "نبود الگوی PM: تجهیز وجود دارد ولی هیچ الگوی PM این کلاس را پوشش نمی‌دهد (مستقیم یا ارثی)."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "gapList": "(if(row.noActivity == '', '', row.noActivity + ' | ') + if(row.noTemplate == '', '', row.noTemplate + ' | ')) + (if(row.noFailureMode == '', '', row.noFailureMode + ' | ') + if(row.intentional == '', '', row.intentional + ' | '))",
               "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
             }
           },
@@ -395,21 +443,26 @@
       "key": "class-job-plan-rows",
       "kind": "data-source",
       "parameters": {
-        "entity": "JobPlan",
+        "as": {
+          "equipmentClassId": "equipment-class",
+          "jobPlanId": "id",
+          "jobPlanNumber": "job-plan-number"
+        },
         "fields": [
-          "EquipmentClassId",
-          "JobPlanNumber",
-          "Title"
+          "equipment-class",
+          "job-plan-number",
+          "title"
         ],
         "permission": "Reliability.View",
+        "recordType": "work.job-plan",
         "where": {
-          "EquipmentClassId": {
+          "equipment-class": {
             "null": false
           },
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -462,23 +515,30 @@
       "key": "class-pm-template-rows",
       "kind": "data-source",
       "parameters": {
-        "entity": "PMTemplate",
+        "as": {
+          "equipmentClassId": "equipment-class",
+          "intervalDays": "interval-days",
+          "pMTemplateId": "id",
+          "triggerType": "trigger-type"
+        },
+        "asStored": true,
         "fields": [
-          "EquipmentClassId",
-          "Code",
-          "Name",
-          "TriggerType",
-          "IntervalDays"
+          "equipment-class",
+          "code",
+          "name",
+          "trigger-type",
+          "interval-days"
         ],
         "permission": "Reliability.View",
+        "recordType": "maintenance.pm-template",
         "where": {
-          "EquipmentClassId": {
+          "equipment-class": {
             "null": false
           },
-          "IsActive": true
+          "is-active": true
         }
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },

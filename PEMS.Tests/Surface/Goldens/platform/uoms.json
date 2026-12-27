@@ -1,35 +1,21 @@
 {
   "addresses": {
     "/a/uoms-create": {
-      "handler": "entity.create",
+      "handler": "record.create",
       "handlerGate": true,
       "key": "uoms-create",
       "kind": "action",
       "parameters": {
-        "defaults": {
-          "CreatedDate": "$now",
-          "IsActive": true
-        },
-        "entity": "MaterialUOM",
+        "gate": "create",
         "map": {
-          "code": "Code",
-          "description": "Description",
-          "name": "Name"
+          "code": "code",
+          "description": "description",
+          "name": "name"
         },
+        "recordType": "warehouse.unit",
         "required": [
-          "Code",
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "code",
+          "name"
         ]
       },
       "redirect": "/p/uoms",
@@ -39,29 +25,19 @@
       }
     },
     "/a/uoms-edit": {
-      "handler": "entity.update",
+      "handler": "record.update",
       "handlerGate": true,
       "key": "uoms-edit",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialUOM",
         "map": {
-          "description": "Description",
-          "name": "Name"
+          "description": "description",
+          "name": "name"
         },
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.unit",
         "required": [
-          "Name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "Code"
-            ],
-            "message": {
-              "en": "This code already exists.",
-              "fa": "این کد از قبل وجود دارد."
-            }
-          }
+          "name"
         ]
       },
       "redirect": "/p/uoms",
@@ -71,13 +47,13 @@
       }
     },
     "/a/uoms-toggle": {
-      "handler": "entity.toggle",
+      "handler": "record.toggle",
       "handlerGate": true,
       "key": "uoms-toggle",
       "kind": "action",
       "parameters": {
-        "entity": "MaterialUOM",
-        "property": "IsActive"
+        "permission": "InventoryMasterData.Edit",
+        "recordType": "warehouse.unit"
       },
       "redirect": "/p/uoms",
       "success": {
@@ -89,21 +65,26 @@
       "key": "uoms-grid",
       "kind": "data-source",
       "parameters": {
-        "entity": "MaterialUOM",
+        "as": {
+          "conversionFactor": "conversion-factor",
+          "isActive": "is-active",
+          "materialUOMId": "id"
+        },
         "fields": [
-          "Code",
-          "Name",
-          "Description",
-          "ConversionFactor",
-          "IsActive"
+          "code",
+          "name",
+          "description",
+          "conversion-factor",
+          "is-active"
         ],
+        "recordType": "warehouse.unit",
         "search": [
-          "Code",
-          "Name",
-          "Description"
+          "code",
+          "name",
+          "description"
         ]
       },
-      "provider": "entity",
+      "provider": "record",
       "providerGate": true,
       "serves": "grid"
     },
@@ -134,7 +115,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -160,7 +140,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -193,7 +172,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -242,7 +220,6 @@
           "multiple": false,
           "name": "code",
           "ordered": false,
-          "owner": "platform",
           "readOnly": true,
           "reload": false,
           "required": true,
@@ -268,7 +245,6 @@
           "multiple": false,
           "name": "description",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": false,
@@ -301,7 +277,6 @@
           "multiple": false,
           "name": "name",
           "ordered": false,
-          "owner": "application",
           "readOnly": false,
           "reload": false,
           "required": true,
@@ -345,6 +320,7 @@
             "_actions": {
               "actions": [
                 {
+                  "inDialog": false,
                   "key": "edit",
                   "label": {
                     "en": "Edit",
@@ -360,6 +336,7 @@
                     "en": "Change the status?",
                     "fa": "وضعیت تغییر کند؟"
                   },
+                  "inDialog": false,
                   "key": "toggle",
                   "label": {
                     "en": "Activate / deactivate",
@@ -509,6 +486,9 @@
       "uoms-create",
       "uoms-edit",
       "uoms-toggle"
+    ],
+    "component": [
+      "uoms-grid"
     ],
     "data-source": [
       "uoms-grid"
