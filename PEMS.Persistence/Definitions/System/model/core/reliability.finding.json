@@ -149,50 +149,6 @@
       }
     },
     "form": {
-      "finding-create-from-inspection": {
-        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "submitLabel": { "en": "Record", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
-          "redirect": "/p/findings?f.equipmentId={equipmentId}",
-          "steps": [
-            {
-              "as": "inspection",
-              "handler": "record.read",
-              "recordType": "assets.inspection",
-              "id": "field:inspectionRecordId",
-              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-              "permission": "CMFinding.Create"
-            },
-            {
-              "as": "found",
-              "handler": "values.compute",
-              "compute": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" },
-              "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
-            },
-            {
-              "as": "finding",
-              "handler": "record.create",
-              "writes": ["inspection-record", "description", "recommended-action", "failure-mode", "failure-cause"],
-              "parameters": {
-                "gate": "create",
-                "required": ["inspection-record", "description"],
-                "map": { "equipment": "equipment", "observedAt": "observed-at", "condition": "condition" }
-              },
-              "values": { "equipment": "step:inspection.equipment", "observedAt": "step:inspection.inspection-date", "condition": "step:found.condition" }
-            }
-          ]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "inspection-record", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true, "optionsFrom": null },
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number", "optionsFrom": null, "required": null },
-          { "field": "description", "kind": "text", "maxLength": 2000, "span": null },
-          { "field": "recommended-action", "kind": "text", "maxLength": 2000, "span": null },
-          { "field": "failure-mode", "optionsFrom": "finding-failure-modes", "searched": true },
-          { "field": "failure-cause", "optionsFrom": "finding-failure-causes" }
-        ]
-      },
       "finding-close": {
         "title": { "en": "Close the finding", "fa": "بستن یافته" },
         "submitLabel": { "en": "Close", "fa": "بستن" },
