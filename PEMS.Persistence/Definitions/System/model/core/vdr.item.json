@@ -1503,6 +1503,7 @@
           {
             "name": "disciplineIds",
             "kind": "multiSelect",
+            "searchable": true,
             "label": { "en": "Review disciplines (optional)", "fa": "دیسیپلین‌های بازبین (اختیاری)" },
             "optionsFrom": "vdr-disciplines-opts",
             "span": 2
