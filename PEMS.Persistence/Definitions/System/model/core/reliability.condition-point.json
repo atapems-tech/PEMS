@@ -604,7 +604,7 @@
         "save": {
           "title": { "en": "Raise a finding from a reading", "fa": "ثبت یافته از قرائت" },
           "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
-          "redirect": "/Reliability/ConditionMonitoring?equipmentId={equipmentId}",
+          "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
           "steps": [
             {
               "as": "reading",
