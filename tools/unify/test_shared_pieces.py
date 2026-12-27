@@ -50,6 +50,13 @@ class SharedPieces(unittest.TestCase):
         self.assertEqual({"model": {}, "shared": {"one": {"x": 1, "y": [1, 2]}}, "a": {"use": "one"}, "b": {"use": "one", "x": 2}}, made["payload"])
         self.assertEqual(before["payload"], sp.whole(made)["payload"])
 
+    def test_a_rewritten_container_keeps_its_pieces(self):
+        def doc(payload):
+            return {"kind": "model", "key": "m.x", "payload": payload}
+        before = doc({"model": {}, "shared": {"one": {"x": "oldName"}}, "a": {"use": "one"}, "b": {"use": "one", "y": 2}})
+        now = doc({"model": {}, "a": {"x": "old-name"}, "b": {"x": "old-name", "y": 3}})
+        self.assertEqual({"model": {}, "shared": {"one": {"x": "old-name"}}, "a": {"use": "one"}, "b": {"use": "one", "y": 3}}, sp.kept(before, now)["payload"])
+
 
 if __name__ == "__main__":
     unittest.main()

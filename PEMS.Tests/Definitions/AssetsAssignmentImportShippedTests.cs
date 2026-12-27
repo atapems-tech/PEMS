@@ -114,8 +114,8 @@ public sealed class AssetsAssignmentImportShippedTests
         Assert.False(StagedImportConfirm.Overtaken(Profile("efla"), true, changes, new Dictionary<string, object?> { ["functional-location"] = 21 }));
 
         var set = ShippedDefinitions.Payload("action", "efla-row-replace")["parameters"]!["defaults"]!;
-        Assert.True((bool)set["replaceExisting"]!);
-        Assert.False((bool)ShippedDefinitions.Payload("action", "efla-row-exclude")["parameters"]!["defaults"]!["replaceExisting"]!);
+        Assert.True((bool)set["replace-existing"]!);
+        Assert.False((bool)ShippedDefinitions.Payload("action", "efla-row-exclude")["parameters"]!["defaults"]!["replace-existing"]!);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class AssetsAssignmentImportShippedTests
     public void The_list_of_equipment_imports_holds_the_scans_and_opens_each_with_its_own_import()   // SCRUM-1386
     {
         var source = ShippedDefinitions.Payload("data-source", "equipment-import-batches")["parameters"]!;
-        Assert.Equal(["equipment-import-stage", "equipment-scan-stage"], source["where"]!["profileKey"]!["in"]!.AsArray().Select(v => (string)v!));
+        Assert.Equal(["equipment-import-stage", "equipment-scan-stage"], source["where"]!["profile-key"]!["in"]!.AsArray().Select(v => (string)v!));
         var page = ShippedDefinitions.Payload("page", "equipment-import").ToJsonString();
         foreach (var import in new[] { "equipment-import", "equipment-scan" }) Assert.Equal(import + "-stage", (string?)Profile(import)["profile"]);
         Assert.Contains("import=equipment-scan", page);

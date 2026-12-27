@@ -24,6 +24,13 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
         return DefinitionGrantRules.Decide(byPermission, roles, given);
     }
 
+    /// <inheritdoc/>
+    public async Task<bool> CanOpenAsync((string Kind, string Key) own, (string Kind, string Key)? former, string? permission,
+        IReadOnlyCollection<string> roles, CancellationToken ct = default)
+        => await CanOpenAsync(own.Kind, own.Key, permission, roles, ct)
+            // asked as already open, the grants of the former name can only close
+            && (former is not { } before || await CanOpenAsync(before.Kind, before.Key, null, roles, ct));
+
     public async Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(permission)) return true;

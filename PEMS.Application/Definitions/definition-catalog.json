@@ -20,7 +20,7 @@
     { "kind": "screen", "at": "/screen/origin", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "screen", "at": "/screen/replaces", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
     { "kind": "module", "at": "/module/slug", "reason": { "en": "the engines find the definition by it, and pages, rights and records point to it.", "fa": "موتورها تعریف را با آن پیدا می‌کنند و صفحه‌ها، مجوزها و رکوردها به آن اشاره دارند." } },
-    { "kind": "module", "at": "/permissions/*/payload/entities", "reason": { "en": "the lookups on old tables read these rows from the product, so a change here would have no effect.", "fa": "جست‌وجوهای جدول‌های قدیمی این ردیف‌ها را از خودِ محصول می‌خوانند، پس تغییر اینجا اثری نداشت." } },
+    { "kind": "module", "at": "/permissions/*/payload/entities", "reason": { "en": "the program reads from the product who may use the tables behind the models, so a change here would have no effect.", "fa": "برنامه از خودِ محصول می‌خواند چه کسی جدول‌های پشت مدل‌ها را به کار می‌برد، پس تغییر اینجا اثری نداشت." } },
     { "kind": "model", "at": "/access", "platform": true, "reason": { "en": "who reads and writes a table of the platform itself (users, roles, rights, definitions, logs, storage) comes with the product.", "fa": "اینکه چه کسی جدولِ خودِ سکو (کاربران، نقش‌ها، مجوزها، تعریف‌ها، سابقه‌ها، انبار فایل) را می‌خواند و می‌نویسد همراه محصول می‌آید." } },
     { "kind": "model", "at": "/storage/adopt", "platform": true, "reason": { "en": "the platform itself uses this table; its columns come with the product. A new field gets a column of its own.", "fa": "خودِ سکو از این جدول استفاده می‌کند؛ ستون‌هایش همراه محصول می‌آید. فیلد تازه ستون خودش را می‌گیرد." } },
     { "kind": "model", "at": "/storage/attachments", "platform": true, "reason": { "en": "the platform itself uses this table; its columns come with the product. A new field gets a column of its own.", "fa": "خودِ سکو از این جدول استفاده می‌کند؛ ستون‌هایش همراه محصول می‌آید. فیلد تازه ستون خودش را می‌گیرد." } },
@@ -86,7 +86,7 @@
       "maxLength": { "type": "integer", "description": { "en": "The longest text.", "fa": "بلندترین متن." } },
       "min": { "type": "number", "description": { "en": "The smallest number.", "fa": "کوچک‌ترین عدد." } },
       "max": { "type": "number", "description": { "en": "The largest number.", "fa": "بزرگ‌ترین عدد." } },
-      "default": { "type": "string", "description": { "en": "The starting value of a new record.", "fa": "مقدار آغازین رکورد تازه." } },
+      "default": { "type": "string", "description": { "en": "The starting value of a new record, or a setting: settings['shop.settings']['answer-days'].", "fa": "مقدار آغازین رکورد تازه، یا یک تنظیم: settings['shop.settings']['answer-days']." } },
       "helpText": { "$ref": "#/definitions/texts", "description": { "en": "The help under the field.", "fa": "راهنمای زیر فیلد." } },
       "placeholder": { "$ref": "#/definitions/texts", "description": { "en": "The hint inside the empty field.", "fa": "نمونه درون فیلد خالی." } },
       "readOnly": { "type": "boolean", "description": { "en": "True: it is shown and not changed.", "fa": "true: دیده می‌شود و تغییر نمی‌کند." } },
@@ -976,6 +976,7 @@
       "key": { "type": "string", "description": { "en": "The key of the source of the rows.", "fa": "کلید منبع ردیف‌ها." } }
     } },
     "model.action": { "type": "object", "include": [ "action" ], "description": { "en": "An action written in an entry; any other property is a parameter of its handler.", "fa": "کنشی که در یک بخش نوشته شده؛ هر ویژگی دیگر پارامتر هندلر آن است." }, "properties": {
+      "step": { "description": { "en": "The step of the flow the action takes on its record, after its steps: its slug, a list of slugs, or { take, id, comment } with what differs. comment names the posted field that is the reason. Not with a handler.", "fa": "گامی از گردش‌کار که کنش پس از steps روی رکورد خود برمی‌دارد: نامک آن، فهرستی از نامک‌ها، یا ‎{ take, id, comment }‎ با آنچه فرق دارد. comment فیلد ارسالیِ دلیل است. همراه handler نمی‌آید." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
       "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } }

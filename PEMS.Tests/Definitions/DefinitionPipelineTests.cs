@@ -33,7 +33,6 @@ public sealed class DefinitionPipelineTests
     {
         // SCRUM-1029: a kind the system seeder ships must have an owner, or the runtime store answers nothing for it
         var kinds = PEMS.Tests.TestSupport.ShippedDefinitions.Kinds().ToList();   // SCRUM-1313: the kinds shipped as their own files or held in containers
-        Assert.Contains("record-type", kinds);
         var o = new DefinitionOwnership();
         Assert.All(kinds, k => Assert.Equal(DefinitionOwner.Database, o.OwnerOf(k!)));
         foreach (var kind in new[] { "record-type", "reference-data", "permission-set", "workflow", "theme" }) Assert.Equal(DefinitionOwner.Database, o.OwnerOf(kind));

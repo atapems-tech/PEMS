@@ -42,7 +42,8 @@ public static class FixedAccess
             .Select(t => $"{t.Table} ({t.Owner})").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }
 
-/// <summary>SCRUM-1398: what a draft of a model is refused for: a read-only part (<see cref="ReadOnlyParts"/>) of a model of the platform that is not the package's, a <c>fixed</c> of its own, or a table a fixed model owns.</summary>
+/// <summary>What a draft of a model is refused for: a read-only part (<see cref="ReadOnlyParts"/>) of a model of the platform that is not the package's, a
+/// <c>fixed</c> of its own, or a table a fixed model owns.</summary>
 public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) : IDefinitionKeyedCheck
 {
     public string Kind => FixedModels.Kind;
@@ -57,10 +58,15 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
         if (root is null) return [];
         if (package.PlatformOf(key) is { } shipped) return ReadOnlyParts.Changed(Kind, shipped, root, platform: true);
         if (root[FixedModels.Property] is not null)
-            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.")];
-        if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
+        {
+            var refusalFa = "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.";
+            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", refusalFa)];
+        }
+        if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
+            || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
         var names = string.Join(", ", foreign);
-        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.", $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.")];
+        var messageFa = $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.";
+        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.", messageFa)];
     }
 }
 
@@ -78,7 +84,8 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {
         var errors = new List<DefinitionFieldError>();
-        try { if (package.Of(key) is null || kind != FixedModels.Kind) Walk(JsonNode.Parse(payloadJson), "", errors); } catch (JsonException) { }   // the kind's own check says it
+        try { if (package.Of(key) is null || kind != FixedModels.Kind) Walk(JsonNode.Parse(payloadJson), "", errors); }
+        catch (JsonException) { }   // the kind's own check says it
         return Task.FromResult<IReadOnlyList<DefinitionFieldError>>(errors);
     }
 

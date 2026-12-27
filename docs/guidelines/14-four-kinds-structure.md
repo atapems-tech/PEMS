@@ -125,7 +125,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 
 | Section | Contains |
 |---|---|
-| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move), `origin` |
+| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move; a deny stored for the old record type or its choice lists still closes the model), `origin` |
 | `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |
@@ -204,6 +204,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+- **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
+- **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
@@ -227,6 +229,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
+- **Nothing shown is lost** (SCRUM-1467, SCRUM-1465). Publish refuses a form field the user fills in and no step of the action reads, and a part in a region the layout does not have; what the published version has too is not refused. `python tools/unify/lost_parts.py` and `convert.py --check` say the same for the shipped files.
 - `part_shapes.py` and `grant_shapes.py` in `tools/unify` write these forms (`--write <module>`), each only when it gives back the same definitions.
 - **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
 - **The column of the buttons of a row** among the `columns` of a part is `{ "actions": [...] }`: without a `key` it is neither sorted nor filtered. A block of `blocks` without a `type` is a link when it has an `href`, a heading when it has a `level`, else a text.
@@ -398,7 +401,7 @@ python tools/unify/slugs.py --convert <model key> ...                    # gives
 
 `slugs.py` turns a model that was a record type (fields by `name`) into the style of the other models: the fields get slugs, `legacy.columns` moves the columns of the table once, `access.permissions` and
 `list.page` keep rights and menu places, and the old record key goes on answering (`ConvertedKeys`). The columns of a list keep their names (`as`), so saved views and links work on. It proves that pages and
-forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. Self-test: `test_slugs.py`.
+forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. A record type without permissions stays open to every signed-in user (`everyone`), its `rowAccess` says to whom; the shared pieces of the file stay. Self-test: `test_slugs.py`.
 
 `--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
 the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each

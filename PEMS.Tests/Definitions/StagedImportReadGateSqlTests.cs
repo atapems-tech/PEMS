@@ -35,8 +35,8 @@ public sealed class StagedImportReadGateSqlTests
 
         var grid = new RecordGridProvider(h.Scopes);
         Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.BatchRecordType, "id", batch), CancellationToken.None));
-        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None));
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None));
+        Assert.False(await grid.MayAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => grid.QueryAsync(Request(["Viewer"], StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None));
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class StagedImportReadGateSqlTests
         => new(new GridRequest(1, 50, [], [], null), "en", roles, "reader", new Dictionary<string, string?>
         {
             ["recordType"] = recordType,
-            ["fields"] = field == "id" ? """["fileName"]""" : """["rowNumber"]""",
+            ["fields"] = field == "id" ? """["file-name"]""" : """["row-number"]""",
             ["where"] = new JsonObject { [field] = int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture) }.ToJsonString(),
         });
 
@@ -70,5 +70,5 @@ public sealed class StagedImportReadGateSqlTests
 
     /// <summary>How many staged rows of <paramref name="batch"/> the roles read.</summary>
     private static async Task<int> RowsAsync(StagedImportSqlHarness h, string[] roles, string batch)
-        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.RowRecordType, "batchId", batch), CancellationToken.None)).Total;
+        => (await new RecordGridProvider(h.Scopes).QueryAsync(Request(roles, StagedImportStageAction.RowRecordType, "batch", batch), CancellationToken.None)).Total;
 }

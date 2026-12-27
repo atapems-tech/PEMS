@@ -66,7 +66,7 @@
               ]
             },
             {
-              "source": "/d/staged-import-group-counts?f.batchId=eq:{{params.batchId|url}}",
+              "source": "/d/staged-import-group-counts?f.batch=eq:{{params.batchId|url}}",
               "tiles": [
                 { "id": "t-holder-new", "value": "newRows", "label": { "fa": "تخصیص جدید", "en": "New assignments" }, "icon": "bi-person-plus" },
                 { "id": "t-holder-changed", "value": "changedRows", "label": { "fa": "تخصیص تغییریافته", "en": "Changed assignments" }, "icon": "bi-person-gear" },

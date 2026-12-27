@@ -180,7 +180,7 @@ public static class ModelFlowRouting
         if (ahead.Failed.Count > 0)
         {
             var explain = route.Explain is { } permission
-                && await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(RecordAccess.KindOf(type), type.Key, permission, invocation.Roles, ct);
+                && await RecordAccess.OpensAsync(services, type, permission, invocation.Roles, ct);
             return (transition, ActionOutcome.Refused(Refusal(ahead.Failed, explain)));
         }
         if (ahead.Blocked is not { } reason) return (transition, null);
