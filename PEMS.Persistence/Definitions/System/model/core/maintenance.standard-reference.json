@@ -47,6 +47,24 @@
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
       { "slug": "status", "maxLength": 30, "default": "Current" }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["code"],
+          "message": {
+            "en": "This standard (its code, or its organization and number) is already registered.",
+            "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+          }
+        },
+        {
+          "fields": ["organization", "standard-number"],
+          "message": {
+            "en": "This standard (its code, or its organization and number) is already registered.",
+            "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
+          }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -93,23 +111,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "code": "code", "organization": "organization", "standardNumber": "standard-number", "title": "title", "category": "category", "description": "description" },
-          "required": ["code", "organization", "standard-number", "title"],
-          "unique": [
-            {
-              "fields": ["code"],
-              "message": {
-                "en": "This standard (its code, or its organization and number) is already registered.",
-                "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
-              }
-            },
-            {
-              "fields": ["organization", "standard-number"],
-              "message": {
-                "en": "This standard (its code, or its organization and number) is already registered.",
-                "fa": "این استاندارد (کد یا ترکیب سازمان/شماره) از قبل ثبت شده است."
-              }
-            }
-          ]
+          "required": ["code", "organization", "standard-number", "title"]
         },
         "columns": 1,
         "fields": [

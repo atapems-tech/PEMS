@@ -30,6 +30,7 @@
       { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "required": true },
       { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],
+    "rules": { "unique": [{ "fields": ["job-plan", "material-item"], "message": { "en": "This material is already added.", "fa": "این متریال قبلاً اضافه شده است." } }] },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -82,12 +83,11 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": {
           "success": { "en": "The material was added.", "fa": "ماده افزوده شد." },
-          "redirect": "/JobPlan/Details/{jobPlanId}",
+          "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
           "map": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },
           "required": ["job-plan", "material-item", "required-quantity"],
-          "unique": [{ "fields": ["job-plan", "material-item"], "message": { "en": "This material is already added.", "fa": "این متریال قبلاً اضافه شده است." } }],
           "deny": [
             {
               "when": "number(values.requiredQuantity) != null and number(values.requiredQuantity) <= 0",

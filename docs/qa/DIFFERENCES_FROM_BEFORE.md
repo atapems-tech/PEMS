@@ -654,3 +654,10 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | PL2 | Improvement | A new user whose roles could not be saved was undone step by step, and a break in between could leave an employee without an account | Employee, account and roles are saved together or not at all | Users |
 | PL3 | Improvement | Some Persian messages used English words | They are Persian | Storage and emergency access messages |
 | PL4 | Improvement | The largest user export (20,000 rows) was fixed in the program | It is the setting `Users:MaxExportRows`, with the same value | Users, export |
+
+## ERP definitions to 100 (SCRUM-1459)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
+| ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |

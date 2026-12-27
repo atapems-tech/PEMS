@@ -675,6 +675,8 @@
             { "pattern": "MaterialRequisition/Details/{id}", "target": "/p/mr-details?id={id}" },
             { "pattern": "MaterialRequisition/Quotations", "target": "/p/mr-quotations" },
             { "pattern": "Warehouse/MrsImport/Review", "target": "/p/mrs-import" },
+            { "pattern": "p/mrs-import-review", "fromQuery": ["batchId"], "target": "/p/staged-import-review?batchId={batchId}&import=mrs-import" },
+            { "pattern": "p/mrs-import-review", "target": "/p/staged-import-review?import=mrs-import" },
             { "pattern": "Notification/Open", "target": "/x/notification-open" },
             { "pattern": "Warehouse/PartCatalogueAdmin", "target": "/p/pc-admin" },
             { "pattern": "Warehouse/PartCatalogueAdmin/Employees", "target": "/p/pc-admin" },
