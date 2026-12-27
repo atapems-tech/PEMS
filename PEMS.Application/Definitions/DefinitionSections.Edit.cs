@@ -40,7 +40,7 @@ public static partial class DefinitionSections
         try { payload = JsonNode.Parse(payloadJson) as JsonObject; }
         catch (System.Text.Json.JsonException) { return payloadJson; }
         if (payload is null || !IsSectioned(kind, payload)) return payloadJson;
-        return Head(kind, key, payload) is { } head && head.Kind == kind && head.Key == key ? head.PayloadJson : null;
+        return Head(kind, key, WrittenOut(payload, [])) is { } head && head.Kind == kind && head.Key == key ? head.PayloadJson : null;
     }
 
     /// <summary>True when a stored row is a sectioned container (served only by the definitions it gives, never as itself).</summary>
