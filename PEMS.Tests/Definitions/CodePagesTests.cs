@@ -104,7 +104,7 @@ public sealed class CodePagesTests
 
     [Fact]
     public void A_broken_file_is_an_error_at_the_first_read()
-        => Assert.ThrowsAny<JsonException>(() => new CodeDefinitions(["""{"kind":"screen","key":"core.x","payload":{"screen":{"module":"core"},"pages":{"x":{"nothing":1}}}}"""]));
+        => Assert.ThrowsAny<JsonException>(() => new CodeDefinitions(["""{"kind":"screen","key":"core.x","payload":{"screen":{"module":"core"},"nothing":{}}}"""]));
 
     [Theory]
     [InlineData("\"card\"", true)]

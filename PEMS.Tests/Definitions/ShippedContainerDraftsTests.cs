@@ -170,7 +170,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         var (_, section) = await CheckAsync("screen", "core.numbering", c => c["nonsense"] = new JsonObject());
         Assert.Contains(section, b => b.Contains("/nonsense", StringComparison.Ordinal));
 
-        var (_, model) = await CheckAsync("model", "admin.change-set", c => c["fields"]![0]!["type"] = "no-such-type");
+        var (_, model) = await CheckAsync("model", "production.work-center", c => c["fields"]![0]!["type"] = "no-such-type");
         Assert.Contains(model, b => b.Contains("/fields/0/type", StringComparison.Ordinal));
 
         var (_, module) = await CheckAsync("module", "warehouse", c => c["forms"] = JsonNode.Parse("""{"warehouse-extra":{"title":{"en":"Extra","fa":"اضافه"},"fields":[{"name":"extra","label":{"en":"Extra","fa":"اضافه"}}],"nonsense":true}}"""));

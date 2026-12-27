@@ -4,6 +4,10 @@
 <section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Label)" data-pems-card-list="@(Movable ? Options.MoveUrl : null)"
     data-token-name="@(Movable ? Options.Antiforgery?.Name : null)"
          data-token="@(Movable ? Options.Antiforgery?.Token : null)" @attributes="Options.Attributes">
+    @if (Options.ShowHeader && !Options.Collapsible)
+    {
+        <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
+    }
     @if (Options.Collapsible)
     {
         <details class="pems-cards__group">
@@ -13,10 +17,6 @@
     }
     else
     {
-        if (Options.ShowHeader)
-        {
-            <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
-        }
         @Body
     }
 </section>

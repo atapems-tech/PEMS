@@ -130,7 +130,9 @@ public sealed partial class DefinitionCatalogInputsTests
                         if (!DefinitionCatalog.InputKeys.Contains(prefix)) undeclared.Add(prefix);
                         else if (o["parameters"] is JsonObject parameters) foreach (var name in CatalogInputs.Of(prefix).Unknown(parameters)) undeclared.Add($"{prefix}/{name}");
                     }
-                    foreach (var (_, value) in o) Walk(value);
+                    // lookups as an object maps a column to a field path: a column named provider is no data provider
+                    foreach (var (name, value) in o)
+                        if (name != "lookups" || value is not JsonObject) Walk(value);
                     break;
                 case JsonArray a:
                     foreach (var item in a) Walk(item);
