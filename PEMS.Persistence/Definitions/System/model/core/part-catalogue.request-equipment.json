@@ -135,7 +135,7 @@
           ]
         },
         "fields": [
-          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true },
           { "field": "equipment", "searchSource": "Equipment" },
           {
             "name": "equipmentText",

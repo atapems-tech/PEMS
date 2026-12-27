@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.strategy-coverage",
+  "key": "maintenance.strategy-coverage",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
@@ -9,7 +9,7 @@
     "fa": "چه بخشی از تجهیزات استراتژی نگهداری تاییدشده یا فعال دارد، به تفکیک کلاس و بحرانیت، و تجهیزات بحرانی بدون استراتژی."
   },
   "payload": {
-    "screen": { "module": "core", "slug": "strategy-coverage" },
+    "screen": { "module": "maintenance", "slug": "strategy-coverage" },
     "shared": {
       "counts": {
         "totalEquipment": { "calc": "count" },

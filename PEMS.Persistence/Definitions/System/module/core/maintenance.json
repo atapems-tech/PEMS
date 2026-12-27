@@ -280,7 +280,7 @@
         "maintenance.type"
       ],
       "flows": ["maintenance.strategy-approval"],
-      "screens": ["core.maintenance-master-data", "core.strategy-coverage"]
+      "screens": ["maintenance.master-data", "maintenance.strategy-coverage"]
     },
     "access": {
       "master-data": {

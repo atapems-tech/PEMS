@@ -200,7 +200,7 @@
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
           { "name": "vendor-id", "label": null },
-          { "name": "match-status", "label": { "fa": "وضعیت تطبیق", "en": "Vendor match status" }, "maxLength": null },
+          { "name": "match-status", "label": { "fa": "وضعیت تطبیق", "en": "Vendor match status" } },
           "notes"
         ]
       },

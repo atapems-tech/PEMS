@@ -425,7 +425,7 @@
         "production.work-center"
       ],
       "flows": ["production.batch", "production.order", "production.run"],
-      "screens": ["core.production-dashboard", "core.report-operations"]
+      "screens": ["production.dashboard", "production.report"]
     },
     "access": {
       "runs": {

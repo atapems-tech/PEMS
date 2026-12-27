@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.kpi",
+  "key": "work.kpi",
   "appKey": "core",
   "version": 1,
   "title": { "en": "KPI dashboard", "fa": "داشبورد KPI" },
   "description": { "en": "Cost, maintenance and reliability indicators (page definition)", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "kpi" },
+    "screen": { "module": "work", "slug": "kpi" },
     "shared": {
       "closed-orders": {
         "inRows": {

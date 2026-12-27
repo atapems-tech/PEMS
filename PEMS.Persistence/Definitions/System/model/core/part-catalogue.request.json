@@ -460,13 +460,6 @@
                 { "name": "urgent", "label": { "en": "Urgent only (true)", "fa": "فقط فوری (true)" }, "kind": "text" }
               ],
               "inputId": "pc-request-filters",
-              "bindings": {
-                "filterOptions": [
-                  { "field": "sectionId", "source": "/d/pc-report-sections-filter", "valueField": "id", "labelField": "code" },
-                  { "field": "requestType", "source": "/d/part-catalogue.request.request-type.options", "valueField": "value" },
-                  { "field": "status", "source": "/d/part-catalogue.request.status.options", "valueField": "value" }
-                ]
-              },
               "resetUrl": "/p/pc-requests"
             },
             {
@@ -1144,7 +1137,7 @@
         "fields": [
           { "use": "request" },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
-          { "field": "request-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "hidden": true, "optionsFrom": null },
+          { "field": "request-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "hidden": true },
           { "field": "urgent", "kind": "switch" },
           { "field": "section", "optionsFrom": "pc-form-sections-opts" },
           {

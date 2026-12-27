@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.pc-admin-diagnose",
+  "key": "part-catalogue.admin-diagnose",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Diagnose a responsibility", "fa": "تشخیص مسئولیت" },
@@ -9,7 +9,7 @@
     "fa": "تشخیص مدیریت کاتالوگ قطعه: Resolver برای یک مسئولیت، درخواست‌دهنده و گروه کالایی چه کسی را انتخاب می‌کند و چه کسانی را کنار می‌گذارد (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "pc-admin-diagnose" },
+    "screen": { "module": "part-catalogue", "slug": "admin-diagnose" },
     "pages": {
       "pc-admin-diagnose": {
         "parts": {

@@ -75,7 +75,7 @@
           "required": ["instrument"]
         },
         "fields": [
-          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true, "optionsFrom": null },
+          { "field": "instrument", "kind": "number", "label": { "en": "Instrument id", "fa": "شناسه ابزار" }, "required": true },
           { "field": "loop-number" },
           "description",
           { "field": "process-area" },

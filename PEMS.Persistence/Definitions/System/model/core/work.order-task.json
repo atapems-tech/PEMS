@@ -36,7 +36,7 @@
         "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
       },
       "fields": [
-        { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+        { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number" },
         { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
       ]
     },

@@ -83,7 +83,7 @@
         "organization.team",
         "organization.team-member"
       ],
-      "screens": ["core.organization-import", "core.organization-issues"]
+      "screens": ["organization.import", "organization.issues"]
     },
     "access": {
       "proofs-of-an-employee": {

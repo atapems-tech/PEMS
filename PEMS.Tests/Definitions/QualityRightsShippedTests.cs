@@ -32,7 +32,7 @@ public sealed class QualityRightsShippedTests
     private static readonly IServiceProvider Services = new ServiceCollection().AddSingleton<IDefinitionAccess>(Access).BuildServiceProvider();
 
     private static readonly string[] Models = ["itp", "itp-line", "ncr"];
-    private static readonly string[] Screens = ["core.qc"];
+    private static readonly string[] Screens = ["quality.qc"];
 
     private static RecordType Type(string slug)
     {

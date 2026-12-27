@@ -546,7 +546,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "team", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true, "optionsFrom": null },
+          { "field": "team", "label": { "en": "Team id", "fa": "شناسه تیم" }, "kind": "number", "required": true },
           "title",
           { "field": "sort-order", "required": true },
           { "field": "description", "span": 2 }
@@ -741,7 +741,6 @@
     "sources": {
       "organization-readiness-rows": {
         "title": { "en": "Organization readiness", "fa": "آمادگی ساختار سازمانی" },
-        "provider": "rows-pipeline",
         "roles": ["SystemAdmin"],
         "parameters": {
           "source": "organization-readiness-positions-rows",

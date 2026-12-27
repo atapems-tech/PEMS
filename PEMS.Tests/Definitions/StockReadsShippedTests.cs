@@ -6,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (ERP round 1): the reads of the material master and of the inventory home as sources of the models warehouse.material-item, warehouse.import-row and of the screen
-/// core.inventory (they were MaterialItemReads, MaterialItemPages, InventorySummary and four named queries), and the where entry "$when" the low-stock and critical filters use.
+/// warehouse.inventory (they were MaterialItemReads, MaterialItemPages, InventorySummary and four named queries), and the where entry "$when" the low-stock and critical filters use.
 /// Spec tests of the shapes; the reads against a database are not covered here.
 /// </summary>
 public sealed class StockReadsShippedTests
@@ -110,7 +110,7 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_named_queries_of_the_material_pages_are_gone()
     {
-        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "core.inventory"));
+        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "warehouse.inventory"));
         Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("model", "warehouse.material-item"));
     }
 

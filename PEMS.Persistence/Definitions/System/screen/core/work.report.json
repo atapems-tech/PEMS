@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.report-cmms",
+  "key": "work.report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "CMMS / work order report", "fa": "گزارش CMMS و دستورکار" },
   "description": { "en": "Work orders by month, type, priority and equipment (page definition)", "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-cmms" },
+    "screen": { "module": "work", "slug": "report" },
     "shared": { "in-period": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } } },
     "pages": {
       "report-cmms": {

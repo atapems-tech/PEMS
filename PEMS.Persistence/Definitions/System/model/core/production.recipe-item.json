@@ -133,7 +133,7 @@
           ]
         },
         "fields": [
-          { "field": "production-recipe", "kind": "number", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" }, "optionsFrom": null },
+          { "field": "production-recipe", "kind": "number", "label": { "en": "Recipe ID", "fa": "شناسه فرمول" } },
           { "field": "sequence-no", "name": "sequence", "min": null },
           { "field": "material-code", "name": "componentCode" },
           { "field": "material-name", "name": "componentName" },

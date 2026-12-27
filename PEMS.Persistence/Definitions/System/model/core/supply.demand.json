@@ -446,7 +446,7 @@
         "fields": [
           { "use": "demand" },
           { "name": "mrNumber", "label": { "en": "MR number (blank = automatic)", "fa": "شماره MR (خالی = خودکار)" }, "maxLength": 50 },
-          { "field": "project", "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
+          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-projects" },
           { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "pre-procurement-disciplines" },
           { "name": "requiredDate", "kind": "date", "label": { "en": "Required date", "fa": "تاریخ نیاز" } },
           "description"

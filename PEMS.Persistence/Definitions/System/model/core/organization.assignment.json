@@ -285,7 +285,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "optionsFrom": null },
+          { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number" },
           { "use": "organization.team-id" },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }

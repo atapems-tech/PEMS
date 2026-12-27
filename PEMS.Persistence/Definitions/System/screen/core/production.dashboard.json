@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.production-dashboard",
+  "key": "production.dashboard",
   "appKey": "core",
   "version": 2,
   "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
@@ -9,7 +9,7 @@
     "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "production-dashboard" },
+    "screen": { "module": "production", "slug": "dashboard" },
     "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
     "pages": {
       "production-dashboard": {

@@ -165,7 +165,7 @@
           ]
         },
         "fields": [
-          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "optionsFrom": null },
+          { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number" },
           "activity",
           {
             "name": "qcDisciplineId",

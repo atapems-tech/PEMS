@@ -29034,7 +29034,10 @@
       "work-request-workflow-action"
     ],
     "menu": [
+      "work.cmms-operations-screen-menu",
+      "work.cmms-readiness-screen-menu",
       "work.job-plan-model-menu",
+      "work.kpi-screen-menu",
       "work.pm-plan-model-menu",
       "work.settings-model-menu",
       "work.shift-handover-model-menu",

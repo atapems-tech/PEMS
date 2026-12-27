@@ -19550,6 +19550,7 @@
       "production-work-center-create"
     ],
     "menu": [
+      "production.dashboard-screen-menu",
       "production.order-model-menu",
       "production.settings-model-menu"
     ],

@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.report-procurement",
+  "key": "supply.report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Procurement report", "fa": "گزارش تدارکات" },
   "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-procurement" },
+    "screen": { "module": "supply", "slug": "report" },
     "shared": { "in-period": { "package": { "use": "supply.package-in-period" } } },
     "pages": {
       "report-procurement": {

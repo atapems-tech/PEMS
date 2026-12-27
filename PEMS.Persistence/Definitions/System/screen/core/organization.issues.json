@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.organization-issues",
+  "key": "organization.issues",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Organization issues", "fa": "مشکلات ساختار سازمانی" },
   "description": { "en": "Organization issues (page definition)", "fa": "مشکلات ساختار سازمانی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "organization-issues" },
+    "screen": { "module": "organization", "slug": "issues" },
     "pages": {
       "organization-issues": {
         "parts": {

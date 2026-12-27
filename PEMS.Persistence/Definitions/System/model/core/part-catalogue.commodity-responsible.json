@@ -147,8 +147,8 @@
         "columns": 1,
         "fields": [
           { "field": "responsibility-key" },
-          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null },
-          { "field": "position", "kind": "number", "label": { "en": "Position id", "fa": "شناسه‌ی پست" }, "optionsFrom": null },
+          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" } },
+          { "field": "position", "kind": "number", "label": { "en": "Position id", "fa": "شناسه‌ی پست" } },
           { "name": "responsibleEmployeeId", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه‌ی کارمند" } },
           "priority"
         ]

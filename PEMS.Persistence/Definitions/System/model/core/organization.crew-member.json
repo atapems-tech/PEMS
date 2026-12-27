@@ -175,7 +175,7 @@
           }
         },
         "fields": [
-          { "field": "crew", "kind": "number", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" }, "optionsFrom": null },
+          { "field": "crew", "kind": "number", "label": { "en": "Crew id", "fa": "شناسه‌ی گروه" } },
           { "field": "employee", "name": "employeeIdToAdd", "optionsFrom": "crew-employees", "searched": true },
           { "field": "role", "optionsFrom": "crew-roles" }
         ]

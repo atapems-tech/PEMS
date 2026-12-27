@@ -146,7 +146,7 @@
         "warehouse.warehouse"
       ],
       "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
-      "screens": ["core.inventory", "core.inventory-master-data"]
+      "screens": ["warehouse.inventory", "warehouse.master-data"]
     },
     "access": {
       "master-data": {

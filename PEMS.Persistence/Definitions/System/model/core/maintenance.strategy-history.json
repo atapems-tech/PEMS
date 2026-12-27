@@ -65,13 +65,9 @@
         "set": { "override-status": "'Approved'", "override-approved-by": "values.employee", "override-approved-at": "now()" },
         "values": { "employee": "context:employeeId" }
       },
-      "assignment": { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true, "optionsFrom": null },
+      "assignment": { "field": "assignment", "label": { "en": "Assignment id", "fa": "شناسه تخصیص" }, "kind": "number", "required": true },
       "comment": { "field": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "text", "span": null, "maxLength": null },
-      "fields-of-decision": [
-        { "use": "assignment" },
-        { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
-        { "use": "comment" }
-      ]
+      "fields-of-decision": [{ "use": "assignment" }, { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" }, { "use": "comment" }]
     },
     "storage": {
       "adopt": {
@@ -260,7 +256,7 @@
         },
         "fields": [
           { "use": "assignment" },
-          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number", "optionsFrom": null },
+          { "field": "strategy", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "kind": "number" },
           { "name": "overrideIntervalDays", "kind": "number", "label": { "en": "Interval (days)", "fa": "فاصله (روز)" }, "min": 1 },
           { "name": "overrideTaskNote", "kind": "textarea", "label": { "en": "Task note", "fa": "یادداشت وظیفه" }, "maxLength": 1000, "span": 2 },
           {

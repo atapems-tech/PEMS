@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.maintenance-master-data",
+  "key": "maintenance.master-data",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه‌ی نگهداری" },
@@ -9,7 +9,7 @@
     "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "maintenance-master-data" },
+    "screen": { "module": "maintenance", "slug": "master-data" },
     "menu": { "in": "sec.cmms", "order": 120, "key": "cmms.masterdata", "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه نگهداری" }, "icon": "bi-collection" },
     "pages": {
       "maintenance-master-data": {

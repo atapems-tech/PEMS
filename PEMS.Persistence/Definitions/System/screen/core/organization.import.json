@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.organization-import",
+  "key": "organization.import",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Organization Import", "fa": "ایمپورت ساختار سازمانی" },
   "description": { "en": "Organization import start page (page definition)", "fa": "صفحه‌ی شروع ایمپورت ساختار سازمانی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "organization-import" },
+    "screen": { "module": "organization", "slug": "import" },
     "pages": {
       "organization-import": {
         "version": 2,

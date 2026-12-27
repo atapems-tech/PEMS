@@ -164,7 +164,7 @@
           ]
         },
         "fields": [
-          { "field": "request", "name": "id", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "request", "name": "id", "kind": "number", "hidden": true },
           {
             "name": "file",
             "kind": "file",

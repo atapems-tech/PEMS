@@ -75,7 +75,7 @@
         "work.work-request-status"
       ],
       "flows": ["work.work-order", "work.work-order-review", "work.work-request"],
-      "screens": ["core.cmms-operations", "core.cmms-readiness", "core.kpi", "core.report-cmms"]
+      "screens": ["work.cmms-operations", "work.cmms-readiness", "work.kpi", "work.report"]
     },
     "access": {
       "job-plan-parts": {

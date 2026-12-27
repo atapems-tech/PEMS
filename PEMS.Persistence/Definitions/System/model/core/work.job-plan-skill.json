@@ -77,7 +77,7 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" }, "optionsFrom": null },
+          { "field": "job-plan", "kind": "number", "label": { "en": "Job plan id", "fa": "شناسه‌ی طرح کار" } },
           { "field": "skill", "optionsFrom": "job-plan-skills" },
           { "name": "minimumProficiencyLevel", "label": { "en": "Minimum proficiency", "fa": "حداقل تسلط" }, "maxLength": 50 },
           { "field": "planned-hours" }

@@ -62,10 +62,7 @@
           "map": ["sectionId", "commodityGroupId"]
         },
         "columns": 1,
-        "fields": [
-          { "field": "section", "kind": "number", "optionsFrom": null },
-          { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" }, "optionsFrom": null }
-        ]
+        "fields": [{ "field": "section", "kind": "number" }, { "field": "commodity-group", "kind": "number", "label": { "en": "Commodity group id", "fa": "شناسه‌ی گروه کالا" } }]
       },
       "pc-admin-remove-section-group": {
         "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },

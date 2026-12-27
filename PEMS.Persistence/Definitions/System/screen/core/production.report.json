@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.report-operations",
+  "key": "production.report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Operations report", "fa": "گزارش عملیات" },
   "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "report-operations" },
+    "screen": { "module": "production", "slug": "report" },
     "shared": {
       "totals": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "{value}" }, "numbers": { "value": 1 } } },
       "runs": {

@@ -114,7 +114,7 @@
         "supply.pre-procurement",
         "supply.purchase-order-approval"
       ],
-      "screens": ["core.report-procurement"]
+      "screens": ["supply.report"]
     },
     "access": {
       "suppliers": {

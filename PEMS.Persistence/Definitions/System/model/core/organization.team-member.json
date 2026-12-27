@@ -134,7 +134,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "optionsFrom": null },
+          { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" } },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "role", "optionsFrom": "team-maintenance-roles" }
         ]

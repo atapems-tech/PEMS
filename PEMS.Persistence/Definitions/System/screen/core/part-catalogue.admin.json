@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.pc-admin",
+  "key": "part-catalogue.admin",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Part Catalogue Administration", "fa": "مدیریت کاتالوگ قطعه" },
@@ -9,7 +9,7 @@
     "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "pc-admin" },
+    "screen": { "module": "part-catalogue", "slug": "admin" },
     "shared": {
       "reference-file": { "handler": "record.import", "parameters": { "maxFileMb": 15, "maxRows": 100000 }, "values": {} },
       "by-code": {

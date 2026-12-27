@@ -12311,6 +12311,7 @@
       "maintenance-plan-record-meter"
     ],
     "menu": [
+      "maintenance.master-data-screen-menu",
       "maintenance.settings-model-menu",
       "maintenance.strategy-model-menu"
     ],

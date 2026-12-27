@@ -1,12 +1,12 @@
 {
   "kind": "screen",
-  "key": "core.inventory",
+  "key": "warehouse.inventory",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Inventory Dashboard", "fa": "داشبورد موجودی" },
   "description": { "en": "Stock totals, low stock and the latest transactions (page definition)", "fa": "جمع‌های موجودی، کم‌موجودی‌ها و آخرین تراکنش‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "inventory" },
+    "screen": { "module": "warehouse", "slug": "inventory" },
     "menu": { "in": "proc.sub.warehouse", "order": 10, "key": "proc.wh.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },
     "pages": {
       "inventory": {

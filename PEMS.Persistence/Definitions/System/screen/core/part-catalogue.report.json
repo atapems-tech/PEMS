@@ -1,6 +1,6 @@
 {
   "kind": "screen",
-  "key": "core.pc-report",
+  "key": "part-catalogue.report",
   "appKey": "core",
   "version": 1,
   "title": { "en": "Part Catalogue Reports", "fa": "گزارش‌های کاتالوگ قطعه" },
@@ -9,7 +9,7 @@
     "fa": "خط لوله، افراد، فعالیت و تجهیزات درخواست‌های کاتالوگ قطعه، با فایل اکسل (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "pc-report" },
+    "screen": { "module": "part-catalogue", "slug": "report" },
     "shared": {
       "join-period": {
         "join": {

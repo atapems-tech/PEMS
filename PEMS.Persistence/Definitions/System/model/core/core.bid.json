@@ -158,7 +158,7 @@
         "warnOnLeave": true,
         "columns": 1,
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "use": "bid" },
           {
             "name": "evaluationType",
@@ -177,7 +177,7 @@
         "warnOnLeave": true,
         "columns": 1,
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "use": "bid" },
           { "field": "negotiated-value", "label": { "en": "New value", "fa": "مبلغ جدید" }, "required": true },
           { "name": "justification", "maxLength": 1000 }
@@ -252,7 +252,7 @@
           ]
         },
         "fields": [
-          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "optionsFrom": null },
+          { "field": "tender", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number" },
           { "field": "vendor", "optionsFrom": "tender-invited-vendor-options" },
           { "field": "original-value", "label": { "en": "Value", "fa": "مبلغ" }, "required": true },
           "currency",
