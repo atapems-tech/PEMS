@@ -81,8 +81,8 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
             // no silent failure: an unknown type is named, not answered as "nothing found"
             var known = string.Join(", ", types.Select(t => t.Type).Concat(providers.Select(p => p.EntityType)));
             throw new InvalidOperationException(
-                T($"نوع «{entityType}» در جستجو تعریف نشده است. نوع‌های موجود: {known}",
-                    $"The type \"{entityType}\" is not searchable. The types are: {known}"));
+                T($"نوع «{entityType}» در جستجو تعریف نشده است. ", $"The type \"{entityType}\" is not searchable. ")
+                    + T($"نوع‌های موجود: {known}", $"The types are: {known}"));
         }
         response.HasMore = page * pageSize < response.TotalCount;
         return response;

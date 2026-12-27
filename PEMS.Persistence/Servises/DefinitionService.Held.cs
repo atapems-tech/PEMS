@@ -120,9 +120,11 @@ public sealed partial class DefinitionService
     private static string? Content(HeldDefinition held, DefinitionVersion version) => Located(held, version) is { } own ? Canonical(own.PayloadJson) : null;
 
     private static DefinitionFieldError HolderHasDraft(Definition container)
-        => Err("", "draft-exists", "Def_Err_DraftExists",
-            $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.",
-            $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.");
+    {
+        var message = $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.";
+        var messageFa = $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.";
+        return Err("", "draft-exists", "Def_Err_DraftExists", message, messageFa);
+    }
 
     // ------------------------------------------------------------------ one owner per definition
 

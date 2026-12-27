@@ -126,8 +126,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
-            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).",
-                "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
+            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) "
+                + "nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 
