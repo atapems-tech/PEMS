@@ -103,7 +103,7 @@ public sealed class DataViewTests
             Assert.Contains($"data-pems-template=\"{name}\"", razor);
         }
         foreach (var feature in new[] { "range:", "persian", "weekStart", "draggable", "altKey", "showGantt", "showTree", "aria-expanded", "setProperty('--from'", "MAX_DAYS", "wireBar", "pointerdown", "postJson", "start: start" }) Assert.Contains(feature, js);
-        var css = Read("PEMS.UI", "wwwroot", "pems-views.css");
+        var css = Read("PEMS.UI", "wwwroot", "pems-views.css") + Read("PEMS.UI", "wwwroot", "pems-workbench.css");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);
         var layout = Read("PEMS.Web", "Views", "Shared", "_Layout.cshtml");

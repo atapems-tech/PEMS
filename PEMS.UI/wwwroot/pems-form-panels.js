@@ -80,7 +80,9 @@
                 var items = data && Array.isArray(data.items) ? data.items : [];
                 var nodes = items.map(function (item) {
                     var label = text(valueOf(item, labelName));
-                    var href = hrefTemplate ? hrefTemplate.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) { return encodeURIComponent(text(valueOf(item, name))); }) : '';
+                    var href = (hrefTemplate || '').replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) {
+                        return encodeURIComponent(text(valueOf(item, name)));
+                    });
                     var sub = subName ? text(valueOf(item, subName)) : '';
                     var row = tpl('panel-row', { label: label, sub: sub || null });
                     if (isLocal(href)) {
@@ -123,7 +125,11 @@
         init();
         // a form opened later (the shared form dialog) fills its panes too (SCRUM-996)
         new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n); }); });
+            mutations.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                    if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n);
+                });
+            });
         }).observe(document.body, { childList: true, subtree: true });
     }
 

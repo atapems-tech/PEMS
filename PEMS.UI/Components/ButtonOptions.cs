@@ -12,11 +12,13 @@ public enum Size
     [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Lg)] Large
 }
 
-/// <summary>Inputs of <see cref="PemsButton"/>. Immutable named properties (object initializer); callers use <c>with</c> to vary it. The label is an input, never a default in the component.</summary>
+/// <summary>Inputs of <see cref="PemsButton"/>. Immutable named properties (object initializer); callers use <c>with</c> to vary it. The label is an
+/// input, never a default in the component.</summary>
 public sealed record ButtonOptions
 {
     public required TranslatableText Label { get; init; }
-    /// <summary>The colour family; null writes no colour class, for the few buttons whose class the page owns (btn-pems, btn-link) and passes in <see cref="Css"/>.</summary>
+    /// <summary>The colour family; null writes no colour class, for the few buttons whose class the page owns (btn-pems, btn-link) and passes in <see
+    /// cref="Css"/>.</summary>
     public Tone? Tone { get; init; } = UI.Components.Tone.Primary;
     public Size Size { get; init; } = Size.Medium;
     public bool Disabled { get; init; }

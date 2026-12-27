@@ -164,7 +164,10 @@
         buttons.forEach(function (button) {
             button.addEventListener('click', function () {
                 c.mode = button.getAttribute('data-filter');
-                buttons.forEach(function (each) { each.classList.toggle('active', each === button); each.setAttribute('aria-pressed', String(each === button)); });
+                buttons.forEach(function (each) {
+                    each.classList.toggle('active', each === button);
+                    each.setAttribute('aria-pressed', String(each === button));
+                });
                 redraw(c);
             });
         });

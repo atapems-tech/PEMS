@@ -300,7 +300,8 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
     box-shadow: 0 6px 16px rgba(201, 143, 42, .22);
 }
 
-[data-theme="turquoise"] .btn-pems-solid:hover, [data-theme="turquoise"] .btn-pems-solid:focus, [data-theme="turquoise"] .btn-pems:hover, [data-theme="turquoise"] .admin-page-shell .btn-pems-solid:hover {
+[data-theme="turquoise"] .btn-pems-solid:hover, [data-theme="turquoise"] .btn-pems-solid:focus, [data-theme="turquoise"] .btn-pems:hover,
+[data-theme="turquoise"] .admin-page-shell .btn-pems-solid:hover {
     background: linear-gradient(135deg, #ffe08b, var(--pems-gold));
     color: var(--pems-on-gold);
     opacity: 1;
@@ -336,14 +337,20 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 }
 
 /* --- Badges: نام‌های رنگ هم‌خانواده‌ی پالت؛ آیکون همراه متن را pems-ui.js می‌گذارد (وضعیت هیچ‌وقت فقط رنگ نیست) --- */
-[data-theme="turquoise"] .pems-content .badge.bg-success, [data-theme="turquoise"] .pems-content .badge.text-bg-success { background: #123f2e !important; color: #bdf2d3 !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-danger,  [data-theme="turquoise"] .pems-content .badge.text-bg-danger  { background: #5a211d !important; color: #ffd6d1 !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-warning, [data-theme="turquoise"] .pems-content .badge.text-bg-warning { background: #4d3a12 !important; color: #ffe0a6 !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-primary, [data-theme="turquoise"] .pems-content .badge.text-bg-primary { background: #0a4a4a !important; color: #c3f5ee !important; }
-[data-theme="turquoise"] .pems-content .badge.bg-info,    [data-theme="turquoise"] .pems-content .badge.text-bg-info    { background: #1b3566 !important; color: #d3e3ff !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-success, [data-theme="turquoise"] .pems-content .badge.text-bg-success {
+    background: #123f2e !important; color: #bdf2d3 !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-danger,  [data-theme="turquoise"] .pems-content .badge.text-bg-danger  {
+    background: #5a211d !important; color: #ffd6d1 !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-warning, [data-theme="turquoise"] .pems-content .badge.text-bg-warning {
+    background: #4d3a12 !important; color: #ffe0a6 !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-primary, [data-theme="turquoise"] .pems-content .badge.text-bg-primary {
+    background: #0a4a4a !important; color: #c3f5ee !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-info,    [data-theme="turquoise"] .pems-content .badge.text-bg-info    {
+    background: #1b3566 !important; color: #d3e3ff !important; }
 [data-theme="turquoise"] .pems-content .badge.bg-secondary, [data-theme="turquoise"] .pems-content .badge.text-bg-secondary,
 [data-theme="turquoise"] .pems-content .badge.bg-light,   [data-theme="turquoise"] .pems-content .badge.text-bg-light,
-[data-theme="turquoise"] .pems-content .badge.bg-dark,    [data-theme="turquoise"] .pems-content .badge.text-bg-dark { background: #1b3441 !important; color: #dcebea !important; }
+[data-theme="turquoise"] .pems-content .badge.bg-dark,    [data-theme="turquoise"] .pems-content .badge.text-bg-dark { background: #1b3441 !important;
+    color: #dcebea !important; }
 
 /* --- Tabs / list-group / pagination / progress: حالت «فعال» با فیروزه‌ای عمیق و متن سفید (۶.۴:۱)، نه آبی Bootstrap --- */
 [data-theme="turquoise"] .nav-tabs { border-bottom-color: var(--pems-surface-border); }
@@ -357,11 +364,14 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 }
 [data-theme="turquoise"] .nav-tabs .nav-link.disabled { color: var(--pems-text-faint); }
 
-[data-theme="turquoise"] .list-group { --bs-list-group-bg: transparent; --bs-list-group-border-color: var(--pems-surface-border); --bs-list-group-color: var(--pems-text);
-    --bs-list-group-active-bg: var(--pems-turquoise-deep); --bs-list-group-active-border-color: var(--pems-turquoise-bright); --bs-list-group-active-color: #fff;
+[data-theme="turquoise"] .list-group { --bs-list-group-bg: transparent; --bs-list-group-border-color: var(--pems-surface-border);
+    --bs-list-group-color: var(--pems-text);
+    --bs-list-group-active-bg: var(--pems-turquoise-deep); --bs-list-group-active-border-color: var(--pems-turquoise-bright);
+    --bs-list-group-active-color: #fff;
     --bs-list-group-action-hover-bg: rgba(27, 197, 179, .08); --bs-list-group-action-hover-color: #fff; }
 
-[data-theme="turquoise"] .pagination { --bs-pagination-bg: var(--pems-elev-1); --bs-pagination-border-color: var(--pems-surface-border); --bs-pagination-color: var(--pems-turquoise-bright);
+[data-theme="turquoise"] .pagination { --bs-pagination-bg: var(--pems-elev-1); --bs-pagination-border-color: var(--pems-surface-border);
+    --bs-pagination-color: var(--pems-turquoise-bright);
     --bs-pagination-hover-bg: rgba(27, 197, 179, .12); --bs-pagination-hover-color: #fff; --bs-pagination-active-bg: var(--pems-turquoise-deep);
     --bs-pagination-active-border-color: var(--pems-turquoise-bright); --bs-pagination-active-color: #fff; --bs-pagination-disabled-bg: var(--pems-elev-1);
     --bs-pagination-disabled-color: var(--pems-text-faint); }

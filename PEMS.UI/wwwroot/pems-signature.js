@@ -1,5 +1,6 @@
-/* SCRUM-729: the drawn signature (component "signature-pad"). Draws on the canvas with the mouse or a finger, and posts the PNG as a data URL to the action named by data-action, as JSON, with the
-   antiforgery token of the page. No markup is built here: the component wrote the canvas, the buttons and the status line. */
+/* The drawn signature (component "signature-pad"). Draws on the canvas with the mouse or a finger, and posts the PNG as a data URL to the
+   action named by data-action, as JSON, with the antiforgery token of the page. No markup is built here: the component wrote the canvas, the buttons
+   and the status line. */
 (function () {
     'use strict';
 
@@ -34,11 +35,18 @@
             lastX = p.x; lastY = p.y; drawn = true; e.preventDefault();
         }
         function end() { drawing = false; }
-        function say(text, bad) { if (status) { status.textContent = text; status.classList.toggle('text-danger', !!bad); status.classList.toggle('text-success', !bad); } }
+        function say(text, bad) {
+            if (!status) return;
+            status.textContent = text;
+            status.classList.toggle('text-danger', !!bad);
+            status.classList.toggle('text-success', !bad);
+        }
 
         blank();
         canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
-        canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', end);
 
         host.querySelector('[data-pems-signature-clear]').addEventListener('click', function () { blank(); say('', false); });
         host.querySelector('[data-pems-signature-save]').addEventListener('click', function () {

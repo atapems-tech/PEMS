@@ -7,7 +7,8 @@
 // Without saveUrl the pins are read only. x and y are percent from the left and the top of the page, so a pin keeps its place in RTL and LTR (the layer mirrors
 // the value, the page does not). Keyboard: the annotate toggle turns the layer into a focusable area, arrow keys move the crosshair, Enter puts a pin and
 // opens its note; pins are buttons. All markup is a registered script template (fp-*).
-// The pure helpers (clamp, mirror, pageSrc) are exported for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never runs there.
+// The pure helpers (clamp, mirror, pageSrc) are exported for the Node test tools/js-tests/pems-annotate.test.js; the page part needs window and never
+// runs there.
 (function () {
     'use strict';
 

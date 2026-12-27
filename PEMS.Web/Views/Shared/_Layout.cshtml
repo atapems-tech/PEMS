@@ -9,6 +9,7 @@
 @inject ICurrentUserService CurrentUser
 @inject PEMS.Web.Navigation.DynamicSidebarBuilder SidebarBuilder
 @inject PEMS.Application.Definitions.IDefinitionStore DefinitionStore
+@using ModuleSettings = PEMS.Application.Definitions.ModuleSettings
 @{
     var isRtl = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
     string LocalizedPageTitle(string? s) { if (string.IsNullOrWhiteSpace(s)) return s ?? ""; var l = Localizer[s]; return l.ResourceNotFound ? s : l.Value; }
@@ -19,14 +20,16 @@
     var framed = string.Equals(Context.Request.Headers["Sec-Fetch-Dest"], "iframe", StringComparison.OrdinalIgnoreCase);
     if (!Context.Response.HasStarted) Context.Response.Headers.Append("Vary", "Sec-Fetch-Dest");
     // SCRUM-1250 (wave 2f): the context drawer and the topbar links come from the settings of the modules (ModuleSettings), not from the layout
-    var contextSettings = framed ? null : await PEMS.Application.Definitions.ModuleSettings.ObjectAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.Context);
+    var contextSettings = framed ? null : await ModuleSettings.ObjectAsync(DefinitionStore, ModuleSettings.Context);
     var contextUrl = (string?)contextSettings?["contextUrl"];
     var contextArticleUrl = (string?)contextSettings?["articleUrl"];
     var contextIndexUrl = (string?)contextSettings?["indexUrl"];
     var contextIcon = (string?)contextSettings?["icon"];
     var contextButtonIcon = (string?)contextSettings?["buttonIcon"];
-    var contextTexts = new PEMS.UI.Components.ContextTexts((contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
-        .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(("fa", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "fa")), ("en", PEMS.Application.Definitions.ModuleSettings.Text(t.Value, "en")))));
+    var contextTexts = new PEMS.UI.Components.ContextTexts(
+        (contextSettings?["texts"] as System.Text.Json.Nodes.JsonObject ?? new System.Text.Json.Nodes.JsonObject())
+        .ToDictionary(t => t.Key, t => PEMS.UI.Abstractions.TranslatableText.Of(
+            ("fa", ModuleSettings.Text(t.Value, "fa")), ("en", ModuleSettings.Text(t.Value, "en")))));
 
     // طبق PEMS-UI-01 (UI01-007): بج اعلان قبلاً فقط با رویدادهای زنده‌ی SignalR افزایش می‌یافت،
     // هرگز با تعداد واقعی خوانده‌نشده در بارگذاری اولیه‌ی صفحه مقداردهی نمی‌شد.
@@ -35,7 +38,8 @@
         : 0;
 }
 <!DOCTYPE html>
-<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme" data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
+<html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
+      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -97,9 +101,19 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body data-user-id="@User.FindFirst(ClaimTypes.NameIdentifier)?.Value"
-      data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]" data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]" data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]" data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]" data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]" data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]" data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]" data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
-      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]" data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]" data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
-      data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]" data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
+      data-pems-date-invalid="@Localizer["Date_Invalid"]" data-pems-error-generic="@Localizer["Err_Generic"]"
+      data-pems-error-offline="@Localizer["Err_Offline"]" data-pems-error-timeout="@Localizer["Err_Timeout"]"
+      data-pems-error-signin="@Localizer["Err_SignIn"]" data-pems-error-forbidden="@Localizer["Err_Forbidden"]"
+      data-pems-error-notfound="@Localizer["Err_NotFound"]" data-pems-error-conflict="@Localizer["Err_Conflict"]"
+      data-pems-error-invalid="@Localizer["Err_Invalid"]" data-pems-error-toomany="@Localizer["Err_TooMany"]"
+      data-pems-error-unavailable="@Localizer["Err_Unavailable"]" data-pems-error-server="@Localizer["Err_Server"]"
+      data-pems-error-reference="@Localizer["Err_Reference"]" data-pems-error-copy="@Localizer["Err_Copy"]"
+      data-pems-error-copied="@Localizer["Err_Copied"]" data-pems-error-close="@Localizer["Err_Close"]"
+      data-pems-confirm-title="@Localizer["Confirm_Title"]" data-pems-confirm-ok="@Localizer["Confirm_Ok"]"
+      data-pems-confirm-cancel="@Localizer["Confirm_Cancel"]" data-pems-confirm-discard="@Localizer["Confirm_DiscardChanges"]"
+      data-pems-dialog-forms="@(await PEMS.Web.Definitions.FormOpenTargets.DialogFormsAsync(DefinitionStore))"
+      data-pems-select-no-results="@Localizer["Sel_NoResults"]" data-pems-select-loading="@Localizer["Sel_Loading"]"
+      data-pems-select-placeholder="@Localizer["Sel_Placeholder"]" data-pems-skeleton-label="@Localizer["Loading"]"
       data-pems-rte-texts="@PEMS.Web.Helpers.RichTextEditorTexts.Json(Localizer)" data-pems-rte-lib="@Url.Content("~/lib/quill/")">
     <pems-link class="pems-skip-link" href="#pemsMainContent">@Localizer["Shell_SkipToContent"]</pems-link>
     @if (!framed)
@@ -117,10 +131,13 @@
 
             <div class="pems-search d-none d-md-block">
                 <pems-form role="search" action="/p/global-search" method="get"><pems-flex>
-                    <pems-input type="search" name="q" placeholder="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]" aria-keyshortcuts="Control+K" data-pems-command-palette-trigger />
+                    <pems-input type="search" name="q" placeholder="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]"
+                          aria-keyshortcuts="Control+K" data-pems-command-palette-trigger />
                 </pems-flex></pems-form>
             </div>
-            <pems-button tone="none" css="btn-link text-secondary d-md-none px-2" type="button" data-pems-command-palette-open title="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]" aria-keyshortcuts="Control+K">
+            <pems-button tone="none" css="btn-link text-secondary d-md-none px-2" type="button"
+                  data-pems-command-palette-open title="@Localizer["Palette_OpenHint"]" aria-label="@Localizer["Palette_OpenHint"]"
+                  aria-keyshortcuts="Control+K">
                 <pems-icon name="bi-search" aria-hidden="true" />
             </pems-button>
 
@@ -152,32 +169,38 @@
                     </pems-link>
                     <pems-dropdown-menu end="true">
                         <pems-bullet>
-                            <pems-link class="dropdown-item @(!isRtl ? "active" : "") culture-switch" href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "en", returnUrl = currentUrl })">English</pems-link>
+                            <pems-link class="dropdown-item @(!isRtl ? "active" : "") culture-switch"
+                                  href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "en", returnUrl = currentUrl })">English</pems-link>
                         </pems-bullet>
                         <pems-bullet>
-                            <pems-link class="dropdown-item @(isRtl ? "active" : "") culture-switch" href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "fa", returnUrl = currentUrl })">فارسی</pems-link>
+                            <pems-link class="dropdown-item @(isRtl ? "active" : "") culture-switch"
+                                  href="@Url.Action("SetCulture", "Culture", new { area = "", culture = "fa", returnUrl = currentUrl })">فارسی</pems-link>
                         </pems-bullet>
                     </pems-dropdown-menu>
                 </div>
 
-                @* B12 (SCRUM-1172): the context button is the registered context-button component; it shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
+                @* the context button shows only when the page sets ViewData["ContextKey"] and a module has settings.context *@
                 @if (contextSettings is not null)
                 {
                     <pems-context-button context-key="@(ViewData["ContextKey"] as string)" icon="@contextButtonIcon" texts="@contextTexts" />
                 }
 
                 @* the topbar links the modules name in their settings (topbarLinks) *@
-                @foreach (var topbarLink in await PEMS.Application.Definitions.ModuleSettings.ListAsync(DefinitionStore, PEMS.Application.Definitions.ModuleSettings.TopbarLinks))
+                @foreach (var topbarLink in await ModuleSettings.ListAsync(DefinitionStore, ModuleSettings.TopbarLinks))
                 {
-                    <pems-link href="@((string?)topbarLink["url"])" class="text-secondary" title="@PEMS.Application.Definitions.ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
+                    <pems-link href="@((string?)topbarLink["url"])" class="text-secondary"
+                          title="@ModuleSettings.Text(topbarLink["title"], isRtl ? "fa" : "en")">
                         <pems-icon name="@((string?)topbarLink["icon"])" css="fs-5" />
                     </pems-link>
                 }
 
                 <div class="dropdown">
-                    <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell" title="@Localizer["Notifications"]" data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
+                    <pems-link href="#" class="text-secondary position-relative dropdown-toggle" data-bs-toggle="dropdown" id="notifBell"
+                          title="@Localizer["Notifications"]" data-pems-click="call" data-pems-fn="loadNotifDropdown" data-pems-arg="none">
                         <pems-icon name="bi-bell" css="fs-5" />
-                        <pems-badge tone="danger" css="rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")" id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
+                        <pems-badge tone="danger"
+                              css="rounded-pill position-absolute top-0 start-100 translate-middle @(unreadCount > 0 ? "" : "d-none")"
+                              id="notifBadge">@(unreadCount > 0 ? unreadCount.ToString() : "")</pems-badge>
                     </pems-link>
                     <pems-dropdown-menu class="pems-notif-menu" as="div" end="true" css="p-0" id="notifDropdownBody">
                         <div id="notifAf" class="d-none">@Html.AntiForgeryToken()</div>
@@ -187,7 +210,7 @@
 
                 <div class="dropdown pems-user-menu">
                     <pems-button plain="true" css="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="pems-user-avatar">@(string.IsNullOrEmpty(User.Identity?.Name) ? "?" : User.Identity!.Name!.Substring(0, 1).ToUpper())</span>
+                        <span class="pems-user-avatar">@(User.Identity?.Name is { Length: > 0 } name ? name[..1].ToUpper() : "?")</span>
                         <span class="d-none d-md-flex flex-column text-start">
                             <span class="fw-semibold">@(User.FindFirst("FullName")?.Value ?? User.Identity?.Name)</span>
                             <span class="text-muted pems-s-11a50812">@(User.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role)?.Value)</span>
@@ -195,16 +218,20 @@
                     </pems-button>
                     <pems-dropdown-menu end="true">
                         <pems-bullet><pems-heading level="6" class="dropdown-header">@User.Identity?.Name</pems-heading></pems-bullet>
-                        <pems-bullet><pems-link class="dropdown-item" href="/p/my-profile"><pems-icon name="bi-person-badge" /> @Localizer["Shell_MyProfile"]</pems-link></pems-bullet>
-                        <pems-bullet><pems-link class="dropdown-item" asp-controller="Account" asp-action="ManagePasskeys" asp-area=""><pems-icon name="bi-key" /> @Localizer["Shell_Passkeys"]</pems-link></pems-bullet>
+                        <pems-bullet><pems-link class="dropdown-item"
+                              href="/p/my-profile"><pems-icon name="bi-person-badge" /> @Localizer["Shell_MyProfile"]</pems-link></pems-bullet>
+                        <pems-bullet><pems-link class="dropdown-item" asp-controller="Account" asp-action="ManagePasskeys"
+                              asp-area=""><pems-icon name="bi-key" /> @Localizer["Shell_Passkeys"]</pems-link></pems-bullet>
                         @if (User.IsInRole(PEMS.Persistence.Identity.SystemRoles.SystemAdmin))
                         {
-                            <pems-bullet><pems-link class="dropdown-item" asp-controller="RecoveryCodes" asp-action="Index" asp-area=""><pems-icon name="bi-shield-lock" /> @Localizer["Recovery codes"]</pems-link></pems-bullet>
+                            <pems-bullet><pems-link class="dropdown-item" asp-controller="RecoveryCodes" asp-action="Index"
+                                  asp-area=""><pems-icon name="bi-shield-lock" /> @Localizer["Recovery codes"]</pems-link></pems-bullet>
                         }
                         <pems-bullet><pems-divider class="dropdown-divider" /></pems-bullet>
                         <pems-bullet>
                             <pems-form asp-controller="Account" asp-action="Logout" asp-area="" method="post">
-                                <pems-button plain="true" type="submit" css="dropdown-item"><pems-icon name="bi-box-arrow-right" /> @Localizer["Logout"]</pems-button>
+                                <pems-button plain="true" type="submit"
+                                      css="dropdown-item"><pems-icon name="bi-box-arrow-right" /> @Localizer["Logout"]</pems-button>
                             </pems-form>
                         </pems-bullet>
                     </pems-dropdown-menu>
@@ -216,7 +243,8 @@
     @* پنل راهنما باید بیرون از <header> باشد (Stacking Context هدر z-index:1030 است؛ در RTL پنل زیر نوار کناری می‌رفت) *@
     @if (contextSettings is not null)
     {
-        <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon" texts="@contextTexts" />
+        <pems-context-drawer context-url="@contextUrl" article-url="@contextArticleUrl" index-url="@contextIndexUrl" icon="@contextIcon"
+              texts="@contextTexts" />
         <script src="~/js/views/shared-context-drawer.js" asp-append-version="true"></script>
     }
 
@@ -234,7 +262,9 @@
                 ViewContext.RouteData.Values["action"]?.ToString() ?? "",
                 Context.Request.Path.Value);
             var sidebarItems = (await SidebarBuilder.BuildAsync(CurrentUser.Roles, sidebarRoute,
-                item => item.ExternalPath ?? (item.Controller == null ? null : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
+                item => item.ExternalPath ?? (item.Controller == null
+                    ? null
+                    : Url.Action(item.Action ?? "Index", item.Controller, new { area = item.Area ?? "" })),
                 key => Localizer[key])).Select(n => n.ToOptions()).ToList();
             <pems-sidebar items="@sidebarItems" />
         }
@@ -263,7 +293,8 @@
         {
             <pems-toast tone="danger" role="alert" data-bs-delay="7000" data-bs-autohide="true">
                 <pems-flex>
-                    <div class="toast-body pems-pre-line"><pems-icon name="bi-exclamation-triangle-fill" css="me-1" /> @Localizer[TempData["Error"]?.ToString() ?? ""]</div>
+                    <div class="toast-body pems-pre-line"><pems-icon name="bi-exclamation-triangle-fill"
+                        css="me-1" /> @Localizer[TempData["Error"]?.ToString() ?? ""]</div>
                     <pems-button plain="true" type="button" css="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></pems-button>
                 </pems-flex>
             </pems-toast>
@@ -341,9 +372,11 @@
     @if (!framed)
     {
         <script src="~/js/pems-sidebar-search.js" asp-append-version="true"
-                data-placeholder="@Localizer["Shell_SidebarSearch"]" data-results="@Localizer["Shell_SidebarSearchResults"]" data-empty="@Localizer["Shell_SidebarSearchEmpty"]"></script>
+                data-placeholder="@Localizer["Shell_SidebarSearch"]" data-results="@Localizer["Shell_SidebarSearchResults"]"
+                data-empty="@Localizer["Shell_SidebarSearchEmpty"]"></script>
         <script src="~/_content/PEMS.UI/pems-command-palette.js" asp-append-version="true"
-                data-search-url="@Url.Action("Palette", "SearchApi", new { area = "" })" data-actions-url="@Url.Action("PaletteActions", "SearchApi", new { area = "" })"
+                data-search-url="@Url.Action("Palette", "SearchApi", new { area = "" })"
+                data-actions-url="@Url.Action("PaletteActions", "SearchApi", new { area = "" })"
                 data-all-url="/p/global-search" data-title="@Localizer["Palette_Title"]"
                 data-placeholder="@Localizer["Palette_Placeholder"]" data-menus="@Localizer["Palette_Menus"]" data-actions="@Localizer["Palette_Actions"]"
                 data-empty="@Localizer["Palette_Empty"]" data-loading="@Localizer["Palette_Loading"]" data-error="@Localizer["Palette_Error"]"

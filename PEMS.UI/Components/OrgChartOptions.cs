@@ -9,8 +9,10 @@ namespace PEMS.UI.Components;
 public sealed record OrgChartTexts
 {
     private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public TranslatableText Empty { get; init; } = T("No maintenance organization has been configured yet.", "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده.");
-    public TranslatableText Error { get; init; } = T("Loading the organization chart failed. Try again.", "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید.");
+    public TranslatableText Empty { get; init; } = T(
+        "No maintenance organization has been configured yet.", "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده.");
+    public TranslatableText Error { get; init; } = T(
+        "Loading the organization chart failed. Try again.", "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید.");
     /// <summary>The node above the first ones.</summary>
     public TranslatableText Root { get; init; } = T("Organization", "سازمان");
     public TranslatableText Vacant { get; init; } = T("Vacant", "خالی (Vacant)");
@@ -109,9 +111,12 @@ public sealed record OrgChartConnection
 }
 
 /// <summary>
-/// A chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields that make the
-/// tree (a row whose parent is empty or unknown stands under the root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is named and empty,
-/// the vacant badge: a position nobody holds) and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site).
+/// A chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields
+/// that make the
+/// tree (a row whose parent is empty or unknown stands under the root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is
+/// named and empty,
+/// the vacant badge: a position nobody holds) and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path
+/// of this site).
 /// The filter and the staffing summary are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them; the legend belongs to the nested tree.
 /// </summary>
 public sealed record OrgChartRows
@@ -141,6 +146,7 @@ public sealed record OrgChartRowsSummary
     public required string Vacant { get; init; }
     /// <summary>The row field that is false on an inactive row, which is not counted; null counts every row.</summary>
     public string? Active { get; init; }
-    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every row.</summary>
+    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every
+    /// row.</summary>
     public IReadOnlyDictionary<string, string>? Where { get; init; }
 }

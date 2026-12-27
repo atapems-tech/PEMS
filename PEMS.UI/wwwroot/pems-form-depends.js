@@ -1,5 +1,7 @@
-// PEMS.UI dependent select (SCRUM-826): <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key" data-pems-depends-arg="argName"> is written by the form field component.
-// The select is rendered with the full list (what the server validates against). When the parent field has a value the choices are the rows of GET /d/{source}?f.{arg}={value} ({ items: [{ value, label }] });
+// PEMS.UI dependent select (SCRUM-826): <select data-pems-depends-on="parentField" data-pems-depends-source="data-source-key"
+// data-pems-depends-arg="argName"> is written by the form field component.
+// The select is rendered with the full list (what the server validates against). When the parent field has a value the choices are the rows of GET
+// /d/{source}?f.{arg}={value} ({ items: [{ value, label }] });
 // without a value the full list is back. The chosen value stays when it is still a choice. No markup is written here other than <option> elements.
 (function () {
     'use strict';
@@ -32,7 +34,8 @@
         var source = select.getAttribute('data-pems-depends-source');
         var arg = select.getAttribute('data-pems-depends-arg');
         if (!parent || !source || !arg) return;
-        var full = Array.prototype.filter.call(select.options, function (o) { return o.value !== ''; }).map(function (o) { return { value: o.value, label: o.textContent }; });
+        var full = Array.prototype.filter.call(select.options, function (o) { return o.value !== ''; })
+            .map(function (o) { return { value: o.value, label: o.textContent }; });
         var token = 0;
         function refresh(initial) {
             var chosen = select.value;

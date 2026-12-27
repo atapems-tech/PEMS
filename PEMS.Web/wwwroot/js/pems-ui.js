@@ -10,7 +10,10 @@
     'use strict';
     var isFa = (document.documentElement.lang || '').toLowerCase().indexOf('fa') === 0;
 
-    var TONE_ICON = { success: 'bi-check-circle', danger: 'bi-x-circle', warning: 'bi-exclamation-triangle', info: 'bi-info-circle', primary: 'bi-arrow-repeat', neutral: 'bi-dash-circle' };
+    var TONE_ICON = {
+        success: 'bi-check-circle', danger: 'bi-x-circle', warning: 'bi-exclamation-triangle',
+        info: 'bi-info-circle', primary: 'bi-arrow-repeat', neutral: 'bi-dash-circle'
+    };
 
     function toneOf(el) {
         var m = /(?:^|\s)(?:text-)?bg-(success|danger|warning|info|primary|secondary|light|dark)(?:-subtle)?(?:\s|$)/.exec(el.className)
@@ -41,13 +44,19 @@
     // icon meaning -> [English, Persian]
     var ICON_NAMES = {
         'pencil': ['Edit', 'ویرایش'], 'pencil-square': ['Edit', 'ویرایش'], 'trash': ['Delete', 'حذف'], 'trash3': ['Delete', 'حذف'], 'eye': ['View', 'مشاهده'],
-        'x': ['Close', 'بستن'], 'x-lg': ['Close', 'بستن'], 'x-circle': ['Remove', 'حذف'], 'plus': ['Add', 'افزودن'], 'plus-lg': ['Add', 'افزودن'], 'plus-circle': ['Add', 'افزودن'],
+        'x': ['Close', 'بستن'], 'x-lg': ['Close', 'بستن'], 'x-circle': ['Remove', 'حذف'], 'plus': ['Add', 'افزودن'], 'plus-lg': ['Add', 'افزودن'],
+        'plus-circle': ['Add', 'افزودن'],
         'download': ['Download', 'دانلود'], 'upload': ['Upload', 'آپلود'], 'arrow-repeat': ['Refresh', 'بازآوری'], 'arrow-clockwise': ['Refresh', 'بازآوری'],
-        'search': ['Search', 'جستجو'], 'funnel': ['Filter', 'فیلتر'], 'three-dots': ['More actions', 'عملیات بیشتر'], 'three-dots-vertical': ['More actions', 'عملیات بیشتر'],
-        'box-arrow-up-right': ['Open', 'باز کردن'], 'box-arrow-in-right': ['Open', 'باز کردن'], 'printer': ['Print', 'چاپ'], 'file-earmark-excel': ['Export to Excel', 'خروجی اکسل'],
-        'check': ['Confirm', 'تأیید'], 'check-lg': ['Confirm', 'تأیید'], 'check-circle': ['Confirm', 'تأیید'], 'slash-circle': ['Disable', 'غیرفعال‌سازی'], 'ban': ['Disable', 'غیرفعال‌سازی'],
-        'clock-history': ['History', 'تاریخچه'], 'link-45deg': ['Link', 'پیوند'], 'copy': ['Copy', 'کپی'], 'gear': ['Settings', 'تنظیمات'], 'arrow-left': ['Back', 'بازگشت'], 'arrow-right': ['Next', 'بعدی'],
-        'chevron-down': ['Expand', 'باز کردن'], 'chevron-up': ['Collapse', 'بستن'], 'send': ['Send', 'ارسال'], 'paperclip': ['Attachment', 'پیوست'], 'question-circle': ['Help', 'راهنما'], 'info-circle': ['Details', 'جزئیات']
+        'search': ['Search', 'جستجو'], 'funnel': ['Filter', 'فیلتر'], 'three-dots': ['More actions', 'عملیات بیشتر'],
+        'three-dots-vertical': ['More actions', 'عملیات بیشتر'],
+        'box-arrow-up-right': ['Open', 'باز کردن'], 'box-arrow-in-right': ['Open', 'باز کردن'], 'printer': ['Print', 'چاپ'],
+        'file-earmark-excel': ['Export to Excel', 'خروجی اکسل'],
+        'check': ['Confirm', 'تأیید'], 'check-lg': ['Confirm', 'تأیید'], 'check-circle': ['Confirm', 'تأیید'],
+        'slash-circle': ['Disable', 'غیرفعال‌سازی'], 'ban': ['Disable', 'غیرفعال‌سازی'],
+        'clock-history': ['History', 'تاریخچه'], 'link-45deg': ['Link', 'پیوند'], 'copy': ['Copy', 'کپی'], 'gear': ['Settings', 'تنظیمات'],
+        'arrow-left': ['Back', 'بازگشت'], 'arrow-right': ['Next', 'بعدی'],
+        'chevron-down': ['Expand', 'باز کردن'], 'chevron-up': ['Collapse', 'بستن'], 'send': ['Send', 'ارسال'], 'paperclip': ['Attachment', 'پیوست'],
+        'question-circle': ['Help', 'راهنما'], 'info-circle': ['Details', 'جزئیات']
     };
 
     function iconName(e) {
@@ -76,7 +85,8 @@
     }
 
     function nameFormControls(root) {
-        var sel = '.pems-content input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]), .pems-content select, .pems-content textarea';
+        var sel = '.pems-content input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=checkbox]):not([type=radio]), ' +
+            '.pems-content select, .pems-content textarea';
         var els = (root || document).querySelectorAll(sel);
         for (var i = 0; i < els.length; i++) {
             var e = els[i];
@@ -86,18 +96,21 @@
             var name = null;
             var box = e.closest('.col, [class*="col-"], .mb-2, .mb-3, .form-group, .input-group') || e.parentElement;
             var lab = box && box.querySelector('label.form-label, label, .form-label');
+            var before = e.previousElementSibling, near = before ? (before.textContent || '').trim() : '';
             if (lab && (lab.textContent || '').trim()) name = lab.textContent.trim();
-            else if (e.previousElementSibling && /^(LABEL|SPAN|DIV)$/.test(e.previousElementSibling.tagName) && (e.previousElementSibling.textContent || '').trim().length < 40) name = e.previousElementSibling.textContent.trim();
+            else if (before && /^(LABEL|SPAN|DIV)$/.test(before.tagName) && near.length < 40) name = near;
             else name = isFa ? 'فیلد' : humanize(e.getAttribute('name') || e.id);   // never leak an English field name into a Persian page
             if (name) e.setAttribute('aria-label', name);
         }
     }
 
+    var SCROLLERS = '.table-responsive, .pems-grid-scroll, .table-scroll-area, .overflow-auto, .overflow-x-auto, .modal, .offcanvas, .pems-scroll';
+
     function wrapTables(root) {
         var tbs = (root || document).querySelectorAll('.pems-content table');
         for (var i = 0; i < tbs.length; i++) {
             var t = tbs[i];
-            if (t.closest('.table-responsive, .pems-grid-scroll, .table-scroll-area, .overflow-auto, .overflow-x-auto, .modal, .offcanvas, .pems-scroll')) continue;
+            if (t.closest(SCROLLERS)) continue;
             if (t.dataset.pemsWrapped) continue;
             t.dataset.pemsWrapped = '1';
             var w = window.PemsTemplate.clone('auto-table-wrap');
@@ -165,7 +178,8 @@
             var targets = [];
             for (var i = 0; i < active.length; i++) { var t = tabTarget(active[i]); if (t && t.charAt(0) === '#') targets.push(t); }
             if (!targets.length) return;
-            try { sessionStorage.setItem(TAB_KEY, JSON.stringify({ path: location.pathname, tabs: targets, at: Date.now() })); } catch (x) { /* storage unavailable */ }
+            var state = JSON.stringify({ path: location.pathname, tabs: targets, at: Date.now() });
+            try { sessionStorage.setItem(TAB_KEY, state); } catch (x) { /* storage unavailable */ }
         }, true);
     }
     function restoreTabs() {
@@ -175,7 +189,8 @@
         var s; try { s = JSON.parse(raw); } catch (x) { return; }
         if (!s || s.path !== location.pathname || !s.tabs || Date.now() - s.at > 20000) return;
         for (var i = 0; i < s.tabs.length; i++) {
-            var btn = document.querySelector('[data-bs-toggle="tab"][data-bs-target="' + s.tabs[i] + '"], [data-bs-toggle="tab"][href="' + s.tabs[i] + '"], [data-bs-toggle="pill"][data-bs-target="' + s.tabs[i] + '"], [data-bs-toggle="pill"][href="' + s.tabs[i] + '"]');
+            var btn = document.querySelector(':is([data-bs-toggle="tab"], [data-bs-toggle="pill"])' +
+                ':is([data-bs-target="' + s.tabs[i] + '"], [href="' + s.tabs[i] + '"])');
             if (btn && !btn.classList.contains('active')) window.bootstrap.Tab.getOrCreateInstance(btn).show();
         }
     }

@@ -7,7 +7,8 @@
     "use strict";
 
     // ---- where the rows come from ----
-    // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, filter, summary; linkOf gives the page of a node.
+    // A source names the fields of its rows: id, parent, title, subtitle, badge, kindField or one kind for all, filter, summary; linkOf gives the
+    // page of a node.
 
     function rowsSource(rows, url) {
         return Object.assign({}, rows, {
@@ -36,20 +37,25 @@
             return id;
         }
         function group(g, parent) {
-            var id = add(g, "group-" + g.maintenanceGroupId, parent, { title: text(g.name), subtitle: text(g.code), badge: text(g.disciplineName), kind: "Group" });
+            var id = add(g, "group-" + g.maintenanceGroupId, parent, {
+                title: text(g.name), subtitle: text(g.code), badge: text(g.disciplineName), kind: "Group"
+            });
             (g.children || []).forEach(function (child) { group(child, id); });
             (g.teams || []).forEach(function (child) { team(child, id); });
         }
         function team(t, parent) {
             var badge = text(t.positionCount || 0) + " " + words.positions;
-            var id = add(t, "team-" + t.teamId, parent, { title: text(t.name), subtitle: text(t.supervisorName), badge: badge, kind: text(t.nodeKind || "Team") });
+            var id = add(t, "team-" + t.teamId, parent, {
+                title: text(t.name), subtitle: text(t.supervisorName), badge: badge, kind: text(t.nodeKind || "Team")
+            });
             (t.children || []).forEach(function (child) { team(child, id); });
             (t.positions || []).forEach(function (child, at) { position(child, id, at); });
         }
         function position(p, parent, at) {
             add(p, "position-" + parent + "-" + at, parent, {
                 type: "position", countId: text(p.positionId), active: p.isActive !== false, holder: p.isVacant ? "" : "yes", title: text(p.title),
-                subtitle: p.isVacant ? "" : text(p.employeeName), badge: p.isVacant ? words.vacant : "", kind: p.isVacant ? "Position-Vacant" : "Position-Occupied"
+                subtitle: p.isVacant ? "" : text(p.employeeName), badge: p.isVacant ? words.vacant : "",
+                kind: p.isVacant ? "Position-Vacant" : "Position-Occupied"
             });
         }
         (tree || []).forEach(function (g) { group(g, ""); });
