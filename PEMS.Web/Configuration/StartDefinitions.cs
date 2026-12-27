@@ -182,7 +182,6 @@ public static class StartDefinitions
         services.AddSingleton<OperationReader>();
         services.AddSingleton<IGridDataProvider, OperationGridProvider>();
         services.AddSingleton<IDataSourceProvider, OperationOptionsProvider>();
-        services.AddSingleton<IDataSourceProvider, OperationFileProvider>();
         services.AddSingleton<IDataSourceProvider, PdfLayoutProvider>();
         services.AddScoped<DataSourceExecutor>();
         services.AddScoped<ParameterSettings>();
