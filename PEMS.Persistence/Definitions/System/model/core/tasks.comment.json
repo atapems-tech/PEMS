@@ -48,6 +48,20 @@
         }
       }
     },
+    "list": {
+      "task-comments": {
+        "title": { "en": "Comments", "fa": "نظرها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "author", "width": 180, "header": { "en": "Author", "fa": "نویسنده" } },
+          { "key": "created", "width": 150, "type": "datetime" },
+          { "key": "body", "width": 480, "header": null }
+        ],
+        "buttons": [{ "key": "delete", "url": "/f/tm-delete-comment?id={{params.id}}&commentId={id}", "showWhen": "row.canDelete == true", "method": "get" }],
+        "buttonsWidth": 160,
+        "args": { "id": "task-comments", "title": null }
+      }
+    },
     "form": {
       "tm-comment": {
         "title": { "en": "Add a comment", "fa": "افزودن نظر" },
@@ -76,7 +90,7 @@
                     "exceptActor": true,
                     "title": { "fa": "نظر جدید روی وظیفه", "en": "New comment on a task" },
                     "text": { "fa": "{body}", "en": "{body}" },
-                    "link": "/Task/Details/{item}"
+                    "link": "/p/task-details?id={item}"
                   }
                 ],
                 "map": { "itemId": "item" }
@@ -111,7 +125,7 @@
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "commentId", "kind": "number", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "required": true }
+          { "name": "commentId", "label": { "en": "Comment id", "fa": "شناسه نظر" }, "kind": "number", "required": true }
         ]
       }
     }

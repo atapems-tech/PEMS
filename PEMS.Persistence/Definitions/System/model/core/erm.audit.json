@@ -235,33 +235,12 @@
                 { "href": "/p/erm-audit", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "audit-check",
-              "table": "/d/erm-audit-check-grid?f.auditId={{params.id|url}}",
-              "inputId": "erm-audit-audit-check",
-              "title": { "fa": "ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows" },
-              "columns": [
-                { "key": "sortOrder", "type": "number" },
-                { "key": "area", "header": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "width": 280 },
-                { "key": "question", "header": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" } },
-                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "type": "number" }
-              ]
-            },
+            { "id": "audit-check", "component": "def:erm-audit-check-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "audit-check-new",
               "blocks": [{ "href": "/f/erm-audit-check?auditId={{params.id|url}}", "text": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } }]
             },
-            {
-              "id": "finding",
-              "table": "/d/erm-finding-grid?f.auditId={{params.id|url}}",
-              "inputId": "erm-audit-finding",
-              "title": { "fa": "یافته‌های ممیزی", "en": "Audit findings" },
-              "columns": [
-                { "key": "findingClass", "header": { "fa": "طبقه", "en": "Class" } },
-                { "key": "text", "header": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "width": 280 },
-                { "key": "dueOn", "header": { "fa": "مهلت", "en": "Deadline" }, "type": "date" }
-              ]
-            },
+            { "id": "finding", "component": "def:erm-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
             {
               "id": "finding-new",
               "blocks": [{ "href": "/f/erm-finding?auditId={{params.id|url}}", "text": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" } }]

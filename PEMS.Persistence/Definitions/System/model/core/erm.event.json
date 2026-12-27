@@ -60,6 +60,36 @@
             "isActive": "is-active"
           }
         }
+      },
+      "erm-event-grid": {
+        "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "occurredOn", "header": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "type": "date" },
+          { "key": "description", "width": 280 },
+          "loss",
+          { "key": "status" }
+        ],
+        "args": { "id": "erm-entry-event" }
+      },
+      "erm-events-by-risk": {
+        "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "entryCode", "header": { "fa": "ریسک", "en": "Risk" }, "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "loss", "header": { "fa": "زیان", "en": "Loss" } }
+        ],
+        "args": { "idField": "entryId", "id": "events-by-risk" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "groupBy": "entry",
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
+          "where": { "is-active": true },
+          "lookups": { "entryCode": "entry.code" },
+          "as": { "entryId": "entry" }
+        }
       }
     },
     "form": {
@@ -96,15 +126,6 @@
       }
     },
     "sources": {
-      "erm-events-by-risk": {
-        "title": { "fa": "رخدادها و زیان‌ها به تفکیک ریسک", "en": "Events and losses by risk" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "entry",
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
-        "where": { "is-active": true },
-        "lookups": { "entryCode": "entry.code" },
-        "as": { "entryId": "entry" }
-      },
       "erm-total-events": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Events and losses" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },

@@ -114,7 +114,6 @@ public sealed class RecordFindableTests
 
     [Theory]
     [InlineData("core.knowledge-base", "EngineeringDocuments.View|Correspondence.View")]
-    [InlineData("core.ai-search", "EngineeringDocuments.View")]
     [InlineData("core.ai-insights", "EngineeringDocuments.View|VDR.View|Inspection.View")]
     public void The_pages_of_the_search_and_their_sources_name_their_right(string screen, string right)
     {
@@ -122,5 +121,15 @@ public sealed class RecordFindableTests
         var parts = ((JsonObject)payload["pages"]!).Concat((JsonObject)payload["sources"]!).ToList();
         Assert.All(parts, p => Assert.Equal((p.Key, right), (p.Key, (string?)p.Value!["payload"]!["permission"])));
         Assert.Equal(right, (string?)payload["menu"]!["permission"]);
+    }
+
+    [Fact]
+    public void The_page_of_the_ai_search_and_its_link_in_the_model_of_the_documents_name_their_right()
+    {
+        const string right = "EngineeringDocuments.View";
+        Assert.Equal(right, (string?)ShippedDefinitions.Payload("page", "ai-search")["permission"]);
+        Assert.Equal(right, (string?)ShippedDefinitions.Payload("data-source", "ai-search-file-hits")["permission"]);
+        var link = Assert.Single(ShippedDefinitions.ContainerPayload("model", "documents.item")["menu"]!["links"]!.AsArray(), l => (string?)l!["page"] == "ai-search")!;
+        Assert.Equal(right, (string?)link["permission"]);
     }
 }

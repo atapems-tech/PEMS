@@ -57,6 +57,38 @@
         ]
       }
     },
+    "list": {
+      "task-admin-members": {
+        "title": { "en": "Members of a space", "fa": "اعضای فضا" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "name", "width": 240, "header": null },
+          { "key": "role" },
+          { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
+        ],
+        "buttons": [
+          {
+            "key": "change",
+            "url": "/f/tm-set-member?workSpaceId={{params.id}}&memberId={id}&role={raw.roleCode}&isActive={raw.active}",
+            "label": { "en": "Change", "fa": "تغییر" }
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "task-admin-members", "title": null },
+        "rows": {
+          "permission": "tasks.work-space.write",
+          "fields": ["employee", "role", "is-active"],
+          "where": { "work-space": "param:id" },
+          "sort": ["-is-active", "employee.FirstName", "employee.LastName"],
+          "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}", "columns": { "employeeActive": "IsActive" } }],
+          "computed": [
+            { "name": "active", "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')" },
+            { "name": "roleLabel", "expression": "row.roleCode", "texts": "tasks.member.role" }
+          ],
+          "as": { "roleCode": "role", "role": "roleLabel" }
+        }
+      }
+    },
     "form": {
       "tm-add-member": {
         "title": { "en": "Add a member", "fa": "افزودن عضو" },
@@ -125,21 +157,6 @@
           { "field": "role", "required": true, "maxLength": null },
           { "name": "isActive", "kind": "checkbox" }
         ]
-      }
-    },
-    "sources": {
-      "task-admin-members": {
-        "title": { "en": "Members of a space", "fa": "اعضای فضا" },
-        "permission": "tasks.work-space.write",
-        "fields": ["employee", "role", "is-active"],
-        "where": { "work-space": "param:id" },
-        "sort": ["-is-active", "employee.FirstName", "employee.LastName"],
-        "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}", "columns": { "employeeActive": "IsActive" } }],
-        "computed": [
-          { "name": "active", "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')" },
-          { "name": "roleLabel", "expression": "row.roleCode", "texts": { "Member": { "fa": "عضو", "en": "Member" }, "Lead": { "fa": "سرپرست", "en": "Lead" } } }
-        ],
-        "as": { "roleCode": "role", "role": "roleLabel" }
       }
     }
   }

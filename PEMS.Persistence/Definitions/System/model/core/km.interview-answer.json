@@ -42,6 +42,31 @@
         "lookups": { "interviewLabel": "interview.code", "questionLabel": "question.title" },
         "as": { "interviewId": "interview", "questionId": "question", "isActive": "is-active" }
       }
+    },
+    "components": {
+      "km-interview-answer-grid": {
+        "version": 1,
+        "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+        "payload": {
+          "parameters": { "asked": { "type": "string" } },
+          "instances": [
+            {
+              "id": "table",
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/km-interview-answer-grid${asked}",
+                "density": "compact",
+                "id": "km-interview-answer",
+                "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+                "columns": [
+                  { "key": "questionLabel", "header": { "en": "Question", "fa": "پرسش" }, "width": 200 },
+                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }] }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

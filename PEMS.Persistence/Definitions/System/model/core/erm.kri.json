@@ -87,6 +87,28 @@
             "isActive": "is-active"
           }
         }
+      },
+      "erm-kri-grid": {
+        "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "title", "width": 280 },
+          { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
+          "period",
+          "target",
+          "warning",
+          "tolerance",
+          "breach",
+          { "key": "lastValue", "header": { "fa": "آخرین مقدار", "en": "Latest value" }, "type": "number" },
+          {
+            "key": "kriState",
+            "header": { "fa": "وضعیت", "en": "State" },
+            "type": "badge",
+            "tones": { "NO_DATA": "neutral", "NORMAL": "success", "WARNING": "warning", "TOLERANCE": "warning", "BREACH": "danger" }
+          }
+        ],
+        "args": { "id": "erm-entry-kri" }
       }
     },
     "form": {
@@ -137,17 +159,7 @@
                 { "href": "/p/erm-kri", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "kri-value",
-              "table": "/d/erm-kri-value-grid?f.kriId={{params.id|url}}",
-              "inputId": "erm-kri-kri-value",
-              "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
-              "columns": [
-                { "key": "period", "header": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" } },
-                { "key": "value", "header": { "fa": "مقدار", "en": "Value" }, "type": "number" },
-                { "key": "verified", "header": { "fa": "تأییدشده", "en": "Verified" }, "type": "bool" }
-              ]
-            },
+            { "id": "kri-value", "component": "def:erm-kri-value-grid", "inputs": { "asked": "?f.kriId={{params.id|url}}" } },
             {
               "id": "kri-value-new",
               "blocks": [{ "href": "/f/erm-kri-value?kriId={{params.id|url}}", "text": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } }]

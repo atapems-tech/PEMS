@@ -37,6 +37,16 @@
           "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.Title" },
           "as": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up", "isActive": "is-active" }
         }
+      },
+      "erm-body-meeting-grid": {
+        "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" } },
+          "decisions",
+          { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
+        ],
+        "args": { "id": "erm-body-body-meeting" }
       }
     },
     "form": {

@@ -21,7 +21,7 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام برچسب", "en": "Tag name" }, "required": true, "maxLength": 100 },
+      { "slug": "name", "title": { "fa": "نام برچسب", "en": "Tag name" }, "required": true, "maxLength": 100 },
       {
         "slug": "color",
         "type": "choice",
@@ -136,6 +136,40 @@
         "description": { "en": "Manage the tags of the correspondence cartable (SCRUM-845)", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
+        "columns": [
+          { "key": "name", "width": 240, "header": { "en": "Tag", "fa": "برچسب" } },
+          {
+            "key": "colorText",
+            "width": 110,
+            "header": { "en": "Colour", "fa": "رنگ" },
+            "type": "badge",
+            "toneField": "color",
+            "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
+          },
+          {
+            "key": "isPersonal",
+            "width": 105,
+            "header": { "en": "Scope", "fa": "محدوده" },
+            "type": "badge",
+            "tones": { "true": "info", "false": "neutral" },
+            "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
+          },
+          { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
+          { "key": "sortOrder", "width": 80 }
+        ],
+        "buttons": [
+          { "key": "letters", "url": "/p/letters?folder=All&tagId={id}", "icon": "bi-envelope", "label": { "en": "Letters with this tag", "fa": "نامه‌های این برچسب" } },
+          { "key": "edit", "url": "/f/cartable-tag-edit/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
+          {
+            "key": "delete",
+            "url": "/a/cartable-tag-delete",
+            "icon": "bi-trash",
+            "showWhen": "row.canEdit == true",
+            "confirm": { "en": "Delete this tag? Letters keep their other tags.", "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند." }
+          }
+        ],
+        "buttonsWidth": 220,
+        "args": { "idField": "tagId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
             {
@@ -165,53 +199,34 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
-            {
-              "id": "tags",
-              "grid": "/d/cartable-tag-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
-              "idField": "tagId",
-              "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
-              "columns": [
-                { "key": "name", "width": 240, "header": { "en": "Tag", "fa": "برچسب" } },
-                {
-                  "key": "colorText",
-                  "width": 110,
-                  "header": { "en": "Colour", "fa": "رنگ" },
-                  "type": "badge",
-                  "toneField": "color",
-                  "tones": { "primary": "primary", "success": "success", "danger": "danger", "warning": "warning", "info": "info" }
-                },
-                {
-                  "key": "isPersonal",
-                  "width": 105,
-                  "header": { "en": "Scope", "fa": "محدوده" },
-                  "type": "badge",
-                  "tones": { "true": "info", "false": "neutral" },
-                  "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-                },
-                { "key": "letterCount", "width": 90, "header": { "en": "Letters", "fa": "نامه‌ها" }, "type": "number" },
-                { "field": "sortOrder", "width": 80 }
-              ],
-              "buttons": [
-                {
-                  "key": "letters",
-                  "url": "/p/letters?folder=All&tagId={id}",
-                  "icon": "bi-envelope",
-                  "label": { "en": "Letters with this tag", "fa": "نامه‌های این برچسب" }
-                },
-                { "key": "edit", "url": "/f/cartable-tag-edit/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
-                {
-                  "key": "delete",
-                  "url": "/a/cartable-tag-delete",
-                  "icon": "bi-trash",
-                  "tone": "danger",
-                  "showWhen": "row.canEdit == true",
-                  "confirm": { "en": "Delete this tag? Letters keep their other tags.", "fa": "این برچسب حذف شود؟ نامه‌ها برچسب‌های دیگرشان را نگه می‌دارند." }
-                }
-              ],
-              "buttonsWidth": 220
-            }
+            { "id": "tags", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
           ]
+        },
+        "rows": {
+          "key": "cartable-tag-list",
+          "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
+          "permission": "Correspondence.View",
+          "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+          "where": { "is-active": true },
+          "sort": ["owner", "sort-order", "name"],
+          "tree": { "parent": "parent", "label": "name" },
+          "counts": [
+            {
+              "name": "letterCount",
+              "recordType": "correspondence.letter-tag",
+              "parent": "tag",
+              "field": "letter",
+              "distinct": true,
+              "tree": "parent",
+              "where": { "letter.is-active": true }
+            }
+          ],
+          "computed": [
+            { "name": "isPersonal", "expression": "row.owner != null" },
+            { "name": "canEdit", "gate": "edit" },
+            { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
+          ],
+          "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
         },
         "actions": {
           "cartable-tag-delete": {
@@ -316,32 +331,6 @@
       }
     },
     "sources": {
-      "cartable-tag-list": {
-        "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
-        "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
-        "permission": "Correspondence.View",
-        "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
-        "where": { "is-active": true },
-        "sort": ["owner", "sort-order", "name"],
-        "tree": { "parent": "parent", "label": "name" },
-        "counts": [
-          {
-            "name": "letterCount",
-            "recordType": "correspondence.letter-tag",
-            "parent": "tag",
-            "field": "letter",
-            "distinct": true,
-            "tree": "parent",
-            "where": { "letter.is-active": true }
-          }
-        ],
-        "computed": [
-          { "name": "isPersonal", "expression": "row.owner != null" },
-          { "name": "canEdit", "gate": "edit" },
-          { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
-        ],
-        "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
-      },
       "cartable-tag-options": {
         "title": { "en": "Parent tag options", "fa": "گزینه‌های برچسب والد" },
         "description": { "en": "Tags the user can see, as options for a parent tag (SCRUM-845)", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },

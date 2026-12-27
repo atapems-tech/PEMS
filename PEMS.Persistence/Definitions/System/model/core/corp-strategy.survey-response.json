@@ -42,6 +42,13 @@
           "lookups": { "factorName": "factor.title", "respondentGroupName": "respondent-group.title" },
           "as": { "factorId": "factor", "respondentGroup": "respondent-group", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-survey-response-grid": {
+        "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
+        "table": "def:related-table",
+        "columns": [{ "key": "respondentGroupName", "header": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" } }, "respondent", "agree", "rating"],
+        "width": 160,
+        "args": { "id": "corp-strategy-factor-survey-response" }
       }
     },
     "form": {

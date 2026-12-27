@@ -62,6 +62,33 @@
         "lookups": { "suggestionLabel": "suggestion.title", "criterionLabel": "criterion.title" },
         "as": { "suggestionId": "suggestion", "criterionId": "criterion", "isActive": "is-active" }
       }
+    },
+    "components": {
+      "km-suggestion-score-grid": {
+        "version": 1,
+        "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
+        "payload": {
+          "parameters": { "asked": { "type": "string" } },
+          "instances": [
+            {
+              "id": "table",
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/km-suggestion-score-grid${asked}",
+                "density": "compact",
+                "id": "km-suggestion-score",
+                "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
+                "columns": [
+                  { "key": "criterionLabel", "header": { "en": "Criterion", "fa": "معیار" }, "width": 200 },
+                  { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
+                  { "key": "comment", "width": 150 },
+                  { "key": "_actions", "type": "actions", "sortable": false, "filterable": false, "actions": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}" }] }
+                ]
+              }
+            }
+          ]
+        }
+      }
     }
   }
 }

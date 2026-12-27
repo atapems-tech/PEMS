@@ -19,7 +19,17 @@
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": ["read", "create", "edit"] },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derived": ["read", "create", "edit", "toggle"]
+    },
+    "list": {
+      "erm.audit-kind.list": {
+        "title": { "fa": "نوع ممیزی", "en": "Audit kinds" },
+        "buttons": ["new", "edit", "toggle"],
+        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
+      }
+    },
     "sources": {
       "erm-audit-kind-options": {
         "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" },

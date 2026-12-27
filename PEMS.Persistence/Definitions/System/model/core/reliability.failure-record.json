@@ -40,7 +40,25 @@
       { "scale": 3, "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime (hours)", "fa": "توقف (ساعت)" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] } },
+    "access": {
+      "everyone": ["read"],
+      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] }
+    },
+    "list": {
+      "asset-failures": {
+        "title": { "en": "Failures", "fa": "خرابی‌ها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "failureDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 110, "type": "date" },
+          { "key": "failureMode" },
+          { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" } },
+          { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "sortable": false, "filterable": false }
+        ],
+        "width": 200,
+        "args": { "id": "failures" }
+      }
+    },
     "detail": {
       "reliability-class-intelligence": {
         "title": { "en": "Class intelligence", "fa": "هوشمندی کلاس" },
@@ -637,8 +655,13 @@
               "component": "kpi-tile",
               "settings": { "format": "percent" },
               "inputs": { "label": { "en": "PM Compliance", "fa": "انطباق PM" }, "icon": "bi-calendar-check", "emptyText": { "en": "N/A", "fa": "نامشخص" } },
-              "bindings": { "record": { "source": "/d/rel-pm-compliance", "first": true, "map": { "value": "compliancePercent", "sub": "dataStatus" } } },
-              "filtered": true
+              "bindings": {
+                "record": {
+                  "source": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
+                  "first": true,
+                  "map": { "value": "compliancePercent", "sub": "dataStatus" }
+                }
+              }
             },
             {
               "source": "/d/rel-effectiveness",
@@ -654,7 +677,7 @@
               ]
             },
             {
-              "source": "/d/rel-emergency-work",
+              "source": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "settings": { "format": "percent" },
               "tiles": [
                 {
@@ -664,8 +687,7 @@
                   "icon": "bi-lightning",
                   "emptyText": { "en": "N/A", "fa": "نامشخص" }
                 }
-              ],
-              "filtered": ["from", "to"]
+              ]
             },
             {
               "source": "/d/rel-effectiveness",
@@ -681,7 +703,7 @@
             },
             {
               "id": "pm",
-              "grid": "/d/rel-pm-compliance",
+              "grid": "/d/rel-pm-compliance?f.from={{params.from|url}}&f.to={{params.to|url}}&f.equipmentClassId={{params.equipmentClassId|url}}",
               "tab": { "key": "pm", "label": { "en": "PM Compliance", "fa": "انطباق PM" }, "icon": "bi-calendar-check", "default": true },
               "settings": { "pageSize": 5, "height": 130 },
               "idField": "totalQualifyingWorkOrders",
@@ -696,12 +718,11 @@
                 { "key": "compliancePercent", "header": { "en": "Compliance (%)", "fa": "انطباق (٪)" }, "width": 120, "type": "number" },
                 { "field": "dataStatus", "width": 120 },
                 { "key": "dataStatusReason", "header": { "en": "Reason", "fa": "دلیل" }, "width": 260 }
-              ],
-              "filtered": true
+              ]
             },
             {
               "id": "types",
-              "grid": "/d/rel-maintenance-types",
+              "grid": "/d/rel-maintenance-types?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "type", "label": { "en": "Maintenance Type", "fa": "نوع نگهداری" }, "icon": "bi-tags" },
               "settings": { "pageSize": 10, "height": 220 },
               "idField": "typeName",
@@ -712,12 +733,11 @@
                 { "key": "totalHours", "header": { "en": "Hours", "fa": "ساعت" }, "width": 100, "type": "number" },
                 { "key": "totalCost", "header": { "en": "Cost", "fa": "هزینه" }, "width": 110, "type": "number" },
                 { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
-              ],
-              "filtered": ["from", "to"]
+              ]
             },
             {
               "id": "emergency",
-              "grid": "/d/rel-emergency-work",
+              "grid": "/d/rel-emergency-work?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "type" },
               "settings": { "pageSize": 5, "height": 130 },
               "idField": "totalWorkOrdersInPeriod",
@@ -726,12 +746,11 @@
                 { "key": "emergencyWorkRatioPercent", "header": { "en": "Emergency ratio (%)", "fa": "نسبت اضطراری (٪)" }, "width": 150, "type": "number" },
                 { "key": "emergencyWorkOrderCount", "header": { "en": "Emergency work orders", "fa": "دستور کار اضطراری" }, "width": 160, "type": "number" },
                 { "field": "dataStatus", "width": 120 }
-              ],
-              "filtered": ["from", "to"]
+              ]
             },
             {
               "id": "repeat",
-              "grid": "/d/rel-repeat-failures",
+              "grid": "/d/rel-repeat-failures?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "repeat", "label": { "en": "Repeat Failures", "fa": "خرابی‌های تکراری" }, "icon": "bi-arrow-repeat" },
               "settings": { "pageSize": 20, "height": 300 },
               "idField": "tagNumber",
@@ -742,8 +761,7 @@
                 { "key": "firstOccurrence", "header": { "en": "First", "fa": "اولین" }, "width": 120, "type": "date" },
                 { "key": "lastOccurrence", "header": { "en": "Last", "fa": "آخرین" }, "width": 120, "type": "date" },
                 { "key": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره (روز)" }, "width": 120, "type": "number" }
-              ],
-              "filtered": ["from", "to"]
+              ]
             },
             {
               "id": "effectiveness",
@@ -860,9 +878,12 @@
               {
                 "compute": {
                   "windowDays": "settings['reliability.settings']['window-days']",
-                  "failureFrequencyTrend": "if(isEmpty(row.currentPeriodFailureCount) or isEmpty(row.priorPeriodFailureCount), 'INSUFFICIENT_DATA', if(row.priorPeriodFailureCount == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodFailureCount > row.priorPeriodFailureCount, 'WORSENING', 'IMPROVING'))))",
-                  "mttrTrend": "if(isEmpty(row.currentPeriodAverageMTTRHours) or isEmpty(row.priorPeriodAverageMTTRHours), 'INSUFFICIENT_DATA', if(row.priorPeriodAverageMTTRHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodAverageMTTRHours > row.priorPeriodAverageMTTRHours, 'WORSENING', 'IMPROVING'))))",
-                  "downtimeTrend": "if(isEmpty(row.currentPeriodDowntimeHours) or isEmpty(row.priorPeriodDowntimeHours), 'INSUFFICIENT_DATA', if(row.priorPeriodDowntimeHours == 0, 'INSUFFICIENT_DATA', if(abs((row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.currentPeriodDowntimeHours > row.priorPeriodDowntimeHours, 'WORSENING', 'IMPROVING'))))"
+                  "failureChange": "if(isEmpty(row.currentPeriodFailureCount) or coalesce(row.priorPeriodFailureCount, 0) == 0, null, (row.currentPeriodFailureCount - row.priorPeriodFailureCount) / row.priorPeriodFailureCount * 100)",
+                  "failureFrequencyTrend": "if(isEmpty(row.failureChange), 'INSUFFICIENT_DATA', if(abs(row.failureChange) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.failureChange > 0, 'WORSENING', 'IMPROVING')))",
+                  "mttrChange": "if(isEmpty(row.currentPeriodAverageMTTRHours) or coalesce(row.priorPeriodAverageMTTRHours, 0) == 0, null, (row.currentPeriodAverageMTTRHours - row.priorPeriodAverageMTTRHours) / row.priorPeriodAverageMTTRHours * 100)",
+                  "mttrTrend": "if(isEmpty(row.mttrChange), 'INSUFFICIENT_DATA', if(abs(row.mttrChange) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.mttrChange > 0, 'WORSENING', 'IMPROVING')))",
+                  "downtimeChange": "if(isEmpty(row.currentPeriodDowntimeHours) or coalesce(row.priorPeriodDowntimeHours, 0) == 0, null, (row.currentPeriodDowntimeHours - row.priorPeriodDowntimeHours) / row.priorPeriodDowntimeHours * 100)",
+                  "downtimeTrend": "if(isEmpty(row.downtimeChange), 'INSUFFICIENT_DATA', if(abs(row.downtimeChange) < settings['reliability.settings']['trend-change-percent'], 'STABLE', if(row.downtimeChange > 0, 'WORSENING', 'IMPROVING')))"
                 }
               }
             ]
@@ -1011,7 +1032,7 @@
             },
             {
               "id": "modes",
-              "grid": "/d/rel-failure-mode-pareto",
+              "grid": "/d/rel-failure-mode-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "pareto", "label": { "en": "Failure Pareto", "fa": "پارتوی خرابی" }, "icon": "bi-bar-chart-steps" },
               "settings": { "pageSize": 20, "height": 320 },
               "idField": "key",
@@ -1020,10 +1041,12 @@
                 { "key": "count", "width": 90, "type": "number" },
                 { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
                 { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
-              ],
-              "filtered": true
+              ]
             },
             {
+              "id": "causes",
+              "grid": "/d/rel-failure-cause-pareto?f.from={{params.from|url}}&f.to={{params.to|url}}",
+              "tab": { "key": "pareto" },
               "settings": { "pageSize": 20, "height": 320 },
               "idField": "key",
               "columns": [
@@ -1031,15 +1054,11 @@
                 { "key": "count", "width": 90, "type": "number" },
                 { "key": "downtimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" },
                 { "key": "cumulativePercent", "header": { "en": "Cumulative (%)", "fa": "تجمعی (٪)" }, "width": 120, "type": "number" }
-              ],
-              "id": "causes",
-              "tab": { "key": "pareto" },
-              "grid": "/d/rel-failure-cause-pareto",
-              "filtered": true
+              ]
             },
             {
               "id": "bad-actors",
-              "grid": "/d/rel-bad-actors",
+              "grid": "/d/rel-bad-actors?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "bad-actors", "label": { "en": "Bad Actors", "fa": "تجهیزات مشکل‌ساز" }, "icon": "bi-exclamation-octagon" },
               "settings": { "pageSize": 20, "height": 320 },
               "idField": "equipmentId",
@@ -1055,12 +1074,11 @@
                 { "key": "rankScore", "header": { "en": "Rank score", "fa": "امتیاز" }, "width": 100, "type": "number" },
                 { "key": "primaryFailureMode", "header": { "en": "Main failure mode", "fa": "حالت خرابی اصلی" }, "width": 180 },
                 { "key": "primaryFailureCause", "header": { "en": "Main cause", "fa": "علت اصلی" }, "width": 180 }
-              ],
-              "filtered": true
+              ]
             },
             {
               "id": "trend",
-              "grid": "/d/rel-monthly-trend",
+              "grid": "/d/rel-monthly-trend?f.from={{params.from|url}}&f.to={{params.to|url}}",
               "tab": { "key": "trend", "label": { "en": "Trend", "fa": "روند" }, "icon": "bi-graph-up" },
               "settings": { "pageSize": 24, "height": 320 },
               "idField": "periodLabel",
@@ -1069,8 +1087,7 @@
                 { "key": "periodStart", "header": { "en": "Start", "fa": "شروع" }, "width": 120, "type": "date" },
                 { "key": "failureCount", "header": { "en": "Failures", "fa": "خرابی" }, "width": 90, "type": "number" },
                 { "key": "totalDowntimeHours", "header": { "en": "Downtime (h)", "fa": "توقف (ساعت)" }, "width": 120, "type": "number" }
-              ],
-              "filtered": true
+              ]
             }
           ]
         },
@@ -1081,13 +1098,13 @@
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
-              {
-                "where": "not isEmpty(row.causeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
+              { "where": "not isEmpty(row.causeName)" },
+              { "compute": { "rowDate": "row.failureDate" } },
+              { "stages": "reliability-in-dates" },
               { "group": { "by": ["causeName"], "measures": { "count": { "calc": "count" }, "downtimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
               { "compute": { "key": "row.causeName" } },
               { "window": { "order": ["-count", "key"], "columns": { "place": { "calc": "rank" } } } },
-              { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
+              { "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))" },
               { "window": { "order": ["place"], "columns": { "soFar": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of": "count" } } } },
               { "compute": { "cumulativePercent": "round(row.soFar * 100 / row.all, 1)" } },
               { "sort": ["place"] }
@@ -1099,9 +1116,8 @@
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [
-              {
-                "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-              },
+              { "compute": { "rowDate": "row.failureDate" } },
+              { "stages": "reliability-in-dates" },
               { "compute": { "periodLabel": "left(row.failureDate, 7)" } },
               { "group": { "by": ["periodLabel"], "measures": { "failureCount": { "calc": "count" }, "totalDowntimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
               { "compute": { "periodStart": "row.periodLabel + '-01'" } },
@@ -1298,7 +1314,7 @@
             },
             {
               "id": "simulation",
-              "grid": "/d/rel-simulation",
+              "grid": "/d/rel-simulation?f.id={{params.id|url}}&f.iterations={{params.iterations|url}}&f.horizonHours={{params.horizonHours|url}}",
               "settings": { "pageSize": 5, "height": 150 },
               "idField": "equipmentId",
               "columns": [
@@ -1317,8 +1333,7 @@
                 { "key": "inputMTTRHours", "header": { "en": "MTTR (h)", "fa": "MTTR" }, "width": 90, "type": "number" },
                 { "key": "provenance", "header": { "en": "Provenance", "fa": "منبع" }, "width": 200 },
                 { "key": "methodologyNote", "header": { "en": "Method", "fa": "روش" }, "width": 260 }
-              ],
-              "filtered": true
+              ]
             }
           ]
         },
@@ -1333,8 +1348,8 @@
               { "join": { "source": "rel-ram", "match": { "equipmentId": "equipmentId" }, "columns": { "mttr": "mttrHours" }, "args": { "id": "param:id" } } },
               {
                 "compute": {
-                  "iterations": "if(isEmpty(param.iterations), 1000, number(param.iterations))",
-                  "simulatedHorizonHours": "if(isEmpty(param.horizonHours), 8760, number(param.horizonHours))",
+                  "iterations": "if(isEmpty(param.iterations), settings['reliability.settings']['simulation-runs'], number(param.iterations))",
+                  "simulatedHorizonHours": "if(isEmpty(param.horizonHours), settings['reliability.settings']['simulation-hours'], number(param.horizonHours))",
                   "fitted": "row.dataStatus != 'INSUFFICIENT_DATA' and not isEmpty(row.beta) and not isEmpty(row.eta)",
                   "repair": "not isEmpty(row.mttr) and coalesce(row.mttr, 0) > 0",
                   "ready": "row.fitted and row.repair",
@@ -1626,13 +1641,13 @@
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
-          {
-            "where": "not isEmpty(row.modeName) and (isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-          },
+          { "where": "not isEmpty(row.modeName)" },
+          { "compute": { "rowDate": "row.failureDate" } },
+          { "stages": "reliability-in-dates" },
           { "group": { "by": ["modeName"], "measures": { "count": { "calc": "count" }, "downtimeHours": { "calc": "sum", "of": "downtimeHours" } } } },
           { "compute": { "key": "row.modeName" } },
           { "window": { "order": ["-count", "key"], "columns": { "place": { "calc": "rank" } } } },
-          { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
+          { "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))" },
           { "window": { "order": ["place"], "columns": { "soFar": { "calc": "runningSum", "of": "count" }, "all": { "calc": "sum", "of": "count" } } } },
           { "compute": { "cumulativePercent": "round(row.soFar * 100 / row.all, 1)" } },
           { "sort": ["place"] }
@@ -1643,9 +1658,8 @@
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
-          {
-            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-          },
+          { "compute": { "rowDate": "row.failureDate" } },
+          { "stages": "reliability-in-dates" },
           { "group": { "by": ["equipmentId"], "measures": { "inDates": { "calc": "count" }, "downtimeInDates": { "calc": "sum", "of": "downtimeHours" } } } }
         ]
       },
@@ -1720,7 +1734,7 @@
             },
             { "where": "row.inDates > 0" },
             { "window": { "order": ["-inDates", "-downtimeInDates"], "columns": { "place": { "calc": "rank" } } } },
-            { "where": "row.place <= if(isEmpty(param.top), 20, number(param.top))" },
+            { "where": "row.place <= if(isEmpty(param.top), settings['reliability.settings']['bad-actors-top'], number(param.top))" },
             { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
             { "join": { "source": "equipment-published-criticality", "match": { "equipmentId": "equipmentId" }, "columns": { "criticalityClass": "criticalityClass" } } },
             { "join": { "source": "equipment-maintenance-totals", "match": { "equipmentId": "equipment" }, "columns": { "maintenanceCount": "count" }, "default": 0 } },
@@ -1740,9 +1754,8 @@
         "source": "failure-rows",
         "maxRows": 50000,
         "stages": [
-          {
-            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-          },
+          { "compute": { "rowDate": "row.failureDate" } },
+          { "stages": "reliability-in-dates" },
           { "compute": { "failureModeKey": "if(not isEmpty(row.modeName), row.modeName, if(isEmpty(row.failureMode), 'Unspecified', row.failureMode))" } },
           { "window": { "by": ["equipmentId", "failureModeKey"], "order": ["failureDate"], "columns": { "previousDate": { "calc": "previous", "of": "failureDate" } } } },
           { "compute": { "gapDays": { "calc": "days", "from": "previousDate", "to": "failureDate" } } },
@@ -1821,12 +1834,12 @@
         "stages": [{ "group": { "by": [], "measures": { "equipmentWithMaintenanceStrategy": { "calc": "countDistinct", "of": "equipmentId" } } } }]
       },
       "equipment-plan-links": {
+        "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
+        "recordType": "work.pm-plan",
         "fields": ["id", { "name": "equipment", "hidden": true }],
         "where": { "is-active": true, "equipment": { "null": false } },
         "sort": ["id"],
-        "as": { "equipmentId": "equipment" },
-        "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
-        "recordType": "work.pm-plan"
+        "as": { "equipmentId": "equipment" }
       },
       "equipment-plan-total": {
         "title": { "en": "Equipment with a maintenance plan", "fa": "تجهیزهای دارای برنامه‌ی نگهداری" },
@@ -1918,9 +1931,9 @@
         "source": "pm-work-states",
         "maxRows": 50000,
         "stages": [
-          {
-            "where": "(isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId) and (isEmpty(param.from) or (not isEmpty(row.dueDate) and row.dueDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.dueDate) and row.dueDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-          },
+          { "where": "isEmpty(param.equipmentClassId) or text(row.equipmentClassId) == param.equipmentClassId" },
+          { "compute": { "rowDate": "row.dueDate" } },
+          { "stages": "reliability-in-dates" },
           {
             "group": {
               "by": [],
@@ -1999,12 +2012,12 @@
         "source": "work-order-type-rows",
         "maxRows": 50000,
         "stages": [
-          {
-            "where": "(isEmpty(param.from) or (not isEmpty(row.createdDate) and row.createdDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.createdDate) and row.createdDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
-          },
+          { "compute": { "rowDate": "row.createdDate" } },
+          { "stages": "reliability-in-dates" },
           {
             "compute": {
-              "typeName": "if(lower(text(row.workOrderType)) == 'preventive', 'Preventive', if(lower(text(row.workOrderType)) == 'corrective', 'Corrective', if(lower(text(row.workOrderType)) == 'emergency', 'Emergency', if(lower(text(row.workOrderType)) == 'predictive', 'Predictive', if(lower(text(row.workOrderType)) == 'inspection', 'Inspection', 'Other')))))"
+              "kind": "lower(text(row.workOrderType))",
+              "typeName": "if(row.kind in ['preventive', 'corrective', 'emergency', 'predictive', 'inspection'], upper(left(row.kind, 1)) + right(row.kind, len(row.kind) - 1), 'Other')"
             }
           }
         ]
@@ -2228,6 +2241,16 @@
         "title": { "en": "Work orders with a type", "fa": "دستور کارهای دارای نوع" },
         "source": "work-orders-by-type",
         "stages": [{ "where": "not isEmpty(row.workOrderType)" }, { "group": { "by": [], "measures": { "typed": { "calc": "sum", "of": "count" } } } }]
+      },
+      "reliability-in-dates": {
+        "title": { "en": "Only the rows whose date (rowDate) lies in the chosen dates", "fa": "فقط ردیف‌هایی که تاریخشان (rowDate) در بازه‌ی انتخابی است" },
+        "permission": "Reliability.View",
+        "parameters": {
+          "source": "failure-rows",
+          "maxRows": 50000,
+          "stages": [{ "where": "(isEmpty(param.from) or row.rowDate >= param.from) and (isEmpty(param.to) or row.rowDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to))" }],
+          "permission": "Reliability.View"
+        }
       }
     }
   }

@@ -87,6 +87,51 @@
             "isActive": "is-active"
           }
         }
+      },
+      "corp-strategy-unit-strategy-grid": {
+        "title": { "fa": "استراتژی واحد (عامل داخلی)", "en": "Unit strategy (Internal factor)" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "unitCode" },
+          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
+          "title",
+          "titleFa",
+          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
+          "status"
+        ],
+        "width": 160,
+        "args": { "id": "corp-strategy-factor-unit-strategy-internalFactorId" }
+      },
+      "corp-strategy-factor-details-unit-strategy-externalFactorId": {
+        "title": { "fa": "استراتژی واحد (عامل خارجی)", "en": "Unit strategy (External factor)" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "unitCode" },
+          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
+          "title",
+          "titleFa",
+          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
+          "status"
+        ],
+        "width": 160,
+        "args": { "url": "/d/corp-strategy-unit-strategy-grid", "id": "corp-strategy-factor-unit-strategy-externalFactorId" }
+      },
+      "corp-strategy-macro-strategy-details-unit-strategy": {
+        "title": { "fa": "استراتژی واحد", "en": "Unit strategy" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "unitCode" },
+          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
+          "title",
+          "titleFa",
+          { "key": "horizonName", "header": { "fa": "افق", "en": "Horizon" } },
+          "status"
+        ],
+        "width": 160,
+        "args": { "url": "/d/corp-strategy-unit-strategy-grid", "id": "corp-strategy-macro-strategy-unit-strategy" }
       }
     },
     "form": {
@@ -165,37 +210,12 @@
                 { "href": "/p/corp-strategy-unit-strategy", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "micro-objective",
-              "table": "/d/corp-strategy-micro-objective-grid?f.unitStrategyId={{params.id|url}}",
-              "inputId": "corp-strategy-unit-strategy-micro-objective",
-              "title": { "fa": "هدف خرد", "en": "Micro objective" },
-              "columns": [
-                { "key": "code", "width": 160 },
-                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                { "key": "titleFa", "width": 160 },
-                { "field": "indicatorCode", "width": 160 },
-                { "key": "indicatorName", "header": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" }, "width": 160 },
-                { "key": "periodName", "header": { "fa": "دوره‌ی پایش", "en": "Monitoring period" }, "width": 160 }
-              ]
-            },
+            { "id": "micro-objective", "component": "def:corp-strategy-micro-objective-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
             {
               "id": "micro-objective-new",
               "blocks": [{ "href": "/f/corp-strategy-micro-objective?unitStrategyId={{params.id|url}}", "text": { "fa": "جدید: هدف خرد", "en": "New: Micro objective" } }]
             },
-            {
-              "id": "risk-notice",
-              "table": "/d/corp-strategy-risk-notice-grid?f.unitStrategyId={{params.id|url}}",
-              "inputId": "corp-strategy-unit-strategy-risk-notice",
-              "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
-              "columns": [
-                { "key": "total", "header": { "fa": "جمع امتیاز", "en": "Total score" }, "width": 160, "type": "number" },
-                { "key": "scorecardShare", "header": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" }, "width": 160, "type": "number" },
-                { "key": "mandatory", "header": { "fa": "اعلام الزامی", "en": "Mandatory notice" }, "width": 160, "type": "bool" },
-                { "key": "watch", "header": { "fa": "تحت نظر", "en": "Watch" }, "width": 160, "type": "bool" },
-                { "key": "sentOn", "header": { "fa": "تاریخ اعلام", "en": "Sent on" }, "width": 160, "type": "date" }
-              ]
-            },
+            { "id": "risk-notice", "component": "def:corp-strategy-risk-notice-grid", "inputs": { "asked": "?f.unitStrategyId={{params.id|url}}" } },
             {
               "id": "risk-notice-new",
               "blocks": [

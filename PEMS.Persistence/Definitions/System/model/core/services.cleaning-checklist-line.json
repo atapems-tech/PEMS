@@ -30,7 +30,7 @@
         "slug": "done-days",
         "type": "number",
         "title": { "fa": "روزهای انجام‌شده", "en": "Days done" },
-        "formula": "if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)"
+        "formula": "sum([if(values.sat, 1, 0), if(values.sun, 1, 0), if(values.mon, 1, 0), if(values.tue, 1, 0), if(values.wed, 1, 0), if(values.thu, 1, 0), if(values.fri, 1, 0)])"
       },
       {
         "precision": 5,
@@ -38,7 +38,7 @@
         "slug": "done-pct",
         "type": "decimal",
         "title": { "fa": "درصد انجام", "en": "Done %" },
-        "formula": "round((if(values.sat == true, 1, 0) + if(values.sun == true, 1, 0) + if(values.mon == true, 1, 0) + if(values.tue == true, 1, 0) + if(values.wed == true, 1, 0) + if(values.thu == true, 1, 0) + if(values.fri == true, 1, 0)) * 100 / 7, 1)"
+        "formula": "round(values['done-days'] * 100 / 7, 1)"
       },
       { "slug": "remarks", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }

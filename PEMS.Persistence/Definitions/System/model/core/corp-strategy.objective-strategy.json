@@ -33,6 +33,18 @@
           "lookups": { "objectiveName": "objective.title", "macroStrategyName": "macro-strategy.title" },
           "as": { "objectiveId": "objective", "macroStrategyId": "macro-strategy", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-objective-strategy-grid": {
+        "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
+        "table": "def:related-table",
+        "columns": [{ "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "width": 160 }],
+        "args": { "id": "corp-strategy-macro-strategy-objective-strategy" }
+      },
+      "corp-strategy-objective-details-objective-strategy": {
+        "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
+        "table": "def:related-table",
+        "columns": [{ "key": "macroStrategyName", "header": { "en": "Macro strategy", "fa": "استراتژی کلان" }, "width": 160 }],
+        "args": { "url": "/d/corp-strategy-objective-strategy-grid", "id": "corp-strategy-objective-objective-strategy" }
       }
     },
     "form": {

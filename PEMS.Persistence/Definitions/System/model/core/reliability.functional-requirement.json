@@ -30,6 +30,52 @@
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+    },
+    "list": {
+      "rcm-fmea-functional-requirements": {
+        "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
+        "table": "def:related-table",
+        "columns": [{ "key": "label", "header": { "en": "Functional requirement", "fa": "الزام کارکردی" }, "width": 420 }],
+        "args": { "idField": "functionalRequirementId", "id": "fr" },
+        "rows": {
+          "fields": ["code", "title"],
+          "as": { "functionalRequirementId": "id" },
+          "sort": ["code"],
+          "where": { "is-active": true, "equipment-class": "param:id" },
+          "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }]
+        }
+      }
+    },
+    "form": {
+      "rcm-functional-requirement-create": {
+        "title": { "en": "New functional requirement", "fa": "کارکرد الزامی جدید" },
+        "openIn": "dialog",
+        "save": {
+          "title": { "en": "Create functional requirement", "fa": "ایجاد نیازمندی عملکردی" },
+          "success": { "en": "Functional requirement created.", "fa": "Functional Requirement ساخته شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "code": "code", "title": "title", "equipmentClassId": "equipment-class", "description": "description", "requiredFunction": "required-function" },
+          "required": ["equipment-class", "code", "title"],
+          "unique": [
+            {
+              "fields": ["equipment-class", "code"],
+              "message": {
+                "en": "A functional requirement with this code already exists on this class.",
+                "fa": "Functional Requirement ای با همین کد از قبل روی این کلاس وجود دارد."
+              }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "equipment-class", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "optionsFrom": null },
+          "code",
+          "title",
+          { "field": "required-function", "kind": "text", "maxLength": 500, "span": null },
+          { "field": "description", "kind": "textArea", "maxLength": 2000, "span": null }
+        ]
+      }
     }
   }
 }

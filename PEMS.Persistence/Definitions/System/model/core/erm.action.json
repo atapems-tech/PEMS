@@ -66,6 +66,54 @@
             "isActive": "is-active"
           }
         }
+      },
+      "erm-action-grid": {
+        "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          { "key": "description", "width": 280 },
+          "doer",
+          { "key": "dueOn", "header": { "fa": "سررسید", "en": "Due" }, "type": "date" },
+          "progress",
+          { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" } }
+        ],
+        "args": { "id": "erm-entry-action" }
+      },
+      "erm-actions-by-state": {
+        "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "actionState", "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "actionState", "id": "actions-by-state" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "groupBy": "action-state",
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+          "where": { "is-active": true },
+          "as": { "actionState": "action-state" }
+        }
+      },
+      "erm-actions-by-unit": {
+        "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "unitId", "id": "actions-by-unit" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+          "where": { "is-active": true },
+          "groupBy": "unit",
+          "lookups": { "unitName": "unit.title" },
+          "as": { "unitId": "unit" }
+        }
       }
     },
     "form": {
@@ -116,23 +164,6 @@
       }
     ],
     "sources": {
-      "erm-actions-by-state": {
-        "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "action-state",
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-        "where": { "is-active": true },
-        "as": { "actionState": "action-state" }
-      },
-      "erm-actions-by-unit": {
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-        "where": { "is-active": true },
-        "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "unit",
-        "lookups": { "unitName": "unit.title" },
-        "as": { "unitId": "unit" }
-      },
       "erm-total-actions-open": {
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },

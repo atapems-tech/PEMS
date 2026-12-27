@@ -34,6 +34,13 @@
           "lookups": { "objectiveName": "objective.title" },
           "as": { "objectiveId": "objective", "planYear": "plan-year", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-objective-target-grid": {
+        "title": { "fa": "هدف سالانه", "en": "Yearly target" },
+        "table": "def:related-table",
+        "columns": [{ "key": "planYear", "header": { "fa": "سال برنامه", "en": "Plan year" }, "type": "number" }, "target"],
+        "width": 160,
+        "args": { "id": "corp-strategy-objective-objective-target" }
       }
     },
     "form": {

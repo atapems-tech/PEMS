@@ -8,7 +8,12 @@
         "source": "failure-rows",
         "stages": [
           {
-            "where": "(isEmpty(param.from) or (not isEmpty(row.failureDate) and row.failureDate >= param.from)) and (isEmpty(param.to) or (not isEmpty(row.failureDate) and row.failureDate <= if(len(param.to) <= 10, param.to + 'T00:00:00', param.to)))"
+            "compute": {
+              "rowDate": "row.failureDate"
+            }
+          },
+          {
+            "stages": "reliability-in-dates"
           },
           {
             "group": {

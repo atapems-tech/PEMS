@@ -240,6 +240,22 @@
         "labels": [{ "name": "choice", "template": "{mode} ({analysisTitle})" }],
         "value": "id",
         "label": "choice"
+      },
+      "rcm-failure-mode-options": {
+        "title": { "en": "RCM failure mode choices", "fa": "گزینه‌های حالت خرابی" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.failure-mode",
+        "label": "name",
+        "where": { "equipment-class": "param:equipmentClassId" }
+      },
+      "rcm-functional-failure-options": {
+        "title": { "en": "RCM functional failure choices", "fa": "گزینه‌های خرابی کارکردی" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "reliability.functional-failure",
+        "label": "title",
+        "where": { "functional-requirement.equipment-class": "param:equipmentClassId" }
       }
     }
   }

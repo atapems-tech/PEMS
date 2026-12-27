@@ -145,6 +145,165 @@
       "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] },
       "gates": { "pin": { "permission": "VDR.Edit" }, "engEdit": { "permission": "EngineeringDocuments.Edit" }, "engCreate": { "permission": "EngineeringDocuments.Create" } }
     },
+    "list": {
+      "eng-doc-comments": {
+        "title": { "en": "Comments", "fa": "نظرات" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "no", "width": 90, "header": { "en": "No", "fa": "شماره" } },
+          { "key": "category", "width": 120 },
+          { "key": "severity", "width": 100 },
+          { "key": "location" },
+          { "key": "comment", "width": 320 },
+          { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
+          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+          { "key": "status", "width": 150 },
+          { "key": "marksRevision", "width": 120, "type": "bool", "header": { "en": "Marks Revision", "fa": "علامت ویرایش" } },
+          { "key": "response", "width": 260 }
+        ],
+        "buttons": [
+          { "key": "status", "url": "/f/eng-doc-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" }, "method": null },
+          {
+            "key": "reply",
+            "url": "/f/eng-doc-comment-reply?documentId={{params.id}}&commentId={id}",
+            "showWhen": "row.canReply == true",
+            "label": { "en": "Reply", "fa": "پاسخ" },
+            "method": null
+          },
+          { "key": "attachment", "url": "{raw.attachmentUrl}", "showWhen": "row.attachmentUrl != null", "label": { "en": "Attachment", "fa": "پیوست" }, "method": null },
+          {
+            "key": "reply-attachment",
+            "url": "{raw.replyAttachmentUrl}",
+            "showWhen": "row.replyAttachmentUrl != null",
+            "label": { "en": "Reply attachment", "fa": "پیوست پاسخ" },
+            "method": null
+          }
+        ],
+        "buttonsWidth": 320,
+        "args": { "id": "comments", "title": null }
+      },
+      "vdr-comments": {
+        "title": { "fa": "نظرات", "en": "Comments" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "no", "width": 90 },
+          { "key": "revision", "width": 70, "type": "number" },
+          { "key": "category", "width": 120 },
+          { "key": "severity", "width": 100 },
+          "location",
+          { "key": "comment", "width": 320 },
+          { "key": "requiredAction", "width": 200, "header": { "en": "Required Action", "fa": "اقدام لازم" } },
+          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          { "key": "raised", "width": 110, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+          { "key": "status", "width": 160 },
+          { "key": "response", "width": 260 }
+        ],
+        "buttons": [
+          { "key": "status", "url": "/f/vdr-comment-action?vdrItemId={{params.id}}&commentId={id}", "icon": "bi-sliders", "label": { "en": "Status", "fa": "وضعیت" } },
+          {
+            "key": "reply",
+            "url": "/f/vdr-comment-reply?vdrItemId={{params.id}}&commentId={id}",
+            "icon": "bi-reply",
+            "showWhen": "row.canReply == true",
+            "label": { "en": "Reply", "fa": "پاسخ" }
+          },
+          {
+            "key": "attachment",
+            "url": "{raw.attachmentUrl}",
+            "icon": "bi-paperclip",
+            "showWhen": "row.attachmentUrl != null",
+            "label": { "en": "Attachment", "fa": "پیوست" }
+          },
+          {
+            "key": "reply-attachment",
+            "url": "{raw.replyAttachmentUrl}",
+            "icon": "bi-file-earmark-arrow-down",
+            "showWhen": "row.replyAttachmentUrl != null",
+            "label": { "en": "Reply attachment", "fa": "پیوست پاسخ" }
+          }
+        ],
+        "buttonsWidth": 150,
+        "args": { "id": "comments", "title": null },
+        "rows": {
+          "description": {
+            "fa": "نظرات یک مدرک فروشنده، جدیدترین اول، با پاسخ فروشنده و پیوندهای فایل‌ها.",
+            "en": "The comments of a vendor document, newest first, with the vendor's response and the links of the attachments."
+          },
+          "permission": "VDR.View",
+          "fields": [
+            "comment-no",
+            "submission",
+            "comment-category",
+            "comment-severity",
+            "sheet",
+            "zone",
+            "comment-text",
+            "required-action",
+            "raised-by",
+            "created-at",
+            "action-status",
+            "response-text",
+            "attachment",
+            "reply-attachment"
+          ],
+          "where": { "vdr-item": "param:id" },
+          "sort": ["-created-at"],
+          "lookups": { "revision": "submission.revision-no" },
+          "computed": [
+            { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
+            { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
+            { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
+            { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
+            { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
+            { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
+            { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
+          ],
+          "as": {
+            "no": "comment-no",
+            "comment": "comment-text",
+            "requiredAction": "required-action",
+            "raisedBy": "raised-by",
+            "raised": "created-at",
+            "response": "response-text"
+          }
+        }
+      },
+      "eng-intel-review-comments": {
+        "title": { "en": "Comments", "fa": "نظرات" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "comment", "width": 320 },
+          { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+          { "key": "raised", "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+          { "key": "status", "header": null },
+          { "key": "response", "width": 260 }
+        ],
+        "buttons": [
+          { "key": "status", "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" }, "method": null },
+          {
+            "key": "respond",
+            "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
+            "showWhen": "row.canRespond == true",
+            "label": { "en": "Respond", "fa": "پاسخ" },
+            "method": null
+          }
+        ],
+        "buttonsWidth": 300,
+        "args": { "id": "comments", "title": null },
+        "rows": {
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "permission": "EngineeringDocuments.View",
+            "fields": ["id", "comment-text", "raised-by", "created-at", "action-status", "response-text"],
+            "where": { "vdr-item": "param:id" },
+            "sort": ["-created-at", "-id"],
+            "computed": [{ "name": "canRespond", "expression": "isEmpty(row['response-text'])" }],
+            "as": { "comment": "comment-text", "raisedBy": "raised-by", "raised": "created-at", "status": "action-status", "response": "response-text" }
+          }
+        }
+      }
+    },
     "form": {
       "vdr-comment-action": {
         "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
@@ -288,53 +447,79 @@
           },
           { "name": "replyAttachment", "kind": "file", "label": { "en": "Or attach the reply", "fa": "یا پیوست پاسخ" }, "span": 2 }
         ]
+      },
+      "eng-intel-comment-action": {
+        "title": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "submitLabel": { "en": "Change the action status", "fa": "تغییر وضعیت اقدام" },
+        "save": {
+          "title": { "en": "Set the action status of a comment", "fa": "وضعیت اقدام نظر" },
+          "success": { "en": "The comment was updated.", "fa": "نظر به‌روز شد." },
+          "redirect": "/p/eng-intel-review?id={documentId}",
+          "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"], "parameters": { "gate": "engCreate" } }]
+        },
+        "fields": [
+          { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+          { "field": "action-status", "required": true }
+        ]
+      },
+      "eng-intel-comment-response": {
+        "title": { "en": "Respond to the comment", "fa": "پاسخ به نظر" },
+        "submitLabel": { "en": "Respond to the comment", "fa": "پاسخ به نظر" },
+        "save": {
+          "title": { "en": "Record the response to a comment", "fa": "ثبت پاسخ به نظر" },
+          "success": { "en": "Response recorded.", "fa": "پاسخ ثبت شد." },
+          "redirect": "/p/eng-intel-review?id={documentId}",
+          "steps": [
+            { "as": "c", "handler": "record.read", "id": "field:commentId" },
+            { "handler": "record.update", "id": "field:commentId", "writes": ["response-text"], "parameters": { "gate": "engCreate" } },
+            {
+              "handler": "record.update",
+              "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'VendorResponsePending'",
+              "parameters": { "gate": "engCreate", "map": { "actionStatus": "action-status" } },
+              "values": { "actionStatus": "literal:Verified", "id": "field:commentId" }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+          { "field": "response-text", "required": true, "maxLength": null }
+        ]
+      },
+      "eng-intel-add-comment": {
+        "title": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "submitLabel": { "en": "Add a comment", "fa": "افزودن نظر" },
+        "save": {
+          "success": { "en": "Comment added.", "fa": "نظر افزوده شد." },
+          "redirect": "/p/eng-intel-review?id={documentId}",
+          "steps": [
+            {
+              "handler": "record.create",
+              "id": "literal:",
+              "writes": ["comment-text", "vdr-item"],
+              "parameters": {
+                "gate": "engCreate",
+                "defaults": { "action-status": "OpenComment", "marks-revision-required": false, "raised-by": "$user" },
+                "required": ["comment-text"]
+              }
+            },
+            { "as": "doc", "handler": "record.read", "recordType": "documents.item", "id": "field:documentId" },
+            {
+              "handler": "record.update",
+              "when": "steps.doc['ai-stage'] != 'CommentOpen'",
+              "values": { "stage": "literal:CommentOpen", "id": "field:documentId" },
+              "parameters": { "recordType": "documents.item", "gate": "aiStage", "map": { "stage": "ai-stage" } }
+            }
+          ]
+        },
+        "fields": [
+          { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
+          { "field": "comment-text", "label": { "en": "New comment", "fa": "نظر جدید" }, "maxLength": null }
+        ]
       }
     },
     "sources": {
-      "vdr-comments": {
-        "title": { "fa": "نظرات", "en": "Comments" },
-        "description": {
-          "fa": "نظرات یک مدرک فروشنده، جدیدترین اول، با پاسخ فروشنده و پیوندهای فایل‌ها.",
-          "en": "The comments of a vendor document, newest first, with the vendor's response and the links of the attachments."
-        },
-        "permission": "VDR.View",
-        "fields": [
-          "comment-no",
-          "submission",
-          "comment-category",
-          "comment-severity",
-          "sheet",
-          "zone",
-          "comment-text",
-          "required-action",
-          "raised-by",
-          "created-at",
-          "action-status",
-          "response-text",
-          "attachment",
-          "reply-attachment"
-        ],
-        "where": { "vdr-item": "param:id" },
-        "sort": ["-created-at"],
-        "lookups": { "revision": "submission.revision-no" },
-        "computed": [
-          { "name": "category", "expression": "row['comment-category']", "texts": "vdr.comment.comment-category" },
-          { "name": "severity", "expression": "row['comment-severity']", "texts": "vdr.comment.comment-severity" },
-          { "name": "status", "expression": "row['action-status']", "texts": "vdr.comment.action-status" },
-          { "name": "location", "expression": "trim(coalesce(row.sheet, '') + ' ' + coalesce(row.zone, ''))" },
-          { "name": "canReply", "expression": "isEmpty(row['response-text']) and row['reply-attachment'] == null" },
-          { "name": "attachmentUrl", "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment" },
-          { "name": "replyAttachmentUrl", "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']" }
-        ],
-        "as": {
-          "no": "comment-no",
-          "comment": "comment-text",
-          "requiredAction": "required-action",
-          "raisedBy": "raised-by",
-          "raised": "created-at",
-          "response": "response-text"
-        }
-      },
       "vdr-pins": {
         "title": { "fa": "پین‌های نمایشگر", "en": "Pins of the viewer" },
         "description": { "fa": "نظرهای پین‌شده روی صفحه‌ی نمایشگر: صفحه، موقعیت و یادداشت.", "en": "The comments pinned on a page of the viewer: page, position and note." },

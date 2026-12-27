@@ -35,7 +35,7 @@
           "exceptActor": true,
           "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
           "text": { "fa": "{title}", "en": "{title}" },
-          "link": "/Task/Details/{id}"
+          "link": "/p/task-details?id={id}"
         }
       ]
     },
@@ -60,7 +60,7 @@
             "exceptActor": true,
             "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
             "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/Task/Details/{id}"
+            "link": "/p/task-details?id={id}"
           }
         ]
       },
@@ -77,7 +77,7 @@
             "exceptActor": true,
             "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
             "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/Task/Details/{id}"
+            "link": "/p/task-details?id={id}"
           }
         ]
       },
@@ -97,7 +97,7 @@
             "exceptActor": true,
             "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
             "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/Task/Details/{id}"
+            "link": "/p/task-details?id={id}"
           }
         ]
       },
@@ -117,7 +117,7 @@
             "exceptActor": true,
             "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
             "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/Task/Details/{id}"
+            "link": "/p/task-details?id={id}"
           }
         ]
       }

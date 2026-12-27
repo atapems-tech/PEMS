@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "بازبینی نامه", "en": "Letter review" },
-  "description": { "fa": "بازبینی نامه", "en": "Letter review" },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-review" },
     "storage": {
@@ -35,16 +34,33 @@
       { "slug": "previous-body", "title": { "fa": "متن پیشین", "en": "Previous body" } }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] } },
-    "sources": {
+    "list": {
       "letter-reviews": {
         "title": { "fa": "بازبینی‌های نامه", "en": "Letter reviews" },
-        "permission": "Correspondence.View",
-        "fields": ["id", "letter", "decision", "comment", "created-at", "reviewer"],
-        "where": { "letter": "param:id", "is-active": true },
-        "sort": ["-created-at"],
-        "lookups": { "reviewer": "reviewer.{FullName}" },
-        "as": { "created": "created-at" },
-        "computed": [{ "name": "decisionText", "expression": "row.decision", "texts": "correspondence.letter-review.decision" }]
+        "table": "def:related-table",
+        "columns": [
+          { "key": "reviewer", "width": 200, "showAvatar": true },
+          {
+            "key": "decisionText",
+            "header": { "en": "Decision", "fa": "تصمیم" },
+            "type": "badge",
+            "toneField": "decision",
+            "tones": { "Approved": "success", "Rejected": "danger" },
+            "width": 120
+          },
+          { "key": "comment", "width": 320 },
+          { "key": "created", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" }
+        ],
+        "args": { "id": "reviews", "title": null },
+        "rows": {
+          "permission": "Correspondence.View",
+          "fields": ["id", "letter", "decision", "comment", "created-at", "reviewer"],
+          "where": { "letter": "param:id", "is-active": true },
+          "sort": ["-created-at"],
+          "lookups": { "reviewer": "reviewer.{FullName}" },
+          "as": { "created": "created-at" },
+          "computed": [{ "name": "decisionText", "expression": "row.decision", "texts": "correspondence.letter-review.decision" }]
+        }
       }
     }
   }

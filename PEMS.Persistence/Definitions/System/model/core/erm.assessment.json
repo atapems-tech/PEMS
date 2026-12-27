@@ -48,6 +48,12 @@
           "lookups": { "entryCode": "entry.code" },
           "as": { "entryId": "entry", "assessedOn": "assessed-on", "isActive": "is-active" }
         }
+      },
+      "erm-assessment-grid": {
+        "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
+        "table": "def:related-table",
+        "columns": [{ "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "type": "date" }, "kind", "severity", "probability", "rpn", "level"],
+        "args": { "id": "erm-entry-assessment" }
       }
     },
     "form": {

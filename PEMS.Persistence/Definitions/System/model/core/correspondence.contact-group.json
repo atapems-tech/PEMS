@@ -43,10 +43,10 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "title": { "fa": "نام گروه", "en": "Group name" }, "required": true, "maxLength": 120 },
+      { "slug": "name", "title": { "fa": "نام گروه", "en": "Group name" }, "required": true, "maxLength": 120 },
       { "slug": "owner", "type": "number", "title": { "fa": "صاحب (کاربر)", "en": "Owner (user)" } },
-      { "slug": "employees", "type": "text", "title": { "fa": "کارکنان", "en": "Employees" }, "maxLength": 4000 },
-      { "slug": "parties", "type": "text", "title": { "fa": "طرف‌های خارجی", "en": "External parties" }, "maxLength": 4000 }
+      { "slug": "employees", "title": { "fa": "کارکنان", "en": "Employees" }, "maxLength": 4000 },
+      { "slug": "parties", "title": { "fa": "طرف‌های خارجی", "en": "External parties" }, "maxLength": 4000 }
     ],
     "rules": {
       "validation": [
@@ -83,6 +83,92 @@
           "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." }
         },
         "edit": { "anyOf": ["own", "shared"], "message": { "fa": "اجازه‌ی تغییر این گروه را ندارید.", "en": "You are not allowed to change this group." } }
+      }
+    },
+    "list": {
+      "letter-contact-groups": {
+        "title": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" },
+        "description": { "en": "Groups of employees and external parties for addressing letters (SCRUM-845)", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
+        "layout": "mailbox-page",
+        "permission": "Correspondence.View",
+        "columns": [
+          { "key": "name", "width": 220, "header": { "en": "Group", "fa": "گروه" } },
+          { "key": "memberNames", "width": 360, "header": { "en": "Members", "fa": "اعضا" } },
+          {
+            "key": "isPersonal",
+            "width": 105,
+            "header": { "en": "Scope", "fa": "محدوده" },
+            "type": "badge",
+            "tones": { "true": "info", "false": "neutral" },
+            "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
+          }
+        ],
+        "buttons": [
+          { "key": "edit", "url": "/f/cartable-group-create/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
+          {
+            "key": "delete",
+            "url": "/a/cartable-group-delete",
+            "icon": "bi-trash",
+            "showWhen": "row.canEdit == true",
+            "confirm": { "en": "Delete this group?", "fa": "این گروه حذف شود؟" }
+          }
+        ],
+        "buttonsWidth": 120,
+        "args": { "idField": "letterContactGroupId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
+        "parts": {
+          "side": [
+            {
+              "id": "back",
+              "component": "button",
+              "settings": { "tone": "neutral", "css": "w-100" },
+              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
+            },
+            {
+              "id": "settings",
+              "component": "side-panel-nav",
+              "settings": { "variant": "rail" },
+              "inputs": {
+                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
+                "showHeading": true,
+                "current": "contacts",
+                "items": [
+                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
+                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
+                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
+                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
+                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
+                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
+                ]
+              }
+            }
+          ],
+          "content": [
+            { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
+            { "id": "groups", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
+          ]
+        },
+        "rows": {
+          "key": "cartable-group-list",
+          "description": { "en": "Contact groups (SCRUM-845)", "fa": "گروه‌های مخاطبین" },
+          "permission": "Correspondence.View",
+          "fields": ["id", "name", "owner", "employees", "parties"],
+          "where": { "is-active": true },
+          "sort": ["owner", "name"],
+          "lookups": [{ "name": "employeeNames", "field": "employees" }, { "name": "partyNames", "field": "parties" }],
+          "labels": [{ "name": "memberNames", "template": "{employeeNames}, {partyNames}" }],
+          "computed": [{ "name": "isPersonal", "expression": "row.owner != null" }, { "name": "canEdit", "gate": "edit" }],
+          "as": { "letterContactGroupId": "id" }
+        },
+        "actions": {
+          "cartable-group-delete": {
+            "title": { "en": "Delete a contact group", "fa": "حذف گروه مخاطبین" },
+            "success": { "en": "Saved.", "fa": "ذخیره شد." },
+            "handler": "record.delete",
+            "deactivate": true,
+            "gate": "edit",
+            "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "گروه پیدا نشد.", "en": "The group was not found." } }]
+          }
+        }
       }
     },
     "form": {
@@ -159,99 +245,6 @@
           },
           { "field": "parties", "name": "partyIds", "kind": "multiSelect", "optionsFrom": "letter-compose-parties-opts", "searched": true, "span": 2, "maxLength": null }
         ]
-      }
-    },
-    "views": {
-      "letter-contact-groups": {
-        "title": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" },
-        "description": { "en": "Groups of employees and external parties for addressing letters (SCRUM-845)", "fa": "گروه‌های کارکنان و طرف‌های خارجی برای نشانی‌دهی نامه" },
-        "layout": "mailbox-page",
-        "permission": "Correspondence.View",
-        "parts": {
-          "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
-            {
-              "id": "settings",
-              "component": "side-panel-nav",
-              "settings": { "variant": "rail" },
-              "inputs": {
-                "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
-                "showHeading": true,
-                "current": "contacts",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
-              }
-            }
-          ],
-          "content": [
-            { "id": "new", "blocks": [{ "href": "/f/cartable-group-create", "text": { "en": "New group", "fa": "گروه جدید" } }] },
-            {
-              "id": "groups",
-              "grid": "/d/cartable-group-list",
-              "settings": { "variant": "minimal", "fit": "viewport", "height": 520, "density": null },
-              "idField": "letterContactGroupId",
-              "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] },
-              "columns": [
-                { "key": "name", "width": 220, "header": { "en": "Group", "fa": "گروه" } },
-                { "key": "memberNames", "width": 360, "header": { "en": "Members", "fa": "اعضا" } },
-                {
-                  "key": "isPersonal",
-                  "width": 105,
-                  "header": { "en": "Scope", "fa": "محدوده" },
-                  "type": "badge",
-                  "tones": { "true": "info", "false": "neutral" },
-                  "labels": { "true": { "en": "Personal", "fa": "شخصی" }, "false": { "en": "Shared", "fa": "اشتراکی" } }
-                }
-              ],
-              "buttons": [
-                { "key": "edit", "url": "/f/cartable-group-create/{id}", "icon": "bi-pencil", "showWhen": "row.canEdit == true" },
-                {
-                  "key": "delete",
-                  "url": "/a/cartable-group-delete",
-                  "icon": "bi-trash",
-                  "tone": "danger",
-                  "showWhen": "row.canEdit == true",
-                  "confirm": { "en": "Delete this group?", "fa": "این گروه حذف شود؟" }
-                }
-              ],
-              "buttonsWidth": 120
-            }
-          ]
-        },
-        "reads": {
-          "cartable-group-list": {
-            "description": { "en": "Contact groups (SCRUM-845)", "fa": "گروه‌های مخاطبین" },
-            "permission": "Correspondence.View",
-            "fields": ["id", "name", "owner", "employees", "parties"],
-            "where": { "is-active": true },
-            "sort": ["owner", "name"],
-            "lookups": [{ "name": "employeeNames", "field": "employees" }, { "name": "partyNames", "field": "parties" }],
-            "labels": [{ "name": "memberNames", "template": "{employeeNames}, {partyNames}" }],
-            "computed": [{ "name": "isPersonal", "expression": "row.owner != null" }, { "name": "canEdit", "gate": "edit" }],
-            "as": { "letterContactGroupId": "id" }
-          }
-        },
-        "actions": {
-          "cartable-group-delete": {
-            "title": { "en": "Delete a contact group", "fa": "حذف گروه مخاطبین" },
-            "success": { "en": "Saved.", "fa": "ذخیره شد." },
-            "handler": "record.delete",
-            "deactivate": true,
-            "gate": "edit",
-            "deny": [{ "when": "row['is-active'] == false", "message": { "fa": "گروه پیدا نشد.", "en": "The group was not found." } }]
-          }
-        }
       }
     },
     "sources": {

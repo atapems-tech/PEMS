@@ -142,12 +142,7 @@
                 { "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "km-interview-answer",
-              "table": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
-              "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
-              "columns": [{ "field": "questionLabel", "width": 200 }, { "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }] }]
-            }
+            { "id": "km-interview-answer", "component": "def:km-interview-answer-grid", "inputs": { "asked": "?f.interviewId=eq:{{params.id|url}}" } }
           ]
         },
         "reads": {

@@ -218,6 +218,22 @@
           "lookups": { "categoryLabel": "category.title" },
           "as": { "sourceKind": "source-kind", "isGroup": "is-group", "categoryId": "category", "followUpOwner": "follow-up-owner", "isActive": "is-active" }
         }
+      },
+      "km-lessons-by-status": {
+        "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "status", "width": 160 },
+          { "key": "lessons", "header": { "fa": "تعداد", "en": "Lessons" }, "width": 90, "type": "number" },
+          { "key": "averageRank", "header": { "fa": "میانگین رتبه", "en": "Average rank" }, "width": 110, "type": "number" }
+        ],
+        "args": { "idField": "status", "id": "lessons-status" },
+        "rows": {
+          "description": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).", "en": "Lessons by status (dashboard)." },
+          "groupBy": "status",
+          "measures": [{ "name": "lessons", "fn": "count" }, { "name": "averageRank", "fn": "avg", "field": "rank" }],
+          "where": { "is-active": true }
+        }
       }
     },
     "form": {
@@ -301,16 +317,7 @@
                 { "href": "/p/km-lessons", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "km-lesson-score",
-              "table": "/d/km-lesson-score-grid?f.lessonId=eq:{{params.id|url}}",
-              "title": { "fa": "امتیاز خبرگان", "en": "Expert scores" },
-              "columns": [
-                { "key": "score", "header": { "fa": "امتیاز (۰ تا ۱۰)", "en": "Score (0-10)" }, "width": 120, "type": "number" },
-                { "field": "comment", "width": 150 },
-                { "actions": [{ "key": "edit", "url": "/f/km-lesson-score/{id}" }] }
-              ]
-            }
+            { "id": "km-lesson-score", "component": "def:km-lesson-score-grid", "inputs": { "asked": "?f.lessonId=eq:{{params.id|url}}" } }
           ]
         },
         "reads": {
@@ -333,13 +340,6 @@
       }
     },
     "sources": {
-      "km-lessons-by-status": {
-        "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
-        "description": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).", "en": "Lessons by status (dashboard)." },
-        "groupBy": "status",
-        "measures": [{ "name": "lessons", "fn": "count" }, { "name": "averageRank", "fn": "avg", "field": "rank" }],
-        "where": { "is-active": true }
-      },
       "km-total-lessons": {
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
         "description": { "fa": "درس‌آموخته‌ها (داشبورد).", "en": "Lessons learned (dashboard)." },

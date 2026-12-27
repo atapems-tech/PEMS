@@ -127,7 +127,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           {
             "name": "rcmAnalysisId",
             "kind": "select",
@@ -476,7 +476,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "required": true },
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
           { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",
@@ -546,6 +546,24 @@
             }
           }
         ]
+      },
+      "rcm-equipment-options": {
+        "title": { "en": "RCM equipment choices", "fa": "گزینه‌های تجهیز" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "assets.equipment",
+        "byGrant": true,
+        "label": "{tag-number} - {name}",
+        "order": "tag-number",
+        "where": { "equipment-class": "param:equipmentClassId" }
+      },
+      "rcm-pm-template-options": {
+        "title": { "en": "RCM PM template choices", "fa": "گزینه‌های الگوی نگهداری پیشگیرانه" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "maintenance.pm-template",
+        "label": "name",
+        "where": { "equipment-class": "param:equipmentClassId" }
       }
     }
   }
