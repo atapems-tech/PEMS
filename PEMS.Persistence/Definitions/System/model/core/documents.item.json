@@ -5261,7 +5261,6 @@
           "where": {
             "related-document": "param:id",
             "is-active": true,
-            "related-document.is-active": true,
             "$when": [
               {
                 "without": "EngineeringDocuments.ViewAllDisciplines",
