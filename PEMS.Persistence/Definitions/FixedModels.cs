@@ -5,15 +5,16 @@ using PEMS.Persistence.Seed;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the shipped models with a fixed access (<c>access.fixed</c>: <c>{ read, write, owns }</c>, the roles that read and write and the further tables the model keeps). Such a model is
-/// always read as the package gives it, whatever a stored version says (<see cref="Over"/>), and no other model may adopt a table it owns (<see cref="OwnerOf"/>). What is fixed is named by the
-/// definitions only: the package decides, never the database.
+/// SCRUM-1398: the shipped models with a fixed access (<c>access.fixed</c>: <c>{ read, write, owns }</c>, the roles that read and write and the further
+/// tables the model keeps). Such a model is always read as the package gives it, whatever a stored version says (<see cref="Over"/>), and no other model
+/// may adopt a table it owns (<see cref="OwnerOf"/>). What is fixed is named by the definitions only: the package decides, never the database.
 /// </summary>
 public sealed class FixedModels
 {
     public const string Property = "fixed", Kind = "model";
 
-    private static readonly Lazy<FixedModels> Package = new(() => new(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), Kind)
+    private static readonly Lazy<FixedModels> Package =
+        new(() => new(ShippedDefinitionFiles.OfKind(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), Kind)
         .Select(d => KeyValuePair.Create(d.Key, d.Payload))));
 
     /// <summary>The fixed models of the package this application runs with.</summary>

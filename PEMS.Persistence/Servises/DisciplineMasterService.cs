@@ -29,7 +29,11 @@ public class DisciplineMasterService : IDisciplineMasterService
             rows = rows.Where(d => d.Code.Contains(t) || d.Name.Contains(t) || (d.Description ?? "").Contains(t) || (d.ImportAliases ?? "").Contains(t));
         }
         if (query.IsActive is { } active) rows = rows.Where(d => d.IsActive == active);
-        if (!string.IsNullOrWhiteSpace(query.TransmittalCode)) { var tc = query.TransmittalCode.Trim().ToUpper(); rows = rows.Where(d => d.TransmittalCode == tc); }
+        if (!string.IsNullOrWhiteSpace(query.TransmittalCode))
+        {
+            var tc = query.TransmittalCode.Trim().ToUpper();
+            rows = rows.Where(d => d.TransmittalCode == tc);
+        }
 
         var total = await rows.CountAsync(ct);
         IOrderedQueryable<Discipline>? ordered = null;
@@ -61,7 +65,8 @@ public class DisciplineMasterService : IDisciplineMasterService
     {
         var (err, c, n, aliases, tc) = await NormalizeAsync(null, write.Code, write.Name, write.ImportAliases, write.TransmittalCode, ct);
         if (err != null) return DisciplineOpResult.Fail(err);
-        var d = new Discipline { Code = c, Name = n, Description = Clean(write.Description), ImportAliases = aliases, TransmittalCode = tc, IsActive = write.IsActive, CreatedDate = DateTime.Now };
+        var d = new Discipline { Code = c, Name = n, Description = Clean(write.Description), ImportAliases = aliases, TransmittalCode = tc,
+            IsActive = write.IsActive };
         _ctx.Disciplines.Add(d);
         await _ctx.SaveChangesAsync(ct);
         return DisciplineOpResult.Ok(ToDetail(d));
@@ -114,7 +119,8 @@ public class DisciplineMasterService : IDisciplineMasterService
         if (others.Any(o => o.Name.Equals(n, StringComparison.OrdinalIgnoreCase))) return ("Disc_Err_DuplicateName", c, n, null, null);
 
         // Alias یا Code/Name خودش با هر شناسه‌ی دیسیپلین دیگر نباید برابر باشد (وگرنه Import مبهم می‌شود)
-        var foreign = others.SelectMany(o => new[] { o.Code, o.Name }.Concat((o.ImportAliases ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+        var foreign = others.SelectMany(o => new[] { o.Code, o.Name }.Concat((o.ImportAliases ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (aliases.Any(a => foreign.Contains(a))) return ("Disc_Err_AliasConflict", c, n, null, null);
 

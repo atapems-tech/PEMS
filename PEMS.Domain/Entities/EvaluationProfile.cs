@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The limits a reading is judged by, in a versioned profile and not on the monitoring point: there may be several by equipment class, operating condition and standard, and a new version
-/// never changes the meaning of an old reading (ConditionReading keeps the version it was judged by). Separate from GasParameterLimit, which belongs to the gas test of the work permits.</summary>
+/// <summary>The limits a reading is judged by, in a versioned profile and not on the monitoring point: there may be several by equipment class, operating
+/// condition and standard, and a new version never changes the meaning of an old reading (ConditionReading keeps the version it was judged by). Separate
+/// from GasParameterLimit, which belongs to the gas test of the work permits.</summary>
 public class EvaluationProfile : BaseEntity
 {
     public int EvaluationProfileId { get; set; }

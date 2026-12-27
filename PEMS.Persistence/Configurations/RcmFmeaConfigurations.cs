@@ -48,7 +48,8 @@ public sealed class FMEAItemConfiguration() : Mapping<FMEAItem>(builder =>
 
     builder.PartOf(x => x.FMEAAnalysis, x => x.Items);
 
-    builder.Restrict(x => x.FunctionalFailure, x => x.FailureMode, x => x.FailureCause, x => x.FailureMechanism, x => x.FailureEffect, x => x.FailureConsequence,
+    builder.Restrict(x => x.FunctionalFailure, x => x.FailureMode, x => x.FailureCause, x => x.FailureMechanism,
+        x => x.FailureEffect, x => x.FailureConsequence,
         x => x.MaintenanceStrategyType, x => x.StandardReference);
 });
 

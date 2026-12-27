@@ -14,7 +14,8 @@ public static class ApiFields
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var f in raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (!allowed.Contains(f)) errors.Add(new ApiFieldError("/fields", "unknown-field", "Api_Err_UnknownField", $"'{f}' is not a field of this resource."));
+            if (!allowed.Contains(f))
+                errors.Add(new ApiFieldError("/fields", "unknown-field", "Api_Err_UnknownField", $"'{f}' is not a field of this resource."));
             else set.Add(f);
         }
         fields = set;

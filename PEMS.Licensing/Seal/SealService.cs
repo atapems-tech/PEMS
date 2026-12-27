@@ -86,7 +86,11 @@ public sealed class SealService
         foreach (var v in valid.Where(v => v.Store != best.Store))
         {
             var diff = best.Record.Counter - v.Record.Counter;
-            if (diff == 0 && v.Record.AuditHead != best.Record.AuditHead) { status = SealStatus.RestoreSuspected; notes.Add($"{v.Store.Name}:chain-head-differs"); }
+            if (diff == 0 && v.Record.AuditHead != best.Record.AuditHead)
+            {
+                status = SealStatus.RestoreSuspected;
+                notes.Add($"{v.Store.Name}:chain-head-differs");
+            }
             else if (diff >= 2) { status = SealStatus.RestoreSuspected; notes.Add($"{v.Store.Name}:counter-behind-{diff}"); }
             else if (diff == 1 && status == SealStatus.Ok) { status = SealStatus.Repaired; notes.Add($"{v.Store.Name}:lagging"); }
         }
@@ -116,7 +120,8 @@ public sealed class SealService
     }
 
     /// <summary>Appends an event, applies <paramref name="change"/>, re-signs and writes every store.</summary>
-    public async Task<SealRecord> UpdateAsync(SealRecord current, Func<SealRecord, SealRecord> change, string? licence, string eventType, string eventData, CancellationToken ct = default)
+    public async Task<SealRecord> UpdateAsync(SealRecord current, Func<SealRecord, SealRecord> change, string? licence, string eventType, string eventData,
+        CancellationToken ct = default)
     {
         var now = UtcNow;
         var entry = await AppendAsync(eventType, eventData, now, ct);

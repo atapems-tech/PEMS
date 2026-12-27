@@ -98,8 +98,8 @@ public sealed class TraceIdTests
         var panel = File.ReadAllText(Path.Combine(root, "PEMS.UI", "Components", "PemsStatusPanel.razor"));
         Assert.DoesNotContain("Activity.Current?.Id", panel);
         Assert.Contains("Activity.Current?.TraceId", panel);
-        var program = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Program.cs"));
-        Assert.True(program.IndexOf("UsePemsTraceId(app)", StringComparison.Ordinal) < program.IndexOf("app.UseExceptionHandler", StringComparison.Ordinal),
+        var program = File.ReadAllText(Path.Combine(root, "PEMS.Web", "Configuration", "StartPipeline.cs"));
+        Assert.True(program.IndexOf("app.UsePemsTraceId()", StringComparison.Ordinal) < program.IndexOf("app.UseExceptionHandler", StringComparison.Ordinal),
             "the trace id middleware must run before the exception handler");
     }
 

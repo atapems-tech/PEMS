@@ -8,15 +8,17 @@ public sealed record PdfPiece(string Text, double Left, double Right, double Bot
 /// <summary>A line of a table: its height on the page and its cells by the heading of the column.</summary>
 public sealed record PdfTableLine(double Y, IReadOnlyDictionary<string, string> Cells);
 
-/// <summary>How a table is known: the words of its heading, how many of them a line of the heading has, and the headings of a column that only counts the lines.</summary>
+/// <summary>How a table is known: the words of its heading, how many of them a line of the heading has, and the headings of a column that only counts the
+/// lines.</summary>
 public sealed record PdfTableHeading(IReadOnlyCollection<string> Words, int Least, IReadOnlyCollection<string> Counting);
 
 /// <summary>What a PDF holds: the text of every page, and the lines of every page with a table.</summary>
 public sealed record PdfTables(IReadOnlyList<string> Pages, IReadOnlyList<IReadOnlyList<PdfTableLine>> Tables);
 
 /// <summary>
-/// Reads the tables of a PDF that holds text (not a scan) from the places of its words, without AI. A page without the heading (a cover, an index) has no table. The heading may take several lines:
-/// each is split into columns of its own, and columns of different lines are one when they stand above each other. What the columns mean is not known here.
+/// Reads the tables of a PDF that holds text (not a scan) from the places of its words, without AI. A page without the heading (a cover, an index) has no
+/// table. The heading may take several lines: each is split into columns of its own, and columns of different lines are one when they stand above each
+/// other. What the columns mean is not known here.
 /// </summary>
 public static class PdfTableReader
 {
@@ -32,7 +34,8 @@ public static class PdfTableReader
     public static PdfTables Read(string path, PdfTableHeading heading)
     {
         using var document = PdfDocument.Open(path);
-        var pages = document.GetPages().Select(p => p.GetWords().Select(w => new PdfPiece(w.Text, w.BoundingBox.Left, w.BoundingBox.Right, w.BoundingBox.Bottom)).ToList()).ToList();
+        var pages = document.GetPages().Select(p => p.GetWords()
+            .Select(w => new PdfPiece(w.Text, w.BoundingBox.Left, w.BoundingBox.Right, w.BoundingBox.Bottom)).ToList()).ToList();
         return new PdfTables(
             pages.Select(p => string.Join(" ", p.OrderByDescending(w => w.Bottom).ThenBy(w => w.Left).Select(w => w.Text))).ToList(),
             pages.Select(p => Table(p, heading)).OfType<IReadOnlyList<PdfTableLine>>().ToList());
@@ -66,7 +69,8 @@ public static class PdfTableReader
         var (first, last) = (-1, -1);
         for (var i = 0; i < Math.Min(lines.Count, HeadingWithin); i++)
         {
-            if (lines[i].Count(w => heading.Words.Contains(w.Text.Trim('.', ':', ','), StringComparer.OrdinalIgnoreCase)) >= heading.Least) (first, last) = (first < 0 ? i : first, i);
+            if (lines[i].Count(w => heading.Words.Contains(w.Text.Trim('.', ':', ','), StringComparer.OrdinalIgnoreCase)) >= heading.Least)
+                (first, last) = (first < 0 ? i : first, i);
             else if (first >= 0 && i > last + 1) break;
         }
         return (first, last);
@@ -81,7 +85,8 @@ public static class PdfTableReader
             groups.RemoveAll(above.Contains);
             groups.Add([.. above.SelectMany(g => g), one]);
         }
-        var columns = groups.Select(g => new Column(string.Join(" ", g.OrderBy(o => o.Line).ThenBy(o => o.Column.Left).Select(o => o.Column.Label)), g.Min(o => o.Column.Left), g.Max(o => o.Column.Right)))
+        var columns = groups.Select(g => new Column(string.Join(" ", g.OrderBy(o => o.Line).ThenBy(o => o.Column.Left).Select(o => o.Column.Label)),
+            g.Min(o => o.Column.Left), g.Max(o => o.Column.Right)))
             .OrderBy(c => c.Left).ToList();
         // a column ends halfway to the next one: the raw end of a long heading reaches into its neighbour
         for (var i = 0; i < columns.Count - 1; i++)

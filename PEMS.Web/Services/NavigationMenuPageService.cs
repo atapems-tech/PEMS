@@ -9,9 +9,11 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Services;
 
-public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l, IServiceProvider services) : INavigationMenuPageService
+public sealed class NavigationMenuPageService(INavigationMenuService menu, IActionDescriptorCollectionProvider actions, IStringLocalizer<SharedResource> l,
+    IServiceProvider services) : INavigationMenuPageService
 {
-    private string TitleOf(NavigationMenuItemDto i, string? culture) => DynamicSidebarBuilder.Title(i, string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase), k => l[k]);
+    private string TitleOf(NavigationMenuItemDto i, string? culture)
+        => DynamicSidebarBuilder.Title(i, string.Equals(culture, "fa", StringComparison.OrdinalIgnoreCase), k => l[k]);
 
     public async Task<List<NavigationMenuRowDto>> RowsAsync(string? culture)
     {
@@ -26,9 +28,13 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
                 var i = siblings[n];
                 rows.Add(new NavigationMenuRowDto
                 {
-                    Key = i.Key, ParentKey = i.ParentKey, Depth = depth, Title = string.Concat(Enumerable.Repeat("— ", depth)) + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = n == 0, IsLast = n == siblings.Count - 1,
+                    Key = i.Key, ParentKey = i.ParentKey, Depth = depth, Title = string.Concat(Enumerable.Repeat("— ", depth))
+                        + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule,
+                        Badge = BadgeTitle(i.BadgeKey), IsFirst = n == 0, IsLast = n == siblings.Count - 1,
                     Route = i.ExternalPath ?? (i.Controller == null ? null : $"{(string.IsNullOrEmpty(i.Area) ? "" : i.Area + "/")}{i.Controller}/{i.Action}"),
-                    NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && i.ExternalPath is null && i.VisibilityRule == NavigationVisibilityRules.Always   // a link of a definition follows the rights of its page
+                    // a link of a definition follows the rights of its page
+                    NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && i.ExternalPath is null
+                        && i.VisibilityRule == NavigationVisibilityRules.Always
                 });
                 if (depth < 3) Add(i.Key, depth + 1);
             }
@@ -36,7 +42,9 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
         Add("", 0);
         // items whose parent no longer exists stay visible (they can be moved to a valid parent)
         var shown = rows.Select(r => r.Key).ToHashSet();
-        rows.AddRange(all.Where(i => !shown.Contains(i.Key)).Select(i => new NavigationMenuRowDto { Key = i.Key, ParentKey = i.ParentKey, Title = TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = true, IsLast = true }));
+        rows.AddRange(all.Where(i => !shown.Contains(i.Key))
+            .Select(i => new NavigationMenuRowDto { Key = i.Key, ParentKey = i.ParentKey, Title = TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive,
+            IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule, Badge = BadgeTitle(i.BadgeKey), IsFirst = true, IsLast = true }));
         return rows;
     }
 
@@ -44,7 +52,8 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
 
     public async Task<List<NavigationOptionRowDto>> ParentOptionsAsync(string? culture)
     {
-        return (await menu.GetAllForAdminAsync()).Where(p => p.Kind != NavigationMenuItemKinds.Link).Select(p => new NavigationOptionRowDto { Value = p.Key, Label = (p.ParentKey != null ? "— " : "") + TitleOf(p, culture) }).ToList();
+        return (await menu.GetAllForAdminAsync()).Where(p => p.Kind != NavigationMenuItemKinds.Link)
+            .Select(p => new NavigationOptionRowDto { Value = p.Key, Label = (p.ParentKey != null ? "— " : "") + TitleOf(p, culture) }).ToList();
     }
 
     public async Task<List<NavigationOptionRowDto>> PermissionOptionsAsync()
@@ -53,13 +62,17 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
     /// <summary>The badges of every entry, then those an entry of the menu names itself (labelled with the entry), so a save keeps them.</summary>
     public async Task<List<NavigationOptionRowDto>> BadgeOptionsAsync()
         => NavigationBadges.All.Select(b => new NavigationOptionRowDto { Value = b.Key, Label = l[b.TitleKey] })
-            .Concat((await menu.GetAllForAdminAsync()).Where(i => !string.IsNullOrEmpty(i.BadgeKey) && NavigationBadges.All.All(b => b.Key != i.BadgeKey)).DistinctBy(i => i.BadgeKey)
-                .Select(i => new NavigationOptionRowDto { Value = i.BadgeKey!, Label = TitleOf(i, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) })).ToList();
+            .Concat((await menu.GetAllForAdminAsync()).Where(i => !string.IsNullOrEmpty(i.BadgeKey) && NavigationBadges.All.All(b => b.Key != i.BadgeKey))
+                .DistinctBy(i => i.BadgeKey)
+                .Select(i => new NavigationOptionRowDto { Value = i.BadgeKey!,
+                    Label = TitleOf(i, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) })).ToList();
 
     public async Task<List<NavigationMenuItemFormRowDto>> ItemOfAsync(string key)
     {
         var item = (await menu.GetAllForAdminAsync()).FirstOrDefault(i => i.Key == key);
-        return item == null ? [] : [new NavigationMenuItemFormRowDto { Key = item.Key, ParentKey = item.ParentKey, TitleEn = item.TitleEn, TitleFa = item.TitleFa, Icon = item.Icon, BadgeKey = item.BadgeKey, IsActive = item.IsActive, RowVersion = item.RowVersion }];
+        return item == null ? []
+            : [new NavigationMenuItemFormRowDto { Key = item.Key, ParentKey = item.ParentKey, TitleEn = item.TitleEn, TitleFa = item.TitleFa, Icon = item.Icon,
+            BadgeKey = item.BadgeKey, IsActive = item.IsActive, RowVersion = item.RowVersion }];
     }
 
     public async Task<NavigationMenuResult> SaveAsync(NavigationMenuItemEditInput input)
@@ -67,7 +80,8 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
         if (input.BadgeKey != null && NavigationBadges.Find(input.BadgeKey) == null) return NavigationMenuResult.Fail("Nav_Err_Badge");
         var result = await menu.UpdateAsync(input);
         if (!result.Success) return result;
-        if (string.IsNullOrWhiteSpace(input.TitleEn) || string.IsNullOrWhiteSpace(input.TitleFa)) await SidebarMenuSync.ApplyAsync(services);   // an emptied title is the one of the definition again
+        // an emptied title is the one of the definition again
+        if (string.IsNullOrWhiteSpace(input.TitleEn) || string.IsNullOrWhiteSpace(input.TitleFa)) await SidebarMenuSync.ApplyAsync(services);
         return NavigationMenuResult.Ok() with { Error = "Nav_Saved" };
     }
 

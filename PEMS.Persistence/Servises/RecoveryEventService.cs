@@ -10,6 +10,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.UI.Abstractions;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -24,10 +25,11 @@ public class RecoveryEventService : IRecoveryEventService
     {
         [RecoveryMethods.SecondAdminReset] = TranslatableText.Of(("en", "reset by another administrator"), ("fa", "ریست توسط مدیر دیگر")),
         [RecoveryMethods.RecoveryCode] = TranslatableText.Of(("en", "recovery code"), ("fa", "کد بازیابی")),
-        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "break-glass روی سرور")),
+        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "دسترسی اضطراری روی سرور")),
         [RecoveryMethods.VendorToken] = TranslatableText.Of(("en", "vendor token"), ("fa", "توکن فروشنده")),
         [RecoveryMethods.AdminConsole] = TranslatableText.Of(("en", "edit of the user by an administrator"), ("fa", "ویرایش کاربر در پنل مدیریت")),
-        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"), ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
+        [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"),
+            ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
     };
 
     /// <summary>The name of a method in both languages, for a notification; an unknown method is shown as it is.</summary>
@@ -37,14 +39,16 @@ public class RecoveryEventService : IRecoveryEventService
     private readonly UserManager<ApplicationUser> _users;
     private readonly INotificationService? _notifications;
     private readonly ILogger _log;
+    private readonly TimeProvider _clock;
 
     public RecoveryEventService(PEMSDbContext ctx, UserManager<ApplicationUser> users,
-        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null)
+        INotificationService? notifications = null, ILoggerFactory? loggerFactory = null, TimeProvider? clock = null)
     {
         _ctx = ctx;
         _users = users;
         _notifications = notifications;
         _log = loggerFactory?.CreateLogger("PEMS.Security") ?? NullLogger.Instance;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<RecoveryOutcome> CompleteSuccessAsync(RecoveryAttempt attempt, CancellationToken ct = default)
@@ -58,21 +62,22 @@ public class RecoveryEventService : IRecoveryEventService
         if (target == null)
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.UnknownTarget, ct);
-            throw new InvalidOperationException("Recovery target account does not exist.");
+            throw new InvalidOperationException(T("حسابی که باید بازیابی شود وجود ندارد.", "Recovery target account does not exist."));
         }
 
         if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.TargetNotAdmin, ct);
-            throw new InvalidOperationException("Recovery target is not an administrator account.");
+            throw new InvalidOperationException(T("حسابی که باید بازیابی شود حساب مدیر نیست.", "Recovery target is not an administrator account."));
         }
 
-        // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه) رد می‌کند.
+        // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه)
+        // رد می‌کند.
         var revoke = await _users.UpdateSecurityStampAsync(target);
         if (!revoke.Succeeded)
         {
             await RecordFailureAsync(attempt with { TargetUserName = target.UserName }, RecoveryFailureReasons.SessionRevocationFailed, ct);
-            throw new InvalidOperationException("Could not revoke the sessions of the recovered account.");
+            throw new InvalidOperationException(T("نشست‌های حساب بازیابی‌شده بسته نشد.", "Could not revoke the sessions of the recovered account."));
         }
 
         // ۲) رکورد ممیزی (اجباری: اگر ذخیره نشود، استثنا به فراخواننده می‌رسد)
@@ -113,17 +118,20 @@ public class RecoveryEventService : IRecoveryEventService
     public async Task<int> RequestPasswordHelpAsync(string? email, string? ipAddress, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(email) || await _users.FindByEmailAsync(email.Trim()) is not { IsActive: true } user) return 0;
-        var since = DateTime.UtcNow - HelpAgainAfter;
-        if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct)) return 0;
+        var since = _clock.GetUtcNow().UtcDateTime - HelpAgainAfter;
+        if (await _ctx.SecurityEvents.AnyAsync(e => e.EventType == RecoveryEventTypes.PasswordHelp && e.TargetUserId == user.Id && e.OccurredAtUtc > since, ct))
+            return 0;
 
-        var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null, RecoveryEventTypes.PasswordHelp);
+        var ev = NewEvent(new RecoveryAttempt(RecoveryMethods.ForgotPassword, user.Id, user.UserName, null, null, ipAddress), RecoveryResults.Success, null,
+            RecoveryEventTypes.PasswordHelp);
         _ctx.SecurityEvents.Add(ev);
         await _ctx.SaveChangesAsync(ct);
         return await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Help with a forgotten password"), ("fa", "درخواست کمک برای گذرواژه")),
-            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."), ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
+            TranslatableText.Of(("en", $"The user \"{user.UserName}\" forgot the password and asks for help."),
+                ("fa", $"کاربر «{user.UserName}» گذرواژه‌ی خود را فراموش کرده و کمک می‌خواهد.")), UsersUrl, ct);
     }
 
-    private static SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()
+    private SecurityEvent NewEvent(RecoveryAttempt a, string result, string? reason, string type = RecoveryEventTypes.AdminRecovery) => new()
     {
         EventType = type,
         Method = RecoveryMethods.IsKnown(a.Method) ? a.Method : "Unknown",
@@ -134,7 +142,7 @@ public class RecoveryEventService : IRecoveryEventService
         TargetUserId = a.TargetUserId,
         TargetUserName = RecoveryEventRules.Trim(a.TargetUserName, RecoveryEventRules.MaxNameLength),
         IpAddress = RecoveryEventRules.NormalizeIp(a.IpAddress),
-        OccurredAtUtc = DateTime.UtcNow
+        OccurredAtUtc = _clock.GetUtcNow().UtcDateTime
     };
 
     private async Task<int> NotifyAdminsAsync(SecurityEvent ev, TranslatableText title, TranslatableText message, string url, CancellationToken ct)

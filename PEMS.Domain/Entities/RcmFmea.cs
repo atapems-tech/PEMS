@@ -2,9 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The analysis layer of FMEA and RCM; the failure taxonomy is not repeated: an FMEAItem links its mode, cause, mechanism, effect and consequence to one analysis and one FMECA score.
-/// An analysis belongs to an equipment class, not to an equipment (there are more than twenty thousand). RCMDecision is advice for the class: it never makes a MaintenanceStrategy by itself,
-/// an engineer decides.</summary>
+/// <summary>The analysis layer of FMEA and RCM; the failure taxonomy is not repeated: an FMEAItem links its mode, cause, mechanism, effect and consequence
+/// to one analysis and one FMECA score. An analysis belongs to an equipment class, not to an equipment (there are more than twenty thousand). RCMDecision
+/// is advice for the class: it never makes a MaintenanceStrategy by itself, an engineer decides.</summary>
 public class FunctionalRequirement : BaseEntity
 {
     public int FunctionalRequirementId { get; set; }

@@ -3,9 +3,10 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;
 
-/// <summary>Gives access back to the admin user of a shared development database, where IdentitySeeder no longer runs and the normal reset needs an administrator who is already signed in.
-/// It changes no authorization: the user still signs in with a password. All of these must hold:
-/// 1) only in Development; 2) only with PEMS_DEV_RESET_ADMIN_PASSWORD=true, so an ordinary run changes nothing; 3) the password is the seed password that is documented already, no new one;
+/// <summary>Gives access back to the admin user of a shared development database, where IdentitySeeder no longer runs and the normal reset needs an
+/// administrator who is already signed in. It changes no authorization: the user still signs in with a password. All of these must hold:
+/// 1) only in Development; 2) only with PEMS_DEV_RESET_ADMIN_PASSWORD=true, so an ordinary run changes nothing; 3) the password is the seed password that
+/// is documented already, no new one;
 /// 4) MustChangePassword is set; 5) every run is logged as a warning.</summary>
 public static class DevAdminPasswordReset
 {

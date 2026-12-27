@@ -5,8 +5,9 @@ namespace PEMS.Web.Navigation;
 
 /// <summary>
 /// The badges of the side menu (no free SQL, no formula). A badge is one of the user's own numbers (<see cref="All"/>), the user's own work of one module
-/// (<c>mywork.module.&lt;module&gt;</c>), or the count of a published data source (<c>source:&lt;slug&gt;</c>, or <c>source:&lt;slug&gt;:danger</c> in red): the source states its own
-/// permission and filters, so without the right nothing is counted. The menu entry names its badge; no module is named here (SCRUM-1387).
+/// (<c>mywork.module.&lt;module&gt;</c>), or the count of a published data source (<c>source:&lt;slug&gt;</c>, or <c>source:&lt;slug&gt;:danger</c> in
+/// red): the source states its own permission and filters, so without the right nothing is counted. The menu entry names its badge; no module is named here
+/// (SCRUM-1387).
 /// </summary>
 public static class NavigationBadges
 {
@@ -44,7 +45,8 @@ public static class NavigationBadges
 }
 
 /// <summary>محاسبه‌ی شمارنده‌ها برای کاربر جاری؛ فقط کلیدهایی که در سایدبار همین کاربر نمایان‌اند درخواست می‌شوند.</summary>
-public class NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, PEMS.Web.Definitions.IDefinedReads reads, INavigationMenuService menu)
+public class NavigationBadgeService(IMyWorkService myWork, INotificationService notifications, PEMS.Web.Definitions.IDefinedReads reads,
+    INavigationMenuService menu)
 {
     public async Task<Dictionary<string, int>> GetCountsAsync(IEnumerable<string> keys, int? userId, int? employeeId, IReadOnlyList<string> roles)
     {

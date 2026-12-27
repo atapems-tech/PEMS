@@ -16,14 +16,17 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4c, §3.4d "Transition"): the four definition kinds (module, model, screen, workflow) live in [admin].[module|model|screen|workflow], one row per slug
-// with the published definition, and their history in [admin].[definition-version] and [admin].[definition-reference]. The tables are made by the general schema applier from the admin module's
-// shipped models. The store reads these tables first and the old Definition tables as the fallback, so nothing that exists breaks. A publish of one of the four kinds is written to them (the
-// writer below), and by an install (after the shipped definitions and the schema) every published definition of the four kinds that the tables do not have yet, or have older, is copied in.
-// Only keys that are slug addresses are kept here (a module "m", a model "m.x", a screen "m.x.s" or "m.s", a workflow "m.x"); an old key such as the workflow "erm-approval" stays in the old tables.
+// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4c, §3.4d "Transition"): the four definition kinds (module, model, screen, workflow) live in
+// [admin].[module|model|screen|workflow], one row per slug with the published definition, and their history in [admin].[definition-version] and
+// [admin].[definition-reference]. The tables are made by the general schema applier from the admin module's shipped models. The store reads these tables
+// first and the old Definition tables as the fallback, so nothing that exists breaks. A publish of one of the four kinds is written to them (the writer
+// below), and by an install (after the shipped definitions and the schema) every published definition of the four kinds that the tables do not have yet, or
+// have older, is copied in. Only keys that are slug addresses are kept here (a module "m", a model "m.x", a screen "m.x.s" or "m.s", a workflow "m.x"); an
+// old key such as the workflow "erm-approval" stays in the old tables.
 
 /// <summary>A row of one of the four definition tables, as the store reads it.</summary>
-public sealed record AdminDefinitionRow(string Kind, string Module, string? Model, string Slug, string PayloadJson, int Version, string? TitleJson, DateTime ChangedAtUtc)
+public sealed record AdminDefinitionRow(string Kind, string Module, string? Model, string Slug, string PayloadJson, int Version,
+    string? TitleJson, DateTime ChangedAtUtc)
 {
     public string Key => PEMS.Application.Definitions.Slug.KeyOf(Kind, Module, Model, Slug) ?? Slug;
 
@@ -33,7 +36,8 @@ public sealed record AdminDefinitionRow(string Kind, string Module, string? Mode
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context.</summary>
 internal static class AdminDb
 {
-    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
+    public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
+        CancellationToken ct)
     {
         await db.Database.OpenConnectionAsync(ct);
         try
@@ -79,7 +83,8 @@ public static class AdminDefinitionTables
     /// <summary>True for the kinds kept in <c>[admin]</c>.</summary>
     public static bool Holds(string kind) => SlugKinds.DefinitionKinds.Contains(kind, StringComparer.Ordinal);
 
-    public static string Table(string kind) => Holds(kind) ? $"[{Slug.AdminModule}].[{kind}]" : throw new ArgumentException($"'{kind}' is not kept in the admin tables.", nameof(kind));
+    public static string Table(string kind) => Holds(kind) ? $"[{Slug.AdminModule}].[{kind}]"
+        : throw new ArgumentException($"'{kind}' is not kept in the admin tables.", nameof(kind));
 
     public static string Hash(string payload) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
 
@@ -89,7 +94,8 @@ public static class AdminDefinitionTables
     private static string Select(string kind) =>
         $"SELECT [module], {(HasModel(kind) ? "[model]" : "CAST(NULL AS nvarchar(60))")}, [slug], [payload], [version], [title], COALESCE([updated-at], [created-at]) FROM {Table(kind)}";
 
-    /// <summary>The condition that finds the row of one item: a module by its slug, a model by module and slug, a screen by module, model (none for a module screen) and slug, a workflow by module and model.</summary>
+    /// <summary>The condition that finds the row of one item: a module by its slug, a model by module and slug, a screen by module, model (none for a
+    /// module screen) and slug, a workflow by module and model.</summary>
     private static string Match(string kind) => kind switch
     {
         SlugKinds.Module => "[slug] = @p0",
@@ -100,7 +106,8 @@ public static class AdminDefinitionTables
 
     private static string IfExists(string table, string sql) => $"IF OBJECT_ID(N'{table}', N'U') IS NOT NULL BEGIN {sql} END;";
 
-    private static AdminDefinitionRow Row(string kind, object?[] r) => new(kind, (string)r[0]!, r[1] as string, (string)r[2]!, (string)r[3]!, Convert.ToInt32(r[4], CultureInfo.InvariantCulture), r[5] as string,
+    private static AdminDefinitionRow Row(string kind, object?[] r)
+        => new(kind, (string)r[0]!, r[1] as string, (string)r[2]!, (string)r[3]!, Convert.ToInt32(r[4], CultureInfo.InvariantCulture), r[5] as string,
         r[6] is DateTime at ? at : DateTime.MinValue);
 
     /// <summary>The published row of one key, or null (no such row, the tables do not exist yet, or the database is not SQL Server).</summary>
@@ -116,7 +123,10 @@ public static class AdminDefinitionTables
     public static async Task<IReadOnlyList<AdminDefinitionRow>> ListAsync(PEMSDbContext db, string kind, CancellationToken ct)
     {
         if (!Holds(kind) || !db.Database.IsSqlServer()) return [];
-        try { return (await AdminDb.RowsAsync(db, IfExists(Table(kind), Select(kind) + " WHERE [is-active] = 1;"), [], ct)).Select(r => Row(kind, r)).ToList(); }
+        try
+        {
+            return (await AdminDb.RowsAsync(db, IfExists(Table(kind), Select(kind) + " WHERE [is-active] = 1;"), [], ct)).Select(r => Row(kind, r)).ToList();
+        }
         catch (DbException) { return []; }
     }
 
@@ -124,18 +134,21 @@ public static class AdminDefinitionTables
     public static async Task<bool> ReadyAsync(PEMSDbContext db, CancellationToken ct)
     {
         if (!db.Database.IsSqlServer()) return false;
-        var names = SlugKinds.DefinitionKinds.Concat(new[] { "definition-version", "definition-reference" }).Select(k => $"OBJECT_ID(N'[{Slug.AdminModule}].[{k}]', N'U') IS NOT NULL");
+        var names = SlugKinds.DefinitionKinds.Concat(new[] { "definition-version", "definition-reference" })
+            .Select(k => $"OBJECT_ID(N'[{Slug.AdminModule}].[{k}]', N'U') IS NOT NULL");
         var rows = await AdminDb.RowsAsync(db, $"SELECT CASE WHEN {string.Join(" AND ", names)} THEN 1 ELSE 0 END;", [], ct);
         return rows.Count == 1 && Convert.ToInt32(rows[0][0], CultureInfo.InvariantCulture) == 1;
     }
 
     /// <summary>What a published definition writes into the tables.</summary>
-    public sealed record Published(string Kind, string Key, int Version, string PayloadJson, string ContentHash, string? TitleJson, bool IsSystem, bool IsCustomized, string? Summary,
+    public sealed record Published(string Kind, string Key, int Version, string PayloadJson, string ContentHash, string? TitleJson, bool IsSystem,
+        bool IsCustomized, string? Summary,
         DateTime? PublishedAtUtc, string Actor, IReadOnlyList<DefinitionRef> References);
 
     /// <summary>
-    /// Writes one published definition: the row of its slug (updated, or inserted), its version in <c>[admin].[definition-version]</c> (the version before it retired) and its references in
-    /// <c>[admin].[definition-reference]</c>, in one transaction. False when the key is not a slug address (it stays in the old tables only).
+    /// Writes one published definition: the row of its slug (updated, or inserted), its version in <c>[admin].[definition-version]</c> (the version before
+    /// it retired) and its references in <c>[admin].[definition-reference]</c>, in one transaction. False when the key is not a slug address (it stays in
+    /// the old tables only).
     /// </summary>
     public static async Task<bool> WriteAsync(PEMSDbContext db, Published d, CancellationToken ct)
     {
@@ -145,9 +158,10 @@ public static class AdminDefinitionTables
     }
 
     /// <summary>
-    /// SCRUM-767: writes only the history of one published definition: its version in <c>[admin].[definition-version]</c> and its references. For a stored container that is not served as itself (a
-    /// screen headed by a page, a model headed by a record type, a module without settings): its kind's table must not get a row (it would be served, and the start would retire it), but its
-    /// change set is undone and exported by its version. False when the key is not a slug address.
+    /// SCRUM-767: writes only the history of one published definition: its version in <c>[admin].[definition-version]</c> and its references. For a stored
+    /// container that is not served as itself (a screen headed by a page, a model headed by a record type, a module without settings): its kind's table
+    /// must not get a row (it would be served, and the start would retire it), but its change set is undone and exported by its version. False when the key
+    /// is not a slug address.
     /// </summary>
     public static async Task<bool> WriteVersionAsync(PEMSDbContext db, Published d, CancellationToken ct)
     {
@@ -156,10 +170,12 @@ public static class AdminDefinitionTables
         return true;
     }
 
-    /// <summary>The batch <see cref="WriteAsync"/> runs, with its parameters (@p0 module, @p1 model, @p2 slug, then the values); null when the key is not a slug address. Pure.</summary>
+    /// <summary>The batch <see cref="WriteAsync"/> runs, with its parameters (@p0 module, @p1 model, @p2 slug, then the values); null when the key is not a
+    /// slug address. Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters)? WriteCommand(Published d) => Command(d, withRow: true);
 
-    /// <summary>SCRUM-767: the batch <see cref="WriteVersionAsync"/> runs: the version and reference statements of <see cref="WriteCommand"/> alone. Pure.</summary>
+    /// <summary>SCRUM-767: the batch <see cref="WriteVersionAsync"/> runs: the version and reference statements of <see cref="WriteCommand"/> alone.
+    /// Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters)? VersionCommand(Published d) => Command(d, withRow: false);
 
     private static (string Sql, IReadOnlyList<object?> Parameters)? Command(Published d, bool withRow)
@@ -188,7 +204,8 @@ public static class AdminDefinitionTables
         return (sb.ToString(), p);
     }
 
-    /// <summary>The statements that update or insert the row of the kind's own table; <paramref name="add"/> adds a parameter and gives its name, <paramref name="actor"/> is the one of the writer.</summary>
+    /// <summary>The statements that update or insert the row of the kind's own table; <paramref name="add"/> adds a parameter and gives its name,
+    /// <paramref name="actor"/> is the one of the writer.</summary>
     private static string RowStatements(Published d, Func<object?, string> add, out string actor)
     {
         JsonObject payload;
@@ -228,8 +245,9 @@ public static class AdminDefinitionTables
     }
 
     /// <summary>
-    /// The slugs of the row of one item as <see cref="WriteCommand"/> writes it (module, model, slug): from the key, and for a workflow its own slug from the payload when it has one. False when the
-    /// kind is not kept here or the key is not a slug address. SCRUM-1257: the change set tracker writes a draft's version row under the same slugs, so the publish finds it.
+    /// The slugs of the row of one item as <see cref="WriteCommand"/> writes it (module, model, slug): from the key, and for a workflow its own slug from
+    /// the payload when it has one. False when the kind is not kept here or the key is not a slug address. SCRUM-1257: the change set tracker writes a
+    /// draft's version row under the same slugs, so the publish finds it.
     /// </summary>
     public static bool TryAddress(string kind, string key, string? payloadJson, out string module, out string? model, out string slug)
     {
@@ -244,13 +262,17 @@ public static class AdminDefinitionTables
     public static async Task RetireAsync(PEMSDbContext db, string kind, string key, string actor, CancellationToken ct)
     {
         if (!Holds(kind) || !Slug.TryParseKey(kind, key, out var module, out var model, out var slug)) return;
-        await AdminDb.ExecuteAsync(db, $"UPDATE {Table(kind)} SET [is-active] = 0, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 WHERE {Match(kind)} AND [is-active] = 1;", [module, model, slug, actor], ct);
+        await AdminDb.ExecuteAsync(db,
+            $"UPDATE {Table(kind)} SET [is-active] = 0, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 WHERE {Match(kind)} AND [is-active] = 1;",
+            [module, model, slug, actor], ct);
     }
 
-    /// <summary>Tells every instance that the kind changed: the per-kind stamp the definition caches are checked against goes up, and this instance reads it again at once.</summary>
+    /// <summary>Tells every instance that the kind changed: the per-kind stamp the definition caches are checked against goes up, and this instance reads
+    /// it again at once.</summary>
     public static async Task BumpStampAsync(PEMSDbContext db, DefinitionStore store, string kind, CancellationToken ct)
     {
-        await AdminDb.ExecuteAsync(db, "UPDATE [DefinitionStamps] SET [Value] = [Value] + 1 WHERE [Kind] = @p0; IF @@ROWCOUNT = 0 INSERT INTO [DefinitionStamps] ([Kind], [Value]) VALUES (@p0, 1);", [kind], ct);
+        await AdminDb.ExecuteAsync(db,
+            "UPDATE [DefinitionStamps] SET [Value] = [Value] + 1 WHERE [Kind] = @p0; IF @@ROWCOUNT = 0 INSERT INTO [DefinitionStamps] ([Kind], [Value]) VALUES (@p0, 1);", [kind], ct);
         // a stamp this context tracks is now older than the row: forget it, so the next publish in the same scope reads the row again
         foreach (var entry in db.ChangeTracker.Entries<DefinitionStamp>().Where(e => e.Entity.Kind == kind).ToList()) entry.State = EntityState.Detached;
         store.Evict(kind);
@@ -262,14 +284,16 @@ public static class AdminDefinitionTables
 }
 
 /// <summary>
-/// SCRUM-1252: a publish or a rollback of a module, model, screen or workflow is written to its <c>[admin]</c> table (the four kinds' writes go to the new tables). Runs before the schema hook, so the
-/// schema applier reads the new model. A definition whose key is not a slug address, or a database without the admin tables yet, is left to the old tables.
+/// SCRUM-1252: a publish or a rollback of a module, model, screen or workflow is written to its <c>[admin]</c> table (the four kinds' writes go to the new
+/// tables). Runs before the schema hook, so the schema applier reads the new model. A definition whose key is not a slug address, or a database without the
+/// admin tables yet, is left to the old tables.
 /// </summary>
 public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore store) : IDefinitionPublished
 {
     public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
-        if (appKey != "core" || !AdminDefinitionTables.Holds(kind) || !Slug.TryParseKey(kind, key, out _, out _, out _) || !db.Database.IsSqlServer()) return [];
+        if (appKey != "core" || !AdminDefinitionTables.Holds(kind) || !Slug.TryParseKey(kind, key, out _, out _, out _) || !db.Database.IsSqlServer())
+            return [];
         if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return [];
         // SCRUM-1315: what the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
         var held = (await store.SectionsAsync(ct)).Find(kind, key, appKey);
@@ -280,27 +304,32 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
         // SCRUM-767: a container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
         if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson))
             await AdminDefinitionTables.WriteVersionAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
-        else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor) : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
+        else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor)
+            : AdminDefinitionSync.FromHeld(held, def, v, actor), ct);
         await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
         return [];
     }
 }
 
 /// <summary>
-/// SCRUM-1252: by an install and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and workflow of the old tables whose key is a slug
-/// address is copied into its <c>[admin]</c> table when the table does not have it, or has an older one; a row whose old definition is no longer published is retired. A row written to the admin
-/// tables alone (later, by a change set) is never touched.
+/// SCRUM-1252: by an install and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and
+/// workflow of the old tables whose key is a slug address is copied into its <c>[admin]</c> table when the table does not have it, or has an older one; a
+/// row whose old definition is no longer published is retired. A row written to the admin tables alone (later, by a change set) is never touched.
 /// </summary>
 public static class AdminDefinitionSync
 {
     internal static AdminDefinitionTables.Published From(Definition def, DefinitionVersion v, string actor)
-        => new(def.Kind, def.Key, v.VersionNumber, v.PayloadJson, v.ContentHash, def.TitleJson, def.Origin == DefinitionOrigin.System, def.IsCustomized, v.ChangeSummary, v.PublishedAtUtc, actor,
+        => new(def.Kind, def.Key, v.VersionNumber, v.PayloadJson, v.ContentHash, def.TitleJson, def.Origin == DefinitionOrigin.System, def.IsCustomized,
+            v.ChangeSummary, v.PublishedAtUtc, actor,
             v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
 
-    /// <summary>SCRUM-1315: an old definition a stored container gives (its head, flat), written under its old kind and key with the container's version, origin and references.</summary>
+    /// <summary>SCRUM-1315: an old definition a stored container gives (its head, flat), written under its old kind and key with the container's version,
+    /// origin and references.</summary>
     internal static AdminDefinitionTables.Published FromHeld(HeldDefinition held, Definition container, DefinitionVersion v, string actor)
-        => new(held.Definition.Kind, held.Definition.Key, v.VersionNumber, held.Definition.PayloadJson, held.Definition.ContentHash, held.Definition.TitleJson ?? container.TitleJson,
-            container.Origin == DefinitionOrigin.System, container.IsCustomized, v.ChangeSummary, v.PublishedAtUtc, actor, v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
+        => new(held.Definition.Kind, held.Definition.Key, v.VersionNumber, held.Definition.PayloadJson, held.Definition.ContentHash,
+            held.Definition.TitleJson ?? container.TitleJson,
+            container.Origin == DefinitionOrigin.System, container.IsCustomized, v.ChangeSummary, v.PublishedAtUtc, actor,
+                v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
 
     public static async Task<IReadOnlyList<string>> SyncAsync(IServiceProvider services, CancellationToken ct = default)
     {
@@ -312,11 +341,13 @@ public static class AdminDefinitionSync
         try { if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return problems; }
         catch (DbException ex) { problems.Add("admin tables: " + ex.Message); return problems; }
         var copied = 0;
-        // SCRUM-1315: the four kinds are stored as containers; what each admin table lists is what the store serves under the old kind and key: the container's head, else the row itself
+        // SCRUM-1315: the four kinds are stored as containers; what each admin table lists is what the store serves under the old kind and key: the
+        // container's head, else the row itself
         var index = await store.SectionsAsync(ct);
         var containerKinds = DefinitionSections.ContainerKinds.ToList();
         var containers = (await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
-            .Where(d => d.AppKey == "core" && containerKinds.Contains(d.Kind) && d.PublishedVersionId != null).ToListAsync(ct)).ToDictionary(d => (d.Kind, d.Key));
+            .Where(d => d.AppKey == "core" && containerKinds.Contains(d.Kind) && d.PublishedVersionId != null)
+                .ToListAsync(ct)).ToDictionary(d => (d.Kind, d.Key));
         foreach (var kind in SlugKinds.DefinitionKinds)
         {
             var changed = false;
@@ -330,7 +361,8 @@ public static class AdminDefinitionSync
                     if (published is null && row is null) continue;
                     if (published is null) { await AdminDefinitionTables.RetireAsync(db, kind, key, "system", ct); changed = true; continue; }
                     // the newer write wins: a row the admin tables already have at this content, or changed there after this version was published, stays
-                    if (row is not null && (AdminDefinitionTables.Hash(row.PayloadJson) == published.ContentHash && row.Version == published.Version || row.ChangedAtUtc > (published.PublishedAtUtc ?? DateTime.MinValue))) continue;
+                    if (row is not null && (AdminDefinitionTables.Hash(row.PayloadJson) == published.ContentHash && row.Version == published.Version
+                        || row.ChangedAtUtc > (published.PublishedAtUtc ?? DateTime.MinValue))) continue;
                     if (await AdminDefinitionTables.WriteAsync(db, published, ct)) { copied++; changed = true; }
                 }
             }
@@ -342,15 +374,18 @@ public static class AdminDefinitionSync
         return problems;
     }
 
-    /// <summary>What the admin table of a kind lists: every old definition with its published content, from its container or its own row; null for one that is not published.</summary>
+    /// <summary>What the admin table of a kind lists: every old definition with its published content, from its container or its own row; null for one that
+    /// is not published.</summary>
     private static async Task<Dictionary<string, AdminDefinitionTables.Published?>> PublishedAsync(PEMSDbContext db, string kind, DefinitionSectionIndex index, Dictionary<(string Kind, string Key), Definition> containers, CancellationToken ct)
     {
         var defs = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
             .Where(d => d.AppKey == "core" && d.Kind == kind).ToListAsync(ct);
         var items = new Dictionary<string, AdminDefinitionTables.Published?>(StringComparer.Ordinal);
         foreach (var def in defs.Where(d => Slug.TryParseKey(kind, d.Key, out _, out _, out _)))
-            items[def.Key] = def.PublishedVersion is { } own && !DefinitionSections.IsStoredContainer(kind, own.PayloadJson) ? From(def, own, own.PublishedBy ?? "system") : null;
-        foreach (var held in index.All.Where(h => h.Definition.Kind == kind && h.Definition.AppKey == "core" && Slug.TryParseKey(kind, h.Definition.Key, out _, out _, out _)))
+            items[def.Key] = def.PublishedVersion is { } own && !DefinitionSections.IsStoredContainer(kind, own.PayloadJson)
+                ? From(def, own, own.PublishedBy ?? "system") : null;
+        foreach (var held in index.All.Where(h => h.Definition.Kind == kind && h.Definition.AppKey == "core"
+            && Slug.TryParseKey(kind, h.Definition.Key, out _, out _, out _)))
             if (containers.TryGetValue((held.ContainerKind, held.ContainerKey), out var container) && container.PublishedVersion is { } cv)
                 items[held.Definition.Key] = FromHeld(held, container, cv, cv.PublishedBy ?? "system");
         return items;

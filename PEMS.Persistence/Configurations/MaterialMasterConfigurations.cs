@@ -29,7 +29,8 @@ public sealed class MaterialItemConfiguration() : Mapping<MaterialItem>(builder 
 {
     builder.Length(100, x => x.MaterialCode);
 
-    // Description has no limit, as the other free texts of this entity: the former 500 characters were no business rule, and real descriptions of the material requisitions pass 540.
+    // Description has no limit, as the other free texts of this entity: the former 500 characters were no business rule, and real descriptions of the
+    // material requisitions pass 540.
     builder.Property(x => x.Description).IsRequired();
 
     builder.HasIndex(x => x.MaterialCode).IsUnique();

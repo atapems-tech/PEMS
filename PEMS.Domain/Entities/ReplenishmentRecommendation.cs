@@ -85,8 +85,8 @@ public class ReplenishmentRecommendation : BaseEntity
 
     /// <summary>
     /// تازگی ورودی‌ها (فقط آنچه واقعاً در دسترس است): آخرین به‌روزرسانی ردیف‌های موجودی (MaterialStock.LastUpdated) و آخرین تغییر وضعیت درخواست‌های انبارِ
-    /// منابع تقاضا (StoreRequisitionStatusHistory). null = نامعلوم (مثلاً ردیفی بدون LastUpdated یا منبع Work Order که زمان تغییر ندارد) - هرگز «به‌روز» ادعا نمی‌شود.
-    /// زمان محاسبه = NetDemandRun.StartedAt/CompletedAt (ورودی‌ها بین این دو، بدون Snapshot Isolation، خوانده شده‌اند).
+    /// منابع تقاضا (StoreRequisitionStatusHistory). null = نامعلوم (مثلاً ردیفی بدون LastUpdated یا منبع Work Order که زمان تغییر ندارد) - هرگز «به‌روز»
+    /// ادعا نمی‌شود. زمان محاسبه = NetDemandRun.StartedAt/CompletedAt (ورودی‌ها بین این دو، بدون Snapshot Isolation، خوانده شده‌اند).
     /// </summary>
     public DateTime? StockLastUpdatedAt { get; set; }
     public DateTime? DemandLastChangedAt { get; set; }

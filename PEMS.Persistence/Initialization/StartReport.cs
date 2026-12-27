@@ -7,9 +7,10 @@ namespace PEMS.Persistence.Initialization;
 public sealed record StartStep(string Name, TimeSpan Took, string? Applied, bool Failed);
 
 /// <summary>
-/// SCRUM-1359: the report of a start. Every step of the start runs through <see cref="RunAsync(string, Func{Task})"/>, so the log says, in the order of the start, what ran, how long it took and
-/// what it applied, and ends with one line (<see cref="Summary"/>). A step that throws is named with the steps done before it and what a restart does (every step is idempotent, so the next
-/// start runs all of them again and goes on where this one stopped), and the exception goes on: the start still stops, as before.
+/// SCRUM-1359: the report of a start. Every step of the start runs through <see cref="RunAsync(string, Func{Task})"/>, so the log says, in the order of the
+/// start, what ran, how long it took and what it applied, and ends with one line (<see cref="Summary"/>). A step that throws is named with the steps done
+/// before it and what a restart does (every step is idempotent, so the next start runs all of them again and goes on where this one stopped), and the
+/// exception goes on: the start still stops, as before.
 /// SCRUM-1397: the parts of the install are told the same way, under their own <paramref name="name"/>.
 /// </summary>
 public sealed class StartReport(ILogger logger, Func<TimeSpan>? clock = null, string name = "Start")
@@ -35,7 +36,8 @@ public sealed class StartReport(ILogger logger, Func<TimeSpan>? clock = null, st
             var applied = await step();
             var done = new StartStep(name, Now - from, string.IsNullOrWhiteSpace(applied) ? null : applied.Trim(), false);
             _steps.Add(done);
-            logger.LogInformation("{Report} step {Step}: {Seconds} s{Applied}", _name, name, Seconds(done.Took), done.Applied is null ? "" : "; " + done.Applied);
+            logger.LogInformation("{Report} step {Step}: {Seconds} s{Applied}", _name, name, Seconds(done.Took),
+                done.Applied is null ? "" : "; " + done.Applied);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

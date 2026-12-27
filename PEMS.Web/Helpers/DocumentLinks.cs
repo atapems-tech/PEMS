@@ -5,17 +5,22 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Helpers;
 
 /// <summary>
-/// SCRUM-538: the details page of a document by its type (Documents is the shared base of the subtypes). SCRUM-1250 (wave 2g): the pages are data, the <c>documentTargets</c> of the module settings
-/// (<see cref="PEMS.Application.Definitions.ModuleSettings.DocumentTargets"/>): the name of the document's type to one entry or a list of entries <c>{ address | model, id, when }</c>, tried in order:
-/// <c>address</c> holds <c>{id}</c> once (a local path), or <c>model</c> is a model (<c>module.slug</c>) whose record page is used; <c>id</c> is the property of the document that gives the id
-/// (the document's own id when omitted); <c>when</c> is a property that must have a value for the entry to apply. No type is named here. A document whose subtype is not an entity of the product
+/// SCRUM-538: the details page of a document by its type (Documents is the shared base of the subtypes). SCRUM-1250 (wave 2g): the pages are data, the
+/// <c>documentTargets</c> of the module settings
+/// (<see cref="PEMS.Application.Definitions.ModuleSettings.DocumentTargets"/>): the name of the document's type to one entry or a list of entries <c>{
+/// address | model, id, when }</c>, tried in order: <c>address</c> holds <c>{id}</c> once (a local path), or <c>model</c> is a model (<c>module.slug</c>)
+/// whose record page is used; <c>id</c> is the property of the document that gives the id
+/// (the document's own id when omitted); <c>when</c> is a property that must have a value for the entry to apply. No type is named here. A document whose
+/// subtype is not an entity of the product
 /// (its table is adopted by a model, so it is read as the plain <see cref="Document"/>) is found by its kind: the key <c>kind:&lt;DocumentKind&gt;</c>.
 /// </summary>
-/// <remarks>Each target page checks its own permissions; this only chooses the page. A type with no entry has no page (null): a link is never guessed.</remarks>
+/// <remarks>Each target page checks its own permissions; this only chooses the page. A type with no entry has no page (null): a link is never
+/// guessed.</remarks>
 public static class DocumentLinks
 {
     /// <summary>The page of the stored document with this id (null: no such document, or its type has no page).</summary>
-    public static async Task<string?> TargetAsync(PEMS.Persistence.Context.PEMSDbContext db, int id, IReadOnlyDictionary<string, JsonNode>? targets, CancellationToken ct = default)
+    public static async Task<string?> TargetAsync(PEMS.Persistence.Context.PEMSDbContext db, int id, IReadOnlyDictionary<string, JsonNode>? targets,
+        CancellationToken ct = default)
         => Target(await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.FirstOrDefaultAsync(Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.AsNoTracking(db.Documents), d => d.DocumentId == id, ct), targets);
 
     public static string? Target(Document? document, IReadOnlyDictionary<string, JsonNode>? targets)

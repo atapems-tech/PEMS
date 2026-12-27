@@ -2,9 +2,9 @@
 
 namespace PEMS.Shared.Search;
 
-/// <summary>Matches a document number that carries a revision ("PID-1005-Rev2", "PID-1005-02") with the DocumentNo without it ("PID-1005"); revisions are kept in DocumentRevision.
-/// Three steps, the most exact first: equal; equal after an explicit Rev or Revision suffix is removed (only when the word is there, as a number may end in digits by itself);
-/// one the beginning of the other, the most similar first.</summary>
+/// <summary>Matches a document number that carries a revision ("PID-1005-Rev2", "PID-1005-02") with the DocumentNo without it ("PID-1005"); revisions are
+/// kept in DocumentRevision. Three steps, the most exact first: equal; equal after an explicit Rev or Revision suffix is removed (only when the word is
+/// there, as a number may end in digits by itself); one the beginning of the other, the most similar first.</summary>
 public static class DocumentNumberMatcher
 {
     private static readonly Regex RevisionKeywordSuffix = new(

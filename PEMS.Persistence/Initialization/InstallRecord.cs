@@ -5,8 +5,8 @@ using PEMS.Persistence.Context;
 namespace PEMS.Persistence.Initialization;
 
 /// <summary>
-/// SCRUM-1397: what is written of an install: a row of <see cref="AppliedPackage"/> of kind <see cref="Kind"/> with the hash of the content, whether it ended well, its time and what it did. Only the
-/// newest row counts, so an application that goes back to an older version installs that one again.
+/// SCRUM-1397: what is written of an install: a row of <see cref="AppliedPackage"/> of kind <see cref="Kind"/> with the hash of the content, whether it
+/// ended well, its time and what it did. Only the newest row counts, so an application that goes back to an older version installs that one again.
 /// </summary>
 public static class InstallRecord
 {
@@ -27,7 +27,8 @@ public static class InstallRecord
     public static async Task<AppliedPackage> OpenAsync(PEMSDbContext db, string hash, string? version, string actor, CancellationToken ct = default)
     {
         var record = await NewestAsync(db, ct);
-        if (record is not { Succeeded: false } || record.PackageHash != hash) record = db.AppliedPackages.Add(new AppliedPackage { Kind = Kind, PackageHash = hash }).Entity;
+        if (record is not { Succeeded: false } || record.PackageHash != hash)
+            record = db.AppliedPackages.Add(new AppliedPackage { Kind = Kind, PackageHash = hash }).Entity;
         record.Version = version;
         record.AppliedBy = actor;
         await CloseAsync(db, record, false, Running, ct);
@@ -43,8 +44,8 @@ public static class InstallRecord
     }
 
     /// <summary>
-    /// The installed content does not hold any more (<paramref name="reason"/>: what follows a publish did not take effect, or an administrator asks for it): the next run installs again. Nothing to do when the record is
-    /// open already, or there is none.
+    /// The installed content does not hold any more (<paramref name="reason"/>: what follows a publish did not take effect, or an administrator asks for
+    /// it): the next run installs again. Nothing to do when the record is open already, or there is none.
     /// </summary>
     public static async Task ReopenAsync(PEMSDbContext db, string reason, CancellationToken ct = default)
     {

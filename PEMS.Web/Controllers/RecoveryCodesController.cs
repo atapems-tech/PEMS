@@ -25,7 +25,8 @@ public class RecoveryCodesController : Controller
     private readonly IStringLocalizer<SharedResource> _localizer;
     private readonly CodePages _pages;   // SCRUM-1370: AcceptedPages/account-recovery.json
 
-    public RecoveryCodesController(IAdminRecoveryCodeService codes, UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer, CodePages pages)
+    public RecoveryCodesController(IAdminRecoveryCodeService codes,
+        UserManager<ApplicationUser> userManager, IStringLocalizer<SharedResource> localizer, CodePages pages)
     {
         _pages = pages;
         _codes = codes;
@@ -43,7 +44,8 @@ public class RecoveryCodesController : Controller
     private async Task<ViewResult> Page(int userId, CancellationToken ct)
     {
         var left = await _codes.GetRemainingCountAsync(userId, ct);
-        return await _pages.ShowAsync(this, "recovery-codes", new CodePageData { Values = new Dictionary<string, string?> { ["left"] = left.ToString(CultureInfo.InvariantCulture) } });
+        return await _pages.ShowAsync(this, "recovery-codes",
+            new CodePageData { Values = new Dictionary<string, string?> { ["left"] = left.ToString(CultureInfo.InvariantCulture) } });
     }
 
     [HttpPost]
@@ -69,6 +71,7 @@ public class RecoveryCodesController : Controller
         SecretRevealItem[] items = [new() { Value = string.Join("\n", result.Codes) }];
         var shown = new Dictionary<string, string?> { ["user"] = result.UserName, ["at"] = PemsDates.DateTime(result.GeneratedAtUtc) + " UTC" };
         var codes = new { items, download = $"pems-recovery-codes-{result.UserName}.txt" };
-        return await _pages.ShowAsync(this, "new-recovery-codes", new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["codes"] = codes } });
+        return await _pages.ShowAsync(this, "new-recovery-codes",
+            new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["codes"] = codes } });
     }
 }

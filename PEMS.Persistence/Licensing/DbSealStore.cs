@@ -10,8 +10,9 @@ namespace PEMS.Persistence.Licensing;
 public sealed class DbSealStore : ISealStore
 {
     private readonly IServiceScopeFactory _scopes;
+    private readonly TimeProvider _clock;
 
-    public DbSealStore(IServiceScopeFactory scopes) => _scopes = scopes;
+    public DbSealStore(IServiceScopeFactory scopes, TimeProvider? clock = null) => (_scopes, _clock) = (scopes, clock ?? TimeProvider.System);
 
     public string Name => "database";
 
@@ -27,8 +28,9 @@ public sealed class DbSealStore : ISealStore
         using var scope = _scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var row = await db.Set<LicenseSealRecord>().FirstOrDefaultAsync(ct);
-        if (row is null) db.Set<LicenseSealRecord>().Add(new LicenseSealRecord { Bundle = bundleJson, UpdatedAtUtc = DateTime.UtcNow });
-        else { row.Bundle = bundleJson; row.UpdatedAtUtc = DateTime.UtcNow; }
+        if (row is null) db.Set<LicenseSealRecord>().Add(row = new LicenseSealRecord());
+        row.Bundle = bundleJson;
+        row.UpdatedAtUtc = _clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync(ct);
     }
 }
@@ -45,7 +47,8 @@ public sealed class DbEventSink : ILicenseEventSink
         using var scope = _scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var e = await db.Set<LicenseEventRecord>().AsNoTracking().OrderByDescending(x => x.Seq).FirstOrDefaultAsync(ct);
-        return e is null ? null : new LicenseEventEntry(e.Seq, new DateTimeOffset(DateTime.SpecifyKind(e.UtcAt, DateTimeKind.Utc)), e.Type, e.DataHash, e.PrevHash, e.EntryHash);
+        return e is null ? null : new LicenseEventEntry(e.Seq, new DateTimeOffset(DateTime.SpecifyKind(e.UtcAt, DateTimeKind.Utc)), e.Type,
+            e.DataHash, e.PrevHash, e.EntryHash);
     }
 
     public async Task AppendAsync(LicenseEventEntry entry, CancellationToken ct = default)
@@ -54,7 +57,8 @@ public sealed class DbEventSink : ILicenseEventSink
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         db.Set<LicenseEventRecord>().Add(new LicenseEventRecord
         {
-            Seq = entry.Seq, UtcAt = entry.Utc.UtcDateTime, Type = entry.Type, DataHash = entry.DataHash, PrevHash = entry.PrevHash, EntryHash = entry.EntryHash,
+            Seq = entry.Seq, UtcAt = entry.Utc.UtcDateTime, Type = entry.Type, DataHash = entry.DataHash, PrevHash = entry.PrevHash,
+                EntryHash = entry.EntryHash,
         });
         await db.SaveChangesAsync(ct);
     }
