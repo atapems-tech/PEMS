@@ -45,7 +45,17 @@
           { "key": "issuer", "width": 180 },
           { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
           { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
-          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+          {
+            "key": "expiry",
+            "header": { "en": "Expiry status", "fa": "وضعیت انقضا" },
+            "width": 130,
+            "labels": {
+              "Unknown": { "en": "Unknown", "fa": "نامشخص" },
+              "Overdue": { "en": "Overdue", "fa": "منقضی" },
+              "Due soon": { "en": "Due soon", "fa": "رو به پایان" },
+              "OK": { "en": "OK", "fa": "معتبر" }
+            }
+          }
         ],
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-certification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],
@@ -60,8 +70,9 @@
             { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
             { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },
             {
+              "let": { "day": "left(text(row['expiry-date']), 10)", "soon-until": "addDays(today(), settings['organization.settings']['certificate-soon-days'])" },
               "name": "expiry",
-              "expression": "row['expiry-date'] == null ? 'Unknown' : (left(text(row['expiry-date']), 10) < today() ? 'Overdue' : (left(text(row['expiry-date']), 10) <= addDays(today(), settings['organization.settings']['certificate-soon-days']) ? 'Due soon' : 'OK'))"
+              "expression": "row['expiry-date'] == null ? 'Unknown' : (let.day < today() ? 'Overdue' : (let.day <= let.soon-until ? 'Due soon' : 'OK'))"
             }
           ],
           "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }

@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "classification-suggestion", "titleField": "reason" },
+    "shared": {
+      "fields": ["id", "equipment", "suggested-class", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "created-at"],
+      "read-suggestion": {
+        "as": "s",
+        "handler": "record.read",
+        "id": "field:id",
+        "match": { "id": "id" },
+        "where": { "status": "PENDING" },
+        "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "EquipmentClassificationSuggestion",
@@ -24,7 +35,12 @@
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
       { "slug": "confidence", "maxLength": 20, "required": true },
-      { "slug": "source", "maxLength": 20, "required": true },
+      {
+        "slug": "source",
+        "choices": [{ "slug": "rule", "value": "RULE", "title": { "en": "Rule", "fa": "قاعده" } }, { "slug": "ai", "value": "AI", "title": { "en": "AI", "fa": "هوش مصنوعی" } }],
+        "maxLength": 20,
+        "required": true
+      },
       { "slug": "reason", "maxLength": 1000, "required": true },
       {
         "slug": "status",
@@ -67,7 +83,7 @@
         "buttonsWidth": 220,
         "args": { "id": "suggestion", "idField": "suggestionId" },
         "rows": {
-          "fields": ["id", "equipment", "suggested-class", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "created-at"],
+          "fields": { "use": "fields" },
           "where": { "equipment": "param:id", "status": "PENDING" },
           "sort": ["-created-at"],
           "limit": 1,
@@ -140,7 +156,7 @@
         },
         "reads": {
           "classification-review-queue": {
-            "fields": ["id", "equipment", "suggested-class", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "created-at"],
+            "fields": { "use": "fields" },
             "sort": ["-created-at"],
             "permission": "MaintenanceMasterData.View",
             "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
@@ -161,14 +177,7 @@
             "redirect": "/p/classification-review-queue",
             "redirectBack": true,
             "steps": [
-              {
-                "as": "s",
-                "handler": "record.read",
-                "id": "field:id",
-                "match": { "id": "id" },
-                "where": { "status": "PENDING" },
-                "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
-              },
+              { "use": "read-suggestion" },
               {
                 "as": "done",
                 "handler": "record.update-where",
@@ -205,14 +214,7 @@
         "redirect": "/p/classification-review-queue",
         "redirectBack": true,
         "steps": [
-          {
-            "as": "s",
-            "handler": "record.read",
-            "id": "field:id",
-            "match": { "id": "id" },
-            "where": { "status": "PENDING" },
-            "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
-          },
+          { "use": "read-suggestion" },
           {
             "as": "equipment",
             "handler": "record.update-where",

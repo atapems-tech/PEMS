@@ -21,7 +21,7 @@
     },
     "fields": [
       { "slug": "vendor", "type": "lookup", "target": "core.vendor", "required": true },
-      { "slug": "previous-status", "title": { "fa": "از", "en": "From" } },
+      { "slug": "previous-status", "title": { "fa": "از", "en": "From" }, "choices": "core.vendor-qualification.new-status" },
       {
         "slug": "new-status",
         "type": "choice",

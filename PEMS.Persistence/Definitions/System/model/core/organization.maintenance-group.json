@@ -10,6 +10,12 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "maintenance-group" },
+    "shared": {
+      "unique": [
+        { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
+        { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "MaintenanceGroup",
@@ -131,10 +137,7 @@
             "gate": "create",
             "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
             "required": ["code", "name", "discipline"],
-            "unique": [
-              { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
-              { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
-            ]
+            "unique": { "use": "unique" }
           }
         },
         "edit": {
@@ -149,10 +152,7 @@
               "permission": "MaintenanceMasterData.Edit",
               "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
               "required": ["name", "discipline"],
-              "unique": [
-                { "fields": ["name"], "message": { "en": "A maintenance group with this name already exists.", "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد." } },
-                { "fields": ["code"], "message": { "en": "A maintenance group with this code already exists.", "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد." } }
-              ]
+              "unique": { "use": "unique" }
             }
           }
         },

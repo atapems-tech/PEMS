@@ -7,6 +7,19 @@
   "description": { "en": "The maintenance asset of an equipment, on the Assets table.", "fa": "دارایی نگهداری یک تجهیز، روی جدول Assets." },
   "payload": {
     "model": { "module": "assets", "slug": "asset", "titleField": "asset-number" },
+    "shared": {
+      "failures": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } }, "is-active": true },
+      "criticality": {
+        "name": "criticalityClass",
+        "recordType": "assets.equipment-criticality",
+        "parent": "equipment",
+        "on": "equipment",
+        "measure": "latest",
+        "field": "criticality-class",
+        "where": { "is-active": true },
+        "everyRow": true
+      }
+    },
     "menu": {
       "in": "sec.cmms",
       "order": 30,
@@ -83,16 +96,7 @@
             { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
           ],
           "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "equipment",
-              "measure": "latest",
-              "field": "criticality-class",
-              "where": { "is-active": true },
-              "everyRow": true
-            },
+            { "use": "criticality" },
             {
               "name": "openWorkOrderCount",
               "recordType": "work.work-order",
@@ -134,18 +138,7 @@
           "sort": ["id"],
           "limit": 1,
           "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
-          "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "equipment",
-              "measure": "latest",
-              "field": "criticality-class",
-              "where": { "is-active": true },
-              "everyRow": true
-            }
-          ],
+          "counts": [{ "use": "criticality" }],
           "allRows": true,
           "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
         }
@@ -264,13 +257,14 @@
             "title": { "en": "Failures of the asset", "fa": "خرابی‌های دارایی" },
             "recordType": "reliability.failure-record",
             "fields": ["id", "failure-date", "mode-text", "cause-text", "downtime-hours"],
-            "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } }, "is-active": true },
+            "where": { "use": "failures" },
             "sort": ["-failure-date"],
             "as": { "failureDate": "failure-date", "failureMode": "mode-text", "failureCause": "cause-text" },
             "computed": [
               {
+                "let": { "hours": "text(round(number(row['downtime-hours']), 1))" },
                 "name": "downtimeHours",
-                "expression": "isEmpty(row['downtime-hours']) ? '' : (contains(text(round(number(row['downtime-hours']), 1)), '.') ? text(round(number(row['downtime-hours']), 1)) : text(round(number(row['downtime-hours']), 1)) + '.0')"
+                "expression": "isEmpty(row['downtime-hours']) ? '' : (contains(let.hours, '.') ? let.hours : let.hours + '.0')"
               }
             ]
           },
@@ -287,16 +281,7 @@
               { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
             ],
             "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
+              { "use": "criticality" },
               {
                 "name": "riskLevel",
                 "recordType": "assets.equipment-criticality",
@@ -404,7 +389,7 @@
         "title": { "en": "Inspections of the asset", "fa": "بازرسی‌های دارایی" },
         "recordType": "assets.inspection",
         "fields": ["id", "inspection-type", "inspection-date", "inspector", "result"],
-        "where": { "exists": { "model": "assets.asset", "match": { "equipment": "equipment" }, "where": { "id": "param:id" } }, "is-active": true },
+        "where": { "use": "failures" },
         "sort": ["-inspection-date"],
         "as": { "inspectionType": "inspection-type", "inspectionDate": "inspection-date" },
         "allRows": true

@@ -10,6 +10,17 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "pc-admin" },
+    "shared": {
+      "reference-file": { "handler": "record.import", "parameters": { "maxFileMb": 15, "maxRows": 100000 }, "values": {} },
+      "by-code": {
+        "use": "reference-file",
+        "parameters": { "columns": ["code", "description"], "required": ["code", "description"], "key": "code", "restore": { "is-active": true } }
+      },
+      "by-name": {
+        "use": "reference-file",
+        "parameters": { "columns": ["name"], "required": ["name"], "key": "name", "skipRows": 0, "header": ["Name", "Manufacturer", "Supplier", "Supplier Name", "Manufacturer Name"] }
+      }
+    },
     "menu": { "in": "proc.sub.warehouse", "order": 90, "key": "proc.wh.partcatalogue.admin", "icon": "bi-sliders" },
     "pages": {
       "pc-admin": {
@@ -192,85 +203,32 @@
           "redirect": "/p/pc-admin",
           "steps": [
             {
+              "use": "by-code",
               "as": "technicalclass",
               "when": "values.kind == 'TechnicalClass'",
-              "handler": "record.import",
-              "parameters": {
-                "recordType": "part-catalogue.technical-class",
-                "maxFileMb": 15,
-                "maxRows": 100000,
-                "columns": ["code", "description", "long-description"],
-                "required": ["code", "description"],
-                "key": "code",
-                "restore": { "is-active": true }
-              },
-              "values": {}
+              "parameters": { "recordType": "part-catalogue.technical-class", "columns": ["code", "description", "long-description"] }
             },
             {
+              "use": "by-code",
               "as": "commoditygroup",
               "when": "values.kind == 'CommodityGroup'",
-              "handler": "record.import",
-              "parameters": {
-                "recordType": "part-catalogue.commodity-group",
-                "maxFileMb": 15,
-                "maxRows": 100000,
-                "settle": { "needs-confirmation": false },
-                "columns": ["code", "description"],
-                "required": ["code", "description"],
-                "key": "code",
-                "restore": { "is-active": true }
-              },
-              "values": {}
+              "parameters": { "recordType": "part-catalogue.commodity-group", "settle": { "needs-confirmation": false } }
             },
+            { "use": "by-code", "as": "productfamily", "when": "values.kind == 'ProductFamily'", "parameters": { "recordType": "part-catalogue.product-family" } },
             {
-              "as": "productfamily",
-              "when": "values.kind == 'ProductFamily'",
-              "handler": "record.import",
-              "parameters": {
-                "recordType": "part-catalogue.product-family",
-                "maxFileMb": 15,
-                "maxRows": 100000,
-                "columns": ["code", "description"],
-                "required": ["code", "description"],
-                "key": "code",
-                "restore": { "is-active": true }
-              },
-              "values": {}
-            },
-            {
+              "use": "by-name",
               "as": "manufacturer",
               "when": "values.kind == 'Manufacturer'",
-              "handler": "record.import",
               "parameters": {
                 "recordType": "part-catalogue.manufacturer",
-                "maxFileMb": 15,
-                "maxRows": 100000,
-                "values": { "normalized-name": "row.name", "is-wrong": "endsWith(lower(row.name), '(wrong)')", "is-local": "upper(trim(row.name)) == 'LOCAL'" },
-                "columns": ["name"],
-                "required": ["name"],
-                "key": "name",
-                "skipRows": 0,
-                "header": ["Name", "Manufacturer", "Supplier", "Supplier Name", "Manufacturer Name"]
-              },
-              "values": {}
+                "values": { "normalized-name": "row.name", "is-wrong": "endsWith(lower(row.name), '(wrong)')", "is-local": "upper(trim(row.name)) == 'LOCAL'" }
+              }
             },
             {
+              "use": "by-name",
               "as": "supplier",
               "when": "values.kind == 'Supplier'",
-              "handler": "record.import",
-              "parameters": {
-                "recordType": "part-catalogue.supplier",
-                "maxFileMb": 15,
-                "maxRows": 100000,
-                "existing": "keep",
-                "values": { "normalized-name": "row.name" },
-                "columns": ["name"],
-                "required": ["name"],
-                "key": "name",
-                "skipRows": 0,
-                "header": ["Name", "Manufacturer", "Supplier", "Supplier Name", "Manufacturer Name"]
-              },
-              "values": {}
+              "parameters": { "recordType": "part-catalogue.supplier", "existing": "keep", "values": { "normalized-name": "row.name" } }
             }
           ]
         },

@@ -44,7 +44,18 @@
       { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model" },
       { "scale": 3, "slug": "quantity", "type": "decimal", "title": { "fa": "مقدار رزرو", "en": "Reserved quantity" }, "required": true },
       { "scale": 3, "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "default": 0 },
-      { "slug": "status", "maxLength": 30, "default": "Active" },
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Active",
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "partially-issued", "value": "PartiallyIssued", "title": { "fa": "تحویل بخشی", "en": "Partially issued" } },
+          { "slug": "fully-issued", "value": "FullyIssued", "title": { "fa": "تحویل کامل", "en": "Fully issued" } },
+          { "slug": "released", "value": "Released", "title": { "fa": "آزادشده", "en": "Released" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+        ]
+      },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },
       { "slug": "maintenance-plan", "type": "number", "title": { "fa": "برنامه‌ی نگهداری", "en": "Maintenance plan" } },
       { "slug": "store-requisition", "type": "lookup", "title": { "fa": "درخواست کالا", "en": "Store requisition" }, "target": "warehouse.store-requisition" },

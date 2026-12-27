@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "functional-location", "titleField": "code" },
+    "shared": { "columns": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" } },
     "menu": { "in": "sec.cmms", "order": 230, "key": "cmms.fl", "title": { "en": "Functional Locations", "fa": "محل‌های عملکردی" }, "icon": "bi-diagram-3" },
     "storage": {
       "adopt": {
@@ -104,7 +105,7 @@
             "success": { "en": "Functional location created.", "fa": "محل عملکردی ایجاد شد." },
             "redirect": "/p/functional-locations",
             "handler": "record.create",
-            "map": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" },
+            "map": { "use": "columns" },
             "required": ["code", "name"]
           }
         },
@@ -116,7 +117,7 @@
             "success": { "en": "Functional location updated.", "fa": "محل عملکردی به‌روز شد." },
             "redirect": "/p/functional-locations",
             "handler": "record.update",
-            "map": { "code": "code", "name": "name", "parentId": "parent", "plant": "plant", "area": "area", "unit": "unit", "description": "description" },
+            "map": { "use": "columns" },
             "required": ["code", "name"]
           }
         },

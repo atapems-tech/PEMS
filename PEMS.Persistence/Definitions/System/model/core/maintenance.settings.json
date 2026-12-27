@@ -33,6 +33,26 @@
         "required": true,
         "min": 1,
         "default": 5
+      },
+      {
+        "slug": "class-a-factor",
+        "type": "decimal",
+        "precision": 6,
+        "title": { "fa": "ضریب بازه برای بحرانیت A", "en": "Interval factor for criticality A" },
+        "required": true,
+        "min": 0.01,
+        "max": 100,
+        "default": 0.5
+      },
+      {
+        "slug": "class-c-factor",
+        "type": "decimal",
+        "precision": 6,
+        "title": { "fa": "ضریب بازه برای بحرانیت C", "en": "Interval factor for criticality C" },
+        "required": true,
+        "min": 0.01,
+        "max": 100,
+        "default": 1.5
       }
     ]
   }

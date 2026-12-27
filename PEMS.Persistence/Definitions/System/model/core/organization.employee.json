@@ -10,6 +10,33 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "employee" },
+    "shared": {
+      "unique": [
+        {
+          "fields": ["personnel-code"],
+          "ignoreEmpty": true,
+          "message": { "en": "This personnel code is already used by another employee.", "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است." }
+        }
+      ],
+      "held-now": {
+        "model": "organization.assignment",
+        "match": { "employee": "id" },
+        "where": { "is-active": true, "is-primary": true },
+        "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+      },
+      "assignment": {
+        "recordType": "organization.assignment",
+        "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
+        "deny": [
+          { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
+          { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
+          {
+            "when": "number(values.holders) > 0",
+            "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
+          }
+        ]
+      }
+    },
     "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": { "en": "Employees", "fa": "کارمندان" }, "icon": "bi-people", "page": "employees" },
     "storage": {
       "adopt": {
@@ -356,13 +383,7 @@
                 "as": "person",
                 "handler": "record.create",
                 "parameters": {
-                  "unique": [
-                    {
-                      "fields": ["personnel-code"],
-                      "ignoreEmpty": true,
-                      "message": { "en": "This personnel code is already used by another employee.", "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است." }
-                    }
-                  ],
+                  "unique": { "use": "unique" },
                   "deny": [
                     {
                       "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
@@ -403,18 +424,7 @@
               {
                 "as": "assignment",
                 "handler": "record.create",
-                "parameters": {
-                  "recordType": "organization.assignment",
-                  "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-                  "deny": [
-                    { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-                    { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-                    {
-                      "when": "number(values.holders) > 0",
-                      "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
-                    }
-                  ]
-                },
+                "parameters": { "use": "assignment" },
                 "values": {
                   "id": "literal:",
                   "positionId": "field:positionId",
@@ -472,13 +482,7 @@
               "shift": "shift",
               "homeAddress": "home-address"
             },
-            "unique": [
-              {
-                "fields": ["personnel-code"],
-                "ignoreEmpty": true,
-                "message": { "en": "This personnel code is already used by another employee.", "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است." }
-              }
-            ],
+            "unique": { "use": "unique" },
             "deny": [
               {
                 "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",
@@ -571,18 +575,7 @@
             {
               "as": "assignment",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "organization.assignment",
-                "map": { "positionId": "position", "assignedEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "assignmentNote": "notes" },
-                "deny": [
-                  { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
-                  { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-                  {
-                    "when": "number(values.holders) > 0",
-                    "message": { "en": "The position already has a holder; end that assignment first.", "fa": "سمت هم‌اکنون دارنده دارد؛ ابتدا آن تخصیص را پایان دهید." }
-                  }
-                ]
-              },
+              "parameters": { "use": "assignment" },
               "values": {
                 "id": "literal:",
                 "positionId": "field:positionId",
@@ -853,22 +846,22 @@
         "title": { "en": "Organization check: no-primary", "fa": "کنترل سازمان: بدون سمت اصلی" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "first-name", "last-name"],
-        "where": {
-          "is-active": true,
-          "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
-          "notExists": {
-            "model": "organization.assignment",
-            "match": { "employee": "id" },
-            "where": { "is-active": true, "is-primary": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-          }
-        },
+        "where": { "is-active": true, "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } }, "notExists": { "use": "held-now" } },
         "sort": ["id"],
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'" },
           { "name": "subject", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
-          { "name": "message", "expression": "'Active user has no effective primary position; their direct manager cannot be resolved.'" }
+          {
+            "name": "message",
+            "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'",
+            "texts": {
+              "EMPLOYEE_NO_PRIMARY_POSITION": {
+                "en": "Active user has no effective primary position; their direct manager cannot be resolved.",
+                "fa": "کاربر فعال سمت اصلی مؤثر ندارد؛ مدیر مستقیم او قابل تعیین نیست."
+              }
+            }
+          }
         ]
       },
       "organization-readiness-employees-rows": {
@@ -877,31 +870,12 @@
         "where": { "is-active": true },
         "measures": [
           { "name": "activeEmployees", "fn": "count" },
-          {
-            "name": "activeEmployeesWithPrimaryPosition",
-            "fn": "count",
-            "where": {
-              "exists": {
-                "model": "organization.assignment",
-                "match": { "employee": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            }
-          },
+          { "name": "activeEmployeesWithPrimaryPosition", "fn": "count", "where": { "exists": { "use": "held-now" } } },
           { "name": "activeEmployeesWithoutPersonnelCode", "fn": "count", "where": { "$expr": "isEmpty(row['personnel-code'])" } },
           {
             "name": "activeUsersWithoutPrimaryPosition",
             "fn": "count",
-            "where": {
-              "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
-              "notExists": {
-                "model": "organization.assignment",
-                "match": { "employee": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            }
+            "where": { "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } }, "notExists": { "use": "held-now" } }
           }
         ]
       },

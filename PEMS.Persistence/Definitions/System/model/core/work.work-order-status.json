@@ -60,36 +60,8 @@
           "sort": ["-changed-date"],
           "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
           "computed": [
-            {
-              "name": "fromStatus",
-              "expression": "row['from-status']",
-              "texts": {
-                "Open": { "en": "Open", "fa": "باز" },
-                "Assigned": { "en": "Assigned", "fa": "واگذارشده" },
-                "InProgress": { "en": "In progress", "fa": "در حال انجام" },
-                "OnHold": { "en": "OnHold", "fa": "معلق" },
-                "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                "Closed": { "en": "Closed", "fa": "بسته‌شده" },
-                "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                "Rejected": { "en": "Rejected", "fa": "ردشده" },
-                "Planned": { "en": "Planned", "fa": "زمان‌بندی‌شده" }
-              }
-            },
-            {
-              "name": "toStatus",
-              "expression": "row['to-status']",
-              "texts": {
-                "Open": { "en": "Open", "fa": "باز" },
-                "Assigned": { "en": "Assigned", "fa": "واگذارشده" },
-                "InProgress": { "en": "In progress", "fa": "در حال انجام" },
-                "OnHold": { "en": "OnHold", "fa": "معلق" },
-                "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                "Closed": { "en": "Closed", "fa": "بسته‌شده" },
-                "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                "Rejected": { "en": "Rejected", "fa": "ردشده" },
-                "Planned": { "en": "Planned", "fa": "زمان‌بندی‌شده" }
-              }
-            }
+            { "name": "fromStatus", "expression": "row['from-status']", "texts": "work.work-order.status" },
+            { "name": "toStatus", "expression": "row['to-status']", "texts": "work.work-order.status" }
           ],
           "as": { "when": "changed-date" }
         }

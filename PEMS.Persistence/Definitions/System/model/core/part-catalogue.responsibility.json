@@ -46,30 +46,63 @@
       { "slug": "display-name", "title": { "fa": "نام", "en": "Name" }, "maxLength": 200, "required": true },
       { "slug": "display-name-fa", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 200 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 500 },
-      { "slug": "kind", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "required": true },
+      {
+        "slug": "kind",
+        "title": { "fa": "منبع", "en": "Source" },
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "assignment-pool", "value": "AssignmentPool", "title": { "fa": "سمت‌های منتسب", "en": "Assigned positions" } },
+          { "slug": "position-scope", "value": "PositionScope", "title": { "fa": "سمت‌ها در محدوده", "en": "Positions within the scope" } },
+          { "slug": "requester-manager", "value": "RequesterManager", "title": { "fa": "مدیر درخواست‌دهنده", "en": "Manager of the requester" } },
+          { "slug": "commodity-position", "value": "CommodityPosition", "title": { "fa": "سمت گروه کالا", "en": "Position of the commodity group" } },
+          { "slug": "record-field", "value": "RecordField", "title": { "fa": "فیلد رکورد", "en": "Field of the record" } }
+        ]
+      },
       { "slug": "required-module", "title": { "fa": "ماژول مجوز", "en": "Permission module" }, "maxLength": 60 },
       { "slug": "required-action", "title": { "fa": "مجوز لازم", "en": "Required permission" }, "maxLength": 60, "normalize": ["trim", "emptyNull"] },
       { "slug": "role-name", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "scope-type", "title": { "fa": "نوع محدوده", "en": "Scope type" }, "maxLength": 30, "required": true },
+      {
+        "slug": "scope-type",
+        "title": { "fa": "نوع محدوده", "en": "Scope type" },
+        "maxLength": 30,
+        "required": true,
+        "choices": [
+          { "slug": "none", "value": "None", "title": { "fa": "بدون محدوده", "en": "None" } },
+          { "slug": "department", "value": "Department", "title": { "fa": "دپارتمان", "en": "Department" } },
+          { "slug": "discipline", "value": "Discipline", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
+          { "slug": "maintenance-group", "value": "MaintenanceGroup", "title": { "fa": "گروه نگهداری", "en": "Maintenance group" } },
+          { "slug": "team", "value": "Team", "title": { "fa": "تیم", "en": "Team" } }
+        ]
+      },
       { "slug": "scope-value", "title": { "fa": "شناسه‌های محدوده", "en": "Scope ids" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "manager-level", "type": "number", "title": { "fa": "سطح مدیر", "en": "Manager level" } },
-      { "slug": "selection-strategy", "title": { "fa": "راهبرد انتخاب", "en": "Selection" }, "maxLength": 20, "required": true },
+      {
+        "slug": "selection-strategy",
+        "title": { "fa": "راهبرد انتخاب", "en": "Selection" },
+        "maxLength": 20,
+        "required": true,
+        "choices": [
+          { "slug": "queue", "value": "Queue", "title": { "fa": "صف مشترک", "en": "Shared queue" } },
+          { "slug": "single-actor", "value": "SingleActor", "title": { "fa": "یک نفر", "en": "One person" } }
+        ]
+      },
       { "slug": "positions", "title": { "fa": "سمت‌ها", "en": "Positions" }, "maxLength": 500 }
     ],
     "rules": {
       "validation": [
         {
-          "when": "not (values.kind in ['AssignmentPool', 'PositionScope', 'RequesterManager', 'CommodityPosition', 'RecordField'])",
+          "when": "not (values.kind in choices['part-catalogue.responsibility.kind'])",
           "field": "kind",
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         },
         {
-          "when": "not (values['scope-type'] in ['None', 'Department', 'Discipline', 'MaintenanceGroup', 'Team'])",
+          "when": "not (values['scope-type'] in choices['part-catalogue.responsibility.scope-type'])",
           "field": "scope-type",
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         },
         {
-          "when": "not (values['selection-strategy'] in ['Queue', 'SingleActor'])",
+          "when": "not (values['selection-strategy'] in choices['part-catalogue.responsibility.selection-strategy'])",
           "field": "selection-strategy",
           "message": { "fa": "انتخاب نامعتبر است.", "en": "Invalid selection." }
         },

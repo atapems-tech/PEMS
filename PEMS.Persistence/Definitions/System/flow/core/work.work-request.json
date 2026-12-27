@@ -10,6 +10,23 @@
   },
   "payload": {
     "flow": { "slug": "work-request", "model": "work-request" },
+    "shared": {
+      "not-own": [{ "use": "requester" }],
+      "log": {
+        "kind": "create-record",
+        "model": "work.work-request-status",
+        "field": "work-request",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
+      },
+      "requester": {
+        "when": "user.employee != null and user.employee == row['requested-by']",
+        "message": {
+          "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+          "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+        },
+        "override": ["SystemAdmin"]
+      }
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ثبت‌شده", "en": "Submitted" } },
@@ -37,14 +54,7 @@
             }
           }
         ],
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "effects": [{ "use": "log" }]
       },
       {
         "slug": "start-review",
@@ -53,26 +63,8 @@
         "to": "under-review",
         "gate": "create",
         "inbox": false,
-        "deny": [
-          {
-            "when": "user.employee != null and user.employee == row['requested-by']",
-            "message": {
-              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-            },
-            "override": ["SystemAdmin"]
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "reviewed-by", "value": "employee" },
-          { "kind": "set-field", "field": "reviewed-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "deny": { "use": "not-own" },
+        "effects": [{ "kind": "set-field", "field": "reviewed-by", "value": "employee" }, { "kind": "set-field", "field": "reviewed-date", "value": "now" }, { "use": "log" }]
       },
       {
         "slug": "approve",
@@ -82,30 +74,14 @@
         "gate": "approve",
         "inbox": false,
         "deny": [
-          {
-            "when": "user.employee != null and user.employee == row['requested-by']",
-            "message": {
-              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-            },
-            "override": ["SystemAdmin"]
-          },
+          { "use": "requester" },
           {
             "when": "user.employee != null and user.employee == row['reviewed-by']",
             "message": { "fa": "تأییدکننده نمی‌تواند همان بازبین باشد (تفکیک وظایف).", "en": "The approver cannot be the same person as the reviewer (segregation of duties)." },
             "override": ["SystemAdmin"]
           }
         ],
-        "effects": [
-          { "kind": "set-field", "field": "approved-by", "value": "employee" },
-          { "kind": "set-field", "field": "approved-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "approved-by", "value": "employee" }, { "kind": "set-field", "field": "approved-date", "value": "now" }, { "use": "log" }]
       },
       {
         "slug": "plan",
@@ -114,24 +90,8 @@
         "to": "planned",
         "gate": "approve",
         "inbox": false,
-        "deny": [
-          {
-            "when": "user.employee != null and user.employee == row['requested-by']",
-            "message": {
-              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-            },
-            "override": ["SystemAdmin"]
-          }
-        ],
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "deny": { "use": "not-own" },
+        "effects": [{ "use": "log" }]
       },
       {
         "slug": "convert",
@@ -165,25 +125,8 @@
         "gate": "approve",
         "inbox": false,
         "comment": "required",
-        "deny": [
-          {
-            "when": "user.employee != null and user.employee == row['requested-by']",
-            "message": {
-              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-            },
-            "override": ["SystemAdmin"]
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "rejection-reason", "value": "param:comment" },
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "deny": { "use": "not-own" },
+        "effects": [{ "kind": "set-field", "field": "rejection-reason", "value": "param:comment" }, { "use": "log" }]
       },
       {
         "slug": "cancel",
@@ -193,14 +136,7 @@
         "gate": "create",
         "inbox": false,
         "comment": "required",
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "work.work-request-status",
-            "field": "work-request",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
-          }
-        ]
+        "effects": [{ "use": "log" }]
       }
     ],
     "legacy": {

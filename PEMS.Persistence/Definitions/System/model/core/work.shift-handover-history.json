@@ -21,8 +21,8 @@
     },
     "fields": [
       { "slug": "shift-handover", "type": "lookup", "title": { "en": "Shift handover", "fa": "تحویل شیفت" }, "target": "work.shift-handover", "required": true },
-      { "slug": "from-status", "multiline": true },
-      { "slug": "to-status", "multiline": true, "required": true },
+      { "slug": "from-status", "choices": "work.shift-handover.status", "multiline": true },
+      { "slug": "to-status", "choices": "work.shift-handover.status", "multiline": true, "required": true },
       { "slug": "changed-by", "type": "lookup", "target": "organization.employee" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason", "multiline": true }

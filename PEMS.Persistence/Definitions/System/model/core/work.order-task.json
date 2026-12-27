@@ -10,6 +10,36 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "order-task", "titleField": "title" },
+    "shared": {
+      "check-phase": {
+        "handler": "phase.check",
+        "recordType": "work.work-order",
+        "part": "JobPlanTasks",
+        "action": "Edit",
+        "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
+      },
+      "log-phase": {
+        "handler": "phase.record",
+        "recordType": "work.work-order",
+        "part": "JobPlanTasks",
+        "action": "Edit",
+        "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
+      },
+      "change": {
+        "permission": "WorkOrder.Edit",
+        "deny": [
+          {
+            "when": "row['work-order'] != number(values.workOrderId)",
+            "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
+          }
+        ],
+        "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
+      },
+      "fields": [
+        { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
+        { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "WorkOrderTask",
@@ -97,41 +127,17 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "JobPlanTasks",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-            },
+            { "use": "check-phase" },
             {
               "as": "task",
               "handler": "record.update",
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "deny": [
-                  {
-                    "when": "row['work-order'] != number(values.workOrderId)",
-                    "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                  }
-                ],
-                "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
-              },
+              "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:true", "by": "literal:$user", "at": "literal:$now" }
             },
-            {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "JobPlanTasks",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-            }
+            { "use": "log-phase" }
           ]
         },
-        "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
-          { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
-        ]
+        "fields": { "use": "fields" }
       },
       "work-order-reopen-task": {
         "title": { "en": "Reopen the task", "fa": "بازگشایی وظیفه" },
@@ -143,41 +149,17 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "JobPlanTasks",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-            },
+            { "use": "check-phase" },
             {
               "as": "task",
               "handler": "record.update",
-              "parameters": {
-                "permission": "WorkOrder.Edit",
-                "deny": [
-                  {
-                    "when": "row['work-order'] != number(values.workOrderId)",
-                    "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                  }
-                ],
-                "map": { "done": "is-completed", "by": "completed-by", "at": "completed-at" }
-              },
+              "parameters": { "use": "change" },
               "values": { "id": "field:workOrderTaskId", "workOrderId": "field:workOrderId", "done": "literal:false", "by": "literal:", "at": "literal:" }
             },
-            {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "JobPlanTasks",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderTaskId" }
-            }
+            { "use": "log-phase" }
           ]
         },
-        "fields": [
-          { "field": "work-order", "label": { "en": "Work order id", "fa": "شناسه دستورکار" }, "kind": "number", "optionsFrom": null },
-          { "name": "workOrderTaskId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true }
-        ]
+        "fields": { "use": "fields" }
       }
     }
   }

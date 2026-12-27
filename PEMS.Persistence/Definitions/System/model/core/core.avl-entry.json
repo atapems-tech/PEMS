@@ -31,6 +31,7 @@
         }
       }
     },
+    "shared": { "batch": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }] },
     "menu": {
       "in": "proc.sub.avl",
       "order": 10,
@@ -263,7 +264,7 @@
             "redirect": "/p/avl-import-review?batchId={id}"
           }
         },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "fields": { "use": "batch" },
         "columns": 1
       },
       "avl-import-discard": {
@@ -276,7 +277,7 @@
           "handler": "record.import.discard",
           "parameters": { "batchField": "id", "redirect": "/p/avl-imports" }
         },
-        "fields": [{ "name": "id", "label": { "fa": "شناسه‌ی دسته‌ی ایمپورت", "en": "Import batch ID" }, "kind": "number", "required": true, "readonly": true }],
+        "fields": { "use": "batch" },
         "columns": 1
       },
       "avl-import-stage": {

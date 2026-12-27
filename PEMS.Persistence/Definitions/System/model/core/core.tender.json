@@ -10,6 +10,49 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "tender", "titleField": "tender-number" },
+    "shared": {
+      "tender": { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+      "clarification": { "recordType": "core.procurement-package", "gate": "clarify", "map": { "stage": "stage", "status": "package-status" }, "permission": "Tender.Edit" },
+      "log-exemption": {
+        "handler": "access.record",
+        "when": "steps.sod.exempt == 'true'",
+        "resource": "Tender",
+        "action": "Approve",
+        "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
+        "values": { "resourceId": "step:tender.id" }
+      },
+      "read-tender": {
+        "as": "tender",
+        "handler": "record.read",
+        "match": { "id": "tenderKey" },
+        "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
+        "values": { "tenderKey": "field:tenderId" }
+      },
+      "read-bid": {
+        "as": "bid",
+        "handler": "record.read",
+        "recordType": "core.bid",
+        "match": { "id": "bidKey" },
+        "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
+        "values": { "bidKey": "field:bidId" }
+      },
+      "separate-duties": {
+        "as": "sod",
+        "handler": "values.compute",
+        "refuse": [
+          { "when": "!isEmpty(values.maker) and isEmpty(user.name)", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
+          {
+            "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')",
+            "message": {
+              "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند.",
+              "en": "Under the separation-of-duties policy the one who created the tender may not approve it."
+            }
+          }
+        ],
+        "compute": { "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')" },
+        "values": { "maker": "step:tender.created-by" }
+      }
+    },
     "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": { "en": "Tender", "fa": "مناقصه" }, "icon": "bi-clipboard-check", "page": "tenders" },
     "storage": {
       "adopt": {
@@ -50,7 +93,20 @@
       { "slug": "commercial-requirements", "title": { "fa": "الزامات تجاری", "en": "Commercial requirements" }, "multiline": true },
       { "slug": "inspection-requirements", "title": { "fa": "الزامات بازرسی", "en": "Inspection requirements" }, "multiline": true },
       { "slug": "contractual-requirements", "title": { "fa": "الزامات قراردادی", "en": "Contractual requirements" }, "multiline": true },
-      { "slug": "tender-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Draft" },
+      {
+        "slug": "tender-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "default": "Draft",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "issued", "value": "Issued", "title": { "en": "Issued", "fa": "صادرشده" } },
+          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } },
+          { "slug": "awarded", "value": "Awarded", "title": { "en": "Awarded", "fa": "برنده تعیین شد" } }
+        ]
+      },
       {
         "slug": "awarded-bid",
         "type": "lookup",
@@ -373,13 +429,7 @@
           "success": { "fa": "دریافت پیشنهاد بسته شد.", "en": "Bidding was closed." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "read-tender" },
             {
               "handler": "record.update",
               "parameters": {
@@ -396,7 +446,7 @@
             }
           ]
         },
-        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }]
+        "fields": [{ "use": "tender" }]
       },
       "tender-create-contract": {
         "title": { "en": "Create the contract draft from the winning bid", "fa": "ایجاد پیش‌نویس قرارداد از پیشنهاد برنده" },
@@ -408,37 +458,9 @@
           "redirect": "/p/contract-details?id={c.id}",
           "steps": [
             { "handler": "access.check", "resource": "Tender", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:tenderId" } },
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
-            {
-              "as": "sod",
-              "handler": "values.compute",
-              "refuse": [
-                { "when": "!isEmpty(values.maker) and isEmpty(user.name)", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-                {
-                  "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')",
-                  "message": {
-                    "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند.",
-                    "en": "Under the separation-of-duties policy the one who created the tender may not approve it."
-                  }
-                }
-              ],
-              "compute": { "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')" },
-              "values": { "maker": "step:tender.created-by" }
-            },
-            {
-              "handler": "access.record",
-              "when": "steps.sod.exempt == 'true'",
-              "resource": "Tender",
-              "action": "Approve",
-              "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
-              "values": { "resourceId": "step:tender.id" }
-            },
+            { "use": "read-tender" },
+            { "use": "separate-duties" },
+            { "use": "log-exemption" },
             {
               "as": "ready",
               "handler": "values.compute",
@@ -514,7 +536,7 @@
           ]
         },
         "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "use": "tender" },
           { "name": "contractNo", "label": { "en": "Contract number", "fa": "شماره قرارداد" }, "maxLength": 100, "required": true },
           { "name": "startDate", "kind": "date" },
           { "name": "endDate", "kind": "date" }
@@ -530,13 +552,7 @@
           "success": { "fa": "مناقصه برای پیشنهاد باز شد.", "en": "The tender was opened for bidding." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "read-tender" },
             {
               "handler": "record.update",
               "parameters": {
@@ -553,7 +569,7 @@
             }
           ]
         },
-        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }]
+        "fields": [{ "use": "tender" }]
       },
       "tender-raise-clarification": {
         "columns": 1,
@@ -565,13 +581,7 @@
           "success": { "fa": "شفاف‌سازی ثبت شد.", "en": "The clarification was raised." },
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
-            {
-              "as": "tender",
-              "handler": "record.read",
-              "match": { "id": "tenderKey" },
-              "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-              "values": { "tenderKey": "field:tenderId" }
-            },
+            { "use": "read-tender" },
             {
               "as": "package",
               "handler": "record.read",
@@ -594,25 +604,25 @@
             {
               "when": "values.type == 'VendorInquiry' and (steps.package.stage == 'MR')",
               "handler": "record.update",
-              "parameters": { "recordType": "core.procurement-package", "gate": "clarify", "map": { "stage": "stage", "status": "package-status" }, "permission": "Tender.Edit" },
+              "parameters": { "use": "clarification" },
               "values": { "id": "step:tender.package", "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
             {
               "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
               "handler": "record.update",
-              "parameters": { "recordType": "core.procurement-package", "gate": "clarify", "map": { "stage": "stage", "status": "package-status" }, "permission": "Tender.Edit" },
+              "parameters": { "use": "clarification" },
               "values": { "id": "step:tender.package", "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
             },
             {
               "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
               "handler": "record.update",
-              "parameters": { "recordType": "core.procurement-package", "gate": "clarify", "map": { "stage": "stage", "status": "package-status" }, "permission": "Tender.Edit" },
+              "parameters": { "use": "clarification" },
               "values": { "id": "step:tender.package", "stage": "literal:Response", "status": "literal:InProgress" }
             }
           ]
         },
         "fields": [
-          { "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true },
+          { "use": "tender" },
           { "name": "type", "kind": "select", "optionsFrom": "core.procurement-communication.type.options", "required": true },
           {
             "name": "vendorId",
@@ -797,14 +807,7 @@
         "success": { "fa": "ارزیابی ثبت شد.", "en": "The evaluation was recorded." },
         "redirect": "/p/tender-details?id={tenderId}",
         "steps": [
-          {
-            "as": "bid",
-            "handler": "record.read",
-            "recordType": "core.bid",
-            "match": { "id": "bidKey" },
-            "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
-            "values": { "bidKey": "field:bidId" }
-          },
+          { "use": "read-bid" },
           {
             "as": "v",
             "handler": "values.compute",
@@ -856,14 +859,7 @@
         "success": { "fa": "مذاکره پیشنهاد شد.", "en": "The negotiation was proposed." },
         "redirect": "/p/tender-details?id={tenderId}",
         "steps": [
-          {
-            "as": "bid",
-            "handler": "record.read",
-            "recordType": "core.bid",
-            "match": { "id": "bidKey" },
-            "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
-            "values": { "bidKey": "field:bidId" }
-          },
+          { "use": "read-bid" },
           {
             "as": "m",
             "handler": "record.measure",
@@ -920,14 +916,7 @@
             "missing": { "fa": "این مذاکره یافت نشد.", "en": "The negotiation was not found." },
             "values": { "bidKey": "field:bidId", "waiting": "literal:Proposed" }
           },
-          {
-            "as": "bid",
-            "handler": "record.read",
-            "recordType": "core.bid",
-            "match": { "id": "bidKey" },
-            "missing": { "fa": "پیشنهاد یافت نشد.", "en": "The bid was not found." },
-            "values": { "bidKey": "field:bidId" }
-          },
+          { "use": "read-bid" },
           {
             "as": "tender",
             "handler": "record.read",
@@ -935,30 +924,8 @@
             "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
             "values": { "tenderKey": "step:bid.tender" }
           },
-          {
-            "as": "sod",
-            "handler": "values.compute",
-            "refuse": [
-              { "when": "!isEmpty(values.maker) and isEmpty(user.name)", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-              {
-                "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')",
-                "message": {
-                  "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند.",
-                  "en": "Under the separation-of-duties policy the one who created the tender may not approve it."
-                }
-              }
-            ],
-            "compute": { "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')" },
-            "values": { "maker": "step:tender.created-by" }
-          },
-          {
-            "handler": "access.record",
-            "when": "steps.sod.exempt == 'true'",
-            "resource": "Tender",
-            "action": "Approve",
-            "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
-            "values": { "resourceId": "step:tender.id" }
-          },
+          { "use": "separate-duties" },
+          { "use": "log-exemption" },
           {
             "handler": "record.update",
             "recordType": "core.bid-negotiation",
@@ -990,37 +957,9 @@
         "redirect": "/p/tender-details?id={tenderId}",
         "steps": [
           { "handler": "access.check", "resource": "Tender", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:tenderId" } },
-          {
-            "as": "tender",
-            "handler": "record.read",
-            "match": { "id": "tenderKey" },
-            "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-            "values": { "tenderKey": "field:tenderId" }
-          },
-          {
-            "as": "sod",
-            "handler": "values.compute",
-            "refuse": [
-              { "when": "!isEmpty(values.maker) and isEmpty(user.name)", "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." } },
-              {
-                "when": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and !hasRole('SystemAdmin')",
-                "message": {
-                  "fa": "طبق سیاست تفکیک وظایف، ایجادکننده‌ی مناقصه نمی‌تواند همان مناقصه را تأیید کند.",
-                  "en": "Under the separation-of-duties policy the one who created the tender may not approve it."
-                }
-              }
-            ],
-            "compute": { "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')" },
-            "values": { "maker": "step:tender.created-by" }
-          },
-          {
-            "handler": "access.record",
-            "when": "steps.sod.exempt == 'true'",
-            "resource": "Tender",
-            "action": "Approve",
-            "reason": "SoD exemption: SystemAdmin approved a tender they created (owner decision D-OPEN-04, Tender Create<->Approve)",
-            "values": { "resourceId": "step:tender.id" }
-          },
+          { "use": "read-tender" },
+          { "use": "separate-duties" },
+          { "use": "log-exemption" },
           {
             "as": "open",
             "handler": "values.compute",
@@ -1046,24 +985,17 @@
             "handler": "record.measure",
             "measures": [
               {
-                "name": "technicalFailed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Technical", "decision": "Failed" }
-              },
-              {
-                "name": "technicalPassed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Technical", "decision": "Passed" }
-              },
-              {
-                "name": "commercialFailed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Commercial", "decision": "Failed" }
-              },
-              {
-                "name": "commercialPassed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Commercial", "decision": "Passed" }
+                "each": [
+                  { "id": "technicalFailed", "type": "Technical", "decision": "Failed" },
+                  { "id": "technicalPassed", "type": "Technical", "decision": "Passed" },
+                  { "id": "commercialFailed", "type": "Commercial", "decision": "Failed" },
+                  { "id": "commercialPassed", "type": "Commercial", "decision": "Passed" }
+                ],
+                "part": {
+                  "name": "{id}",
+                  "recordType": "core.bid-evaluation",
+                  "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "{type}", "decision": "{decision}" }
+                }
               },
               {
                 "name": "confirmed",
@@ -1156,13 +1088,7 @@
         "success": { "fa": "پاسخ ثبت شد.", "en": "The response was recorded." },
         "redirect": "/p/tender-details?id={tenderId}",
         "steps": [
-          {
-            "as": "tender",
-            "handler": "record.read",
-            "match": { "id": "tenderKey" },
-            "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
-            "values": { "tenderKey": "field:tenderId" }
-          },
+          { "use": "read-tender" },
           {
             "as": "communication",
             "handler": "record.read",

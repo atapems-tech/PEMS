@@ -7,6 +7,29 @@
   "description": { "en": "An engineering discipline, on the Disciplines table.", "fa": "یک دیسیپلین مهندسی، روی جدول Disciplines." },
   "payload": {
     "model": { "module": "organization", "slug": "discipline", "titleField": "name" },
+    "shared": {
+      "limits": [
+        {
+          "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
+          "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
+        },
+        {
+          "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
+          "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
+        }
+      ],
+      "unique": [
+        { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
+        { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
+        {
+          "fields": ["import-aliases"],
+          "separator": ",",
+          "against": ["code", "name", "import-aliases"],
+          "ignoreEmpty": true,
+          "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
+        }
+      ]
+    },
     "menu": { "in": "admin.sub.org", "order": 30, "key": "admin.disciplines", "title": { "en": "Discipline Master Data", "fa": "داده‌ی پایه‌ی دیسیپلین" }, "icon": "bi-sliders" },
     "storage": {
       "adopt": {
@@ -147,27 +170,8 @@
             "gate": "create",
             "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
             "required": ["code", "name"],
-            "unique": [
-              { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
-              { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
-              {
-                "fields": ["import-aliases"],
-                "separator": ",",
-                "against": ["code", "name", "import-aliases"],
-                "ignoreEmpty": true,
-                "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
-              }
-            ],
-            "deny": [
-              {
-                "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
-                "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
-              },
-              {
-                "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
-                "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
-              }
-            ]
+            "unique": { "use": "unique" },
+            "deny": { "use": "limits" }
           }
         },
         "edit": {
@@ -181,27 +185,8 @@
               "permission": "DisciplineMaster.Edit",
               "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
               "required": ["code", "name"],
-              "unique": [
-                { "fields": ["code"], "message": { "en": "Another discipline already uses this code.", "fa": "دیسیپلین دیگری از این کد استفاده می‌کند." } },
-                { "fields": ["name"], "message": { "en": "Another discipline already uses this name.", "fa": "دیسیپلین دیگری با این نام وجود دارد." } },
-                {
-                  "fields": ["import-aliases"],
-                  "separator": ",",
-                  "against": ["code", "name", "import-aliases"],
-                  "ignoreEmpty": true,
-                  "message": { "en": "An import alias clashes with another discipline code, name or alias.", "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد." }
-                }
-              ],
-              "deny": [
-                {
-                  "when": "len(trim(values.code)) > 20 or len(trim(values.name)) > 150",
-                  "message": { "en": "Code or name is too long.", "fa": "کد یا نام بیش از حد طولانی است." }
-                },
-                {
-                  "when": "not isEmpty(trim(values.transmittalCode)) and (len(trim(values.transmittalCode)) != 1 or not isLetter(trim(values.transmittalCode)))",
-                  "message": { "en": "Transmittal code must be a single letter.", "fa": "کد ترانسمیتال باید یک حرف باشد." }
-                }
-              ]
+              "unique": { "use": "unique" },
+              "deny": { "use": "limits" }
             }
           }
         },

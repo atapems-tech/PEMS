@@ -56,7 +56,8 @@
           "message": { "fa": "برای تولید خودکار، قالب الزامی است.", "en": "A format is required for automatic generation." }
         },
         {
-          "when": "values['part-no-generation-method'] == 'API' and not isEmpty(values['part-no-format']) and matches(values['part-no-format'], '^[A-Za-z0-9._/#-]+$') and not matches(values['part-no-format'], '^.*N{3,10}.*$')",
+          "let": { "format": "values['part-no-format']" },
+          "when": "values['part-no-generation-method'] == 'API' and not isEmpty(let.format) and matches(let.format, '^[A-Za-z0-9._/#-]+$') and not matches(let.format, '^.*N{3,10}.*$')",
           "field": "part-no-format",
           "message": { "fa": "قالب باید شامل دنباله‌ای از حداقل ۳ حرف N باشد (مثلاً NNNN).", "en": "The format must contain a sequence of at least 3 N characters (e.g. NNNN)." }
         }
