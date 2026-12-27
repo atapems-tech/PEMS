@@ -21,7 +21,7 @@ MAP = json.loads((cv.ROOT / "PEMS.Application/Definitions/old-targets.json").rea
 WORD = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 PART = re.compile(r"\{([^{}]*)\}")
 # lookup.Column or lookup.{A} {B} in a text that names fields; the lookup is a field, so it starts with a small letter
-PATH = re.compile(r"(?<![\w.\-'])([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?:\.([A-Z][A-Za-z0-9]*))?(?![\w\-])")
+PATH = re.compile(r"(?<![\w.'])(?<![\w.]-)([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?:\.([A-Z][A-Za-z0-9]*))?(?![\w\-])")
 TEXTS = ("sort", "search", "fields", "subLabel", "text", "label", "pattern", "require", "numbering", "defaultSort", "order", "title")
 
 
@@ -176,7 +176,7 @@ class Walk:
             entity = self.t.beyond(model, found[1], found[2])
             return f"{found[1]}.{found[2]}.{slug(entity, found[3])}" if entity else found[0]
 
-        text = re.sub(r"(?<![\w.\-'])([a-z][a-z0-9\-]*)\.([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?![\w\-.])", two, text)
+        text = re.sub(r"(?<![\w.'])(?<![\w.]-)([a-z][a-z0-9\-]*)\.([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?![\w\-.])", two, text)
         return PATH.sub(one, text)
 
 

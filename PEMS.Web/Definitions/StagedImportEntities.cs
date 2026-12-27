@@ -35,6 +35,10 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             ? new RecordField(name, "lookup", null, false, 0, 0, false, false, OldTargets.Model(ModelTargets.Platform + entity), null, null, null, null, null) { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }
             : null);
 
+    /// <summary>True when the rows of the lookup are read from their table by the columns the profile names; a profile that names fields of the model reads the model, with its access.</summary>
+    public static bool ByColumns(RecordField field, JsonObject spec)
+        => OldTargets.TableOf(field.Target) is not null && !((Str(spec["code"]) ?? Str(spec["name"])) is { Length: > 0 } name && char.IsAsciiLetterLower(name[0]));
+
     /// <summary>The property behind the field that labels the lookup; null when the label is a template or none.</summary>
     private static string? LabelOf(EntityRegistration entity, RecordField field) => entity.Readable.FirstOrDefault(p => OldTargets.Field(entity.Name, p) == field.TargetLabel);
 

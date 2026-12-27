@@ -128,7 +128,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         {
             var field = StagedImportEntities.FieldOf(type, name, spec);   // a lookup the profile names without a field of the target (entity) is read as a platform entity
             if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
-            if (OldTargets.TableOf(listKey) is not null)
+            if (StagedImportEntities.ByColumns(field, spec))
             {
                 if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates) return (null, Unreadable(name));
                 result[key] = StagedImportUse.Normalised(candidates, spec);

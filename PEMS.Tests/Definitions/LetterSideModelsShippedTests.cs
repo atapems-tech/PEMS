@@ -130,7 +130,7 @@ public sealed class LetterSideModelsShippedTests
         var adopt = ModelAdoption.Parse(ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]);
         Assert.NotNull(adopt);
         var columns = ShippedDefinitions.Payload("model", "correspondence.contact-group")["adopt"]!["columns"]!;
-        foreach (var (field, value, target) in new[] { ("employees", "EmployeeId", "entity:Employee"), ("parties", "CorrespondentPartyId", "entity:CorrespondentParty") })
+        foreach (var (field, value, target) in new[] { ("employees", "EmployeeId", "organization.employee"), ("parties", "CorrespondentPartyId", "correspondence.party") })
         {
             var links = AdoptedLinks.Parse(columns[field]);
             Assert.NotNull(links);

@@ -103,13 +103,13 @@ public sealed class WhereFoldersTests
     [Fact]
     public void A_member_may_be_a_row_of_a_tree_or_one_below_it()
     {
-        var where = J("""{ "exists": { "model": "wf.share", "match": { "item": "id" }, "under": { "member": "label", "model": "wf.label", "parent": "parent", "owner": "owner", "id": "5", "levels": 3 } } }""");
+        var where = J("""{ "exists": { "model": "wf.share", "match": { "item": "id" }, "under": { "member": "label", "model": "wf.label", "parent": "parent", "owner": "owner", "id": "5" } } }""");
         Assert.True(RecordFilter.IsWhere(where));
         var (sql, parameters) = Read(where);
         Assert.Contains(5, parameters);
         Assert.Contains("w_m.[label] IN (SELECT w_t0.", sql, StringComparison.Ordinal);
-        Assert.Contains("w_t2.[parent] IN (SELECT w_t1.", sql, StringComparison.Ordinal);
-        Assert.DoesNotContain("w_t3", sql, StringComparison.Ordinal);
+        Assert.Contains("w_t3.[parent] IN (SELECT w_t2.", sql, StringComparison.Ordinal);
+        Assert.DoesNotContain("w_t4", sql, StringComparison.Ordinal);   // the row itself and three levels below it
         Assert.Contains("w_t0.[owner] IS NULL OR w_t0.[owner] IN (SELECT w_o.[Id]", sql, StringComparison.Ordinal);   // a private label of somebody else finds nothing
         Assert.Contains("1 = 0", Read(J("""{ "exists": { "model": "wf.share", "match": { "item": "id" }, "under": { "member": "label", "model": "wf.label", "parent": "parent", "id": "x" } } }""")).Sql, StringComparison.Ordinal);
     }

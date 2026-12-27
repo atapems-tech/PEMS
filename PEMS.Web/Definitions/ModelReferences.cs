@@ -42,7 +42,7 @@ public static class ModelReferences
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < targets.Count; i++)
             if (Str(targets[i]) is not { } target || !IsTarget(target) || !seen.Add(target))
-                errors.Add(new($"{at}/targets/{i}", "unknown-target", "Def_Err_Type", "A target is a model (module.model), named once. | مقصد یک مدل یا موجودیت سامانه است و یک بار نام برده می‌شود."));
+                errors.Add(new($"{at}/targets/{i}", "unknown-target", "Def_Err_Type", "A target is a model (module.model), named once. | مقصد یک مدل است و یک بار نام برده می‌شود."));
     }
 
     /// <summary>The targets of a valid reference field node.</summary>

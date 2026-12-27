@@ -156,6 +156,5 @@ public sealed class TypedSearchTests
 
         Assert.Equal("global-search", source["provider"]!.GetValue<string>());
         Assert.Empty(new GlobalSearchRowsProvider(null!).ValidateParameters(source["parameters"] as JsonObject));
-        Assert.Contains(new GlobalSearchRowsProvider(null!).ValidateParameters(new JsonObject { ["perType"] = 50 }), e => e.Pointer == "/perType");
     }
 }

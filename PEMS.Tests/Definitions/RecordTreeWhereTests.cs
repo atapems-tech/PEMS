@@ -49,8 +49,8 @@ public sealed class RecordTreeWhereTests
     public void The_condition_names_the_ids(string resolved, string sql) => Assert.Equal(sql, RecordTreeWhere.Sql("[c]", JsonNode.Parse(resolved)!.AsObject()));
 
     [Theory]
-    [InlineData("""{ "class": { "inTree": { "entity": "Node", "parent": "ParentId", "of": "param:c?", "side": "up", "orEmpty": true } } }""",
-        """{"class":{"tree":{"model":"entity:Node","of":"param:c?","side":"up","orEmpty":true}}}""")]
+    [InlineData("""{ "class": { "inTree": { "entity": "EquipmentClass", "parent": "ParentId", "of": "param:c?", "side": "up", "orEmpty": true } } }""",
+        """{"class":{"tree":{"model":"assets.equipment-class","of":"param:c?","side":"up","orEmpty":true}}}""")]
     [InlineData("""{ "parent": { "treeOf": { "id": "param:id", "active": true } } }""", """{"id":{"tree":{"of":"param:id","side":"all","parent":"parent","active":true}}}""")]
     [InlineData("""{ "parent": { "endless": true }, "name": "x" }""", """{"id":{"tree":{"side":"loop","parent":"parent"}},"name":"x"}""")]
     public void An_older_word_is_read_as_the_word_of_today(string older, string today)

@@ -66,7 +66,7 @@
           "permission": "MaterialItem.View",
           "fields": ["id", "batch", "raw-mrs-no", "raw-supplier", "raw-po-no"],
           "where": { "result-material-item": "param:materialItemId" },
-          "sort": ["-batch.ImportDate", "-id"],
+          "sort": ["-batch.import-date", "-id"],
           "lookups": [{ "name": "sourceFile", "field": "batch", "label": "source-file-name", "columns": { "importDate": "import-date" } }],
           "as": { "mrsImportBatchId": "batch", "mrsNo": "raw-mrs-no", "supplier": "raw-supplier", "poNo": "raw-po-no" }
         }

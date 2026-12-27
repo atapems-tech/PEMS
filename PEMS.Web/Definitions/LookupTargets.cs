@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>The row a lookup field points to: its table, the SQL of one of its fields, and the model as the reader of a label sees it.</summary>
-internal static class LookupTargets
+public static class LookupTargets
 {
     /// <summary>The column of a field of a model, known by its address alone; null when an adopted table has no such field.</summary>
     public static string? Column(string? model, string? field)

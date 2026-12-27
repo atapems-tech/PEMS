@@ -14,7 +14,7 @@ public static partial class OldTargets
     private const string Old = "entity:";
 
     /// <summary>The texts that name a field of the row a lookup points to.</summary>
-    private static readonly HashSet<string> Texts = new(["sort", "search", "fields", "subLabel", "text", "label", "pattern", "require", "numbering", "title"], StringComparer.Ordinal);
+    private static readonly HashSet<string> Texts = new(["sort", "search", "fields", "subLabel", "text", "label", "pattern", "require", "numbering", "title", "defaultSort", "order"], StringComparer.Ordinal);
 
     private sealed record Words(string Model, Dictionary<string, string>? Fields);
 
@@ -35,7 +35,7 @@ public static partial class OldTargets
     [GeneratedRegex(@"\{([^{}]*)\}")]
     private static partial Regex Part();
 
-    [GeneratedRegex(@"(?<![\w.\-'])([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?![\w\-.])")]
+    [GeneratedRegex(@"(?<![\w.'])(?<![\w.]-)([a-z][a-z0-9\-]*)\.([A-Z][A-Za-z0-9]*)(?:\.([A-Z][A-Za-z0-9]*))?(?![\w\-.])")]
     private static partial Regex Path();
 
     /// <summary>The model a target names, in the words of today; the target itself when it names one already or no model holds the table.</summary>
@@ -105,6 +105,7 @@ public static partial class OldTargets
             if (node is not JsonObject o || name == "import") return;   // an import maps columns by their names
             if (Word(o["target"]) is { } target && target.StartsWith(Old, StringComparison.Ordinal)) Pointing(o, target[Old.Length..]);
             if (o["targets"] is JsonArray targets) for (var i = 0; i < targets.Count; i++) targets[i] = Model(Word(targets[i]));
+            if (o["targets"] is JsonArray) o.Remove("targetLabel");   // a row of many models is labelled by its model
             if (name == "linkTexts" && Word(o["entity"]) is { } linked && Model(Old + linked) is { } model && model.Contains('.', StringComparison.Ordinal))
             {
                 Rename(o, "entity", "model");
@@ -162,7 +163,8 @@ public static partial class OldTargets
 
         /// <summary>The fields a text names through a lookup of the model itself, or of the model a part reads.</summary>
         private string Text(string text)
-            => Path().Replace(text, m => TableOf(m.Groups[1].Value) is { } table ? $"{m.Groups[1].Value}.{Field(table, m.Groups[2].Value)}" : m.Value);
+            => Path().Replace(text, m => TableOf(m.Groups[1].Value) is not { } table ? m.Value : m.Groups[1].Value + "."
+                + Field(table, m.Groups[3].Success ? $"{m.Groups[2].Value}Id.{m.Groups[3].Value}" : m.Groups[2].Value));
 
         private string? TableOf(string field) => tables.TryGetValue(field, out var table) ? table : ByName.Value.GetValueOrDefault(field);
 

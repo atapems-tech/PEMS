@@ -707,7 +707,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     {
         var field = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "organization.crew")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "work-order")!;
 
-        Assert.Equal("entity:WorkOrder", field["target"]!.GetValue<string>());
+        Assert.Equal("work.work-order", field["target"]!.GetValue<string>());
         Assert.NotNull(field["mustExist"]!["message"]!["fa"]);
     }
 

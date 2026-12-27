@@ -65,7 +65,8 @@ public sealed class HomePagesShippedTests
     public void The_disciplines_of_the_start_page_keep_their_names_for_everybody()   // SCRUM-1386: the label comes with the count, no right to the disciplines is asked
     {
         var item = ModelRecords.Parse("documents", "item", ShippedDefinitions.Payload("model", "documents.item"));
-        Assert.True(ModelLabelWith.Covers(RecordFields.Of(item, "discipline"), "Discipline", "Name"));
+        var discipline = ModelRecords.Parse("organization", "discipline", ShippedDefinitions.Payload("model", "organization.discipline"));
+        Assert.True(ModelLabelWith.Covers(RecordFields.Of(item, "discipline"), discipline, ["name"]));
     }
 
     private static Dictionary<string, object?> Setup(Dictionary<string, object?> counts, bool ai)

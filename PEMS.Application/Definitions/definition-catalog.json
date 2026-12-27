@@ -1861,7 +1861,7 @@
       "expr": { "description": { "en": "An expression.", "fa": "یک عبارت." } },
         "department": {"description": {"en": "The member field that holds the department of the reader.", "fa": "فیلد ردیف عضو که دپارتمان خواننده را دارد."}},
         "onBehalf": {"description": {"en": "The user field names somebody who handed their work to the reader: the model of the hand-over, giver, taker, expr.", "fa": "فیلد کاربر کسی را نام می‌برد که کارش را به خواننده سپرده است: مدل سپردن، giver، taker، expr."}},
-        "under": {"description": {"en": "The member field holds a row of a tree, or a row below it: member, model, parent, id, owner.", "fa": "فیلد عضو یک ردیف درخت یا ردیفی زیر آن را دارد: member، model، parent، id، levels، owner."}}
+        "under": {"description": {"en": "The member field holds a row of a tree, or a row below it: member, model, parent, id, owner.", "fa": "فیلد عضو یک ردیف درخت یا ردیفی زیر آن را دارد: member، model، parent، id، owner."}}
       } },
     "where.inRows": { "type": "object", "description": { "en": "The rows whose field holds a value of another model's rows.", "fa": "ردیف‌هایی که فیلدشان مقداری از ردیف‌های مدلی دیگر را دارد." }, "properties": {
       "model": { "description": { "en": "The other model (module.model).", "fa": "مدل دیگر (module.model)." } },
@@ -2213,7 +2213,7 @@
       "fill": { "$ref": "#/inputs/import.profile.fill", "description": { "en": "Values a new record takes from the rows it points to: read, set.", "fa": "مقدارهایی که رکورد جدید از ردیف‌های مورد اشاره‌اش می‌گیرد: read، set." } },
       "invalidFirst": { "type": "boolean", "description": { "en": "A field error names the outcome before a failed lookup does.", "fa": "خطای فیلد پیش از جست‌وجوی ناموفق نتیجه را تعیین می‌کند." } },
         "refuse": {"type": "array", "description": {"en": "Refusals of a line, over values and existing.", "fa": "ردهای یک سطر، بر پایه‌ی values و existing."}},
-        "textRows": {"$ref": "#/inputs/import.profile.textRows", "description": {"en": "Rows found in the text of a PDF: field, pattern, upper.", "fa": "ردیف‌های یافت‌شده در متن PDF: field، pattern، upper، include."}},
+        "textRows": {"$ref": "#/inputs/import.profile.textRows", "description": {"en": "Rows found in the text of a PDF: field, pattern, upper.", "fa": "ردیف‌های یافت‌شده در متن PDF: field، pattern، upper."}},
         "find": { "type": "object", "additionalProperties": { "$ref": "#/inputs/import.profile.find" }, "description": { "en": "Lookup field to the way its row is found by several texts of the line in a data source.", "fa": "فیلد ارجاعی به شیوهٔ یافتن ردیفش با چند متن خط در یک منبع داده." } },
         "rules": { "type": "string", "description": { "en": "The rule set of the model the new rows are asked when they are staged and committed.", "fa": "مجموعه قاعدهٔ مدل که ردیف‌های جدید هنگام مرحله‌بندی و ثبت با آن سنجیده می‌شوند." } },
         "check": { "type": "array", "items": { "$ref": "#/inputs/import.profile.check" }, "description": { "en": "What data sources say of a staged row: each may refuse it before the commit.", "fa": "آنچه منبع‌های داده دربارهٔ ردیف مرحله‌ای می‌گویند: هر کدام می‌تواند آن را پیش از ثبت رد کند." } }
