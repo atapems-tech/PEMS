@@ -10,6 +10,22 @@
   },
   "payload": {
     "flow": { "slug": "item", "model": "item" },
+    "shared": {
+      "reporter-told": {
+        "kind": "notify",
+        "to": [{ "employee": "reporter" }],
+        "exceptActor": true,
+        "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
+        "text": { "fa": "{title}", "en": "{title}" },
+        "link": "/p/task-details?id={id}"
+      },
+      "task-ended": [
+        { "kind": "set-field", "field": "completed-date", "value": "now" },
+        { "kind": "set-field", "field": "completion-note", "value": "param:comment" },
+        { "kind": "resolve-notifications", "types": ["TaskItem", "model:tasks.item"] },
+        { "use": "reporter-told" }
+      ]
+    },
     "rows": {
       "scope": "work-space",
       "statuses": {
@@ -28,16 +44,7 @@
       "onReopen": [{ "kind": "set-field", "field": "completed-date", "value": null }],
       "gate": "transition",
       "resolve": ["TaskItem", "model:tasks.item"],
-      "notify": [
-        {
-          "kind": "notify",
-          "to": [{ "employee": "reporter" }],
-          "exceptActor": true,
-          "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
-          "text": { "fa": "{title}", "en": "{title}" },
-          "link": "/p/task-details?id={id}"
-        }
-      ]
+      "notify": [{ "use": "reporter-told" }]
     },
     "statuses": [
       { "slug": "open", "title": { "fa": "باز", "en": "Open" }, "initial": true },
@@ -52,17 +59,7 @@
         "from": ["in-progress", "completed", "cancelled"],
         "to": "open",
         "gate": "transition",
-        "effects": [
-          { "kind": "set-field", "field": "completed-date", "value": null },
-          {
-            "kind": "notify",
-            "to": [{ "employee": "reporter" }],
-            "exceptActor": true,
-            "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
-            "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/p/task-details?id={id}"
-          }
-        ]
+        "effects": [{ "kind": "set-field", "field": "completed-date", "value": null }, { "use": "reporter-told" }]
       },
       {
         "slug": "to-in-progress",
@@ -70,16 +67,7 @@
         "from": ["open"],
         "to": "in-progress",
         "gate": "transition",
-        "effects": [
-          {
-            "kind": "notify",
-            "to": [{ "employee": "reporter" }],
-            "exceptActor": true,
-            "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
-            "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/p/task-details?id={id}"
-          }
-        ]
+        "effects": [{ "use": "reporter-told" }]
       },
       {
         "slug": "to-completed",
@@ -87,19 +75,7 @@
         "from": ["open", "in-progress"],
         "to": "completed",
         "gate": "transition",
-        "effects": [
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
-          { "kind": "set-field", "field": "completion-note", "value": "param:comment" },
-          { "kind": "resolve-notifications", "types": ["TaskItem", "model:tasks.item"] },
-          {
-            "kind": "notify",
-            "to": [{ "employee": "reporter" }],
-            "exceptActor": true,
-            "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
-            "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/p/task-details?id={id}"
-          }
-        ]
+        "effects": [{ "use": "task-ended" }]
       },
       {
         "slug": "to-cancelled",
@@ -107,19 +83,7 @@
         "from": ["open", "in-progress"],
         "to": "cancelled",
         "gate": "transition",
-        "effects": [
-          { "kind": "set-field", "field": "completed-date", "value": "now" },
-          { "kind": "set-field", "field": "completion-note", "value": "param:comment" },
-          { "kind": "resolve-notifications", "types": ["TaskItem", "model:tasks.item"] },
-          {
-            "kind": "notify",
-            "to": [{ "employee": "reporter" }],
-            "exceptActor": true,
-            "title": { "fa": "وضعیت وظیفه تغییر کرد", "en": "Task status changed" },
-            "text": { "fa": "{title}", "en": "{title}" },
-            "link": "/p/task-details?id={id}"
-          }
-        ]
+        "effects": [{ "use": "task-ended" }]
       }
     ]
   }
