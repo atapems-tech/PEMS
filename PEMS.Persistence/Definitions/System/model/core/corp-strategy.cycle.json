@@ -98,7 +98,7 @@
         "slug": "zone",
         "title": { "fa": "راهبرد خانه (انگلیسی)", "en": "Cell strategy (English)" },
         "maxLength": 60,
-        "formula": "values['ie-cell'] == null ? null : ((values['ie-cell'] == 1 or values['ie-cell'] == 2 or values['ie-cell'] == 4) ? 'Grow and build' : ((values['ie-cell'] == 3 or values['ie-cell'] == 5 or values['ie-cell'] == 7) ? 'Hold and maintain' : 'Harvest or divest'))",
+        "formula": "if(isEmpty(values['ie-cell']), null, if(values['ie-cell'] in [1, 2, 4], 'Grow and build', if(values['ie-cell'] in [3, 5, 7], 'Hold and maintain', 'Harvest or divest')))",
         "twin": "zone-fa",
         "choices": [
           { "slug": "grow-and-build", "value": "Grow and build", "title": { "fa": "رشد و توسعه", "en": "Grow and build" } },
@@ -191,22 +191,7 @@
                 { "href": "/p/corp-strategy-cycle", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "factor",
-              "table": "/d/corp-strategy-factor-grid?f.cycleId={{params.id|url}}",
-              "inputId": "corp-strategy-cycle-factor",
-              "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
-              "columns": [
-                { "key": "code", "width": 160 },
-                { "key": "swotTypeName", "header": { "fa": "نوع", "en": "Type" }, "width": 160 },
-                { "key": "sideName", "header": { "fa": "سمت (داخلی یا خارجی)", "en": "Side (internal or external)" }, "width": 160 },
-                { "field": "perspectiveName", "width": 160 },
-                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                { "key": "titleFa", "width": 160 },
-                { "key": "confirmations", "header": { "fa": "تعداد تأیید (تأییدشده)", "en": "Confirmations (confirmed)" }, "width": 160, "type": "number" },
-                { "key": "rating", "header": { "fa": "رتبه‌ی تأییدشده (۱ تا ۴)", "en": "Confirmed rating (1-4)" }, "width": 160, "type": "number" }
-              ]
-            },
+            { "id": "factor", "component": "def:corp-strategy-factor-grid", "inputs": { "asked": "?f.cycleId={{params.id|url}}" } },
             {
               "id": "factor-new",
               "blocks": [{ "href": "/f/corp-strategy-factor?cycleId={{params.id|url}}", "text": { "fa": "جدید: عامل SWOT", "en": "New: SWOT factor" } }]

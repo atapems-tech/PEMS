@@ -41,7 +41,14 @@
       { "slug": "scale-max", "type": "number", "title": { "fa": "مقیاس (بیشترین امتیاز)", "en": "Scale (highest score)" }, "default": 5, "min": 2, "max": 10 },
       { "precision": 6, "slug": "weight", "type": "decimal", "default": 1, "min": 0 }
     ],
-    "list": { "survey.campaign-question.list": { "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" }, "buttons": [], "sort": "item-order" } },
+    "list": {
+      "survey.campaign-question.list": {
+        "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" },
+        "buttons": [],
+        "sort": "item-order",
+        "columns": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "text", "text-fa", "kind", "scale-max", "weight"]
+      }
+    },
     "form": {
       "survey.campaign-question.form": {
         "title": { "fa": "پرسش‌های دوره: بدون فرم", "en": "Campaign questions: no form" },

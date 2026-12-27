@@ -106,6 +106,73 @@
             "isActive": "is-active"
           }
         }
+      },
+      "erm-by-level": {
+        "title": { "fa": "ریسک‌ها به تفکیک سطح", "en": "Risks by level" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "level", "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "level", "id": "by-level" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "groupBy": "level",
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+          "where": { "is-active": true }
+        }
+      },
+      "erm-by-type": {
+        "title": { "fa": "ریسک‌ها و فرصت‌ها", "en": "Risks and opportunities" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "entryType", "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "entryType", "id": "by-type" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+          "where": { "is-active": true },
+          "groupBy": "entry-type",
+          "as": { "entryType": "entry-type" }
+        }
+      },
+      "erm-by-strategy": {
+        "title": { "fa": "ریسک‌ها به تفکیک راهبرد تیمار", "en": "Risks by treatment strategy" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "strategy", "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "strategy", "id": "by-strategy" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+          "where": { "is-active": true },
+          "groupBy": "strategy"
+        }
+      },
+      "erm-by-unit": {
+        "title": { "fa": "ریسک‌ها به تفکیک واحد", "en": "Risks by unit" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "unitName", "width": 200 },
+          { "key": "count", "width": 90, "type": "number" },
+          { "key": "avgRpn", "header": { "fa": "میانگین عدد اولویت", "en": "Average RPN" }, "width": 120, "type": "number" }
+        ],
+        "args": { "idField": "unitId", "id": "by-unit" },
+        "rows": {
+          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
+          "where": { "is-active": true },
+          "groupBy": "unit",
+          "lookups": { "unitName": "unit.title" },
+          "as": { "unitId": "unit" }
+        }
       }
     },
     "form": {
@@ -188,98 +255,27 @@
                 { "href": "/p/erm-entry", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "assessment",
-              "table": "/d/erm-assessment-grid?f.entryId={{params.id|url}}",
-              "inputId": "erm-entry-assessment",
-              "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
-              "columns": [
-                { "key": "assessedOn", "header": { "fa": "تاریخ ارزیابی", "en": "Assessed on" }, "type": "date" },
-                "kind",
-                { "field": "severity", "type": "number" },
-                { "key": "probability", "header": { "fa": "احتمال", "en": "Probability" }, "type": "number" },
-                { "key": "rpn", "header": { "fa": "عدد اولویت (شدت در احتمال)", "en": "RPN (severity x probability)" }, "type": "number" },
-                "level"
-              ]
-            },
+            { "id": "assessment", "component": "def:erm-assessment-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "assessment-new",
               "blocks": [{ "href": "/f/erm-assessment?entryId={{params.id|url}}", "text": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } }]
             },
-            {
-              "id": "control",
-              "table": "/d/erm-control-grid?f.entryId={{params.id|url}}",
-              "inputId": "erm-entry-control",
-              "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
-              "columns": [
-                { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
-                { "key": "controlType", "header": { "fa": "نوع", "en": "Type" } },
-                { "key": "effectiveness", "header": { "fa": "اثربخشی (۰ تا ۴)", "en": "Effectiveness (0-4)" }, "type": "number" },
-                { "key": "isActive", "type": "bool" }
-              ]
-            },
+            { "id": "control", "component": "def:erm-control-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "control-new",
               "blocks": [{ "href": "/f/erm-control?entryId={{params.id|url}}", "text": { "fa": "جدید: کنترل‌های موجود", "en": "New: Existing controls" } }]
             },
-            {
-              "id": "action",
-              "table": "/d/erm-action-grid?f.entryId={{params.id|url}}",
-              "inputId": "erm-entry-action",
-              "title": { "fa": "اقدام‌های تیمار", "en": "Treatment actions" },
-              "columns": [
-                { "key": "code" },
-                { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
-                { "key": "doer", "header": { "fa": "انجام‌دهنده", "en": "Doer" } },
-                { "key": "dueOn", "header": { "fa": "سررسید", "en": "Due" }, "type": "date" },
-                { "key": "progress", "header": { "fa": "پیشرفت ٪", "en": "Progress %" }, "type": "number" },
-                { "key": "actionState", "header": { "fa": "وضعیت", "en": "State" } }
-              ]
-            },
+            { "id": "action", "component": "def:erm-action-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "action-new",
               "blocks": [{ "href": "/f/erm-action?entryId={{params.id|url}}", "text": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" } }]
             },
-            {
-              "id": "kri",
-              "table": "/d/erm-kri-grid?f.entryId={{params.id|url}}",
-              "inputId": "erm-entry-kri",
-              "title": { "fa": "شاخص‌های کلیدی ریسک", "en": "Key risk indicators" },
-              "columns": [
-                { "key": "code" },
-                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 280 },
-                "unitName",
-                "period",
-                { "field": "target", "type": "number" },
-                { "key": "warning", "header": { "fa": "حد هشدار", "en": "Warning limit" }, "type": "number" },
-                { "key": "tolerance", "header": { "fa": "حد تحمل", "en": "Tolerance limit" }, "type": "number" },
-                { "key": "breach", "header": { "fa": "حد نقض", "en": "Breach limit" }, "type": "number" },
-                { "key": "lastValue", "header": { "fa": "آخرین مقدار", "en": "Latest value" }, "type": "number" },
-                {
-                  "key": "kriState",
-                  "header": { "fa": "وضعیت", "en": "State" },
-                  "type": "badge",
-                  "tones": { "NO_DATA": "neutral", "NORMAL": "success", "WARNING": "warning", "TOLERANCE": "warning", "BREACH": "danger" }
-                }
-              ]
-            },
+            { "id": "kri", "component": "def:erm-kri-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "kri-new",
               "blocks": [{ "href": "/f/erm-kri?entryId={{params.id|url}}", "text": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" } }]
             },
-            {
-              "id": "event",
-              "table": "/d/erm-event-grid?f.entryId={{params.id|url}}",
-              "inputId": "erm-entry-event",
-              "title": { "fa": "رخدادها و زیان‌ها", "en": "Risk events and losses" },
-              "columns": [
-                { "key": "code" },
-                { "key": "occurredOn", "header": { "fa": "تاریخ رخداد", "en": "Occurred on" }, "type": "date" },
-                { "key": "description", "header": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "width": 280 },
-                { "key": "loss", "header": { "fa": "مبلغ زیان", "en": "Loss amount" }, "type": "number" },
-                { "key": "status" }
-              ]
-            },
+            { "id": "event", "component": "def:erm-event-grid", "inputs": { "asked": "?f.entryId={{params.id|url}}" } },
             {
               "id": "event-new",
               "blocks": [{ "href": "/f/erm-event?entryId={{params.id|url}}", "text": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" } }]
@@ -289,37 +285,6 @@
       }
     },
     "sources": {
-      "erm-by-level": {
-        "title": { "fa": "ریسک‌ها به تفکیک سطح", "en": "Risks by level" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "level",
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-        "where": { "is-active": true }
-      },
-      "erm-by-strategy": {
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-        "where": { "is-active": true },
-        "title": { "fa": "ریسک‌ها به تفکیک راهبرد تیمار", "en": "Risks by treatment strategy" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "strategy"
-      },
-      "erm-by-type": {
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-        "where": { "is-active": true },
-        "title": { "fa": "ریسک‌ها و فرصت‌ها", "en": "Risks and opportunities" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "entry-type",
-        "as": { "entryType": "entry-type" }
-      },
-      "erm-by-unit": {
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
-        "where": { "is-active": true },
-        "title": { "fa": "ریسک‌ها به تفکیک واحد", "en": "Risks by unit" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "groupBy": "unit",
-        "lookups": { "unitName": "unit.title" },
-        "as": { "unitId": "unit" }
-      },
       "erm-matrix": {
         "title": { "fa": "ریسک‌ها به تفکیک شدت و احتمال", "en": "Risks by severity and probability" },
         "description": { "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.", "en": "One row per severity and probability pair with the count, for the heat map." },
@@ -328,10 +293,10 @@
         "where": { "is-active": true, "entry-type": "RISK" }
       },
       "erm-matrix-opportunity": {
-        "groupBy": ["severity", "probability"],
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
         "title": { "fa": "فرصت‌ها به تفکیک منفعت و احتمال", "en": "Opportunities by benefit and probability" },
         "description": { "fa": "یک ردیف برای هر جفت شدت و احتمال با تعداد، برای نقشه‌ی حرارتی.", "en": "One row per severity and probability pair with the count, for the heat map." },
+        "groupBy": ["severity", "probability"],
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "share", "fn": "share", "of": "count" }],
         "where": { "is-active": true, "entry-type": "OPPORTUNITY" }
       },
       "erm-total-entries": {

@@ -68,11 +68,11 @@
         "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }]
       },
       "services.kitchen-inspection-line.kitchen-inspection-results": {
+        "title": { "fa": "نتایج بازرسی", "en": "Inspection results" },
+        "description": null,
         "permission": "services.kitchen-inspection-line.read",
         "groupBy": "result",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }],
-        "title": { "fa": "نتایج بازرسی", "en": "Inspection results" },
-        "description": null,
         "filterable": ["inspection"]
       }
     },

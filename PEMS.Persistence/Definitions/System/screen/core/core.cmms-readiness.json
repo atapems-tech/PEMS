@@ -15,8 +15,8 @@
             {
               "id": "links",
               "blocks": [
-                { "href": "/EquipmentClassification/Coverage", "text": { "en": "Master data coverage", "fa": "پوشش داده‌ی پایه" } },
-                { "href": "/Reliability/Intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوش تعمیرات" } },
+                { "href": "/p/classification-coverage", "text": { "en": "Master data coverage", "fa": "پوشش داده‌ی پایه" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوش تعمیرات" } },
                 { "href": "/p/cmms-readiness-equipment", "text": { "en": "Equipment readiness (all classes)", "fa": "آمادگی تجهیزات (همه‌ی کلاس‌ها)" } }
               ]
             },

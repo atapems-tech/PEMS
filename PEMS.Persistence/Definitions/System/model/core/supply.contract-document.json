@@ -96,7 +96,7 @@
         "save": {
           "version": 2,
           "success": { "en": "The contract document was recorded.", "fa": "سند قرارداد ثبت شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "c",

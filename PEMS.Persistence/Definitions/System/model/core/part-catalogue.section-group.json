@@ -30,6 +30,7 @@
       },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
+    "rules": { "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
     "list": {
       "pc-admin-section-groups": {
@@ -58,8 +59,7 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/pc-admin",
           "handler": "record.create",
-          "map": { "sectionId": "section", "commodityGroupId": "commodity-group" },
-          "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
+          "map": { "sectionId": "section", "commodityGroupId": "commodity-group" }
         },
         "columns": 1,
         "fields": [

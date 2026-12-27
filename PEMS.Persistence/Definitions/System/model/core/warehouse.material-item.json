@@ -10,7 +10,14 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
-    "menu": { "in": "proc.sub.warehouse", "order": 20, "key": "proc.wh.material", "title": { "en": "Material Master", "fa": "اطلاعات پایه مواد" }, "icon": "bi-box-seam" },
+    "menu": {
+      "in": "proc.sub.warehouse",
+      "order": 20,
+      "key": "proc.wh.material",
+      "title": { "en": "Material Master", "fa": "اطلاعات پایه مواد" },
+      "icon": "bi-box-seam",
+      "page": "material-items"
+    },
     "storage": {
       "adopt": {
         "entity": "MaterialItem",
@@ -65,6 +72,7 @@
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
       { "slug": "is-critical", "type": "bool" }
     ],
+    "rules": { "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -119,8 +127,8 @@
                   "kind": "select",
                   "options": [],
                   "allText": { "en": "All categories", "fa": "همه‌ی گروه‌ها" },
-                  "source": "/d/material-item-categories-filter",
                   "valueField": "materialCategoryId",
+                  "source": "/d/material-item-categories-filter",
                   "labelField": "name"
                 },
                 {
@@ -261,8 +269,7 @@
               "isStockItem": "is-stock-item",
               "isCritical": "is-critical"
             },
-            "required": ["material-code", "description"],
-            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+            "required": ["material-code", "description"]
           }
         },
         "edit": {
@@ -291,8 +298,7 @@
               "isStockItem": "is-stock-item",
               "isCritical": "is-critical"
             },
-            "required": ["material-code", "description"],
-            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+            "required": ["material-code", "description"]
           }
         },
         "reads": {
@@ -398,6 +404,180 @@
             "maxLength": 60
           }
         ]
+      }
+    },
+    "detail": {
+      "material-item-details": {
+        "title": { "en": "Material", "fa": "ماده" },
+        "description": {
+          "en": "One material with its stock lines, recent transactions and import sources (page definition)",
+          "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
+        },
+        "permission": "MaterialItem.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/material-item-detail",
+              "inputId": "material-record",
+              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId", "id": "{{params.id}}" } },
+              "fields": [
+                { "key": "materialCode", "label": { "en": "Code", "fa": "کد" }, "mono": true },
+                { "key": "materialType", "label": { "en": "Type", "fa": "نوع" } },
+                "description",
+                { "key": "longDescription", "label": { "en": "Long description", "fa": "شرح کامل" }, "wide": true },
+                { "key": "categoryName", "label": { "en": "Category", "fa": "دسته‌بندی" } },
+                "disciplineName",
+                { "key": "uomCode", "label": { "en": "Unit", "fa": "واحد" } },
+                "vendorName",
+                { "key": "manufacturer", "wide": null },
+                { "key": "manufacturerPartNumber", "label": { "en": "Manufacturer part number", "fa": "شماره قطعه‌ی سازنده" } },
+                { "key": "model", "wide": null },
+                { "key": "size", "wide": null },
+                { "key": "materialGrade", "label": { "en": "Grade", "fa": "گرید" } },
+                "specification",
+                { "key": "isStockItem", "label": { "en": "Stock item", "fa": "کالای انباری" }, "type": "bool" },
+                { "key": "isCritical", "type": "bool" },
+                "isActive"
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/material-item/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/material-stock-receive?materialItemId={{params.id}}", "text": { "en": "Receive stock", "fa": "دریافت کالا" } },
+                { "href": "/f/material-stock-adjust?materialItemId={{params.id}}", "text": { "en": "Adjust stock", "fa": "اصلاح موجودی" } },
+                { "href": "/f/material-stock-transfer?materialItemId={{params.id}}", "text": { "en": "Transfer stock", "fa": "انتقال بین انبارها" } },
+                { "href": "/p/material-items", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            {
+              "id": "stocks",
+              "component": "def:material-item-stocks",
+              "tab": { "key": "stock", "label": { "en": "Stock", "fa": "موجودی" }, "icon": "bi-boxes", "default": true, "showCount": true },
+              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+            },
+            {
+              "id": "transactions",
+              "component": "def:material-item-transactions",
+              "tab": { "key": "tx", "label": { "en": "Recent Transactions", "fa": "تراکنش‌های اخیر" }, "icon": "bi-list-ul" },
+              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+            },
+            {
+              "id": "imports",
+              "component": "def:material-item-imports",
+              "tab": { "key": "source", "label": { "en": "Source Imports", "fa": "منابع ورود" }, "icon": "bi-file-earmark-excel", "showCount": true, "hideWhenEmpty": true },
+              "inputs": { "asked": "?f.materialItemId={{params.id|url}}" }
+            },
+            {
+              "id": "barcode-record",
+              "record": "/d/barcode-active?f.targetType=MaterialItem&f.targetId={{params.id|url}}",
+              "tab": { "key": "barcode", "label": { "en": "Barcode", "fa": "بارکد" }, "icon": "bi-upc-scan" },
+              "inputId": "material-barcode-record",
+              "bindings": { "record": { "source": "/d/barcode-active?f.targetType=MaterialItem&f.targetId={{params.id|url}}", "first": true } },
+              "texts": { "notFound": { "en": "No active barcode for this record yet.", "fa": "هنوز بارکد فعالی برای این رکورد صادر نشده است." } },
+              "hero": {
+                "titleKey": "code",
+                "badges": [{ "key": "status", "icon": "bi-check-circle", "tone": "success" }],
+                "actions": [
+                  { "label": { "en": "Print Label", "fa": "چاپ برچسب" }, "href": "/f/barcode-print?id={{barcodeIdentityId}}", "icon": "bi-printer", "primary": true },
+                  { "label": { "en": "Disable", "fa": "غیرفعال‌سازی" }, "href": "/f/barcode-disable?id={{barcodeIdentityId}}", "icon": "bi-pause-circle" },
+                  { "label": { "en": "Revoke", "fa": "ابطال" }, "href": "/f/barcode-revoke?id={{barcodeIdentityId}}", "icon": "bi-x-circle" },
+                  { "label": { "en": "Replace", "fa": "جایگزینی" }, "href": "/f/barcode-replace?id={{barcodeIdentityId}}", "icon": "bi-arrow-repeat" }
+                ]
+              },
+              "fields": [
+                {
+                  "key": "barcodeIdentityId",
+                  "label": { "en": "Barcode / QR Preview", "fa": "پیش‌نمایش بارکد / QR" },
+                  "type": "image",
+                  "template": "/x/barcode-svg?id={{barcodeIdentityId}}",
+                  "wide": true
+                },
+                { "key": "symbology", "label": { "en": "Symbology", "fa": "نوع بارکد" } },
+                { "key": "printCount", "label": { "en": "Prints", "fa": "تعداد چاپ" }, "type": "number" },
+                { "key": "createdDate", "label": { "en": "Created", "fa": "تاریخ صدور" }, "type": "date" }
+              ]
+            },
+            {
+              "id": "barcode-tab",
+              "tab": { "key": "barcode" },
+              "blocks": [
+                {
+                  "href": "/f/barcode-generate?targetType=MaterialItem&targetId={{params.id}}",
+                  "text": { "en": "Generate / Print Barcode", "fa": "صدور و چاپ بارکد کالا" }
+                }
+              ]
+            }
+          ]
+        },
+        "reads": {
+          "material-item-detail": {
+            "permission": "MaterialItem.View",
+            "fields": [
+              "id",
+              "material-code",
+              "material-type",
+              "description",
+              "long-description",
+              "category",
+              "discipline",
+              "uom",
+              "vendor",
+              "manufacturer",
+              "manufacturer-part-number",
+              "specification",
+              "model",
+              "size",
+              "material-grade",
+              "is-stock-item",
+              "is-critical",
+              "is-active"
+            ],
+            "where": { "id": "param:materialItemId" },
+            "lookups": { "categoryName": "category.Name", "disciplineName": "discipline.Name", "uomCode": "uom.Code", "vendorName": "vendor.Name" },
+            "as": {
+              "materialItemId": "id",
+              "materialCode": "material-code",
+              "materialType": "material-type",
+              "longDescription": "long-description",
+              "manufacturerPartNumber": "manufacturer-part-number",
+              "materialGrade": "material-grade",
+              "isStockItem": "is-stock-item",
+              "isCritical": "is-critical",
+              "isActive": "is-active"
+            }
+          }
+        }
+      }
+    },
+    "views": {
+      "mrs-import": {
+        "title": { "en": "MRS Import", "fa": "ورود MRS" },
+        "description": {
+          "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
+          "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
+        },
+        "permission": "MrsImport.View",
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            {
+              "id": "go",
+              "blocks": [
+                { "href": "/f/mrs-import-upload", "text": { "en": "Upload an MRS file (.xlsx)", "fa": "بارگذاری فایل MRS (.xlsx)" } },
+                { "href": "/p/import-center", "text": { "en": "Import center", "fa": "مرکز ورود داده" } }
+              ]
+            },
+            { "id": "h-batches", "blocks": [{ "level": 6, "text": { "fa": "دسته‌های ورود", "en": "Import batches" } }] },
+            { "id": "batches", "component": "def:mrs-import-batches-grid" },
+            {
+              "id": "h-earlier",
+              "blocks": [{ "level": 6, "text": { "fa": "دسته‌های پیش از ورود مرحله‌ای (فقط خواندنی)", "en": "Batches from before the staged import (read only)" } }]
+            },
+            { "id": "earlier", "component": "def:mrs-import-batch" }
+          ]
+        }
       }
     },
     "import": {
@@ -589,45 +769,6 @@
           "permissions": { "stage": "MrsImport.Create", "commit": "MrsImport.Approve", "discard": "MrsImport.Delete", "reject": "MrsImport.Create", "read": "MrsImport.View" }
         },
         "success": { "fa": "فایل برای بازبینی مرحله‌بندی شد.", "en": "The file was staged for review." }
-      }
-    },
-    "sources": {
-      "material-item-detail": {
-        "title": { "fa": "ماده", "en": "Material" },
-        "permission": "MaterialItem.View",
-        "fields": [
-          "id",
-          "material-code",
-          "material-type",
-          "description",
-          "long-description",
-          "category",
-          "discipline",
-          "uom",
-          "vendor",
-          "manufacturer",
-          "manufacturer-part-number",
-          "specification",
-          "model",
-          "size",
-          "material-grade",
-          "is-stock-item",
-          "is-critical",
-          "is-active"
-        ],
-        "where": { "id": "param:materialItemId" },
-        "lookups": { "categoryName": "category.Name", "disciplineName": "discipline.Name", "uomCode": "uom.Code", "vendorName": "vendor.Name" },
-        "as": {
-          "materialItemId": "id",
-          "materialCode": "material-code",
-          "materialType": "material-type",
-          "longDescription": "long-description",
-          "manufacturerPartNumber": "manufacturer-part-number",
-          "materialGrade": "material-grade",
-          "isStockItem": "is-stock-item",
-          "isCritical": "is-critical",
-          "isActive": "is-active"
-        }
       }
     }
   }

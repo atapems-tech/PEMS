@@ -30,6 +30,7 @@
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
+    "rules": { "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }] },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -89,12 +90,11 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": {
           "success": { "en": "The skill was added.", "fa": "مهارت افزوده شد." },
-          "redirect": "/JobPlan/Details/{jobPlanId}",
+          "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
           "map": { "jobPlanId": "job-plan", "skillId": "skill", "minimumProficiencyLevel": "minimum-level", "plannedHours": "planned-hours" },
-          "required": ["job-plan", "skill"],
-          "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }]
+          "required": ["job-plan", "skill"]
         },
         "columns": 1,
         "fields": [

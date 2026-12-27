@@ -116,9 +116,9 @@ public sealed class MaterialRequisitionDefinitionTests
     }
 
     [Fact]
-    public void The_screens_keep_no_source_or_action_of_the_requisition()
+    public void The_requisition_and_its_quotations_name_no_model_of_the_old_operation()
     {
-        foreach (var (kind, key) in new[] { ("screen", "core.mr-details"), ("model", Quotation) })
+        foreach (var (kind, key) in new[] { ("model", Requisition), ("model", Quotation) })
         {
             var text = File(kind, key).ToJsonString();
             Assert.DoesNotContain("\"model\":\"MaterialRequisition\"", text, StringComparison.Ordinal);

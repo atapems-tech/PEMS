@@ -213,9 +213,9 @@ public class CommandPaletteAccessTests
 
         var urls = (await palette.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url).ToList();
 
-        Assert.DoesNotContain("/WorkOrder/Create", urls);
-        Assert.DoesNotContain("/Contract/Create", urls);
-        Assert.Contains("/MaterialRequisition/Create", urls);
+        Assert.DoesNotContain("/f/work-order-create", urls);
+        Assert.DoesNotContain("/f/contract-create", urls);
+        Assert.Contains("/f/mr-create", urls);
         Assert.Contains("/Letter/Create", urls);
         Assert.DoesNotContain(urls, u => u.Contains("theme=light"));   // the current theme is not offered again
     }

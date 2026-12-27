@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
-  "description": { "en": "RCM / FMEA / FMECA dashboard", "fa": "داشبورد RCM / FMEA / FMECA" },
   "payload": {
     "screen": { "module": "core", "slug": "rcm-fmea" },
     "menu": { "in": "sec.cmms", "order": 160, "key": "cmms.rcm", "title": { "en": "RCM / FMEA", "fa": "RCM / FMEA" }, "icon": "bi-clipboard2-pulse" },
@@ -164,7 +163,7 @@
         "stages": [{ "group": { "by": [], "measures": { "total": { "calc": "count" } } } }]
       },
       "rcm-fmea-readiness": {
-        "title": { "en": "rcm-fmea-readiness", "fa": "rcm-fmea-readiness" },
+        "title": { "en": "RCM and FMEA readiness", "fa": "آمادگی RCM و FMEA" },
         "source": "rcm-classes",
         "stages": [
           { "select": { "equipmentClassId": "id", "code": "code", "name": "name" } },
@@ -210,12 +209,12 @@
         ]
       },
       "rcm-fmea-classes": {
-        "title": { "en": "rcm-fmea-classes", "fa": "rcm-fmea-classes" },
+        "title": { "en": "RCM and FMEA classes", "fa": "کلاس‌های RCM و FMEA" },
         "permission": "RCMFMEA.View",
         "parameters": { "source": "rcm-fmea-readiness", "stages": [{ "where": "row.equipmentCount > 0" }], "permission": "RCMFMEA.View" }
       },
       "rcm-fmea-summary": {
-        "title": { "en": "rcm-fmea-summary", "fa": "rcm-fmea-summary" },
+        "title": { "en": "RCM and FMEA summary", "fa": "خلاصه RCM و FMEA" },
         "permission": "RCMFMEA.View",
         "parameters": {
           "source": "rcm-fmea-readiness",

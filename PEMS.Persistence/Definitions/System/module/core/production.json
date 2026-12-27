@@ -252,14 +252,7 @@
         "production.work-center"
       ],
       "flows": ["production.batch", "production.order", "production.run"],
-      "screens": [
-        "core.production-dashboard",
-        "core.production-order-details",
-        "core.production-recipe-details",
-        "core.production-run-details",
-        "core.production-work-center-help",
-        "core.report-operations"
-      ]
+      "screens": ["core.production-dashboard", "core.report-operations"]
     }
   }
 }

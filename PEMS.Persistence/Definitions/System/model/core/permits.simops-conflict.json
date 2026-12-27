@@ -318,20 +318,27 @@
               "values": { "a": "step:second.permit-type", "b": "step:first.permit-type" }
             },
             {
-              "as": "basis",
+              "as": "same",
               "handler": "values.compute",
               "compute": {
-                "severity": "coalesce(values.rule, values.reversed, 'Unknown')",
-                "basis": "!isEmpty(values.equipment) && values.equipment == values.otherequipment ? (!isEmpty(values.place) && values.place == values.otherplace ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : !isEmpty(values.place) && values.place == values.otherplace ? 'Same Functional Location' : 'Manually raised'"
+                "unit": "!isEmpty(values.equipment) and values.equipment == values.otherequipment",
+                "place": "!isEmpty(values.place) and values.place == values.otherplace"
               },
               "values": {
-                "rule": "step:rule.severity",
-                "reversed": "step:reversed.severity",
                 "equipment": "step:first.equipment",
                 "otherequipment": "step:second.equipment",
                 "place": "step:first.functional-location",
                 "otherplace": "step:second.functional-location"
               }
+            },
+            {
+              "as": "basis",
+              "handler": "values.compute",
+              "compute": {
+                "severity": "coalesce(values.rule, values.reversed, 'Unknown')",
+                "basis": "values.unit == 'true' ? (values.place == 'true' ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : values.place == 'true' ? 'Same Functional Location' : 'Manually raised'"
+              },
+              "values": { "rule": "step:rule.severity", "reversed": "step:reversed.severity", "unit": "step:same.unit", "place": "step:same.place" }
             },
             {
               "as": "made",

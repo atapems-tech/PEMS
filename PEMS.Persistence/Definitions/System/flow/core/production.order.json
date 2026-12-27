@@ -32,7 +32,7 @@
       },
       {
         "slug": "release",
-        "title": { "fa": "Release", "en": "Release" },
+        "title": { "fa": "آزادسازی", "en": "Release" },
         "from": ["planned", "on-hold"],
         "to": "released",
         "gate": "approve",

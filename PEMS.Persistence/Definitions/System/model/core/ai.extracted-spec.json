@@ -51,6 +51,32 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+    },
+    "list": {
+      "ai-extraction-specs": {
+        "title": { "en": "AI extracted specifications", "fa": "مشخصات استخراج‌شده" },
+        "table": "data-grid",
+        "settings": { "pageSize": 25, "height": 360 },
+        "columns": [
+          { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
+          { "key": "field", "header": { "en": "Field", "fa": "فیلد" }, "width": 180 },
+          { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 },
+          { "key": "unit", "width": 100 },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 }
+        ],
+        "buttons": [
+          { "key": "approve", "url": "/a/ai-spec-approve", "showWhen": "row.status == 'Draft'", "method": "post" },
+          {
+            "key": "reject",
+            "url": "/a/ai-spec-reject",
+            "confirm": { "en": "Reject this specification?", "fa": "این مشخصه رد شود؟" },
+            "showWhen": "row.status == 'Draft'",
+            "method": "post"
+          }
+        ],
+        "buttonsWidth": 220,
+        "args": { "id": "ai-specs", "idField": "extractedSpecificationId" }
+      }
     }
   }
 }

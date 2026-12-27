@@ -137,7 +137,7 @@
         },
         "reads": {
           "failure-mode-class-filter": {
-            "title": { "en": "failure-mode-class-filter", "fa": "failure-mode-class-filter" },
+            "title": { "en": "failure-mode-class-filter", "fa": "فیلتر کلاس حالت خرابی" },
             "recordType": "assets.equipment-class",
             "fields": ["name", "code"],
             "as": { "equipmentClassId": "id" },
@@ -253,7 +253,7 @@
         },
         "reads": {
           "failure-mode-cause-options": {
-            "title": { "en": "failure-mode-cause-options", "fa": "failure-mode-cause-options" },
+            "title": { "en": "Failure mode cause choices", "fa": "گزینه‌های علت حالت خرابی" },
             "kind": "provider",
             "provider": "record-options",
             "recordType": "maintenance.failure-cause",

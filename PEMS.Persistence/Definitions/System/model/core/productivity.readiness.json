@@ -45,7 +45,7 @@
           { "slug": "reinforcement", "title": { "en": "Reinforcement", "fa": "تقویت" } },
           { "slug": "none", "title": { "en": "No gap", "fa": "بدون شکاف" } }
         ],
-        "formula": "if(coalesce(values.awareness, 5) <= settings['gap-level'], 'awareness', if(coalesce(values.desire, 5) <= settings['gap-level'], 'desire', if(coalesce(values.knowledge, 5) <= settings['gap-level'], 'knowledge', if(coalesce(values.ability, 5) <= settings['gap-level'], 'ability', if(coalesce(values.reinforcement, 5) <= settings['gap-level'], 'reinforcement', 'none')))))",
+        "formula": "if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', 'none')))))",
         "settings": "productivity.settings"
       }
     ],

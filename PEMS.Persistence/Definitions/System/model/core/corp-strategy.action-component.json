@@ -67,6 +67,12 @@
           "lookups": { "actionName": "action.title", "componentTypeName": "component-type.title" },
           "as": { "actionId": "action", "componentType": "component-type", "descriptionFa": "description-fa", "detailFa": "detail-fa", "isActive": "is-active" }
         }
+      },
+      "corp-strategy-action-component-grid": {
+        "title": { "fa": "جزء اقدام", "en": "Action component" },
+        "table": "def:related-table",
+        "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }],
+        "args": { "id": "corp-strategy-action-action-component" }
       }
     },
     "form": {

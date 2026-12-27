@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیوست نامه", "en": "Letter attachment" },
-  "description": { "fa": "پیوست نامه", "en": "Letter attachment" },
   "payload": {
     "model": { "module": "correspondence", "slug": "letter-attachment" },
     "storage": {
@@ -37,16 +36,44 @@
         }
       }
     },
-    "sources": {
+    "list": {
       "letter-attachments": {
         "title": { "fa": "پیوست‌های نامه", "en": "Letter attachments" },
-        "permission": "Correspondence.View",
-        "fields": ["id", "letter", "file-name"],
-        "where": { "letter": "param:id", "is-active": true },
-        "sort": ["id"],
-        "lookups": { "letterStatus": "letter.status", "author": "letter.registered-by" },
-        "computed": [{ "name": "canRemove", "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')" }],
-        "as": { "file": "file-name", "letterId": "letter" }
+        "table": "def:related-table",
+        "columns": [
+          { "key": "file", "width": 360 },
+          {
+            "key": "_actions",
+            "type": "actions",
+            "sortable": false,
+            "filterable": false,
+            "width": 160,
+            "inlineActions": 2,
+            "actions": [
+              { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" } },
+              { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" } },
+              {
+                "key": "remove",
+                "url": "/a/letter-remove-attachment",
+                "method": "post",
+                "showWhen": "row.canRemove == true",
+                "tone": "danger",
+                "values": { "letterId": "{raw.letterId}", "attachmentId": "{id}" },
+                "confirm": { "en": "Remove this file from the letter?", "fa": "این فایل از نامه حذف شود؟" }
+              }
+            ]
+          }
+        ],
+        "args": { "id": "attachments", "title": null },
+        "rows": {
+          "permission": "Correspondence.View",
+          "fields": ["id", "letter", "file-name"],
+          "where": { "letter": "param:id", "is-active": true },
+          "sort": ["id"],
+          "lookups": { "letterStatus": "letter.status", "author": "letter.registered-by" },
+          "computed": [{ "name": "canRemove", "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')" }],
+          "as": { "file": "file-name", "letterId": "letter" }
+        }
       }
     }
   }

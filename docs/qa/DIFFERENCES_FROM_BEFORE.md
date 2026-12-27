@@ -582,7 +582,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ID | Kind | Before | Now | Where |
 |---|---|---|---|---|
 | NB1 | Improvement | 33 value lists of enterprise risk (17) and strategic management (16) had no page; only the delivered rows were there | A page "Value lists" in each module opens every list; the right that could change them before (configure risk, edit strategy) adds and changes values. A code may stand once in a list | Enterprise risk, Strategic management |
-| NB2 | Limitation | - | A value cannot be switched off or deleted on these pages, and the code of a value that is in use must not be changed: rows keep the code | Value lists |
+| NB2 | Improvement | - | A value can be switched off and on in its list; it is not deleted, and the code of a value that is in use must not be changed: rows keep the code | Value lists |
 | NB3 | Improvement | The limits of priorities, matrix, highest achievement and audit results were fixed in formulas | One page of limits in each module holds them. With the values as delivered every result is as before; a new value counts from the next save of a record | Knowledge, Strategic management, Enterprise risk |
 | NB4 | Improvement | The quarter of a measured value was typed as a number from 1 to 4 | It is chosen from the four quarters, in the form and in the filters of the scorecards | Strategic management, indicator values |
 | NB5 | Improvement | The Persian words of a kind, source, speed, status or decision stood in formulas | They are the titles of the choices. A changed title is written to a record at its next save | Knowledge |
@@ -602,14 +602,14 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NC9 | Improvement | The reasons of a new revision were English on the Persian form | They are Persian there too | Document revisions |
 | NC10 | Limitation | "For Approval", "For Construction", "For Information" and "For Review" had "(legacy)" on the forms and not in the lists; the form of a document did not offer "For Review" | One list with "(legacy)" everywhere, offered on both forms | Issue purpose of documents and transmittals |
 | NC11 | Improvement | The letter of a rejected document, the subject of an issue letter and the note of a client response were Persian for everybody | They are written in the language of the user who takes the step; letters written before keep their text | Documents |
-| NC12 | Limitation | The Excel files of the documents and of the document register had English headings and status words for a Persian user | Headings, type, status and issue purpose are Persian for a Persian user; a program that reads the English headings must use the English interface | Document exports |
+| NC12 | Improvement | The Excel files of the documents and of the document register had English headings and status words for a Persian user | Headings, type, status and issue purpose are Persian for a Persian user; a program that reads the English headings adds `culture=en` to the address | Document exports |
 | NC13 | Improvement | The letter made with a review result of a vendor document had an English subject, a Persian text and English result words | Subject, text and result are in the language of the user who takes the step; letters written before keep their text | Vendor documents |
 | NC14 | Improvement | The deadlines of 10 and 15 working days stood inside the queries of the vendor documents | They stand in "Vendor document settings" with the same values | Vendor documents |
 | NC15 | Improvement | The choices of the action status of a comment were English code words on both interfaces, and two comment categories had other Persian words on the form than in the list | The form takes the list of the comment model | Vendor document comments |
 | NC16 | Improvement | The type, status, priority and confidentiality of a letter had different Persian words on the filters, the forms, the template list, the rules and the dashboard, and were English in some lists, on the top of a letter and in the Excel and CSV files | One list of names in the letter model, used everywhere: priority is کم، عادی، زیاد، فوری, confidentiality ends with محدود and بسیار محرمانه | Letters, letters of a document and of a vendor document |
 | NC17 | Improvement | The status filter of the letters offered 8 statuses | It offers every status of the flow; saved views, links and old addresses with the old words still work | Letters |
 | NC18 | Improvement | The history of a letter, its audit list and the roles, referral, approval and review states were English sentences and words on Persian pages | They are in the language of the reader | Letter details, letter history |
-| NC19 | Limitation | The compliance file and the letter files had English headings and words for a Persian user | Headings and words are Persian for a Persian user; a program that reads the English headings must use the English interface | Letter exports, compliance file |
+| NC19 | Improvement | The compliance file and the letter files had English headings and words for a Persian user | Headings and words are Persian for a Persian user; a program that reads the English headings adds `culture=en` to the address | Letter exports, compliance file |
 | NC20 | Improvement | Most notices and reminders of a letter were English for a Persian user, and the notice of a referral was Persian for an English user | Both languages have their own text | Notices and reminders of letters |
 | NC21 | Improvement | The note of an answered referral and the name of the person of an automatic rule had Persian words for everybody | They are written in the language of the user who takes the step; older notes keep their text | Letters, cartable rules |
 | NC22 | Improvement | The limits of letters and of the cartable (80 characters of a subject, 500 recipients, the note from 50 recipients, 50 groups, 30 rules, 180 days, 200 reminders) stood inside the rules | They stand in "Correspondence settings" with the same values, and the refusal names the present limit | Correspondence |
@@ -645,3 +645,27 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NS3 | Improvement | A customer who changed a default of a component (for example the rows on a page) saw it only on pages that left the value out, and most product pages wrote it | Product pages follow the changed default too | Lists, forms and other components with a changed default |
 | NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
 | NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |
+
+## Non-ERP definitions in their models (SCRUM-1460)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NM1 | Improvement | A value of a value list could not be switched off | Each of the 33 value lists has a button that switches a value off and on | Value lists of risk and of strategy |
+| NM2 | Improvement | About 60 column names, buttons and messages were English on the Persian interface | They are Persian | Permits, vendor documents, RCM and FMEA, reliability |
+| NM3 | Improvement | The incoming letter form offered the sender types Authority and Other, which the save always refused | It offers the types the save accepts | Register an incoming letter |
+| NM4 | Improvement | Asking the vendor to answer a comment wrote a status word the field does not know, so the status stayed without a name | It writes the known status "Vendor response pending" | Comments of a document |
+| NM5 | Improvement | The hard and soft copies of a data book stood in one English sentence | They are three fields with a name in both languages | Data book |
+| NM6 | Improvement | The note of a frozen revision, the note of a new revision and the note of a checked reading were English | They are in the language of the user; notes written before stay as they are | Document, reading of a monitoring point |
+| NM7 | Improvement | The weights of the discipline risk and of the search, the number of worst equipment and the size of a simulation, the autosave minutes stood inside the queries | They stand in the settings of their module with the same values | Settings of documents, AI, reliability and correspondence |
+| NM8 | Improvement | The status filter of the criticality assessments used the old upper-case word | It uses the status of the flow; an address saved with the old word shows no rows | Criticality assessments |
+| NM9 | Improvement | The answer of a discipline to a referral was an English word | It is a choice with a name in both languages | Referrals of a document |
+| NM10 | Improvement | The relationship explorer had status words of its own; for a contract the words UnderReview, Signed and Terminated were English on the Persian interface | It shows the words of the status itself, as on the page of the record. On the Persian interface an effective contract is "اثربخش" (before "مؤثر"), an approved one "تأییدشده" (before "تاییدشده"), an old row with the word Active "فعال (ردیف‌های قدیمی)", a closed inspection plan "بسته" (before "بسته‌شده") | Relationship explorer |
+| NM11 | Improvement | In the delays of the AI insights a missing discipline or vendor was "نامشخص" also on the English interface | It is "Unknown" on the English interface | AI insights |
+| NM12 | Improvement | The menu line and the breadcrumb of the vendor documents said "VDR" in the definition and got their Persian words only in the finished page | The definition has the same Persian words; the user sees no difference | Vendor documents, reports |
+
+## ERP definitions to 100 (SCRUM-1459)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
+| ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |

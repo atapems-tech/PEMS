@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "crew" },
+    "menu": { "in": "sec.cmms", "order": 100, "key": "cmms.crew", "title": { "en": "Crews", "fa": "خدمه" }, "icon": "bi-people-fill" },
     "storage": {
       "adopt": {
         "entity": "Crew",
@@ -32,6 +33,7 @@
         "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "Work Order انتخاب‌شده یافت نشد." } }
       }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -127,8 +129,7 @@
               "parameters": {
                 "deny": [
                   { "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }
-                ],
-                "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
+                ]
               }
             },
             {
@@ -161,12 +162,28 @@
         ]
       }
     },
+    "views": {
+      "crews": {
+        "title": { "en": "Crews", "fa": "گروه‌های کاری" },
+        "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
+        "permission": "Crew.View",
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            { "id": "actions", "blocks": [{ "href": "/f/crew-create", "text": { "en": "New crew", "fa": "گروه جدید" } }] },
+            { "id": "crews", "component": "def:crew-list" },
+            { "id": "h-members", "blocks": [{ "text": { "en": "Members", "fa": "اعضا" }, "level": 3 }] },
+            { "id": "members", "component": "def:crew-members" }
+          ]
+        }
+      }
+    },
     "actions": {
       "work-order-create-crew": {
         "title": { "en": "Create crew for work order", "fa": "ساخت Crew برای Work Order" },
         "permission": "WorkOrder.Edit",
         "success": { "en": "Crew created.", "fa": "Crew ساخته شد." },
-        "redirect": "/WorkOrder/Details/{workOrderId}",
+        "redirect": "/p/work-order-details?id={workOrderId}",
         "transaction": false,
         "steps": [
           {
@@ -180,8 +197,7 @@
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }],
-            "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
+            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
           },
           {
             "handler": "phase.record",
