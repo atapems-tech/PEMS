@@ -1,6 +1,7 @@
 """SCRUM-1479: names that only repeat each other are a list (the same cases as PEMS.Tests/Definitions/NameListsTests.cs)."""
 import unittest
 
+import adopted_columns as ac
 import model_sections as ms
 import name_lists as nl
 
@@ -42,6 +43,13 @@ class NameLists(unittest.TestCase):
     def test_one_name_beside_others_stays_an_object(self):
         whole = {"number": "number", "from": "supplier"}
         self.assertEqual(whole, nl.short_names(whole, str))
+
+    def test_a_converted_model_names_only_the_old_names_that_are_not_the_camel_case_of_the_field(self):
+        legacy = {"recordType": "shop-order", "choices": [{"column": "kindId", "field": "order-kind"}], "columns": {"no": "number"}}
+        fields = [{"slug": "order-kind", "type": "choice"}, *M.payload["fields"]]
+        whole = ac.whole_legacy({"model": {"slug": "order", "legacy": legacy}, "fields": fields})
+        self.assertEqual({"no": "number", "issueDate": "issue-date", "supplierId": "supplier"}, whole["model"]["legacy"]["columns"])
+        self.assertEqual(legacy, ac.short_legacy(whole)["model"]["legacy"])
 
     def test_a_source_is_written_short(self):
         self.assertEqual({"fields": ["id", "issueDate", {"name": "supplierId", "hidden": True}], "as": {"orderId": "id"}},

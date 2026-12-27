@@ -290,7 +290,7 @@ public static partial class RecordReferenceDataApplier
     {
         if (!type.IsModel) return "recordKey";
         if (keyField == RecordSql.SystemName(type, "recordKey")) return keyField;
-        var alone = (type.UniqueRules ?? []).Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
+        var alone = type.AlwaysUnique.Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
         var unique = type.Fields.Where(f => f.Unique || alone.Contains(f.Name)).Select(f => f.Name).ToList();
         if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;
         return unique.Count == 1 ? unique[0] : null;

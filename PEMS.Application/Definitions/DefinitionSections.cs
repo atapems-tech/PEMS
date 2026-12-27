@@ -229,6 +229,7 @@ public static partial class DefinitionSections
             if (value is not null) flat[prop] = value.DeepClone();
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
+            if (prop == "legacy" && kind == Model) AdoptedColumns.WriteOldNames(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())
