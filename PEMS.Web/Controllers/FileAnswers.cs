@@ -16,7 +16,7 @@ public sealed record FileAsked(IServiceProvider Services, JsonObject? Given, Lis
     public DataSourceRequest Source => new(Culture.TwoLetterISOLanguageName, Roles, UserName, new Dictionary<string, string?>(), Query.Values());
 }
 
-/// <summary>How the source of each provider is answered. A provider that is not here does not answer at <c>/x</c> (a grid source is asked at <c>/d</c>).</summary>
+/// <summary>How each provider is answered. One that is not here does not answer at <c>/x</c> (a grid source is asked at <c>/d</c>).</summary>
 public static class FileAnswers
 {
     public delegate Task<IActionResult> Answer(FileAsked asked);
@@ -106,7 +106,8 @@ public static class FileAnswers
     public static IActionResult NoFile(DataStatus status) => status switch
     {
         DataStatus.Forbidden => new ForbidResult(),
-        DataStatus.Invalid => new BadRequestObjectResult(TranslatableText.Of(("en", "The file could not be made from these filters. Narrow them and try again."),
+        DataStatus.Invalid => new BadRequestObjectResult(TranslatableText.Of(
+            ("en", "The file could not be made from these filters. Narrow them and try again."),
             ("fa", "با این فیلترها فایل ساخته نشد. فیلترها را محدودتر کنید و دوباره تلاش کنید.")).Resolve(FileAsked.Culture)),
         _ => new NotFoundResult(),
     };

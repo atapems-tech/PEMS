@@ -24,7 +24,8 @@ public static class AccessControlSeeder
         var db = services.GetRequiredService<PEMSDbContext>();
         var cache = new Dictionary<string, Permission>(StringComparer.Ordinal);
         await SyncRowsAsync(db, cache, await db.RolePermissions.ToListAsync(), addOnly);
-        foreach (var row in await db.RoleModuleActions.ToListAsync())
+        var named = await db.RoleModuleActions.ToListAsync();
+        foreach (var row in named)
             await SyncGrantAsync(db, cache, row.RoleName, row.Module, row.Action, true, addOnly);
         await SeedRoleAssignmentsFromUserRolesAsync(db);
     }
