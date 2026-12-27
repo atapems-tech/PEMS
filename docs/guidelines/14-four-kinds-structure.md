@@ -206,6 +206,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Names that repeat each other are a list** (`ModelFieldLines.cs`, `tools/unify/name_lists.py`). A name in camel case stands for the field of that name: `issueDate` is `issue-date`, `supplierId` the lookup
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
+- **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`AdoptedColumns.cs`).
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
   Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "redirect": "/shop/order/{id}", "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
@@ -214,6 +215,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
+  The `args` of a list page say it the same way for its `url` and its `exportUrl`, and a table that is `asked` something writes `"asked": "?"`.
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
   - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
   - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
@@ -233,7 +235,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
 - **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
-- **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change.
+- **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change. One with `"set": "form"` is asked only by the
+  writes that say `"rules": "form"`, as a rule of a set is; so a check that one page makes and another way in does not make still stands in the model.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out. The parts in `page.regions` of a screen and in `instances` of a component are written the same way (SCRUM-1474).
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.

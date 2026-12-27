@@ -87,7 +87,8 @@ def whole_regions(regions):
 
 
 def whole(doc: dict) -> dict:
-    """The container with the parts of its components and of the page of its screen written out."""
+    """The container with the parts of its components and of the page of its screen written out, and the lists that follow the filters of their page."""
+    doc = {**doc, "payload": filtered_parts.whole_lists(doc["payload"])}
     return in_sections(doc, whole_part, whole_regions)
 
 

@@ -25,14 +25,25 @@ public sealed class RuleSetAndChangesTests
     public void A_write_asks_the_rules_without_a_set_first_and_a_set_only_when_it_names_it()
     {
         Assert.Empty(new RecordTypeKind().Validate(Payload, new DefinitionLimits()));
-        Assert.Equal(new string?[] { null }, RecordRules.Asked(Type.Rules, null, deleting: false)!.Select(r => r.Set));
-        Assert.Equal(new[] { null, "content" }, RecordRules.Asked(Type.Rules, "content", deleting: false)!.Select(r => r.Set));
-        Assert.Equal("values.hours > 0", Assert.Single(RecordRules.Asked(Type.Rules, null, deleting: true)!).When);
+        Assert.Equal(new string?[] { null }, RecordRules.Asked(Type, null, deleting: false)!.Select(r => r.Set));
+        Assert.Equal(new[] { null, "content" }, RecordRules.Asked(Type, "content", deleting: false)!.Select(r => r.Set));
+        Assert.Equal("values.hours > 0", Assert.Single(RecordRules.Asked(Type, null, deleting: true)!).When);
     }
 
     [Fact]
     public void A_set_no_rule_has_is_never_a_write_without_its_checks()
-        => Assert.Null(RecordRules.Asked(Type.Rules, "contents", deleting: false));
+        => Assert.Null(RecordRules.Asked(Type, "contents", deleting: false));
+
+    [Fact]
+    public void A_unique_rule_of_a_set_is_asked_only_by_a_write_that_names_it()
+    {
+        var json = Payload.Insert(Payload.LastIndexOf('}'), """, "unique": [ { "fields": ["title"] }, { "fields": ["due"], "set": "form" } ]""");
+        Assert.Empty(new RecordTypeKind().Validate(json, new DefinitionLimits()));
+        var type = RecordTypeKind.Parse("shop-order", json);
+        Assert.Equal(new string?[] { null }, RecordRules.Asked(type, "form", deleting: false)!.Select(r => r.Set));   // a set of unique rules alone is a set
+        Assert.Equal("title", (string?)Assert.Single(type.AlwaysUnique)["fields"]![0]);
+        Assert.Contains(new RecordTypeKind().Validate(json.Replace("\"form\"", "\"The form\""), new DefinitionLimits()), e => e.Pointer == "/unique/1/set");
+    }
 
     [Theory]
     [InlineData("\"set\": \"Content rules\"")]

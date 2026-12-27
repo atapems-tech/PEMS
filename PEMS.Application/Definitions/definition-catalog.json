@@ -165,7 +165,7 @@
           "description": { "en": "Rules over a whole record: validation and unique combinations.", "fa": "قاعده‌های کل رکورد: اعتبارسنجی و ترکیب‌های یکتا." },
           "properties": {
             "validation": { "type": "array", "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
-            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند." } }
+            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share: fields, message, where (only these rows), ignoreEmpty, whenChanged, and set for a rule only the writes that name it in rules ask.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند: fields، message، where (فقط این ردیف‌ها)، ignoreEmpty، whenChanged و set برای قاعده‌ای که فقط نوشتنی می‌پرسد که آن را در rules نام ببرد." } }
           }
         },
         "numbering": { "description": { "en": "Reserved: the number pattern of a model is the numbering input of its field.", "fa": "رزرو: الگوی شماره مدل همان ورودی numbering روی فیلد است." } },
@@ -1223,7 +1223,7 @@
     } },
     "model.legacy": { "type": "object", "description": { "en": "The inputs of model.legacy.", "fa": "ورودی‌های model.legacy." }, "properties": {
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "columns": { "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } },
+      "columns": { "description": { "en": "The old names: old field name to field. Only those that are not the camel case of the field (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نام‌های قدیمی: نام فیلد قدیمی به فیلد. فقط آن‌ها که شکل camel نام فیلد نیستند (issueDate برای issue-date، supplierId برای ارجاع supplier)." } },
       "choices": { "description": { "en": "The choices offered: of a choice field, or of a vote.", "fa": "گزینه‌های ارائه‌شده: گزینه‌های فیلد انتخابی یا رأی‌گیری." } },
       "views": { "type": "array", "items": { "$ref": "#/inputs/model.legacy.view" }, "description": { "en": "The old named views and their columns.", "fa": "نماهای نام‌دار قدیمی و ستون‌هایشان." } }
     } },

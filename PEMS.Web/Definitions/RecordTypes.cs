@@ -246,6 +246,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// record write checks them, after the field-level unique.</summary>
     public IReadOnlyList<JsonObject>? UniqueRules { get; init; }
 
+    /// <summary>The unique rules every write asks: those of no rule set.</summary>
+    public IEnumerable<JsonObject> AlwaysUnique => (UniqueRules ?? []).Where(r => r[RecordRules.SetProperty] is null);
+
     /// <summary>Defaults of the record type (field to value: a literal, "$now", "$utcnow" or "$user") for what a create leaves empty, after the action's own
     /// defaults and before the field defaults.</summary>
     public JsonObject? Defaults { get; init; }

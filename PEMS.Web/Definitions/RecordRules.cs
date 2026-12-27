@@ -24,11 +24,12 @@ public static partial class RecordRules
     private static readonly Regex SetName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
     private static readonly CatalogInputs RuleProperties = CatalogInputs.Of("rule");
 
-    /// <summary>The rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule has the named set.</summary>
-    public static IReadOnlyList<RecordRule>? Asked(IReadOnlyList<RecordRule>? rules, string? set, bool deleting)
+    /// <summary>The rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule, and no unique rule,
+    /// has the named set.</summary>
+    public static IReadOnlyList<RecordRule>? Asked(RecordType type, string? set, bool deleting)
     {
-        var kind = (rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
-        if (set is not null && kind.All(r => r.Set != set)) return null;
+        var kind = (type.Rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
+        if (set is not null && kind.All(r => r.Set != set) && (type.UniqueRules ?? []).All(r => Str(r[SetProperty]) != set)) return null;
         return [.. kind.Where(r => r.Set is null), .. kind.Where(r => r.Set is not null && r.Set == set)];
     }
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("rule.count");
@@ -154,7 +155,7 @@ public static partial class RecordRules
         if (!deleting && await RecordLinkTargets.CheckAsync(services, db, type, row, stored, ct) is { } unknownLink) broken.Add(unknownLink);
         // a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
         // and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
-        if (Asked(type.Rules, set, deleting) is not { } rules)
+        if (Asked(type, set, deleting) is not { } rules)
             return [new RecordRule("true", JsonSerializer.SerializeToNode(RefusalTexts.NotSetUp, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
         var registry = services.GetRequiredService<RecordTypeRegistry>();

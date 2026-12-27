@@ -92,6 +92,14 @@ class ShortForms(unittest.TestCase):
                 self.assertEqual({"content": [find, expected]}, fp.whole_regions({"content": [find, part]}))
                 self.assertEqual({"payload": {"parts": {"content": [find, part]}}}, fp.short({"payload": {"parts": {"content": [find, expected]}}}))
 
+    def test_a_list_page_and_what_a_table_is_asked_follow_the_filters_too(self):
+        find, asks = {"id": "find", "filters": [{"name": "state"}, {"name": "site"}]}, "f.state={{params.state|url}}&f.site={{params.site|url}}"
+        entry = {"args": {"url": "/d/orders", "exportUrl": "/a/orders-export?f.kind=a", "filtered": True}, "parts": {"filters": [find]}}
+        whole = {**entry, "args": {"url": "/d/orders?" + asks, "exportUrl": "/a/orders-export?f.kind=a&" + asks}}
+        self.assertEqual(whole, fp.whole_lists(entry))
+        self.assertEqual({"payload": entry}, fp.short({"payload": whole}))
+        self.assertEqual({"inputs": {"asked": "?" + asks}}, fp.follow({"inputs": {"asked": "?"}, "filtered": True}, ["state", "site"]))
+
     def test_one_word_says_what_a_model_derives_and_back(self):
         for word, off in [("none", dw.VERBS), ("read", dw.VERBS[1:]), (["read", "create", "edit"], ["delete", "export", "toggle", "transition"])]:
             with self.subTest(word=word):
