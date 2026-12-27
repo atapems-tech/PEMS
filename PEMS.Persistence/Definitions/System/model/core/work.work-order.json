@@ -155,6 +155,39 @@
         "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
         "lookups": { "use": "lookups" },
         "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
+      },
+      "calendar-row": {
+        "fields": ["workOrderNumber", "equipmentId", "priority", "workOrderType", "assignedTeamId", "created-at"],
+        "sort": ["created-at"],
+        "where": { "is-active": true, "priority": "param:priority?" },
+        "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }],
+        "as": { "createdDate": "created-at", "workOrderId": "id" }
+      },
+      "outside-central-workflow": {
+        "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
+        "message": {
+          "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
+          "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
+        }
+      },
+      "equipment-not-found": {
+        "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
+        "message": {
+          "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
+          "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
+        }
+      },
+      "calendar-part": {
+        "component": "data-view",
+        "settings": { "height": 720 },
+        "inputs": {
+          "url": "/d/maintenance-calendar-items",
+          "fields": { "id": "workOrderId", "title": "title", "subtitle": "subtitle", "badge": "priority", "date": "plannedStart", "end": "plannedFinish", "flags": "flags" },
+          "texts": { "use": "calendar-texts" },
+          "itemUrl": "/p/work-order-details?id={id}",
+          "flags": { "use": "calendar-flags" }
+        },
+        "filtered": true
       }
     },
     "menu": {
@@ -563,17 +596,11 @@
         "buttonsWidth": 110,
         "args": { "idField": "workOrderId", "viewsKey": null },
         "rows": {
+          "use": "calendar-row",
           "title": { "en": "Maintenance backlog rows", "fa": "ردیف‌های بک‌لاگ تعمیرات" },
-          "fields": ["workOrderNumber", "equipmentId", "workOrderType", "priority", "status", "dueDate", "created-at", "assignedEmployeeId", "assignedTeamId"],
           "search": ["work-order-number", "work-order-type", "priority", "status"],
           "orderBy": [{ "expression": "row['due-date'] == null" }, { "expression": "row['due-date']" }, { "expression": "row.priority == 'Critical'", "desc": true }],
-          "sort": ["created-at"],
-          "where": {
-            "is-active": true,
-            "status": "param:status?",
-            "priority": "param:priority?",
-            "$when": [{ "param": "status", "given": false, "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }]
-          },
+          "where": { "status": "param:status?", "$when": [{ "param": "status", "given": false, "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }] },
           "lookups": [
             { "name": "equipmentTagNumber", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "equipmentDescription", "field": "equipment", "label": "description", "labelAccess": "grid" },
@@ -581,13 +608,14 @@
             { "name": "assignedTeamName", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
-          "computed": [
-            { "name": "noDueDate", "expression": "row['due-date'] == null" },
-            { "name": "criticalFirst", "expression": "row.priority == 'Critical'" },
-            { "name": "isOverdue", "expression": "row.overdueCount > 0" },
-            { "name": "ageDays", "expression": "diffDays(today(), row['created-at'])" }
-          ],
-          "as": { "createdDate": "created-at", "workOrderId": "id" }
+          "more": {
+            "fields": ["status", "dueDate", "assignedEmployeeId"],
+            "computed": [
+              { "name": "noDueDate", "expression": "row['due-date'] == null" },
+              { "name": "isOverdue", "expression": "row.overdueCount > 0" },
+              { "name": "ageDays", "expression": "diffDays(today(), row['created-at'])" }
+            ]
+          }
         }
       },
       "maintenance-calendar": {
@@ -655,74 +683,41 @@
               "resetUrl": "/p/maintenance-calendar"
             },
             {
+              "use": "calendar-part",
               "id": "month",
-              "component": "data-view",
               "visible": "params.view != 'timeline'",
-              "settings": { "view": "calendar", "calendar": "gregorian", "weekStart": 1, "span": "{{params.span}}", "height": 720, "lanes": true },
-              "inputs": {
-                "id": "maintenance-calendar-month",
-                "url": "/d/maintenance-calendar-items",
-                "fields": {
-                  "id": "workOrderId",
-                  "title": "title",
-                  "subtitle": "subtitle",
-                  "badge": "priority",
-                  "date": "plannedStart",
-                  "end": "plannedFinish",
-                  "flags": "flags",
-                  "group": "team"
-                },
-                "texts": { "use": "calendar-texts" },
-                "groups": [],
-                "moveUrl": "/a/work-order-move-day",
-                "itemUrl": "/p/work-order-details?id={id}",
-                "flags": { "use": "calendar-flags" }
-              },
-              "filtered": true
+              "settings": { "view": "calendar", "calendar": "gregorian", "weekStart": 1, "span": "{{params.span}}", "lanes": true },
+              "inputs": { "id": "maintenance-calendar-month", "fields": { "group": "team" }, "groups": [], "moveUrl": "/a/work-order-move-day" }
             },
             {
+              "use": "calendar-part",
               "id": "timeline",
-              "component": "data-view",
               "visible": "params.view == 'timeline'",
-              "settings": { "view": "timeline", "height": 720 },
-              "inputs": {
-                "id": "maintenance-calendar-timeline",
-                "url": "/d/maintenance-calendar-items",
-                "fields": { "id": "workOrderId", "title": "title", "subtitle": "subtitle", "badge": "priority", "date": "plannedStart", "end": "plannedFinish", "flags": "flags" },
-                "texts": { "use": "calendar-texts" },
-                "groups": [],
-                "moveUrl": "/a/work-order-set-schedule",
-                "itemUrl": "/p/work-order-details?id={id}",
-                "flags": { "use": "calendar-flags" }
-              },
-              "filtered": true
+              "settings": { "view": "timeline" },
+              "inputs": { "id": "maintenance-calendar-timeline", "groups": [], "moveUrl": "/a/work-order-set-schedule" }
             },
             { "id": "h-unscheduled", "blocks": [{ "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
             { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded" } }
           ]
         },
         "rows": {
+          "use": "calendar-row",
           "key": "maintenance-calendar-unscheduled",
           "title": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" },
-          "fields": ["workOrderNumber", "equipmentId", "priority", "workOrderType", "assignedTeamId", "created-at"],
           "orderBy": [{ "expression": "row.priority == 'Critical'", "desc": true }],
-          "sort": ["created-at"],
           "where": {
-            "is-active": true,
             "status": "Assigned",
             "planned-start": { "null": true },
             "responsible-discipline": { "null": false },
             "assigned-team": "param:teamId?",
             "assigned-employee": "param:employeeId?",
-            "work-order-type": "param:workOrderType?",
-            "priority": "param:priority?"
+            "work-order-type": "param:workOrderType?"
           },
           "lookups": [
             { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
-          "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }],
-          "as": { "equipment": "equipmentText", "createdDate": "created-at", "workOrderId": "id" }
+          "as": { "equipment": "equipmentText" }
         },
         "reads": {
           "cal-employee-options": {
@@ -1302,13 +1297,7 @@
                   "when": "values.action in ['issue', 'issue-start', 'legacy-start', 'legacy-resume', 'record-completion', 'legacy-complete', 'reopen', 'legacy-reopen']",
                   "message": { "en": "This action has its own form.", "fa": "این اقدام فرم مخصوص خود را دارد." }
                 },
-                {
-                  "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
-                  "message": {
-                    "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
-                  }
-                }
+                { "use": "outside-central-workflow" }
               ],
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
@@ -1389,13 +1378,7 @@
                   "when": "startsWith(values.action, 'legacy-') and not hasPermission('WorkOrder.Edit')",
                   "message": { "en": "Permission WorkOrder.Edit is required.", "fa": "مجوز WorkOrder.Edit لازم است." }
                 },
-                {
-                  "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
-                  "message": {
-                    "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
-                  }
-                }
+                { "use": "outside-central-workflow" }
               ],
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since" }
@@ -1523,15 +1506,7 @@
               "handler": "record.create",
               "as": "order",
               "parameters": {
-                "deny": [
-                  {
-                    "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
-                    "message": {
-                      "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
-                      "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
-                    }
-                  }
-                ],
+                "deny": [{ "use": "equipment-not-found" }],
                 "map": [
                   "equipment",
                   "priority",
@@ -1777,13 +1752,7 @@
                     "when": "values.priority != 'Low' and values.priority != 'Medium' and values.priority != 'High' and values.priority != 'Critical'",
                     "message": { "fa": "اولویت نامعتبره.", "en": "Invalid priority." }
                   },
-                  {
-                    "when": "coalesce(values.organization, '') == '' or coalesce(values.discipline, '') == ''",
-                    "message": {
-                      "fa": "دامنه‌ی سازمانی/دیسیپلین شما مشخص نیست؛ دیسیپلین مبدأ ثبت نمی‌شود.",
-                      "en": "Your organization domain / discipline is not defined; the originating discipline cannot be recorded."
-                    }
-                  }
+                  { "use": "equipment-not-found" }
                 ],
                 "map": {
                   "equipment": "equipment",
@@ -2006,13 +1975,7 @@
                     "fa": "برای کار اصلاحی/اضطراری حالت خرابی (ISO 14224) الزامی است."
                   }
                 },
-                {
-                  "when": "startsWith(values.action, 'legacy-') and not isEmpty(values.since) and values.since != '0'",
-                  "message": {
-                    "en": "This Work Order must be governed by the central workflow but has no instance; it cannot advance through the legacy path.",
-                    "fa": "این Work Order باید تحت گردش‌کار مرکزی باشد و Instance ندارد؛ از مسیر Legacy قابل پیشروی نیست."
-                  }
-                }
+                { "use": "outside-central-workflow" }
               ],
               "compute": { "action": "values.action" },
               "values": { "action": "field:actionType", "since": "step:live.since", "type": "step:order.work-order-type", "mode": "field:failureModeCode" }

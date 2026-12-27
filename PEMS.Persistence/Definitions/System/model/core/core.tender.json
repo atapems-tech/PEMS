@@ -51,6 +51,20 @@
         ],
         "compute": { "exempt": "!isEmpty(values.maker) and lower(values.maker) == lower(text(user.name)) and hasRole('SystemAdmin')" },
         "values": { "maker": "step:tender.created-by" }
+      },
+      "row": {
+        "permission": "Tender.View",
+        "fields": ["id", "tenderNumber", "title", "tender-status", "responseDeadline", "contract", "package"],
+        "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
+        "as": { "status": "tender-status", "contractId": "contract" }
+      },
+      "package-of-tender": {
+        "as": "package",
+        "handler": "record.read",
+        "recordType": "core.procurement-package",
+        "match": { "id": "packageId" },
+        "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
+        "values": { "packageId": "step:tender.package" }
       }
     },
     "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": { "en": "Tender", "fa": "مناقصه" }, "icon": "bi-clipboard-check", "page": "tenders" },
@@ -196,14 +210,12 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "tender-list",
-          "permission": "Tender.View",
-          "fields": ["id", "tenderNumber", "title", "tender-status", "issueDate", "responseDeadline", "contract", "package"],
           "where": { "package": "param:procurementPackageId?" },
           "sort": ["-id"],
-          "lookups": [{ "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" }],
           "counts": [{ "name": "bidCount", "recordType": "core.bid", "parent": "tender" }],
-          "as": { "status": "tender-status", "contractId": "contract" }
+          "more": { "fields": ["issueDate"] }
         }
       },
       "procurement-package-tenders": {
@@ -488,15 +500,7 @@
               "missing": { "fa": "پیشنهاد برنده یافت نشد.", "en": "The winning bid was not found." },
               "values": { "bidKey": "step:tender.awarded-bid", "tenderKey": "field:tenderId" }
             },
-            {
-              "as": "package",
-              "handler": "record.read",
-              "recordType": "core.procurement-package",
-              "match": { "id": "packageId" },
-              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
-              "permission": "Tender.Approve",
-              "values": { "packageId": "step:tender.package" }
-            },
+            { "use": "package-of-tender", "permission": "Tender.Approve" },
             {
               "as": "c",
               "handler": "record.create",
@@ -572,15 +576,7 @@
           "redirect": "/p/tender-details?id={tenderId}",
           "steps": [
             { "use": "read-tender" },
-            {
-              "as": "package",
-              "handler": "record.read",
-              "recordType": "core.procurement-package",
-              "match": { "id": "packageId" },
-              "missing": { "fa": "Package یافت نشد.", "en": "The package was not found." },
-              "permission": "Tender.Edit",
-              "values": { "packageId": "step:tender.package" }
-            },
+            { "use": "package-of-tender", "permission": "Tender.Edit" },
             {
               "as": "communication",
               "handler": "record.create",
@@ -716,19 +712,8 @@
         },
         "reads": {
           "tender-head": {
-            "permission": "Tender.View",
-            "fields": ["id", "tenderNumber", "title", "tender-status", "responseDeadline", "requiresVendorQualification", "contract", "package", "awarded-bid"],
+            "use": "row",
             "where": { "id": "param:id" },
-            "lookups": [
-              { "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" },
-              {
-                "name": "awardedBidNumber",
-                "field": "awarded-bid",
-                "label": "bid-number",
-                "columns": { "awardedVendor": "vendor.name", "awardedValue": "final-value", "awardedCurrency": "currency" },
-                "permission": "Tender.View"
-              }
-            ],
             "computed": [
               { "name": "canOpen", "expression": "row['tender-status'] == 'Draft'" },
               { "name": "canClose", "expression": "row['tender-status'] == 'Open'" },
@@ -747,7 +732,19 @@
                 "expression": "isEmpty(row['awarded-bid']) ? '' : trim(coalesce(row.awardedVendor, '') + ' — ' + coalesce(grouped(number(row.awardedValue)), '') + ' ' + coalesce(row.awardedCurrency, ''))"
               }
             ],
-            "as": { "status": "tender-status", "contractId": "contract", "procurementPackageId": "package" }
+            "as": { "procurementPackageId": "package" },
+            "more": {
+              "fields": ["requiresVendorQualification", "awarded-bid"],
+              "lookups": [
+                {
+                  "name": "awardedBidNumber",
+                  "field": "awarded-bid",
+                  "label": "bid-number",
+                  "columns": { "awardedVendor": "vendor.name", "awardedValue": "final-value", "awardedCurrency": "currency" },
+                  "permission": "Tender.View"
+                }
+              ]
+            }
           }
         }
       }

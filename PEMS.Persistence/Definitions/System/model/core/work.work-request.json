@@ -10,7 +10,25 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
-    "shared": { "request": { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true } },
+    "shared": {
+      "request": { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
+      "row": {
+        "permission": "WorkRequest.View",
+        "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
+        "lookups": [
+          { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+          { "name": "statusName", "field": "status" }
+        ],
+        "as": { "status": "statusName" }
+      },
+      "request-notice": {
+        "kind": "notify",
+        "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+        "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
+        "link": "/p/work-request-details?id={id}"
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 60, "key": "cmms.workrequest", "icon": "bi-clipboard-plus", "page": "work-requests" },
     "storage": {
       "adopt": {
@@ -303,19 +321,13 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "work-request-list",
           "title": { "en": "Work requests", "fa": "درخواست‌های کار" },
-          "permission": "WorkRequest.View",
-          "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
           "where": { "is-active": true, "status": "param:status?" },
           "sort": ["-requested-date"],
           "search": ["request-number", "title", "equipment.tag-number"],
-          "lookups": [
-            { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
-            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-            { "name": "statusName", "field": "status" }
-          ],
-          "as": { "workRequestId": "id", "status": "statusName" }
+          "as": { "workRequestId": "id" }
         }
       },
       "cmms-ops-wr-status": {
@@ -406,20 +418,14 @@
           "defaults": {},
           "after": [
             {
-              "kind": "notify",
-              "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+              "use": "request-notice",
               "when": "values['is-emergency'] == true",
-              "title": { "fa": "درخواست کار اضطراری {request-number}", "en": "EMERGENCY Work Request {request-number}" },
-              "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/p/work-request-details?id={id}"
+              "title": { "fa": "درخواست کار اضطراری {request-number}", "en": "EMERGENCY Work Request {request-number}" }
             },
             {
-              "kind": "notify",
-              "to": [{ "department": "HSE" }, { "discipline": "HSE" }],
+              "use": "request-notice",
               "when": "values['is-hse-related'] == true and values['is-emergency'] != true",
-              "title": { "fa": "درخواست کار مرتبط با HSE {request-number}", "en": "HSE-related Work Request {request-number}" },
-              "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/p/work-request-details?id={id}"
+              "title": { "fa": "درخواست کار مرتبط با HSE {request-number}", "en": "HSE-related Work Request {request-number}" }
             }
           ]
         },
@@ -798,53 +804,8 @@
         },
         "reads": {
           "work-request-head": {
+            "use": "row",
             "title": { "en": "The work request", "fa": "درخواست کار" },
-            "permission": "WorkRequest.View",
-            "fields": [
-              "requestNumber",
-              "title",
-              "status",
-              "priority",
-              "requestedDate",
-              "responseDueDate",
-              "resolutionDueDate",
-              "failureEffect",
-              "reported-downtime-hours",
-              "reportedCondition",
-              "description",
-              "isEmergency",
-              "isHseRelated",
-              "priorityRationale",
-              "rejectionReason",
-              { "name": "requested-by", "hidden": true },
-              { "name": "equipment", "hidden": true },
-              { "name": "asset", "hidden": true },
-              { "name": "functional-location", "hidden": true },
-              { "name": "failure-mode", "hidden": true },
-              { "name": "suggested-discipline", "hidden": true },
-              { "name": "linked-work-order", "hidden": true },
-              { "name": "risk-likelihood", "hidden": true },
-              { "name": "risk-severity", "hidden": true },
-              { "name": "risk-score", "hidden": true },
-              { "name": "risk-level", "hidden": true }
-            ],
-            "lookups": [
-              { "name": "statusName", "field": "status" },
-              { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
-              { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
-              { "name": "assetNumber", "field": "asset", "label": "asset-number", "labelAccess": "grid" },
-              {
-                "name": "location",
-                "field": "functional-location",
-                "target": "assets.functional-location",
-                "label": "code",
-                "path": true,
-                "permission": "WorkRequest.View"
-              },
-              { "name": "failureModeName", "field": "failure-mode", "label": "{code} - {name}", "labelAccess": "grid" },
-              { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
-              { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
-            ],
             "counts": { "use": "work.criticality-of-equipment" },
             "computed": [
               {
@@ -852,7 +813,44 @@
                 "expression": "isEmpty(row['risk-score']) ? '' : text(row['risk-likelihood']) + '×' + text(row['risk-severity']) + ' = ' + text(row['risk-score']) + ' (' + coalesce(row['risk-level'], '') + ')'"
               }
             ],
-            "as": { "status": "statusName", "downtimeHours": "reported-downtime-hours", "equipment": "equipmentTag", "asset": "assetNumber", "failureMode": "failureModeName" }
+            "as": { "downtimeHours": "reported-downtime-hours", "equipment": "equipmentTag", "asset": "assetNumber", "failureMode": "failureModeName" },
+            "more": {
+              "fields": [
+                "responseDueDate",
+                "resolutionDueDate",
+                "failureEffect",
+                "reported-downtime-hours",
+                "reportedCondition",
+                "description",
+                "isEmergency",
+                "isHseRelated",
+                "priorityRationale",
+                "rejectionReason",
+                { "name": "asset", "hidden": true },
+                { "name": "functional-location", "hidden": true },
+                { "name": "failure-mode", "hidden": true },
+                { "name": "suggested-discipline", "hidden": true },
+                { "name": "linked-work-order", "hidden": true },
+                { "name": "risk-likelihood", "hidden": true },
+                { "name": "risk-severity", "hidden": true },
+                { "name": "risk-score", "hidden": true },
+                { "name": "risk-level", "hidden": true }
+              ],
+              "lookups": [
+                { "name": "assetNumber", "field": "asset", "label": "asset-number", "labelAccess": "grid" },
+                {
+                  "name": "location",
+                  "field": "functional-location",
+                  "target": "assets.functional-location",
+                  "label": "code",
+                  "path": true,
+                  "permission": "WorkRequest.View"
+                },
+                { "name": "failureModeName", "field": "failure-mode", "label": "{code} - {name}", "labelAccess": "grid" },
+                { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
+                { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
+              ]
+            }
           }
         },
         "actions": {

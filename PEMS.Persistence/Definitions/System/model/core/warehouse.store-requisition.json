@@ -33,13 +33,7 @@
           { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
           { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
           { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-          {
-            "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-            "message": {
-              "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-              "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-            }
-          },
+          { "use": "order-takes-material" },
           { "when": "sets.picked.size == 0", "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." } }
         ],
         "cases": [
@@ -97,19 +91,34 @@
         "idle": "skip",
         "values": { "recordId": "field:workOrderId", "actionType": "literal:Complete", "comment": "step:raise.comment" }
       },
-      "refuse-with-reason": {
-        "take": "cancel",
-        "comment": "reason",
-        "deny": [
-          {
-            "when": "isEmpty(user.employee)",
-            "message": {
-              "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-              "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-            }
-          }
+      "refuse-with-reason": { "take": "cancel", "comment": "reason", "deny": [{ "use": "employee-needed" }], "values": { "reason": "field:reason" } },
+      "row": {
+        "permission": "StoreRequisition.View",
+        "fields": [
+          "id",
+          "requisitionNumber",
+          "requestedDate",
+          "purpose",
+          { "name": "state", "hidden": true },
+          { "name": "warehouse", "hidden": true },
+          { "name": "requested-by", "hidden": true }
         ],
-        "values": { "reason": "field:reason" }
+        "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
+      },
+      "order-takes-material": {
+        "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
+        "message": {
+          "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
+          "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
+        }
+      },
+      "employee-needed": {
+        "when": "isEmpty(user.employee)",
+        "message": {
+          "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
+          "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
+        }
       }
     },
     "menu": {
@@ -306,21 +315,10 @@
           ]
         },
         "rows": {
+          "use": "row",
           "title": { "fa": "درخواست‌های کالا", "en": "Store requisitions" },
-          "permission": "StoreRequisition.View",
-          "fields": [
-            "id",
-            "requisitionNumber",
-            "requestedDate",
-            "purpose",
-            { "name": "state", "hidden": true },
-            { "name": "warehouse", "hidden": true },
-            { "name": "requested-by", "hidden": true }
-          ],
           "where": { "is-active": true, "state": "param:status?" },
-          "sort": ["-requested-date", "-id"],
-          "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
+          "sort": ["-requested-date", "-id"]
         }
       },
       "warehouse-intake-lines": {
@@ -389,13 +387,7 @@
                 { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
                 { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },
                 { "when": "sets.orders.size == 0", "message": { "fa": "دستورکار یا ردیف متریال پیدا نشد.", "en": "Work order or material line not found." } },
-                {
-                  "when": "not (sets.orders.first.status in ['Assigned', 'InProgress', 'OnHold'])",
-                  "message": {
-                    "fa": "متریال فقط وقتی دستورکار در وضعیت «واگذارشده»، «در حال انجام» یا «متوقف» است درخواست می‌شود.",
-                    "en": "Materials can be requested only while the work order is Assigned, In Progress or On Hold."
-                  }
-                },
+                { "use": "order-takes-material" },
                 {
                   "when": "coalesce(number(posted.quantity), 0) == 0",
                   "message": { "fa": "دست‌کم برای یک ردیف مقدار وارد کنید.", "en": "Enter a quantity for at least one line." }
@@ -474,13 +466,7 @@
               "as": "move",
               "handler": "workflow.transition",
               "deny": [
-                {
-                  "when": "isEmpty(user.employee)",
-                  "message": {
-                    "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                    "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-                  }
-                },
+                { "use": "employee-needed" },
                 {
                   "when": "user.employee == row['requested-by'] and (row.state == 'submitted')",
                   "message": {
@@ -583,33 +569,19 @@
         },
         "reads": {
           "store-requisition-detail": {
+            "use": "row",
             "title": { "fa": "درخواست کالا", "en": "Store requisition" },
-            "permission": "StoreRequisition.View",
-            "fields": [
-              "id",
-              "requisitionNumber",
-              "requestedDate",
-              "purpose",
-              { "name": "state", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "requested-by", "hidden": true },
-              { "name": "approved-by", "hidden": true },
-              { "name": "work-order", "hidden": true }
-            ],
             "where": { "id": "param:id" },
-            "lookups": {
-              "warehouseCode": "warehouse.code",
-              "requestedBy": "requested-by.{first-name} {last-name}",
-              "approvedBy": "approved-by.{first-name} {last-name}",
-              "workOrder": "work-order.work-order-number"
-            },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" },
-              {
-                "name": "nextStatus",
-                "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
-              }
-            ]
+            "lookups": { "approvedBy": "approved-by.{first-name} {last-name}", "workOrder": "work-order.work-order-number" },
+            "more": {
+              "fields": [{ "name": "approved-by", "hidden": true }, { "name": "work-order", "hidden": true }],
+              "computed": [
+                {
+                  "name": "nextStatus",
+                  "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
+                }
+              ]
+            }
           }
         }
       }
@@ -785,13 +757,7 @@
         "step": {
           "take": "set-approved",
           "deny": [
-            {
-              "when": "isEmpty(user.employee)",
-              "message": {
-                "fa": "حساب کاربری به هیچ پرونده‌ی کارمندی متصل نیست؛ این عملیات بدون هویت کارمند مجاز نیست.",
-                "en": "Your user is not linked to an employee record; this is not allowed without an employee identity."
-              }
-            },
+            { "use": "employee-needed" },
             {
               "when": "row.state != 'submitted'",
               "message": {

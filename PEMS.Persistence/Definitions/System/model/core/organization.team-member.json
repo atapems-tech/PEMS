@@ -20,7 +20,21 @@
           "when": "values.personActive == 'false'",
           "message": { "en": "This employee is inactive and cannot be added to a new team.", "fa": "این کارمند غیرفعال است و نمی‌تواند به تیم جدید اضافه شود." }
         }
-      ]
+      ],
+      "joined": {
+        "as": "member",
+        "handler": "record.save",
+        "id": "literal:",
+        "parameters": { "key": ["team", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "deny": { "use": "refusals" } },
+        "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active" }
+      },
+      "since-now": {
+        "as": "joined",
+        "handler": "record.update-where",
+        "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
+        "set": { "joined-date": "now()", "left-date": "null" },
+        "values": { "employeeId": "field:employeeId" }
+      }
     },
     "storage": {
       "adopt": {
@@ -118,21 +132,8 @@
           "steps": [
             { "as": "team", "handler": "record.read", "recordType": "organization.team", "id": "field:teamId", "gate": "scope" },
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
-            {
-              "as": "member",
-              "handler": "record.save",
-              "id": "literal:",
-              "writes": ["team", "employee", "role"],
-              "parameters": { "key": ["team", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "deny": { "use": "refusals" }, "map": ["isActive"] },
-              "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active" }
-            },
-            {
-              "as": "joined",
-              "handler": "record.update-where",
-              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "teamId": "field:teamId", "employeeId": "field:employeeId" }
-            }
+            { "use": "joined", "writes": ["team", "employee", "role"], "parameters": { "map": ["isActive"] } },
+            { "use": "since-now", "values": { "teamId": "field:teamId" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -171,21 +172,8 @@
               "set": { "is-active": "false", "left-date": "now()" },
               "values": { "fromTeamId": "field:fromTeamId", "employeeId": "field:employeeId" }
             },
-            {
-              "as": "member",
-              "handler": "record.save",
-              "id": "literal:",
-              "writes": ["employee", "role"],
-              "parameters": { "key": ["team", "employee"], "keyWhere": { "is-active": false }, "onExisting": "update", "deny": { "use": "refusals" }, "map": ["teamId", "isActive"] },
-              "values": { "teamId": "field:toTeamId", "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active" }
-            },
-            {
-              "as": "joined",
-              "handler": "record.update-where",
-              "where": { "team": "param:teamId", "employee": "param:employeeId", "is-active": true },
-              "set": { "joined-date": "now()", "left-date": "null" },
-              "values": { "teamId": "field:toTeamId", "employeeId": "field:employeeId" }
-            }
+            { "use": "joined", "writes": ["employee", "role"], "parameters": { "map": ["teamId", "isActive"] }, "values": { "teamId": "field:toTeamId" } },
+            { "use": "since-now", "values": { "teamId": "field:toTeamId" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

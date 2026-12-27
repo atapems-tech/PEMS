@@ -15,7 +15,16 @@
       "lookups": [
         { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
         { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
-      ]
+      ],
+      "row": {
+        "version": 2,
+        "permission": "Contracts.View",
+        "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
+        "lookups": { "use": "lookups" },
+        "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
+        "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
+      }
     },
     "menu": { "in": "proc.sub.contracts", "order": 10, "key": "proc.contracts", "icon": "bi-file-earmark-ruled", "page": "contracts" },
     "storage": {
@@ -178,18 +187,7 @@
         "buttonsWidth": 120,
         "args": { "idField": "contractId", "pageSize": 25, "height": 520, "newUrl": "/f/contract-create", "newLabel": { "en": "New contract", "fa": "قرارداد جدید" } },
         "parts": { "content": [{ "id": "contracts", "list": "def:entity-list" }] },
-        "rows": {
-          "key": "contract-list",
-          "version": 2,
-          "permission": "Contracts.View",
-          "fields": ["contractNo", "projectId", "vendorId", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
-          "search": ["contract-no"],
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }],
-          "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
-        }
+        "rows": { "use": "row", "key": "contract-list", "search": ["contract-no"], "sort": ["-created-at"] }
       }
     },
     "form": {
@@ -771,37 +769,34 @@
         },
         "reads": {
           "contract-head": {
+            "use": "row",
             "title": { "en": "Contract: Contract", "fa": "قرارداد: Contract" },
-            "version": 2,
-            "permission": "Contracts.View",
-            "fields": ["contractNo", "projectId", "vendorId", "scopeOfWork", "contractValue", "currency", "startDate", "endDate", "state", "requiresInspection", "created-at"],
-            "lookups": { "use": "lookups" },
-            "counts": [
-              { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" },
-              { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
-              { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
-              { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
-              {
-                "name": "packageNumber",
-                "recordType": "core.tender",
-                "parent": "contract",
-                "on": "id",
-                "measure": "list",
-                "text": "{package.package-number}",
-                "labelAccess": "grid"
-              }
-            ],
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "supply.contract.state" },
-              { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
-              { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
-              { "name": "canSign", "expression": "row.status == 'Approved'" },
-              { "name": "canMarkEffective", "expression": "row.status == 'Signed'" },
-              { "name": "canComplete", "expression": "row.status == 'Effective'" },
-              { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
-              { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
-            ],
-            "as": { "project": "projectText", "vendor": "vendorText", "createdDate": "created-at", "contractId": "id" }
+            "more": {
+              "fields": ["scopeOfWork"],
+              "counts": [
+                { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
+                { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
+                { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
+                {
+                  "name": "packageNumber",
+                  "recordType": "core.tender",
+                  "parent": "contract",
+                  "on": "id",
+                  "measure": "list",
+                  "text": "{package.package-number}",
+                  "labelAccess": "grid"
+                }
+              ],
+              "computed": [
+                { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
+                { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
+                { "name": "canSign", "expression": "row.status == 'Approved'" },
+                { "name": "canMarkEffective", "expression": "row.status == 'Signed'" },
+                { "name": "canComplete", "expression": "row.status == 'Effective'" },
+                { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
+                { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
+              ]
+            }
           }
         }
       }

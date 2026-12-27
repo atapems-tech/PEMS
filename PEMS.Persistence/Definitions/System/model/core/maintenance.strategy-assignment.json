@@ -15,6 +15,13 @@
       "usable": {
         "permission": "MaintenanceStrategy.Approve",
         "parameters": { "recordType": "maintenance.strategy", "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true, "status": { "in": ["Approved", "Active"] } } }
+      },
+      "tag-row": {
+        "parameters": {
+          "recordType": "assets.equipment",
+          "fields": ["tagNumber", "name", "equipment-class", "functional-location"],
+          "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
+        }
       }
     },
     "storage": {
@@ -694,15 +701,11 @@
             }
           },
           "strategy-tag-equipment": {
+            "use": "tag-row",
             "title": { "en": "The equipment of the page", "fa": "تجهیز صفحه" },
             "permission": "MaintenanceStrategy.View",
-            "parameters": {
-              "recordType": "assets.equipment",
-              "permission": "MaintenanceStrategy.View",
-              "fields": ["tagNumber", "name", "equipment-class", "functional-location", "area"],
-              "where": { "id": "param:equipmentId" },
-              "as": { "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" }
-            }
+            "parameters": { "permission": "MaintenanceStrategy.View", "where": { "id": "param:equipmentId" } },
+            "more": { "parameters": { "fields": ["area"] } }
           },
           "strategy-tag-criticality": {
             "title": { "en": "Criticality of the equipment of the page", "fa": "بحرانیت تجهیز صفحه" },
@@ -877,15 +880,11 @@
         }
       },
       "strategy-equipment": {
+        "use": "tag-row",
         "title": { "en": "Active equipment", "fa": "تجهیزات فعال" },
         "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "recordType": "assets.equipment",
-          "fields": ["tagNumber", "name", "equipmentType", "equipment-class", "discipline", "functional-location"],
-          "permission": "MaintenanceStrategy.Approve",
-          "where": { "is-active": true },
-          "as": { "equipmentClassId": "equipment-class", "disciplineId": "discipline", "functionalLocationId": "functional-location", "equipmentId": "id" }
-        }
+        "parameters": { "permission": "MaintenanceStrategy.Approve", "where": { "is-active": true }, "as": { "disciplineId": "discipline" } },
+        "more": { "parameters": { "fields": ["equipmentType", "discipline"] } }
       },
       "strategy-tag-fit": {
         "title": { "en": "Which tags may receive the strategy", "fa": "کدام تگ‌ها می‌توانند استراتژی را بگیرند" },

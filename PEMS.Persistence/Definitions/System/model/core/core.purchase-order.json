@@ -115,6 +115,17 @@
           "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
           "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
         }
+      },
+      "authority-rule": {
+        "as": "rule",
+        "handler": "record.read",
+        "recordType": "core.po-authority-rule",
+        "match": { "currency": "currency" },
+        "optional": true,
+        "order": "level",
+        "where": { "use": "authority-level" },
+        "permission": "PurchaseOrder.Edit",
+        "values": { "currency": "step:c.currency" }
       }
     },
     "menu": {
@@ -649,17 +660,7 @@
               "transition": "cancel",
               "values": { "recordId": "field:id", "reason": "literal:Re-routed: the routed role is no longer a valid approver" }
             },
-            {
-              "as": "rule",
-              "handler": "record.read",
-              "recordType": "core.po-authority-rule",
-              "match": { "currency": "currency" },
-              "optional": true,
-              "order": "level",
-              "where": { "use": "authority-level" },
-              "permission": "PurchaseOrder.Edit",
-              "values": { "currency": "step:c.currency", "total": "step:c.total" }
-            },
+            { "use": "authority-rule", "values": { "total": "step:c.total" } },
             {
               "as": "route",
               "handler": "record.update",
@@ -724,17 +725,7 @@
               "handler": "record.measure",
               "measures": [{ "name": "total", "recordType": "core.po-line", "where": { "order": "param:id" }, "measure": "sum", "expr": "row.quantity * row['unit-price']" }]
             },
-            {
-              "as": "rule",
-              "handler": "record.read",
-              "recordType": "core.po-authority-rule",
-              "match": { "currency": "currency" },
-              "optional": true,
-              "order": "level",
-              "where": { "use": "authority-level" },
-              "permission": "PurchaseOrder.Edit",
-              "values": { "currency": "step:c.currency", "total": "step:sum.total" }
-            },
+            { "use": "authority-rule", "values": { "total": "step:sum.total" } },
             {
               "as": "move",
               "handler": "workflow.transition",

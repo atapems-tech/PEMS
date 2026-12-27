@@ -18,6 +18,15 @@
         "field": "criticality-class",
         "where": { "is-active": true },
         "everyRow": true
+      },
+      "row": {
+        "fields": ["id", "assetNumber", "equipment", "maintenanceClass", "status", "commissioningDate", "functional-location"],
+        "lookups": [
+          { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
+          { "name": "equipmentName", "field": "equipment", "label": "name" },
+          { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
+        ],
+        "counts": [{ "use": "criticality" }]
       }
     },
     "menu": {
@@ -92,27 +101,23 @@
         "buttonsWidth": 300,
         "args": { "newUrl": "/f/asset", "newLabel": { "en": "New asset", "fa": "دارایی جدید" } },
         "rows": {
+          "use": "row",
           "key": "asset-grid",
-          "fields": ["id", "assetNumber", "equipment", "maintenanceClass", "status", "commissioningDate", "functional-location"],
           "where": { "is-active": true },
           "sort": ["asset-number", "id"],
-          "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
-            { "name": "equipmentName", "field": "equipment", "label": "name" },
-            { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
-          ],
-          "counts": [
-            { "use": "criticality" },
-            {
-              "name": "openWorkOrderCount",
-              "recordType": "work.work-order",
-              "parent": "equipment",
-              "on": "equipment",
-              "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
-              "everyRow": true
-            }
-          ],
-          "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"]
+          "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"],
+          "more": {
+            "counts": [
+              {
+                "name": "openWorkOrderCount",
+                "recordType": "work.work-order",
+                "parent": "equipment",
+                "on": "equipment",
+                "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
+                "everyRow": true
+              }
+            ]
+          }
         },
         "actions": {
           "asset-toggle-active": {
@@ -257,102 +262,10 @@
             "as": { "failureMode": "mode-text", "failureCause": "cause-text" }
           },
           "asset-head": {
+            "use": "row",
             "title": { "en": "Asset", "fa": "دارایی" },
-            "fields": ["id", "assetNumber", "equipment", "location-text", "functional-location", "maintenanceClass", "commissioningDate", "status", "isActive", "description"],
             "where": { "id": "param:id" },
             "limit": 1,
-            "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
-              { "name": "equipmentName", "field": "equipment", "label": "name" },
-              { "name": "manufacturer", "field": "equipment", "label": "manufacturer" },
-              { "name": "model", "field": "equipment", "label": "model" },
-              { "name": "functionalLocation", "field": "functional-location", "label": "code", "path": true }
-            ],
-            "counts": [
-              { "use": "criticality" },
-              {
-                "name": "riskLevel",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "risk-level",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "openWorkOrders",
-                "recordType": "work.work-order",
-                "parent": "equipment",
-                "on": "equipment",
-                "where": { "status": { "notIn": ["Completed", "Closed"] } },
-                "everyRow": true
-              },
-              {
-                "name": "laborCost",
-                "recordType": "work.work-order-labor",
-                "parent": "work-order.equipment",
-                "on": "equipment",
-                "measure": "sum",
-                "field": "labor-cost",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "spareCost",
-                "recordType": "work.spare-usage",
-                "parent": "work-order.equipment",
-                "on": "equipment",
-                "measure": "sum",
-                "field": "total-cost",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "latestMaintenanceDate",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "execution-date",
-                "order": "execution-date",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "latestAction",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "action-taken",
-                "order": "execution-date",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "latestTechnician",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "technician",
-                "order": "execution-date",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              {
-                "name": "latestHours",
-                "recordType": "work.maintenance-history",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "latest",
-                "field": "duration-hours",
-                "order": "execution-date",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
             "computed": [
               { "name": "manufacturerModel", "expression": "text(row.manufacturer) + ' / ' + text(row.model)" },
               { "name": "totalCost", "expression": "number(row.laborCost) + number(row.spareCost)" },
@@ -361,7 +274,95 @@
                 "expression": "isEmpty(row.latestHours) ? '' : (contains(text(round(number(row.latestHours), 1)), '.') ? text(round(number(row.latestHours), 1)) : text(round(number(row.latestHours), 1)) + '.0')"
               }
             ],
-            "as": { "functionalLocationText": "location-text" }
+            "as": { "functionalLocationText": "location-text" },
+            "more": {
+              "fields": ["location-text", "isActive", "description"],
+              "lookups": [{ "name": "manufacturer", "field": "equipment", "label": "manufacturer" }, { "name": "model", "field": "equipment", "label": "model" }],
+              "counts": [
+                {
+                  "name": "riskLevel",
+                  "recordType": "assets.equipment-criticality",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "measure": "latest",
+                  "field": "risk-level",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "openWorkOrders",
+                  "recordType": "work.work-order",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "where": { "status": { "notIn": ["Completed", "Closed"] } },
+                  "everyRow": true
+                },
+                {
+                  "name": "laborCost",
+                  "recordType": "work.work-order-labor",
+                  "parent": "work-order.equipment",
+                  "on": "equipment",
+                  "measure": "sum",
+                  "field": "labor-cost",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "spareCost",
+                  "recordType": "work.spare-usage",
+                  "parent": "work-order.equipment",
+                  "on": "equipment",
+                  "measure": "sum",
+                  "field": "total-cost",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "latestMaintenanceDate",
+                  "recordType": "work.maintenance-history",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "measure": "latest",
+                  "field": "execution-date",
+                  "order": "execution-date",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "latestAction",
+                  "recordType": "work.maintenance-history",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "measure": "latest",
+                  "field": "action-taken",
+                  "order": "execution-date",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "latestTechnician",
+                  "recordType": "work.maintenance-history",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "measure": "latest",
+                  "field": "technician",
+                  "order": "execution-date",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                {
+                  "name": "latestHours",
+                  "recordType": "work.maintenance-history",
+                  "parent": "equipment",
+                  "on": "equipment",
+                  "measure": "latest",
+                  "field": "duration-hours",
+                  "order": "execution-date",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                }
+              ]
+            }
           },
           "asset-inspections": {
             "title": { "en": "Inspections of the asset", "fa": "بازرسی‌های دارایی" },

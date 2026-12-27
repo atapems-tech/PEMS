@@ -24,6 +24,19 @@
           { "when": "values.positionActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
           { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } }
         ]
+      },
+      "placed": {
+        "as": "assignment",
+        "handler": "record.create",
+        "parameters": { "use": "assignment" },
+        "values": {
+          "id": "literal:",
+          "positionId": "field:positionId",
+          "primary": "literal:true",
+          "type": "literal:Primary",
+          "assignmentNote": "literal:Position assignment",
+          "positionActive": "step:post.is-active"
+        }
       }
     },
     "menu": { "in": "admin.sub.org", "order": 20, "key": "admin.employees", "title": { "en": "Employees", "fa": "کارمندان" }, "icon": "bi-people", "page": "employees" },
@@ -361,22 +374,7 @@
                 },
                 "values": { "id": "literal:", "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
               },
-              {
-                "as": "assignment",
-                "handler": "record.create",
-                "parameters": { "use": "assignment" },
-                "values": {
-                  "id": "literal:",
-                  "positionId": "field:positionId",
-                  "assignedEmployee": "step:person.id",
-                  "primary": "literal:true",
-                  "type": "literal:Primary",
-                  "assignmentNote": "literal:Position assignment",
-                  "positionActive": "step:post.is-active",
-                  "personActive": "literal:true"
-                },
-                "when": "!isEmpty(values.positionId)"
-              },
+              { "use": "placed", "values": { "assignedEmployee": "step:person.id", "personActive": "literal:true" }, "when": "!isEmpty(values.positionId)" },
               {
                 "as": "account",
                 "handler": "account.create",
@@ -510,19 +508,8 @@
               "set": { "is-active": "false", "end-date": "now()", "notes": "'Position changed'" }
             },
             {
-              "as": "assignment",
-              "handler": "record.create",
-              "parameters": { "use": "assignment" },
-              "values": {
-                "id": "literal:",
-                "positionId": "field:positionId",
-                "assignedEmployee": "field:employeeId",
-                "primary": "literal:true",
-                "type": "literal:Primary",
-                "assignmentNote": "literal:Position assignment",
-                "positionActive": "step:post.is-active",
-                "personActive": "step:person.is-active"
-              },
+              "use": "placed",
+              "values": { "assignedEmployee": "field:employeeId", "personActive": "step:person.is-active" },
               "when": "!isEmpty(values.positionId) and steps.v.change == 'true'"
             },
             {

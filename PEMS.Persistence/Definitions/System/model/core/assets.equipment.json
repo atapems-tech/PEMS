@@ -35,6 +35,16 @@
         "handler": "record.measure",
         "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
         "values": { "parentEquipmentId": "field:parentEquipmentId" }
+      },
+      "row": {
+        "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "manufacturer", "model", "area"],
+        "lookups": [
+          { "name": "projectName", "field": "project", "label": "project-name" },
+          { "name": "disciplineName", "field": "discipline", "label": "name" },
+          { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
+        ],
+        "counts": [{ "use": "criticality" }, { "use": "documents" }],
+        "as": { "equipmentId": "id" }
       }
     },
     "menu": {
@@ -266,23 +276,18 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "equipment-grid",
-          "fields": ["id", "tagNumber", "name", "equipmentType", "project", "discipline", "status", "serial-number", "manufacturer", "model", "area", "functional-location"],
           "where": { "is-active": true },
           "sort": ["tag-number", "id"],
           "search": ["tag-number", "name", "equipment-type", "manufacturer", "serial-number"],
-          "lookups": [
-            { "name": "projectName", "field": "project", "label": "project-name" },
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
-          ],
-          "counts": [
-            { "use": "criticality" },
-            { "use": "documents" },
-            { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-            { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
-          ],
-          "as": { "equipmentId": "id" }
+          "more": {
+            "fields": ["serial-number", "functional-location"],
+            "counts": [
+              { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+              { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
+            ]
+          }
         },
         "reads": {
           "equipment-discipline-counts": {
@@ -1014,70 +1019,14 @@
             "recordType": null
           },
           "equipment-head": {
+            "use": "row",
             "title": { "en": "Head of the equipment page", "fa": "سربرگ صفحه تجهیز" },
             "description": {
               "en": "One equipment with its place, parent, criticality, calibration status and the numbers of its lists.",
               "fa": "یک تجهیز با محل، والد، اهمیت، وضعیت کالیبراسیون و تعداد هر یک از فهرست‌هایش."
             },
-            "fields": [
-              "id",
-              "tagNumber",
-              "name",
-              "equipmentType",
-              "project",
-              "discipline",
-              "manufacturer",
-              "model",
-              "status",
-              "description",
-              "area",
-              "pid-number",
-              "functionalLocationId",
-              "parentEquipmentId",
-              "installationDate"
-            ],
             "where": { "id": "param:id" },
             "limit": 1,
-            "lookups": [
-              { "name": "projectName", "field": "project", "label": "project-name" },
-              { "name": "disciplineName", "field": "discipline", "label": "name" },
-              { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true },
-              { "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }
-            ],
-            "counts": [
-              {
-                "name": "childEquipmentCount",
-                "recordType": "assets.equipment",
-                "parent": "parent-equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true
-              },
-              { "use": "criticality" },
-              { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
-              {
-                "name": "nextCalibrationDue",
-                "recordType": "assets.instrument",
-                "parent": "equipment",
-                "on": "id",
-                "everyRow": true,
-                "measure": "latest",
-                "field": "next-calibration-due"
-              },
-              { "use": "documents" },
-              { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
-              { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              { "name": "nCRCount", "recordType": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
-              {
-                "name": "tQCount",
-                "recordType": "documents.technical-query",
-                "parent": "related-equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
             "sourceCounts": [
               { "name": "mRCount", "source": "equipment-mrs", "match": { "id": "id" } },
               { "name": "workRequestsCount", "source": "equipment-work-requests", "match": { "id": "id" } }
@@ -1103,7 +1052,43 @@
                 "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK')))"
               }
             ],
-            "as": { "equipmentId": "id", "pIDNumber": "pid-number" }
+            "as": { "pIDNumber": "pid-number" },
+            "more": {
+              "fields": ["description", "pid-number", "functionalLocationId", "parentEquipmentId", "installationDate"],
+              "lookups": [{ "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }],
+              "counts": [
+                {
+                  "name": "childEquipmentCount",
+                  "recordType": "assets.equipment",
+                  "parent": "parent-equipment",
+                  "on": "id",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                },
+                { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
+                {
+                  "name": "nextCalibrationDue",
+                  "recordType": "assets.instrument",
+                  "parent": "equipment",
+                  "on": "id",
+                  "everyRow": true,
+                  "measure": "latest",
+                  "field": "next-calibration-due"
+                },
+                { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
+                { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                { "name": "nCRCount", "recordType": "quality.ncr", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+                {
+                  "name": "tQCount",
+                  "recordType": "documents.technical-query",
+                  "parent": "related-equipment",
+                  "on": "id",
+                  "where": { "is-active": true },
+                  "everyRow": true
+                }
+              ]
+            }
           },
           "equipment-condition-monitoring": {
             "title": { "en": "Condition monitoring of the equipment in short", "fa": "پایش وضعیت تجهیز در یک نگاه" },

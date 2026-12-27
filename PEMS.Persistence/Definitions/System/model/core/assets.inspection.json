@@ -51,7 +51,20 @@
         "next-inspection-date",
         "recommendation",
         "description"
-      ]
+      ],
+      "raise-work-request": {
+        "key": "raise",
+        "label": { "fa": "ثبت درخواست کار" },
+        "url": "/a/inspection-raise-work-request",
+        "method": "post",
+        "showWhen": "row.conditionStatus == 'Alert'",
+        "values": {
+          "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
+          "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
+          "equipmentId": "{raw.equipmentId}"
+        }
+      }
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
@@ -151,21 +164,7 @@
         "width": 90,
         "buttons": [
           { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
-          {
-            "key": "raise",
-            "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" },
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "tone": "danger",
-            "icon": "bi-exclamation-triangle",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            }
-          }
+          { "use": "raise-work-request", "label": { "en": "Raise Work Request" }, "tone": "danger", "icon": "bi-exclamation-triangle" }
         ],
         "buttonsWidth": 190,
         "args": { "idField": "inspectionRecordId" },
@@ -229,21 +228,7 @@
           { "key": "recommendation", "width": 220 }
         ],
         "width": 120,
-        "buttons": [
-          {
-            "key": "raise",
-            "url": "/a/inspection-raise-work-request",
-            "method": "post",
-            "showWhen": "row.conditionStatus == 'Alert'",
-            "values": {
-              "title": "Inspection Alert - {raw.inspectionType} - Equipment #{raw.equipmentId}",
-              "description": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "reportedCondition": "Inspection {raw.inspectionType} on {raw.inspectionDate}: measured {raw.measurementValue} {raw.measurementUnit}, outside the limits {raw.lowerLimit} to {raw.upperLimit} {raw.measurementUnit}.",
-              "equipmentId": "{raw.equipmentId}"
-            },
-            "label": { "en": "Raise a work request", "fa": "ثبت درخواست کار" }
-          }
-        ],
+        "buttons": [{ "use": "raise-work-request", "label": { "en": "Raise a work request" } }],
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {

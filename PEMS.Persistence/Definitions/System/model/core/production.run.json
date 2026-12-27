@@ -15,7 +15,13 @@
       "id-and-reason": [
         { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
         { "name": "reason", "required": true, "maxLength": 500 }
-      ]
+      ],
+      "row": {
+        "permission": "Production.View",
+        "fields": ["order", "runNumber", "status", "startDate", "endDate"],
+        "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
+        "as": { "productionRunId": "id", "status": "statusName" }
+      }
     },
     "storage": {
       "adopt": {
@@ -90,18 +96,16 @@
         "buttonsWidth": 120,
         "args": { "id": "runs", "idField": "productionRunId" },
         "rows": {
+          "use": "row",
           "title": { "fa": "اجراهای سفارش", "en": "Runs of the order" },
           "description": { "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.", "en": "The runs of one order with the total output and loss of each, newest first." },
-          "permission": "Production.View",
-          "fields": ["order", "runNumber", "status", "startDate", "endDate", "created-at"],
           "where": { "order": "param:id" },
           "sort": ["-created-at"],
-          "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
           "counts": [
             { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
             { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
           ],
-          "as": { "productionRunId": "id", "status": "statusName" }
+          "more": { "fields": ["created-at"] }
         }
       },
       "production-run-variance": {
@@ -398,6 +402,7 @@
         },
         "reads": {
           "production-run-head": {
+            "use": "row",
             "let": {
               "rows": "row.inRows + row.outRows + row.lossRows",
               "without-unit": "row.inNoUnit + row.outNoUnit + row.lossNoUnit",
@@ -409,16 +414,6 @@
               "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
               "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
             },
-            "permission": "Production.View",
-            "fields": ["order", "runNumber", "status", "startDate", "endDate", "work-center", "equipment", "operator", "shift", "notes", "holdReason"],
-            "lookups": [
-              { "name": "orderNumber", "field": "order", "label": "order-number" },
-              { "name": "statusName", "field": "status" },
-              { "name": "workCenterCode", "field": "work-center", "label": "code" },
-              { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-              { "name": "operatorName", "field": "operator", "label": "{first-name} {last-name}" },
-              { "name": "shiftName", "field": "shift", "label": "name" }
-            ],
             "counts": [
               { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
               { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
@@ -455,14 +450,15 @@
                 "sortable": false
               }
             ],
-            "as": {
-              "productionRunId": "id",
-              "productionOrderId": "order",
-              "status": "statusName",
-              "workCenter": "workCenterCode",
-              "equipment": "equipmentName",
-              "operator": "operatorName",
-              "shift": "shiftName"
+            "as": { "productionOrderId": "order", "workCenter": "workCenterCode", "equipment": "equipmentName", "operator": "operatorName", "shift": "shiftName" },
+            "more": {
+              "fields": ["work-center", "equipment", "operator", "shift", "notes", "holdReason"],
+              "lookups": [
+                { "name": "workCenterCode", "field": "work-center", "label": "code" },
+                { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+                { "name": "operatorName", "field": "operator", "label": "{first-name} {last-name}" },
+                { "name": "shiftName", "field": "shift", "label": "name" }
+              ]
             }
           }
         }

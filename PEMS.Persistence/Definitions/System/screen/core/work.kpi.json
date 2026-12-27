@@ -14,6 +14,16 @@
           "take": "work-order",
           "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
         }
+      },
+      "cost-per-equipment": {
+        "permission": "Reliability.View",
+        "parameters": {
+          "recordType": "work.maintenance-history",
+          "permission": "Reliability.View",
+          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+          "groupBy": "equipment",
+          "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
+        }
       }
     },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
@@ -370,17 +380,7 @@
           ]
         }
       },
-      "kpi-cost-equipment": {
-        "title": { "en": "Maintenance cost by equipment", "fa": "هزینه نگهداری به تفکیک تجهیز" },
-        "permission": "Reliability.View",
-        "parameters": {
-          "recordType": "work.maintenance-history",
-          "permission": "Reliability.View",
-          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-          "groupBy": "equipment",
-          "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
-        }
-      },
+      "kpi-cost-equipment": { "use": "cost-per-equipment", "title": { "en": "Maintenance cost by equipment", "fa": "هزینه نگهداری به تفکیک تجهیز" } },
       "kpi-cost-order-types": {
         "title": { "en": "Maintenance and contractor cost by work order type", "fa": "هزینه نگهداری و پیمانکار به تفکیک نوع دستور کار" },
         "permission": "Reliability.View",
@@ -475,18 +475,9 @@
         }
       },
       "kpi-cost-top": {
+        "use": "cost-per-equipment",
         "title": { "en": "The ten equipment with the highest maintenance cost", "fa": "ده تجهیز با بیشترین هزینه نگهداری" },
-        "permission": "Reliability.View",
-        "parameters": {
-          "recordType": "work.maintenance-history",
-          "permission": "Reliability.View",
-          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
-          "groupBy": "equipment",
-          "lookups": [{ "name": "name", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-          "sort": ["-number"],
-          "limit": 10,
-          "measures": [{ "name": "number", "fn": "sum", "field": "cost" }]
-        }
+        "parameters": { "lookups": [{ "name": "name", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }], "sort": ["-number"], "limit": 10 }
       },
       "kpi-cost-totals": {
         "title": { "en": "Maintenance cost of a period", "fa": "هزینه نگهداری یک بازه" },

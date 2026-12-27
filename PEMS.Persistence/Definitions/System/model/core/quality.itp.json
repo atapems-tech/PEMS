@@ -25,7 +25,15 @@
         { "key": "status", "width": 110 },
         { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
         { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
-      ]
+      ],
+      "row": {
+        "permission": "Inspection.View",
+        "fields": { "use": "fields" },
+        "where": { "is-active": true },
+        "sort": ["-created-at"],
+        "lookups": { "use": "lookups" },
+        "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
+      }
     },
     "storage": {
       "adopt": {
@@ -89,16 +97,7 @@
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "newUrl": "/f/qc-itp-create", "newLabel": { "en": "New ITP", "fa": "ITP جدید" }, "newPermission": "Inspection.Create" },
-        "rows": {
-          "key": "qc-itp-list",
-          "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." },
-          "permission": "Inspection.View",
-          "fields": { "use": "fields" },
-          "where": { "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
-        }
+        "rows": { "use": "row", "key": "qc-itp-list", "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." } }
       },
       "contract-itps": {
         "title": { "en": "Linked ITPs", "fa": "ITPهای مرتبط" },
@@ -135,16 +134,7 @@
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
-        "rows": {
-          "permission": "Inspection.View",
-          "fields": { "use": "fields" },
-          "where": { "is-active": true },
-          "sort": ["-created-at"],
-          "lookups": { "use": "lookups" },
-          "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
-          "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
-          "limit": 10
-        }
+        "rows": { "use": "row", "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." }, "limit": 10 }
       }
     },
     "form": {

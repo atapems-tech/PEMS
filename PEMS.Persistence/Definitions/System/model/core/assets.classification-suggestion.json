@@ -19,6 +19,14 @@
         "match": { "id": "id" },
         "where": { "status": "PENDING" },
         "missing": { "en": "The suggestion was not found or has already been reviewed.", "fa": "این پیشنهاد یافت نشد یا قبلاً بررسی شده." }
+      },
+      "suggestion-decided": {
+        "as": "done",
+        "handler": "record.update-where",
+        "id": "field:id",
+        "where": { "id": "param:id", "status": "PENDING" },
+        "set": { "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
+        "values": { "comment": "field:comment", "reviewer": "context:userName" }
       }
     },
     "storage": {
@@ -111,14 +119,7 @@
                 },
                 "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
               },
-              {
-                "as": "done",
-                "handler": "record.update-where",
-                "id": "field:id",
-                "where": { "id": "param:id", "status": "PENDING" },
-                "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
-                "values": { "comment": "field:comment", "reviewer": "context:userName" }
-              }
+              { "use": "suggestion-decided", "set": { "status": "'ACCEPTED'" } }
             ]
           }
         }
@@ -208,17 +209,7 @@
             "success": { "en": "The suggestion was rejected.", "fa": "پیشنهاد رد شد." },
             "redirect": "/p/classification-review-queue",
             "redirectBack": true,
-            "steps": [
-              { "use": "read-suggestion" },
-              {
-                "as": "done",
-                "handler": "record.update-where",
-                "id": "field:id",
-                "where": { "id": "param:id", "status": "PENDING" },
-                "set": { "status": "'REJECTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
-                "values": { "comment": "field:comment", "reviewer": "context:userName" }
-              }
-            ]
+            "steps": [{ "use": "read-suggestion" }, { "use": "suggestion-decided", "set": { "status": "'REJECTED'" } }]
           }
         }
       }

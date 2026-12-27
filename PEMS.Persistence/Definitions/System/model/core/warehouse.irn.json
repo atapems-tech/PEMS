@@ -33,7 +33,22 @@
         { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
         { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
         "notes"
-      ]
+      ],
+      "row": {
+        "permission": "IRN.View",
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
+        "fields": [
+          "id",
+          "irnNumber",
+          { "name": "state", "hidden": true },
+          "receivingDate",
+          { "name": "vendor", "hidden": true },
+          { "name": "warehouse", "hidden": true },
+          { "name": "received-by", "hidden": true }
+        ],
+        "lookups": { "vendorName": "vendor.name", "warehouseCode": "warehouse.code", "receivedBy": "received-by.{first-name} {last-name}" },
+        "as": { "irnReceiptId": "id" }
+      }
     },
     "menu": {
       "in": "proc.sub.warehouse",
@@ -161,24 +176,12 @@
           ]
         },
         "rows": {
-          "permission": "IRN.View",
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
+          "use": "row",
           "key": "irn-grid",
           "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
-          "fields": [
-            "id",
-            "irnNumber",
-            { "name": "state", "hidden": true },
-            "receivingDate",
-            { "name": "vendor", "hidden": true },
-            { "name": "warehouse", "hidden": true },
-            { "name": "received-by", "hidden": true }
-          ],
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-receiving-date", "-id"],
-          "lookups": { "vendorName": "vendor.name", "warehouseCode": "warehouse.code", "receivedBy": "received-by.{first-name} {last-name}" },
-          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }],
-          "as": { "irnReceiptId": "id" }
+          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }]
         }
       }
     },
@@ -363,27 +366,10 @@
         },
         "reads": {
           "irn-detail": {
-            "permission": "IRN.View",
-            "fields": [
-              "id",
-              "irnNumber",
-              { "name": "state", "hidden": true },
-              "receivingDate",
-              "notes",
-              { "name": "vendor", "hidden": true },
-              { "name": "warehouse", "hidden": true },
-              { "name": "purchase-order", "hidden": true },
-              { "name": "received-by", "hidden": true }
-            ],
+            "use": "row",
             "where": { "id": "param:id" },
-            "lookups": {
-              "vendorName": "vendor.name",
-              "warehouseCode": "warehouse.code",
-              "poNumber": "purchase-order.po-number",
-              "receivedBy": "received-by.{first-name} {last-name}"
-            },
-            "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
-            "as": { "irnReceiptId": "id" }
+            "lookups": { "poNumber": "purchase-order.po-number" },
+            "more": { "fields": ["notes", { "name": "purchase-order", "hidden": true }] }
           }
         }
       },

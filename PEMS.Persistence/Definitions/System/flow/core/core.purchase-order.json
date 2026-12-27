@@ -9,6 +9,18 @@
     "fa": "پیش‌نویس، ارسال‌شده، تأییدشده، صادرشده. ارسال ردیف‌ها را کنترل و جمع و مسیر را ذخیره می‌کند؛ نقش مسیر تأیید یا برگشت می‌دهد، خریدار سفارشِ بدون مسیر معتبر را پس می‌گیرد؛ سفارش تأییدشده صادر می‌شود."
   },
   "payload": {
+    "shared": {
+      "authority-counts": {
+        "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } } },
+        "rows": {
+          "recordType": "core.po-line",
+          "match": { "order": "id" },
+          "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } },
+          "measure": "list",
+          "of": "line-no"
+        }
+      }
+    },
     "flow": { "slug": "purchase-order", "model": "purchase-order" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
@@ -70,16 +82,7 @@
               "fa": "روی سفارش خرید فقط قطعه‌ی کاتالوگ‌شده مجاز است (تنظیم Procurement__CatalogueOnlyLines)؛ ردیف {counts.rows}."
             },
             "settings": "core.procurement-settings",
-            "counts": {
-              "bad": { "recordType": "core.po-line", "match": { "order": "id" }, "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } } },
-              "rows": {
-                "recordType": "core.po-line",
-                "match": { "order": "id" },
-                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true } },
-                "measure": "list",
-                "of": "line-no"
-              }
-            }
+            "counts": { "use": "authority-counts" }
           },
           {
             "when": "counts.bad > 0",
@@ -87,20 +90,7 @@
               "en": "A line that goes into stock must be a catalogued part; register the part or mark the line as direct use / service: line {counts.rows}.",
               "fa": "ردیفی که وارد انبار می‌شود باید قطعه‌ی کاتالوگ‌شده باشد؛ قطعه را ثبت کنید یا ردیف را «مصرف مستقیم / خدمات» کنید؛ ردیف {counts.rows}."
             },
-            "counts": {
-              "bad": {
-                "recordType": "core.po-line",
-                "match": { "order": "id" },
-                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "is-stock-line": true }
-              },
-              "rows": {
-                "recordType": "core.po-line",
-                "match": { "order": "id" },
-                "where": { "material-item": { "null": true }, "catalogue-request": { "null": true }, "is-stock-line": true },
-                "measure": "list",
-                "of": "line-no"
-              }
-            }
+            "counts": { "use": "authority-counts", "bad": { "where": { "is-stock-line": true } }, "rows": { "where": { "is-stock-line": true } } }
           },
           {
             "when": "counts.noGroup > 0",

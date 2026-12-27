@@ -18,6 +18,11 @@
         },
         "name": "calibrationStatus",
         "expression": "isEmpty(row['next-calibration-due']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))"
+      },
+      "row": {
+        "fields": ["id", "equipmentId", "instrumentType", "loopNumber", "system", "lastCalibrationDate", "nextCalibrationDue"],
+        "lookups": { "equipmentTag": "equipment.tag-number", "manufacturer": "equipment.manufacturer", "model": "equipment.model" },
+        "computed": [{ "use": "calibration-status" }]
       }
     },
     "menu": {
@@ -198,13 +203,11 @@
           ]
         },
         "rows": {
+          "use": "row",
           "key": "instrument-grid",
           "title": { "en": "Instrument list", "fa": "ابزار List" },
-          "fields": ["id", "equipmentId", "instrumentType", "loopNumber", "system", "lastCalibrationDate", "nextCalibrationDue"],
           "where": { "is-active": true },
-          "sort": ["equipment.tag-number"],
-          "lookups": { "equipmentTag": "equipment.tag-number", "manufacturer": "equipment.manufacturer", "model": "equipment.model" },
-          "computed": [{ "use": "calibration-status" }]
+          "sort": ["equipment.tag-number"]
         },
         "reads": {
           "instrument-counts": {
@@ -598,55 +601,10 @@
         },
         "reads": {
           "instrument-head": {
+            "use": "row",
             "title": { "en": "Instrument head", "fa": "ابزار Head" },
-            "fields": [
-              "id",
-              "equipmentId",
-              "instrumentType",
-              "loopNumber",
-              "system",
-              "signalClass",
-              "processVariable",
-              "range-min",
-              "range-max",
-              "unit",
-              "signalType",
-              "accuracy",
-              "currentStatus",
-              "calibrationInterval",
-              "lastCalibrationDate",
-              "nextCalibrationDue",
-              "isActive",
-              "outputSignal",
-              "powerSupply",
-              "communication",
-              "ipRating",
-              "processConnection",
-              "electricalConnection",
-              "hazardousArea",
-              "exProtection",
-              "zone",
-              "gasGroup",
-              "tempClass",
-              "failAction",
-              "alarm-setpoint",
-              "trip-setpoint",
-              "sil",
-              "junctionBox",
-              "marshallingCabinet",
-              "cableNumber",
-              "barrierRelay",
-              "ioCardChannel",
-              "systemCabinet"
-            ],
             "where": { "id": "param:id" },
-            "lookups": {
-              "equipmentTag": "equipment.tag-number",
-              "equipmentName": "equipment.name",
-              "manufacturer": "equipment.manufacturer",
-              "model": "equipment.model",
-              "description": "equipment.description"
-            },
+            "lookups": { "equipmentName": "equipment.name", "description": "equipment.description" },
             "counts": [
               {
                 "name": "latestMaintenanceDate",
@@ -679,18 +637,52 @@
                 "everyRow": true
               }
             ],
-            "computed": [
-              { "use": "calibration-status" },
-              {
-                "name": "range",
-                "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))"
-              },
-              {
-                "name": "setpoints",
-                "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))"
-              },
-              { "name": "latestMaintenance", "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction" }
-            ]
+            "more": {
+              "fields": [
+                "signalClass",
+                "processVariable",
+                "range-min",
+                "range-max",
+                "unit",
+                "signalType",
+                "accuracy",
+                "currentStatus",
+                "calibrationInterval",
+                "isActive",
+                "outputSignal",
+                "powerSupply",
+                "communication",
+                "ipRating",
+                "processConnection",
+                "electricalConnection",
+                "hazardousArea",
+                "exProtection",
+                "zone",
+                "gasGroup",
+                "tempClass",
+                "failAction",
+                "alarm-setpoint",
+                "trip-setpoint",
+                "sil",
+                "junctionBox",
+                "marshallingCabinet",
+                "cableNumber",
+                "barrierRelay",
+                "ioCardChannel",
+                "systemCabinet"
+              ],
+              "computed": [
+                {
+                  "name": "range",
+                  "expression": "(isEmpty(row['range-min']) and isEmpty(row['range-max'])) ? '' : (text(row['range-min']) + ' - ' + text(row['range-max']))"
+                },
+                {
+                  "name": "setpoints",
+                  "expression": "(isEmpty(row['alarm-setpoint']) and isEmpty(row['trip-setpoint'])) ? '' : (text(row['alarm-setpoint']) + ' / ' + text(row['trip-setpoint']))"
+                },
+                { "name": "latestMaintenance", "expression": "isEmpty(row.latestAction) ? row.latestDescription : row.latestAction" }
+              ]
+            }
           }
         }
       }

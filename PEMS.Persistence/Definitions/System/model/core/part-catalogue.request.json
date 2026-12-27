@@ -10,7 +10,28 @@
   },
   "payload": {
     "model": { "module": "part-catalogue", "slug": "request", "titleField": "request-number" },
-    "shared": { "request": { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true } },
+    "shared": {
+      "request": { "name": "id", "kind": "number", "label": { "en": "Request", "fa": "درخواست" }, "required": true, "hidden": true },
+      "parts-like-this": {
+        "name": "CatalogueRequest",
+        "recordType": "part-catalogue.request",
+        "where": { "is-active": true, "status": "Completed", "assigned-part-number": { "null": false } },
+        "allRows": true,
+        "code": "assigned-part-number",
+        "codes": {
+          "ManufacturerPartNumber": "manufacturer-part-number",
+          "OldManufacturerPartNumber": "old-manufacturer-part-number",
+          "SupplierPartNumber": "supplier-part-number"
+        },
+        "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }],
+        "columns": {
+          "partNumber": "assigned-part-number",
+          "description": "free-format-text",
+          "manufacturerPartNumber": "manufacturer-part-number",
+          "supplierPartNumber": "supplier-part-number"
+        }
+      }
+    },
     "menu": {
       "in": "proc.sub.warehouse",
       "order": 80,
@@ -839,27 +860,11 @@
             "holder": { "text": "newManufacturerName", "id": "manufacturerId", "recordType": "part-catalogue.manufacturer", "field": "name" },
             "sources": [
               {
-                "name": "CatalogueRequest",
-                "recordType": "part-catalogue.request",
-                "where": { "is-active": true, "status": "Completed", "assigned-part-number": { "null": false } },
-                "allRows": true,
+                "use": "parts-like-this",
                 "except": true,
-                "code": "assigned-part-number",
-                "codes": {
-                  "ManufacturerPartNumber": "manufacturer-part-number",
-                  "OldManufacturerPartNumber": "old-manufacturer-part-number",
-                  "SupplierPartNumber": "supplier-part-number"
-                },
                 "compare": { "mpn": ["ManufacturerPartNumber", "OldManufacturerPartNumber"], "spn": ["SupplierPartNumber"] },
-                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }],
                 "holder": ["manufacturerName", "new-manufacturer-name"],
-                "columns": {
-                  "partNumber": "assigned-part-number",
-                  "description": "free-format-text",
-                  "manufacturer": ["manufacturerName", "new-manufacturer-name"],
-                  "manufacturerPartNumber": "manufacturer-part-number",
-                  "supplierPartNumber": "supplier-part-number"
-                }
+                "columns": { "manufacturer": ["manufacturerName", "new-manufacturer-name"] }
               },
               {
                 "name": "MaterialItem",
@@ -885,30 +890,17 @@
             "anyOf": ["PartCatalogue.Create", "PartCatalogue.View", "PartCatalogue.Review", "PartCatalogue.Approve", "PartCatalogue.Admin"],
             "sources": [
               {
-                "name": "CatalogueRequest",
-                "recordType": "part-catalogue.request",
-                "where": { "is-active": true, "status": "Completed", "assigned-part-number": { "null": false } },
-                "allRows": true,
-                "code": "assigned-part-number",
-                "codes": {
-                  "PartNumber": "assigned-part-number",
-                  "ManufacturerPartNumber": "manufacturer-part-number",
-                  "SupplierPartNumber": "supplier-part-number",
-                  "OldManufacturerPartNumber": "old-manufacturer-part-number"
-                },
+                "use": "parts-like-this",
+                "codes": { "PartNumber": "assigned-part-number" },
                 "texts": { "Description": "free-format-text" },
-                "lookups": [{ "name": "manufacturerName", "field": "manufacturer", "label": "name" }, { "name": "unitCode", "field": "unit-of-measure", "label": "code" }],
                 "order": "completed-date",
                 "descending": true,
                 "columns": {
-                  "partNumber": "assigned-part-number",
                   "text": { "join": ["assigned-part-number", "free-format-text"], "separator": " — " },
-                  "description": "free-format-text",
                   "manufacturerName": ["manufacturerName", "new-manufacturer-name"],
-                  "manufacturerPartNumber": "manufacturer-part-number",
-                  "supplierPartNumber": "supplier-part-number",
                   "unit": "unitCode"
-                }
+                },
+                "more": { "lookups": [{ "name": "unitCode", "field": "unit-of-measure", "label": "code" }] }
               },
               {
                 "name": "MaterialItem",

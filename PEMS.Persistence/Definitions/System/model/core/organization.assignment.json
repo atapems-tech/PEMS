@@ -48,7 +48,24 @@
           { "name": "message", "expression": "'{code}'", "texts": { "{code}": "{message}" } }
         ]
       },
-      "primaries": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }]
+      "primaries": [{ "name": "primaries", "recordType": "organization.assignment", "where": { "employee": "param:toEmployee", "is-active": true, "is-primary": true } }],
+      "issue-row": {
+        "roles": ["SystemAdmin"],
+        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
+        "sort": ["id"],
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "where": { "is-active": true }
+      },
+      "placed": {
+        "as": "assignment",
+        "handler": "record.create",
+        "parameters": { "use": "assignment" },
+        "values": { "id": "literal:", "primary": "step:kind.primary", "type": "step:kind.type", "positionActive": "step:to.is-active", "personActive": "step:person.is-active" }
+      },
+      "ends-before-start": {
+        "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
+        "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
+      }
     },
     "storage": {
       "adopt": {
@@ -130,10 +147,7 @@
                 "deny": [
                   { "when": "values.postActive == 'false'", "message": { "en": "The position is inactive.", "fa": "سمت غیرفعال است." } },
                   { "when": "values.personActive == 'false'", "message": { "en": "The employee is inactive.", "fa": "کارمند غیرفعال است." } },
-                  {
-                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                    "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
-                  },
+                  { "use": "ends-before-start" },
                   {
                     "when": "values.primary == 'true' and number(values.primaries) > 0",
                     "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
@@ -187,10 +201,7 @@
               "handler": "record.update",
               "parameters": {
                 "deny": [
-                  {
-                    "when": "values.startDate != null and values.endDate != null and values.startDate > values.endDate",
-                    "message": { "en": "Effective-to must not be earlier than effective-from.", "fa": "تاریخ پایان نباید قبل از تاریخ شروع باشد." }
-                  },
+                  { "use": "ends-before-start" },
                   {
                     "when": "values.primary == 'true' and values.wasPrimary != 'true' and number(values.primaries) > 0",
                     "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
@@ -258,20 +269,7 @@
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "field:employeeId" },
             { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "field:employeeId" } },
             { "use": "kind" },
-            {
-              "as": "assignment",
-              "handler": "record.create",
-              "parameters": { "use": "assignment" },
-              "values": {
-                "id": "literal:",
-                "toPosition": "field:positionId",
-                "toEmployee": "field:employeeId",
-                "primary": "step:kind.primary",
-                "type": "step:kind.type",
-                "positionActive": "step:to.is-active",
-                "personActive": "step:person.is-active"
-              }
-            }
+            { "use": "placed", "values": { "toPosition": "field:positionId", "toEmployee": "field:employeeId" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -311,20 +309,7 @@
             { "as": "person", "handler": "record.read", "recordType": "organization.employee", "id": "step:current.employee" },
             { "as": "m", "handler": "record.measure", "measures": { "use": "primaries" }, "values": { "toEmployee": "step:current.employee" } },
             { "use": "kind" },
-            {
-              "as": "assignment",
-              "handler": "record.create",
-              "parameters": { "use": "assignment" },
-              "values": {
-                "id": "literal:",
-                "toPosition": "field:toPositionId",
-                "toEmployee": "step:current.employee",
-                "primary": "step:kind.primary",
-                "type": "step:kind.type",
-                "positionActive": "step:to.is-active",
-                "personActive": "step:person.is-active"
-              }
-            }
+            { "use": "placed", "values": { "toPosition": "field:toPositionId", "toEmployee": "step:current.employee" } }
           ]
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -344,12 +329,9 @@
     },
     "sources": {
       "organization-issue-assignment-expired": {
+        "use": "issue-row",
         "title": { "en": "Organization check: assignment-expired", "fa": "کنترل سازمان: انتصاب پایان‌یافته" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
-        "where": { "is-active": true, "$expr": "row['end-date'] != null and row['end-date'] < now()" },
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "where": { "$expr": "row['end-date'] != null and row['end-date'] < now()" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
@@ -362,12 +344,9 @@
         ]
       },
       "organization-issue-assignment-early": {
+        "use": "issue-row",
         "title": { "en": "Organization check: assignment-early", "fa": "کنترل سازمان: انتصاب زودهنگام" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
-        "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
+        "where": { "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
