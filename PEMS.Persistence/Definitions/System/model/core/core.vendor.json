@@ -493,7 +493,7 @@
       "weights": [1, 0.5, 0.5],
       "label": "name",
       "subLabel": ["country", "risk-level"],
-      "url": "/Vendor/Details/{id}",
+      "url": "/p/vendor-details?id={id}",
       "near": true
     }
   }

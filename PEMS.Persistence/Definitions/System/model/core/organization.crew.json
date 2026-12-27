@@ -183,7 +183,7 @@
         "title": { "en": "Create crew for work order", "fa": "ساخت Crew برای Work Order" },
         "permission": "WorkOrder.Edit",
         "success": { "en": "Crew created.", "fa": "Crew ساخته شد." },
-        "redirect": "/WorkOrder/Details/{workOrderId}",
+        "redirect": "/p/work-order-details?id={workOrderId}",
         "transaction": false,
         "steps": [
           {

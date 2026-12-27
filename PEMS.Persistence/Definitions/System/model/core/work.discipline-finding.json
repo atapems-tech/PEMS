@@ -105,7 +105,7 @@
           "title": { "en": "Respond to discipline review", "fa": "ثبت نظر دیسیپلین" },
           "permission": "WorkOrder.View",
           "success": { "en": "Your opinion was recorded.", "fa": "نظر شما ثبت شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
             { "as": "me", "handler": "person.read", "values": { "employee": "context:employeeId" } },
             {

@@ -268,7 +268,7 @@
         "save": {
           "title": { "en": "Submit contract for review", "fa": "ارسال قرارداد برای بازبینی" },
           "success": { "en": "The contract was sent for multi-discipline review.", "fa": "قرارداد برای بازبینی چندرشته‌ای ارسال شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "review1",
@@ -363,7 +363,7 @@
         "save": {
           "title": { "en": "Record discipline review", "fa": "ثبت بازبینی رشته" },
           "success": { "en": "The review decision was recorded.", "fa": "تصمیم بازبینی ثبت شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "review",
@@ -455,7 +455,7 @@
         "save": {
           "title": { "en": "Approve contract", "fa": "تأیید قرارداد" },
           "success": { "en": "The contract was approved.", "fa": "قرارداد تأیید شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "access",
@@ -495,7 +495,7 @@
         "save": {
           "title": { "en": "Reject contract", "fa": "رد قرارداد" },
           "success": { "en": "The contract was rejected and returned to Draft.", "fa": "قرارداد رد شد و به پیش‌نویس برگشت." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "handler": "workflow.transition",
@@ -519,7 +519,7 @@
         "save": {
           "title": { "en": "Sign contract", "fa": "امضای قرارداد" },
           "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:contractId", "values": { "transition": "literal:sign" } }]
         },
         "fields": [{ "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true }],
@@ -531,7 +531,7 @@
         "save": {
           "title": { "en": "Mark contract effective", "fa": "اثربخش‌کردن قرارداد" },
           "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:contractId", "values": { "transition": "literal:mark-effective" } }]
         },
         "fields": [{ "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true }],
@@ -543,7 +543,7 @@
         "save": {
           "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" },
           "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:contractId", "values": { "transition": "literal:complete" } }]
         },
         "fields": [{ "name": "contractId", "label": { "en": "Contract id", "fa": "شناسه‌ی قرارداد" }, "kind": "number", "required": true }],
@@ -555,7 +555,7 @@
         "save": {
           "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
           "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:contractId", "values": { "transition": "literal:terminate", "reason": "field:reason" } }]
         },
         "columns": 1,
@@ -570,7 +570,7 @@
         "save": {
           "title": { "en": "Approve contract value change", "fa": "تأیید تغییر ارزش قرارداد" },
           "success": { "en": "The value change was approved.", "fa": "تغییر ارزش تأیید شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "rev",
@@ -632,7 +632,7 @@
         "save": {
           "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
           "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "move",
@@ -916,7 +916,7 @@
       "weights": [1, 0.7, 0.5],
       "label": "contract-no",
       "subLabel": ["vendor.Name"],
-      "url": "/Contract/Details/{id}",
+      "url": "/p/contract-details?id={id}",
       "project": "project",
       "pick": true
     }

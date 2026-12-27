@@ -83,7 +83,7 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": {
           "success": { "en": "The material was added.", "fa": "ماده افزوده شد." },
-          "redirect": "/JobPlan/Details/{jobPlanId}",
+          "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
           "map": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },

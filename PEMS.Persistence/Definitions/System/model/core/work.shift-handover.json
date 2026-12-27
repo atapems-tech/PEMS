@@ -185,7 +185,7 @@
         "save": {
           "permission": "ShiftHandover.Acknowledge",
           "success": { "en": "The handover was acknowledged.", "fa": "تحویل شیفت تایید شد." },
-          "redirect": "/ShiftHandover/Details/{id}",
+          "redirect": "/p/shift-handover-details?id={id}",
           "steps": [
             { "as": "before", "handler": "record.read", "permission": "ShiftHandover.Acknowledge" },
             {
@@ -252,7 +252,7 @@
         "save": {
           "permission": "ShiftHandover.Complete",
           "success": { "en": "The handover is complete.", "fa": "تحویل شیفت نهایی شد." },
-          "redirect": "/ShiftHandover/Details/{id}",
+          "redirect": "/p/shift-handover-details?id={id}",
           "steps": [
             { "as": "before", "handler": "record.read", "permission": "ShiftHandover.Complete" },
             {
@@ -319,7 +319,7 @@
         "save": {
           "permission": "ShiftHandover.Prepare",
           "success": { "en": "The handover is prepared.", "fa": "تحویل شیفت آماده شد." },
-          "redirect": "/ShiftHandover/Details/{id}",
+          "redirect": "/p/shift-handover-details?id={id}",
           "steps": [
             { "as": "before", "handler": "record.read", "permission": "ShiftHandover.Prepare" },
             {

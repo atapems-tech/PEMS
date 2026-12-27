@@ -87,7 +87,7 @@
           "title": { "en": "Add required skill", "fa": "افزودن مهارت موردنیاز" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The required skill was added.", "fa": "مهارت موردنیاز اضافه شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {
@@ -148,7 +148,7 @@
           "title": { "en": "Remove required skill", "fa": "حذف مهارت موردنیاز" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The required skill was removed.", "fa": "مهارت موردنیاز حذف شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {

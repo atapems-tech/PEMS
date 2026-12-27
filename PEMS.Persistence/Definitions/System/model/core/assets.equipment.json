@@ -306,7 +306,7 @@
         "table": "data-grid",
         "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
         "columns": [{ "key": "tagNumber", "width": 180, "href": "/p/equipment-passport?id={id}", "header": null }, { "key": "name", "width": 320 }],
-        "buttons": [{ "key": "open", "url": "/Equipment/Details/{id}" }],
+        "buttons": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }],
         "buttonsWidth": 110,
         "args": { "id": "equipment", "idField": "equipmentId" },
         "rows": {
@@ -1866,7 +1866,7 @@
       "weights": [1, 0.8, 0.6, 0.5],
       "label": "tag-number",
       "subLabel": ["name", "discipline.Name"],
-      "url": "/Equipment/Details/{id}",
+      "url": "/p/equipment-passport?id={id}",
       "project": "project",
       "codes": ["tag-number"],
       "pick": true

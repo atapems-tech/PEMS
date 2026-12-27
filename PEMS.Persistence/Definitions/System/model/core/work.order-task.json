@@ -94,7 +94,7 @@
           "title": { "en": "Mark a task complete", "fa": "تکمیل تسک" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The task was marked complete.", "fa": "تسک تکمیل شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {
@@ -140,7 +140,7 @@
           "title": { "en": "Reopen a task", "fa": "بازگشایی تسک" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The task was reopened.", "fa": "تسک بازگشایی شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
             {

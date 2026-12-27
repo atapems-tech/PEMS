@@ -356,6 +356,6 @@
         "activeOnly": false
       }
     },
-    "settings": { "paletteActions": [{ "url": "/Equipment/Create", "icon": "bi-gear", "title": { "en": "New equipment", "fa": "تجهیز جدید" }, "permission": "Equipment.Create" }] }
+    "settings": { "paletteActions": [{ "url": "/f/equipment", "icon": "bi-gear", "title": { "en": "New equipment", "fa": "تجهیز جدید" }, "permission": "Equipment.Create" }] }
   }
 }

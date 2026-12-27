@@ -113,7 +113,7 @@ public sealed partial class InMemoryRecordSteps
     {
         if ((string?)p["rules"] is { } set && Broken(db, model, set, row, stored) is { } broken)
             return ActionOutcome.Refused(RecordRules.MessageOf(broken));
-        foreach (var unique in p["unique"] as JsonArray ?? [])
+        foreach (var unique in (model.Kind.UniqueRules ?? []).Concat((p["unique"] as JsonArray ?? []).OfType<JsonObject>()))
             if (unique!["where"] is JsonObject where && model.Rows(db).Select(model.Row).Any(r => (stored is null || !Same(r["id"], stored["id"]))
                 && unique["fields"]!.AsArray().All(f => Same(r[(string)f!], row[(string)f!])) && Fits(db, r, where, _ => null)))
                 return Refuse(unique["message"], new Dictionary<string, string?>());

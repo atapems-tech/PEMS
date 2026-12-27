@@ -75,7 +75,7 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": {
           "success": { "en": "The task was added.", "fa": "مرحله افزوده شد." },
-          "redirect": "/JobPlan/Details/{jobPlanId}",
+          "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
           "map": {

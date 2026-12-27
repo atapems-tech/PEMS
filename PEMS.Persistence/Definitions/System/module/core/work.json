@@ -333,8 +333,8 @@
     },
     "settings": {
       "paletteActions": [
-        { "url": "/WorkRequest/Create", "icon": "bi-wrench", "title": { "en": "New work request", "fa": "درخواست کار جدید" }, "permission": "WorkRequest.Create" },
-        { "url": "/WorkOrder/Create", "icon": "bi-tools", "title": { "en": "New work order", "fa": "دستور کار جدید" }, "permission": "WorkOrder.Create" }
+        { "url": "/f/work-request-create", "icon": "bi-wrench", "title": { "en": "New work request", "fa": "درخواست کار جدید" }, "permission": "WorkRequest.Create" },
+        { "url": "/f/work-order-create", "icon": "bi-tools", "title": { "en": "New work order", "fa": "دستور کار جدید" }, "permission": "WorkOrder.Create" }
       ]
     }
   }

@@ -98,7 +98,7 @@
         ],
         "width": 90,
         "buttons": [
-          { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/Equipment/Details/{raw.equipmentId}" },
+          { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیز" }, "url": "/p/equipment-passport?id={raw.equipmentId}" },
           {
             "key": "raise",
             "label": { "en": "Raise Work Request", "fa": "ثبت درخواست کار" },

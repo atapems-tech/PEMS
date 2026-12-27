@@ -676,7 +676,7 @@
                 { "field": "subject", "width": 320 },
                 { "key": "date", "width": 110, "type": "date" },
                 { "key": "status", "width": 110 },
-                { "width": 100, "actions": [{ "key": "open", "url": "/Letter/Details/{id}" }] }
+                { "width": 100, "actions": [{ "key": "open", "url": "/p/letter-details?id={id}" }] }
               ],
               "idField": null
             }
@@ -755,7 +755,7 @@
       "weights": [1, 0.7, 0.6],
       "label": "mr-number",
       "subLabel": ["description", "discipline-id.Name", "state"],
-      "url": "/MaterialRequisition/Details/{id}",
+      "url": "/p/mr-details?id={id}",
       "project": "project-id",
       "near": true,
       "pick": true

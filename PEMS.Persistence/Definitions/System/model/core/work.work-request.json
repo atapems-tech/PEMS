@@ -373,7 +373,7 @@
               "when": "values['is-emergency'] == true",
               "title": { "fa": "درخواست کار اضطراری {request-number}", "en": "EMERGENCY Work Request {request-number}" },
               "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/WorkRequest/Details/{id}"
+              "link": "/p/work-request-details?id={id}"
             },
             {
               "kind": "notify",
@@ -381,7 +381,7 @@
               "when": "values['is-hse-related'] == true and values['is-emergency'] != true",
               "title": { "fa": "درخواست کار مرتبط با HSE {request-number}", "en": "HSE-related Work Request {request-number}" },
               "text": { "fa": "{title} - اولویت {priority}؛ مهلت پاسخ {response-due-date}.", "en": "{title} - priority {priority}; response due {response-due-date}." },
-              "link": "/WorkRequest/Details/{id}"
+              "link": "/p/work-request-details?id={id}"
             }
           ]
         },
@@ -444,7 +444,7 @@
         "save": {
           "title": { "en": "Cancel the request", "fa": "لغو درخواست" },
           "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." },
-          "redirect": "/WorkRequest/Details/{id}",
+          "redirect": "/p/work-request-details?id={id}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel", "comment": "field:reason" } }]
         },
         "fields": [
@@ -460,7 +460,7 @@
         "save": {
           "permission": "WorkRequest.Approve",
           "success": { "en": "The work order was created from the request; find it in the work orders.", "fa": "WorkOrder ساخته شد؛ آن را در دستورکارها ببینید." },
-          "redirect": "/WorkRequest/Details/{id}",
+          "redirect": "/p/work-request-details?id={id}",
           "steps": [
             {
               "as": "request",
@@ -632,7 +632,7 @@
         "save": {
           "title": { "en": "Reject the request", "fa": "رد درخواست" },
           "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." },
-          "redirect": "/WorkRequest/Details/{id}",
+          "redirect": "/p/work-request-details?id={id}",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reject", "comment": "field:reason" } }]
         },
         "fields": [
@@ -864,7 +864,7 @@
       "work-request-workflow-action": {
         "title": { "en": "Work request workflow action", "fa": "اقدام گردش‌کار درخواست کار" },
         "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
-        "redirect": "/WorkRequest/Details/{id}",
+        "redirect": "/p/work-request-details?id={id}",
         "handler": "workflow.transition",
         "recordType": "work.work-request",
         "deny": [

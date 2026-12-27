@@ -955,7 +955,7 @@
             {
               "id": "go",
               "blocks": [
-                { "href": "/WorkOrder/Details/{{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
+                { "href": "/p/work-order-details?id={{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
                 {
                   "href": "/f/warehouse-intake-source-all?workOrderId={{params.id}}",
                   "text": { "en": "Source every open line from one warehouse", "fa": "تأمین همه‌ی اقلام باز از یک انبار" }

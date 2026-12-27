@@ -220,12 +220,12 @@
     "settings": {
       "paletteActions": [
         {
-          "url": "/MaterialRequisition/Create",
+          "url": "/f/mr-create",
           "icon": "bi-cart-plus",
           "title": { "en": "New material requisition", "fa": "درخواست کالای جدید (MR)" },
           "permission": "MaterialRequisition.Create"
         },
-        { "url": "/Contract/Create", "icon": "bi-file-earmark-text", "title": { "en": "New contract", "fa": "قرارداد جدید" }, "permission": "Contracts.Create" }
+        { "url": "/f/contract-create", "icon": "bi-file-earmark-text", "title": { "en": "New contract", "fa": "قرارداد جدید" }, "permission": "Contracts.Create" }
       ],
       "numberingTypes": {
         "MaterialRequisition": "MR-{YYYY}-{SEQ}",

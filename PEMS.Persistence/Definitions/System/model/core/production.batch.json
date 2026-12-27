@@ -145,7 +145,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Create",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
         },
@@ -157,7 +157,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "success": { "en": "The batch was released.", "fa": "بچ Release شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
@@ -173,7 +173,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "success": { "en": "The batch was blocked.", "fa": "بچ متوقف شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Hold",
           "steps": [
             {
@@ -200,7 +200,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.ReleaseHold",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:unblock" } }]
         },
@@ -213,7 +213,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "save": {
           "success": { "en": "The batch was rejected.", "fa": "بچ رد شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },

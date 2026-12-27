@@ -133,7 +133,7 @@
             "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
             "permission": "JobPlan.Edit",
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
-            "redirect": "/JobPlan/Details/{jobPlanId}",
+            "redirect": "/p/job-plan-details?id={jobPlanId}",
             "steps": [
               {
                 "as": "plan",

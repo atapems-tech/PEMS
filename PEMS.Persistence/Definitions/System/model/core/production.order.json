@@ -470,7 +470,7 @@
         "save": {
           "title": { "en": "Plan production order", "fa": "برنامه‌ریزی سفارش تولید" },
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Edit",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:plan" } }]
         },
@@ -483,7 +483,7 @@
         "save": {
           "title": { "en": "Release production order", "fa": "آزادسازی سفارش تولید" },
           "success": { "en": "The order was released.", "fa": "سفارش Release شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
@@ -500,7 +500,7 @@
         "save": {
           "title": { "en": "Put production order on hold", "fa": "معلق کردن سفارش تولید" },
           "success": { "en": "The order was put on hold.", "fa": "سفارش معلق شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Hold",
           "steps": [
             {
@@ -528,7 +528,7 @@
         "save": {
           "title": { "en": "Resume production order", "fa": "ازسرگیری سفارش تولید" },
           "success": { "en": "The order was resumed.", "fa": "سفارش ازسرگیری شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.ReleaseHold",
           "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume,resume-running" } }]
         },
@@ -542,7 +542,7 @@
         "save": {
           "title": { "en": "Cancel production order", "fa": "لغو سفارش تولید" },
           "success": { "en": "The order was cancelled.", "fa": "سفارش لغو شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Delete",
           "steps": [
             {
@@ -570,7 +570,7 @@
         "save": {
           "title": { "en": "Complete production order", "fa": "تکمیل سفارش تولید" },
           "success": { "en": "The order was completed.", "fa": "سفارش تکمیل شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
@@ -586,7 +586,7 @@
         "save": {
           "title": { "en": "Close production order", "fa": "بستن سفارش تولید" },
           "success": { "en": "The order was closed.", "fa": "سفارش بسته شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },

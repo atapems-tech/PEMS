@@ -380,7 +380,7 @@
           { "key": "conflict", "header": { "en": "Conflict", "fa": "تداخل" }, "width": 80 }
         ],
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/WorkOrder/Details/{id}" }],
+        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 110,
         "args": { "url": "/d/calendar-my-work?f.date={{params.date|url}}", "idField": "workOrderId" },
         "parts": {
@@ -453,7 +453,7 @@
           { "key": "assignedTeamName", "width": 150, "sortable": false, "filterable": false }
         ],
         "width": 100,
-        "buttons": [{ "key": "open", "url": "/WorkOrder/Details/{id}" }],
+        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 110,
         "args": { "idField": "workOrderId", "viewsKey": null },
         "rows": {
@@ -1314,7 +1314,7 @@
           { "key": "createdDate", "width": 140, "type": "date", "header": { "en": "Created Date", "fa": "تاریخ ایجاد" } }
         ],
         "width": 150,
-        "buttons": [{ "key": "open", "url": "/WorkOrder/Details/{id}" }],
+        "buttons": [{ "key": "open", "url": "/p/work-order-details?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "work-orders-mine", "viewsKey": "work-orders-mine", "newUrl": "/f/work-order-create", "newLabel": { "en": "New work order", "fa": "دستورکار جدید" } },
         "rows": {
@@ -1417,7 +1417,7 @@
         "save": {
           "permission": "WorkOrder.View",
           "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
             {
@@ -1540,7 +1540,7 @@
         "save": {
           "permission": "WorkOrder.View",
           "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
             {
@@ -1751,7 +1751,7 @@
           "title": { "en": "Assign executor", "fa": "تخصیص مجری" },
           "permission": "WorkOrder.View",
           "success": { "en": "Executor assigned.", "fa": "مجری تخصیص داده شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "phase", "handler": "phase.check", "part": "ExecutorAssignment", "action": "Edit", "values": { "recordId": "field:id" } },
             { "as": "order", "handler": "record.read" },
@@ -1869,7 +1869,7 @@
           "title": { "en": "Set responsible maintenance discipline", "fa": "ثبت دیسیپلین مسئول نگهداری" },
           "permission": "WorkOrder.View",
           "success": { "en": "Responsible maintenance discipline saved.", "fa": "دیسیپلین مسئول نگهداری ثبت شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "phase", "handler": "phase.check", "part": "ResponsibleDiscipline", "action": "Edit", "values": { "recordId": "field:id" } },
             {
@@ -1933,7 +1933,7 @@
         "save": {
           "title": { "en": "Create the work order", "fa": "ایجاد دستورکار" },
           "success": { "en": "The work order was created.", "fa": "دستورکار ایجاد شد." },
-          "redirect": "/WorkOrder/Details/{order.id}",
+          "redirect": "/p/work-order-details?id={order.id}",
           "permission": "WorkOrder.Create",
           "steps": [
             {
@@ -2017,7 +2017,7 @@
           "title": { "en": "The multi-discipline review was started.", "fa": "بازبینی چند-دیسیپلینه شروع شد." },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The multi-discipline review was started.", "fa": "بازبینی چند-دیسیپلینه شروع شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
             { "handler": "phase.check", "part": "DisciplineReview", "action": "Add", "values": { "recordId": "field:workOrderId" } },
             {
@@ -2108,7 +2108,7 @@
           "title": { "en": "Set work order schedule", "fa": "ثبت زمان‌بندی Work Order" },
           "permission": "WorkOrder.View",
           "success": { "en": "Schedule saved.", "fa": "زمان‌بندی ثبت شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "phase", "handler": "phase.check", "part": "Schedule", "action": "Edit", "values": { "recordId": "field:id" } },
             {
@@ -2192,7 +2192,7 @@
         "save": {
           "permission": "WorkOrder.View",
           "success": { "en": "The completion was recorded.", "fa": "تکمیل کار ثبت شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             { "as": "order", "handler": "record.read", "missing": { "en": "Work Order not found.", "fa": "Work Order یافت نشد." } },
             {
@@ -2513,7 +2513,7 @@
         "save": {
           "permission": "WorkOrder.View",
           "success": { "en": "The work order was reopened.", "fa": "دستورکار بازگشایی شد." },
-          "redirect": "/WorkOrder/Details/{id}",
+          "redirect": "/p/work-order-details?id={id}",
           "steps": [
             {
               "as": "phase",
@@ -2564,7 +2564,7 @@
           "title": { "en": "Request the materials", "fa": "درخواست متریال" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The materials were requested.", "fa": "درخواست متریال ارسال شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
             {
               "as": "stock",
@@ -2859,7 +2859,7 @@
       "weights": [1, 0.8, 0.6],
       "label": "work-order-number",
       "subLabel": ["equipment.TagNumber", "status", "priority"],
-      "url": "/WorkOrder/Details/{id}",
+      "url": "/p/work-order-details?id={id}",
       "near": true
     },
     "sources": {
