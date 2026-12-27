@@ -73,8 +73,13 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         foreach (var (name, needed) in new[] { ("start", mode is "day" or "span"), ("end", false), ("lane", mode == "lane") })
             if (parameters?[name] is { } node ? !IsSlug(node) : needed)
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
-        if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
-            errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
+        if (parameters?["guards"] is { } guards)
+        {
+            if (RecordRules.Parse(guards) is not { } rules)
+                errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
+            else for (var i = 0; i < rules.Count; i++)   // a condition that names a root a rule does not have would never hold
+                errors.CheckExpression(rules[i].When, RecordRules.Roots, $"/guards/{i}/when");
+        }
         errors.ExpectOnly(parameters, Known, "", "an input of a move");
         return errors;
     }
