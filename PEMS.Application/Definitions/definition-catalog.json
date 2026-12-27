@@ -165,7 +165,7 @@
           "description": { "en": "Rules over a whole record: validation and unique combinations.", "fa": "قاعده‌های کل رکورد: اعتبارسنجی و ترکیب‌های یکتا." },
           "properties": {
             "validation": { "type": "array", "description": { "en": "Expressions that must hold on save, each with its message.", "fa": "عبارت‌هایی که هنگام ذخیره باید برقرار باشند، هرکدام با پیام خود." } },
-            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند." } }
+            "unique": { "type": "array", "description": { "en": "Combinations of fields that no two rows share: fields, message, where (only these rows), ignoreEmpty, whenChanged, and set for a rule only the writes that name it in rules ask.", "fa": "ترکیب فیلدهایی که هیچ دو ردیفی در آن مشترک نیستند: fields، message، where (فقط این ردیف‌ها)، ignoreEmpty، whenChanged و set برای قاعده‌ای که فقط نوشتنی می‌پرسد که آن را در rules نام ببرد." } }
           }
         },
         "numbering": { "description": { "en": "Reserved: the number pattern of a model is the numbering input of its field.", "fa": "رزرو: الگوی شماره مدل همان ورودی numbering روی فیلد است." } },
