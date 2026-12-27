@@ -82,6 +82,23 @@ public sealed class ModelUniqueSqlTests
     }
 
     [Fact]
+    public async Task A_rule_that_counts_when_changed_lets_an_old_duplicate_be_saved_and_refuses_a_new_one()
+    {
+        await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket.Replace("\"ignoreEmpty\": true,", "\"ignoreEmpty\": true, \"whenChanged\": true,",
+            StringComparison.Ordinal)));
+        var first = await h.CreateAsync("ticket", Map, Values("hardware", "A1", "Printer"));
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "A2", "Scanner"))).Ok);
+        Assert.True((await h.CreateAsync("ticket", Map, Values("hardware", "A3", "Plotter"))).Ok);
+        using (var scope = h.Scopes.CreateScope())   // the second row became a duplicate before the rule was there
+            await scope.ServiceProvider.GetRequiredService<PEMSDbContext>().Database.ExecuteSqlRawAsync(
+                $"UPDATE {ModelSql.Table(h.Module, "ticket")} SET {ModelSql.Name("name")} = N'Printer' WHERE {ModelSql.Name("code")} = N'A2';");
+        Dictionary<string, string?> Of(string code, string name) => new(Values("hardware", code, name), StringComparer.Ordinal) { ["id"] = first.Returned!["id"] };
+        Assert.True((await h.UpdateAsync("ticket", Map, Of("A9", "Printer"))).Ok);    // its name is as before
+        Assert.False((await h.UpdateAsync("ticket", Map, Of("A9", "Plotter"))).Ok);   // a changed name may not repeat another
+        Assert.False((await h.CreateAsync("ticket", Map, Values("hardware", "A4", "Printer"))).Ok);
+    }
+
+    [Fact]
     public async Task CreateFrom_checks_unique_per_row()
     {
         await using var h = await ModelSqlHarness.StartAsync(("ticket", Ticket), ("template", Template));
