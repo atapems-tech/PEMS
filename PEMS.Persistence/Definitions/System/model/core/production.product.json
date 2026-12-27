@@ -37,10 +37,7 @@
     "list": {
       "production-products": {
         "title": { "en": "Production Products (Operations)", "fa": "محصولات تولیدی (بهره‌برداری)" },
-        "description": {
-          "en": "Operations-owned product catalog distinct from warehouse inventory items (page definition)",
-          "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار (تعریف صفحه)"
-        },
+        "description": { "en": "Operations-owned product catalog distinct from warehouse inventory items", "fa": "کاتالوگ محصولات تولیدی بهره‌برداری مجزا از اقلام انبار" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [

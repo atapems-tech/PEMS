@@ -21,7 +21,6 @@
     "list": {
       "warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
-        "description": { "en": "Warehouses list (page definition)", "fa": "فهرست انبارها (تعریف صفحه)" },
         "columns": { "use": "columns" },
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
@@ -48,7 +47,6 @@
     "form": {
       "warehouses": {
         "name": { "en": "Create warehouse", "fa": "ایجاد انبار" },
-        "description": { "en": "Create warehouse / Edit warehouse (one form, create and edit modes)", "fa": "ایجاد انبار / ویرایش انبار (یک فرم، حالت ایجاد و ویرایش)" },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",

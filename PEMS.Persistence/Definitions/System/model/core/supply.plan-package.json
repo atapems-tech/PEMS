@@ -96,10 +96,6 @@
     },
     "form": {
       "supply-plan-package": {
-        "description": {
-          "en": "New plan package / Edit plan package (one form, create and edit modes)",
-          "fa": "بسته‌ی برنامه‌ی تأمین جدید / ویرایش بسته‌ی برنامه‌ی تأمین (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "بسته‌ی برنامه‌ی تأمین جدید", "en": "New plan package" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش بسته‌ی برنامه‌ی تأمین", "en": "Edit plan package" }, "warnOnLeave": true },

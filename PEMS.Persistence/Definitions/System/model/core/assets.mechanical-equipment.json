@@ -223,10 +223,6 @@
     },
     "form": {
       "mechanical-equipment": {
-        "description": {
-          "en": "New mechanical equipment / Edit mechanical equipment (one form, create and edit modes)",
-          "fa": "تجهیز مکانیکی جدید / ویرایش تجهیز مکانیکی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",

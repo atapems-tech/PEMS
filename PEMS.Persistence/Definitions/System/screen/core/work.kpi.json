@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "KPI dashboard", "fa": "داشبورد KPI" },
-  "description": { "en": "Cost, maintenance and reliability indicators (page definition)", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان (تعریف صفحه)" },
+  "description": { "en": "Cost, maintenance and reliability indicators", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان" },
   "payload": {
     "screen": { "module": "work", "slug": "kpi" },
     "shared": {

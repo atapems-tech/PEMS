@@ -274,7 +274,7 @@
     "list": {
       "work-requests": {
         "title": { "en": "Work Requests", "fa": "درخواست‌های کار" },
-        "description": { "en": "Work requests with a status filter (page definition)", "fa": "درخواست‌های کار با فیلتر وضعیت (تعریف صفحه)" },
+        "description": { "en": "Work requests with a status filter", "fa": "درخواست‌های کار با فیلتر وضعیت" },
         "layout": "detail-page",
         "permission": "WorkRequest.View",
         "columns": [
@@ -678,7 +678,7 @@
     },
     "detail": {
       "work-request-details": {
-        "description": { "en": "One work request with its workflow, actions and history (page definition)", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه (تعریف صفحه)" },
+        "description": { "en": "One work request with its workflow, actions and history", "fa": "یک درخواست کار با گردش‌کار، اقدام‌ها و تاریخچه" },
         "parts": {
           "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/work-requests" } }],
           "content": [

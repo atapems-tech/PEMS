@@ -125,7 +125,7 @@
     "list": {
       "material-requisitions": {
         "title": { "en": "Material requisitions", "fa": "درخواست‌های خرید کالا (MR)" },
-        "description": { "en": "Material requisitions and their quotations (page definition)", "fa": "درخواست‌های مواد و استعلام‌های آن‌ها (تعریف صفحه)" },
+        "description": { "en": "Material requisitions and their quotations", "fa": "درخواست‌های مواد و استعلام‌های آن‌ها" },
         "permission": "MaterialRequisition.View",
         "columns": [
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 150 },
@@ -550,8 +550,8 @@
       "mr-details": {
         "title": { "en": "MR details", "fa": "جزئیات MR" },
         "description": {
-          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order (page definition)",
-          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید (تعریف صفحه)"
+          "en": "One MR with items and quotations; change its status, add a quotation, create a purchase order",
+          "fa": "یک MR با اقلام و استعلام‌ها؛ تغییر وضعیت، افزودن استعلام، ساخت سفارش خرید"
         },
         "permission": "MaterialRequisition.View",
         "parts": {

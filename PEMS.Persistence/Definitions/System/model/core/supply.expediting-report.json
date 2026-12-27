@@ -117,10 +117,6 @@
     },
     "form": {
       "supply-expediting-report": {
-        "description": {
-          "en": "New expediting report / Edit expediting report (one form, create and edit modes)",
-          "fa": "گزارش پیگیری سفارش جدید / ویرایش گزارش پیگیری سفارش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "گزارش پیگیری سفارش جدید", "en": "New expediting report" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش گزارش پیگیری سفارش", "en": "Edit expediting report" }, "warnOnLeave": true },

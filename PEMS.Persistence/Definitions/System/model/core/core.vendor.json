@@ -148,7 +148,7 @@
     "list": {
       "vendors": {
         "title": { "en": "Vendors", "fa": "فروشندگان" },
-        "description": { "en": "Vendors with risk, contracts and VDR load (page definition)", "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)" },
+        "description": { "en": "Vendors with risk, contracts and VDR load", "fa": "فروشندگان با ریسک، قراردادها و بار VDR" },
         "permission": "Vendors.View",
         "columns": [
           { "key": "name", "width": 240 },
@@ -193,7 +193,6 @@
     },
     "form": {
       "vendor": {
-        "description": { "en": "New vendor / Vendor (one form, create and edit modes)", "fa": "فروشنده‌ی جدید / فروشنده (یک فرم، حالت ایجاد و ویرایش)" },
         "create": {
           "openIn": "dialog",
           "title": { "en": "New vendor", "fa": "فروشنده‌ی جدید" },
@@ -348,7 +347,7 @@
     },
     "detail": {
       "vendor-details": {
-        "description": { "en": "One vendor with risk and qualification history (page definition)", "fa": "یک فروشنده با ریسک و تاریخچه‌ی صلاحیت (تعریف صفحه)" },
+        "description": { "en": "One vendor with risk and qualification history", "fa": "یک فروشنده با ریسک و تاریخچه‌ی صلاحیت" },
         "version": 2,
         "permission": "Vendors.View",
         "parts": {

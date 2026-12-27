@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Organization and people", "fa": "سازمان و کارکنان" },
-  "description": {
-    "en": "The definitions of organization and people, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های سازمان و کارکنان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "organization", "enabled": true },
     "shared": {

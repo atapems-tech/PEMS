@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Maintenance", "fa": "نگهداری و تعمیرات" },
-  "description": {
-    "en": "The definitions of maintenance, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های نگهداری و تعمیرات، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "maintenance" },
     "shared": {

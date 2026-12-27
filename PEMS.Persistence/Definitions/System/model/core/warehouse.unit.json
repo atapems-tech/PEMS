@@ -25,7 +25,6 @@
     "list": {
       "uoms": {
         "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },
-        "description": { "en": "Units of measure list (page definition)", "fa": "فهرست واحدهای اندازه‌گیری (تعریف صفحه)" },
         "columns": [{ "key": "code" }, { "key": "name", "width": 240 }, { "key": "description", "width": 300 }, "conversionFactor", { "key": "isActive", "width": 100 }],
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,
@@ -58,10 +57,6 @@
     "form": {
       "uoms": {
         "name": { "en": "Create unit of measure", "fa": "ایجاد واحد اندازه‌گیری" },
-        "description": {
-          "en": "Create unit of measure / Edit unit of measure (one form, create and edit modes)",
-          "fa": "ایجاد واحد اندازه‌گیری / ویرایش واحد اندازه‌گیری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",

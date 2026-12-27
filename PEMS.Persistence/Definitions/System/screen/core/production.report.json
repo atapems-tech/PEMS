@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Operations report", "fa": "گزارش عملیات" },
-  "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
+  "description": { "en": "Production output, quality and losses for a period", "fa": "تولید، کیفیت و ضایعات یک دوره" },
   "payload": {
     "screen": { "module": "production", "slug": "report" },
     "shared": {

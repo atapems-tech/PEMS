@@ -109,7 +109,7 @@
     "list": {
       "irn-receipts": {
         "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای ورودی (IRN)" },
-        "description": { "en": "Material receipts with the QC and disposition gate (page definition)", "fa": "رسید مواد با گیت QC و Disposition (تعریف صفحه)" },
+        "description": { "en": "Material receipts with the QC and disposition gate", "fa": "رسید مواد با گیت QC و Disposition" },
         "layout": "detail-page",
         "permission": "IRN.View",
         "columns": [
@@ -327,8 +327,8 @@
       "irn-details": {
         "title": { "en": "Incoming receipt", "fa": "رسید ورودی" },
         "description": {
-          "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines (page definition)",
-          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
+          "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines",
+          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش"
         },
         "permission": "IRN.View",
         "parts": {
@@ -389,10 +389,7 @@
       },
       "irn-osd": {
         "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
-        "description": {
-          "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)",
-          "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)"
-        },
+        "description": { "en": "Over, short and damaged lines of one receipt, for the vendor", "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده" },
         "permission": "IRN.View",
         "parts": {
           "content": [

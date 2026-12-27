@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 2,
   "title": { "en": "Production Dashboard", "fa": "داشبورد تولید" },
-  "description": {
-    "en": "Active orders and runs, today's output and loss, the latest batches (page definition)",
-    "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها (تعریف صفحه)"
-  },
+  "description": { "en": "Active orders and runs, today's output and loss, the latest batches", "fa": "سفارش‌ها و اجراهای فعال، خروجی و افت امروز، آخرین بچ‌ها" },
   "payload": {
     "screen": { "module": "production", "slug": "dashboard" },
     "menu": { "in": "sec.operations", "order": 10, "key": "ops.dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" }, "icon": "bi-speedometer2" },

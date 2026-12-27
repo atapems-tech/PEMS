@@ -165,7 +165,7 @@
     "views": {
       "crews": {
         "title": { "en": "Crews", "fa": "گروه‌های کاری" },
-        "description": { "en": "Crews and their active members (page definition)", "fa": "گروه‌های کاری و اعضای فعال (تعریف صفحه)" },
+        "description": { "en": "Crews and their active members", "fa": "گروه‌های کاری و اعضای فعال" },
         "permission": "Crew.View",
         "layout": "detail-page",
         "parts": {

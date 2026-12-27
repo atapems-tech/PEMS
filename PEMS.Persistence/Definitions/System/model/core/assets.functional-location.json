@@ -90,10 +90,6 @@
     },
     "form": {
       "functional-location": {
-        "description": {
-          "en": "New functional location / Edit functional location (one form, create and edit modes)",
-          "fa": "محل عملکردی جدید / ویرایش محل عملکردی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

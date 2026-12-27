@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Organization Import", "fa": "ایمپورت ساختار سازمانی" },
-  "description": { "en": "Organization import start page (page definition)", "fa": "صفحه‌ی شروع ایمپورت ساختار سازمانی (تعریف صفحه)" },
+  "description": { "en": "Organization import start page", "fa": "صفحه‌ی شروع ایمپورت ساختار سازمانی" },
   "payload": {
     "screen": { "module": "organization", "slug": "import" },
     "pages": {

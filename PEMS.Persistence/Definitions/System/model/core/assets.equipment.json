@@ -160,7 +160,7 @@
     "list": {
       "cmms-readiness-equipment": {
         "title": { "en": "Equipment readiness", "fa": "آمادگی تجهیزات" },
-        "description": { "en": "Readiness of each equipment (page definition)", "fa": "آمادگی هر تجهیز (تعریف صفحه)" },
+        "description": { "en": "Readiness of each equipment", "fa": "آمادگی هر تجهیز" },
         "permission": "MaintenanceMasterData.View",
         "columns": [
           "tagNumber",
@@ -380,7 +380,6 @@
     "form": {
       "equipment": {
         "warnOnLeave": true,
-        "description": { "en": "New equipment / Edit equipment (one form, create and edit modes)", "fa": "تجهیز جدید / ویرایش تجهیز (یک فرم، حالت ایجاد و ویرایش)" },
         "create": {
           "openIn": "dialog",
           "title": { "en": "New equipment", "fa": "تجهیز جدید" },

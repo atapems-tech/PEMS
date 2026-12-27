@@ -211,7 +211,7 @@
     "list": {
       "purchase-orders": {
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-        "description": { "en": "Purchase orders with status and value (page definition)", "fa": "سفارش‌های خرید با وضعیت و مبلغ (تعریف صفحه)" },
+        "description": { "en": "Purchase orders with status and value", "fa": "سفارش‌های خرید با وضعیت و مبلغ" },
         "permission": "PurchaseOrder.View",
         "columns": [
           { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش" }, "width": 140 },
@@ -769,10 +769,7 @@
     },
     "detail": {
       "purchase-order-details": {
-        "description": {
-          "en": "The order: lines, approval route, receiving and inspection release (page definition)",
-          "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
-        },
+        "description": { "en": "The order: lines, approval route, receiving and inspection release", "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی" },
         "permission": "PurchaseOrder.View",
         "parts": {
           "content": [

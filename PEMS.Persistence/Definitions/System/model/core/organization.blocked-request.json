@@ -26,43 +26,6 @@
       { "slug": "reason", "title": { "en": "Reason", "fa": "علت" } },
       { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],
-    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
-    "list": {
-      "organization-blocked": {
-        "title": { "en": "Requests blocked by the organization", "fa": "درخواست‌های متوقف‌شده" },
-        "description": { "en": "Requests blocked by the organization (page definition)", "fa": "درخواست‌های متوقف‌شده (تعریف صفحه)" },
-        "columns": [
-          { "key": "module" },
-          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
-          { "key": "requesterName", "width": 220 },
-          { "key": "reason", "width": 360, "header": null },
-          { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150 }
-        ],
-        "args": { "idField": "requestId", "viewsKey": null },
-        "rows": {
-          "key": "organization-blocked-rows",
-          "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
-          "roles": ["SystemAdmin"],
-          "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
-          "where": { "is-active": true, "status": "OrgResolution" },
-          "sort": ["submitted-date"],
-          "lookups": { "requesterName": "requester.{first-name} {last-name}" },
-          "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
-          "as": { "requestId": "id" }
-        }
-      },
-      "organization-blocked-rows": {
-        "title": { "en": "Requests waiting for organization resolution", "fa": "درخواست‌های منتظر تعیین ساختار سازمانی" },
-        "table": "def:related-table",
-        "columns": [
-          { "key": "module" },
-          { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
-          { "key": "requesterName", "header": { "en": "Requester", "fa": "درخواست‌دهنده" }, "width": 220 },
-          { "key": "reason", "width": 360, "header": null },
-          { "key": "submittedDate", "header": { "en": "Submitted", "fa": "ارسال" }, "width": 150, "type": "datetime" }
-        ],
-        "args": { "id": "blocked", "idField": "requestId" }
-      }
-    }
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } }
   }
 }

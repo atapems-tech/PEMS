@@ -104,7 +104,7 @@
     "list": {
       "material-items": {
         "title": { "en": "Material Master", "fa": "اقلام مواد" },
-        "description": { "en": "The material catalogue: search, filter, create and edit (page definition)", "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش (تعریف صفحه)" },
+        "description": { "en": "The material catalogue: search, filter, create and edit", "fa": "فهرست مواد: جستجو، فیلتر، ایجاد و ویرایش" },
         "layout": "detail-page",
         "permission": "MaterialItem.View",
         "columns": [
@@ -253,7 +253,6 @@
     },
     "form": {
       "material-item": {
-        "description": { "en": "New material / Material (one form, create and edit modes)", "fa": "ماده‌ی جدید / ماده (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "title": { "en": "New material", "fa": "ماده‌ی جدید" },
@@ -387,10 +386,7 @@
     "detail": {
       "material-item-details": {
         "title": { "en": "Material", "fa": "ماده" },
-        "description": {
-          "en": "One material with its stock lines, recent transactions and import sources (page definition)",
-          "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود (تعریف صفحه)"
-        },
+        "description": { "en": "One material with its stock lines, recent transactions and import sources", "fa": "یک ماده با موجودی، تراکنش‌های اخیر و منابع ورود" },
         "permission": "MaterialItem.View",
         "parts": {
           "content": [
@@ -502,10 +498,7 @@
     "views": {
       "mrs-import": {
         "title": { "en": "MRS Import", "fa": "ورود MRS" },
-        "description": {
-          "en": "Upload an Excel MRS, review the staged rows, then commit or reject them (page definition)",
-          "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد (تعریف صفحه)"
-        },
+        "description": { "en": "Upload an Excel MRS, review the staged rows, then commit or reject them", "fa": "بارگذاری فایل Excel برای MRS، بررسی ردیف‌ها و سپس تأیید یا رد" },
         "permission": "MrsImport.View",
         "layout": "detail-page",
         "parts": {

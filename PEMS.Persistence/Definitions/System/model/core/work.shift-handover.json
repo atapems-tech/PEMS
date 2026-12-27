@@ -85,7 +85,7 @@
     "list": {
       "shift-handovers": {
         "title": { "en": "Shift Handovers", "fa": "تحویل شیفت" },
-        "description": { "en": "Shift handovers with their status (page definition)", "fa": "تحویل‌های شیفت با وضعیت (تعریف صفحه)" },
+        "description": { "en": "Shift handovers with their status", "fa": "تحویل‌های شیفت با وضعیت" },
         "layout": "detail-page",
         "permission": "ShiftHandover.View",
         "columns": [
@@ -416,8 +416,8 @@
     "detail": {
       "shift-handover-details": {
         "description": {
-          "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands (page definition)",
-          "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی (تعریف صفحه)"
+          "en": "One handover with its carried items, history and the prepare, acknowledge and complete commands",
+          "fa": "یک تحویل با اقلام، تاریخچه و دستورهای آماده‌سازی، تأیید و نهایی‌سازی"
         },
         "permission": "ShiftHandover.View",
         "parts": {

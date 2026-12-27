@@ -490,7 +490,7 @@
     "list": {
       "calendar-my-work": {
         "title": { "en": "My Work", "fa": "کار من" },
-        "description": { "en": "The planned work of the current user on a day (page definition)", "fa": "کار برنامه‌ریزی‌شده‌ی کاربر جاری در یک روز (تعریف صفحه)" },
+        "description": { "en": "The planned work of the current user on a day", "fa": "کار برنامه‌ریزی‌شده‌ی کاربر جاری در یک روز" },
         "layout": "detail-page",
         "permission": "WorkOrder.View",
         "columns": [
@@ -543,7 +543,7 @@
       },
       "maintenance-backlog": {
         "title": { "en": "Maintenance backlog", "fa": "بک‌لاگ تعمیرات" },
-        "description": { "en": "Open work orders with their age and due date (page definition)", "fa": "دستورکارهای باز با عمر و سررسید (تعریف صفحه)" },
+        "description": { "en": "Open work orders with their age and due date", "fa": "دستورکارهای باز با عمر و سررسید" },
         "permission": "WorkOrder.View",
         "columns": [
           { "key": "workOrderNumber", "header": { "en": "WO number", "fa": "شماره دستورکار" }, "width": 140 },

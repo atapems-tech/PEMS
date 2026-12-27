@@ -116,7 +116,7 @@
     "list": {
       "maintenance-plan-assignments": {
         "title": { "en": "New maintenance plan", "fa": "برنامه‌ی نگهداری جدید" },
-        "description": { "en": "Pick the tag and strategy for the new plan (page definition)", "fa": "انتخاب تگ و استراتژی برای برنامه‌ی جدید (تعریف صفحه)" },
+        "description": { "en": "Pick the tag and strategy for the new plan", "fa": "انتخاب تگ و استراتژی برای برنامه‌ی جدید" },
         "columns": [
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" } },
           { "key": "strategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" } },

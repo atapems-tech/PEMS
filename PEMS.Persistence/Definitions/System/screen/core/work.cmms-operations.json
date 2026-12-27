@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "CMMS operations dashboard", "fa": "داشبورد عملیات CMMS" },
-  "description": { "en": "Work requests, work orders, PM compliance and maintenance types (page definition)", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات (تعریف صفحه)" },
+  "description": { "en": "Work requests, work orders, PM compliance and maintenance types", "fa": "درخواست‌ها، دستورکارها، تطابق PM و نوع تعمیرات" },
   "payload": {
     "screen": { "module": "work", "slug": "cmms-operations" },
     "menu": { "in": "sec.cmms", "order": 150, "key": "cmms.operations", "title": { "en": "CMMS Operations", "fa": "عملیات CMMS" }, "icon": "bi-speedometer2" },

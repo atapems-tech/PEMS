@@ -33,7 +33,6 @@
     "list": {
       "storage-locations": {
         "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
-        "description": { "en": "Storage locations list (page definition)", "fa": "فهرست محل‌های نگهداری (تعریف صفحه)" },
         "columns": [{ "key": "code", "width": 140 }, { "key": "name", "width": 240 }, "warehouse", "parent", { "key": "isActive", "width": 100 }],
         "width": 180,
         "buttons": ["edit", "toggle"],
@@ -62,10 +61,6 @@
     "form": {
       "storage-locations": {
         "name": { "en": "Create storage location", "fa": "ایجاد محل نگهداری" },
-        "description": {
-          "en": "Create storage location / Edit storage location (one form, create and edit modes)",
-          "fa": "ایجاد محل نگهداری / ویرایش محل نگهداری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",

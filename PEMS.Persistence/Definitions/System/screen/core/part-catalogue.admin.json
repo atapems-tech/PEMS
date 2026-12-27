@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Part Catalogue Administration", "fa": "مدیریت کاتالوگ قطعه" },
   "description": {
-    "en": "Reference imports, sections, workflow steps, responsibilities and settings of the part catalogue (page definition)",
-    "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه (تعریف صفحه)"
+    "en": "Reference imports, sections, workflow steps, responsibilities and settings of the part catalogue",
+    "fa": "ورود مرجع‌ها، بخش‌ها، گام‌های مسیر، مسئولیت‌ها و تنظیمات کاتالوگ قطعه"
   },
   "payload": {
     "screen": { "module": "part-catalogue", "slug": "admin" },

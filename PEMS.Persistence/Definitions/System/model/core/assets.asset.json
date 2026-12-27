@@ -151,7 +151,6 @@
     },
     "form": {
       "asset": {
-        "description": { "en": "New asset / Edit asset (one form, create and edit modes)", "fa": "دارایی جدید / ویرایش دارایی (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

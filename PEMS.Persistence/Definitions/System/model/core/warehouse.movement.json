@@ -106,7 +106,7 @@
     "list": {
       "inventory-ledger": {
         "title": { "en": "Inventory Transaction Ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
-        "description": { "en": "Every stock movement, newest first, read only (page definition)", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی (تعریف صفحه)" },
+        "description": { "en": "Every stock movement, newest first, read only", "fa": "همه حرکت‌های موجودی از جدید به قدیم، فقط خواندنی" },
         "layout": "detail-page",
         "permission": "MaterialItem.View",
         "columns": [

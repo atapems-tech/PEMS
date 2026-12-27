@@ -120,7 +120,7 @@
     "list": {
       "inspections": {
         "title": { "en": "Inspections", "fa": "بازرسی‌ها" },
-        "description": { "en": "Inspection records of the whole fleet (page definition)", "fa": "سوابق بازرسی همه‌ی تجهیزات (تعریف صفحه)" },
+        "description": { "en": "Inspection records of the whole fleet", "fa": "سوابق بازرسی همه‌ی تجهیزات" },
         "layout": "detail-page",
         "permission": "Inspection.View",
         "columns": [

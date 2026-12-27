@@ -32,7 +32,7 @@
     "list": {
       "production-work-centers": {
         "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید (Work Centers)" },
-        "description": { "en": "Manage production lines, process units, and workstations (page definition)", "fa": "مدیریت خطوط تولید، واحدهای فرآیندی و ایستگاه‌های کاری (تعریف صفحه)" },
+        "description": { "en": "Manage production lines, process units, and workstations", "fa": "مدیریت خطوط تولید، واحدهای فرآیندی و ایستگاه‌های کاری" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [

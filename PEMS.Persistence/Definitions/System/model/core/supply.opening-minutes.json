@@ -45,10 +45,6 @@
     },
     "form": {
       "supply-opening-minutes": {
-        "description": {
-          "en": "New opening minutes / Edit opening minutes (one form, create and edit modes)",
-          "fa": "صورتجلسه‌ی بازگشایی جدید / ویرایش صورتجلسه‌ی بازگشایی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "صورتجلسه‌ی بازگشایی جدید", "en": "New opening minutes" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش صورتجلسه‌ی بازگشایی", "en": "Edit opening minutes" }, "warnOnLeave": true },

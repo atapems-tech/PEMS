@@ -4,10 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Inventory Master Data", "fa": "اطلاعات پایه موجودی" },
-  "description": {
-    "en": "Units of measure, material categories, warehouses and storage locations (page definition)",
-    "fa": "واحدها، دسته‌بندی مواد، انبارها و محل‌های نگهداری (تعریف صفحه)"
-  },
+  "description": { "en": "Units of measure, material categories, warehouses and storage locations", "fa": "واحدها، دسته‌بندی مواد، انبارها و محل‌های نگهداری" },
   "payload": {
     "screen": { "module": "warehouse", "slug": "master-data" },
     "menu": { "in": "proc.sub.warehouse", "order": 70, "key": "proc.wh.masterdata", "title": { "en": "Master Data", "fa": "داده‌های پایه" }, "icon": "bi-collection" },

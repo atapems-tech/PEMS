@@ -156,7 +156,7 @@
     "list": {
       "tenders": {
         "title": { "en": "Tenders", "fa": "مناقصه‌ها" },
-        "description": { "en": "Tenders, all or of one package (page definition)", "fa": "مناقصه‌ها، همه یا یک پکیج (تعریف صفحه)" },
+        "description": { "en": "Tenders, all or of one package", "fa": "مناقصه‌ها، همه یا یک پکیج" },
         "permission": "Tender.View",
         "columns": [
           { "key": "tenderNumber", "header": { "en": "Tender no", "fa": "شماره مناقصه" } },
@@ -628,10 +628,7 @@
     },
     "detail": {
       "tender-details": {
-        "description": {
-          "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
-          "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
-        },
+        "description": { "en": "One tender with its vendors, bids, clarifications and next steps", "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی" },
         "version": 2,
         "parts": {
           "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/tenders" } }],

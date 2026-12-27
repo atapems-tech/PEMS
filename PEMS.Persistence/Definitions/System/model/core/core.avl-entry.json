@@ -176,7 +176,6 @@
     },
     "form": {
       "avl-entry": {
-        "description": { "en": "New AVL entry / Edit AVL entry (one form, create and edit modes)", "fa": "ثبت ردیف AVL / ویرایش ردیف AVL (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

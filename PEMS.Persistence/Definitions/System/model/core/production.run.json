@@ -345,8 +345,8 @@
     "detail": {
       "production-run-details": {
         "description": {
-          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
-          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
+          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands",
+          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا"
         },
         "permission": "Production.View",
         "parts": {
@@ -472,8 +472,8 @@
       "production-oee": {
         "title": { "en": "Production OEE Analytics", "fa": "داشبورد OEE تولید" },
         "description": {
-          "en": "ISO 22400 Overall Equipment Effectiveness (Availability x Performance x Quality) by work center (page definition)",
-          "fa": "اثربخشی کلی تجهیزات (OEE) بر اساس ISO 22400 به تفکیک مرکز کار (تعریف صفحه)"
+          "en": "ISO 22400 Overall Equipment Effectiveness (Availability x Performance x Quality) by work center",
+          "fa": "اثربخشی کلی تجهیزات (OEE) بر اساس ISO 22400 به تفکیک مرکز کار"
         },
         "permission": "Production.View",
         "layout": "detail-page",

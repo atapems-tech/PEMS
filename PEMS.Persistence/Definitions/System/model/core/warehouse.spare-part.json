@@ -76,7 +76,7 @@
     "list": {
       "spare-parts-low-stock": {
         "title": { "en": "Spare parts at or below the reorder point", "fa": "قطعات در نقطه‌ی سفارش یا کمتر" },
-        "description": { "en": "Spare parts list (page definition)", "fa": "فهرست قطعات یدکی (تعریف صفحه)" },
+        "description": { "en": "Spare parts list", "fa": "فهرست قطعات یدکی" },
         "columns": { "use": "columns" },
         "width": 160,
         "buttons": [
@@ -110,7 +110,6 @@
       },
       "spare-parts": {
         "title": { "en": "Spare parts", "fa": "قطعات یدکی" },
-        "description": { "en": "Spare parts list (page definition)", "fa": "فهرست قطعات یدکی (تعریف صفحه)" },
         "columns": { "use": "columns" },
         "width": 160,
         "buttons": [
@@ -143,7 +142,6 @@
     "form": {
       "spare-parts": {
         "name": { "en": "Create spare part", "fa": "ایجاد قطعه‌ی یدکی" },
-        "description": { "en": "Create spare part / Edit spare part (one form, create and edit modes)", "fa": "ایجاد قطعه‌ی یدکی / ویرایش قطعه‌ی یدکی (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

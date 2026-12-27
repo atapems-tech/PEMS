@@ -155,7 +155,7 @@
     "list": {
       "maintenance-plans": {
         "title": { "en": "Maintenance Plans", "fa": "برنامه‌های نگهداری" },
-        "description": { "en": "Maintenance plans with their triggers and due dates (page definition)", "fa": "برنامه‌های نگهداری با محرک و سررسید (تعریف صفحه)" },
+        "description": { "en": "Maintenance plans with their triggers and due dates", "fa": "برنامه‌های نگهداری با محرک و سررسید" },
         "layout": "detail-page",
         "permission": "MaintenancePlan.View",
         "columns": [

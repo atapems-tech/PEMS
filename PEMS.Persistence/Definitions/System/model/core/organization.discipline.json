@@ -77,7 +77,6 @@
     "list": {
       "disciplines": {
         "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
-        "description": { "en": "Disciplines list (page definition)", "fa": "فهرست دیسیپلین‌ها (تعریف صفحه)" },
         "columns": [
           { "key": "code", "width": 120 },
           { "key": "name", "width": 240 },
@@ -160,7 +159,6 @@
     "form": {
       "disciplines": {
         "name": { "en": "Create discipline", "fa": "ایجاد دیسیپلین" },
-        "description": { "en": "Create discipline / Edit discipline (one form, create and edit modes)", "fa": "ایجاد دیسیپلین / ویرایش دیسیپلین (یک فرم، حالت ایجاد و ویرایش)" },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New discipline", "fa": "دیسیپلین جدید" },
@@ -208,7 +206,6 @@
     "detail": {
       "disciplines-details": {
         "title": { "en": "Disciplines details", "fa": "جزئیات دیسیپلین‌ها" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
         "route": null,
         "args": {

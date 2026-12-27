@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Part Catalogue Reports", "fa": "گزارش‌های کاتالوگ قطعه" },
   "description": {
-    "en": "Pipeline, people, activity and equipment of the part catalogue requests, with the workbook (page definition)",
-    "fa": "خط لوله، افراد، فعالیت و تجهیزات درخواست‌های کاتالوگ قطعه، با فایل اکسل (تعریف صفحه)"
+    "en": "Pipeline, people, activity and equipment of the part catalogue requests, with the workbook",
+    "fa": "خط لوله، افراد، فعالیت و تجهیزات درخواست‌های کاتالوگ قطعه، با فایل اکسل"
   },
   "payload": {
     "screen": { "module": "part-catalogue", "slug": "report" },

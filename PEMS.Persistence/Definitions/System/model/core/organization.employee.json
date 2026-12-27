@@ -182,58 +182,9 @@
       ]
     },
     "list": {
-      "organization-legacy-positions": {
-        "title": { "en": "Legacy position conflicts", "fa": "تعارض سمت‌های قدیمی" },
-        "description": { "en": "Legacy position conflicts (page definition)", "fa": "تعارض سمت‌های قدیمی (تعریف صفحه)" },
-        "columns": [
-          { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 240 },
-          { "key": "legacyPositionId", "header": { "en": "Legacy position", "fa": "سمت قدیمی" }, "type": "number" },
-          { "key": "primaryPositionId", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "type": "number" },
-          { "key": "status", "width": 160 }
-        ],
-        "args": { "idField": "employeeId", "viewsKey": null },
-        "rows": {
-          "key": "organization-legacy-positions-rows",
-          "title": { "en": "Legacy positions", "fa": "سمت‌های قدیمی" },
-          "roles": ["SystemAdmin"],
-          "provider": "rows-union",
-          "sources": ["organization-legacy-positions-base"],
-          "sort": ["settled", "employeeName"]
-        },
-        "reads": {
-          "organization-legacy-positions-base": {
-            "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
-            "roles": ["SystemAdmin"],
-            "fields": ["id", "first-name", "last-name", "legacyPositionId"],
-            "where": { "legacy-position": { "null": false } },
-            "sort": ["id"],
-            "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
-            "counts": [
-              {
-                "name": "primaryPositionId",
-                "recordType": "organization.assignment",
-                "parent": "employee",
-                "on": "id",
-                "measure": "list",
-                "field": "position",
-                "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
-              }
-            ],
-            "computed": [
-              { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
-              {
-                "name": "status",
-                "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
-              },
-              { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
-            ],
-            "as": { "employeeId": "id" }
-          }
-        }
-      },
       "employees": {
         "title": { "en": "Employees", "fa": "کارکنان" },
-        "description": { "en": "Employees: filters, details, edit, activate and export (page definition)", "fa": "کارکنان: فیلتر، جزئیات، ویرایش، فعال‌سازی و خروجی (تعریف صفحه)" },
+        "description": { "en": "Employees: filters, details, edit, activate and export", "fa": "کارکنان: فیلتر، جزئیات، ویرایش، فعال‌سازی و خروجی" },
         "layout": "detail-page",
         "columns": [
           { "key": "personnelCode", "header": { "en": "Code", "fa": "کد" }, "width": 110 },
@@ -338,7 +289,6 @@
       "employee": {
         "title": { "en": "Employee", "fa": "کارمند" },
         "name": { "en": "Add an employee", "fa": "افزودن کارمند" },
-        "description": { "en": "Add an employee / Edit an employee (one form, create and edit modes)", "fa": "افزودن کارمند / ویرایش کارمند (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "submitLabel": { "en": "Add", "fa": "افزودن" },
@@ -620,8 +570,8 @@
       "employee-details": {
         "title": { "en": "Employee details", "fa": "جزئیات کارمند" },
         "description": {
-          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history (page definition)",
-          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم (تعریف صفحه)"
+          "en": "One employee: profile, account, skills, qualifications, certifications, labor rates and team history",
+          "fa": "یک کارمند: پروفایل، حساب، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، نرخ دستمزد و تاریخچه تیم"
         },
         "parts": {
           "content": [

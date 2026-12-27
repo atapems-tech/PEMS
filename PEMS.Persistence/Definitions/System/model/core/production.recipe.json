@@ -65,7 +65,7 @@
     "list": {
       "production-recipes": {
         "title": { "en": "Production Recipes & BOM", "fa": "فرمول‌ها و BOM تولید" },
-        "description": { "en": "Production recipes and bill of materials (page definition)", "fa": "فرمول‌های تولید و لیست مواد BOM (تعریف صفحه)" },
+        "description": { "en": "Production recipes and bill of materials", "fa": "فرمول‌های تولید و لیست مواد BOM" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [
@@ -156,7 +156,7 @@
     "detail": {
       "production-recipe-details": {
         "title": { "en": "Production recipe", "fa": "جزئیات فرمول تولید" },
-        "description": { "en": "One production recipe with its BOM items (page definition)", "fa": "یک فرمول تولید با اقلام BOM آن (تعریف صفحه)" },
+        "description": { "en": "One production recipe with its BOM items", "fa": "یک فرمول تولید با اقلام BOM آن" },
         "permission": "Production.View",
         "parts": {
           "content": [

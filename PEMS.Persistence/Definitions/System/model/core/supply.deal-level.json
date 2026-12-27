@@ -54,7 +54,6 @@
     },
     "form": {
       "supply-deal-level": {
-        "description": { "en": "New deal level / Edit deal level (one form, create and edit modes)", "fa": "سطح معامله جدید / ویرایش سطح معامله (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "سطح معامله جدید", "en": "New deal level" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش سطح معامله", "en": "Edit deal level" }, "warnOnLeave": true },

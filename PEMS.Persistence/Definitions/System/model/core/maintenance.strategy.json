@@ -1215,10 +1215,6 @@
       },
       "strategy": {
         "actionKey": "strategy-save",
-        "description": {
-          "en": "New maintenance strategy / Maintenance strategy (one form, create and edit modes)",
-          "fa": "استراتژی نگهداری جدید / استراتژی نگهداری (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "create": {
           "title": { "en": "New maintenance strategy", "fa": "استراتژی نگهداری جدید" },
           "submitLabel": { "en": "Create", "fa": "ایجاد" },

@@ -5,8 +5,8 @@
   "version": 1,
   "title": { "en": "Maintenance Master Data", "fa": "داده‌های پایه‌ی نگهداری" },
   "description": {
-    "en": "Groups, skills, qualifications, certifications, types, classes, standards, activities, failure modes, templates, evaluation profiles and priority mappings (page definition)",
-    "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت (تعریف صفحه)"
+    "en": "Groups, skills, qualifications, certifications, types, classes, standards, activities, failure modes, templates, evaluation profiles and priority mappings",
+    "fa": "گروه‌ها، مهارت‌ها، صلاحیت‌ها، گواهینامه‌ها، انواع، کلاس‌ها، استانداردها، فعالیت‌ها، حالت‌های خرابی، قالب‌ها، پروفایل‌های ارزیابی و نگاشت اولویت"
   },
   "payload": {
     "screen": { "module": "maintenance", "slug": "master-data" },

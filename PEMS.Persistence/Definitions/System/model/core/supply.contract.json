@@ -142,7 +142,7 @@
     "list": {
       "contracts": {
         "title": { "en": "Contracts", "fa": "قراردادها" },
-        "description": { "en": "Contracts with their status and value (page definition)", "fa": "قراردادها با وضعیت و مبلغ (تعریف صفحه)" },
+        "description": { "en": "Contracts with their status and value", "fa": "قراردادها با وضعیت و مبلغ" },
         "permission": "Contracts.View",
         "columns": [
           { "key": "contractNo", "header": { "en": "Contract no", "fa": "شماره قرارداد" }, "width": 140 },
@@ -558,8 +558,8 @@
     "detail": {
       "contract-details": {
         "description": {
-          "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands (page definition)",
-          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار (تعریف صفحه)"
+          "en": "One contract with its reviews, revisions, documents, NTPs and kick-off meetings, and the workflow commands",
+          "fa": "یک قرارداد با بررسی‌ها، بازنگری‌ها، اسناد، NTP و جلسه‌ی Kick-off و دستورهای گردش کار"
         },
         "version": 3,
         "permission": "Contracts.View",

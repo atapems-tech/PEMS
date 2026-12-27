@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 2,
   "title": { "en": "Production", "fa": "تولید" },
-  "description": {
-    "en": "The definitions of production, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های تولید، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "production" },
     "shared": {
@@ -355,7 +351,6 @@
       "production-governance": {
         "version": 1,
         "title": { "fa": "تولید: تفکیک وظایف", "en": "Production: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "Production",
           "permissions": [

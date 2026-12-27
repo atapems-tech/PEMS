@@ -49,7 +49,6 @@
     "list": {
       "departments": {
         "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
-        "description": { "en": "Departments list (page definition)", "fa": "فهرست دپارتمان‌ها (تعریف صفحه)" },
         "context": "Departments.Index",
         "columns": [
           { "key": "code" },
@@ -109,7 +108,6 @@
     "form": {
       "departments": {
         "name": { "en": "Create department", "fa": "ایجاد دپارتمان" },
-        "description": { "en": "Create department / Edit department (one form, create and edit modes)", "fa": "ایجاد دپارتمان / ویرایش دپارتمان (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {

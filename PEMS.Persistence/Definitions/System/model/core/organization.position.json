@@ -17,12 +17,6 @@
         "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
         "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
       },
-      "primary-now": {
-        "is-active": true,
-        "is-primary": true,
-        "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-        "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
-      },
       "issue": {
         "roles": ["SystemAdmin"],
         "fields": ["id", "title", "position-code", "parent-position", "is-active"],
@@ -121,83 +115,8 @@
       }
     },
     "list": {
-      "organization-department-consistency": {
-        "title": { "en": "Department consistency", "fa": "سازگاری دپارتمان" },
-        "description": { "en": "Department consistency (page definition)", "fa": "سازگاری دپارتمان (تعریف صفحه)" },
-        "columns": [
-          { "key": "employeeName", "header": { "en": "Employee", "fa": "کارمند" }, "width": 220 },
-          { "key": "employeeDepartment", "header": { "en": "Employee department", "fa": "دپارتمان کارمند" } },
-          { "key": "primaryPositionTitle", "header": { "en": "Primary position", "fa": "سمت اصلی" }, "width": 220 },
-          { "key": "positionDepartment", "header": { "en": "Position department", "fa": "دپارتمان سمت" } },
-          { "key": "status", "width": 140 }
-        ],
-        "width": 200,
-        "args": { "idField": "employeeId", "viewsKey": null },
-        "rows": {
-          "key": "organization-department-consistency-rows",
-          "roles": ["SystemAdmin"],
-          "provider": "rows-union",
-          "sources": ["organization-department-consistency-base"],
-          "sort": ["settled", "employeeName"],
-          "where": "!isEmpty(row.employeeId)"
-        },
-        "reads": {
-          "organization-department-consistency-base": {
-            "title": { "en": "Department consistency, all positions", "fa": "سازگاری دپارتمان، همه‌ی سمت‌ها" },
-            "roles": ["SystemAdmin"],
-            "fields": ["id", "title", "department"],
-            "where": {
-              "exists": {
-                "model": "organization.assignment",
-                "match": { "position": "id" },
-                "where": { "is-active": true, "is-primary": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            },
-            "sort": ["id"],
-            "lookups": { "positionDepartment": "department.name" },
-            "counts": [
-              {
-                "name": "employeeId",
-                "recordType": "organization.assignment",
-                "parent": "position",
-                "measure": "list",
-                "text": "{employee}",
-                "where": { "use": "primary-now" }
-              },
-              {
-                "name": "employeeName",
-                "recordType": "organization.assignment",
-                "parent": "position",
-                "measure": "list",
-                "text": "{employee.first-name} {employee.last-name}",
-                "where": { "use": "primary-now" }
-              },
-              {
-                "name": "employeeDepartment",
-                "recordType": "organization.assignment",
-                "parent": "position",
-                "measure": "list",
-                "text": "{employee.department.name}",
-                "labelAccess": "grid",
-                "where": { "use": "primary-now" }
-              }
-            ],
-            "computed": [
-              {
-                "let": { "without-employee": "isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY'" },
-                "name": "status",
-                "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'"
-              },
-              { "name": "settled", "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0" }
-            ],
-            "as": { "primaryPositionId": "id", "primaryPositionTitle": "title" }
-          }
-        }
-      },
       "organization-chart": {
         "title": { "en": "Organization chart", "fa": "نمودار سازمانی" },
-        "description": { "en": "Organization chart (page definition)", "fa": "نمودار سازمانی (تعریف صفحه)" },
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "positionTitle", "header": { "en": "Position", "fa": "سمت" }, "width": 260 },
@@ -280,7 +199,6 @@
       },
       "organization-positions": {
         "title": { "en": "Organization positions", "fa": "سمت‌های سازمانی" },
-        "description": { "en": "Organization positions (page definition)", "fa": "سمت‌های سازمانی (تعریف صفحه)" },
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "title", "width": 240 },
@@ -444,7 +362,6 @@
     },
     "form": {
       "organization-position": {
-        "description": { "en": "New position / Edit a position (one form, create and edit modes)", "fa": "سمت جدید / ویرایش سمت (یک فرم، حالت ایجاد و ویرایش)" },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New position", "fa": "سمت جدید" },

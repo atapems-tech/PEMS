@@ -62,7 +62,7 @@
     "list": {
       "job-plans": {
         "title": { "en": "Job Plans", "fa": "طرح‌های کار" },
-        "description": { "en": "Job plans with their tasks, skills and materials (page definition)", "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد (تعریف صفحه)" },
+        "description": { "en": "Job plans with their tasks, skills and materials", "fa": "طرح‌های کار با مراحل، مهارت‌ها و مواد" },
         "layout": "detail-page",
         "permission": "JobPlan.View",
         "columns": [
@@ -106,7 +106,6 @@
     },
     "form": {
       "job-plan": {
-        "description": { "en": "New job plan / Edit the job plan (one form, create and edit modes)", "fa": "طرح کار جدید / ویرایش طرح کار (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": {
           "title": { "en": "New job plan", "fa": "طرح کار جدید" },
@@ -166,10 +165,7 @@
     },
     "detail": {
       "job-plan-details": {
-        "description": {
-          "en": "One job plan with its tasks, required skills and materials and their commands (page definition)",
-          "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
-        },
+        "description": { "en": "One job plan with its tasks, required skills and materials and their commands", "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها" },
         "permission": "JobPlan.View",
         "parts": {
           "content": [

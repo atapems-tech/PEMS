@@ -89,7 +89,6 @@
     "list": {
       "po-authority": {
         "title": { "en": "PO authority levels", "fa": "سطوح اختیار سفارش خرید" },
-        "description": { "en": "PO authority levels list (page definition)", "fa": "فهرست سطوح اختیار سفارش خرید (تعریف صفحه)" },
         "columns": [
           { "key": "level", "width": 80 },
           "currency",
@@ -124,10 +123,6 @@
     "form": {
       "po-authority": {
         "name": { "en": "Create authority level", "fa": "ایجاد سطح اختیار" },
-        "description": {
-          "en": "Create authority level / Edit authority level (one form, create and edit modes)",
-          "fa": "ایجاد سطح اختیار / ویرایش سطح اختیار (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New authority level", "fa": "سطح اختیار جدید" },

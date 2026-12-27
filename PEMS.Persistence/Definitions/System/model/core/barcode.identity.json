@@ -143,7 +143,7 @@
     },
     "list": {
       "barcodes": {
-        "description": { "en": "Recent barcodes, scan and verify, bulk generation (page definition)", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی (تعریف صفحه)" },
+        "description": { "en": "Recent barcodes, scan and verify, bulk generation", "fa": "بارکدهای اخیر، اسکن و تطبیق، ساخت گروهی" },
         "layout": "detail-page",
         "permission": "Barcode.View",
         "columns": [
@@ -188,8 +188,8 @@
       "barcode-bulk": {
         "title": { "en": "Bulk generate equipment barcodes", "fa": "ساخت گروهی بارکد تجهیزات" },
         "description": {
-          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
-          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
+          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet",
+          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید"
         },
         "layout": "detail-page",
         "permission": "Barcode.Approve",
@@ -638,10 +638,7 @@
     "views": {
       "barcode-scan": {
         "title": { "en": "Scan a barcode", "fa": "اسکن بارکد" },
-        "description": {
-          "en": "Type or scan a code: what it points to and where to open it (page definition)",
-          "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود (تعریف صفحه)"
-        },
+        "description": { "en": "Type or scan a code: what it points to and where to open it", "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود" },
         "permission": "Barcode.View",
         "layout": "detail-page",
         "parts": {
@@ -668,7 +665,7 @@
       },
       "barcode-verify": {
         "title": { "en": "Verify a barcode", "fa": "تطبیق بارکد" },
-        "description": { "en": "Check a code against the record the label should be on (page definition)", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید (تعریف صفحه)" },
+        "description": { "en": "Check a code against the record the label should be on", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید" },
         "permission": "Barcode.View",
         "layout": "detail-page",
         "parts": {

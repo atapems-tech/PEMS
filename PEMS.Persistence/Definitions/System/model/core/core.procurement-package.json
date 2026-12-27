@@ -146,10 +146,7 @@
     "list": {
       "procurement-packages": {
         "title": { "en": "Procurement packages", "fa": "بسته‌های خرید" },
-        "description": {
-          "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package (page definition)",
-          "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته (تعریف صفحه)"
-        },
+        "description": { "en": "MR, MRQ, vendor inquiries, clarifications and approvals in one package", "fa": "MR، MRQ، استعلام فروشنده، شفاف‌سازی و تأییدها در یک بسته" },
         "permission": "ProcurementPackage.View",
         "columns": [
           { "key": "packageNumber", "header": { "en": "Package", "fa": "بسته" }, "width": 150 },
@@ -448,10 +445,7 @@
     },
     "detail": {
       "procurement-package-details": {
-        "description": {
-          "en": "The package: MRs, quotations, clarifications, approvals and the tender cycle (page definition)",
-          "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه (تعریف صفحه)"
-        },
+        "description": { "en": "The package: MRs, quotations, clarifications, approvals and the tender cycle", "fa": "بسته: MRها، استعلام‌ها، شفاف‌سازی‌ها، تأییدها و چرخه‌ی مناقصه" },
         "permission": "ProcurementPackage.View",
         "parts": {
           "content": [

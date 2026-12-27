@@ -160,10 +160,6 @@
     },
     "form": {
       "supply-supplier-evaluation": {
-        "description": {
-          "en": "New supplier performance evaluation / Edit supplier performance evaluation (one form, create and edit modes)",
-          "fa": "ارزیابی عملکرد تأمین‌کننده جدید / ویرایش ارزیابی عملکرد تأمین‌کننده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "ارزیابی عملکرد تأمین‌کننده جدید", "en": "New supplier performance evaluation" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ارزیابی عملکرد تأمین‌کننده", "en": "Edit supplier performance evaluation" }, "warnOnLeave": true },

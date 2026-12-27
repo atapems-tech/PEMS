@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "CMMS operational readiness", "fa": "آمادگی عملیاتی CMMS" },
-  "description": { "en": "How ready the equipment is to run maintenance (page definition)", "fa": "آمادگی تجهیزات برای اجرای تعمیرات (تعریف صفحه)" },
+  "description": { "en": "How ready the equipment is to run maintenance", "fa": "آمادگی تجهیزات برای اجرای تعمیرات" },
   "payload": {
     "screen": { "module": "work", "slug": "cmms-readiness" },
     "menu": { "in": "sec.cmms", "order": 140, "key": "cmms.readiness", "title": { "en": "CMMS Readiness", "fa": "آمادگی CMMS" }, "icon": "bi-clipboard-check" },

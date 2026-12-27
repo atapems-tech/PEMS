@@ -73,7 +73,7 @@
     "list": {
       "mr-quotations": {
         "title": { "en": "MRQ Management", "fa": "مدیریت MRQ" },
-        "description": { "en": "Every quotation of every MR (page definition)", "fa": "همه‌ی استعلام‌های همه‌ی MRها (تعریف صفحه)" },
+        "description": { "en": "Every quotation of every MR", "fa": "همه‌ی استعلام‌های همه‌ی MRها" },
         "permission": "MaterialRequisition.View",
         "columns": [
           { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },

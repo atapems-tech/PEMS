@@ -129,10 +129,7 @@
     "list": {
       "pre-procurement": {
         "title": { "en": "Procurement cartable", "fa": "کارتابل تدارکات" },
-        "description": {
-          "en": "Shortages, direct purchases and engineering MRs waiting for the buyer (page definition)",
-          "fa": "کمبودها، خریدهای مستقیم و MRهای مهندسی در انتظار کارشناس خرید (تعریف صفحه)"
-        },
+        "description": { "en": "Shortages, direct purchases and engineering MRs waiting for the buyer", "fa": "کمبودها، خریدهای مستقیم و MRهای مهندسی در انتظار کارشناس خرید" },
         "permission": "PreProcurement.View",
         "columns": [
           { "key": "source", "width": 190 },
@@ -524,10 +521,7 @@
     },
     "detail": {
       "pre-procurement-details": {
-        "description": {
-          "en": "One demand: convert it to a requisition, accept it, or dismiss / return it (page definition)",
-          "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت (تعریف صفحه)"
-        },
+        "description": { "en": "One demand: convert it to a requisition, accept it, or dismiss / return it", "fa": "یک تقاضا: تبدیل به MR، پذیرش یا رد / برگشت" },
         "permission": "PreProcurement.View",
         "parts": {
           "content": [

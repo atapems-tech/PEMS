@@ -78,7 +78,6 @@
     "list": {
       "contract-approval-authority": {
         "title": { "en": "Contract approval authority", "fa": "اختیار تأیید قرارداد" },
-        "description": { "en": "Contract approval authority list (page definition)", "fa": "فهرست اختیار تأیید قرارداد (تعریف صفحه)" },
         "columns": [
           { "key": "contractApprovalAuthorityRuleId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
           { "key": "priority" },
@@ -115,10 +114,6 @@
     "form": {
       "contract-approval-authority": {
         "name": { "en": "Create approval rule", "fa": "ایجاد قاعده‌ی تأیید" },
-        "description": {
-          "en": "Create approval rule / Edit approval rule (one form, create and edit modes)",
-          "fa": "ایجاد قاعده‌ی تأیید / ویرایش قاعده‌ی تأیید (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New approval rule", "fa": "قاعده‌ی تأیید جدید" },

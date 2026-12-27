@@ -39,10 +39,6 @@
     },
     "form": {
       "supply-blocked-supplier": {
-        "description": {
-          "en": "New blocked supplier / Edit blocked supplier (one form, create and edit modes)",
-          "fa": "تأمین‌کننده‌ی مسدود جدید / ویرایش تأمین‌کننده‌ی مسدود (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "تأمین‌کننده‌ی مسدود جدید", "en": "New blocked supplier" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش تأمین‌کننده‌ی مسدود", "en": "Edit blocked supplier" }, "warnOnLeave": true, "fields": { "evidence": null } },

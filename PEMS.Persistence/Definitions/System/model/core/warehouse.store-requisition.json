@@ -252,10 +252,7 @@
     "list": {
       "store-requisitions": {
         "title": { "en": "Store Requisitions", "fa": "درخواست‌های انبار" },
-        "description": {
-          "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed (page definition)",
-          "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته (تعریف صفحه)"
-        },
+        "description": { "en": "Internal stock requests: Draft, Submitted, Approved, Reserved, Issued, Closed", "fa": "درخواست‌های داخلی برداشت از انبار: پیش‌نویس تا بسته" },
         "layout": "detail-page",
         "permission": "StoreRequisition.View",
         "columns": [
@@ -545,7 +542,7 @@
     "detail": {
       "store-requisition-details": {
         "title": { "en": "Store requisition", "fa": "درخواست انبار" },
-        "description": { "en": "One requisition: status flow, lines, quantities and history (page definition)", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)" },
+        "description": { "en": "One requisition: status flow, lines, quantities and history", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه" },
         "permission": "StoreRequisition.View",
         "parts": {
           "content": [
@@ -620,7 +617,7 @@
     "views": {
       "warehouse-intake": {
         "title": { "en": "Warehouse intake", "fa": "دریافت انبار" },
-        "description": { "en": "The stock lines of one work order: source them from a warehouse (page definition)", "fa": "اقلام انباری یک دستور کار: تأمین از انبار (تعریف صفحه)" },
+        "description": { "en": "The stock lines of one work order: source them from a warehouse", "fa": "اقلام انباری یک دستور کار: تأمین از انبار" },
         "permission": "StoreRequisition.View",
         "layout": "detail-page",
         "parts": {

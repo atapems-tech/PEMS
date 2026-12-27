@@ -35,7 +35,6 @@
     "list": {
       "skills": {
         "title": { "en": "Skills", "fa": "مهارت‌ها" },
-        "description": { "en": "Skills list (page definition)", "fa": "فهرست مهارت‌ها (تعریف صفحه)" },
         "columns": [
           { "key": "name", "width": 260 },
           { "key": "discipline", "width": 180 },
@@ -93,7 +92,6 @@
     "form": {
       "skills": {
         "name": { "en": "Create skill", "fa": "ایجاد مهارت" },
-        "description": { "en": "Create skill / Edit skill (one form, create and edit modes)", "fa": "ایجاد مهارت / ویرایش مهارت (یک فرم، حالت ایجاد و ویرایش)" },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New skill", "fa": "مهارت جدید" },

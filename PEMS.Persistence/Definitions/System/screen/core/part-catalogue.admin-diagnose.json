@@ -78,7 +78,6 @@
     "sources": {
       "pc-admin-employee-choices": {
         "title": { "en": "Part Catalogue: employees", "fa": "کاتالوگ قطعه: کارمندان" },
-        "description": { "en": "Part Catalogue: employees (SCRUM-947)", "fa": "کاتالوگ قطعه: کارمندان" },
         "permission": "PartCatalogue.Admin",
         "kind": "provider",
         "provider": "record-options",
@@ -88,7 +87,6 @@
       },
       "pc-admin-group-choices": {
         "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
-        "description": { "en": "Part Catalogue: commodity groups (SCRUM-947)", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
         "permission": "PartCatalogue.Admin",
         "recordType": "part-catalogue.commodity-group",
         "fields": ["code", "description", "id"],
@@ -99,7 +97,6 @@
       },
       "pc-admin-preview-lines": {
         "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص Resolver" },
-        "description": { "en": "Part Catalogue: resolver diagnosis (SCRUM-947)", "fa": "کاتالوگ قطعه: تشخیص Resolver" },
         "permission": "PartCatalogue.Admin",
         "provider": "actor-resolution",
         "parameters": { "key": "key", "requester": "requesterEmployeeId", "context": { "CommodityGroup1Id": "commodityGroupId" } }

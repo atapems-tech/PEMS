@@ -63,10 +63,6 @@
     },
     "form": {
       "supply-opening-envelope": {
-        "description": {
-          "en": "New opened offer / Edit opened offer (one form, create and edit modes)",
-          "fa": "پیشنهاد بازگشایی‌شده جدید / ویرایش پیشنهاد بازگشایی‌شده (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پیشنهاد بازگشایی‌شده جدید", "en": "New opened offer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش پیشنهاد بازگشایی‌شده", "en": "Edit opened offer" }, "warnOnLeave": true },

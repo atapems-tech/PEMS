@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Warehouse", "fa": "انبار" },
-  "description": {
-    "en": "The definitions of warehouse, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های انبار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "warehouse", "enabled": true },
     "shared": {
@@ -451,11 +447,6 @@
         "label": "name"
       }
     },
-    "settings": {
-      "linkTargets": {
-        "warehouse.irn-hold-resolution": "/p/irn-details?id={id}",
-        "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}"
-      }
-    }
+    "settings": { "linkTargets": { "warehouse.irn-hold-resolution": "/p/irn-details?id={id}", "warehouse.warehouse-intake": "/p/warehouse-intake?id={id}" } }
   }
 }

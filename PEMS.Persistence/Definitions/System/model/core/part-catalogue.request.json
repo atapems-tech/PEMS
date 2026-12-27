@@ -412,10 +412,7 @@
     "list": {
       "pc-requests": {
         "title": { "en": "Part Catalogue Requests", "fa": "درخواست‌های کاتالوگ قطعه" },
-        "description": {
-          "en": "Requests to add or change a part number, with the counts and the three views (page definition)",
-          "fa": "درخواست‌های افزودن یا تغییر شماره‌ی قطعه، با شمارش‌ها و سه نما (تعریف صفحه)"
-        },
+        "description": { "en": "Requests to add or change a part number, with the counts and the three views", "fa": "درخواست‌های افزودن یا تغییر شماره‌ی قطعه، با شمارش‌ها و سه نما" },
         "layout": "detail-page",
         "columns": [
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 140 },
@@ -818,7 +815,6 @@
         "reads": {
           "pc-class-suggestions": {
             "title": { "en": "Part Catalogue: technical class suggestions", "fa": "کاتالوگ قطعه: پیشنهاد کلاس فنی" },
-            "description": { "en": "Part Catalogue: technical class suggestions (SCRUM-947)", "fa": "کاتالوگ قطعه: پیشنهاد کلاس فنی" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "provider": "record-text-match",
             "recordType": "part-catalogue.technical-class",
@@ -1071,7 +1067,6 @@
           "pc-form-units-opts": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
           "pc-manufacturer-matches": {
             "title": { "en": "Part Catalogue: manufacturers with the same or a similar name", "fa": "کاتالوگ قطعه: سازنده‌های هم‌نام یا مشابه" },
-            "description": { "en": "Part Catalogue: manufacturers with the same or a similar name (SCRUM-947)", "fa": "کاتالوگ قطعه: سازنده‌های هم‌نام یا مشابه" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
             "provider": "record-similar",
             "recordType": "part-catalogue.manufacturer",
@@ -1573,8 +1568,8 @@
       "page": "/p/pc-request-details?id={id}",
       "pc-request-details": {
         "description": {
-          "en": "One request: the part information, the route, the history, the notes, the equipment and the attachments, with the workflow commands (page definition)",
-          "fa": "یک درخواست: اطلاعات قطعه، مسیر، تاریخچه، یادداشت‌ها، تجهیزات و پیوست‌ها، با دستورهای گردش کار (تعریف صفحه)"
+          "en": "One request: the part information, the route, the history, the notes, the equipment and the attachments, with the workflow commands",
+          "fa": "یک درخواست: اطلاعات قطعه، مسیر، تاریخچه، یادداشت‌ها، تجهیزات و پیوست‌ها، با دستورهای گردش کار"
         },
         "parts": {
           "content": [

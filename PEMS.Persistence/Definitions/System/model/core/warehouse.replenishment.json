@@ -412,8 +412,8 @@
     "detail": {
       "replenishment-details": {
         "description": {
-          "en": "One recommendation: figures, freshness, sources and history, with dismiss, reopen and send to procurement (page definition)",
-          "fa": "یک توصیه: ارقام، تازگی، منابع و تاریخچه، با رد، بازگشایی و ارسال به خرید (تعریف صفحه)"
+          "en": "One recommendation: figures, freshness, sources and history, with dismiss, reopen and send to procurement",
+          "fa": "یک توصیه: ارقام، تازگی، منابع و تاریخچه، با رد، بازگشایی و ارسال به خرید"
         },
         "permission": "ReplenishmentRecommendation.View",
         "parts": {
@@ -644,8 +644,8 @@
       "replenishment": {
         "title": { "en": "Replenishment recommendations", "fa": "توصیه‌های تأمین" },
         "description": {
-          "en": "Stock shortages and what to order, read only until you hand one to procurement (page definition)",
-          "fa": "کمبودهای موجودی و پیشنهاد سفارش؛ فقط خواندنی تا وقتی یکی را به خرید می‌سپارید (تعریف صفحه)"
+          "en": "Stock shortages and what to order, read only until you hand one to procurement",
+          "fa": "کمبودهای موجودی و پیشنهاد سفارش؛ فقط خواندنی تا وقتی یکی را به خرید می‌سپارید"
         },
         "permission": "ReplenishmentRecommendation.View",
         "layout": "detail-page",

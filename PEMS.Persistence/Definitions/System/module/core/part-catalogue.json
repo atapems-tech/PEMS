@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Part catalogue", "fa": "کاتالوگ قطعه" },
-  "description": {
-    "en": "The definitions of part catalogue, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های کاتالوگ قطعه، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "part-catalogue" },
     "shared": {

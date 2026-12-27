@@ -34,7 +34,6 @@
     "list": {
       "material-categories": {
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های مواد" },
-        "description": { "en": "Material categories list (page definition)", "fa": "فهرست دسته‌بندی‌های مواد (تعریف صفحه)" },
         "columns": { "use": "columns" },
         "width": 100,
         "buttons": ["edit", "toggle"],
@@ -63,10 +62,6 @@
     "form": {
       "material-categories": {
         "name": { "en": "Create material category", "fa": "ایجاد دسته‌بندی مواد" },
-        "description": {
-          "en": "Create material category / Edit material category (one form, create and edit modes)",
-          "fa": "ایجاد دسته‌بندی مواد / ویرایش دسته‌بندی مواد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "openIn": "dialog",

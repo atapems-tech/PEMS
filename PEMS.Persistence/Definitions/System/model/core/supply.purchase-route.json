@@ -83,7 +83,6 @@
     },
     "form": {
       "supply-purchase-route": {
-        "description": { "en": "New purchase route / Edit purchase route (one form, create and edit modes)", "fa": "مسیر خرید جدید / ویرایش مسیر خرید (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "مسیر خرید جدید", "en": "New purchase route" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش مسیر خرید", "en": "Edit purchase route" }, "warnOnLeave": true },

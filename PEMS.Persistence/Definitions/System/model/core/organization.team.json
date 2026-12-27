@@ -98,7 +98,7 @@
     "list": {
       "teams": {
         "title": { "en": "Maintenance Teams", "fa": "تیم‌های نگهداری" },
-        "description": { "en": "Maintenance teams: create and open a team (page definition)", "fa": "تیم‌های نگهداری: ساخت و باز کردن تیم (تعریف صفحه)" },
+        "description": { "en": "Maintenance teams: create and open a team", "fa": "تیم‌های نگهداری: ساخت و باز کردن تیم" },
         "layout": "detail-page",
         "permission": "Team.View",
         "columns": [
@@ -292,10 +292,7 @@
     },
     "detail": {
       "team-details": {
-        "description": {
-          "en": "One team: members, sub-teams and shifts, positions and the assignment history (page definition)",
-          "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص (تعریف صفحه)"
-        },
+        "description": { "en": "One team: members, sub-teams and shifts, positions and the assignment history", "fa": "یک تیم: اعضا، زیرتیم‌ها و شیفت‌ها، سمت‌ها و تاریخچه تخصیص" },
         "permission": "Team.View",
         "parts": {
           "content": [

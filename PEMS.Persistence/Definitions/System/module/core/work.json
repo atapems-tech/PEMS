@@ -4,10 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Work management", "fa": "مدیریت کار" },
-  "description": {
-    "en": "The definitions of work management, moved from the shared definitions of the platform by their old keys.",
-    "fa": "تعریف‌های مدیریت کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
-  },
   "payload": {
     "module": { "slug": "work", "enabled": true },
     "shared": {
@@ -379,7 +375,6 @@
       "work-order-governance": {
         "version": 1,
         "title": { "fa": "دستور کار: تفکیک وظایف", "en": "Work orders: separation of duties" },
-        "description": { "fa": "از AccessControlSeeder (فاز ۵) به تعریف منتقل شد.", "en": "Moved from AccessControlSeeder (phase 5) to a definition." },
         "payload": {
           "module": "WorkOrder",
           "permissions": [
@@ -407,11 +402,12 @@
         { "url": "/f/work-request-create", "icon": "bi-wrench", "title": { "en": "New work request", "fa": "درخواست کار جدید" }, "permission": "WorkRequest.Create" },
         { "url": "/f/work-order-create", "icon": "bi-tools", "title": { "en": "New work order", "fa": "دستور کار جدید" }, "permission": "WorkOrder.Create" }
       ],
-      "linkTargets": {
-        "work.work-order-review": "/p/work-order-details?id={id}"
-      },
+      "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" },
       "documentTargets": {
-        "MaintenanceDocument": [{ "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" }, { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }]
+        "MaintenanceDocument": [
+          { "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" },
+          { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }
+        ]
       }
     }
   }

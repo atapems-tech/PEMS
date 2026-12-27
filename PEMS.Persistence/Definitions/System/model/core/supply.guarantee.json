@@ -60,7 +60,6 @@
     },
     "form": {
       "supply-guarantee": {
-        "description": { "en": "New guarantee / Edit guarantee (one form, create and edit modes)", "fa": "ضمانت‌نامه جدید / ویرایش ضمانت‌نامه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "ضمانت‌نامه جدید", "en": "New guarantee" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش ضمانت‌نامه", "en": "Edit guarantee" }, "warnOnLeave": true, "fields": { "document": null } },

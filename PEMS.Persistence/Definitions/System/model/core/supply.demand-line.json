@@ -70,10 +70,6 @@
     },
     "form": {
       "supply-demand-line": {
-        "description": {
-          "en": "New unit annual demand / Edit unit annual demand (one form, create and edit modes)",
-          "fa": "نیاز سالانه‌ی واحد جدید / ویرایش نیاز سالانه‌ی واحد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "نیاز سالانه‌ی واحد جدید", "en": "New unit annual demand" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش نیاز سالانه‌ی واحد", "en": "Edit unit annual demand" }, "warnOnLeave": true },

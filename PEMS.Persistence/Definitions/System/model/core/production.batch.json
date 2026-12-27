@@ -180,7 +180,7 @@
     },
     "detail": {
       "production-batch-details": {
-        "description": { "en": "One batch and its quality commands (page definition)", "fa": "یک بچ و دستورهای کیفیت (تعریف صفحه)" },
+        "description": { "en": "One batch and its quality commands", "fa": "یک بچ و دستورهای کیفیت" },
         "permission": "Production.View",
         "parts": {
           "content": [

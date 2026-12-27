@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Procurement report", "fa": "گزارش تدارکات" },
-  "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
+  "description": { "en": "Packages, tenders, contracts and the pipeline", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله" },
   "payload": {
     "screen": { "module": "supply", "slug": "report" },
     "shared": { "in-period": { "package": { "use": "supply.package-in-period" } } },

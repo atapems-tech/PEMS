@@ -116,7 +116,7 @@
     "list": {
       "production-orders": {
         "title": { "en": "Production Orders", "fa": "سفارش‌های تولید" },
-        "description": { "en": "Production orders with their status (page definition)", "fa": "سفارش‌های تولید با وضعیت (تعریف صفحه)" },
+        "description": { "en": "Production orders with their status", "fa": "سفارش‌های تولید با وضعیت" },
         "layout": "detail-page",
         "permission": "Production.View",
         "columns": [
@@ -482,7 +482,7 @@
     },
     "detail": {
       "production-order-details": {
-        "description": { "en": "One order with its runs and the lifecycle commands (page definition)", "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)" },
+        "description": { "en": "One order with its runs and the lifecycle commands", "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر" },
         "permission": "Production.View",
         "parts": {
           "content": [
@@ -588,10 +588,7 @@
     "views": {
       "production-schedule": {
         "title": { "en": "Production Schedule & Capacity", "fa": "برنامه زمان‌بندی و ظرفیت تولید" },
-        "description": {
-          "en": "Master production schedule (MPS) and work-center capacity load profile (page definition)",
-          "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار (تعریف صفحه)"
-        },
+        "description": { "en": "Master production schedule (MPS) and work-center capacity load profile", "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار" },
         "permission": "Production.View",
         "layout": "detail-page",
         "parts": {

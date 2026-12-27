@@ -73,7 +73,6 @@
     "list": {
       "maintenance-groups": {
         "title": { "en": "Maintenance groups", "fa": "گروه‌های تعمیراتی" },
-        "description": { "en": "Maintenance groups list (page definition)", "fa": "فهرست گروه‌های تعمیراتی (تعریف صفحه)" },
         "columns": [
           { "key": "code" },
           { "key": "name", "width": 240 },
@@ -143,10 +142,6 @@
     "form": {
       "maintenance-groups": {
         "name": { "en": "Create maintenance group", "fa": "ایجاد گروه تعمیراتی" },
-        "description": {
-          "en": "Create maintenance group / Edit maintenance group (one form, create and edit modes)",
-          "fa": "ایجاد گروه تعمیراتی / ویرایش گروه تعمیراتی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "warnOnLeave": true,
         "create": {
           "title": { "en": "New maintenance group", "fa": "گروه تعمیراتی جدید" },
