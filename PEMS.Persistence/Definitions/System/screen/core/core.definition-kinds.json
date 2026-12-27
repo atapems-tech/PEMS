@@ -45,7 +45,7 @@
       "definition-kinds-grid": {
         "version": 1,
         "title": { "en": "Definition kinds", "fa": "انواع تعریف" },
-        "description": { "en": "Definition kinds", "fa": "انواع تعریف" },
+        "description": { "en": "Each kind with its owner, its counts and its published size", "fa": "هر نوع با مالک، شمار و حجم منتشرشده آن" },
         "payload": { "kind": "grid", "provider": "definition-kinds", "permission": "Definitions.View", "parameters": {} }
       }
     }

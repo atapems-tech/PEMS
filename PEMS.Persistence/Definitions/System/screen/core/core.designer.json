@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
-  "description": { "en": "Definition designer (open it with ?ref=appKey:kind:key&pointer=/fields)", "fa": "طراح تعریف" },
+  "description": { "en": "The parts of a definition at one place, for what has no designer of its own", "fa": "بخش‌های یک تعریف در یک جا، برای آنچه طراح جداگانه ندارد" },
   "payload": {
     "screen": { "module": "core", "slug": "designer" },
     "pages": {

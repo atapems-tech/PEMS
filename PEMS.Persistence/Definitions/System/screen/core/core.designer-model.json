@@ -10,6 +10,20 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "designer-model" },
+    "shared": {
+      "field-types": [
+        { "value": "text", "label": { "en": "Text", "fa": "متن" } },
+        { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
+        { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
+        { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
+        { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
+        { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
+        { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
+        { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
+        { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
+        { "value": "file", "label": { "en": "File", "fa": "فایل" } }
+      ]
+    },
     "pages": {
       "designer-model": {
         "parts": {
@@ -138,11 +152,7 @@
               "id": "basic-fields",
               "component": "card-list",
               "settings": { "collapsible": true },
-              "inputs": {
-                "id": "studio-basic-fields",
-                "label": { "en": "Basic fields", "fa": "فیلدهای پایه" },
-                "empty": { "en": "There are none.", "fa": "چیزی نیست." }
-              },
+              "inputs": { "id": "studio-basic-fields", "label": { "en": "Basic fields", "fa": "فیلدهای پایه" }, "empty": { "en": "There are none.", "fa": "چیزی نیست." } },
               "visible": "isEmpty(params.part) || params.part == 'fields'",
               "bindings": { "fill": { "source": "/d/designer-basic-fields", "into": "items" } },
               "row": "new"
@@ -598,8 +608,18 @@
             "visible": "values.type == 'text' || values.fixedType == 'text'",
             "helpText": { "en": "At most 4000; leave it empty for a long text.", "fa": "حداکثر ۴۰۰۰؛ برای متن بلند خالی بگذارید." }
           },
-          { "name": "precision", "kind": "number", "label": { "en": "Digits", "fa": "تعداد رقم" }, "visible": "values.type == 'decimal' || values.fixedType == 'decimal'" },
-          { "name": "scale", "kind": "number", "label": { "en": "Digits after the point", "fa": "رقم‌های پس از ممیز" }, "visible": "values.type == 'decimal' || values.fixedType == 'decimal'" },
+          {
+            "name": "precision",
+            "kind": "number",
+            "label": { "en": "Digits", "fa": "تعداد رقم" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
+          {
+            "name": "scale",
+            "kind": "number",
+            "label": { "en": "Digits after the point", "fa": "رقم‌های پس از ممیز" },
+            "visible": "values.type == 'decimal' || values.fixedType == 'decimal'"
+          },
           {
             "name": "values",
             "kind": "select",
@@ -774,18 +794,7 @@
             "kind": "select",
             "label": { "en": "New type", "fa": "نوع تازه" },
             "required": true,
-            "options": [
-              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
-              { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
-              { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
-              { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
-              { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
-              { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
-              { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
-              { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
-              { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
-              { "value": "file", "label": { "en": "File", "fa": "فایل" } }
-            ],
+            "options": { "use": "field-types" },
             "helpText": { "en": "Nothing changes yet: first you see how many values fit.", "fa": "هنوز چیزی تغییر نمی‌کند: نخست می‌بینید چند مقدار با نوع تازه سازگار است." }
           },
           {
@@ -827,24 +836,7 @@
           { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
           { "name": "to", "label": { "en": "New type", "fa": "نوع تازه" }, "hidden": true, "maxLength": 20 },
           { "name": "target", "label": { "en": "Points to the model", "fa": "ارجاع به مدل" }, "hidden": true, "maxLength": 200 },
-          {
-            "name": "from",
-            "kind": "select",
-            "label": { "en": "Type now", "fa": "نوع کنونی" },
-            "options": [
-              { "value": "text", "label": { "en": "Text", "fa": "متن" } },
-              { "value": "number", "label": { "en": "Whole number", "fa": "عدد صحیح" } },
-              { "value": "decimal", "label": { "en": "Decimal number", "fa": "عدد اعشاری" } },
-              { "value": "date", "label": { "en": "Date", "fa": "تاریخ" } },
-              { "value": "datetime", "label": { "en": "Date and time", "fa": "تاریخ و ساعت" } },
-              { "value": "bool", "label": { "en": "Yes or no", "fa": "بله یا خیر" } },
-              { "value": "choice", "label": { "en": "Choice from a list", "fa": "انتخاب از فهرست" } },
-              { "value": "lookup", "label": { "en": "A record of another model", "fa": "رکوردی از مدل دیگر" } },
-              { "value": "user", "label": { "en": "Person", "fa": "شخص" } },
-              { "value": "file", "label": { "en": "File", "fa": "فایل" } }
-            ],
-            "readOnly": true
-          },
+          { "name": "from", "kind": "select", "label": { "en": "Type now", "fa": "نوع کنونی" }, "options": { "use": "field-types" }, "readOnly": true },
           { "name": "rows", "label": { "en": "Records", "fa": "رکوردها" }, "readOnly": true },
           { "name": "fitting", "label": { "en": "Values that fit", "fa": "مقدارهای سازگار" }, "readOnly": true },
           { "name": "notFitting", "label": { "en": "Values that do not fit", "fa": "مقدارهای ناسازگار" }, "readOnly": true },

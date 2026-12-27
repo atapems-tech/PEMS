@@ -36,7 +36,7 @@
         "submitLabel": { "en": "Save the grant", "fa": "ذخیره مجوز" },
         "permission": "Definitions.Approve",
         "warnOnLeave": true,
-        "description": { "en": "Opens or closes a definition for a role without a deploy; audited", "fa": "Opens or closes a definition for a role without a deploy; audited" },
+        "description": { "en": "Opens or closes a definition for a role without a deploy; audited", "fa": "یک تعریف را بدون نصب نسخه تازه برای یک نقش باز یا بسته می‌کند؛ در ممیزی ثبت می‌شود" },
         "save": {
           "description": { "en": "Creates a grant", "fa": "ایجاد مجوز" },
           "permission": "Definitions.Approve",

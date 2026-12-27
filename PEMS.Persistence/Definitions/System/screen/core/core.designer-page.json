@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
-  "description": { "en": "Page designer: regions (open it with ?ref=appKey:kind:key)", "fa": "طراح صفحه: نواحی" },
+  "description": { "en": "The regions of a page and the components in them", "fa": "ناحیه‌های یک صفحه و مؤلفه‌های آن‌ها" },
   "payload": {
     "screen": { "module": "core", "slug": "designer-page" },
     "pages": {
