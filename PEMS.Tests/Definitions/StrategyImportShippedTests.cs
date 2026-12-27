@@ -39,7 +39,7 @@ public sealed class StrategyImportShippedTests
         foreach (var verb in new[] { "commit", "discard", "reject", "errors", "template", "row-include", "row-exclude" }) Assert.True(ShippedDefinitions.Exists("action", $"{key}-{verb}"), verb);
         foreach (var form in new[] { "commit", "discard", "reject" }) Assert.True(ShippedDefinitions.Exists("form", $"{key}-{form}"), form);
         Assert.True(ShippedDefinitions.Exists("data-source", key + "-batches-grid"));
-        Assert.Equal(model, (string?)ShippedDefinitions.Payload("data-source", key + "-batches-grid")["parameters"]!["where"]!["targetRecordType"]);
+        Assert.Equal(model, (string?)ShippedDefinitions.Payload("data-source", key + "-batches-grid")["parameters"]!["where"]!["target-record-type"]);
     }
 
     [Theory]

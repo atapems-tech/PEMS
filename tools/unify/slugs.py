@@ -18,14 +18,17 @@ import sys
 from collections import Counter
 
 import convert as cv
+import derived_words
 import model_sections as ms
 import readable as rd
+import shared_pieces
 from slug_names import Names, SYSTEM, Unknown, field, lookup, measure, only, reminder, row_access, searched, signed, slugs_of   # noqa: F401
 from slug_seeds import by_slug, proof, seeds
 
 KNOWN = {"model", "menu", "fields", "access", "list", "form", "detail", "views", "defaults", "sources", "actions", "rules", "search", "reminders"}
 CARRIED = ("rowAccess", "rules", "unique", "search", "reminders")   # the rest of a record type's own properties, as the model has them too
 DERIVED_OFF = ["create", "edit", "delete", "export", "toggle", "transition"]   # the model keeps the pages it had; none is added
+OPEN = ["read", "create", "edit"]   # what a record type without permissions leaves to its rowAccess; its rows were deleted by nobody
 LOOKED = re.compile(r"\blookups\.(\w+)\.([A-Za-z_]\w*)")
 
 
@@ -195,7 +198,9 @@ def form(n: Names, own: str, e: dict, page: str | None, title: dict, at: str) ->
             v = {**v, "parameters": staged(n, own, v["parameters"])}
         elif k == "fields":
             v = [line(f) for f in v]
-        elif k in ("save", "reads", "actions", "rules"):
+        elif k == "reads":
+            v = {name: source(n, own, r, f"{at}.reads.{name}") for name, r in v.items()}
+        elif k in ("save", "actions", "rules"):
             raise Unknown(f"{at}: {k}")
         out[k] = v
     return out
@@ -212,8 +217,25 @@ def page_part(n: Names, own: str, e: dict, headed: bool, at: str) -> dict:
     if "reads" in e:
         out["reads"] = {k: source(n, own, r, f"{at}.reads.{k}") for k, r in e["reads"].items()}
     if "actions" in e:
-        out["actions"] = {k: action(n, a, f"{at}.actions.{k}") for k, a in e["actions"].items()}
+        out["actions"] = {k: action(n, own, a, f"{at}.actions.{k}") for k, a in e["actions"].items()}
     return out
+
+
+def said_columns(doc: dict) -> dict:
+    """The model with what its fields say of the columns written into each table that has no rows of its own (another source gives them): such a table shows
+    the old names, and only the `as` of its own rows would lead them to the fields. A list with the very same columns says it too, so they stay one piece."""
+    m, lists = ms.Model(doc["key"], doc), doc["payload"].get("list") or {}
+    apart = [e["columns"] for e in lists.values() if isinstance(e, dict) and "columns" in e and "rows" not in e]
+    slugs = slugs_of(doc["payload"]["fields"])
+
+    def said(c):
+        name = c if isinstance(c, str) else c.get("key")
+        if slugs.get(name, name) == name:
+            return c
+        written = {"key": name} if isinstance(c, str) else c
+        return {**written, **{k: v for k, v in m.list_column(name, {}, None).items() if k not in written}}
+    new = {k: {**e, "columns": [said(c) for c in e["columns"]]} if isinstance(e, dict) and e.get("columns") in apart else e for k, e in lists.items()}
+    return {**doc, "payload": {k: new if k == "list" else v for k, v in doc["payload"].items()}}
 
 
 def with_rows(doc: dict) -> dict:
@@ -229,10 +251,33 @@ def with_rows(doc: dict) -> dict:
     return {**doc, "payload": {k: lists if k == "list" else sources if k == "sources" else v for k, v in p.items() if k != "sources" or sources}}
 
 
-def action(n: Names, a: dict, at: str) -> dict:
+def action(n: Names, own: str, a: dict, at: str) -> dict:
+    if a.get("handler") == "record.update":
+        return update(n, own, a, at)
     if a.get("handler") not in ("workflow.transition", "file.export"):
         raise Unknown(f"{at}: {a.get('handler')}")
     return {**a, **({"recordType": n.key(a["recordType"])} if "recordType" in a else {})}
+
+
+def update(n: Names, own: str, a: dict, at: str) -> dict:
+    """
+    A change of a row. A record type empties a mapped field the call does not post, so it refuses when that field is required; a model leaves the field as it
+    is and says the change is done. The action names the field in `required`, and refuses as before.
+    """
+    only(a, {"title", "description", "success", "permission", "handler", "recordType", "map", "defaults", "required"}, at)
+    record = a.get("recordType", own)
+    if record not in n.slugs:
+        return a
+    into = a["map"] if isinstance(a["map"], dict) else {x: x for x in a["map"]}
+    needed = {f["name"] for f in n.fields[record] if f.get("required")}
+    if free := [x for x in into.values() if x not in needed]:
+        raise Unknown(f"{at}: {free} may be emptied by a call that does not post it")
+    if any(x not in into.values() for x in a.get("required") or []):
+        raise Unknown(f"{at}: required")
+    renamed = {x: n.field(record, y) for x, y in into.items()}
+    new = {"map": renamed if any(x != y for x, y in renamed.items()) or isinstance(a["map"], dict) else [*renamed], "required": [*renamed.values()],
+        **({"defaults": {n.field(record, x): y for x, y in a["defaults"].items()}} if "defaults" in a else {})}
+    return {**a, **({"recordType": n.key(record)} if "recordType" in a else {}), **new}
 
 
 def rules(n: Names, own: str, given: dict) -> dict:
@@ -260,7 +305,7 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
     only(old, KNOWN, own)
     only(head, {"module", "slug", "titleField", "legacy", "origin"}, own + ".model")
     names, page = n.slugs[own], (old.get("list") or {}).get("page")
-    twins = {f["name"]: f["name"] + "Fa" for f in old["fields"] if f["type"] == "text" and f["name"] + "Fa" in names}
+    twins = {f["name"]: f["name"] + "Fa" for f in old["fields"] if f.get("type", "text") == "text" and f["name"] + "Fa" in names}
     p = dict(old)
     p["form"] = {k: form(n, own, e, page, doc["title"], f"{own}.form.{k}") for k, e in (old.get("form") or {}).items()}
     for section in ms.PAGES:
@@ -269,10 +314,10 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
             p[section] = {k: page_part(n, own, e, "rows" in e or "rows" in (lists.get(ms.details_of(k)) or {}), f"{own}.{section}.{k}") if isinstance(e, dict)
                 else e for k, e in old[section].items()}
     if "sources" in old:
-        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": document(n, own, s["payload"], f"{own}.sources.{k}")}}
-            for k, s in old["sources"].items()}
-    if old.get("actions"):
-        raise Unknown(f"{own}: actions")
+        p["sources"] = {k: {**s, "payload": {**s["payload"], "parameters": document(n, own, s["payload"], f"{own}.sources.{k}")}} if "payload" in s
+            else source(n, own, s, f"{own}.sources.{k}") for k, s in old["sources"].items()}
+    if "actions" in old:
+        p["actions"] = {k: action(n, own, a, f"{own}.actions.{k}") for k, a in old["actions"].items()}
     for section, one in (("rules", rules), ("search", searched)):
         if section in old:
             p[section] = one(n, own, old[section])
@@ -287,15 +332,26 @@ def convert(n: Names, doc: dict, flows: dict[str, str]) -> dict:
     only(access, {"permissions", "rowAccess"}, own + ".access")
     if "rowAccess" in access:
         access["rowAccess"] = row_access(n, own, access["rowAccess"])
-    access["derivedOff"] = DERIVED_OFF
+    if "permissions" in access:
+        access["derivedOff"] = DERIVED_OFF
+    else:   # the rows are read by the sources of the model only, whose rowAccess says to whom
+        access = {"everyone": OPEN, "derivedOff": ["read", *DERIVED_OFF], **access}
     p["access"] = access
     flow = {"workflow": flows[doc["key"]]} if doc["key"] in flows else {}
     renamed = {a: b for a, b in names.items() if a != b}
-    props = ["titleField", "fields", *flow, "legacy", "permissions", "derivedOff", *(["listPage"] if page else []),
+    props = ["titleField", "fields", *flow, "legacy", *(x for x in ("everyone", "permissions") if x in access), "derivedOff", *(["listPage"] if page else []),
         *(x for x in CARRIED if x in head["origin"].get("props", []))]
     p["model"] = {"module": head["module"], "slug": head["slug"], **({"titleField": names[head["titleField"]]} if "titleField" in head else {}), **flow,
                   "legacy": {**head["legacy"], **({"columns": renamed} if renamed else {})}, "origin": {"kind": "model", "key": doc["key"], "props": props}}
     return {**doc, "payload": {k: p[k] for k in old if k in p}}
+
+
+def plain(doc: dict) -> dict:
+    """The model without the origin every model has that names none."""
+    head = doc["payload"]["model"]
+    bare = {**doc, "payload": {**doc["payload"], "model": {k: v for k, v in head.items() if k != "origin"}}}
+    said = cv.origin_of(bare) or {}
+    return bare if (said.get("kind"), said.get("key"), {*said.get("props", [])}) == ("model", doc["key"], {*head["origin"]["props"]}) else doc
 
 
 def old_style(docs: dict[str, dict]) -> dict[str, str]:
@@ -307,12 +363,15 @@ def run(keys: list[str]) -> int:
     left = old_style(docs)
     if wrong := [k for k in keys if k not in left]:
         raise SystemExit(f"not a model with fields by name: {wrong}")
-    chosen = {k: docs[left[k]] for k in keys}
+    raw = rd.files()
+    # as the file says it: its short entries stay short, only its shared pieces are written out
+    chosen = {k: shared_pieces.whole(raw[left[k]]) for k in keys}
     n = Names(list(chosen.values()))
     flows = {d["key"]: d["payload"]["flow"]["slug"] for d in docs.values() if d["kind"] == "flow" and "of" not in d["payload"]["flow"]}
-    new = {left[k]: convert(n, d, flows) for k, d in chosen.items()}
+    new = {left[k]: convert(n, said_columns(d), flows) for k, d in chosen.items()}
     if wrong := [f"{k}: {w}" for k in keys for w in proof(n, chosen[k], new[left[k]])]:
         raise SystemExit("\n".join(wrong))
+    new = {path: shared_pieces.kept(raw[path], derived_words.short(plain(doc))) for path, doc in new.items()}
     for path, doc in docs.items():
         if doc["kind"] == "module" and not ms.same(changed := seeds(n, doc), doc):
             new[path] = changed

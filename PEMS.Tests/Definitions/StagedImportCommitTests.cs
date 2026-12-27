@@ -119,8 +119,8 @@ public sealed class StagedImportCommitTests
         Assert.Equal("An included row has errors. Exclude it, or fix the file and stage it again.", plan.Refusal!.Resolve(En));
 
         // the review: the rule of staged-import-row refuses to include it
-        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
-        var rowType = RecordTypeKind.Parse("staged-import-row", json);
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", "core.staged-import-row")["payload"]!.ToJsonString();
+        var rowType = ModelRecords.Parse("core", "staged-import-row", json);
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         var noCounts = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         var broken = RecordRules.Broken(rowType.Rules!, new Dictionary<string, object?> { ["decision"] = "Include", ["level"] = "Error" }, none, noCounts, DateTime.Today);

@@ -341,7 +341,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.False(await e.Derived.ExistsAsync("action", "departments-explode", none));
         Assert.False(await e.Derived.ExistsAsync("layout", model, none));
 
-        // a conventional action of a record type: there while its record type is, and not when a draft takes the record type out (SCRUM-1425: the last record types of the package are the two of the staged import)
+        // a conventional action under the old key of a record type: there while the model it became is, and not when a draft takes that model out
         const string recordType = "staged-import-batch", action = recordType + "-toggle";
         Assert.False(await e.Derived.ExistsAsync("action", action, none));   // nobody uses it
         var screen = world.Package.Single(p => p.Kind == "screen" && p.Key == "core.numbering");
@@ -350,11 +350,11 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
-        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["key"] == recordType && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["origin"]?["kind"] == "record-type");
+        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"]?["recordType"] == recordType);
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
         var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
-        Assert.True(gone.Removes("record-type", recordType));
+        Assert.True(gone.Removes("model", holder.Key));
         Assert.False(await e.Derived.ExistsAsync("action", action, gone));
     }
 
@@ -417,7 +417,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Assert.Contains("indexes", model.PayloadJson, StringComparison.Ordinal);   // in the container it stands under storage, where the schema does not look
         Assert.Equal(table.Fields.Select(f => f.Slug), ModelTable.From(new PublishedDefinition("model", "admin.change-set", "core", 1, ShippedDefinitions.Payload("model", "admin.change-set").ToJsonString(), ""))!.Fields.Select(f => f.Slug));
 
-        foreach (var (kind, key) in new[] { ("model", "core.staged-import-batch"), ("module", "warehouse"), ("screen", "core.numbering") })
+        foreach (var (kind, key) in new[] { ("module", "warehouse"), ("screen", "core.numbering") })
         {
             var (check, blocked) = await CheckAsync(kind, key, null);
             Assert.Empty(blocked);

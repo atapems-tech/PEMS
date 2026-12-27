@@ -16,7 +16,12 @@ public sealed class OldUploadsMigrationTests
     [Fact]
     public void The_batch_table_of_the_migration_is_the_one_the_record_engine_makes()
     {
-        var made = RecordSql.CreateTable(RecordTypeKind.Parse("staged-import-batch", ShippedDefinitions.Payload("record-type", "staged-import-batch").ToJsonString()));
+        // the update makes the table under the old names, and the start after it moves it into the model: so the fields of the model, each under its old name
+        var payload = ShippedDefinitions.Payload("model", "core.staged-import-batch");
+        var legacy = ModelLegacy.Parse(payload["legacy"])!;
+        var old = legacy.Columns.ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal);
+        var model = ModelRecords.Parse("core", "staged-import-batch", payload);
+        var made = RecordSql.CreateTable(model with { Key = legacy.RecordType, Fields = [.. model.Fields.Select(f => f with { Name = old.GetValueOrDefault(f.Name, f.Name) })] });
         foreach (Match column in Regex.Matches(Scrum1386OldUploads.BatchTable, @"\[(\w+)\] (int|bit|datetime2|rowversion|nvarchar\(\w+\))")) Assert.Contains(column.Value, made);
     }
 

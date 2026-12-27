@@ -405,13 +405,14 @@ public sealed class DefinitionSectionsTests : IDisposable
     [Fact]
     public async Task A_record_type_container_is_served_as_the_record_type_not_as_a_model()
     {
-        var type = ShippedDefinitions.All("record-type")[0];
-        var (kind, key, container) = SpecSections.Pack("record-type", type.Key, type.Payload);
+        // the package ships no record type any more; one an administrator made is served as before
+        var type = O("""{"titleField":"name","fields":[{"name":"name","type":"text","maxLength":100,"title":{"en":"Name","fa":"نام"}}]}""");
+        var (kind, key, container) = SpecSections.Pack("record-type", "desk-ticket", type);
         Write(kind, key, Envelope(kind, key, container));
         using var store = Store();
 
         Assert.True(store.Problems.Count == 0, string.Join("; ", store.Problems.Select(p => p.File + p.Pointer + " " + p.Message)));
-        Same(type.PayloadJson, (await store.GetPublishedAsync("record-type", type.Key))!.PayloadJson);
+        Same(type.ToJsonString(), (await store.GetPublishedAsync("record-type", "desk-ticket"))!.PayloadJson);
         Assert.Null(await store.GetPublishedAsync("model", key));
     }
 

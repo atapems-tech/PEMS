@@ -219,6 +219,8 @@ public sealed class StagedImportSqlTests
 /// </summary>
 internal sealed class StagedImportSqlHarness : IAsyncDisposable
 {
+    private const string Batches = "core." + StagedImportStageAction.BatchRecordType, Rows = "core." + StagedImportStageAction.RowRecordType;   // the models
+
     private readonly List<PublishedDefinition> _definitions = [];
     private readonly ServiceProvider _provider;
 
@@ -272,14 +274,13 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
     public static async Task<StagedImportSqlHarness> StartAsync(string targetPayload)
     {
         var h = new StagedImportSqlHarness();
-        foreach (var shipped in new[] { StagedImportStageAction.BatchRecordType, StagedImportStageAction.RowRecordType })
-        {
-            var payload = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", shipped)!["payload"]!.ToJsonString();
-            h._definitions.Add(new PublishedDefinition("record-type", shipped, "core", 1, payload, "h-" + shipped));
-        }
+        foreach (var shipped in new[] { Batches, Rows })
+            h._definitions.Add(new PublishedDefinition("model", shipped, "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", shipped)["payload"]!.ToJsonString(), "h-" + shipped));
         h._definitions.Add(new PublishedDefinition("record-type", h.Target, "core", 1, targetPayload, "h-target"));
         using var scope = h.Scopes.CreateScope();
-        await RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);   // makes the target table and adds the v2 columns to the staged-import tables
+        await RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);   // makes the target table
+        foreach (var module in new[] { "admin", "core" })   // the ledger, then the staged-import tables (an old one is moved, as at a start)
+            Assert.Empty(await ModelSchemaApplier.ApplyModuleAsync(scope.ServiceProvider, module, "tester"));
         return h;
     }
 
@@ -336,12 +337,12 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
 
     /// <summary>One value of a staged row field, in row order, for the rows of <paramref name="batch"/>.</summary>
     public Task<IReadOnlyList<string?>> StagedAsync(string batch, string field)
-        => TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)} ORDER BY [RowNumber], [Id];");
+        => TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(Rows)} WHERE [batch] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)} ORDER BY [row-number], [id];");
 
     public async Task<IReadOnlyList<string>> StagedIdsAsync(string batch) => (await StagedAsync(batch, "id")).Select(id => id!).ToList();
 
     public async Task<string?> BatchAsync(string batch, string field)
-        => (await TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [Id] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)};")).Single();
+        => (await TextsAsync($"SELECT CAST([{field}] AS nvarchar(400)) FROM {RecordSql.Quoted(Batches)} WHERE [id] = {int.Parse(batch, System.Globalization.CultureInfo.InvariantCulture)};")).Single();
 
     private async Task<IReadOnlyList<string?>> TextsAsync(string sql)
     {
@@ -361,9 +362,9 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         using (var scope = Scopes.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-            var batches = $"SELECT [Id] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [TargetRecordType] = {{0}}";
-            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] IN ({batches});", Target);
-            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [TargetRecordType] = {{0}};", Target);
+            var batches = $"SELECT [id] FROM {RecordSql.Quoted(Batches)} WHERE [target-record-type] = {{0}}";
+            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Rows)} WHERE [batch] IN ({batches});", Target);
+            await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Batches)} WHERE [target-record-type] = {{0}};", Target);
             await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {RecordSql.Quoted(Target)};");
         }
         await _provider.DisposeAsync();
