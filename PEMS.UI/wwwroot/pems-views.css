@@ -1,5 +1,13 @@
 /* PEMS.UI view types (SCRUM-55): cards, kanban, calendar, timeline. Theme tokens only, logical properties only (one sheet for right-to-left and
    left-to-right). */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-view-lane-bg: rgba(127, 127, 127, .08);
+    --pems-view-chip-bg: rgba(127, 127, 127, .15);
+    --pems-view-hover-bg: rgba(127, 127, 127, .08);
+    --pems-thread-reply-bg: rgba(127, 127, 127, .06);
+}
 .pems-view__toolbar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-block-end: .5rem; }
 .pems-view__toolbar[hidden] { display: none; }
 .pems-view__nav, .pems-view__systems { display: flex; gap: .35rem; }
@@ -19,7 +27,7 @@
 
 .pems-view__board { display: flex; gap: .75rem; align-items: flex-start; padding-block-end: .5rem; }
 .pems-view__col { flex: 0 0 17rem; min-block-size: 8rem; display: flex; flex-direction: column; gap: .5rem; padding: .5rem;
-    background: var(--pems-hover, var(--pems-color-7f7f7f-a08)); border: 1px solid var(--pems-surface-border); border-radius: .5rem;
+    background: var(--pems-hover, var(--pems-view-lane-bg)); border: 1px solid var(--pems-surface-border); border-radius: .5rem;
     border-block-start-width: 3px; }
 .pems-view__col.is-primary { border-block-start-color: var(--pems-primary); }
 .pems-view__col.is-success { border-block-start-color: var(--bs-success, var(--pems-primary)); }
@@ -39,12 +47,12 @@
 .pems-view__cal[data-span="day"] .pems-view__cal-week, .pems-view__cal[data-span="day"] .pems-view__cal-grid { grid-template-columns: minmax(0, 1fr); }
 .pems-view__cal[data-span="day"] .pems-view__cal-day { border-inline-end: 0; }
 .pems-view__cal:is([data-span="week"], [data-span="day"]) .pems-view__cal-day { min-block-size: 18rem; overflow: auto; }
-.pems-view__cal-day.is-other { background: var(--pems-hover, var(--pems-color-7f7f7f-a08)); color: var(--pems-text-muted); }
+.pems-view__cal-day.is-other { background: var(--pems-hover, var(--pems-view-lane-bg)); color: var(--pems-text-muted); }
 .pems-view__cal-day.is-today .pems-view__cal-num { background: var(--pems-primary); color: var(--pems-surface); border-radius: 999px; padding-inline: .45rem; }
 .pems-view__cal-num { display: inline-block; font-size: .8rem; margin-block-end: .15rem; }
 .pems-view__cal-items { display: flex; flex-direction: column; gap: .15rem; }
 .pems-view__chip { display: block; padding: .05rem .35rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .8rem;
-    color: var(--pems-text); text-decoration: none; background: var(--pems-hover, var(--pems-color-7f7f7f-a15));
+    color: var(--pems-text); text-decoration: none; background: var(--pems-hover, var(--pems-view-chip-bg));
     border-inline-start: 3px solid var(--pems-primary); border-radius: .25rem; }
 .pems-view__chip:hover { background: var(--pems-primary); color: var(--pems-surface); }
 /* SCRUM-890 (F-h): flags of a row as marks, per-day counts, and the week of lanes x days */
@@ -107,7 +115,7 @@
 .pems-upload.is-enhanced { position: relative; }
 .pems-upload__zone { padding: .6rem .75rem; text-align: center; color: var(--pems-text-muted); border: 2px dashed var(--pems-surface-border);
     border-radius: .5rem; background: var(--pems-surface); }
-.pems-upload__zone.is-over { border-color: var(--pems-primary); background: var(--pems-hover, var(--pems-color-7f7f7f-a08)); }
+.pems-upload__zone.is-over { border-color: var(--pems-primary); background: var(--pems-hover, var(--pems-view-hover-bg)); }
 .pems-upload.has-error .pems-upload__zone { border-color: var(--bs-danger, var(--pems-primary)); }
 .pems-upload__list { list-style: none; margin: .35rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; }
 .pems-upload__file { display: flex; align-items: center; gap: .5rem; }
@@ -165,7 +173,7 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
 .pems-thread--empty { padding: 1rem; text-align: center; }
 .pems-thread__item { padding: .6rem .75rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); border-radius: .5rem; }
-.pems-thread__item--reply { margin-block-start: .5rem; background: var(--pems-hover, var(--pems-color-7f7f7f-a06)); }
+.pems-thread__item--reply { margin-block-start: .5rem; background: var(--pems-hover, var(--pems-thread-reply-bg)); }
 .pems-thread__replies { margin-block-start: .5rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
 .pems-thread__head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 /* R2 of the Typed Baseline: a folded message opens and closes on its head line */
@@ -196,7 +204,7 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-view__tree, .pems-view__children { list-style: none; margin: 0; padding: 0; }
 .pems-view__children { padding-inline-start: 1.25rem; border-inline-start: 1px solid var(--pems-surface-border); margin-inline-start: .6rem; }
 .pems-view__node-row { display: flex; align-items: center; gap: .5rem; padding: .2rem .25rem; border-radius: .25rem; }
-.pems-view__node-row:hover { background: var(--pems-hover, var(--pems-color-7f7f7f-a08)); }
+.pems-view__node-row:hover { background: var(--pems-hover, var(--pems-view-hover-bg)); }
 .pems-view__toggle { min-inline-size: 4.5rem; padding: .05rem .4rem; font-size: .8rem; color: var(--pems-text-muted); background: transparent;
     border: 1px solid var(--pems-surface-border); border-radius: .25rem; }
 .pems-view__node-title { color: var(--pems-text); text-decoration: none; }

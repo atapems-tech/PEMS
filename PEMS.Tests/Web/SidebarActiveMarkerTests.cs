@@ -40,6 +40,6 @@ public class SidebarActiveMarkerTests
     public void AdminCss_UsesTheColourToken_NotAHardCodedColour()
     {
         var link = SidebarLinkRules("admin.css").Single(r => r.Selector == ".pems-sidebar .nav-link");
-        Assert.Contains("var(--pems-color-cbd6e4)", link.Body);
+        Assert.Contains("var(--pems-sidebar-link)", link.Body);
     }
 }

@@ -143,7 +143,7 @@
     border-radius: 8px;
     padding: 0.65rem 0.85rem;
     margin-block-end: 0.75rem;
-    box-shadow: 0 1px 2px var(--pems-color-0f172a-a04);
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
 }
 .pems-page-filters[data-pems-variant="minimal"] label {
     font-size: 0.73rem;
@@ -177,7 +177,7 @@
     border-radius: 8px;
     padding: 1rem 1.25rem;
     margin-block-end: 0.85rem;
-    box-shadow: 0 1px 2px var(--pems-color-0f172a-a04);
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
 }
 .pems-record-view[data-pems-variant="minimal"] dl {
     display: grid;
@@ -214,7 +214,7 @@
     border: 1px solid var(--pems-border);
     background: var(--pems-surface);
     overflow: visible;
-    box-shadow: 0 1px 2px var(--pems-color-0f172a-a04);
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
 }
 .pems-grid--single-row[data-pems-variant="minimal"] .pems-grid__hcell {
     font-size: 0.72rem;
@@ -294,7 +294,7 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
     border-radius: 8px;
     padding: 1rem 1.25rem;
     margin-block-end: 0.9rem;
-    box-shadow: 0 1px 2px var(--pems-color-0f172a-a04);
+    box-shadow: 0 1px 2px var(--pems-shadow-rest);
 }
 .pems-stepper[data-pems-variant="icons"] .pems-stepper__list {
     display: flex;

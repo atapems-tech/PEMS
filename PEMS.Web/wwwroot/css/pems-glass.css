@@ -25,6 +25,39 @@
    توکن‌ها در site.css (:root[data-theme="turquoise"])، و کنتراست/Cascade در ThemeContrastTests نگهداری می‌شوند.
    ========================================================================================= */
 
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-glass-shadow: rgba(0, 0, 0, .28);
+    --pems-glass-page-glow-turquoise: rgba(27, 197, 179, .1);
+    --pems-glass-page-glow-blue: rgba(44, 95, 184, .13);
+    --pems-glass-scrollbar: #2b5666;
+    --pems-glass-brand-ring: rgba(229, 176, 74, .65);
+    --pems-glass-brand-glow: rgba(27, 197, 179, .2);
+    --pems-glass-avatar-ring: rgba(27, 197, 179, .55);
+    --pems-glass-sidebar-start: #08202a;
+    --pems-glass-sidebar-middle: #061821;
+    --pems-glass-sidebar-end: #051119;
+    --pems-glass-sidebar-line: rgba(27, 197, 179, .16);
+    --pems-glass-mask-solid: #000;
+    --pems-glass-sidebar-link: #b9cfd1;
+    --pems-glass-sidebar-hover-bg: rgba(27, 197, 179, .08);
+    --pems-glass-sidebar-active-start: rgba(27, 197, 179, .16);
+    --pems-glass-sidebar-active-end: rgba(27, 197, 179, .03);
+    --pems-glass-card-edge-turquoise: rgba(27, 197, 179, .55);
+    --pems-glass-card-edge-gold: rgba(229, 176, 74, .38);
+    --pems-glass-card-sheen: rgba(27, 197, 179, .05);
+    --pems-glass-card-shadow: rgba(0, 0, 0, .34);
+    --pems-glass-icon-blue-start: #3a72d6;
+    --pems-glass-icon-green-start: #3fbf7f;
+    --pems-glass-icon-green-end: #17694a;
+    --pems-glass-icon-red-start: #e8675c;
+    --pems-glass-icon-red-end: #a82f28;
+    --pems-glass-icon-purple-start: #8a6fd6;
+    --pems-glass-icon-purple-end: #4a3590;
+    --pems-glass-icon-slate-start: #4f7686;
+    --pems-glass-icon-slate-end: #254452;
+}
+
 /* =========================================================================================
    PEMS Persian Geometry — یک زبان بصری اصیل (نه کپی از یک اثر تاریخی خاص)، بر پایه‌ی منطق
    هندسی Girih ایرانی: ستاره‌ی هشت‌پر (دو مربع هم‌پوشان با چرخش ۴۵ درجه) داخل یک قاب هشت‌ضلعی -
@@ -46,7 +79,7 @@
 .pems-glass {
     background: var(--pems-glass-bg, var(--pems-surface));
     border: 1px solid var(--pems-glass-border, var(--pems-surface-border));
-    box-shadow: 0 8px 28px var(--pems-color-000000-a28), inset 0 1px 0 var(--pems-glass-highlight, transparent);
+    box-shadow: 0 8px 28px var(--pems-glass-shadow), inset 0 1px 0 var(--pems-glass-highlight, transparent);
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
@@ -73,10 +106,10 @@
 /* --- فضای صفحه: پایه‌ی جوهری + دو نور بسیار نرم (فیروزه‌ای/لاجوردی) + نقش هندسی خیلی کم‌رنگ در گوشه --- */
 [data-theme="turquoise"] body {
     background:
-        radial-gradient(900px 520px at 88% -8%, var(--pems-color-1bc5b3-a10), transparent 62%),
-        radial-gradient(820px 540px at 4% 108%, var(--pems-color-2c5fb8-a13), transparent 60%),
+        radial-gradient(900px 520px at 88% -8%, var(--pems-glass-page-glow-turquoise), transparent 62%),
+        radial-gradient(820px 540px at 4% 108%, var(--pems-glass-page-glow-blue), transparent 60%),
         var(--pems-bg);
-    scrollbar-color: var(--pems-color-2b5666) transparent;
+    scrollbar-color: var(--pems-glass-scrollbar) transparent;
     scrollbar-width: thin;
 }
 
@@ -93,7 +126,7 @@
     background-size: 620px 620px;
 }
 
-[data-theme="turquoise"] ::selection { background: var(--pems-selection); color: var(--pems-color-fff); }
+[data-theme="turquoise"] ::selection { background: var(--pems-selection); color: var(--pems-text-on-color); }
 
 /* --- Top bar: بلور روی ::before (نه خودِ هدر) + «حاشیه‌ی کاشی» (frieze) به‌جای یک خط گرادیان ساده --- */
 [data-theme="turquoise"] .pems-topbar {
@@ -133,21 +166,21 @@
 /* نشان برند: دو رنگ کاشی (فیروزه‌ای تیره → لاجورد) با حلقه‌ی نازک زر؛ آیکون سفید (≥۴.۸:۱ روی هر دو سر) */
 [data-theme="turquoise"] .pems-topbar .brand .brand-icon {
     background: linear-gradient(135deg, var(--pems-turquoise-dark), var(--pems-lapis));
-    color: var(--pems-color-fff);
-    box-shadow: 0 0 0 1px var(--pems-color-e5b04a-a65), 0 6px 16px var(--pems-color-1bc5b3-a20);
+    color: var(--pems-text-on-color);
+    box-shadow: 0 0 0 1px var(--pems-glass-brand-ring), 0 6px 16px var(--pems-glass-brand-glow);
 }
 
 [data-theme="turquoise"] .pems-topbar .brand { color: var(--pems-turquoise-bright); }
 [data-theme="turquoise"] .pems-user-menu .dropdown-toggle { color: var(--pems-turquoise-bright); }
-[data-theme="turquoise"] .pems-user-avatar { box-shadow: 0 0 0 2px var(--pems-color-1bc5b3-a55); }
+[data-theme="turquoise"] .pems-user-avatar { box-shadow: 0 0 0 2px var(--pems-glass-avatar-ring); }
 [data-theme="turquoise"] .pems-search input::placeholder,
 [data-theme="turquoise"] .form-control::placeholder { color: var(--pems-text-faint); opacity: 1; }
 [data-theme="turquoise"] .pems-search input { background: var(--pems-input-bg); border-color: var(--pems-border-strong); }
 
 /* --- Sidebar: کدر و جوهری (روی صفحه‌ی یکدست Blur معنی نداشت و در حالت Overlay خوانایی را کم می‌کرد) --- */
 [data-theme="turquoise"] .pems-sidebar {
-    background: linear-gradient(180deg, var(--pems-color-08202a) 0%, var(--pems-color-061821) 38%, var(--pems-color-051119) 100%);
-    border-inline-end: 1px solid var(--pems-color-1bc5b3-a16);
+    background: linear-gradient(180deg, var(--pems-glass-sidebar-start) 0%, var(--pems-glass-sidebar-middle) 38%, var(--pems-glass-sidebar-end) 100%);
+    border-inline-end: 1px solid var(--pems-glass-sidebar-line);
 }
 
 /* نقش هندسی سایدبار: در بالا دیده می‌شود و به‌تدریج محو می‌شود (Mask) */
@@ -161,33 +194,33 @@
     background-image: var(--pems-pattern-fine);
     background-repeat: repeat;
     background-size: 84px 84px;
-    -webkit-mask-image: linear-gradient(180deg, var(--pems-color-000) 0%, transparent 72%);
-    mask-image: linear-gradient(180deg, var(--pems-color-000) 0%, transparent 72%);
+    -webkit-mask-image: linear-gradient(180deg, var(--pems-glass-mask-solid) 0%, transparent 72%);
+    mask-image: linear-gradient(180deg, var(--pems-glass-mask-solid) 0%, transparent 72%);
 }
 
 [data-theme="turquoise"] .pems-sidebar > * { position: relative; z-index: 1; }
 
 [data-theme="turquoise"] .pems-sidebar .nav-section-title { color: var(--pems-text-muted); }
-[data-theme="turquoise"] .pems-sidebar .nav-section-title:hover { color: var(--pems-color-fff); }
-[data-theme="turquoise"] .pems-sidebar .nav-link { color: var(--pems-color-b9cfd1); }
+[data-theme="turquoise"] .pems-sidebar .nav-section-title:hover { color: var(--pems-text-bright); }
+[data-theme="turquoise"] .pems-sidebar .nav-link { color: var(--pems-glass-sidebar-link); }
 [data-theme="turquoise"] .pems-sidebar .nav-link i { color: var(--pems-turquoise-bright); opacity: .8; }
 
 [data-theme="turquoise"] .pems-sidebar .nav-link:hover {
-    background: var(--pems-color-1bc5b3-a08);
-    color: var(--pems-color-fff);
+    background: var(--pems-glass-sidebar-hover-bg);
+    color: var(--pems-text-bright);
 }
 
 /* فعال: لبه‌ی فیروزه‌ای در سمت «شروع» (چپ در LTR، راست در RTL) + زمینه‌ی کم‌رنگ + ستاره‌ی هشت‌پر زر در سمت پایان.
    لبه‌ی قدیمی border-left/right با بازنشانی صریح جفتش، فقط یک لبه می‌ماند. */
 [data-theme="turquoise"] .pems-sidebar .nav-link.active {
-    background: linear-gradient(90deg, var(--pems-color-1bc5b3-a16), var(--pems-color-1bc5b3-a03) 75%);
-    color: var(--pems-color-fff);
+    background: linear-gradient(90deg, var(--pems-glass-sidebar-active-start), var(--pems-glass-sidebar-active-end) 75%);
+    color: var(--pems-text-bright);
     border-inline-start-color: var(--pems-turquoise);   /* SCRUM-541: logical start edge, no RTL swap needed */
     position: relative;
 }
 
 html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
-    background: linear-gradient(270deg, var(--pems-color-1bc5b3-a16), var(--pems-color-1bc5b3-a03) 75%);
+    background: linear-gradient(270deg, var(--pems-glass-sidebar-active-start), var(--pems-glass-sidebar-active-end) 75%);
 }
 
 [data-theme="turquoise"] .pems-sidebar .nav-link.active i { color: var(--pems-turquoise-bright); opacity: 1; }
@@ -208,11 +241,11 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .content-card,
 [data-theme="turquoise"] .kpi-card {
     background:
-        linear-gradient(90deg, transparent, var(--pems-color-1bc5b3-a55) 18%, var(--pems-color-e5b04a-a38) 82%, transparent) top / 100% 1px no-repeat,
-        linear-gradient(180deg, var(--pems-color-1bc5b3-a05), transparent 46%),
+        linear-gradient(90deg, transparent, var(--pems-glass-card-edge-turquoise) 18%, var(--pems-glass-card-edge-gold) 82%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(180deg, var(--pems-glass-card-sheen), transparent 46%),
         var(--pems-elev-1);
     border: 1px solid var(--pems-surface-border);
-    box-shadow: inset 0 1px 0 var(--pems-glass-highlight), 0 12px 28px var(--pems-color-000000-a34);
+    box-shadow: inset 0 1px 0 var(--pems-glass-highlight), 0 12px 28px var(--pems-glass-card-shadow);
 }
 
 [data-theme="turquoise"] .kpi-card { position: relative; overflow: hidden; }
@@ -232,7 +265,7 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 
 [data-theme="turquoise"] .kpi-card:is(.kpi-link, .kpi-popover):hover {
     border-color: var(--pems-glass-border-accent);
-    box-shadow: var(--pems-accent-glow), 0 10px 22px var(--pems-color-000000-a34);
+    box-shadow: var(--pems-accent-glow), 0 10px 22px var(--pems-glass-card-shadow);
     transform: translateY(-1px);
 }
 
@@ -246,11 +279,11 @@ html[dir="rtl"][data-theme="turquoise"] .pems-sidebar .nav-link.active {
 [data-theme="turquoise"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 
 /* آیکون‌های رنگی KPI: هم‌خانواده‌ی پالت (لاجورد/فیروزه‌ای/زر/...)، نه آبی/نارنجی Bootstrap */
-[data-theme="turquoise"] .bg-icon-blue   { background: linear-gradient(135deg, var(--pems-color-3a72d6), var(--pems-lapis-dark)); }
+[data-theme="turquoise"] .bg-icon-blue   { background: linear-gradient(135deg, var(--pems-glass-icon-blue-start), var(--pems-lapis-dark)); }
 [data-theme="turquoise"] .bg-icon-teal   { background: linear-gradient(135deg, var(--pems-turquoise), var(--pems-turquoise-deep)); }
-[data-theme="turquoise"] .bg-icon-green  { background: linear-gradient(135deg, var(--pems-color-3fbf7f), var(--pems-color-17694a)); }
+[data-theme="turquoise"] .bg-icon-green  { background: linear-gradient(135deg, var(--pems-glass-icon-green-start), var(--pems-glass-icon-green-end)); }
 [data-theme="turquoise"] .bg-icon-amber,
 [data-theme="turquoise"] .bg-icon-orange { background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo)); color: var(--pems-on-gold); }
-[data-theme="turquoise"] .bg-icon-red    { background: linear-gradient(135deg, var(--pems-color-e8675c), var(--pems-color-a82f28)); }
-[data-theme="turquoise"] .bg-icon-purple { background: linear-gradient(135deg, var(--pems-color-8a6fd6), var(--pems-color-4a3590)); }
-[data-theme="turquoise"] .bg-icon-slate  { background: linear-gradient(135deg, var(--pems-color-4f7686), var(--pems-color-254452)); }
+[data-theme="turquoise"] .bg-icon-red    { background: linear-gradient(135deg, var(--pems-glass-icon-red-start), var(--pems-glass-icon-red-end)); }
+[data-theme="turquoise"] .bg-icon-purple { background: linear-gradient(135deg, var(--pems-glass-icon-purple-start), var(--pems-glass-icon-purple-end)); }
+[data-theme="turquoise"] .bg-icon-slate  { background: linear-gradient(135deg, var(--pems-glass-icon-slate-start), var(--pems-glass-icon-slate-end)); }

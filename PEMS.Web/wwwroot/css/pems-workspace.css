@@ -5,14 +5,42 @@
    Everything is namespaced under .vs-* / .vs-page and does not affect other modules.
    ============================================================================= */
 
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-badge-success-bg: #e6f4ea;
+    --pems-badge-success-text: #137333;
+    --pems-badge-danger-bg: #ffdad6;
+    --pems-badge-danger-text: #93000a;
+    --pems-badge-warning-bg: #fff0d6;
+    --pems-badge-warning-text: #6e4100;
+    --pems-badge-info-bg: #d1e4ff;
+    --pems-badge-info-text: #00497c;
+    --pems-badge-neutral-bg: #e3e8ef;
+    --pems-badge-neutral-text: #2c3a4d;
+    --pems-badge-dark-success-bg: #143d24;
+    --pems-badge-dark-success-text: #b8e6c6;
+    --pems-badge-dark-danger-bg: #5a1d19;
+    --pems-badge-dark-danger-text: #ffd0cb;
+    --pems-badge-dark-warning-bg: #4a3210;
+    --pems-badge-dark-warning-text: #ffd9a3;
+    --pems-badge-dark-info-bg: #12365a;
+    --pems-badge-dark-info-text: #cfe4ff;
+    --pems-badge-dark-neutral-bg: #2a3444;
+    --pems-badge-dark-neutral-text: #e4e9f0;
+    --pems-input-focus-ring: rgba(217, 140, 43, .18);
+    --pems-modal-shadow: rgba(0, 0, 0, .18);
+    --pems-row-danger-text: #b3261e;
+    --pems-sidebar-shadow-phone: rgba(0, 0, 0, .3);
+}
+
 :root, .vs-page {
     --vs-radius: 6px;
-    --vs-border: var(--pems-surface-border, var(--pems-color-edf0f4));
-    --vs-head-bg: var(--pems-table-header-bg, var(--pems-color-f5f7fa));
-    --vs-muted: var(--pems-text-muted, var(--pems-color-5c6f85));
-    --vs-accent: var(--pems-accent, var(--pems-color-d98c2b));
-    --vs-accent-dark: var(--pems-accent-dark, var(--pems-color-b8721e));
-    --vs-navy: var(--pems-navy, var(--pems-color-142033));
+    --vs-border: var(--pems-surface-border);
+    --vs-head-bg: var(--pems-table-header-bg);
+    --vs-muted: var(--pems-text-muted);
+    --vs-accent: var(--pems-accent);
+    --vs-accent-dark: var(--pems-accent-dark);
+    --vs-navy: var(--pems-navy);
 }
 .vs-page { font-size: 13.5px; }
 
@@ -33,7 +61,7 @@
 .vs-page .form-control, .vs-page .form-select { border-color: var(--vs-border); border-radius: var(--vs-radius); font-size: 13px; }
 .vs-page .form-control:focus, .vs-page .form-select:focus { border-color: var(--vs-accent); box-shadow: 0 0 0 1px var(--vs-accent); }
 .vs-page .btn-pems-solid { background: linear-gradient(90deg, var(--vs-accent), var(--vs-accent-dark)); border-color: transparent;
-    color: var(--pems-color-fff); border-radius: var(--vs-radius); }
+    color: var(--pems-text-on-color); border-radius: var(--vs-radius); }
 .vs-page .modal-content { border-radius: 10px; border: 1px solid var(--vs-border); }
 .vs-page .modal-header { background: var(--vs-head-bg); border-bottom: 1px solid var(--vs-border); }
 .vs-page .modal-footer { background: var(--vs-head-bg); border-top: 1px solid var(--vs-border); }
@@ -64,8 +92,8 @@
 .kpi-label { font-size: 12px; }
 
 /* One primary colour: btn-pems-solid and Bootstrap btn-primary are the same brand button (flat) */
-.btn-pems-solid { background: var(--pems-accent-dark); border: 1px solid transparent; color: var(--pems-color-fff); font-weight: 600; }
-.btn-pems-solid:hover, .btn-pems-solid:focus { background: var(--pems-accent-dark); color: var(--pems-color-fff); opacity: .9; }
+.btn-pems-solid { background: var(--pems-accent-dark); border: 1px solid transparent; color: var(--pems-text-on-color); font-weight: 600; }
+.btn-pems-solid:hover, .btn-pems-solid:focus { background: var(--pems-accent-dark); color: var(--pems-text-on-color); opacity: .9; }
 .pems-content .btn-primary { --bs-btn-bg: var(--pems-accent-dark); --bs-btn-border-color: var(--pems-accent-dark);
     --bs-btn-hover-bg: var(--pems-accent-dark); --bs-btn-hover-border-color: var(--pems-accent-dark);
     --bs-btn-active-bg: var(--pems-accent-dark); --bs-btn-active-border-color: var(--pems-accent-dark);
@@ -82,36 +110,36 @@
    pems-ui.js prepends an icon so a status is never colour-only. Counters (numeric) stay compact. */
 .pems-content .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
     line-height: 14px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
-.pems-content .badge.bg-success { background: var(--pems-color-e6f4ea) !important; color: var(--pems-color-137333) !important; }
-.pems-content .badge.bg-danger { background: var(--pems-color-ffdad6) !important; color: var(--pems-color-93000a) !important; }
-.pems-content .badge.bg-warning { background: var(--pems-color-fff0d6) !important; color: var(--pems-color-6e4100) !important; }
-.pems-content .badge.bg-info, .pems-content .badge.bg-primary { background: var(--pems-color-d1e4ff) !important; color: var(--pems-color-00497c) !important; }
-.pems-content .badge.bg-secondary, .pems-content .badge.bg-light, .pems-content .badge.bg-dark { background: var(--pems-color-e3e8ef) !important;
-    color: var(--pems-color-2c3a4d) !important; }
+.pems-content .badge.bg-success { background: var(--pems-badge-success-bg) !important; color: var(--pems-badge-success-text) !important; }
+.pems-content .badge.bg-danger { background: var(--pems-badge-danger-bg) !important; color: var(--pems-badge-danger-text) !important; }
+.pems-content .badge.bg-warning { background: var(--pems-badge-warning-bg) !important; color: var(--pems-badge-warning-text) !important; }
+.pems-content .badge.bg-info, .pems-content .badge.bg-primary { background: var(--pems-badge-info-bg) !important; color: var(--pems-badge-info-text) !important; }
+.pems-content .badge.bg-secondary, .pems-content .badge.bg-light, .pems-content .badge.bg-dark { background: var(--pems-badge-neutral-bg) !important;
+    color: var(--pems-badge-neutral-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-success, [data-theme="turquoise"] .pems-content .badge.bg-success {
-    background: var(--pems-color-143d24) !important; color: var(--pems-color-b8e6c6) !important; }
+    background: var(--pems-badge-dark-success-bg) !important; color: var(--pems-badge-dark-success-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-danger, [data-theme="turquoise"] .pems-content .badge.bg-danger {
-    background: var(--pems-color-5a1d19) !important; color: var(--pems-color-ffd0cb) !important; }
+    background: var(--pems-badge-dark-danger-bg) !important; color: var(--pems-badge-dark-danger-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-warning, [data-theme="turquoise"] .pems-content .badge.bg-warning {
-    background: var(--pems-color-4a3210) !important; color: var(--pems-color-ffd9a3) !important; }
+    background: var(--pems-badge-dark-warning-bg) !important; color: var(--pems-badge-dark-warning-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-info, [data-theme="turquoise"] .pems-content .badge.bg-info,
 [data-theme="dark"] .pems-content .badge.bg-primary, [data-theme="turquoise"] .pems-content .badge.bg-primary {
-    background: var(--pems-color-12365a) !important; color: var(--pems-color-cfe4ff) !important; }
+    background: var(--pems-badge-dark-info-bg) !important; color: var(--pems-badge-dark-info-text) !important; }
 [data-theme="dark"] .pems-content .badge.bg-secondary, [data-theme="turquoise"] .pems-content .badge.bg-secondary,
 [data-theme="dark"] .pems-content .badge.bg-light, [data-theme="turquoise"] .pems-content .badge.bg-light,
 [data-theme="dark"] .pems-content .badge.bg-dark, [data-theme="turquoise"] .pems-content .badge.bg-dark {
-    background: var(--pems-color-2a3444) !important; color: var(--pems-color-e4e9f0) !important; }
+    background: var(--pems-badge-dark-neutral-bg) !important; color: var(--pems-badge-dark-neutral-text) !important; }
 .pems-content .badge .bi { font-size: 11px; }
 .nav-tabs .badge { font-size: 10.5px; padding: 2px 7px; }
 
 /* Forms: compact, legible labels, brand focus ring */
 .form-label { font-size: 12.5px; font-weight: 600; color: var(--pems-text-muted); margin-bottom: .25rem; }
 .form-control, .form-select { font-size: 13.5px; padding: .38rem .65rem; border-color: var(--pems-surface-border); }
-.form-control:focus, .form-select:focus { border-color: var(--pems-accent); box-shadow: 0 0 0 3px var(--pems-color-d98c2b-a18); }
+.form-control:focus, .form-select:focus { border-color: var(--pems-accent); box-shadow: 0 0 0 3px var(--pems-input-focus-ring); }
 .form-text { font-size: 11.5px; }
 
 /* Modals + tabs: one structure */
-.modal-content { border-radius: 8px; border: 1px solid var(--pems-surface-border); box-shadow: 0 12px 32px var(--pems-color-000000-a18); }
+.modal-content { border-radius: 8px; border: 1px solid var(--pems-surface-border); box-shadow: 0 12px 32px var(--pems-modal-shadow); }
 .modal-header { padding: 12px 16px; border-bottom: 1px solid var(--pems-surface-border); }
 .modal-title { font-size: 15px; font-weight: 700; }
 .modal-body { padding: 16px; }
@@ -143,26 +171,26 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
 
 /* --- Layer 2 (site-wide audit findings) --- */
 /* text-bg-* badges share the same restrained tones as bg-* */
-.pems-content .badge.text-bg-success { background: var(--pems-color-e6f4ea) !important; color: var(--pems-color-137333) !important; }
-.pems-content .badge.text-bg-danger { background: var(--pems-color-ffdad6) !important; color: var(--pems-color-93000a) !important; }
-.pems-content .badge.text-bg-warning { background: var(--pems-color-fff0d6) !important; color: var(--pems-color-6e4100) !important; }
-.pems-content .badge.text-bg-info, .pems-content .badge.text-bg-primary { background: var(--pems-color-d1e4ff) !important;
-    color: var(--pems-color-00497c) !important; }
+.pems-content .badge.text-bg-success { background: var(--pems-badge-success-bg) !important; color: var(--pems-badge-success-text) !important; }
+.pems-content .badge.text-bg-danger { background: var(--pems-badge-danger-bg) !important; color: var(--pems-badge-danger-text) !important; }
+.pems-content .badge.text-bg-warning { background: var(--pems-badge-warning-bg) !important; color: var(--pems-badge-warning-text) !important; }
+.pems-content .badge.text-bg-info, .pems-content .badge.text-bg-primary { background: var(--pems-badge-info-bg) !important;
+    color: var(--pems-badge-info-text) !important; }
 .pems-content .badge.text-bg-secondary, .pems-content .badge.text-bg-light, .pems-content .badge.text-bg-dark {
-    background: var(--pems-color-e3e8ef) !important; color: var(--pems-color-2c3a4d) !important; }
+    background: var(--pems-badge-neutral-bg) !important; color: var(--pems-badge-neutral-text) !important; }
 [data-theme="dark"] .pems-content .badge.text-bg-success, [data-theme="turquoise"] .pems-content .badge.text-bg-success {
-    background: var(--pems-color-143d24) !important; color: var(--pems-color-b8e6c6) !important; }
+    background: var(--pems-badge-dark-success-bg) !important; color: var(--pems-badge-dark-success-text) !important; }
 [data-theme="dark"] .pems-content .badge.text-bg-danger, [data-theme="turquoise"] .pems-content .badge.text-bg-danger {
-    background: var(--pems-color-5a1d19) !important; color: var(--pems-color-ffd0cb) !important; }
+    background: var(--pems-badge-dark-danger-bg) !important; color: var(--pems-badge-dark-danger-text) !important; }
 [data-theme="dark"] .pems-content .badge.text-bg-warning, [data-theme="turquoise"] .pems-content .badge.text-bg-warning {
-    background: var(--pems-color-4a3210) !important; color: var(--pems-color-ffd9a3) !important; }
+    background: var(--pems-badge-dark-warning-bg) !important; color: var(--pems-badge-dark-warning-text) !important; }
 [data-theme="dark"] .pems-content .badge.text-bg-info, [data-theme="turquoise"] .pems-content .badge.text-bg-info,
 [data-theme="dark"] .pems-content .badge.text-bg-primary, [data-theme="turquoise"] .pems-content .badge.text-bg-primary {
-    background: var(--pems-color-12365a) !important; color: var(--pems-color-cfe4ff) !important; }
+    background: var(--pems-badge-dark-info-bg) !important; color: var(--pems-badge-dark-info-text) !important; }
 [data-theme="dark"] .pems-content .badge.text-bg-secondary, [data-theme="turquoise"] .pems-content .badge.text-bg-secondary,
 [data-theme="dark"] .pems-content .badge.text-bg-light, [data-theme="turquoise"] .pems-content .badge.text-bg-light,
 [data-theme="dark"] .pems-content .badge.text-bg-dark, [data-theme="turquoise"] .pems-content .badge.text-bg-dark {
-    background: var(--pems-color-2a3444) !important; color: var(--pems-color-e4e9f0) !important; }
+    background: var(--pems-badge-dark-neutral-bg) !important; color: var(--pems-badge-dark-neutral-text) !important; }
 
 /* Action hierarchy inside tables: row actions are quiet outline buttons, never a column of filled colour blocks */
 .pems-content td .btn-primary, .pems-content td .btn-success, .pems-content td .btn-warning, .pems-content td .btn-info,
@@ -172,9 +200,9 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
     --bs-btn-border-color: var(--pems-surface-border); --bs-btn-hover-border-color: var(--pems-steel); --bs-btn-active-border-color: var(--pems-steel);
     background: transparent; color: var(--pems-text); border: 1px solid var(--pems-surface-border); font-weight: 500;
 }
-.pems-content td .btn-danger, .pems-content td .btn-outline-danger { color: var(--pems-color-b3261e); --bs-btn-color: var(--pems-color-b3261e);
-    --bs-btn-hover-color: var(--pems-color-b3261e); }
-.pems-content td .btn-danger:hover { border-color: var(--pems-color-b3261e); }
+.pems-content td .btn-danger, .pems-content td .btn-outline-danger { color: var(--pems-row-danger-text); --bs-btn-color: var(--pems-row-danger-text);
+    --bs-btn-hover-color: var(--pems-row-danger-text); }
+.pems-content td .btn-danger:hover { border-color: var(--pems-row-danger-text); }
 
 /* Media never forces page width */
 .pems-content canvas, .pems-content img, .pems-content svg, .pems-content video { max-width: 100%; }
@@ -188,7 +216,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
         transform: translateX(-105%); visibility: hidden; transition: transform .2s ease-in-out, visibility 0s linear .2s; z-index: 1050; overflow-y: auto; }
     html[dir="rtl"] .pems-sidebar { transform: translateX(105%); }
     .pems-sidebar.pems-opened, html[dir="rtl"] .pems-sidebar.pems-opened { transform: none;
-        visibility: visible; transition: transform .2s ease-in-out, visibility 0s; box-shadow: 0 0 24px var(--pems-color-000000-a30); }
+        visibility: visible; transition: transform .2s ease-in-out, visibility 0s; box-shadow: 0 0 24px var(--pems-sidebar-shadow-phone); }
 }
 
 /* Topbar: the three groups (brand | search | tools) share the row without overlapping at any width (the search box used to overlap the brand near 820px) */

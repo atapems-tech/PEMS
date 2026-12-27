@@ -9,7 +9,8 @@ public static class StyleSheets
     private static string Here([CallerFilePath] string path = "") => path;
     private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
     private static readonly Regex Link = new(@"href=""~/(?<place>css|_content/PEMS\.UI)/(?<name>[\w.-]+)\.css""");
-    private static readonly Regex Palette = new(@"(?<name>--pems-color-[\w-]+):\s*(?<value>[^;]+);");
+    private static readonly Regex OwnColours = new(@"/\* Colours of this sheet[^*]*\*/\s*:root \{(?<body>[^}]*)\}");
+    private static readonly Regex Colour = new(@"(?<name>--[\w-]+):\s*(?<value>[^;]+);");
 
     /// <summary>A sheet and its parts as one text in the order a layout loads them: <c>admin.css</c> gives admin.css and admin-cards.css.</summary>
     public static string Text(string sheet)
@@ -24,12 +25,17 @@ public static class StyleSheets
         throw new FileNotFoundException("No layout loads the style sheet " + sheet);
     }
 
-    /// <summary>The same text with every palette token written as its colour (six digits), for the tests that compute with colours.</summary>
+    /// <summary>
+    /// The same text with the colours named by their use written as values (six digits), for the tests that compute with colours: those of
+    /// palette-tokens.css and those at the head of a sheet. The tokens that change with the theme stay names.
+    /// </summary>
     public static string WithColours(string sheet)
     {
-        var colours = Palette.Matches(File.ReadAllText(Path.Combine(Root, "PEMS.UI", "wwwroot", "palette-tokens.css")))
+        var css = Text(sheet);
+        var named = string.Concat(OwnColours.Matches(css).Select(m => m.Groups["body"].Value));
+        var colours = Colour.Matches(File.ReadAllText(Path.Combine(Root, "PEMS.UI", "wwwroot", "palette-tokens.css")) + named)
             .ToDictionary(m => m.Groups["name"].Value, m => Regex.Replace(m.Groups["value"].Value, "^#(.)(.)(.)$", "#$1$1$2$2$3$3"));
-        return Regex.Replace(Text(sheet), @"var\((?<name>--pems-color-[\w-]+)\)", m => colours[m.Groups["name"].Value]);
+        return Regex.Replace(OwnColours.Replace(css, ""), @"var\((?<name>--[\w-]+)\)", m => colours.GetValueOrDefault(m.Groups["name"].Value, m.Value));
     }
 
     private static string FileOf(Match link)

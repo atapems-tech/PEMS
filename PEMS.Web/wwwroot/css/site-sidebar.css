@@ -1,4 +1,15 @@
 /* Site styles, part 2: the side menu on desktop and phone. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-sidebar-shadow: rgba(0, 0, 0, .18);
+    --pems-sidebar-shadow-open: rgba(0, 0, 0, .25);
+    --pems-sidebar-line: rgba(255, 255, 255, .05);
+    --pems-sidebar-base-title: #7a8fa6;
+    --pems-sidebar-base-link: #a4b3c6;
+    --pems-sidebar-base-link-hover-bg: rgba(255, 255, 255, .06);
+    --pems-sidebar-base-link-active-bg: rgba(217, 140, 43, .15);
+}
 /* =========================
    Sidebar Toggle & Responsive Logic
 ========================= */
@@ -66,18 +77,18 @@
        می‌گیرد تا عبور تصادفی باز نشود؛ بسته‌شدن و ناوبری با Tab/Focus همچنان فوری می‌مانند. */
     .pems-sidebar:hover {
         width: var(--sidebar-width) !important;
-        box-shadow: 6px 0 24px var(--pems-color-000000-a18);
+        box-shadow: 6px 0 24px var(--pems-sidebar-shadow);
         transition: width 200ms ease 220ms, box-shadow 200ms ease 220ms;
     }
 
     .pems-sidebar:focus-within {
         width: var(--sidebar-width) !important;
-        box-shadow: 6px 0 24px var(--pems-color-000000-a18);
+        box-shadow: 6px 0 24px var(--pems-sidebar-shadow);
     }
 
     html[dir="rtl"] .pems-sidebar:hover,
     html[dir="rtl"] .pems-sidebar:focus-within {
-        box-shadow: -6px 0 24px var(--pems-color-000000-a18);
+        box-shadow: -6px 0 24px var(--pems-sidebar-shadow);
     }
 
     /* چون نوار حالا position:fixed است (خارج از چیدمان Flex)، محتوا باید فضای نوار باریک
@@ -181,7 +192,7 @@
     }
 
         .pems-sidebar.pems-opened {
-            box-shadow: -8px 0 24px var(--pems-color-000000-a25);
+            box-shadow: -8px 0 24px var(--pems-sidebar-shadow-open);
         }
 }
 
@@ -197,13 +208,13 @@
 .pems-sidebar {
     width: var(--sidebar-width);
     background: var(--pems-navy-dark);
-    color: var(--pems-color-cbd6e4);
+    color: var(--pems-sidebar-link);
     flex-shrink: 0;
     padding: 16px 0;
     transition: width 0.25s ease-in-out, padding 0.25s ease-in-out;
     overflow-x: hidden;
     overflow-y: auto;
-    border-inline-end: 1px solid var(--pems-color-ffffff-a05);
+    border-inline-end: 1px solid var(--pems-sidebar-line);
 }
 
 /* طبق «PEMS Premium Three-Theme UI/UX Redesign»: نسخه‌ی کامل‌تر و لایه‌ای‌تر الگوی هندسی
@@ -226,7 +237,7 @@
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: .06em;
-    color: var(--pems-color-7a8fa6);
+    color: var(--pems-sidebar-base-title);
     padding: 16px 20px 8px;
     margin-top: 4px;
     display: flex;
@@ -237,7 +248,7 @@
 }
 
     .pems-sidebar .nav-section-title:hover {
-        color: var(--pems-color-fff);
+        color: var(--pems-text-bright);
     }
 
 .pems-sidebar .nav-section-chevron {
@@ -250,7 +261,7 @@
     }
 
 .pems-sidebar .nav-link {
-    color: var(--pems-color-a4b3c6);
+    color: var(--pems-sidebar-base-link);
     padding: 10px 20px;
     font-size: 13.5px;
     display: flex;
@@ -262,13 +273,13 @@
 }
 
 .pems-sidebar .nav-link:hover {
-    background: var(--pems-color-ffffff-a06);
-    color: var(--pems-color-fff);
+    background: var(--pems-sidebar-base-link-hover-bg);
+    color: var(--pems-text-bright);
 }
 
 .pems-sidebar .nav-link.active {
-    background: var(--pems-color-d98c2b-a15);
-    color: var(--pems-color-fff);
+    background: var(--pems-sidebar-base-link-active-bg);
+    color: var(--pems-text-bright);
     border-inline-start-color: var(--pems-accent);
 }
 

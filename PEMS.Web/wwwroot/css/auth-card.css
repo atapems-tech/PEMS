@@ -1,4 +1,46 @@
 /* Sign-in pages, part 3: the card, its fields and buttons, phone widths. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --auth-login-card-line: rgba(56, 189, 248, .45);
+    --auth-login-card-bg: rgba(8, 25, 46, .74);
+    --auth-login-card-shadow: rgba(0, 6, 20, .65);
+    --auth-login-card-glow: rgba(14, 165, 233, .25);
+    --auth-login-card-edge: rgba(255, 255, 255, .15);
+    --auth-login-emblem-glow: rgba(14, 165, 233, .55);
+    --auth-login-subtitle: #9cb9d3;
+    --auth-login-input-bg: rgba(12, 34, 58, .72);
+    --auth-login-input-line: rgba(75, 142, 195, .5);
+    --auth-login-input-muted: #8da9c4;
+    --auth-login-input-line-focus: #38bdf8;
+    --auth-login-input-glow-focus: rgba(56, 189, 248, .4);
+    --auth-login-link: #38bdf8;
+    --auth-login-check-text: #c2dcf2;
+    --auth-login-check-line: rgba(56, 189, 248, .6);
+    --auth-login-check-bg: rgba(12, 34, 58, .8);
+    --auth-login-check-fill: #00b4d8;
+    --auth-login-link-hover: #7dd3fc;
+    --auth-login-link-glow: rgba(56, 189, 248, .6);
+    --auth-login-cta-start: #ff6b00;
+    --auth-login-cta-middle: #ff8c00;
+    --auth-login-cta-end: #ffa500;
+    --auth-login-cta-shadow: rgba(255, 107, 0, .45);
+    --auth-login-cta-shadow-hover: rgba(255, 107, 0, .65);
+    --auth-login-language-text: #a9c6e0;
+    --auth-login-language-bg: rgba(12, 34, 58, .7);
+    --auth-login-language-line: rgba(56, 189, 248, .35);
+    --auth-login-language-choice: #8bb2d4;
+    --auth-login-language-active-bg: #09c;
+    --auth-login-language-active-glow: rgba(0, 153, 204, .6);
+    --auth-login-notes-line: rgba(56, 189, 248, .2);
+    --auth-login-notes-divider: rgba(56, 189, 248, .25);
+    --auth-login-note-icon: #38bdf8;
+    --auth-login-note-icon-glow: rgba(56, 189, 248, .5);
+    --auth-login-note-title: #d8e8f7;
+    --auth-login-note-text: #8da9c4;
+    --auth-login-foot: #7094b5;
+    --auth-login-footer-text: #aac4dd;
+}
 /* --- Right Column: The Glassmorphic Login Card --- */
 .auth-card-login {
     position: relative;
@@ -6,15 +48,15 @@
     width: 100%;
     max-width: 450px;
     margin: 0;
-    border: 1px solid var(--pems-color-38bdf8-a45);
+    border: 1px solid var(--auth-login-card-line);
     border-radius: 28px;
     padding: 34px 30px;
-    background: var(--pems-color-08192e-a74);
+    background: var(--auth-login-card-bg);
     box-shadow:
-        0 24px 60px var(--pems-color-000614-a65),
-        0 0 40px var(--pems-color-0ea5e9-a25),
-        inset 0 1px 0 var(--pems-color-ffffff-a15);
-    color: var(--pems-color-fff);
+        0 24px 60px var(--auth-login-card-shadow),
+        0 0 40px var(--auth-login-card-glow),
+        inset 0 1px 0 var(--auth-login-card-edge);
+    color: var(--pems-text-bright);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
 }
@@ -28,19 +70,19 @@
     font-size: 23px;
     font-weight: 800;
     text-align: center;
-    color: var(--pems-color-fff) !important;
+    color: var(--pems-text-bright) !important;
     margin: 0 0 4px 0;
-    text-shadow: 0 2px 8px var(--pems-color-000000-a50);
+    text-shadow: 0 2px 8px var(--auth-title-shadow);
 }
 
 .auth-card-login .pems-emblem {
-    filter: drop-shadow(0 0 25px var(--pems-color-0ea5e9-a55));
+    filter: drop-shadow(0 0 25px var(--auth-login-emblem-glow));
 }
 
 .auth-card-login p.subtitle {
     font-size: 13.5px;
     text-align: center;
-    color: var(--pems-color-9cb9d3);
+    color: var(--auth-login-subtitle);
     margin-bottom: 22px;
 }
 
@@ -48,10 +90,10 @@
 .auth-card-login .pems-field__control .pems-input {
     width: 100%;
     min-height: 48px;
-    background: var(--pems-color-0c223a-a72) !important;
-    border: 1px solid var(--pems-color-4b8ec3-a50) !important;
+    background: var(--auth-login-input-bg) !important;
+    border: 1px solid var(--auth-login-input-line) !important;
     border-radius: 12px !important;
-    color: var(--pems-color-fff) !important;
+    color: var(--pems-text-bright) !important;
     font-size: 14px;
     padding-block: 10px;
     padding-inline: 14px 44px;
@@ -64,37 +106,37 @@
 }
 
 .auth-card-login .pems-field__control .pems-input::placeholder {
-    color: var(--pems-color-8da9c4) !important;
+    color: var(--auth-login-input-muted) !important;
     opacity: 0.9;
 }
 
 .auth-card-login .pems-field__control .pems-input:focus {
-    border-color: var(--pems-color-38bdf8) !important;
-    box-shadow: 0 0 16px var(--pems-color-38bdf8-a40) !important;
+    border-color: var(--auth-login-input-line-focus) !important;
+    box-shadow: 0 0 16px var(--auth-login-input-glow-focus) !important;
     outline: none;
 }
 
 .auth-card-login .pems-field__icon {
     inset-inline-end: 14px;
     font-size: 19px;
-    color: var(--pems-color-8da9c4);
+    color: var(--auth-login-input-muted);
 }
 
 .auth-card-login .pems-field__reveal {
     inset-inline-end: 38px;
-    color: var(--pems-color-8da9c4);
+    color: var(--auth-login-input-muted);
     font-size: 18px;
     padding: 4px;
     transition: color 0.2s ease;
 }
 
 .auth-card-login .pems-field__reveal:hover {
-    color: var(--pems-color-38bdf8);
+    color: var(--auth-login-link);
 }
 
 .auth-card-login .pems-field__error {
     margin-top: 4px;
-    color: var(--bs-danger, var(--pems-color-dc3545));
+    color: var(--bs-danger);
     font-size: 0.875em;
 }
 
@@ -106,7 +148,7 @@
 
 .auth-card-login .pems-field__check {
     gap: 8px;
-    color: var(--pems-color-c2dcf2);
+    color: var(--auth-login-check-text);
     font-size: 13px;
     cursor: pointer;
     user-select: none;
@@ -116,22 +158,22 @@
     width: 17px;
     height: 17px;
     border-radius: 4px;
-    border: 1px solid var(--pems-color-38bdf8-a60);
-    background: var(--pems-color-0c223a-a80);
-    accent-color: var(--pems-color-00b4d8);
+    border: 1px solid var(--auth-login-check-line);
+    background: var(--auth-login-check-bg);
+    accent-color: var(--auth-login-check-fill);
     cursor: pointer;
 }
 
 .auth-card-login .pems-field__link {
-    color: var(--pems-color-38bdf8);
+    color: var(--auth-login-link);
     font-size: 13px;
     font-weight: 500;
     transition: color 0.2s ease, text-shadow 0.2s ease;
 }
 
 .auth-card-login .pems-field__link:hover {
-    color: var(--pems-color-7dd3fc);
-    text-shadow: 0 0 10px var(--pems-color-38bdf8-a60);
+    color: var(--auth-login-link-hover);
+    text-shadow: 0 0 10px var(--auth-login-link-glow);
 }
 
 /* The main button (Orange Glow Gradient) */
@@ -139,21 +181,21 @@
     min-height: 48px;
     border-radius: 14px;
     border: none;
-    background: linear-gradient(90deg, var(--pems-color-ff6b00) 0%, var(--pems-color-ff8c00) 50%, var(--pems-color-ffa500) 100%);
-    color: var(--pems-color-fff) !important;
+    background: linear-gradient(90deg, var(--auth-login-cta-start) 0%, var(--auth-login-cta-middle) 50%, var(--auth-login-cta-end) 100%);
+    color: var(--pems-text-on-color) !important;
     font-weight: 700;
     font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 24px var(--pems-color-ff6b00-a45);
+    box-shadow: 0 8px 24px var(--auth-login-cta-shadow);
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .auth-card-login .pems-form .btn-pems:hover {
     transform: translateY(-2px);
     filter: brightness(1.08);
-    box-shadow: 0 12px 30px var(--pems-color-ff6b00-a65);
+    box-shadow: 0 12px 30px var(--auth-login-cta-shadow-hover);
 }
 
 .auth-card-login .pems-form .btn-pems:active {
@@ -189,48 +231,48 @@ html[dir="rtl"] .auth-card-login .pems-btn__face .bi {
 .auth-card-login .pems-language-switch {
     margin-top: 1.5rem;
     padding-top: 8px;
-    color: var(--pems-color-a9c6e0);
+    color: var(--auth-login-language-text);
 }
 
 .auth-card-login .pems-language-switch__choices {
-    background: var(--pems-color-0c223a-a70);
-    border-color: var(--pems-color-38bdf8-a35);
+    background: var(--auth-login-language-bg);
+    border-color: var(--auth-login-language-line);
 }
 
 .auth-card-login .pems-language-switch__choice {
-    color: var(--pems-color-8bb2d4);
+    color: var(--auth-login-language-choice);
 }
 
 .auth-card-login .pems-language-switch__choice:hover {
-    color: var(--pems-color-fff);
+    color: var(--pems-text-bright);
 }
 
 .auth-card-login .pems-language-switch__choice.active {
-    background: var(--pems-color-09c);
-    color: var(--pems-color-fff);
-    box-shadow: 0 0 10px var(--pems-color-0099cc-a60);
+    background: var(--auth-login-language-active-bg);
+    color: var(--pems-text-on-color);
+    box-shadow: 0 0 10px var(--auth-login-language-active-glow);
 }
 
 .auth-card-login .pems-icon-notes {
     margin-top: 1.5rem;
-    border-color: var(--pems-color-38bdf8-a20);
+    border-color: var(--auth-login-notes-line);
 }
 
 .auth-card-login .pems-icon-notes__item + .pems-icon-notes__item::before {
-    background: var(--pems-color-38bdf8-a25);
+    background: var(--auth-login-notes-divider);
 }
 
 .auth-card-login .pems-icon-notes__icon {
-    color: var(--pems-color-38bdf8);
-    filter: drop-shadow(0 0 6px var(--pems-color-38bdf8-a50));
+    color: var(--auth-login-note-icon);
+    filter: drop-shadow(0 0 6px var(--auth-login-note-icon-glow));
 }
 
 .auth-card-login .pems-icon-notes__title {
-    color: var(--pems-color-d8e8f7);
+    color: var(--auth-login-note-title);
 }
 
 .auth-card-login .pems-icon-notes__text {
-    color: var(--pems-color-8da9c4);
+    color: var(--auth-login-note-text);
 }
 
 /* A quiet link at the foot of the card */
@@ -238,21 +280,21 @@ html[dir="rtl"] .auth-card-login .pems-btn__face .bi {
     display: block;
     margin-top: 1rem;
     text-align: center;
-    color: var(--pems-color-7094b5);
+    color: var(--auth-login-foot);
     font-size: 12px;
     text-decoration: none;
     transition: color 0.2s ease;
 }
 
 .auth-card-login .auth-card-foot:hover {
-    color: var(--pems-color-38bdf8);
+    color: var(--auth-login-link);
     text-decoration: underline;
 }
 
 .auth-footer-login {
     grid-column: 1 / -1;
     margin-top: 0;
-    color: var(--pems-color-aac4dd);
+    color: var(--auth-login-footer-text);
     text-align: center;
 }
 

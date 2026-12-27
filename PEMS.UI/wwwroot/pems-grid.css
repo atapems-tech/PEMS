@@ -2,6 +2,11 @@
    Typed Baseline (owner decision 2026-12-02, SCRUM-937): without a variant (or with the base variant default) the grid has its baseline look
    (1cb3670a); the SCRUM-846 modern-minimal
    surface is the general variant "minimal" (.pems-grid[data-pems-variant="minimal"], below). The tokens carry the baseline values. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-grid-panel-shadow: rgba(15, 23, 42, .12);
+}
 .pems-grid {
     --grid-border: var(--pems-surface-border);
     --grid-border-strong: var(--pems-surface-border);
@@ -200,7 +205,7 @@
     border: 1px solid color-mix(in srgb, var(--pems-primary) 28%, var(--grid-border)); border-radius: var(--grid-radius);
     background: color-mix(in srgb, var(--pems-primary) 5%, var(--pems-surface)); color: var(--grid-muted); }
 .pems-grid[data-pems-variant="minimal"] .pems-grid__panel { padding: .55rem; border-color: var(--grid-border-strong);
-    border-radius: var(--grid-radius); box-shadow: 0 .75rem 2rem var(--pems-color-0f172a-a12); }
+    border-radius: var(--grid-radius); box-shadow: 0 .75rem 2rem var(--pems-grid-panel-shadow); }
 .pems-grid[data-pems-variant="minimal"] .pems-grid__scroller { border-color: var(--grid-border); border-radius: var(--grid-radius);
     scrollbar-color: color-mix(in srgb, var(--pems-text-muted) 45%, transparent) transparent; }
 .pems-grid[data-pems-variant="minimal"] .pems-grid__head { border-block-end-color: var(--grid-border-strong); font-weight: 650; letter-spacing: .01em; }
@@ -291,7 +296,7 @@
 .pems-grid__more > summary::-webkit-details-marker { display: none; }
 .pems-grid__more-menu { position: absolute; z-index: 5; inset-inline-end: 0; display: flex; flex-direction: column; min-inline-size: 8rem;
     padding: .25rem; border: 1px solid var(--grid-border-strong); border-radius: .45rem; background: var(--pems-surface);
-    box-shadow: 0 .5rem 1.5rem var(--pems-color-0f172a-a14); }
+    box-shadow: 0 .5rem 1.5rem var(--pems-shadow-menu); }
 .pems-grid__more-menu .btn { justify-content: flex-start; text-align: start; }
 .pems-grid__row.is-clickable { cursor: pointer; }
 .pems-grid__cell.is-code-bidi { unicode-bidi: isolate; text-align: start; }

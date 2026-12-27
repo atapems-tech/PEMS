@@ -1,4 +1,10 @@
 /* PEMS.UI component styles. Tokens only (var(--pems-*)), logical properties only (RTL from the same markup), no URLs. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-dialog-scrim: rgba(0, 0, 0, .45);
+    --pems-file-preview-shadow-note: rgba(0, 0, 0, .18);
+}
 .pems-btn { display: inline-flex; align-items: center; gap: .5rem; padding-block: .4rem; padding-inline: 1rem; border: 1px solid transparent;
     border-radius: .375rem; font: inherit; cursor: pointer; text-decoration: none; }
 .pems-btn:disabled { opacity: .6; cursor: not-allowed; }
@@ -84,7 +90,7 @@
 .pems-alert--danger { border-inline-start-color: var(--pems-chart-danger-text); }
 .pems-modal, .pems-drawer { padding: 0; border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface);
     color: var(--pems-text); box-shadow: 0 .5rem 2rem var(--pems-shadow); }
-.pems-modal::backdrop, .pems-drawer::backdrop { background: var(--pems-color-000000-a45); }
+.pems-modal::backdrop, .pems-drawer::backdrop { background: var(--pems-dialog-scrim); }
 .pems-modal--small { inline-size: min(24rem, 100%); }
 .pems-modal__panel, .pems-drawer__panel { display: flex; flex-direction: column; margin: 0; max-block-size: 90vh; }
 .pems-modal__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .75rem; padding-inline: 1rem;
@@ -284,7 +290,7 @@
 .kpi-card[data-pems-variant="minimal"].kpi-link { cursor: pointer; }
 .kpi-card[data-pems-variant="minimal"].kpi-link:hover { border-color: var(--pems-primary);
     background: color-mix(in srgb, var(--pems-primary) 4%, var(--pems-surface)); transform: translateY(-1px);
-    box-shadow: 0 4px 12px var(--pems-color-0f172a-a06); }
+    box-shadow: 0 4px 12px var(--pems-shadow-hover); }
 .kpi-card[data-pems-variant="minimal"].kpi-card--danger.kpi-link:hover { border-color: var(--pems-chart-danger-text, var(--bs-danger)); }
 .kpi-card[data-pems-variant="minimal"].kpi-card--warning.kpi-link:hover { border-color: var(--pems-chart-warning-text, var(--bs-warning)); }
 .kpi-card[data-pems-variant="minimal"].kpi-card--success.kpi-link:hover { border-color: var(--pems-chart-positive-text, var(--bs-success)); }
@@ -357,7 +363,7 @@
 .pems-file-preview__pin:focus-visible { outline: 2px solid var(--pems-text); outline-offset: 2px; }
 .pems-file-preview__note { position: absolute; inset-inline-start: calc(var(--x, 0) * 1%); inset-block-start: calc(var(--y, 0) * 1%); z-index: 2;
     inline-size: min(18rem, 80%); display: flex; flex-direction: column; gap: .5rem; padding: .625rem; border: 1px solid var(--pems-surface-border);
-    border-radius: 8px; background: var(--pems-surface); box-shadow: 0 4px 16px var(--pems-color-000000-a18); pointer-events: auto; cursor: auto; }
+    border-radius: 8px; background: var(--pems-surface); box-shadow: 0 4px 16px var(--pems-file-preview-shadow-note); pointer-events: auto; cursor: auto; }
 .pems-file-preview__note-label { display: flex; flex-direction: column; gap: .25rem; font-size: .8125rem; }
 .pems-file-preview__note-label textarea { inline-size: 100%; border: 1px solid var(--pems-surface-border); border-radius: 6px;
     background: var(--pems-surface); color: inherit; font: inherit; }

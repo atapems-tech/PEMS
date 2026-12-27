@@ -100,7 +100,7 @@ html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker:not(.ql-color-picke
     background: var(--pems-surface);
     border-color: var(--pems-surface-border);
     border-radius: .45rem;
-    box-shadow: 0 10px 28px var(--pems-color-0f172a-a14);
+    box-shadow: 0 10px 28px var(--pems-shadow-menu);
     max-block-size: 240px;
     overflow-y: auto;
     padding: .3rem;

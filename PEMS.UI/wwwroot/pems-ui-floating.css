@@ -1,4 +1,13 @@
 /* PEMS.UI component styles, part 4: the floating variants (stepper, strip, KPI pill) and the inputs of a drawn page. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-kpi-shadow-floating: rgba(15, 23, 42, .1);
+    --pems-risk-shadow: rgba(220, 38, 38, .18);
+    --pems-risk-ring: rgba(220, 38, 38, .42);
+    --pems-risk-shadow-peak: rgba(220, 38, 38, .28);
+    --pems-risk-ring-end: rgba(220, 38, 38, 0);
+}
 /* SCRUM-1249: floating workflow stepper layer (top-left in RTL Persian, top-right in LTR English) */
 .pems-stepper[data-pems-variant="floating"] {
     position: fixed;
@@ -11,7 +20,7 @@
     border: 1px solid var(--pems-surface-border);
     border-radius: 999px;
     background: var(--pems-surface);
-    box-shadow: 0 8px 24px var(--pems-shadow, var(--pems-color-0f172a-a14));
+    box-shadow: 0 8px 24px var(--pems-shadow);
     transition: border-radius 160ms ease, padding 160ms ease, box-shadow 160ms ease;
 }
 .pems-stepper[data-pems-variant="floating"] .pems-stepper__list {
@@ -81,7 +90,7 @@
     border-radius: 14px;
     padding-block: .65rem;
     padding-inline: .85rem;
-    box-shadow: 0 14px 36px var(--pems-shadow, var(--pems-color-0f172a-a22));
+    box-shadow: 0 14px 36px var(--pems-shadow);
 }
 .pems-stepper[data-pems-variant="floating"]:hover .pems-stepper__list,
 .pems-stepper[data-pems-variant="floating"]:focus-within .pems-stepper__list {
@@ -115,7 +124,7 @@
     inset-block-start: calc(var(--pems-topbar-h, 58px) + .6rem);
     inset-inline-end: 1.25rem;
     z-index: 1025;
-    box-shadow: 0 8px 24px var(--pems-shadow, var(--pems-color-0f172a-a14));
+    box-shadow: 0 8px 24px var(--pems-shadow);
 }
 .pems-content-blocks[data-pems-variant="floating-strip"] ~ .pems-grid[data-pems-variant="minimal"] {
     margin-block-start: 2.75rem;
@@ -229,7 +238,7 @@ details.kpi-card.kpi-popover[data-pems-variant="floating"] {
     border: 1px solid var(--pems-surface-border);
     border-radius: 999px;
     background: var(--pems-surface);
-    box-shadow: 0 8px 24px var(--pems-shadow, var(--pems-color-0f172a-a18));
+    box-shadow: 0 8px 24px var(--pems-shadow);
     overflow: visible;
 }
 details.kpi-card.kpi-popover[data-pems-variant="floating"] > .kpi-popover__summary {
@@ -281,7 +290,7 @@ details.kpi-card.kpi-popover[data-pems-variant="floating"] > .kpi-popover__list 
     border: 1px solid var(--pems-surface-border);
     border-radius: 12px;
     background: var(--pems-surface);
-    box-shadow: 0 14px 36px var(--pems-shadow, var(--pems-color-0f172a-a24));
+    box-shadow: 0 14px 36px var(--pems-shadow);
 }
 details.kpi-card.kpi-popover[data-pems-variant="floating"] .kpi-popover__item {
     display: flex;
@@ -355,7 +364,7 @@ div.kpi-card[data-pems-variant="floating"] {
     border-radius: 999px;
     background: var(--pems-surface);
     border: 1px solid var(--pems-surface-border);
-    box-shadow: 0 6px 18px var(--pems-color-0f172a-a10);
+    box-shadow: 0 6px 18px var(--pems-kpi-shadow-floating);
 }
 div.kpi-card[data-pems-variant="floating"] .kpi-icon {
     inline-size: 1.65rem;
@@ -378,8 +387,8 @@ div.kpi-card[data-pems-variant="floating"] .kpi-label {
     white-space: nowrap;
 }
 @keyframes pems-risk-pulse {
-    0%, 100% { box-shadow: 0 6px 18px var(--pems-color-dc2626-a18), 0 0 0 0 var(--pems-color-dc2626-a42); }
-    50% { box-shadow: 0 6px 18px var(--pems-color-dc2626-a28), 0 0 0 7px var(--pems-color-dc2626-a00); }
+    0%, 100% { box-shadow: 0 6px 18px var(--pems-risk-shadow), 0 0 0 0 var(--pems-risk-ring); }
+    50% { box-shadow: 0 6px 18px var(--pems-risk-shadow-peak), 0 0 0 7px var(--pems-risk-ring-end); }
 }
 details.kpi-card.kpi-popover[data-pems-variant="floating"] > .kpi-popover__summary {
     border-color: color-mix(in srgb, var(--pems-chart-danger-text, var(--bs-danger)) 45%, var(--pems-surface-border));

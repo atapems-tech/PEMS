@@ -2,6 +2,11 @@
    PEMS Enterprise Design System (Rebuilt & Optimized)
    ========================================= */
 
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-topbar-shadow: rgba(0, 0, 0, .04);
+}
+
 /* The Light and Dark token blocks (:root, [data-theme="dark"], :root[data-theme="dark"]) moved to PEMS.UI/wwwroot/tokens.css
    (served as /_content/PEMS.UI/tokens.css and linked before this file). */
 
@@ -26,7 +31,7 @@
     [data-theme="dark"] .table, [data-theme="turquoise"] .table {
         --bs-table-bg: var(--pems-surface);
         --bs-table-color: var(--pems-text);
-        --bs-table-striped-bg: var(--pems-color-ffffff-a03);
+        --bs-table-striped-bg: var(--pems-table-stripe-dark);
         --bs-table-striped-color: var(--pems-text);
         --bs-table-hover-bg: var(--pems-row-hover);
         --bs-table-hover-color: var(--pems-text);
@@ -68,7 +73,7 @@ body {
     position: sticky;
     top: 0;
     z-index: 1040;
-    box-shadow: 0 1px 3px var(--pems-color-000000-a04);
+    box-shadow: 0 1px 3px var(--pems-topbar-shadow);
 }
 
     .pems-topbar .brand {
@@ -86,7 +91,7 @@ body {
             height: 36px;
             border-radius: 8px;
             background: linear-gradient(135deg, var(--pems-accent), var(--pems-accent-dark));
-            color: var(--pems-color-fff);
+            color: var(--pems-text-on-color);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -122,7 +127,7 @@ body {
     height: 34px;
     border-radius: 50%;
     background: var(--pems-navy);
-    color: var(--pems-color-fff);
+    color: var(--pems-text-on-color);
     display: flex;
     align-items: center;
     justify-content: center;

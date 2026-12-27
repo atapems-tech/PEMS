@@ -1,4 +1,10 @@
 /* PEMS.UI data grid, part 3: docked filters and counts, action strips and docks, facets. Loads right after the part before it. */
+
+/* Colours of this sheet, each named by its use. */
+:root {
+    --pems-grid-scrim: rgba(15, 23, 42, .48);
+    --pems-grid-dock-shadow-near: rgba(15, 23, 42, .08);
+}
 /* Docked page-filters inside pems-grid toolbar & docked KPI summary bar in footer */
 .pems-grid__shell > .pems-page-filters {
     margin: 0;
@@ -90,7 +96,7 @@
     position: fixed;
     inset: 0;
     z-index: 1060;
-    background: var(--pems-color-0f172a-a48);
+    background: var(--pems-grid-scrim);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -102,7 +108,7 @@
     background: var(--pems-surface);
     border: 1px solid var(--grid-border);
     border-radius: 10px;
-    box-shadow: 0 1.25rem 3rem var(--pems-color-0f172a-a24);
+    box-shadow: 0 1.25rem 3rem var(--pems-shadow-dialog);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -173,7 +179,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid color-mix(in srgb, var(--pems-primary) 26%, var(--pems-surface-border));
-    box-shadow: 0 12px 32px var(--pems-shadow, var(--pems-color-0f172a-a22)), 0 2px 6px var(--pems-color-0f172a-a08);
+    box-shadow: 0 12px 32px var(--pems-shadow), 0 2px 6px var(--pems-grid-dock-shadow-near);
     overflow-x: auto;
     max-inline-size: calc(100vw - 1.5rem);
 }

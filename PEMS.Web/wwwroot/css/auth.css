@@ -1,37 +1,69 @@
+/* Colours of this sheet, each named by its use. */
 :root {
-    --pems-navy: var(--pems-color-0f1b2d);
-    --pems-navy-dark: var(--pems-color-0a1220);
-    --pems-accent: var(--pems-color-d98c2b);
-    --pems-accent-dark: var(--pems-color-b8721e);
-    --pems-steel: var(--pems-color-445468);
+    --auth-glass-page-glow-turquoise: rgba(27, 197, 179, .13);
+    --auth-glass-page-glow-blue: rgba(44, 95, 184, .17);
+    --auth-glass-card-edge-turquoise: rgba(27, 197, 179, .6);
+    --auth-glass-card-edge-gold: rgba(229, 176, 74, .42);
+    --auth-glass-card-sheen: rgba(27, 197, 179, .06);
+    --auth-glass-brand-ring: rgba(229, 176, 74, .7);
+    --auth-glass-brand-glow: rgba(27, 197, 179, .28);
+    --auth-glass-cta-shadow: rgba(201, 143, 42, .25);
+    --auth-page-start: #1c2c42;
+    --auth-brand-shadow: rgba(217, 140, 43, .4);
+    --auth-brand-text-muted: #9fb0c3;
+    --auth-card-shadow: rgba(0, 0, 0, .35);
+    --auth-cta-start: #f5bb5f;
+    --auth-cta-end: #d98c2b;
+    --auth-cta-hover-end: #f5bb5f;
+    --auth-footer-text: #7c8ba0;
+    --auth-login-glow-cyan: rgba(0, 212, 255, .2);
+    --auth-login-glow-blue: rgba(0, 150, 255, .16);
+    --auth-login-glow-deep: rgba(4, 25, 50, .7);
+    --auth-login-page-start: #020b17;
+    --auth-login-page-middle: #051930;
+    --auth-login-page-end: #031020;
+    --auth-login-arc-one-top: rgba(0, 229, 255, .7);
+    --auth-login-arc-one-side: rgba(0, 162, 255, .35);
+    --auth-login-arc-one-glow: #00d9ff;
+    --auth-login-arc-two-bottom: rgba(0, 217, 255, .6);
+    --auth-login-arc-two-side: rgba(0, 136, 255, .25);
+    --auth-login-arc-two-glow: #00bfff;
+}
+
+:root {
+    --pems-navy: #0f1b2d;
+    --pems-navy-dark: #0a1220;
+    --pems-accent: #d98c2b;
+    --pems-accent-dark: #b8721e;
+    --pems-steel: #445468;
     /* کارت فرم - برخلاف قاب بیرونی (گرادیان برند، طبق همون الگوی سایدبار همیشه-تیره، ثابت
        می‌ماند)، این‌جا باید در هر سه تم خوانا بماند */
-    --auth-card-bg: var(--pems-color-fff);
-    --auth-card-text: var(--pems-color-1b2733);
-    --auth-card-text-muted: var(--pems-color-5f6f83);
-    --auth-input-border: var(--pems-color-7a8ba0);
-    --auth-focus: var(--pems-color-2563eb);
-    --auth-card-label: var(--pems-color-33475b);
-    --auth-card-border: var(--pems-color-dde3ea);
+    --auth-card-bg: #fff;
+    --auth-card-text: #1b2733;
+    --auth-card-text-muted: #5f6f83;
+    --auth-input-border: #7a8ba0;
+    --auth-focus: #2563eb;
+    --auth-card-label: #33475b;
+    --auth-card-border: #dde3ea;
 }
 
 [data-theme="dark"] {
-    --auth-card-bg: var(--pems-color-1a2230);
-    --auth-card-text: var(--pems-color-e4e9f0);
-    --auth-card-text-muted: var(--pems-color-93a2b8);
-    --auth-card-label: var(--pems-color-cbd6e4);
-    --auth-card-border: var(--pems-color-2a3444);
-    --auth-input-border: var(--pems-color-6a7f99);
-    --auth-focus: var(--pems-color-7db3ff);
+    --auth-card-bg: #1a2230;
+    --auth-card-text: #e4e9f0;
+    --auth-card-text-muted: #93a2b8;
+    --auth-card-label: #cbd6e4;
+    --auth-card-border: #2a3444;
+    --auth-input-border: #6a7f99;
+    --auth-focus: #7db3ff;
 }
 
 [data-theme="turquoise"] {
     /* کارت ورود در Persian Turquoise v3: همان سطح elev-2 جوهری-فیروزه‌ای؛ برچسب‌ها و متن کم‌رنگ ≥۴.۵:۱ */
-    --auth-card-bg: var(--pems-color-0f2530);
-    --auth-card-text: var(--pems-color-e8f3f1);
-    --auth-card-text-muted: var(--pems-color-97b2b6);
-    --auth-card-label: var(--pems-color-cfe4e3);
-    --auth-card-border: var(--pems-color-4a7a8c);
+    --auth-card-bg: #0f2530;
+    --auth-card-text: #e8f3f1;
+    --auth-card-text-muted: #97b2b6;
+    --auth-card-label: #cfe4e3;
+    --auth-card-border: #4a7a8c;
 }
 
 /* =========================================================================================
@@ -40,9 +72,9 @@
    ========================================================================================= */
 [data-theme="turquoise"] .auth-body {
     background:
-        radial-gradient(900px 520px at 88% -8%, var(--pems-color-1bc5b3-a13), transparent 60%),
-        radial-gradient(820px 540px at 4% 108%, var(--pems-color-2c5fb8-a17), transparent 58%),
-        var(--pems-color-061219);
+        radial-gradient(900px 520px at 88% -8%, var(--auth-glass-page-glow-turquoise), transparent 60%),
+        radial-gradient(820px 540px at 4% 108%, var(--auth-glass-page-glow-blue), transparent 58%),
+        var(--pems-bg);
     position: relative;
     overflow: hidden;
 }
@@ -66,11 +98,11 @@
 
 [data-theme="turquoise"] .auth-card {
     background:
-        linear-gradient(90deg, transparent, var(--pems-color-1bc5b3-a60) 18%, var(--pems-color-e5b04a-a42) 82%, transparent) top / 100% 1px no-repeat,
-        linear-gradient(180deg, var(--pems-color-1bc5b3-a06), transparent 40%),
+        linear-gradient(90deg, transparent, var(--auth-glass-card-edge-turquoise) 18%, var(--auth-glass-card-edge-gold) 82%, transparent) top / 100% 1px no-repeat,
+        linear-gradient(180deg, var(--auth-glass-card-sheen), transparent 40%),
         var(--pems-glass-bg-strong, var(--auth-card-bg));
     border: 1px solid var(--pems-glass-border, var(--auth-card-border));
-    box-shadow: 0 24px 64px var(--pems-color-000000-a55), inset 0 1px 0 var(--pems-glass-highlight, transparent);
+    box-shadow: 0 24px 64px var(--pems-shadow), inset 0 1px 0 var(--pems-glass-highlight, transparent);
 }
 
 [data-theme="turquoise"] .auth-card .form-control {
@@ -80,26 +112,26 @@
 
 [data-theme="turquoise"] .auth-card .form-control:focus {
     border-color: var(--pems-turquoise-bright);
-    box-shadow: 0 0 0 3px var(--pems-color-5fe0d2-a24);
+    box-shadow: 0 0 0 3px var(--pems-glass-focus-ring);
 }
 
 [data-theme="turquoise"] .auth-brand-icon {
     background: linear-gradient(135deg, var(--pems-turquoise-dark), var(--pems-lapis));
-    box-shadow: 0 0 0 1px var(--pems-color-e5b04a-a70), 0 10px 28px var(--pems-color-1bc5b3-a28);
+    box-shadow: 0 0 0 1px var(--auth-glass-brand-ring), 0 10px 28px var(--auth-glass-brand-glow);
 }
 
 [data-theme="turquoise"] .auth-brand-text span { color: var(--pems-text-muted); }
 
 [data-theme="turquoise"] .btn-pems {
     background: linear-gradient(135deg, var(--pems-gold-hi), var(--pems-gold-lo));
-    border: 1px solid var(--pems-color-ffffff-a14);
+    border: 1px solid var(--pems-glass-cta-line);
     color: var(--pems-on-gold);
     font-weight: 700;
-    box-shadow: 0 8px 20px var(--pems-color-c98f2a-a25);
+    box-shadow: 0 8px 20px var(--auth-glass-cta-shadow);
 }
 
 [data-theme="turquoise"] .btn-pems:hover {
-    background: linear-gradient(135deg, var(--pems-color-ffe08b), var(--pems-gold));
+    background: linear-gradient(135deg, var(--pems-glass-cta-hover-start), var(--pems-gold));
     color: var(--pems-on-gold);
     opacity: 1;
 }
@@ -119,7 +151,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 20% 20%, var(--pems-color-1c2c42) 0%, var(--pems-navy) 45%, var(--pems-navy-dark) 100%);
+    background: radial-gradient(circle at 20% 20%, var(--auth-page-start) 0%, var(--pems-navy) 45%, var(--pems-navy-dark) 100%);
     background-attachment: fixed;
 }
 
@@ -134,7 +166,7 @@
     align-items: center;
     gap: 14px;
     margin-bottom: 20px;
-    color: var(--pems-color-fff);
+    color: var(--pems-text-bright);
 }
 
 .auth-brand-icon {
@@ -146,8 +178,8 @@
     align-items: center;
     justify-content: center;
     font-size: 26px;
-    color: var(--pems-color-fff);
-    box-shadow: 0 4px 14px var(--pems-color-d98c2b-a40);
+    color: var(--pems-text-on-color);
+    box-shadow: 0 4px 14px var(--auth-brand-shadow);
 }
 
 .auth-brand-text h1 {
@@ -159,14 +191,14 @@
 
 .auth-brand-text span {
     font-size: 12px;
-    color: var(--pems-color-9fb0c3);
+    color: var(--auth-brand-text-muted);
 }
 
 .auth-card {
     background: var(--auth-card-bg);
     border-radius: 12px;
     padding: 32px 30px;
-    box-shadow: 0 20px 45px var(--pems-color-000000-a35);
+    box-shadow: 0 20px 45px var(--auth-card-shadow);
 }
 
 .auth-card h2 {
@@ -211,9 +243,9 @@
 }
 
 .btn-pems {
-    background: linear-gradient(135deg, var(--pems-color-f5bb5f), var(--pems-color-d98c2b));
+    background: linear-gradient(135deg, var(--auth-cta-start), var(--auth-cta-end));
     border: none;
-    color: var(--pems-color-1a1305);
+    color: var(--pems-on-accent);
     font-weight: 700;
     padding: 10px 0;
     border-radius: 8px;
@@ -222,8 +254,8 @@
 }
 
 .btn-pems:hover {
-    background: linear-gradient(135deg, var(--pems-color-ffcb78), var(--pems-color-f5bb5f));
-    color: var(--pems-color-1a1305);
+    background: linear-gradient(135deg, var(--pems-cta-hover-start), var(--auth-cta-hover-end));
+    color: var(--pems-on-accent);
 }
 
 .auth-links {
@@ -247,7 +279,7 @@
 .auth-footer {
     text-align: center;
     margin-top: 18px;
-    color: var(--pems-color-7c8ba0);
+    color: var(--auth-footer-text);
     font-size: 12px;
 }
 
@@ -259,10 +291,10 @@
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(1100px 650px at 15% 15%, var(--pems-color-00d4ff-a20) 0%, transparent 60%),
-        radial-gradient(900px 550px at 85% 85%, var(--pems-color-0096ff-a16) 0%, transparent 60%),
-        radial-gradient(800px 600px at 50% 50%, var(--pems-color-041932-a70) 0%, transparent 70%),
-        linear-gradient(135deg, var(--pems-color-020b17) 0%, var(--pems-color-051930) 45%, var(--pems-color-031020) 100%);
+        radial-gradient(1100px 650px at 15% 15%, var(--auth-login-glow-cyan) 0%, transparent 60%),
+        radial-gradient(900px 550px at 85% 85%, var(--auth-login-glow-blue) 0%, transparent 60%),
+        radial-gradient(800px 600px at 50% 50%, var(--auth-login-glow-deep) 0%, transparent 70%),
+        linear-gradient(135deg, var(--auth-login-page-start) 0%, var(--auth-login-page-middle) 45%, var(--auth-login-page-end) 100%);
     background-attachment: fixed;
     padding: clamp(16px, 2.5vw, 40px);
 }
@@ -276,9 +308,9 @@
     height: 750px;
     border-radius: 50%;
     border: 2px solid transparent;
-    border-top-color: var(--pems-color-00e5ff-a70);
-    border-right-color: var(--pems-color-00a2ff-a35);
-    filter: blur(2px) drop-shadow(0 0 25px var(--pems-color-00d9ff));
+    border-top-color: var(--auth-login-arc-one-top);
+    border-right-color: var(--auth-login-arc-one-side);
+    filter: blur(2px) drop-shadow(0 0 25px var(--auth-login-arc-one-glow));
     pointer-events: none;
     z-index: 0;
 }
@@ -292,9 +324,9 @@
     height: 850px;
     border-radius: 50%;
     border: 2px solid transparent;
-    border-bottom-color: var(--pems-color-00d9ff-a60);
-    border-left-color: var(--pems-color-0088ff-a25);
-    filter: blur(3px) drop-shadow(0 0 30px var(--pems-color-00bfff));
+    border-bottom-color: var(--auth-login-arc-two-bottom);
+    border-left-color: var(--auth-login-arc-two-side);
+    filter: blur(3px) drop-shadow(0 0 30px var(--auth-login-arc-two-glow));
     pointer-events: none;
     z-index: 0;
 }

@@ -47,15 +47,13 @@ public class ThemeSystemTests
     [InlineData("admin.css")]
     [InlineData("auth.css")]
     [InlineData("pems-glass.css")]
-    public void TheShared_stylesheets_hold_no_literal_hex_colours_only_palette_tokens(string file)
+    public void TheShared_stylesheets_hold_no_literal_hex_colours_in_a_rule_only_named_ones(string file)
     {
-        // SCRUM-476: a colour is a token (tokens.css, palette-tokens.css), never a literal in these files; comments and url(...) are not colours
-        var css = System.Text.RegularExpressions.Regex.Replace(StyleSheets.Text(file), @"/\*.*?\*/|url\([^)]*\)", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        // SCRUM-476, SCRUM-1473: a rule names its colours by their use; the value stands only where the name is declared. Comments and url(...) are not colours
+        var css = System.Text.RegularExpressions.Regex.Replace(StyleSheets.Text(file), @"/\*.*?\*/|url\([^)]*\)|--(?:pems|auth)-[\w-]+:\s*#[0-9a-fA-F]+;", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var hits = System.Text.RegularExpressions.Regex.Matches(css, @"(?<![\w&%#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])[^{;}]*[;}]").Select(m => m.Value.Trim()).ToList();
         Assert.True(hits.Count == 0, file + " has literal hex colours: " + string.Join(" | ", hits.Take(5)));
-        var palette = StyleSheets.Text("palette-tokens.css");
-        foreach (var token in System.Text.RegularExpressions.Regex.Matches(css, @"var\((--pems-color-[\w-]+)\)").Select(m => m.Groups[1].Value).Distinct())
-            Assert.Contains(token + ":", palette);
+        Assert.DoesNotContain("--pems-color-", css);
     }
 
     [Fact]

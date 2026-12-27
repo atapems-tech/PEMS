@@ -1,20 +1,30 @@
+/* Colours of this sheet, each named by its use. */
 :root {
-    --pems-navy: var(--pems-color-142033);
-    --pems-navy-2: var(--pems-color-1b2a44);
-    --pems-navy-dark: var(--pems-color-0c1524);
-    --pems-accent: var(--pems-color-d98c2b);
-    --pems-accent-dark: var(--pems-color-b8721e);
-    --pems-steel: var(--pems-color-5c6f85);
-    --pems-bg: var(--pems-color-f3f5f8);
+    --pems-topbar-search-line: #e2e6ec;
+    --pems-sidebar-title: #9fb0c4;
+    --pems-sidebar-title-hover-bg: rgba(255, 255, 255, .04);
+    --pems-sidebar-link-hover-bg: rgba(255, 255, 255, .05);
+    --pems-sidebar-link-active-bg: rgba(217, 140, 43, .12);
+    --pems-sidebar-subheading: rgba(255, 255, 255, .45);
+}
+
+:root {
+    --pems-navy: #142033;
+    --pems-navy-2: #1b2a44;
+    --pems-navy-dark: #0c1524;
+    --pems-accent: #d98c2b;
+    --pems-accent-dark: #b8721e;
+    --pems-steel: #5c6f85;
+    --pems-bg: #f3f5f8;
     --sidebar-width: 260px;
-    --pems-surface: var(--pems-color-fff);
-    --pems-surface-border: var(--pems-color-edf0f4);
-    --pems-text: var(--pems-color-1b2733);
-    --pems-text-muted: var(--pems-color-5c6f85);
-    --pems-topbar-bg: var(--pems-color-fff);
-    --pems-topbar-border: var(--pems-color-e4e8ee);
-    --pems-table-header-bg: var(--pems-color-f5f7fa);
-    --pems-row-hover: var(--pems-color-1f4e78-a04);
+    --pems-surface: #fff;
+    --pems-surface-border: #edf0f4;
+    --pems-text: #1b2733;
+    --pems-text-muted: #5c6f85;
+    --pems-topbar-bg: #fff;
+    --pems-topbar-border: #e4e8ee;
+    --pems-table-header-bg: #f5f7fa;
+    --pems-row-hover: rgba(31, 78, 120, .04);
 }
 
 /* =========================================
@@ -23,15 +33,15 @@
 
 /* Dark Mode (اصلی) */
 [data-theme="dark"] {
-    --pems-bg: var(--pems-color-10161f);
-    --pems-surface: var(--pems-color-1a2230);
-    --pems-surface-border: var(--pems-color-2a3444);
-    --pems-text: var(--pems-color-e4e9f0);
-    --pems-text-muted: var(--pems-color-93a2b8);
-    --pems-topbar-bg: var(--pems-color-1a2230);
-    --pems-topbar-border: var(--pems-color-2a3444);
-    --pems-table-header-bg: var(--pems-color-212b3a);
-    --pems-row-hover: var(--pems-color-d98c2b-a08);
+    --pems-bg: #10161f;
+    --pems-surface: #1a2230;
+    --pems-surface-border: #2a3444;
+    --pems-text: #e4e9f0;
+    --pems-text-muted: #93a2b8;
+    --pems-topbar-bg: #1a2230;
+    --pems-topbar-border: #2a3444;
+    --pems-table-header-bg: #212b3a;
+    --pems-row-hover: rgba(217, 140, 43, .08);
 }
 
     /* Override های مشترک برای تمام تم‌های تاریک - طبق «PEMS Global Three-Theme Design System»:
@@ -56,7 +66,7 @@
     [data-theme="turquoise"] .table {
         --bs-table-bg: var(--pems-surface);
         --bs-table-color: var(--pems-text);
-        --bs-table-striped-bg: var(--pems-color-ffffff-a03);
+        --bs-table-striped-bg: var(--pems-table-stripe-dark);
         --bs-table-striped-color: var(--pems-text);
         --bs-table-hover-bg: var(--pems-row-hover);
         --bs-table-hover-color: var(--pems-text);
@@ -119,7 +129,7 @@ body {
             height: 34px;
             border-radius: 8px;
             background: linear-gradient(135deg, var(--pems-accent), var(--pems-accent-dark));
-            color: var(--pems-color-fff);
+            color: var(--pems-text-on-color);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -154,7 +164,7 @@ body {
 
     .pems-search input {
         border-radius: 20px;
-        border: 1px solid var(--pems-color-e2e6ec);
+        border: 1px solid var(--pems-topbar-search-line);
         padding: 6px 16px;
         font-size: 13px;
     }
@@ -174,7 +184,7 @@ body {
     height: 32px;
     border-radius: 50%;
     background: var(--pems-navy);
-    color: var(--pems-color-fff);
+    color: var(--pems-text-on-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -193,7 +203,7 @@ body {
 .pems-sidebar {
     width: var(--sidebar-width);
     background: var(--pems-navy-dark);
-    color: var(--pems-color-cbd6e4);
+    color: var(--pems-sidebar-link);
     flex-shrink: 0;
     padding: 14px 0 40px 0;
     transition: margin-left .2s ease-in-out, width .2s ease-in-out, padding .2s ease-in-out;
@@ -204,7 +214,7 @@ body {
         text-transform: uppercase;
         font-size: 11px;
         letter-spacing: .06em;
-        color: var(--pems-color-9fb0c4);
+        color: var(--pems-sidebar-title);
         padding: 12px 20px;
         margin-top: 4px;
         display: flex;
@@ -216,8 +226,8 @@ body {
     }
 
         .pems-sidebar .nav-section-title:hover {
-            color: var(--pems-color-fff);
-            background-color: var(--pems-color-ffffff-a04);
+            color: var(--pems-text-bright);
+            background-color: var(--pems-sidebar-title-hover-bg);
         }
 
     .pems-sidebar .nav-section-chevron {
@@ -230,7 +240,7 @@ body {
         }
 
     .pems-sidebar .nav-link {
-        color: var(--pems-color-cbd6e4);
+        color: var(--pems-sidebar-link);
         padding: 9px 20px;
         font-size: 13.5px;
         display: flex;
@@ -239,13 +249,13 @@ body {
     }
 
         .pems-sidebar .nav-link:hover {
-            background: var(--pems-color-ffffff-a05);
-            color: var(--pems-color-fff);
+            background: var(--pems-sidebar-link-hover-bg);
+            color: var(--pems-text-bright);
         }
 
         .pems-sidebar .nav-link.active {
-            background: var(--pems-color-d98c2b-a12);
-            color: var(--pems-color-fff);
+            background: var(--pems-sidebar-link-active-bg);
+            color: var(--pems-text-bright);
         }
 
         .pems-sidebar .nav-link i {
@@ -269,7 +279,7 @@ body {
         font-weight: 600;
         letter-spacing: .04em;
         text-transform: uppercase;
-        color: var(--pems-color-ffffff-a45);
+        color: var(--pems-sidebar-subheading);
     }
 
 @media (max-width: 991px) {
