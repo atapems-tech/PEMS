@@ -31,7 +31,8 @@ public sealed class ModulePieces
         foreach (var (name, piece) in _pieces) Shipped[name] = piece;
     }
 
-    /// <summary>The piece <paramref name="name"/> (<c>module.name</c>): of <paramref name="given"/>, else published, else shipped; null when no module has it.</summary>
+    /// <summary>The piece <paramref name="name"/> (<c>module.name</c>): of <paramref name="given"/>, else published, else shipped; null when no module
+    /// has it.</summary>
     public static JsonNode? Find(string name, ModulePieces? given)
         => (given?._pieces.GetValueOrDefault(name) ?? _published._pieces.GetValueOrDefault(name) ?? Shipped.GetValueOrDefault(name)) is { } text
             ? JsonNode.Parse(text) : null;

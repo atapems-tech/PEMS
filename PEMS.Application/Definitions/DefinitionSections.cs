@@ -123,8 +123,8 @@ public static partial class DefinitionSections
     /// <summary>
     /// Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order. The payloads are not
     /// checked here; the loader runs the old kind's check on each (<see cref="SectionedDefinition.Pointer"/> says where).
-    /// <see cref="SectionedContainer.Problems"/> lists what is wrong with the sections. <paramref name="modules"/>: the pieces of the modules at hand, when they
-    /// are not the published ones.
+    /// <see cref="SectionedContainer.Problems"/> lists what is wrong with the sections. <paramref name="modules"/>: the pieces of the modules at hand,
+    /// when they are not the published ones.
     /// </summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)
     {

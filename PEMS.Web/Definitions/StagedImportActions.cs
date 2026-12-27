@@ -252,7 +252,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
         var byId = selection.Ids.Count > 0;
         var parameters = new List<object?> { invocation.UserName, batchId };
         parameters.AddRange(byId ? selection.Ids.Cast<object?>() : [selection.Status]);
-        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})" : $"{staged["row-status"]} = @p2";
+        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})"
+            : $"{staged["row-status"]} = @p2";
         var count = await RecordDb.ExecuteAsync(db,
             $"UPDATE {staged.Name} SET {staged["decision"]} = 'Rejected', {staged["row-action"]} = 'Reject', {staged["reviewed-by"]} = @p0, "
                 + $"{staged["reviewed-at"]} = SYSUTCDATETIME(), {staged.Stamp("@p0")} "

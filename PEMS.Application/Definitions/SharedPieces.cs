@@ -97,7 +97,8 @@ public static partial class SharedPieces
         private JsonNode? ReadUse(JsonObject use, string at)
         {
             var name = Str(use[Use])!;
-            if ((pieces[name] ?? ModulePieces.Find(name, modules)) is not { } piece) return Refused($"{at}/{Use}", $"'{name}' is not a piece of shared, here or in the module it names.");
+            if ((pieces[name] ?? ModulePieces.Find(name, modules)) is not { } piece)
+                return Refused($"{at}/{Use}", $"'{name}' is not a piece of shared, here or in the module it names.");
             if (_open.Contains(name)) return Refused($"{at}/{Use}", $"The piece '{name}' uses itself.");
             _open.Push(name);
             try

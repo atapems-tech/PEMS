@@ -24,12 +24,14 @@ public sealed class ModulePieceCheck(PEMSDbContext db, IEnumerable<IDefinitionKi
         var errors = new List<DefinitionFieldError>();
         foreach (var user in users.Where(u => u.Kind != DefinitionSections.Module || u.Key != key))
         {
-            var used = SharedPieces.Used(JsonNode.Parse(user.PayloadJson)).Where(n => n.StartsWith(start, StringComparison.Ordinal)).Select(n => n[start.Length..])
+            var used = SharedPieces.Used(JsonNode.Parse(user.PayloadJson))
+                .Where(n => n.StartsWith(start, StringComparison.Ordinal)).Select(n => n[start.Length..])
                 .Distinct().ToList();
             foreach (var name in used.Where(n => module[Kind]?[n] is null))
                 errors.Add(new($"/{Kind}/{name}", "in-use", "Def_Err_Type", $"The {user.Kind} {user.Key} still uses the piece '{name}'."));
             if (used.Count > 0 && errors.Count == 0 && DefinitionMembers.ContainerErrors(user.Kind, user.PayloadJson, byKey, limits, pieces) is [var first, ..])
-                errors.Add(first with { Pointer = "/" + Kind, Message = $"The {user.Kind} {user.Key}, which uses these pieces, at {first.Pointer}: {first.Message}" });
+                errors.Add(first with { Pointer = "/" + Kind,
+                    Message = $"The {user.Kind} {user.Key}, which uses these pieces, at {first.Pointer}: {first.Message}" });
         }
         return errors;
     }

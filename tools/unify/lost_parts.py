@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""SCRUM-1467: the form fields a user fills in and no step of the action reads, the same rules as PEMS.Application/Definitions/LostParts.cs (the regions a layout
-does not have are told by convert.py --check).
+"""SCRUM-1467: the form fields a user fills in and no step of the action reads, the same rules as PEMS.Application/Definitions/LostParts.cs (the regions a
+layout does not have are told by convert.py --check).
 
     python tools/unify/lost_parts.py     # answers 1 when a shipped form loses a field
 
@@ -48,7 +48,8 @@ def read(form: dict, actions: dict[str, dict]) -> set[str] | None:
             return None
         for step in steps(actions[key]):
             given = step.get("parameters") or {}
-            if not step["handler"].startswith(NAMING) or step["handler"] in ("record.save", "record.create", "record.update") and not {"fields", "map"} & {*given}:
+            unnamed = step["handler"] in ("record.save", "record.create", "record.update") and not {"fields", "map"} & {*given}
+            if unnamed or not step["handler"].startswith(NAMING):
                 return None
             if step["handler"] == "action.run" and "values" not in step and isinstance(given.get("action"), str):
                 asked.append(given["action"])

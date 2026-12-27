@@ -2,20 +2,23 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object (by its name).</summary>
-/// <param name="Platform">True: only in a model of the platform (<c>access.fixed</c>, or the admin module), false: in every definition once it is published.</param>
+/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an
+/// object (by its name).</summary>
+/// <param name="Platform">True: only in a model of the platform (<c>access.fixed</c>, or the admin module), false: in every definition once it is
+/// published.</param>
 public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa);
 
 /// <summary>
-/// SCRUM-1455: the basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the same in every version of a definition: a draft that
-/// changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with them as the product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
+/// The basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the same in every
+/// version of a definition: a draft that changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with them as the
+/// product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
 /// </summary>
 public static class ReadOnlyParts
 {
     private const string Every = "*", Slug = "slug";
 
     public static IReadOnlyList<ReadOnlyPart> All { get; } = (DefinitionCatalog.Root["readOnly"] as JsonArray ?? []).OfType<JsonObject>()
-        .Select(p => new ReadOnlyPart(Text(p["kind"]), Text(p["at"]), p["platform"] is not null, Text(p["reason"]?["en"]), Text(p["reason"]?["fa"]))).ToList();
+        .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!)).ToList();
 
     /// <summary>The same between two versions of one row, in the shape both have; an old flat document of the head is compared as that.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, string key, string publishedJson, string draftJson)
@@ -28,24 +31,28 @@ public static class ReadOnlyParts
         return given is null || draft is null ? [] : Changed(kind, given, draft, platform: false);
     }
 
-    /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every definition, the product's for one of a platform model.</summary>
+    /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published
+    /// version for a part of every definition, the product's for one of a platform model.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All
            where part.Kind == kind && part.Platform == platform
            from at in Places(part, given)
            from place in platform ? Entries(given, at) : Entries(given, at).Concat(Entries(draft, at)).DistinctBy(p => string.Join('/', p))
            where !JsonNode.DeepEquals(At(given, place), At(draft, place))
-           select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type", $"This part cannot be changed: {part.En}", $"این بخش تغییر نمی‌کند: {part.Fa}");
+           select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type",
+               $"This part cannot be changed: {part.En}", $"این بخش تغییر نمی‌کند: {part.Fa}");
 
     /// <summary>The stored document with every read-only part of a platform definition as <paramref name="given"/> has it.</summary>
     public static JsonObject Over(string kind, JsonObject stored, JsonObject given)
     {
         var served = (JsonObject)stored.DeepClone();
-        foreach (var place in All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, given)).SelectMany(at => Entries(given, at))) Put(served, given, place);
+        var places = All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, given)).SelectMany(at => Entries(given, at));
+        foreach (var place in places) Put(served, given, place);
         return served;
     }
 
-    /// <summary>The place in the shape the document has: the container's own, or for the old flat document of its head the properties the mapping table keeps there.</summary>
+    /// <summary>The place in the shape the document has: the container's own, or for the old flat document of its head the properties the mapping
+    /// table keeps there.</summary>
     private static IEnumerable<string[]> Places(ReadOnlyPart part, JsonObject document)
     {
         var names = part.At.Split('/')[1..];
@@ -62,7 +69,7 @@ public static class ReadOnlyParts
         if (star < 0) return [at];
         var names = At(given, at[..star]) switch
         {
-            JsonArray list => list.Select(i => Text(i?[Slug])),
+            JsonArray list => list.Select(i => AsText(i?[Slug]) ?? ""),
             JsonObject entries => entries.Select(e => e.Key),
             _ => [],
         };
@@ -75,11 +82,12 @@ public static class ReadOnlyParts
     private static JsonNode? Step(JsonNode? node, string name) => node switch
     {
         JsonObject o => o[name],
-        JsonArray list => list.FirstOrDefault(i => Text((i as JsonObject)?[Slug]) == name),
+        JsonArray list => list.FirstOrDefault(i => AsText((i as JsonObject)?[Slug]) == name),
         _ => null,
     };
 
-    /// <summary>Writes the given value of a place into <paramref name="served"/>; what is not there on the way is taken whole from <paramref name="given"/>, and what it does not have is removed.</summary>
+    /// <summary>Writes the given value of a place into <paramref name="served"/>; what is not there on the way is taken whole from
+    /// <paramref name="given"/>, and what it does not have is removed.</summary>
     private static void Put(JsonObject served, JsonObject given, string[] place)
     {
         JsonNode node = served;
@@ -109,6 +117,4 @@ public static class ReadOnlyParts
         }
         return JsonPointer.Of(found);
     }
-
-    private static string Text(JsonNode? node) => node is JsonValue value ? value.ToString() : "";
 }
