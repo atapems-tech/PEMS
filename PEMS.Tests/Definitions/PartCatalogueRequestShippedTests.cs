@@ -116,7 +116,7 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void A_save_and_a_submit_have_their_checks()
     {
-        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("(row.status == 'Draft'", StringComparison.Ordinal)).ToList();
+        var open = Model["rules"]!.AsArray().Where(r => r!["when"]!.GetValue<string>().StartsWith("((row.status == 'Draft'", StringComparison.Ordinal)).ToList();
         Assert.Equal(13, open.Count);
         foreach (var slug in new[] { "submit", "resubmit" })
             Assert.True(Flow().Transitions.Single(t => t.Slug == slug).Guards.Count > 15);

@@ -128,7 +128,7 @@ public sealed class OrganizationCrewShippedTests
         // a person who is gone or switched off joins no crew: the model's own rules, on the new row and on the row that is switched on again
         var rules = ShippedDefinitions.Payload("model", "organization.crew-member")["rules"]!.AsArray();
         Assert.Equal(4, rules.Count);
-        Assert.All(rules, r => Assert.Equal("Employee", r!["counts"]!.AsObject().Single().Value!["entity"]!.GetValue<string>()));
+        Assert.All(rules, r => Assert.Equal("organization.employee", r!["counts"]!.AsObject().Single().Value!["recordType"]!.GetValue<string>()));
     }
 
     [Fact]

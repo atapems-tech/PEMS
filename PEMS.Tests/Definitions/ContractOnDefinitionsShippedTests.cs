@@ -245,7 +245,7 @@ public sealed class ContractOnDefinitionsShippedTests
         var rules = payload["rules"]!["validation"]!.AsArray();
 
         Assert.Equal(3, rules.Count);   // the role is known, the range is in order, no second active rule with the same range and class
-        Assert.Equal("ApplicationRole", rules[0]!["counts"]!["role"]!["entity"]!.GetValue<string>());
+        Assert.Equal("core.role", rules[0]!["counts"]!["role"]!["recordType"]!.GetValue<string>());
         Assert.Equal("SystemAdmin", payload["access"]!["rowAccess"]!["rules"]![0]!["roles"]![0]!.GetValue<string>());
         // a new row has no row access yet, so the model's own write right (held by the administrator only) guards the create
         var everyone = payload["access"]!["everyone"]!.AsArray().Select(v => v!.GetValue<string>());

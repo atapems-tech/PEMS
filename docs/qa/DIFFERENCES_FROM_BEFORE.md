@@ -702,6 +702,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET15 | Improvement | The type filter of the stock ledger could not find transfers in, transfers out and acceptances | Ten types, these three included; "Reservation release" in place of "ReservationRelease" | Stock ledger |
 | ET16 | Improvement | The target type of a barcode, the kind, scope type and selection of a responsibility, the classification of a production output and the decision on a procurement package were typed; the form named or accepted only certain words | They are chosen from a list of the same words | Generate a barcode; Part catalogue administration, responsibility; Record an output; Approve a procurement package |
 | ET17 | Improvement | The refusals of a contract review and of a contract revision that is already decided showed the stored word | They show its title in the language of the reader | Contract details, reviews and revisions |
+| ET18 | Improvement | The part "Crew" of a work order had its English name in Persian too, in the page and in a refusal | In Persian it is "گروه کاری" | Work order details; a refusal to change the crew |
 
 ## Shorter definitions, group tasks (SCRUM-1468)
 
