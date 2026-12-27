@@ -33,33 +33,3 @@ public sealed record CommentsThreadOptions : FrameOptions
     public TranslatableText ExpandAll { get; init; } = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
     public TranslatableText CollapseAll { get; init; } = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));
 }
-
-/// <summary>One change of the audit trail: the field (or action), the old and the new value, who and when.</summary>
-public sealed record AuditEntry
-{
-    public required string Field { get; init; }
-    public string? Old { get; init; }
-    public string? New { get; init; }
-    public required string Actor { get; init; }
-    public DateTime When { get; init; }
-}
-
-/// <summary>Inputs of <see cref="PemsAuditTrail"/>.</summary>
-public sealed record AuditTrailOptions : FrameOptions
-{
-    public string? Id { get; init; }
-    public IReadOnlyList<AuditEntry> Entries { get; init; } = [];
-    public required TranslatableText Empty { get; init; }
-    /// <summary>The column headings and the text for an empty value, in the language of the request.</summary>
-    public required AuditTrailTexts Texts { get; init; }
-    public string? Css { get; init; }
-}
-
-public sealed record AuditTrailTexts
-{
-    public required TranslatableText When { get; init; }
-    public required TranslatableText Actor { get; init; }
-    public required TranslatableText Field { get; init; }
-    public required TranslatableText Change { get; init; }
-    public required TranslatableText EmptyValue { get; init; }
-}

@@ -163,7 +163,7 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 
 /* SCRUM-339: the comments thread and the audit trail. */
 .pems-thread, .pems-thread__replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
-.pems-thread--empty, .pems-audit--empty { padding: 1rem; text-align: center; }
+.pems-thread--empty { padding: 1rem; text-align: center; }
 .pems-thread__item { padding: .6rem .75rem; background: var(--pems-surface); border: 1px solid var(--pems-surface-border); border-radius: .5rem; }
 .pems-thread__item--reply { margin-block-start: .5rem; background: var(--pems-hover, rgba(127, 127, 127, .06)); }
 .pems-thread__replies { margin-block-start: .5rem; padding-inline-start: 1rem; border-inline-start: 2px solid var(--pems-surface-border); }
@@ -178,8 +178,6 @@ img.pems-form-panels__preview { min-height: 0; height: auto; object-fit: contain
 .pems-thread__status--warning { border-color: var(--bs-warning, var(--pems-primary)); }
 .pems-thread__text { margin-block-start: .25rem; white-space: pre-wrap; }
 .pems-thread__action { display: inline-block; margin-block-start: .25rem; font-size: .85rem; }
-.pems-audit__old { color: var(--pems-text-muted); }
-.pems-audit__new { font-weight: 600; }
 
 /* SCRUM-55: the gantt view: a label column and a track per row; a bar is placed with two custom properties (percent from the start, percent of the span). */
 .pems-view__gantt { border: 1px solid var(--pems-surface-border); border-radius: .5rem; background: var(--pems-surface); color: var(--pems-text); }

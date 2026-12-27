@@ -1,5 +1,5 @@
 /* =============================================================================
-   The look of a page with the class vs-page (a page definition names it), and the .vs-tracker steps.
+   The look of a page with the class vs-page (a page definition names it).
    Uses the existing --pems-* theme tokens (so dark/other themes still work)
    and CSS logical properties (so English LTR and Persian RTL both mirror correctly).
    Everything is namespaced under .vs-* / .vs-page and does not affect other modules.
@@ -15,21 +15,6 @@
     --vs-navy: var(--pems-navy, var(--pems-color-142033));
 }
 .vs-page { font-size: 13.5px; }
-
-/* ---------- workflow lifecycle tracker (package detail) ---------- */
-.vs-tracker { display: flex; align-items: flex-start; gap: 0; overflow-x: auto; padding-block: 4px; }
-.vs-step { flex: 1 1 0; min-width: 96px; text-align: center; position: relative; }
-.vs-step::before { content: ""; position: absolute; top: 15px; inset-inline-start: -50%; width: 100%; height: 2px; background: var(--vs-border); z-index: 0; }
-.vs-step:first-child::before { display: none; }
-.vs-step--done::before, .vs-step--current::before { background: var(--vs-accent); }
-.vs-step__dot { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center;
-    background: var(--vs-head-bg); border: 2px solid var(--vs-border); color: var(--vs-muted); position: relative; z-index: 1; font-size: 14px; }
-.vs-step--done .vs-step__dot { background: var(--vs-navy); border-color: var(--vs-navy); color: var(--pems-color-fff); }
-.vs-step--current .vs-step__dot { background: var(--vs-accent); border-color: var(--vs-accent); color: var(--pems-color-fff);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--vs-accent) 25%, transparent); }
-.vs-step--rejected .vs-step__dot { background: var(--pems-color-ba1a1a); border-color: var(--pems-color-ba1a1a); color: var(--pems-color-fff); }
-.vs-step__label { font-size: 12px; font-weight: 600; color: var(--pems-text); }
-.vs-step__meta { font-size: 11px; color: var(--vs-muted); }
 
 /* ---------- tabs (Stitch: underline tabs) ---------- */
 .vs-page .nav-tabs { border-bottom: 1px solid var(--vs-border); gap: 4px; }
