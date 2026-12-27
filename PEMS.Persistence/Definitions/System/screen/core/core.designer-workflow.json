@@ -151,6 +151,18 @@
               "visible": "params.part == 'advanced'"
             },
             {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "visible": "params.part == 'advanced'",
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:core:workflow:{{params.key|url}}@stored", "into": "items" } }
+            },
+            {
               "id": "parts-title",
               "visible": "params.part == 'advanced'",
               "blocks": [
@@ -508,7 +520,7 @@
             "label": { "en": "Name of the step that leads here (English)", "fa": "نام گامی که به اینجا می‌رسد (انگلیسی)" },
             "required": true,
             "maxLength": 200,
-            "placeholder": { "en": "Approve", "fa": "Approve" }
+            "placeholder": { "en": "Approve", "fa": "تایید" }
           },
           {
             "name": "stepFa",

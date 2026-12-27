@@ -3,10 +3,26 @@
 @inject IPemsLocale Locale
 <section class="@Css" id="@Options.Id" aria-label="@Locale.Text(Options.Label)" data-pems-card-list="@(Movable ? Options.MoveUrl : null)" data-token-name="@(Movable ? Options.Antiforgery?.Name : null)"
          data-token="@(Movable ? Options.Antiforgery?.Token : null)" @attributes="Options.Attributes">
-    @if (Options.ShowHeader)
+    @if (Options.Collapsible)
     {
-        <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
+        <details class="pems-cards__group">
+            <summary class="pems-cards__heading">@Locale.Text(Options.Label)</summary>
+            @Body
+        </details>
     }
+    else
+    {
+        @if (Options.ShowHeader)
+        {
+            <h3 class="pems-cards__heading">@Locale.Text(Options.Label)</h3>
+        }
+        @Body
+    }
+</section>
+@code {
+    [Parameter, EditorRequired] public CardListOptions Options { get; set; } = default!;
+
+    private RenderFragment Body => @<text>
     @if (Options.Items.Count == 0)
     {
         <p class="pems-state pems-state--empty" role="status">@Locale.Text(Options.Empty)</p>
@@ -57,9 +73,7 @@
             </li>
         }
     </ol>
-</section>
-@code {
-    [Parameter, EditorRequired] public CardListOptions Options { get; set; } = default!;
+    </text>;
 
     private bool Movable => Options.MoveUrl is { Length: > 0 } && Options.Items.Count > 1 && Options.Items.Any(c => c.Url is not null || c.Buttons.Count > 0);
 

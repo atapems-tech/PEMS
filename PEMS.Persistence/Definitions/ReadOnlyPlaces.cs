@@ -44,6 +44,10 @@ public sealed class ReadOnlyPlaces
             && !_places.Any(o => Under(p.Pointer, o.Pointer)) && !InItem(document, p.Pointer, Math.Max(1, depth)));
     }
 
+    /// <summary>The same parts as text for a form that shows JSON: a line for each reason with the places it is about.</summary>
+    public string Told(JsonObject document, string at) => string.Join("\n", Under(document, at)
+        .GroupBy(p => p.Part.Reason(), p => p.Pointer).Select(g => $"{string.Join(", ", g)}: {g.Key}"));
+
     /// <summary>What a draft changes in a read-only part and the draft before it did not yet: an old fault does not stop another change, the publish still tells it.</summary>
     public static IReadOnlyList<DefinitionFieldError> Refused(Definition definition, string before, string draft)
     {

@@ -65,7 +65,31 @@ public interface IDefinitionStudio
     /// in an archive) or <c>empty</c>.</summary>
     [PemsOperation("Designer", "SaveTypeChange", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveTypeChangeAsync(string reference, string field, string to, string values, string actor, string? target = null);
+
+    /// <summary>What nobody changes in the definition (<see cref="PEMS.Application.Definitions.ReadOnlyParts"/>), each with its value and the reason;
+    /// <paramref name="pointer"/>: only at or under that place.</summary>
+    [PemsOperation("Designer", "ReadOnlyParts", "Definitions.View")]
+    Task<List<ReadOnlyCard>> ReadOnlyPartsAsync(string reference, string? pointer = null, string? culture = null);
+
+    /// <summary>The fields every record of a model has (<see cref="PEMS.Application.Definitions.Slug.SystemColumns"/>).</summary>
+    [PemsOperation("Designer", "BasicFields", "Definitions.View")]
+    Task<List<ReadOnlyCard>> BasicFieldsAsync(string? culture = null);
+
+    /// <summary>The model whose access this one takes (<c>access.of</c>); nothing when it says its own.</summary>
+    [PemsOperation("Designer", "AccessSource", "Definitions.View")]
+    Task<List<BorrowedFrom>> AccessSourceAsync(string reference, string? culture = null);
 }
+
+/// <summary>A part that is only read, as a card of a card list: <c>Key</c> is its pointer or slug, <c>Title</c> its name and value, <c>Subtitle</c> the
+/// reason.</summary>
+public sealed record ReadOnlyCard(string Key, string Title, string Subtitle)
+{
+    public string Icon => "bi-lock";
+    public bool Muted => true;
+}
+
+/// <summary>The model a part is taken from, and its module; <c>Title</c> is its name in the language of the reader.</summary>
+public sealed record BorrowedFrom(string Key, string Module, string Title);
 
 /// <summary>The values of the publish form: the definition, how many changes there are, and the changes as text.</summary>
 public sealed record PublishSummary(string Ref, string Module, string Model, int Count, string Changes);

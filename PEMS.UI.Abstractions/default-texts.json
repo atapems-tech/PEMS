@@ -284,6 +284,25 @@
       "fa": "{0} ردیف تأییدشده ثبت نهایی شد ({1} ردیف رد شد)."
     },
 
+    "basics.always": { "en": "Every record has this field; the engine fills it and relies on it.", "fa": "هر رکورد این فیلد را دارد؛ موتور آن را پر می‌کند و به آن تکیه دارد." },
+    "basics.id": { "en": "Number of the record", "fa": "شماره رکورد" },
+    "basics.record-key": { "en": "Fixed key of a row the product brings", "fa": "کلید ثابت ردیفی که محصول می‌آورد" },
+    "basics.created-by": { "en": "Created by", "fa": "ثبت‌کننده" },
+    "basics.updated-by": { "en": "Updated by", "fa": "ویرایش‌کننده" },
+    "basics.row-version": { "en": "Version of the row", "fa": "نسخه ردیف" },
+    "basics.slug": { "en": "Short name", "fa": "نام کوتاه" },
+    "basics.of": { "en": "Belongs to", "fa": "متعلق به" },
+    "basics.replaces": { "en": "Old names it replaces", "fa": "نام‌های قدیمی که جایگزین می‌کند" },
+    "basics.entities": { "en": "Tables of the right", "fa": "جدول‌های این مجوز" },
+    "basics.adopt": { "en": "Table and its columns", "fa": "جدول و ستون‌هایش" },
+    "basics.table": { "en": "Table", "fa": "جدول" },
+    "basics.base": { "en": "Base table", "fa": "جدول پایه" },
+    "basics.access": { "en": "Access", "fa": "دسترسی" },
+    "basics.attachments": { "en": "Attachments", "fa": "پیوست‌ها" },
+    "basics.follows": { "en": "Follows a table", "fa": "پیرو یک جدول" },
+    "basics.persons": { "en": "Responsible persons", "fa": "اشخاص مسئول" },
+    "basics.index": { "en": "Knowledge index", "fa": "نمایه دانش" },
+    "basics.reminders": { "en": "Reminders", "fa": "یادآوری‌ها" },
     "workbench.valid": {
       "en": "The draft of the {0} {1} is valid. It changes: {2}.",
       "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."

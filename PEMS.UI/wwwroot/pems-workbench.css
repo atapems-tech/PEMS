@@ -227,6 +227,7 @@
 [data-pems-side-current] { outline: 2px solid var(--pems-primary); outline-offset: 3px; border-radius: .375rem; }
 
 .pems-cards__heading { font-size: 1rem; font-weight: 600; margin-block: .5rem; }
+.pems-cards__group > .pems-cards__heading { cursor: pointer; }
 .pems-cards { margin-block-start: .5rem; }
 .pems-cards[aria-busy="true"] { opacity: .6; }
 .pems-cards__list { display: flex; flex-direction: column; gap: .5rem; margin: 0; padding: 0; list-style: none; }

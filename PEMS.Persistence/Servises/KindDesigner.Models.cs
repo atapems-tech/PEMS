@@ -2,23 +2,26 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
+using PEMS.Persistence.Definitions;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
 /// <summary>SCRUM-1259: the model designer: its fields and their choices.</summary>
 public sealed partial class KindDesigner
 {
-    public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string type, string? maxLength, string? precision,
+    public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? type, string? maxLength, string? precision,
         string? scale, string? required, string? defaultValue, string? target, string? formula, string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor,
         string? choices = null, string? values = null)
     {
         if (Clean(titleEn) is null || Clean(titleFa) is null) return (false, "A field has its name in English and in Persian.");
-        var kind = Clean(type);
-        if (kind is null || !FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", FieldTypes) + ".");
         if (Clean(helpEn) is null != (Clean(helpFa) is null)) return (false, "The help is given in English and in Persian, or not at all.");
-        var (found, _, published) = await ReadAsync(reference);
+        var (found, current, published) = await ReadAsync(reference);
         if (found is null) return (false, $"The definition {reference} does not exist.");
         if (found.Kind != SlugKinds.Model) return (false, "Fields belong to a model.");
+        var now = Clean(type) is null && current is not null ? FieldOf(current, Clean(self)) : null;   // a form with a fixed type sends none: it stays
+        var kind = Clean(type) ?? Str(now?["type"]);
+        if (kind is null || !FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", FieldTypes) + ".");
         if (Clean(values) is not (null or "convert" or "empty")) return (false, "The values of a changed field are kept with convert or left out with empty." + " | مقدارهای فیلدِ تغییرکرده با convert منتقل و با empty کنار گذاشته می‌شوند.");
         var publishedFields = (published?["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
 
@@ -62,7 +65,7 @@ public sealed partial class KindDesigner
             if (kind != "choice" && kind != draftType) field.Remove("choices");   // SCRUM-1420: a text field may have choices too
             if (kind == "lookup")
             {
-                var to = Clean(target);
+                var to = Clean(target) ?? Str(now?["target"]);
                 if (!ModelTargets.IsTarget(to)) return NoTarget;
                 field["target"] = to;
             }
@@ -162,9 +165,22 @@ public sealed partial class KindDesigner
             return $"{en} | {fa} | {Str(c["slug"])}";
         }));
 
+    /// <summary>The field a field takes its choices from (<c>"choices": "module.model.field"</c>) in its parts; empty for one with choices of its own.</summary>
+    private static (string Module, string Model, string Field) NamedChoices(JsonObject? field)
+        => Str(field?["choices"])?.Split('.') is [var module, var model, var named] ? (module, model, named) : ("", "", "");
+
+    private static string ChoicesElsewhere(string field) => T($"گزینه‌های این فیلد از «{field}» می‌آید؛ آن‌ها را همان‌جا تغییر دهید.",
+        $"The choices of this field come from '{field}': change them there.");
+
+    /// <summary>Why the type of a field cannot be changed; null when it can.</summary>
+    private async Task<string?> FixedReasonAsync(string reference, string pointer, string? culture)
+        => await ServedDefinitions.FindAsync(definitions, reference) is { } served
+            ? ReadOnlyPlaces.Of(served, await ServedDefinitions.CurrentAsync(definitions, served)).At(pointer)?.Reason(culture is null ? null : DefinitionChanges.IsPersian(culture)) : null;
+
     /// <summary>Puts the choices of the lines in their order: a line with the slug of a choice is that choice; one that is left out goes, or is retired once it is published.</summary>
     private static string? SetChoices(JsonObject field, string lines, IReadOnlySet<string> published)
     {
+        if (Str(field["choices"]) is { } named) return Clean(lines) is null ? null : ChoicesElsewhere(named);
         var before = (field["choices"] as JsonArray ?? []).OfType<JsonObject>().Select(c => (JsonObject)c.DeepClone()).ToList();
         var choices = new JsonArray();
         foreach (var line in lines.Split('\n', StringSplitOptions.TrimEntries).Where(l => l.Trim('|', ' ').Length > 0))
@@ -206,6 +222,7 @@ public sealed partial class KindDesigner
         {
             var field = FieldOf(root, parent);
             if (field is null) return $"The model has no field '{parent}'.";
+            if (Str(field["choices"]) is { } named) return ChoicesElsewhere(named);
             if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
             var publishedChoices = Slug.SlugsIn((published is null ? null : FieldOf(published, parent))?["choices"]);
             return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, choice =>

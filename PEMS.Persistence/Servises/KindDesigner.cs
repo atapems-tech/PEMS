@@ -59,6 +59,8 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         var (helpEn, helpFa) = Texts(o?["help"]);
         var condition = Str(o?["condition"]);
         var rows = ConditionRows.Read(condition);
+        var reason = o is null || (list ?? "").Trim() != "fields" ? null : await FixedReasonAsync(reference, $"/fields/{items!.IndexOf(o)}/type", culture);
+        var (choicesModule, choicesModel, choicesField) = NamedChoices(o);
         return
         [
             new SlugItemValues(reference, module ?? "", modelSlug, (item ?? "").Trim(), o is null ? "" : self, o is null ? "" : self, en, fa, string.Join(",", siblings),
@@ -69,7 +71,9 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
                 Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",   // SCRUM-1265: the edit form freezes the slug only then
                 Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? "" : "", ConditionMatch: rows?.Any == true ? "any" : "all",
                 ConditionRows: ConditionRows.ToLines(rows?.Rows ?? []), Effects: o?["effects"] is JsonArray effects ? await EffectLinesAsync(reference, effects, culture) : "", Chosen: o?["choices"] is null ? "" : "true",
-                Value: list == "choices" ? Str(o?["value"]) ?? "" : "", Number: list == "choices" && IsNumber(FieldOf(current, Clean(item))) ? "true" : "")
+                Value: list == "choices" ? Str(o?["value"]) ?? "" : "", Number: list == "choices" && IsNumber(FieldOf(current, Clean(item))) ? "true" : "",
+                FixedType: reason is null ? "" : Str(o?["type"]) ?? "", FixedReason: reason ?? "", ChoicesOf: Str(o?["choices"]) ?? "", ChoicesModule: choicesModule,
+                ChoicesModel: choicesModel, ChoicesField: choicesField)
         ];
     }
 
