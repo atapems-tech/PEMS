@@ -26,6 +26,6 @@
         }
       }
     },
-    "contents": { "models": ["barcode.identity"], "screens": ["core.barcode-bulk"] }
+    "contents": { "models": ["barcode.identity"], "screens": [] }
   }
 }

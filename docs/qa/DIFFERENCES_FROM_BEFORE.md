@@ -646,6 +646,22 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
 | NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |
 
+## Short forms of the definitions (SCRUM-1453, 1454, 1462)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SF1 | Improvement | A failed row of an import named the key of the column, and some reasons stood in one language | It names the title of the field, and every reason is in the language of the reader | Imports from a workbook |
+| SF2 | Improvement | "Now" in a filter was the local time, also for a column that keeps world time, so such a list was hours off | It is the time of the column's own kind | Lists filtered by the present moment |
+| SF3 | Improvement | A side step that failed (a notification, a log line) left no trace | It is written to the log of the program; the user's action goes on as before | Steps that run after a save |
+| SF4 | Improvement | A few edit dialogs showed the number of the record as a field | The number travels hidden | Edit dialogs opened from a list |
+
+## ERP definitions to 100 (SCRUM-1459)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
+| ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |
+
 ## Lookups that name a model (SCRUM-1463, 1464)
 
 | ID | Kind | Before | Now | Where |

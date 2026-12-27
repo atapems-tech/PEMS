@@ -29,7 +29,7 @@
         "organization.team",
         "organization.team-member"
       ],
-      "screens": ["core.employee-details", "core.employees", "core.organization-import", "core.organization-issues"]
+      "screens": ["core.organization-import", "core.organization-issues"]
     },
     "seed": {
       "organization-departments": {
@@ -151,13 +151,6 @@
         "recordType": "organization.discipline",
         "label": "name"
       },
-      "team-chart-disciplines": {
-        "title": { "en": "Disciplines of the organization chart", "fa": "دیسیپلین‌های نمودار سازمانی" },
-        "permission": "Team.View",
-        "kind": "provider",
-        "provider": "rows-tree",
-        "source": "team-chart-discipline-list"
-      },
       "team-employees": {
         "title": { "en": "Employees", "fa": "کارکنان" },
         "kind": "provider",
@@ -165,33 +158,6 @@
         "recordType": "organization.employee",
         "label": "{first-name} {last-name}",
         "order": ["first-name", "last-name"]
-      },
-      "team-groups": {
-        "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.maintenance-group",
-        "label": "{name} ({discipline.name})",
-        "order": "name"
-      },
-      "team-organization-tree": {
-        "title": { "en": "Organization tree", "fa": "درخت سازمانی" },
-        "permission": "Team.View",
-        "kind": "provider",
-        "provider": "rows-tree",
-        "source": "team-chart-groups",
-        "pass": ["disciplineId"],
-        "id": "maintenanceGroupId",
-        "parent": "parentGroupId",
-        "lists": {
-          "teams": {
-            "source": "team-chart-teams",
-            "on": "groupId",
-            "id": "teamId",
-            "parent": "parentTeamId",
-            "lists": { "positions": { "source": "team-chart-positions", "on": "teamId" } }
-          }
-        }
       }
     },
     "permissions": {

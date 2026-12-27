@@ -10,7 +10,14 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "irn", "titleField": "irn-number", "workflow": "irn" },
-    "menu": { "in": "proc.sub.warehouse", "order": 30, "key": "proc.wh.irn", "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای دریافت کالا (IRN)" }, "icon": "bi-truck" },
+    "menu": {
+      "in": "proc.sub.warehouse",
+      "order": 30,
+      "key": "proc.wh.irn",
+      "title": { "en": "Incoming Receipts (IRN)", "fa": "رسیدهای دریافت کالا (IRN)" },
+      "icon": "bi-truck",
+      "page": "irn-receipts"
+    },
     "storage": {
       "adopt": {
         "entity": "IrnReceipt",
@@ -81,7 +88,7 @@
         "layout": "detail-page",
         "permission": "IRN.View",
         "columns": [
-          { "key": "irnNumber", "header": { "en": "IRN", "fa": "IRN" } },
+          { "key": "irnNumber", "header": { "en": "IRN", "fa": "رسید کالا (IRN)" } },
           {
             "key": "status",
             "type": "badge",
@@ -139,11 +146,11 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "fa": "Draft", "en": "Draft" },
-                "submitted": { "fa": "Submitted", "en": "Submitted" },
-                "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-                "closed": { "fa": "Closed", "en": "Closed" },
-                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
+                "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
               }
             }
           ],
@@ -331,38 +338,127 @@
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       }
     },
-    "sources": {
-      "irn-detail": {
-        "title": { "fa": "رسید ورودی", "en": "Incoming receipt" },
+    "detail": {
+      "irn-details": {
+        "title": { "en": "Incoming receipt", "fa": "رسید ورودی" },
+        "description": {
+          "en": "One IRN: lines, inspection result, disposition, QA approval, receiving against PO lines (page definition)",
+          "fa": "یک IRN: اقلام، نتیجه‌ی بازرسی، Disposition، تأیید QA، دریافت از خطوط سفارش (تعریف صفحه)"
+        },
         "permission": "IRN.View",
-        "fields": [
-          "id",
-          "irn-number",
-          { "name": "state", "hidden": true },
-          "receiving-date",
-          "notes",
-          { "name": "vendor", "hidden": true },
-          { "name": "warehouse", "hidden": true },
-          { "name": "purchase-order", "hidden": true },
-          { "name": "received-by", "hidden": true }
-        ],
-        "where": { "id": "param:id" },
-        "lookups": { "vendorName": "vendor.name", "warehouseCode": "warehouse.code", "poNumber": "purchase-order.po-number", "receivedBy": "received-by.{first-name} {last-name}" },
-        "computed": [
-          {
-            "name": "status",
-            "expression": "row.state",
-            "texts": {
-              "draft": { "fa": "Draft", "en": "Draft" },
-              "submitted": { "fa": "Submitted", "en": "Submitted" },
-              "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-              "closed": { "fa": "Closed", "en": "Closed" },
-              "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-            }
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/irn-detail",
+              "inputId": "irn-record",
+              "fields": [
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
+                "status",
+                "vendorName",
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+                "notes"
+              ]
+            },
+            {
+              "id": "actions",
+              "settings": { "variant": "buttons" },
+              "blocks": [
+                { "href": "/f/irn-add-line?irnReceiptId={{params.id}}", "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" } },
+                { "href": "/f/irn-submit?id={{params.id}}", "text": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" } },
+                { "href": "/f/irn-cancel?id={{params.id}}", "text": { "en": "Cancel the IRN", "fa": "لغو IRN" } },
+                { "href": "/f/irn-disposition?id={{params.id}}", "text": { "en": "Record the disposition (every line)", "fa": "ثبت Disposition (همه‌ی اقلام)" } },
+                {
+                  "href": "/f/irn-disposition-lines?id={{params.id}}",
+                  "text": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the disposition recorded line by line" }
+                },
+                {
+                  "href": "/f/irn-approve?id={{params.id}}",
+                  "text": { "en": "QA decision (approve or reject the disposition)", "fa": "تصمیم QA (تأیید یا رد Disposition)" }
+                },
+                { "href": "/f/irn-receive-from-po?id={{params.id}}", "text": { "en": "Receive against an order line", "fa": "دریافت از خط سفارش" } },
+                { "href": "/p/irn-osd?id={{params.id}}", "text": { "en": "OS&D report", "fa": "گزارش OS&D" } },
+                { "href": "/p/irn-receipts", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "irnLines", "component": "def:irn-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "irnPoLines", "component": "def:irn-po-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "irnDispositions", "component": "def:irn-dispositions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "irnHistory", "component": "def:irn-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "irn-detail": {
+            "permission": "IRN.View",
+            "fields": [
+              "id",
+              "irn-number",
+              { "name": "state", "hidden": true },
+              "receiving-date",
+              "notes",
+              { "name": "vendor", "hidden": true },
+              { "name": "warehouse", "hidden": true },
+              { "name": "purchase-order", "hidden": true },
+              { "name": "received-by", "hidden": true }
+            ],
+            "where": { "id": "param:id" },
+            "lookups": {
+              "vendorName": "vendor.name",
+              "warehouseCode": "warehouse.code",
+              "poNumber": "purchase-order.po-number",
+              "receivedBy": "received-by.{first-name} {last-name}"
+            },
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                  "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
+                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
+                }
+              }
+            ],
+            "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
           }
-        ],
-        "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+        }
       },
+      "irn-osd": {
+        "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
+        "description": {
+          "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)",
+          "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)"
+        },
+        "permission": "IRN.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/irn-detail",
+              "inputId": "irn-osd-record",
+              "fields": [
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
+                "status",
+                "vendorName",
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+                "notes"
+              ]
+            },
+            { "id": "back", "blocks": [{ "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
+            { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        }
+      }
+    },
+    "sources": {
       "irn-purchase-orders": {
         "title": { "fa": "سفارش‌های خرید صادرشده", "en": "Issued purchase orders" },
         "permission": "IRN.Create",

@@ -295,14 +295,14 @@
                 "name": "statusText",
                 "expression": "row.status",
                 "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "planned": { "en": "Planned", "fa": "Planned" },
-                  "released": { "en": "Released", "fa": "Released" },
-                  "in-progress": { "en": "InProgress", "fa": "InProgress" },
-                  "on-hold": { "en": "OnHold", "fa": "OnHold" },
-                  "completed": { "en": "Completed", "fa": "Completed" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "planned": { "en": "Planned", "fa": "زمان‌بندی‌شده" },
+                  "released": { "en": "Released", "fa": "آزادشده" },
+                  "in-progress": { "en": "InProgress", "fa": "در حال انجام" },
+                  "on-hold": { "en": "OnHold", "fa": "معلق" },
+                  "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
+                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
                 }
               }
             ],
@@ -471,7 +471,7 @@
         "save": {
           "title": { "en": "Plan production order", "fa": "برنامه‌ریزی سفارش تولید" },
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Edit"
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -484,7 +484,7 @@
         "save": {
           "title": { "en": "Release production order", "fa": "آزادسازی سفارش تولید" },
           "success": { "en": "The order was released.", "fa": "سفارش Release شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
@@ -499,7 +499,7 @@
         "save": {
           "title": { "en": "Put production order on hold", "fa": "معلق کردن سفارش تولید" },
           "success": { "en": "The order was put on hold.", "fa": "سفارش معلق شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Hold",
           "steps": [
             {
@@ -527,7 +527,7 @@
         "save": {
           "title": { "en": "Resume production order", "fa": "ازسرگیری سفارش تولید" },
           "success": { "en": "The order was resumed.", "fa": "سفارش ازسرگیری شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.ReleaseHold"
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
@@ -541,7 +541,7 @@
         "save": {
           "title": { "en": "Cancel production order", "fa": "لغو سفارش تولید" },
           "success": { "en": "The order was cancelled.", "fa": "سفارش لغو شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Delete",
           "steps": [
             {
@@ -569,7 +569,7 @@
         "save": {
           "title": { "en": "Complete production order", "fa": "تکمیل سفارش تولید" },
           "success": { "en": "The order was completed.", "fa": "سفارش تکمیل شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
@@ -583,7 +583,7 @@
         "save": {
           "title": { "en": "Close production order", "fa": "بستن سفارش تولید" },
           "success": { "en": "The order was closed.", "fa": "سفارش بسته شد." },
-          "redirect": "/ProductionOrder/Details/{id}",
+          "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
           "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
@@ -592,6 +592,116 @@
       }
     },
     "detail": {
+      "production-order-details": {
+        "description": { "en": "One order with its runs and the lifecycle commands (page definition)", "fa": "یک سفارش با اجراها و دستورهای چرخه‌ی عمر (تعریف صفحه)" },
+        "permission": "Production.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/production-order-head",
+              "inputId": "production-order-record",
+              "fields": [
+                { "key": "orderNumber", "label": { "en": "Order", "fa": "سفارش" } },
+                "status",
+                { "key": "material", "label": { "en": "Material", "fa": "ماده" } },
+                { "key": "catalogProduct", "label": { "en": "Product (Operations catalog)", "fa": "محصول تولیدی (بهره‌برداری)" } },
+                { "key": "plannedQuantity", "label": { "en": "Planned quantity", "fa": "مقدار برنامه" } },
+                "uom",
+                "workCenter",
+                "equipment",
+                "responsible",
+                { "key": "plannedStartDate", "label": { "en": "Planned start", "fa": "شروع برنامه" }, "type": "date" },
+                { "key": "plannedFinishDate", "label": { "en": "Planned finish", "fa": "پایان برنامه" }, "type": "date" },
+                { "key": "actualStartDate", "label": { "en": "Actual start", "fa": "شروع واقعی" }, "type": "date" },
+                { "key": "actualFinishDate", "label": { "en": "Actual finish", "fa": "پایان واقعی" }, "type": "date" },
+                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                "cancellationReason",
+                { "key": "notes", "wide": null },
+                { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجاد توسط" } },
+                { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
+                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
+                { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
+                { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
+                { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
+                { "href": "/f/production-order-close?id={{params.id}}", "text": { "en": "Close", "fa": "بستن" } },
+                { "href": "/f/production-order-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                { "href": "/f/production-run-create?productionOrderId={{params.id}}", "text": { "en": "New run", "fa": "اجرای جدید" } },
+                { "href": "/p/production-orders", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "runs", "component": "def:production-order-runs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "h-shortage", "blocks": [{ "text": { "en": "Material availability & shortage check (ATP)", "fa": "کنترل موجودی و کمبود مواد (ATP)" }, "level": 3 }] },
+            { "id": "shortage", "component": "def:production-order-shortage", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "production-order-head": {
+            "title": { "fa": "سرصفحه سفارش تولید", "en": "Production order head" },
+            "description": {
+              "fa": "یک سفارش با نام متریال، محصول، مرکز کار، تجهیز و مسئول آن.",
+              "en": "One order with the names of its material, product, work center, equipment and responsible."
+            },
+            "permission": "Production.View",
+            "fields": [
+              "order-number",
+              "material",
+              "product",
+              "planned-quantity",
+              "uom",
+              "status",
+              "work-center",
+              "equipment",
+              "responsible",
+              "planned-start",
+              "planned-finish",
+              "actual-start",
+              "actual-finish",
+              "notes",
+              "hold-reason",
+              "cancellation-reason",
+              "created-by",
+              "created-at"
+            ],
+            "lookups": [
+              { "name": "materialName", "field": "material", "label": "{material-code} {description}" },
+              { "name": "uomCode", "field": "uom", "label": "code" },
+              { "name": "statusName", "field": "status" },
+              { "name": "workCenterName", "field": "work-center", "label": "{code} {name}" },
+              { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+              { "name": "responsibleName", "field": "responsible", "label": "{first-name} {last-name}" },
+              { "name": "catalogProduct", "field": "product", "label": "{code} - {name}" }
+            ],
+            "as": {
+              "productionOrderId": "id",
+              "orderNumber": "order-number",
+              "material": "materialName",
+              "plannedQuantity": "planned-quantity",
+              "uom": "uomCode",
+              "status": "statusName",
+              "workCenter": "workCenterName",
+              "equipment": "equipmentName",
+              "responsible": "responsibleName",
+              "plannedStartDate": "planned-start",
+              "plannedFinishDate": "planned-finish",
+              "actualStartDate": "actual-start",
+              "actualFinishDate": "actual-finish",
+              "holdReason": "hold-reason",
+              "cancellationReason": "cancellation-reason",
+              "createdBy": "created-by",
+              "createdDate": "created-at"
+            }
+          }
+        }
+      }
+    },
+    "views": {
       "production-schedule": {
         "title": { "en": "Production Schedule & Capacity", "fa": "برنامه زمان‌بندی و ظرفیت تولید" },
         "description": {
@@ -599,6 +709,7 @@
           "fa": "برنامه زمان‌بندی اصلی تولید (MPS) و پروفایل ظرفیت مراکز کار (تعریف صفحه)"
         },
         "permission": "Production.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {
@@ -764,61 +875,14 @@
       }
     },
     "sources": {
-      "production-order-head": {
-        "title": { "fa": "سرصفحه سفارش تولید", "en": "Production order head" },
-        "description": {
-          "fa": "یک سفارش با نام متریال، محصول، مرکز کار، تجهیز و مسئول آن.",
-          "en": "One order with the names of its material, product, work center, equipment and responsible."
-        },
-        "permission": "Production.View",
-        "fields": [
-          "order-number",
-          "material",
-          "product",
-          "planned-quantity",
-          "uom",
-          "status",
-          "work-center",
-          "equipment",
-          "responsible",
-          "planned-start",
-          "planned-finish",
-          "actual-start",
-          "actual-finish",
-          "notes",
-          "hold-reason",
-          "cancellation-reason",
-          "created-by",
-          "created-at"
-        ],
-        "lookups": [
-          { "name": "materialName", "field": "material", "label": "{material-code} {description}" },
-          { "name": "uomCode", "field": "uom", "label": "code" },
-          { "name": "statusName", "field": "status" },
-          { "name": "workCenterName", "field": "work-center", "label": "{code} {name}" },
-          { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-          { "name": "responsibleName", "field": "responsible", "label": "{first-name} {last-name}" },
-          { "name": "catalogProduct", "field": "product", "label": "{code} - {name}" }
-        ],
-        "as": {
-          "productionOrderId": "id",
-          "orderNumber": "order-number",
-          "material": "materialName",
-          "plannedQuantity": "planned-quantity",
-          "uom": "uomCode",
-          "status": "statusName",
-          "workCenter": "workCenterName",
-          "equipment": "equipmentName",
-          "responsible": "responsibleName",
-          "plannedStartDate": "planned-start",
-          "plannedFinishDate": "planned-finish",
-          "actualStartDate": "actual-start",
-          "actualFinishDate": "actual-finish",
-          "holdReason": "hold-reason",
-          "cancellationReason": "cancellation-reason",
-          "createdBy": "created-by",
-          "createdDate": "created-at"
-        }
+      "production-equipment": {
+        "title": { "en": "Equipment", "fa": "تجهیزات" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "assets.equipment",
+        "byGrant": true,
+        "label": "{tag-number} {name}",
+        "order": "tag-number"
       }
     }
   }

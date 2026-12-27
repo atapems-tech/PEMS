@@ -33,6 +33,7 @@
       { "slug": "default-unit", "title": { "en": "Default unit", "fa": "واحد پیش‌فرض" }, "maxLength": 24, "default": "EA" },
       { "slug": "notes", "maxLength": 1000 }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create"],
       "derived": "none",
@@ -105,8 +106,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "code": "code", "name": "name", "grade": "grade", "category": "category", "defaultUnit": "default-unit", "notes": "notes" },
-          "required": ["code", "name"],
-          "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }]
+          "required": ["code", "name"]
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
       }

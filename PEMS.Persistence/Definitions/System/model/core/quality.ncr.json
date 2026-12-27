@@ -55,9 +55,9 @@
         "required": true,
         "default": "minor",
         "choices": [
-          { "slug": "minor", "title": { "fa": "Minor", "en": "Minor" } },
-          { "slug": "major", "title": { "fa": "Major", "en": "Major" } },
-          { "slug": "critical", "title": { "fa": "Critical", "en": "Critical" } }
+          { "slug": "minor", "title": { "fa": "جزئی", "en": "Minor" } },
+          { "slug": "major", "title": { "fa": "عمده", "en": "Major" } },
+          { "slug": "critical", "title": { "fa": "بحرانی", "en": "Critical" } }
         ]
       },
       {
@@ -65,11 +65,11 @@
         "type": "choice",
         "title": { "fa": "تعیین تکلیف", "en": "Disposition" },
         "choices": [
-          { "slug": "use-as-is", "title": { "fa": "UseAsIs", "en": "UseAsIs" } },
-          { "slug": "rework", "title": { "fa": "Rework", "en": "Rework" } },
-          { "slug": "repair", "title": { "fa": "Repair", "en": "Repair" } },
-          { "slug": "reject", "title": { "fa": "Reject", "en": "Reject" } },
-          { "slug": "concession", "title": { "fa": "Concession", "en": "Concession" } }
+          { "slug": "use-as-is", "title": { "fa": "استفاده با همین وضعیت", "en": "UseAsIs" } },
+          { "slug": "rework", "title": { "fa": "دوباره‌کاری", "en": "Rework" } },
+          { "slug": "repair", "title": { "fa": "تعمیر", "en": "Repair" } },
+          { "slug": "reject", "title": { "fa": "رد", "en": "Reject" } },
+          { "slug": "concession", "title": { "fa": "ارفاق", "en": "Concession" } }
         ]
       },
       { "slug": "root-cause", "title": { "fa": "علت ریشه‌ای", "en": "Root cause" }, "maxLength": 2000, "multiline": true },
@@ -130,7 +130,7 @@
           { "key": "equipment", "width": 150 },
           { "key": "severity", "width": 100 },
           { "key": "status" },
-          { "key": "disposition", "header": { "en": "Disposition", "fa": "Disposition" } },
+          { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
           { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
           { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
         ],
@@ -264,7 +264,7 @@
           { "key": "equipment", "width": 150 },
           { "key": "severity", "width": 100 },
           { "key": "status" },
-          { "key": "disposition", "header": { "en": "Disposition", "fa": "Disposition" } },
+          { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
           { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
           { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
         ],
@@ -410,7 +410,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true },
-          { "field": "disposition", "label": { "en": "Disposition", "fa": "Disposition" }, "required": true },
+          { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },
           { "field": "corrective-action", "kind": "textArea", "span": null },
           { "field": "preventive-action", "kind": "textArea", "span": null }
@@ -418,71 +418,6 @@
       }
     },
     "detail": {
-      "qc-kpi": {
-        "title": { "en": "QC KPI report", "fa": "گزارش KPI کیفیت" },
-        "permission": "Inspection.View",
-        "parts": {
-          "content": [
-            { "id": "links", "blocks": [{ "href": "/p/qc", "text": { "en": "Back to QC / QA", "fa": "بازگشت به QC / QA" } }] },
-            { "id": "totals", "component": "def:qc-kpi-totals" },
-            { "id": "by-discipline", "component": "def:qc-kpi-by-discipline" },
-            { "id": "by-severity", "component": "def:qc-kpi-by-severity" },
-            { "id": "by-month", "component": "def:qc-kpi-by-month" }
-          ]
-        },
-        "reads": {
-          "qc-kpi": {
-            "title": { "fa": "شاخص‌های NCR", "en": "NCR indicators" },
-            "description": { "fa": "شمار NCR ها و درصد بسته‌شده‌ها در ۱۴ روز از ثبت.", "en": "The number of NCRs and the percent of the closed ones closed within 14 days of raising." },
-            "permission": "Inspection.View",
-            "where": { "is-active": true },
-            "measures": [
-              { "name": "totalNcr", "fn": "count" },
-              { "name": "closed", "fn": "count", "where": { "$expr": "row['closed-date'] != null" } },
-              { "name": "onTime", "fn": "count", "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)" } },
-              { "name": "closedOnTimeRate", "fn": "expr", "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)" }
-            ]
-          },
-          "qc-kpi-by-discipline": {
-            "title": { "fa": "NCR به تفکیک دیسیپلین", "en": "NCRs by discipline" },
-            "description": { "fa": "کل، باز، بحرانی و میانگین روز تا بستن برای هر دیسیپلین.", "en": "Total, open, critical and the average days to close per discipline." },
-            "permission": "Inspection.View",
-            "where": { "is-active": true },
-            "groupBy": "discipline",
-            "lookups": { "group": "discipline.name" },
-            "measures": [
-              { "name": "total", "fn": "count" },
-              { "name": "open", "fn": "count", "where": { "status": { "ne": "closed" } } },
-              { "name": "critical", "fn": "count", "where": { "severity": "critical" } },
-              { "name": "days", "fn": "avg", "days": { "from": "raised-date", "to": "closed-date" } },
-              { "name": "avgDaysToClose", "fn": "expr", "expr": "coalesce(measures.days, 0)" }
-            ],
-            "sort": ["-total"]
-          },
-          "qc-kpi-by-severity": {
-            "title": { "fa": "NCR به تفکیک شدت", "en": "NCRs by severity" },
-            "description": { "fa": "شمار NCR ها برای هر شدت.", "en": "The number of NCRs per severity." },
-            "permission": "Inspection.View",
-            "where": { "is-active": true },
-            "groupBy": "severity",
-            "lookups": [{ "name": "group", "field": "severity" }],
-            "measures": [{ "name": "total", "fn": "count" }]
-          },
-          "qc-kpi-by-month": {
-            "title": { "fa": "NCR به تفکیک ماه", "en": "NCRs by month" },
-            "description": {
-              "fa": "NCR های ثبت‌شده در هر یک از ۱۲ ماه اخیر؛ ماه بدون NCR صفر شمرده می‌شود.",
-              "en": "The NCRs raised in each of the last 12 months, a month without any counting 0."
-            },
-            "permission": "Inspection.View",
-            "where": { "is-active": true },
-            "groupBy": "raised-date",
-            "bucket": "month",
-            "months": 12,
-            "measures": [{ "name": "total", "fn": "count" }]
-          }
-        }
-      },
       "qc-ncr-details": {
         "title": { "en": "NCR details", "fa": "جزئیات NCR" },
         "permission": "Inspection.View",
@@ -503,7 +438,7 @@
                 { "key": "dispositionedDate", "label": { "en": "Dispositioned", "fa": "تعیین تکلیف" }, "type": "date" },
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
                 { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } },
-                { "key": "disposition", "label": { "en": "Disposition", "fa": "Disposition" } },
+                "disposition",
                 { "key": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "wide": true },
                 { "key": "correctiveAction", "wide": true },
                 { "key": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "wide": true }
@@ -573,6 +508,74 @@
               "dispositionedDate": "dispositioned-date"
             },
             "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }]
+          }
+        }
+      }
+    },
+    "views": {
+      "qc-kpi": {
+        "title": { "en": "QC KPI report", "fa": "گزارش KPI کیفیت" },
+        "permission": "Inspection.View",
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            { "id": "links", "blocks": [{ "href": "/p/qc", "text": { "en": "Back to QC / QA", "fa": "بازگشت به QC / QA" } }] },
+            { "id": "totals", "component": "def:qc-kpi-totals" },
+            { "id": "by-discipline", "component": "def:qc-kpi-by-discipline" },
+            { "id": "by-severity", "component": "def:qc-kpi-by-severity" },
+            { "id": "by-month", "component": "def:qc-kpi-by-month" }
+          ]
+        },
+        "reads": {
+          "qc-kpi": {
+            "title": { "fa": "شاخص‌های NCR", "en": "NCR indicators" },
+            "description": { "fa": "شمار NCR ها و درصد بسته‌شده‌ها در ۱۴ روز از ثبت.", "en": "The number of NCRs and the percent of the closed ones closed within 14 days of raising." },
+            "permission": "Inspection.View",
+            "where": { "is-active": true },
+            "measures": [
+              { "name": "totalNcr", "fn": "count" },
+              { "name": "closed", "fn": "count", "where": { "$expr": "row['closed-date'] != null" } },
+              { "name": "onTime", "fn": "count", "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)" } },
+              { "name": "closedOnTimeRate", "fn": "expr", "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)" }
+            ]
+          },
+          "qc-kpi-by-discipline": {
+            "title": { "fa": "NCR به تفکیک دیسیپلین", "en": "NCRs by discipline" },
+            "description": { "fa": "کل، باز، بحرانی و میانگین روز تا بستن برای هر دیسیپلین.", "en": "Total, open, critical and the average days to close per discipline." },
+            "permission": "Inspection.View",
+            "where": { "is-active": true },
+            "groupBy": "discipline",
+            "lookups": { "group": "discipline.name" },
+            "measures": [
+              { "name": "total", "fn": "count" },
+              { "name": "open", "fn": "count", "where": { "status": { "ne": "closed" } } },
+              { "name": "critical", "fn": "count", "where": { "severity": "critical" } },
+              { "name": "days", "fn": "avg", "days": { "from": "raised-date", "to": "closed-date" } },
+              { "name": "avgDaysToClose", "fn": "expr", "expr": "coalesce(measures.days, 0)" }
+            ],
+            "sort": ["-total"]
+          },
+          "qc-kpi-by-severity": {
+            "title": { "fa": "NCR به تفکیک شدت", "en": "NCRs by severity" },
+            "description": { "fa": "شمار NCR ها برای هر شدت.", "en": "The number of NCRs per severity." },
+            "permission": "Inspection.View",
+            "where": { "is-active": true },
+            "groupBy": "severity",
+            "lookups": [{ "name": "group", "field": "severity" }],
+            "measures": [{ "name": "total", "fn": "count" }]
+          },
+          "qc-kpi-by-month": {
+            "title": { "fa": "NCR به تفکیک ماه", "en": "NCRs by month" },
+            "description": {
+              "fa": "NCR های ثبت‌شده در هر یک از ۱۲ ماه اخیر؛ ماه بدون NCR صفر شمرده می‌شود.",
+              "en": "The NCRs raised in each of the last 12 months, a month without any counting 0."
+            },
+            "permission": "Inspection.View",
+            "where": { "is-active": true },
+            "groupBy": "raised-date",
+            "bucket": "month",
+            "months": 12,
+            "measures": [{ "name": "total", "fn": "count" }]
           }
         }
       }

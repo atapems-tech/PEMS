@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "tender", "titleField": "tender-number" },
-    "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": { "en": "Tender", "fa": "مناقصه" }, "icon": "bi-clipboard-check" },
+    "menu": { "in": "proc.sub.purchasing", "order": 30, "key": "proc.tender", "title": { "en": "Tender", "fa": "مناقصه" }, "icon": "bi-clipboard-check", "page": "tenders" },
     "storage": {
       "adopt": {
         "entity": "Tender",
@@ -640,47 +640,168 @@
         ]
       }
     },
-    "sources": {
-      "tender-head": {
-        "permission": "Tender.View",
-        "fields": ["id", "tender-number", "title", "tender-status", "response-deadline", "requires-vendor-qualification", "contract", "package", "awarded-bid"],
-        "where": { "id": "param:id" },
-        "lookups": [
-          { "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" },
-          {
-            "name": "awardedBidNumber",
-            "field": "awarded-bid",
-            "label": "bid-number",
-            "columns": { "awardedVendor": "vendor.name", "awardedValue": "final-value", "awardedCurrency": "currency" },
-            "permission": "Tender.View"
+    "detail": {
+      "tender-details": {
+        "description": {
+          "en": "One tender with its vendors, bids, clarifications and next steps (page definition)",
+          "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
+        },
+        "version": 2,
+        "parts": {
+          "header": [{ "id": "back", "component": "button", "settings": { "tone": "neutral" }, "inputs": { "label": "Back to the list", "href": "/p/tenders" } }],
+          "content": [
+            {
+              "id": "head",
+              "record": "/d/tender-head?f.id={{params.id|url}}",
+              "bindings": { "record": { "source": "/d/tender-head?f.id={{params.id|url}}", "first": true } },
+              "fields": [
+                { "key": "tenderNumber", "label": { "en": "Tender No", "fa": "شماره مناقصه" } },
+                "title",
+                { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
+                { "key": "status", "type": "badge" },
+                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "datetime" },
+                { "key": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "type": "bool" },
+                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
+              ],
+              "hero": {
+                "titleKey": "tenderNumber",
+                "subtitleKey": "title",
+                "metaTemplate": "{{packageNumber}}",
+                "badges": [{ "key": "status", "tone": "info", "tones": { "Draft": "neutral", "Open": "warning", "Closed": "info", "Awarded": "success", "Cancelled": "danger" } }],
+                "actions": [
+                  {
+                    "label": { "en": "Open for bidding", "fa": "بازکردن" },
+                    "href": "/f/tender-open-for-bidding?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canOpen",
+                    "primary": true
+                  },
+                  {
+                    "label": { "en": "Close bidding", "fa": "بستن" },
+                    "href": "/f/tender-close-bidding?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canClose",
+                    "primary": true
+                  },
+                  { "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" }, "href": "/f/tender-invite-vendor?tenderId={{id}}", "modal": true, "when": "canInvite" },
+                  {
+                    "label": { "en": "Send invitations by email", "fa": "ارسال دعوت‌نامه با ایمیل" },
+                    "href": "/f/tender-send-invitations?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canSendInvitations"
+                  },
+                  { "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" }, "href": "/f/tender-submit-bid?tenderId={{id}}", "modal": true, "when": "canBid" },
+                  { "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" }, "href": "/f/tender-raise-clarification?tenderId={{id}}", "modal": true },
+                  {
+                    "label": { "en": "Create contract draft", "fa": "ایجاد پیش‌نویس قرارداد" },
+                    "href": "/f/tender-create-contract?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canCreateContract",
+                    "primary": true
+                  },
+                  {
+                    "label": { "en": "View contract", "fa": "مشاهده‌ی قرارداد" },
+                    "href": "/p/contract-details?id={{contractId}}",
+                    "icon": "bi-file-earmark-text",
+                    "when": "hasContract"
+                  }
+                ],
+                "notices": [
+                  {
+                    "text": {
+                      "en": "Email is switched off on this server, or the mail server is not set. Ask the system administrator.",
+                      "fa": "ایمیل روی این سرور خاموش است یا سرور ایمیل تنظیم نشده است. با مدیر سامانه هماهنگ کنید."
+                    },
+                    "when": "emailOff",
+                    "tone": "info",
+                    "icon": "bi-envelope-slash"
+                  },
+                  {
+                    "text": { "en": "Invitations can be sent while the tender is Draft or Open.", "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود." },
+                    "when": "inviteClosedHint",
+                    "tone": "info",
+                    "icon": "bi-info-circle"
+                  }
+                ]
+              }
+            },
+            { "id": "vendors", "component": "def:tender-vendors", "inputs": { "asked": "?f.tenderId=eq:{{params.id|url}}" } },
+            { "id": "invitation-log", "component": "def:tender-invitation-log", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "bids", "component": "def:tender-bids", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "clarifications", "component": "def:tender-clarifications", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "tender-head": {
+            "permission": "Tender.View",
+            "fields": ["id", "tender-number", "title", "tender-status", "response-deadline", "requires-vendor-qualification", "contract", "package", "awarded-bid"],
+            "where": { "id": "param:id" },
+            "lookups": [
+              { "name": "packageNumber", "field": "package", "label": "package-number", "permission": "Tender.View" },
+              {
+                "name": "awardedBidNumber",
+                "field": "awarded-bid",
+                "label": "bid-number",
+                "columns": { "awardedVendor": "vendor.name", "awardedValue": "final-value", "awardedCurrency": "currency" },
+                "permission": "Tender.View"
+              }
+            ],
+            "computed": [
+              { "name": "canOpen", "expression": "row['tender-status'] == 'Draft'" },
+              { "name": "canClose", "expression": "row['tender-status'] == 'Open'" },
+              { "name": "canInvite", "expression": "(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
+              { "name": "canBid", "expression": "row['tender-status'] == 'Open'" },
+              {
+                "name": "canSendInvitations",
+                "expression": "hasPermission('Tender.Edit') and site.mail and (row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
+              },
+              { "name": "emailOff", "expression": "!site.mail" },
+              { "name": "inviteClosedHint", "expression": "hasPermission('Tender.Edit') and !(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
+              { "name": "canCreateContract", "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
+              { "name": "hasContract", "expression": "!isEmpty(row.contract)" },
+              {
+                "name": "awardedTo",
+                "expression": "isEmpty(row['awarded-bid']) ? '' : trim(coalesce(row.awardedVendor, '') + ' — ' + coalesce(grouped(number(row.awardedValue)), '') + ' ' + coalesce(row.awardedCurrency, ''))"
+              }
+            ],
+            "as": {
+              "tenderNumber": "tender-number",
+              "status": "tender-status",
+              "responseDeadline": "response-deadline",
+              "requiresVendorQualification": "requires-vendor-qualification",
+              "contractId": "contract",
+              "procurementPackageId": "package"
+            }
           }
-        ],
-        "computed": [
-          { "name": "canOpen", "expression": "row['tender-status'] == 'Draft'" },
-          { "name": "canClose", "expression": "row['tender-status'] == 'Open'" },
-          { "name": "canInvite", "expression": "(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
-          { "name": "canBid", "expression": "row['tender-status'] == 'Open'" },
-          {
-            "name": "canSendInvitations",
-            "expression": "hasPermission('Tender.Edit') and site.mail and (row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')"
-          },
-          { "name": "emailOff", "expression": "!site.mail" },
-          { "name": "inviteClosedHint", "expression": "hasPermission('Tender.Edit') and !(row['tender-status'] == 'Draft' or row['tender-status'] == 'Open')" },
-          { "name": "canCreateContract", "expression": "row['tender-status'] == 'Awarded' and isEmpty(row.contract)" },
-          { "name": "hasContract", "expression": "!isEmpty(row.contract)" },
-          {
-            "name": "awardedTo",
-            "expression": "isEmpty(row['awarded-bid']) ? '' : trim(coalesce(row.awardedVendor, '') + ' — ' + coalesce(grouped(number(row.awardedValue)), '') + ' ' + coalesce(row.awardedCurrency, ''))"
-          }
-        ],
-        "as": {
-          "tenderNumber": "tender-number",
-          "status": "tender-status",
-          "responseDeadline": "response-deadline",
-          "requiresVendorQualification": "requires-vendor-qualification",
-          "contractId": "contract",
-          "procurementPackageId": "package"
         }
+      }
+    },
+    "sources": {
+      "tender-invited-vendor-options": {
+        "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },
+        "description": { "en": "Invited vendors of the tender", "fa": "فروشندگان دعوت‌شده‌ی مناقصه" },
+        "version": 2,
+        "permission": "Tender.View",
+        "kind": "provider",
+        "provider": "record-options",
+        "parameters": {
+          "recordType": "core.tender-invited-vendor",
+          "value": "vendor",
+          "label": "{vendor.name}",
+          "activeOnly": false,
+          "where": { "tender": "param:tenderId", "is-active": true },
+          "permission": "Tender.View"
+        }
+      },
+      "tender-vendor-options": {
+        "title": { "en": "Vendors", "fa": "فروشندگان" },
+        "description": { "en": "Active vendors", "fa": "فروشندگان فعال" },
+        "version": 2,
+        "permission": "Tender.Edit",
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.vendor",
+        "label": "name"
       }
     },
     "actions": {

@@ -20,6 +20,7 @@
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
+    "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -65,8 +66,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
-          "required": ["name"],
-          "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }]
+          "required": ["name"]
         },
         "columns": 1,
         "fields": [

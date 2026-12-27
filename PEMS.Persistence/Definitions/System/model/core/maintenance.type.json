@@ -26,6 +26,7 @@
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -70,8 +71,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
-          "required": ["code", "name"],
-          "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }]
+          "required": ["code", "name"]
         },
         "columns": 1,
         "fields": [

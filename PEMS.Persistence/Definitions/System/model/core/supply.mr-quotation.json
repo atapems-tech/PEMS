@@ -64,7 +64,7 @@
         "description": { "en": "Every quotation of every MR (page definition)", "fa": "همه‌ی استعلام‌های همه‌ی MRها (تعریف صفحه)" },
         "permission": "MaterialRequisition.View",
         "columns": [
-          { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+          { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
           { "key": "mrNumber", "width": 130 },
           { "key": "vendor", "width": 180, "header": null },
           { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
@@ -116,7 +116,7 @@
         "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+          { "key": "mrqNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
           { "key": "vendor", "width": 180 },
           { "key": "inquiryDate", "header": { "en": "Inquiry", "fa": "تاریخ استعلام" }, "width": 130, "type": "date" },
           { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number" },
@@ -135,7 +135,7 @@
         "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" },
         "table": "def:related-table",
         "columns": [
-          { "key": "mRQNumber", "header": { "en": "MRQ", "fa": "MRQ" }, "width": 130 },
+          { "key": "mRQNumber", "header": { "en": "MRQ", "fa": "درخواست استعلام بها" }, "width": 130 },
           { "key": "mrNumber", "header": { "en": "MR", "fa": "MR" }, "width": 130 },
           { "key": "vendorName", "width": 180, "header": { "fa": "فروشنده", "en": "Vendor" } },
           { "key": "quotedAmount", "header": { "en": "Amount", "fa": "مبلغ" }, "type": "number" },

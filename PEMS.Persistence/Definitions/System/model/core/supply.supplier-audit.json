@@ -14,7 +14,7 @@
         "columns": { "vendorId": "vendor-id", "auditDate": "audit-date", "leadAuditor": "lead-auditor", "resultScore": "result-score" }
       }
     },
-    "menu": { "in": "sourcing", "order": 11 },
+    "menu": { "in": "sourcing", "order": 11, "page": "supply-audits" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
       { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
@@ -68,6 +68,32 @@
           "result-score",
           { "name": "conclusion", "kind": "textArea" }
         ]
+      }
+    },
+    "detail": {
+      "supply-audit": {
+        "permission": "Supply.View",
+        "parts": {
+          "content": [
+            {
+              "source": "/d/supply-supplier-audit-grid?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "code", "value": "code", "label": { "fa": "شماره", "en": "Number" }, "icon": "bi-hash" },
+                { "id": "date", "value": "auditDate", "label": { "fa": "تاریخ ممیزی", "en": "Audit date" }, "icon": "bi-calendar" },
+                { "id": "score", "value": "resultScore", "label": { "fa": "امتیاز نتیجه", "en": "Result score" }, "icon": "bi-speedometer2" }
+              ]
+            },
+            { "id": "h-findings", "blocks": [{ "level": 6, "text": { "fa": "یافته‌ها", "en": "Findings" } }] },
+            {
+              "id": "new-finding",
+              "component": "button",
+              "settings": {},
+              "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding" }
+            },
+            { "id": "findings", "component": "def:supply-audit-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
+            { "id": "back", "blocks": [{ "href": "/p/supply-audits", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+          ]
+        }
       }
     }
   }

@@ -179,7 +179,7 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "save": {
           "success": { "en": "The output was recorded.", "fa": "خروجی ثبت شد." },
-          "redirect": "/ProductionRun/Details/{productionRunId}",
+          "redirect": "/p/production-run-details?id={productionRunId}",
           "permission": "Production.Create",
           "steps": [
             { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
@@ -281,7 +281,7 @@
         "submitLabel": { "en": "Post", "fa": "ارسال" },
         "save": {
           "success": { "en": "Posted to inventory.", "fa": "به موجودی ارسال شد." },
-          "redirect": "/ProductionRun/Details/{productionRunId}",
+          "redirect": "/p/production-run-details?id={productionRunId}",
           "permission": "Production.Create",
           "steps": [
             { "as": "row", "handler": "record.read", "id": "field:productionOutputId" },

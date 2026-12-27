@@ -16,6 +16,7 @@
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -63,8 +64,7 @@
             "handler": "record.create",
             "gate": "create",
             "map": ["code", "name", "description"],
-            "required": ["code", "name"],
-            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+            "required": ["code", "name"]
           }
         },
         "edit": {
@@ -75,12 +75,7 @@
             "success": { "en": "Warehouse saved.", "fa": "انبار ذخیره شد." },
             "redirect": "/p/warehouses",
             "handler": "record.update",
-            "parameters": {
-              "permission": "InventoryMasterData.Edit",
-              "map": ["name", "description"],
-              "required": ["name"],
-              "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
-            }
+            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -104,12 +99,7 @@
             {
               "as": "warehouse",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "required": ["code", "name"],
-                "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }],
-                "map": { "code": "code", "name": "name", "description": "description" }
-              }
+              "parameters": { "gate": "create", "required": ["code", "name"], "map": { "code": "code", "name": "name", "description": "description" } }
             },
             {
               "as": "location",

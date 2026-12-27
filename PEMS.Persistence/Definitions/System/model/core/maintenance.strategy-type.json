@@ -27,6 +27,7 @@
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" }, "default": false },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A strategy type with the same code already exists.", "fa": "نوع استراتژی با همین کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",
@@ -75,8 +76,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
-          "required": ["code", "name"],
-          "unique": [{ "fields": ["code"], "message": { "en": "A strategy type with the same code already exists.", "fa": "نوع استراتژی با همین کد از قبل وجود دارد." } }]
+          "required": ["code", "name"]
         },
         "columns": 1,
         "fields": [

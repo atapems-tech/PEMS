@@ -974,10 +974,11 @@
         "columns": 1
       }
     },
-    "detail": {
+    "views": {
       "fl-import": {
         "title": { "en": "Functional location import", "fa": "ورود مکان‌های عملیاتی" },
         "permission": "FunctionalLocationImport.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/fl-import-upload", "text": { "en": "Upload a workbook", "fa": "بارگذاری فایل" } }] },
@@ -1028,6 +1029,7 @@
       },
       "strategy-import": {
         "title": { "en": "Import strategies", "fa": "ورود استراتژی‌ها" },
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

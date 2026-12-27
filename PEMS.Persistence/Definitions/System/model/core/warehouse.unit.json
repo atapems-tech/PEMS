@@ -21,6 +21,7 @@
       { "slug": "description", "multiline": true },
       { "scale": 6, "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" } }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -77,8 +78,7 @@
             "handler": "record.create",
             "gate": "create",
             "map": ["code", "name", "description"],
-            "required": ["code", "name"],
-            "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
+            "required": ["code", "name"]
           }
         },
         "edit": {
@@ -89,12 +89,7 @@
             "success": { "en": "Unit of measure saved.", "fa": "واحد اندازه‌گیری ذخیره شد." },
             "redirect": "/p/uoms",
             "handler": "record.update",
-            "parameters": {
-              "permission": "InventoryMasterData.Edit",
-              "map": ["name", "description"],
-              "required": ["name"],
-              "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }]
-            }
+            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "description"], "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },

@@ -12,7 +12,7 @@
       "workflow": "approval",
       "legacy": { "recordType": "supply-opening-minutes", "columns": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date" } }
     },
-    "menu": { "in": "sourcing", "order": 3 },
+    "menu": { "in": "sourcing", "order": 3, "page": "supply-openings" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "OM-{jyyyy}-{seq:4}" },
       { "slug": "tender-reference", "title": { "fa": "شماره‌ی مناقصه یا استعلام", "en": "Tender or inquiry number" }, "maxLength": 60, "required": true },
@@ -68,6 +68,33 @@
           { "name": "members", "kind": "textArea" },
           { "name": "notes", "kind": "textArea" }
         ]
+      }
+    },
+    "detail": {
+      "supply-opening": {
+        "permission": "Supply.View",
+        "parts": {
+          "content": [
+            {
+              "source": "/d/supply-opening-minutes-grid?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "code", "value": "code", "label": { "fa": "شماره", "en": "Number" }, "icon": "bi-hash" },
+                { "id": "tender", "value": "tenderReference", "label": { "fa": "مناقصه یا استعلام", "en": "Tender or inquiry" }, "icon": "bi-briefcase" },
+                { "id": "date", "value": "openingDate", "label": { "fa": "تاریخ بازگشایی", "en": "Opening date" }, "icon": "bi-calendar" },
+                { "id": "status", "value": "status", "label": { "fa": "وضعیت", "en": "Status" }, "icon": "bi-flag" }
+              ]
+            },
+            { "id": "h-offers", "blocks": [{ "level": 6, "text": { "fa": "پیشنهادهای بازگشایی‌شده", "en": "Opened offers" } }] },
+            {
+              "id": "new-offer",
+              "component": "button",
+              "settings": {},
+              "inputs": { "label": { "fa": "ثبت پیشنهاد", "en": "Record an offer" }, "href": "/f/supply-opening-envelope" }
+            },
+            { "id": "offers", "component": "def:supply-opening-envelope-grid", "inputs": { "asked": "?f.minutesId={{params.id|url}}" } },
+            { "id": "back", "blocks": [{ "href": "/p/supply-openings", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+          ]
+        }
       }
     }
   }

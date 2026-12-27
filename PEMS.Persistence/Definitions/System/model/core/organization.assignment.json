@@ -387,7 +387,7 @@
     },
     "sources": {
       "organization-issue-assignment-expired": {
-        "title": { "en": "Organization check: assignment-expired", "fa": "Organization check: assignment-expired" },
+        "title": { "en": "Organization check: assignment-expired", "fa": "کنترل سازمان: انتصاب پایان‌یافته" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "where": { "is-active": true, "$expr": "row['end-date'] != null and row['end-date'] < now()" },
@@ -401,12 +401,12 @@
         ]
       },
       "organization-issue-assignment-early": {
+        "title": { "en": "Organization check: assignment-early", "fa": "کنترل سازمان: انتصاب زودهنگام" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: assignment-early", "fa": "Organization check: assignment-early" },
         "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
@@ -415,12 +415,12 @@
         ]
       },
       "organization-issue-holder-inactive": {
+        "title": { "en": "Organization check: holder-inactive", "fa": "کنترل سازمان: دارنده‌ی غیرفعال" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: holder-inactive", "fa": "Organization check: holder-inactive" },
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
@@ -433,12 +433,12 @@
         ]
       },
       "organization-issue-primary-inactive": {
+        "title": { "en": "Organization check: primary-inactive", "fa": "کنترل سازمان: سمت اصلی غیرفعال" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
-        "title": { "en": "Organization check: primary-inactive", "fa": "Organization check: primary-inactive" },
         "where": {
           "is-active": true,
           "is-primary": true,

@@ -10,7 +10,14 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
-    "menu": { "in": "proc.sub.purchasing", "order": 40, "key": "proc.po", "title": { "en": "Purchase Orders", "fa": "سفارش‌های خرید" }, "icon": "bi-receipt" },
+    "menu": {
+      "in": "proc.sub.purchasing",
+      "order": 40,
+      "key": "proc.po",
+      "title": { "en": "Purchase Orders", "fa": "سفارش‌های خرید" },
+      "icon": "bi-receipt",
+      "page": "purchase-orders"
+    },
     "storage": {
       "adopt": {
         "entity": "PurchaseOrder",
@@ -153,12 +160,12 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "en": "Draft", "fa": "Draft" },
-                "submitted": { "en": "Submitted", "fa": "Submitted" },
-                "approved": { "en": "Approved", "fa": "Approved" },
-                "issued": { "en": "Issued", "fa": "Issued" },
-                "closed": { "en": "Closed", "fa": "Closed" },
-                "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
+                "approved": { "en": "Approved", "fa": "تاییدشده" },
+                "issued": { "en": "Issued", "fa": "صادرشده" },
+                "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
               }
             }
           ],
@@ -839,98 +846,230 @@
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
       }
     },
-    "sources": {
-      "purchase-order-detail": {
+    "detail": {
+      "purchase-order-details": {
+        "description": {
+          "en": "The order: lines, approval route, receiving and inspection release (page definition)",
+          "fa": "سفارش: اقلام، مسیر تأیید، دریافت و آزادسازی بازرسی (تعریف صفحه)"
+        },
         "permission": "PurchaseOrder.View",
-        "fields": [
-          "id",
-          "po-number",
-          "description",
-          "value",
-          "currency",
-          "approver-role",
-          "submitted-at",
-          "submitted-by",
-          "approved-at",
-          "approved-by",
-          "rejection-reason",
-          "created-by",
-          { "name": "state", "hidden": true },
-          { "name": "is-active", "hidden": true },
-          { "name": "project-id", "hidden": true },
-          { "name": "vendor-id", "hidden": true },
-          { "name": "contract-id", "hidden": true },
-          { "name": "requisition-id", "hidden": true },
-          { "name": "authority-rule", "hidden": true }
-        ],
-        "where": { "id": "param:id" },
-        "counts": [
-          { "name": "lineCount", "recordType": "core.po-line", "parent": "order", "everyRow": true },
-          { "name": "total", "recordType": "core.po-line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']", "everyRow": true }
-        ],
-        "lookups": [
-          { "name": "project", "field": "project-id", "label": "project-name" },
-          { "name": "vendor", "field": "vendor-id", "label": "name" },
-          { "name": "contract", "field": "contract-id", "label": "contract-no" },
-          { "name": "requisition", "field": "requisition-id", "label": "mr-number", "permission": "PurchaseOrder.View" },
-          {
-            "name": "ruleRole",
-            "field": "authority-rule",
-            "label": "approver-role",
-            "columns": { "authorityLevel": "level", "ruleActive": "is-active" },
-            "permission": "PurchaseOrder.View"
-          }
-        ],
-        "computed": [
-          {
-            "name": "status",
-            "expression": "row.state",
-            "texts": {
-              "draft": { "en": "Draft", "fa": "Draft" },
-              "submitted": { "en": "Submitted", "fa": "Submitted" },
-              "approved": { "en": "Approved", "fa": "Approved" },
-              "issued": { "en": "Issued", "fa": "Issued" },
-              "closed": { "en": "Closed", "fa": "Closed" },
-              "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/purchase-order-detail",
+              "inputId": "po-record",
+              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId", "id": "{{params.id}}" } },
+              "fields": [
+                {
+                  "key": "poNumber",
+                  "label": { "en": "PO", "fa": "سفارش" },
+                  "mono": true,
+                  "section": { "en": "Purchase order", "fa": "سفارش خرید" },
+                  "sectionIcon": "bi-receipt"
+                },
+                "project",
+                "vendor",
+                "contract",
+                "value",
+                "currency",
+                { "key": "status", "type": "badge" },
+                { "key": "requisition", "label": { "en": "MR", "fa": "MR" }, "hrefTemplate": "/p/mr-details?id={{materialRequisitionId}}" },
+                "description",
+                {
+                  "key": "total",
+                  "label": { "en": "Total", "fa": "جمع" },
+                  "type": "number",
+                  "section": { "en": "Approval", "fa": "تأیید" },
+                  "sectionIcon": "bi-shield-check"
+                },
+                { "key": "approverRole", "label": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
+                { "key": "authorityLevel", "label": { "en": "Authority level", "fa": "سطح اختیار" }, "type": "number" },
+                { "key": "submittedBy", "label": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
+                { "key": "submittedAt", "label": { "en": "Submitted", "fa": "ارسال" }, "type": "date" },
+                "approvedBy",
+                { "key": "approvedAt", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "createdBy", "label": { "en": "Created by", "fa": "ایجادکننده" } },
+                { "key": "routeInvalid", "label": { "en": "Route invalid (route again)", "fa": "مسیر نامعتبر (مسیریابی دوباره)" }, "type": "bool" },
+                { "key": "responsibleNotSet", "label": { "en": "Approver not set", "fa": "تأییدکننده تعیین نشده" }, "type": "bool" }
+              ],
+              "hero": {
+                "titleKey": "poNumber",
+                "subtitleKey": "vendor",
+                "metaTemplate": "{{project}} · {{contract}}",
+                "badges": [
+                  {
+                    "key": "status",
+                    "tone": "info",
+                    "tones": { "Draft": "neutral", "Submitted": "warning", "Approved": "success", "Issued": "success", "Closed": "neutral", "Cancelled": "danger" }
+                  }
+                ],
+                "notices": [
+                  {
+                    "key": "returnedBecause",
+                    "tone": "warning",
+                    "icon": "bi-arrow-counterclockwise",
+                    "prefix": { "en": "Returned to draft:", "fa": "برگشت به پیش‌نویس:" }
+                  },
+                  {
+                    "text": {
+                      "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
+                      "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
+                    },
+                    "when": "ownOrderNote",
+                    "tone": "neutral",
+                    "icon": "bi-lock"
+                  }
+                ],
+                "actions": [
+                  {
+                    "label": { "en": "Add lines from MR", "fa": "افزودن اقلام از MR" },
+                    "href": "/f/po-add-lines?id={{poId}}",
+                    "icon": "bi-plus",
+                    "modal": true,
+                    "when": "canAddFromMr"
+                  },
+                  {
+                    "label": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
+                    "href": "/f/po-submit?id={{poId}}",
+                    "icon": "bi-send",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canSubmit"
+                  },
+                  {
+                    "label": { "en": "Route again", "fa": "مسیردهی دوباره" },
+                    "href": "/f/po-route?id={{poId}}",
+                    "icon": "bi-arrow-repeat",
+                    "modal": true,
+                    "when": "canRoute"
+                  },
+                  {
+                    "label": { "en": "Approve", "fa": "تأیید" },
+                    "href": "/f/po-approve?id={{poId}}",
+                    "icon": "bi-check2-circle",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canApprove"
+                  },
+                  {
+                    "label": { "en": "Return to draft", "fa": "برگشت به پیش‌نویس" },
+                    "href": "/f/po-reject?id={{poId}}",
+                    "icon": "bi-arrow-counterclockwise",
+                    "modal": true,
+                    "when": "canReject"
+                  },
+                  {
+                    "label": { "en": "Issue", "fa": "صدور" },
+                    "href": "/f/po-issue?id={{poId}}",
+                    "icon": "bi-box-arrow-up-right",
+                    "primary": true,
+                    "modal": true,
+                    "when": "canIssue"
+                  }
+                ]
+              }
+            },
+            { "id": "lines", "component": "def:purchase-order-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "receiving", "component": "def:purchase-order-receiving", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "purchase-order-detail": {
+            "permission": "PurchaseOrder.View",
+            "fields": [
+              "id",
+              "po-number",
+              "description",
+              "value",
+              "currency",
+              "approver-role",
+              "submitted-at",
+              "submitted-by",
+              "approved-at",
+              "approved-by",
+              "rejection-reason",
+              "created-by",
+              { "name": "state", "hidden": true },
+              { "name": "is-active", "hidden": true },
+              { "name": "project-id", "hidden": true },
+              { "name": "vendor-id", "hidden": true },
+              { "name": "contract-id", "hidden": true },
+              { "name": "requisition-id", "hidden": true },
+              { "name": "authority-rule", "hidden": true }
+            ],
+            "where": { "id": "param:id" },
+            "counts": [
+              { "name": "lineCount", "recordType": "core.po-line", "parent": "order", "everyRow": true },
+              { "name": "total", "recordType": "core.po-line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']", "everyRow": true }
+            ],
+            "lookups": [
+              { "name": "project", "field": "project-id", "label": "project-name" },
+              { "name": "vendor", "field": "vendor-id", "label": "name" },
+              { "name": "contract", "field": "contract-id", "label": "contract-no" },
+              { "name": "requisition", "field": "requisition-id", "label": "mr-number", "permission": "PurchaseOrder.View" },
+              {
+                "name": "ruleRole",
+                "field": "authority-rule",
+                "label": "approver-role",
+                "columns": { "authorityLevel": "level", "ruleActive": "is-active" },
+                "permission": "PurchaseOrder.View"
+              }
+            ],
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
+                  "approved": { "en": "Approved", "fa": "تاییدشده" },
+                  "issued": { "en": "Issued", "fa": "صادرشده" },
+                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
+                }
+              },
+              { "name": "responsibleNotSet", "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])" },
+              {
+                "name": "routeInvalid",
+                "expression": "row.state == 'submitted' && !isEmpty(row['approver-role']) && !(row.ruleActive == true && lower(coalesce(row.ruleRole, '')) == lower(row['approver-role']))"
+              },
+              { "name": "returnedBecause", "expression": "row.state == 'draft' ? coalesce(row['rejection-reason'], '') : ''" },
+              { "name": "canEditLines", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
+              { "name": "canAddFromMr", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
+              { "name": "canSubmit", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0" },
+              { "name": "canRoute", "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')" },
+              {
+                "name": "canApprove",
+                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
+              },
+              {
+                "name": "canReject",
+                "expression": "row.state == 'submitted' && ((!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))"
+              },
+              { "name": "canIssue", "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')" },
+              {
+                "name": "ownOrderNote",
+                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
+              }
+            ],
+            "as": {
+              "poId": "id",
+              "poNumber": "po-number",
+              "materialRequisitionId": "requisition-id",
+              "approverRole": "approver-role",
+              "submittedAt": "submitted-at",
+              "submittedBy": "submitted-by",
+              "approvedAt": "approved-at",
+              "approvedBy": "approved-by",
+              "rejectionReason": "rejection-reason",
+              "createdBy": "created-by"
             }
-          },
-          { "name": "responsibleNotSet", "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])" },
-          {
-            "name": "routeInvalid",
-            "expression": "row.state == 'submitted' && !isEmpty(row['approver-role']) && !(row.ruleActive == true && lower(coalesce(row.ruleRole, '')) == lower(row['approver-role']))"
-          },
-          { "name": "returnedBecause", "expression": "row.state == 'draft' ? coalesce(row['rejection-reason'], '') : ''" },
-          { "name": "canEditLines", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
-          { "name": "canAddFromMr", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
-          { "name": "canSubmit", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0" },
-          { "name": "canRoute", "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')" },
-          {
-            "name": "canApprove",
-            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
-          },
-          {
-            "name": "canReject",
-            "expression": "row.state == 'submitted' && ((!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))"
-          },
-          { "name": "canIssue", "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')" },
-          {
-            "name": "ownOrderNote",
-            "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
           }
-        ],
-        "as": {
-          "poId": "id",
-          "poNumber": "po-number",
-          "materialRequisitionId": "requisition-id",
-          "approverRole": "approver-role",
-          "submittedAt": "submitted-at",
-          "submittedBy": "submitted-by",
-          "approvedAt": "approved-at",
-          "approvedBy": "approved-by",
-          "rejectionReason": "rejection-reason",
-          "createdBy": "created-by"
         }
-      },
+      }
+    },
+    "sources": {
       "purchase-order-lines": {
         "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
         "permission": "PurchaseOrder.View",
