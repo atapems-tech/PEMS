@@ -645,3 +645,10 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NS3 | Improvement | A customer who changed a default of a component (for example the rows on a page) saw it only on pages that left the value out, and most product pages wrote it | Product pages follow the changed default too | Lists, forms and other components with a changed default |
 | NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
 | NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |
+
+## ERP definitions to 100 (SCRUM-1459)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| ET1 | Improvement | Statuses, steps and some headings of the ERP pages were English words also for a Persian reader (Draft, Approved, Released and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same | Requisitions, purchase orders, contracts, store requisitions, receipts, production orders and batches, NCR, calibration |
+| ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |
