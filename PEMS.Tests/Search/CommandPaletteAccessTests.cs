@@ -216,7 +216,7 @@ public class CommandPaletteAccessTests
         Assert.DoesNotContain("/f/work-order-create", urls);
         Assert.DoesNotContain("/f/contract-create", urls);
         Assert.Contains("/f/mr-create", urls);
-        Assert.Contains("/Letter/Create", urls);
+        Assert.Contains("/f/letter-register-incoming", urls);
         Assert.DoesNotContain(urls, u => u.Contains("theme=light"));   // the current theme is not offered again
     }
 
@@ -230,8 +230,8 @@ public class CommandPaletteAccessTests
         var without = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), denied, User("Viewer")), new KeyLocalizer(), store);
         var with = new CommandPaletteService(new GlobalSearchService(Array.Empty<ISearchableEntityProvider>(), new FakePermissionService(), User("Viewer")), new KeyLocalizer(), store);
 
-        Assert.DoesNotContain("/VDR/Create", (await without.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url));
-        var action = Assert.Single((await with.ActionsAsync(new FakeUrl(), "/Home", "light")).Where(a => a.Url == "/VDR/Create"));
+        Assert.DoesNotContain("/f/vdr-create", (await without.ActionsAsync(new FakeUrl(), "/Home", "light")).Select(a => a.Url));
+        var action = Assert.Single((await with.ActionsAsync(new FakeUrl(), "/Home", "light")).Where(a => a.Url == "/f/vdr-create"));
         Assert.Equal("bi-journal-plus", action.Icon);
     }
 
