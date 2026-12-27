@@ -20,15 +20,7 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "en": "Material", "fa": "قلم کالا" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "work.material" },
       { "scale": 3, "slug": "quantity", "type": "decimal", "required": true },
       { "slug": "unit-cost", "type": "decimal", "title": { "en": "Unit cost", "fa": "هزینه واحد" } },
       { "slug": "total-cost", "type": "decimal", "title": { "en": "Total cost", "fa": "هزینه کل" } },

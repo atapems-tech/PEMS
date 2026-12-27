@@ -56,14 +56,7 @@
         "required": true
       },
       { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code", "labelWith": "model", "required": true },
-      {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "warehouse.storage-location",
-        "targetLabel": "code",
-        "labelWith": "model"
-      },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       {
         "slug": "transaction-type",
         "title": { "fa": "نوع", "en": "Type" },

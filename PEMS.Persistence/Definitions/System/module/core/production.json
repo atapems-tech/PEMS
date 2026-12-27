@@ -131,7 +131,27 @@
         { "use": "production.run-id" },
         { "name": "warehouseId", "kind": "select", "required": true, "optionsFrom": "production-warehouses" },
         { "name": "storageLocationId", "kind": "number", "label": { "en": "Storage location id", "fa": "شناسه‌ی محل نگهداری" } }
-      ]
+      ],
+      "recorded-by": {
+        "slug": "employee",
+        "type": "lookup",
+        "title": { "fa": "ثبت‌کننده", "en": "Recorded by" },
+        "target": "organization.employee",
+        "targetLabel": "last-name",
+        "labelWith": "model"
+      },
+      "rows-of-production": {
+        "default": "none",
+        "rules": [
+          { "permission": "Production.View" },
+          { "permission": "Production.Create" },
+          { "permission": "Production.Edit" },
+          { "permission": "Production.Approve" },
+          { "permission": "Production.Hold" },
+          { "permission": "Production.ReleaseHold" },
+          { "permission": "Production.Delete" }
+        ]
+      }
     },
     "permissions": {
       "production-defaults": {
@@ -391,18 +411,7 @@
         ],
         "everyone": ["read", "create", "edit", "steps"],
         "derived": "read",
-        "rowAccess": {
-          "default": "none",
-          "rules": [
-            { "permission": "Production.View" },
-            { "permission": "Production.Create" },
-            { "permission": "Production.Edit" },
-            { "permission": "Production.Approve" },
-            { "permission": "Production.Hold" },
-            { "permission": "Production.ReleaseHold" },
-            { "permission": "Production.Delete" }
-          ]
-        },
+        "rowAccess": { "use": "production.rows-of-production" },
         "gates": {
           "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
           "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },

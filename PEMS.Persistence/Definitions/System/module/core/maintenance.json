@@ -57,6 +57,15 @@
         "IsActive": "read-write",
         "DisplayOrder": "read",
         "CreatedDate": "read-write"
+      },
+      "skill": {
+        "slug": "skill",
+        "type": "lookup",
+        "title": { "fa": "مهارت", "en": "Skill" },
+        "target": "maintenance.skill",
+        "targetLabel": "name",
+        "labelWith": "model",
+        "required": true
       }
     },
     "permissions": {

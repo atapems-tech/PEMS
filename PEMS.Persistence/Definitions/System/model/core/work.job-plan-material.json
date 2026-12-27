@@ -18,15 +18,7 @@
     },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "en": "Material", "fa": "قلم کالا" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "work.material" },
       { "slug": "required-quantity", "type": "decimal", "title": { "en": "Required quantity", "fa": "مقدار موردنیاز" }, "required": true },
       { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],

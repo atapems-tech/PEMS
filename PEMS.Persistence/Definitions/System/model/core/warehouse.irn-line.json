@@ -48,14 +48,7 @@
       { "scale": 3, "slug": "hold-accepted-quantity", "type": "decimal", "title": { "fa": "پذیرفته از معلق", "en": "Accepted from hold" } },
       { "scale": 3, "slug": "hold-rejected-quantity", "type": "decimal", "title": { "fa": "ردشده از معلق", "en": "Rejected from hold" } },
       { "slug": "hold-resolved-at", "type": "datetime", "title": { "fa": "زمان رفع تعلیق", "en": "Hold resolved at" } },
-      {
-        "slug": "storage-location",
-        "type": "lookup",
-        "title": { "fa": "محل نگهداری", "en": "Storage location" },
-        "target": "warehouse.storage-location",
-        "targetLabel": "code",
-        "labelWith": "model"
-      },
+      { "slug": "storage-location", "use": "warehouse.storage-location" },
       { "slug": "hold-resolved-by", "title": { "fa": "رفع‌کننده‌ی تعلیق", "en": "Hold resolved by" }, "maxLength": 256 },
       { "slug": "hold-resolution-notes", "title": { "fa": "یادداشت رفع تعلیق", "en": "Hold resolution notes" }, "maxLength": 1000 },
       { "slug": "order-line", "type": "lookup", "title": { "en": "Order line", "fa": "ردیف سفارش" }, "target": "warehouse.order-line" },

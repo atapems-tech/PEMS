@@ -21,15 +21,7 @@
     },
     "fields": [
       { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "fa": "مهارت", "en": "Skill" },
-        "target": "maintenance.skill",
-        "targetLabel": "name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "skill", "use": "maintenance.skill" },
       {
         "slug": "proficiency-level",
         "type": "choice",

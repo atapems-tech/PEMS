@@ -18,15 +18,7 @@
     },
     "fields": [
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan", "required": true },
-      {
-        "slug": "skill",
-        "type": "lookup",
-        "title": { "en": "Skill", "fa": "مهارت" },
-        "target": "maintenance.skill",
-        "targetLabel": "name",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "skill", "use": "maintenance.skill" },
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],

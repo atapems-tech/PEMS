@@ -27,14 +27,7 @@
       { "slug": "source-batch", "type": "lookup", "title": { "fa": "بچ مبدأ", "en": "Source batch" }, "target": "production.batch" },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "title": { "fa": "ثبت‌کننده", "en": "Recorded by" },
-        "target": "organization.employee",
-        "targetLabel": "last-name",
-        "labelWith": "model"
-      },
+      { "slug": "employee", "use": "production.recorded-by" },
       { "slug": "transaction-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],

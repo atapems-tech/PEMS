@@ -28,7 +28,24 @@
         { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
         { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
         { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
-      ]
+      ],
+      "material": {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": { "en": "Material", "fa": "قلم کالا" },
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
+        "labelWith": "model",
+        "required": true
+      },
+      "changed-by": {
+        "slug": "changed-by",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "default": "$employee"
+      }
     },
     "contents": {
       "models": [
