@@ -348,14 +348,32 @@
       "recordType": { "type": "string", "description": { "en": "The model the rows are written to.", "fa": "مدلی که ردیف‌ها در آن نوشته می‌شوند." } },
       "keyField": { "type": "string", "description": { "en": "The field that holds the key of a row.", "fa": "فیلدی که کلید ردیف را دارد." } },
       "sample": { "type": "boolean", "description": { "en": "true: sample data, written only where samples are asked for.", "fa": "true: داده‌ی نمونه، فقط جایی نوشته می‌شود که نمونه خواسته شده باشد." } },
-      "retire": { "type": "object", "description": { "en": "The field and value that switch off a row that is gone.", "fa": "فیلد و مقداری که ردیف حذف‌شده را خاموش می‌کند." } },
+      "retire": { "$ref": "#/inputs/reference-data.retire", "description": { "en": "The field and value that switch off a row that is gone.", "fa": "فیلد و مقداری که ردیف حذف‌شده را خاموش می‌کند." } },
       "defaults": { "type": "object", "description": { "en": "Values every row of the list gets.", "fa": "مقدارهایی که هر ردیف فهرست می‌گیرد." } },
-      "ensure": { "type": "array", "description": { "en": "Rows of other models that have to be there first.", "fa": "ردیف‌هایی از مدل‌های دیگر که باید از پیش باشند." } },
-      "legacy": { "type": "object", "description": { "en": "The names an older version remembered the rows under.", "fa": "نام‌هایی که نسخه‌ی پیشین ردیف‌ها را با آن‌ها به یاد داشت." } },
+      "ensure": { "type": "array", "items": { "$ref": "#/inputs/reference-data.ensure" }, "description": { "en": "Rows of other models that have to be there first.", "fa": "ردیف‌هایی از مدل‌های دیگر که باید از پیش باشند." } },
+      "legacy": { "$ref": "#/inputs/reference-data.legacy", "description": { "en": "The names an older version remembered the rows under.", "fa": "نام‌هایی که نسخه‌ی پیشین ردیف‌ها را با آن‌ها به یاد داشت." } },
       "addMissing": { "type": "array", "description": { "en": "The fields that tell a row is there already; only the others are added.", "fa": "فیلدهایی که نشان می‌دهند ردیف از پیش هست؛ فقط بقیه افزوده می‌شوند." } },
       "onlyEmpty": { "type": "boolean", "description": { "en": "true: written only into an empty table.", "fa": "true: فقط در جدول خالی نوشته می‌شود." } },
-      "file": { "type": "object", "description": { "en": "A shipped data file in place of rows.", "fa": "فایل داده‌ی همراه محصول به‌جای rows." } },
+      "file": { "$ref": "#/inputs/reference-data.file", "description": { "en": "A shipped data file in place of rows.", "fa": "فایل داده‌ی همراه محصول به‌جای rows." } },
       "table": { "type": "object", "description": { "en": "The table of the program the rows are written to.", "fa": "جدولی از برنامه که ردیف‌ها در آن نوشته می‌شوند." } }
+    } },
+    "reference-data.retire": { "type": "object", "description": { "en": "What switches off a row that is gone from the list.", "fa": "آنچه ردیف حذف‌شده از فهرست را خاموش می‌کند." }, "properties": {
+      "field": { "type": "string", "required": true, "description": { "en": "The field that is set.", "fa": "فیلدی که مقدار می‌گیرد." } },
+      "value": { "required": true, "description": { "en": "The value that switches the row off.", "fa": "مقداری که ردیف را خاموش می‌کند." } }
+    } },
+    "reference-data.ensure": { "type": "object", "description": { "en": "A row of another model that has to be there first.", "fa": "ردیفی از مدل دیگر که باید از پیش باشد." }, "properties": {
+      "recordType": { "type": "string", "required": true, "description": { "en": "The model of the row.", "fa": "مدل ردیف." } },
+      "key": { "type": "string", "required": true, "description": { "en": "The stable key of the row.", "fa": "کلید پایدار ردیف." } },
+      "values": { "type": "object", "required": true, "description": { "en": "Field to value.", "fa": "فیلد به مقدار." } }
+    } },
+    "reference-data.legacy": { "type": "object", "description": { "en": "The names an older version remembered the rows under.", "fa": "نام‌هایی که نسخه‌ی پیشین ردیف‌ها را با آن‌ها به یاد داشت." }, "properties": {
+      "list": { "type": "string", "required": true, "description": { "en": "The old key of the list.", "fa": "کلید پیشین فهرست." } },
+      "names": { "type": "object", "required": true, "description": { "en": "Field to the value name it was remembered under.", "fa": "فیلد به نام مقداری که با آن ثبت شده بود." } },
+      "keys": { "type": "array", "description": { "en": "The lookups remembered by the key of their row.", "fa": "ارجاع‌هایی که با کلید ردیفشان ثبت شده بودند." } }
+    } },
+    "reference-data.file": { "type": "object", "description": { "en": "A shipped data file in place of rows.", "fa": "فایل داده‌ی همراه محصول به‌جای ردیف‌ها." }, "properties": {
+      "name": { "type": "string", "required": true, "description": { "en": "The name of the file.", "fa": "نام فایل." } },
+      "columns": { "type": "array", "required": true, "description": { "en": "The field of each column, in order.", "fa": "فیلد هر ستون، به ترتیب." } }
     } },
     "reference-data.row": { "type": "object", "description": { "en": "A shipped row.", "fa": "یک ردیف همراه محصول." }, "properties": {
       "key": { "type": "string", "required": true, "description": { "en": "The stable key of the row.", "fa": "کلید پایدار ردیف." } },
