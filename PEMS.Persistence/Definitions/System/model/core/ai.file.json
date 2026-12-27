@@ -889,7 +889,6 @@
               "grid": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
               "inputId": "table-extraction-stage",
               "settings": { "pageSize": 1, "height": 90 },
-              "idField": "id",
               "columns": [
                 { "key": "success", "width": 100, "type": "bool", "sortable": false, "filterable": false, "header": { "en": "Success", "fa": "موفق" } },
                 {

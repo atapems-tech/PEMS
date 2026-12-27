@@ -149,7 +149,6 @@
               "id": "classes",
               "grid": "/d/classification-coverage-classes",
               "settings": { "pageSize": 50, "height": 560 },
-              "idField": "id",
               "columns": [
                 { "key": "code", "width": 110 },
                 { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },

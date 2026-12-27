@@ -720,25 +720,7 @@
               "values": { "name": "Productivity and transformation", "name-fa": "بهره‌وری و تحول", "icon": "bi-graph-up-arrow", "display-order": 900 }
             }
           ],
-          "legacy": {
-            "list": "help-article",
-            "names": {
-              "category": "category",
-              "article-type": "type",
-              "help-key": "helpKey",
-              "display-order": "order",
-              "relevant-roles": "roles",
-              "title": "title.en",
-              "title-fa": "title.fa",
-              "summary": "summary.en",
-              "summary-fa": "summary.fa",
-              "content": "body.en",
-              "content-fa": "body.fa",
-              "keywords": "keywords.en",
-              "keywords-fa": "keywords.fa"
-            },
-            "keys": ["category"]
-          },
+          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "PT-PROC-01",

@@ -199,7 +199,6 @@
               "grid": "/d/task-manager-head",
               "inputId": "task-manager-head",
               "settings": { "pageSize": 1, "height": 90 },
-              "idField": "id",
               "columns": [
                 { "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } },
                 {

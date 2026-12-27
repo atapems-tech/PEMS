@@ -10,6 +10,8 @@
     <Nullable>enable</Nullable>
     <!-- new migrations keep the namespace PEMS.Persistence.Migrations used by the existing ones -->
     <RootNamespace>PEMS.Persistence</RootNamespace>
+    <!-- over 100 MB of generated files: checking their style needs several GB of memory in every build and tells nothing -->
+    <RunAnalyzers>false</RunAnalyzers>
   </PropertyGroup>
 
   <ItemGroup>

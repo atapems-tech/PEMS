@@ -1019,7 +1019,6 @@
             {
               "id": "actions",
               "grid": "/d/permit-head?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "field": "statusText", "width": 120, "sortable": false, "filterable": false },
                 { "key": "nextStatusText", "header": { "en": "Next status", "fa": "وضعیت بعدی" }, "sortable": false, "filterable": false },
@@ -1100,7 +1099,6 @@
             {
               "id": "simops-conflicts",
               "grid": "/d/permit-simops-conflicts?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "key": "otherPermit", "header": { "en": "Other permit", "fa": "مجوز دیگر" }, "width": 160, "sortable": false, "filterable": false },
                 { "key": "basisText", "header": { "en": "Basis", "fa": "مبنا" }, "width": 220, "sortable": false, "filterable": false },
@@ -1136,7 +1134,6 @@
             {
               "id": "simops-candidates",
               "grid": "/d/permit-simops-candidates?f.id=eq:{{params.id|url}}",
-              "idField": "id",
               "columns": [
                 { "key": "permitNumber", "header": { "en": "Permit", "fa": "مجوز" }, "width": 130, "sortable": false, "filterable": false },
                 { "key": "title", "width": 240, "sortable": false, "filterable": false },
