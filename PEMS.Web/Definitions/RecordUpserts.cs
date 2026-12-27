@@ -100,7 +100,7 @@ public static class RecordUpserts
         try
         {
             return ExpressionCompiler.Compile(remove, Roots).EvaluateCondition(new ExpressionContext(
-                new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, DateTime.Now));
+                new Dictionary<string, object?> { ["values"] = invocation.Values.AsRoot() }, Clock.Now));
         }
         catch (ExpressionException) { return false; }
     }

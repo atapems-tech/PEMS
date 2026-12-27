@@ -93,6 +93,6 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
         foreach (var asked in expressions.SelectMany(x => ExpressionCompiler.TryCompile(x, out var e, out _, RecordReadColumns.Roots) ? e!.Permissions : []).Distinct(StringComparer.Ordinal))
             if (await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(asked, roles, ct)) permissions.Add(asked);
         var user = await RecordReadColumns.UserAsync(db, userName, roles, expressions, ct);
-        return new(new Dictionary<string, object?> { ["user"] = user, ["site"] = RecordReadColumns.SiteOf(services) }, DateTime.Now) { Permissions = permissions };
+        return new(new Dictionary<string, object?> { ["user"] = user, ["site"] = RecordReadColumns.SiteOf(services) }, Clock.Now) { Permissions = permissions };
     }
 }

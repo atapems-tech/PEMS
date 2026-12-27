@@ -37,8 +37,8 @@ public static class EntityJson
         var target = Plain(type);
         // whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not allowed)
         if (target == typeof(string)) return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-        if (text is "$now" && target == typeof(DateTime)) return DateTime.Now;
-        if (text is "$utcnow" && target == typeof(DateTime)) return DateTime.UtcNow;
+        if (text is "$now" && target == typeof(DateTime)) return Clock.Now;
+        if (text is "$utcnow" && target == typeof(DateTime)) return Clock.UtcNow;
         if (string.IsNullOrWhiteSpace(text)) return CanBeEmpty(type) ? null : Activator.CreateInstance(type);
         if (target.IsEnum) return Enum.TryParse(target, text.Trim(), ignoreCase: true, out var e) && Enum.IsDefined(target, e!) ? e : new NotConvertible();
         if (target == typeof(TimeSpan)) return TimeSpan.TryParseExact(FormEngine.NormalizeDigits(text.Trim()), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out var ts) ? ts : new NotConvertible();
@@ -91,7 +91,7 @@ public static class EntityJson
             ["row"] = row?.ToDictionary(p => p.Key, p => InRule(p.Value)) ?? new Dictionary<string, object?>(),
             ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
             ["user"] = user.Root()
-        }, DateTime.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
+        }, Clock.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
 
     // a value as the expressions read it: a date as text, every number as a double
     private static object? InRule(object? value) => value switch

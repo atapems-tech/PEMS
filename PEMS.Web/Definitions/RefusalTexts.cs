@@ -44,7 +44,7 @@ public static class RefusalTexts
         if (!HasSlots(text)) return text;
         return TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)Slot.Replace(t.Value, slot =>
         {
-            if (slot.Groups["expression"] is { Success: true } expression) return Worked(expression.Value, roots, DateTime.Now, hidden);
+            if (slot.Groups["expression"] is { Success: true } expression) return Worked(expression.Value, roots, Clock.Now, hidden);
             var (root, name) = (slot.Groups["root"] is { Success: true } named ? named.Value : main, slot.Groups["name"].Value);
             if (!roots.TryGetValue(root, out var held)) return slot.Value;
             object? value = null;

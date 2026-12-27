@@ -248,7 +248,7 @@ public static class RecordPosting
     private static async Task<ActionOutcome?> PostAsync(IServiceProvider services, PEMSDbContext db, JsonObject spec, RecordType? type, int? recordId, IReadOnlyDictionary<string, object?>? record,
         ActionInvocation invocation, List<int>? ledgers, CancellationToken ct)
     {
-        var now = DateTime.Now;
+        var now = Clock.Now;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var user = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, Texts(spec), ct);
         var shownRecord = Shown(record);

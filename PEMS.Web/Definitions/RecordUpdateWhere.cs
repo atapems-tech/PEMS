@@ -83,7 +83,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             ["values"] = values.AsRoot(),
             ["row"] = RecordPosting.Shown(row),
             [RecordRowFind.Found] = found ?? new Dictionary<string, object?>(StringComparer.Ordinal),
-        }, DateTime.Now);
+        }, Clock.Now);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         var active = RecordSql.SystemName(type, "isActive");
         foreach (var (name, node) in set)
@@ -165,7 +165,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             var posted = invocation.Values.AsRoot();
             var shown = RecordPosting.Shown(current);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return ActionOutcome.NotSetUp;
-            if (RecordRowFind.Refused(p, posted, shown, found, DateTime.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
+            if (RecordRowFind.Refused(p, posted, shown, found, Clock.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))
             {
                 if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true)) is { } kept)

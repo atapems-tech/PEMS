@@ -362,7 +362,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
             var row = ModelAttachments.NewFile();
             (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
-            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, DateTime.Now, true, "NotApplicable");
+            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, Clock.Now, true, "NotApplicable");
             (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
             db.Add(row);

@@ -221,7 +221,7 @@ public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
         try
         {
             await email.SendAsync(spec.Message(current), ct);
-            texts = spec.SentTexts(attempt, DateTime.Now);
+            texts = spec.SentTexts(attempt, Clock.Now);
         }
         catch (Exception e)
         {

@@ -55,7 +55,7 @@ public static partial class FormEngine
             ["values"] = values,
             ["user"] = new Dictionary<string, object?> { ["name"] = request.UserName, ["roles"] = request.Roles.ToList() },
             ["request"] = new Dictionary<string, object?> { ["culture"] = request.Culture, ["key"] = request.Key }
-        }, DateTime.Today);
+        }, Clock.Today);
     }
 
     private static bool Holds(string? expression, ExpressionContext ctx, bool whenBroken = false)

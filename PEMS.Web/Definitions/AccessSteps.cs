@@ -137,7 +137,7 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : Definition
         if (await AccessSteps.UserIdAsync(db, invocation.UserName, ct) is { } userId)
         {
             db.AuthorizationAuditLogs.Add(Event(userId, Str(invocation.Parameters?["resource"]) ?? "", Str(invocation.Parameters?["action"]) ?? "", resourceId,
-                Str(invocation.Parameters?["reason"]), invocation.IpAddress, DateTime.Now));
+                Str(invocation.Parameters?["reason"]), invocation.IpAddress, Clock.Now));
             await db.SaveChangesAsync(ct);
         }
         return ActionOutcome.Done(null, null, new Dictionary<string, string?>());

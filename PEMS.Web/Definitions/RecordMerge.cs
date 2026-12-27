@@ -148,7 +148,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         private readonly RecordRows _reader = new(services);
         private readonly Dictionary<string, object?> _counts = new(StringComparer.Ordinal);
         private readonly List<string> _notes = [];
-        private DateTime _now = DateTime.Now;
+        private DateTime _now = Clock.Now;
 
         private ExpressionContext Context(IReadOnlyDictionary<string, object?> roots) => new(roots, _now) { Permissions = permissions };
         private object? Evaluate(JsonNode? expression, IReadOnlyCollection<string> allowed, ExpressionContext context) => RecordSets.Value(ExpressionCompiler.Compile(EntityJson.Str(expression)!, allowed.ToList()).Evaluate(context));
@@ -233,7 +233,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         {
             _counts.Clear();
             _notes.Clear();
-            _now = DateTime.Now;
+            _now = Clock.Now;
             foreach (var name in new[] { "cases", "missing" }.SelectMany(n => spec[n] as JsonArray ?? []).OfType<JsonObject>().SelectMany(Counts)) _counts[name] = 0m;
             var resource = RecordSets.TextOf(Evaluate(spec["lock"], ["posted", "user"], Context(head)));
             var granted = await RecordDb.ScalarAsync(db, "DECLARE @r int; EXEC @r = sp_getapplock @Resource = @p0, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @p1; SELECT @r;",

@@ -402,7 +402,7 @@ public static class RecordWrites
     internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // SCRUM-1027: computed fields that read settings
-        return RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is { } field
+        return RecordComputed.Apply(type, row, userName, Clock.Today, settings) is { } field
             ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
             : null;
     }
@@ -521,7 +521,7 @@ public static class RecordWrites
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
         {
-            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now) : RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now, tokens);   // SCRUM-1302 (A9)
+            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, Clock.Now) : RecordNumbering.Prefix(numbered.Numbering!, Clock.Now, tokens);   // SCRUM-1302 (A9)
             var prefixParam = RecordDb.Param(parameters, prefix);
             var scope = RecordNumbering.ScopeWhere(type, numbered, row, parameters);   // SCRUM-1250: numberingScope, the sequence per document
             Set(RecordSql.Column(type, numbered.Name), RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, scope));

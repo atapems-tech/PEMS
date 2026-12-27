@@ -70,7 +70,7 @@ public static class RecordSourceCounts
                     {
                         var passed = asked.Select(a => new KeyValuePair<string, string?>(a.Key, EntityJson.Show(row.GetValueOrDefault(EntityJson.Str(a.Value)!)))).ToList();
                         var list = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(c["source"])!, passed, CultureInfo.CurrentUICulture.Name, roles, userName, ct);
-                        row[name] = RowsUnionList.Where(list, EntityJson.Str(c["where"]), DateTime.Now).LongCount();
+                        row[name] = RowsUnionList.Where(list, EntityJson.Str(c["where"]), Clock.Now).LongCount();
                     }
                     finally { Reading.Value = false; }
                 }
@@ -82,7 +82,7 @@ public static class RecordSourceCounts
                 try
                 {
                     var read = await RowsUnionList.AllAsync(services.GetRequiredService<DataSourceExecutor>(), EntityJson.Str(c["source"])!, [], CultureInfo.CurrentUICulture.Name, roles, userName, ct);
-                    tally = Tally(read, EntityJson.Str(c["column"])!, EntityJson.Str(c["where"]), DateTime.Now);
+                    tally = Tally(read, EntityJson.Str(c["column"])!, EntityJson.Str(c["where"]), Clock.Now);
                 }
                 finally { Reading.Value = false; }
             }

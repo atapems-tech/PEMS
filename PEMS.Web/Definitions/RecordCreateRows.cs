@@ -128,7 +128,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             await foreach (var (rows, refusedRead) in RowsInBatches.ReadAsync(services, invocation, DefaultRows, ct))
             {
                 if (refusedRead is not null) return refusedRead;
-                var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
+                var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, Clock.Now);
                 if (records is null) return ActionOutcome.Refused(problem!);
                 foreach (var record in records)
                     if (await WriteAsync(services, db, type, p, starts, record, invocation, ct) is { } stopped) return stopped;

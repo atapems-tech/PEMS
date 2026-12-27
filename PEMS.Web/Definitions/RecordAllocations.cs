@@ -197,7 +197,7 @@ public static class RecordAllocations
     private static int? Whole(object? value) => value is null or DBNull ? null : Convert.ToInt32(value, CultureInfo.InvariantCulture);
 
     private static object? Evaluate(string expression, Dictionary<string, object?> roots)
-        => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, DateTime.Now));
+        => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, Clock.Now));
 
     /// <summary>One effect of these kinds inside the step's transaction; null when it is done, else the refusal (the step is undone).</summary>
     public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField, JsonObject effect,
@@ -335,7 +335,7 @@ public static class RecordAllocations
         }
         if (EntityJson.Str(spec["stamp"]) is { } stamp && model.Field(stamp) is not null)
         {
-            var now = DateTime.Now;
+            var now = Clock.Now;
             set.Add($"{ModelAdoptions.WriteColumn(model, stamp, now).Column} = {P(now)}");
             changes[stamp] = now;
         }
@@ -518,7 +518,7 @@ public static class RecordAllocations
         if (EntityJson.Str(run.Effect["to"]) is not { } to || await LinesAsync(run, none) is not { } lines || EntityJson.Str(none?["when"]) is not { } when)
             return NotSetUp;
         var condition = ExpressionCompiler.Compile(when, Roots);
-        if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), DateTime.Now)))) return null;
+        if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), Clock.Now)))) return null;
         if (row.GetValueOrDefault(statusField.Name) as string == to) return null;
         var (column, stored) = ModelAdoptions.WriteColumn(run.Type, statusField.Name, to);
         await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Sys(run.Type, "id")} = @p1", [stored, run.Id],

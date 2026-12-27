@@ -116,7 +116,7 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         if (parameters["object"] is not JsonObject parts) return (null, false);
         var given = new Dictionary<string, string?>(request.Query ?? new Dictionary<string, string?>(), StringComparer.OrdinalIgnoreCase);
         var site = ValuesComputeStep.Site(services.GetService<IConfiguration>());
-        site["now"] = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
+        site["now"] = Clock.Now.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
         var failed = new List<string>();
         var reading = new Reading(services, services.GetRequiredService<DataSourceExecutor>(), request, given, given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.Ordinal),
             new Dictionary<string, object?> { ["roles"] = request.Roles.ToList(), ["name"] = request.UserName }, site, await HeldPermissions.OfAsync(services, HeldPermissions.AskedBy(Expressions(parts)), request.Roles, ct),
@@ -193,7 +193,7 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
 
     private static ExpressionContext Context(Reading reading, IReadOnlyDictionary<string, object?> figures, Dictionary<string, object?>? row)
         => row is null ? FiguresProvider.Context(figures, reading.Param, reading.User, reading.Site, reading.Held)
-            : new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = reading.Param, ["user"] = reading.User, ["site"] = reading.Site, ["row"] = row }, DateTime.Now) { Permissions = reading.Held };
+            : new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = reading.Param, ["user"] = reading.User, ["site"] = reading.Site, ["row"] = row }, Clock.Now) { Permissions = reading.Held };
 
     private static object? Value(Reading reading, string expression, IReadOnlyDictionary<string, object?> figures, Dictionary<string, object?>? row)
         => FiguresProvider.Value(expression, Context(reading, figures, row), Roots);

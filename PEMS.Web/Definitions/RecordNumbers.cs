@@ -133,7 +133,7 @@ public static class RecordNumbers
         var scopes = new Dictionary<NumberPart, string>();
         foreach (var part in counterParts)
         {
-            var scope = NumberTokens.Compose(part.Scope!, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
+            var scope = NumberTokens.Compose(part.Scope!, Clock.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
             if (scope.Length == 0) return (null, NotSetUp);
             scopes[part] = scope;
         }
@@ -147,14 +147,14 @@ public static class RecordNumbers
                 try { resolved[part] = NumberTokens.Counter(part, await counters.GetNextValueAsync(part.Text, scopes[part])); }
                 catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or ArgumentException or FormatException) { return (null, NotSetUp); }
             }
-            var number = NumberTokens.Compose(parts, DateTime.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
+            var number = NumberTokens.Compose(parts, Clock.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
             // SCRUM-1250: a number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the highest number there is, then the next one is taken
             if (field is null || counterParts.Count == 0 || !await TakenAsync(db, type, field, number, self, userName, ct)) return (number, null);
             if (raised) continue;
             raised = true;
             var lifting = services.GetRequiredService<INumberingService>();
             foreach (var part in counterParts)
-                await lifting.RaiseValueAsync(part.Text, scopes[part], await ExistingMaxAsync(db, type, field, parts, part, DateTime.Now, id, values, resolved, ct));
+                await lifting.RaiseValueAsync(part.Text, scopes[part], await ExistingMaxAsync(db, type, field, parts, part, Clock.Now, id, values, resolved, ct));
         }
         return (null, NotSetUp);
     }

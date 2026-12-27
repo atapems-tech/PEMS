@@ -143,7 +143,7 @@ public static class RecordRollups
         var computed = type.Fields.Where(f => f.Compute is not null && !ModelAdoptions.Waits(type, f.Name)).ToList();
         if (computed.Count == 0) return;
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);
-        if (RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is not null) return;
+        if (RecordComputed.Apply(type, row, userName, Clock.Today, settings) is not null) return;
         var parameters = new List<object?> { id };
         var sets = new List<string>();
         foreach (var f in computed)

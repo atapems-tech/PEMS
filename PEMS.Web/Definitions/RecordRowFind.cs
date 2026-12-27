@@ -74,7 +74,7 @@ public static class RecordRowFind
     {
         IReadOnlyDictionary<string, object?> none = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (parameters[Find] is not JsonObject find) return none;
-        if (Asked(find, values, row, DateTime.Now) is not { } asked) return null;
+        if (Asked(find, values, row, Clock.Now) is not { } asked) return null;
         if (asked.Count == 0) return none;
         asked.Add(new("pageSize", "1"));
         var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(EntityJson.Str(find["source"]) ?? "", asked, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);

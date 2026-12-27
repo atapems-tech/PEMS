@@ -247,7 +247,7 @@ public static class RecordReferenceDataApplier
                 RowKey = o.RowKey,
                 Owner = o.Owner,
                 ShippedHash = unedited ? ReferenceDataSync.Fingerprint(now) : o.ShippedHash,
-                UpdatedAtUtc = DateTime.UtcNow,
+                UpdatedAtUtc = Clock.UtcNow,
             };
             db.ReferenceDataRowStates.Add(moved);
             db.ReferenceDataRowStates.Remove(o);

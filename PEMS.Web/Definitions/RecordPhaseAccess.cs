@@ -361,7 +361,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         {
             ["recordId"] = id, ["part"] = part, ["action"] = action, ["recordRef"] = recordRef,
             ["outcome"] = outcome, ["code"] = code, ["status"] = state?.Stored, ["stage"] = state?.Stage,
-            ["employeeId"] = caller.EmployeeId, ["userId"] = caller.UserId, ["userName"] = caller.UserName, ["ip"] = caller.IpAddress, ["now"] = DateTime.Now,
+            ["employeeId"] = caller.EmployeeId, ["userId"] = caller.UserId, ["userName"] = caller.UserName, ["ip"] = caller.IpAddress, ["now"] = Clock.Now,
             ["reason"] = reason, ["before"] = before, ["after"] = after, ["security"] = security,
         };
         var row = Activator.CreateInstance(log.Entity)!;

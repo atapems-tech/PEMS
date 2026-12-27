@@ -18,7 +18,7 @@ public static class RecordOrderBy
     private static (string Sql, List<string> Names) Translate(string expression, Func<string, (string Sql, bool IsBool)?> column)
     {
         var names = new List<string>();
-        var (sql, isCondition) = ExpressionCompiler.Compile(expression, ["row"]).ToSql(n => { names.Add(n); return column(n); }, DateTime.Now);
+        var (sql, isCondition) = ExpressionCompiler.Compile(expression, ["row"]).ToSql(n => { names.Add(n); return column(n); }, Clock.Now);
         return (isCondition ? $"(CASE WHEN {sql} THEN 1 ELSE 0 END)" : sql, names);
     }
 

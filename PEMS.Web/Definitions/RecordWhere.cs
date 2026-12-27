@@ -43,7 +43,7 @@ public static class RecordWhere
     /// <summary>SCRUM-1250 (wave 2c): whether the expression has a database form (every column answers; the names are the member's, so only the shape is tested here).</summary>
     private static bool CanTranslate(CompiledExpression compiled)
     {
-        try { compiled.ToSql(_ => ("c", false), DateTime.Now); return true; }
+        try { compiled.ToSql(_ => ("c", false), Clock.Now); return true; }
         catch (ExpressionException) { return false; }
     }
 
@@ -52,7 +52,7 @@ public static class RecordWhere
     {
         if (source is null || source.Length is 0 or > MaxExpr || !ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"])) return null;
         var names = new List<string>();
-        try { var (_, cond) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, DateTime.Now); return cond ? names : null; }
+        try { var (_, cond) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, Clock.Now); return cond ? names : null; }
         catch (ExpressionException) { return null; }
     }
     public const int MaxOr = 10;
@@ -220,9 +220,9 @@ public static class RecordWhere
         // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
         if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, type, where, parameter, ct);
         where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
-        where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, DateTime.Today);   // SCRUM-1082
+        where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, Clock.Today);   // SCRUM-1082
         // SCRUM-1087: before the parameters are bound, both read their own
-        if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, DateTime.Now), parameter, ct);
+        if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, Clock.Now), parameter, ct);
         // SCRUM-1374: before the parameters are bound, a list reads its own
         if (where is not null && RecordWhereLists.Has(where)) where = RecordWhereLists.Resolve(where, parameter);
         if (where is null || WhereWords.HasParam(where) && (where = WhereWords.BindParams(where, parameter ?? (_ => null))) is null)
@@ -231,7 +231,7 @@ public static class RecordWhere
             return null;
         }
         // SCRUM-1398: a text that is no day keeps no row
-        if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, DateTime.Today)) is null) { filter.Add("1 = 0"); return null; }
+        if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, Clock.Today)) is null) { filter.Add("1 = 0"); return null; }
         static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[WhereWords.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));
         // SCRUM-1082: the groups of $all too
         var paths = Keys(where).Concat(Objects(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();
@@ -252,7 +252,7 @@ public static class RecordWhere
     }
 
     /// <summary>The day a word of today names (<c>"$today"</c>, <c>"$today-90d"</c>); null for any other text.</summary>
-    internal static DateTime? DayOf(string? text) => text?.StartsWith(WhereDays.Today, StringComparison.Ordinal) == true ? WhereDays.Day(text, DateTime.Today) : null;
+    internal static DateTime? DayOf(string? text) => text?.StartsWith(WhereDays.Today, StringComparison.Ordinal) == true ? WhereDays.Day(text, Clock.Today) : null;
 
     /// <summary>
     /// Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which <see cref="RecordFilter.Fixed"/> then reads as before.
@@ -263,7 +263,7 @@ public static class RecordWhere
         if (name == ExprKey)   // SCRUM-1250 (G6)
         {
             var compiled = ExpressionCompiler.Compile(EntityJson.Str(value) ?? "", ["row"]);
-            var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), DateTime.Now);
+            var (sql, _) = compiled.ToSql(n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
             filter.Add("(" + sql + ")");
             return true;
         }

@@ -58,7 +58,7 @@ public static class RecordWhereGroups
         if (EntityJson.Str(behalf["expr"]) is { } text)
         {
             if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;
-            try { held = " AND (" + compiled.ToSql(n => Column(model, n) is { } c ? ("w_d." + c, false) : null, DateTime.Now).Item1 + ")"; }
+            try { held = " AND (" + compiled.ToSql(n => Column(model, n) is { } c ? ("w_d." + c, false) : null, Clock.Now).Item1 + ")"; }
             catch (ExpressionException) { return null; }
         }
         return $"w_u.[Id] IN (SELECT w_d.{giver} FROM {RecordSql.Quoted(model)} w_d WHERE w_d.{taker} IN (SELECT w_t.[Id] FROM [AspNetUsers] w_t WHERE w_t.[UserName] = {param(userName)}){held})";

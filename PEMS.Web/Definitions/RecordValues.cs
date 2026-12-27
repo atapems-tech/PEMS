@@ -21,7 +21,7 @@ public static class RecordValues
     public static object? Convert(RecordField field, string? text, string? userName)
     {
         if (text is "$user") return field.IsText ? userName : new EntityJson.NotConvertible();
-        if (field.Type == "date" && text is "$now" or "$utcnow") return DateTime.Today;
+        if (field.Type == "date" && text is "$now" or "$utcnow") return Clock.Today;
         if (field.Normalize is { } steps) text = FieldNormalize.Apply(steps, text);   // SCRUM-1250 (wave 2, P16): before the size check, so a cut text fits
         var value = EntityJson.Convert(field.ClrType, text);
         if (value is EntityJson.NotConvertible) return value;

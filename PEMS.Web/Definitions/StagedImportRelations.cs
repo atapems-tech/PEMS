@@ -92,7 +92,7 @@ public static class StagedImportRelations
     /// <summary>The first refusal of <paramref name="rules"/> that holds; the roots are rows whose dates are texts.</summary>
     public static TranslatableText? Refused(JsonNode? rules, params (string Root, IReadOnlyDictionary<string, object?>? Row)[] roots)
         => rules is null ? null : RecordPosting.Refused(rules, roots.ToDictionary(r => r.Root,
-            r => (object?)(r.Row ?? new Dictionary<string, object?>()).ToDictionary(v => v.Key, v => RecordValues.Shown(v.Value), StringComparer.Ordinal), StringComparer.Ordinal), DateTime.Now);
+            r => (object?)(r.Row ?? new Dictionary<string, object?>()).ToDictionary(v => v.Key, v => RecordValues.Shown(v.Value), StringComparer.Ordinal), StringComparer.Ordinal), Clock.Now);
 
     // ---- one child row from the cells of the line
 

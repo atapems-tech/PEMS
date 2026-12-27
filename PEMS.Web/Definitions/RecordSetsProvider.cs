@@ -39,7 +39,7 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : Definition
         foreach (var filter in request.Grid.Filters) posted[filter.Field] = filter.Value;
         var texts = RecordSets.Texts(sets).ToList();
         var user = await FlowUser.ForAsync(db, request.UserName, request.Roles, texts, ct);
-        var run = new RecordSets(services, db, posted, user.Root(), DateTime.Now, await RecordSets.PermissionsAsync(services, sets, request.Roles, ct));
+        var run = new RecordSets(services, db, posted, user.Root(), Clock.Now, await RecordSets.PermissionsAsync(services, sets, request.Roles, ct));
         await run.RunAsync(sets, ct);
 
         var columns = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("columns") ?? "[]"));

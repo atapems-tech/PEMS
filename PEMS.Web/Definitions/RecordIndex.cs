@@ -93,7 +93,7 @@ public static class RecordIndex
     private static bool Kept(RecordIndexSpec spec, IReadOnlyDictionary<string, object?> row)
     {
         if (spec.When is not { } when) return true;
-        try { return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key, c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, DateTime.Now)); }
+        try { return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row.ToDictionary(c => c.Key, c => (object?)RecordValues.Shown(c.Value), StringComparer.Ordinal) }, Clock.Now)); }
         catch (ExpressionException) { return false; }
     }
 

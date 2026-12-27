@@ -26,7 +26,7 @@ public static class WhereSql
     /// <summary>The condition of the operators on <paramref name="column"/>; <c>ne</c> and <c>notIn</c> keep an empty value, as the same operators of a where do.</summary>
     public static string Operators(string column, JsonObject operators, Func<object?, string> param)
     {
-        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => DateTime.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
+        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => Clock.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
         string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
         return string.Join(" AND ", operators.Select(p => p.Key switch
         {
@@ -120,7 +120,7 @@ public static class WhereSql
     private static string? Expression(string text, Func<string?, string?> column)
     {
         if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;
-        try { return "(" + compiled.ToSql(n => column(n) is { } c ? (c, false) : null, DateTime.Now).Item1 + ")"; }
+        try { return "(" + compiled.ToSql(n => column(n) is { } c ? (c, false) : null, Clock.Now).Item1 + ")"; }
         catch (ExpressionException) { return null; }   // the check of the definition says why; here the membership keeps no row
     }
 }

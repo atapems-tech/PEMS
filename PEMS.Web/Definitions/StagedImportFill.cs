@@ -117,7 +117,7 @@ public static class StagedImportFill
         /// <summary>Fills <paramref name="row"/> (the record about to be written). Null when done, else why the line cannot be written.</summary>
         public async Task<TranslatableText?> ApplyAsync(RecordType target, Dictionary<string, object?> row, string? userName, CancellationToken ct)
         {
-            var now = DateTime.Now;
+            var now = Clock.Now;
             var read = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
             foreach (var step in Objects(spec["read"]))
             {

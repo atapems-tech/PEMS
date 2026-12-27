@@ -293,7 +293,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add(RecordCodeKey.Condition(op, RecordSql.Column(type, name), value, Param));
                 continue;
             }
-            foreach (var filter in WhereWords.Filters(name, op, value))
+            foreach (var filter in WhereWords.Filters(name, op, value, RecordFields.IsUtc(type, name)))
                 Column(filter, [name]);
         }
     }
@@ -381,6 +381,10 @@ public static class RecordFields
             ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key) || (adopt.Absent.Contains(s.Key) && ModelAdoptions.Required.Contains(s.Key)))   // SCRUM-1250 (P2): read as a constant
                 .ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal)
             : type.IsModel ? ModelSystemFields : SystemFields;
+
+    /// <summary>Whether a column is kept in UTC: the stamps of a table the engine made. An adopted table keeps local time (guideline 14).</summary>
+    public static bool IsUtc(RecordType type, string name)
+        => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at" or "createdAtUtc" or "updatedAtUtc");
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 

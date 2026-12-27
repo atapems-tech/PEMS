@@ -100,7 +100,7 @@ public static class ModelPermissions
             if (!known.Add(entry.Name)) continue;
             var row = new Permission
             {
-                Name = entry.Name, ResourceName = entry.Resource, ActionName = entry.Action, IsActive = true, CreatedDate = DateTime.Now,
+                Name = entry.Name, ResourceName = entry.Resource, ActionName = entry.Action, IsActive = true, CreatedDate = Clock.Now,
                 Description = entry.Description.Length > 500 ? entry.Description[..500] : entry.Description,
             };
             db.Permissions.Add(row);
@@ -117,7 +117,7 @@ public static class ModelPermissions
             foreach (var roleId in await db.RolePermissionGrants.Where(g => g.PermissionId == writeId && g.IsActive).Select(g => g.RoleId).Distinct().ToListAsync(ct))
             {
                 if (await db.RolePermissionGrants.AnyAsync(g => g.PermissionId == delete.PermissionId && g.RoleId == roleId, ct)) continue;
-                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = delete.PermissionId, IsActive = true, CreatedDate = DateTime.Now });
+                db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = delete.PermissionId, IsActive = true, CreatedDate = Clock.Now });
                 copied++;
             }
         }

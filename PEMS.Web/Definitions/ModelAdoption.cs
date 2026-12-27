@@ -193,7 +193,7 @@ public static partial class ModelAdoptions
         return () =>
         {
             var fresh = Activator.CreateInstance(side.ClrType);
-            return required.Select(r => (r.Column, r.PropertyInfo!.GetValue(fresh) switch { DateTime d when d == default => DateTime.Now, Enum e => (object?)e.ToString(), var v => v })).ToList();
+            return required.Select(r => (r.Column, r.PropertyInfo!.GetValue(fresh) switch { DateTime d when d == default => Clock.Now, Enum e => (object?)e.ToString(), var v => v })).ToList();
         };
     }
 
@@ -287,11 +287,11 @@ public static partial class ModelAdoptions
         => type.Adopt is null || TableOf(type.Key) is { } table && table.Columns.ContainsKey(RecordSql.SystemName(type, name)) && !table.Constants.Contains(RecordSql.SystemName(type, name));   // SCRUM-1250 (P2): a constant is no column
 
     /// <summary>
-    /// SCRUM-1250: the time of a stamp, as SQL: UTC on the engine's own tables; the local time of the application on an adopted table, as the EF services stamp it (<c>DateTime.Now</c>, not the
+    /// SCRUM-1250: the time of a stamp, as SQL: UTC on the engine's own tables; the local time of the application on an adopted table, as the EF services stamp it (<c>Clock.Now</c>, not the
     /// clock of the database server, which may run in another time zone).
     /// </summary>
     public static string Now(RecordType type)
-        => type.Adopt is null ? "SYSUTCDATETIME()" : $"CAST(N'{DateTime.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff", CultureInfo.InvariantCulture)}' AS datetime2)";
+        => type.Adopt is null ? "SYSUTCDATETIME()" : $"CAST(N'{Clock.Now.ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff", CultureInfo.InvariantCulture)}' AS datetime2)";
 
     /// <summary>
     /// SCRUM-1323 (G-WA): the change stamp of an update, <c>, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0</c> with <paramref name="user"/> the parameter (or literal) of the user: only the
@@ -353,7 +353,7 @@ public static partial class ModelAdoptions
                     var plain = new AdoptedChild($"[dbo].{Bracket(plainTable)}", Bracket(map.Key), map.Where.ToDictionary(w => Bracket(w.Key), w => w.Value, StringComparer.Ordinal), Bracket(map.Column))
                     {
                         Entity = map.Child, RowKey = Bracket(map.RowKeyColumn ?? map.Key), Table = plainTable,
-                        Defaults = () => map.New.Select(n => (Bracket(n.Key), n.Value == "{now}" ? (object?)DateTime.Now : n.Value)).ToList(),
+                        Defaults = () => map.New.Select(n => (Bracket(n.Key), n.Value == "{now}" ? (object?)Clock.Now : n.Value)).ToList(),
                     };
                     children[slug] = plain;
                     columns[slug] = ChildReadSql(plain, ownKey);

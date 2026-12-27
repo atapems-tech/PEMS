@@ -52,7 +52,7 @@ public static class FlowStepOverride
         db.AuthorizationAuditLogs.Add(new AuthorizationAuditLog
         {
             UserId = user, ResourceName = type.Key, ActionName = step.Slug, ResourceId = id.ToString(CultureInfo.InvariantCulture), Decision = Decision,
-            Reason = $"{invocation.UserName} overrode: {rule.Resolve(new CultureInfo("en"))} Comment: {comment}", IpAddress = invocation.IpAddress, Timestamp = DateTime.Now,
+            Reason = $"{invocation.UserName} overrode: {rule.Resolve(new CultureInfo("en"))} Comment: {comment}", IpAddress = invocation.IpAddress, Timestamp = Clock.Now,
         });
         await db.SaveChangesAsync(ct);
     }

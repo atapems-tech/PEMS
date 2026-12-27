@@ -19,7 +19,7 @@ public static class StagedImportTemplates
         foreach (var part in spec.Split('|', StringSplitOptions.TrimEntries))
         {
             if (part.Length >= 2 && part[0] == '\'' && part[^1] == '\'') return part[1..^1];
-            var v = part == "now" ? DateTime.Now : part == "today" ? DateTime.Today : token(part);
+            var v = part == "now" ? Clock.Now : part == "today" ? Clock.Today : token(part);
             if (!Blank(v)) return v;
         }
         return null;

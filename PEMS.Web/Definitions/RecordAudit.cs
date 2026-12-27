@@ -109,7 +109,7 @@ public static class RecordAudit
         foreach (var part in entries.Chunk(MaxRows))
         {
             userName = PEMS.Application.Common.ActorName.Resolve(userName);
-            var parameters = new List<object?> { userName, userName.ToUpperInvariant(), DateTime.Now };
+            var parameters = new List<object?> { userName, userName.ToUpperInvariant(), Clock.Now };
             foreach (var entry in part)
             {
                 parameters.Add(entry.Entity);

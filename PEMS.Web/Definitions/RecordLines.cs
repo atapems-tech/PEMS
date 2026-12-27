@@ -108,7 +108,7 @@ public static class RecordLines
             || child.Field(EntityJson.Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;
         var find = lines["find"] as JsonObject;
         var none = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var now = DateTime.Now;
+        var now = Clock.Now;
         foreach (var line in rows)
         {
             IReadOnlyDictionary<string, object?> found = none;

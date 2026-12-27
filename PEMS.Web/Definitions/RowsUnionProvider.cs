@@ -102,7 +102,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         var parts = new List<IReadOnlyList<object>>();
         foreach (var source in Names(request.Parameters.GetValueOrDefault("sources")).Take(MaxSources)) parts.Add(await RowsUnionList.AllAsync(executor, source, passed, request.Culture, request.Roles, request.UserName, ct));
         var merged = Merge(parts, request.Parameters.GetValueOrDefault("distinct"), int.MaxValue);
-        var rows = RowsUnionList.Where(merged, request.Parameters.GetValueOrDefault(RowsUnionList.WhereProperty), DateTime.Now).ToList();
+        var rows = RowsUnionList.Where(merged, request.Parameters.GetValueOrDefault(RowsUnionList.WhereProperty), Clock.Now).ToList();
         return RowsUnionList.Page(rows, RowsUnionList.SortOf(sort), Names(request.Parameters.GetValueOrDefault("pass")).ToHashSet(StringComparer.Ordinal), request.Grid);
     }
 }

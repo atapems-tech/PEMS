@@ -163,7 +163,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             ((Dictionary<string, object?>)of!)[key[(dot + 1)..]] = value;
         }
         return PEMS.Application.Expressions.ExpressionCompiler.Compile(when, WhenRoots).EvaluateCondition(new PEMS.Application.Expressions.ExpressionContext(
-            new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
+            new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, Clock.Now));
     }
 
     private Dictionary<string, IActionHandler> Handlers()
@@ -397,7 +397,7 @@ public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepU
             db.AuthorizationAuditLogs.Add(new PEMS.Domain.Entities.AuthorizationAuditLog
             {
                 UserId = userId, ResourceName = request.Resource, ActionName = request.Action, Decision = PEMS.Application.DTOs.AccessDecisionReason.Allow.ToString(),
-                Reason = "Step-up: security key confirmation passed", IpAddress = request.IpAddress, Timestamp = DateTime.Now
+                Reason = "Step-up: security key confirmation passed", IpAddress = request.IpAddress, Timestamp = Clock.Now
             });
             await db.SaveChangesAsync();
         });

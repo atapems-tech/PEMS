@@ -222,7 +222,7 @@ public static partial class ModelFlows
             {
                 ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
                 ["user"] = user.Root(),
-            }, DateTime.Now);
+            }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
                 ? null
                 : new(false, true, Msg("The condition of this step does not hold yet.", "شرط این گام هنوز برقرار نیست."));

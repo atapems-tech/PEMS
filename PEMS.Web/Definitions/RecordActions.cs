@@ -331,7 +331,7 @@ public sealed class RecordCreateFromAction(IServiceScopeFactory scopes) : Record
                 var row = new Dictionary<string, object?>(StringComparer.Ordinal);
                 if (MapRow(type, map, source1, invocation.UserName, row) is { } bad)
                     return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
-                if (RecordCreateFromValues.Work(type, p, source1, invocation.Values, invocation.UserName, row, DateTime.Now) is { } unworked)
+                if (RecordCreateFromValues.Work(type, p, source1, invocation.Values, invocation.UserName, row, Clock.Now) is { } unworked)
                     return ActionOutcome.Refused(Msg($"The value of '{unworked}' could not be worked out for the record.", $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
                 if (EntityJson.Str(p["parent"]) is { } parent) row[parent] = parentId;
                 // SCRUM-1302 (E1-A5): the steps of record.create for each row (no gate: createFrom has no deny); the rollups once for all the rows below

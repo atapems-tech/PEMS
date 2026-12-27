@@ -50,7 +50,7 @@ public static class ModelFlowTimers
             for (var i = 0; i < flow.Timers.Count; i++)
             {
                 var timer = flow.Timers[i];
-                try { acted += timer.Where is null ? await StatusAsync(services, type, timer, i, utcNow, culture, ct) : await RowsAsync(services, type, timer, DateTime.Now, ct); }
+                try { acted += timer.Where is null ? await StatusAsync(services, type, timer, i, utcNow, culture, ct) : await RowsAsync(services, type, timer, Clock.Now, ct); }
                 catch (Exception ex) when (!ct.IsCancellationRequested) { ScheduledRuns.Logger(services)?.LogWarning(ex, "The rows of timer {Timer} of {Model} could not be read.", i, type.Key); }   // its table is not made yet
             }
         }
@@ -135,7 +135,7 @@ public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes,
         {
             await Task.Delay(every, stoppingToken);
             using var scope = scopes.CreateScope();
-            var acted = await ModelFlowTimers.RunAsync(scope.ServiceProvider, DateTime.UtcNow, culture, stoppingToken);
+            var acted = await ModelFlowTimers.RunAsync(scope.ServiceProvider, Clock.UtcNow, culture, stoppingToken);
             logger.LogInformation("Flow timers acted: {Count}.", acted);
         }, stoppingToken);
     }

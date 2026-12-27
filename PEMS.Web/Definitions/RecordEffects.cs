@@ -194,7 +194,7 @@ public static class RecordNotify
     public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
     {
-        try { if (!Holds(effect, before, after, DateTime.Now)) return null; }
+        try { if (!Holds(effect, before, after, Clock.Now)) return null; }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
         // roles: the old input, united with "to"
         var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));

@@ -269,7 +269,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             if (fact.ToJsonString() is var text && (text.Contains("param:case.", StringComparison.Ordinal) || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(EntityJson.Str(fact["as"])!);
         async Task ReadAsync(bool perCase) { foreach (var fact in facts) if (EntityJson.Str(fact["as"]) is { } name && ofCase.Contains(name) == perCase) ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct); }
 
-        var now = DateTime.Now;
+        var now = Clock.Now;
         ExpressionContext Context() => new(Seen(), now);
         Dictionary<string, object?> Seen() => Roots.ToDictionary(r => r, r => roots[r], StringComparer.Ordinal);
         if (named is not null && !cases.Any(c => EntityJson.Str(c["key"]) == named)) throw new GridQueryException($"The checks have no case '{named}'.");

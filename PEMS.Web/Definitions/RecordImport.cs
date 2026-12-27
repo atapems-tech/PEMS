@@ -183,7 +183,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         for (var i = 0; i < columns.Count; i++) if (columns[i] != RecordImportLookups.Unread) Put(columns[i], cells[i]);
         try
         {
-            var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, DateTime.Now);
+            var context = new ExpressionContext(new Dictionary<string, object?> { ["row"] = texts }, Clock.Now);
             foreach (var (name, expression) in worked) Put(name, EntityJson.Show(expression.Evaluate(context)));
         }
         catch (ExpressionException) { wrong ??= "values"; }

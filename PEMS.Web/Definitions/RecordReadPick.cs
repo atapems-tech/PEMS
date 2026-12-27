@@ -32,7 +32,7 @@ public static class RecordReadPick
             else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots))
                 errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
             else
-                try { compiled!.ToSql(_ => ("c", false), DateTime.Now); }
+                try { compiled!.ToSql(_ => ("c", false), Clock.Now); }
                 catch (ExpressionException e) { errors.Add(new("/" + OrderExpr, e.Code, "Def_Err_Expression", e.Message)); }
         }
         if (parameters[Agree] is not { } node) return;
@@ -48,7 +48,7 @@ public static class RecordReadPick
     {
         if (EntityJson.Str(p[OrderExpr]) is not { } source) return null;
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
-            n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), DateTime.Now);
+            n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
         return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Sys(type, "id")}";
     }
 

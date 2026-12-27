@@ -391,7 +391,7 @@ public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory sc
         {
             await Task.Delay(TimeSpan.FromMinutes(o.TimedIntervalMinutes), stoppingToken);
             using var scope = scopes.CreateScope();
-            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: true, _ => true, stoppingToken);
+            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: true, _ => true, stoppingToken);
             if (sent > 0) logger.LogInformation("Timed record reminders sent: {Count}.", sent);
         }, stoppingToken);
     }
@@ -428,12 +428,12 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
         var culture = ScheduledRuns.CultureOf(o.Culture);
         await ScheduledRuns.LoopAsync(logger, async () =>
         {
-            var now = DateTime.Now;
+            var now = Clock.Now;
             var next = (await TimesAsync(time, stoppingToken)).Min(t => ReminderSchedule.NextRun(now, t));
-            var wait = next - DateTime.Now;
+            var wait = next - Clock.Now;
             await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.FromSeconds(1), stoppingToken);
             using var scope = scopes.CreateScope();
-            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay, stoppingToken);
+            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay, stoppingToken);
             logger.LogInformation("Record reminders sent: {Count}.", sent);
         }, stoppingToken);
     }

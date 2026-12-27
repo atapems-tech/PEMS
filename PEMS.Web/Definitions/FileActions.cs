@@ -462,7 +462,7 @@ public sealed class FileExportAction(IServiceScopeFactory scopes) : DefinitionHa
         }
         if (refused is not null) { await content.DisposeAsync(); return refused; }
         content.Position = 0;
-        var date = DateTime.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture);
+        var date = Clock.Now.ToString(EntityJson.Str(p?["dateFormat"]) ?? "yyyyMMdd", CultureInfo.InvariantCulture);
         named ??= (EntityJson.Str(p?["fileName"]) ?? "export") + (EntityJson.Str(p?["dateSeparator"]) ?? "-") + date;
         var contentType = format switch
         {

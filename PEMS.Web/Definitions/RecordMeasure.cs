@@ -60,7 +60,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
         if (source is null || source.Length is 0 or > 600 || !PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"]))
             return null;
         var names = new List<string>();
-        try { var (_, condition) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, DateTime.Now); return condition ? null : names; }
+        try { var (_, condition) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, Clock.Now); return condition ? null : names; }
         catch (PEMS.Application.Expressions.ExpressionException) { return null; }
     }
 
@@ -75,7 +75,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     public static string? SumSql(RecordType type, string? expr)
     {
         if (SumNames(expr) is not { } names || names.Any(n => RecordFields.Of(type, n) is null)) return null;
-        var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"]).ToSql(n => (RecordSql.Column(type, n), RecordFields.Of(type, n)!.Type == "bool"), DateTime.Now);
+        var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"]).ToSql(n => (RecordSql.Column(type, n), RecordFields.Of(type, n)!.Type == "bool"), Clock.Now);
         return $"CAST({sql} AS decimal(38, 6))";
     }
 

@@ -87,7 +87,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : Defin
     {
         if (parameters.GetValueOrDefault("bucket") != "month") return null;
         int? months = int.TryParse(parameters.GetValueOrDefault("months"), CultureInfo.InvariantCulture, out var window) ? Math.Clamp(window, 1, AggregateGroups.MaxMonths) : null;
-        return new MonthBucket(months, DateTime.Now, parameters.GetValueOrDefault("emptyMonths") == "true");
+        return new MonthBucket(months, Clock.Now, parameters.GetValueOrDefault("emptyMonths") == "true");
     }
 
     /// <summary>A measure worked out from other measures after the grouping: share of the total of <c>Of</c>, or <c>Of</c> divided by <c>By</c>.</summary>
@@ -164,7 +164,7 @@ public sealed class RecordAggregateProvider(IServiceScopeFactory scopes) : Defin
     {
         try
         {
-            var value = expression.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["measures"] = measures, ["settings"] = settings }, DateTime.Today));
+            var value = expression.Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["measures"] = measures, ["settings"] = settings }, Clock.Today));
             return value is double n ? double.IsFinite(n) ? Math.Round((decimal)n, 6) : null : value is bool or string ? value : null;
         }
         catch (Exception ex) when (ex is ExpressionException or OverflowException) { return null; }

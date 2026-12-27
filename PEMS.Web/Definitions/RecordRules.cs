@@ -368,7 +368,7 @@ public static class RecordRules
         // SCRUM-1250 (ERP round 1): the role tests of each rule (holds)
         var holds = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Holds.Count > 0)) holds[rule] = await RecordRuleHolds.ReadAsync(services, db, rule.Holds, row, ct);
-        var now = DateTime.Now;
+        var now = Clock.Now;
         foreach (var (rule, roots) in Held(rules, row, settings, counts, now, lookups, id is null ? null : stored ?? new Dictionary<string, object?>(), holds))
         {
             if (!RefusalTexts.HasSlots(MessageOf(rule))) { broken.Add(rule); continue; }

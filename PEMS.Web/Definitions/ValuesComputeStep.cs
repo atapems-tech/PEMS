@@ -115,7 +115,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
         var (user, permissions) = await UserAsync(expressions, invocation, ct);
         var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
             { ["values"] = invocation.Values.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["user"] = user, ["site"] = Site(configuration, mail) };
-        var context = new ExpressionContext(roots, DateTime.Now) { Permissions = permissions };
+        var context = new ExpressionContext(roots, Clock.Now) { Permissions = permissions };
         try
         {
             foreach (var rule in (invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>())

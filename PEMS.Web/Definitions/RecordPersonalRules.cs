@@ -135,11 +135,11 @@ public static class RecordPersonalRules
         foreach (var (alias, field) in rules["lookups"] as JsonObject ?? [])
             lookups[alias] = ruleType.Field(Str(field))?.Target is { } target && await registry.GetAsync(target, ct) is { } targetType && RecordLookups.Id(rule.GetValueOrDefault(Str(field)!)) is { } targetId
                 ? (await RecordFields.RowAsync(db, targetType, targetId, ct))?.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal) : null;
-        if (!Holds(Str(rules["when"]), rule, record, person, lookups, DateTime.Now)) return;
+        if (!Holds(Str(rules["when"]), rule, record, person, lookups, Clock.Now)) return;
         foreach (var then in (rules["then"] as JsonArray ?? []).OfType<JsonObject>())
         {
             var notify = Str(then["kind"]) == "notify";
-            if (!notify && !Holds(Str(then["when"]), rule, record, person, lookups, DateTime.Now)) continue;
+            if (!notify && !Holds(Str(then["when"]), rule, record, person, lookups, Clock.Now)) continue;
             if (Str(then["subordinate"]) is { } employeeField)
             {
                 if (RecordLookups.Id(rule.GetValueOrDefault(employeeField)) is not { } employee || !(await below()).Contains(employee)) continue;

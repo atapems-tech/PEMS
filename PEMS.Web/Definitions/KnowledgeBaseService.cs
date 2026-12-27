@@ -22,8 +22,8 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
     {
         if (await EmbeddingAsync(content) is not { } embedding) return;
         var entry = await context.KnowledgeBaseEntries.FirstOrDefaultAsync(x => x.SourceType == sourceType && x.SourceId == sourceId);
-        if (entry is null) context.KnowledgeBaseEntries.Add(entry = new KnowledgeBaseEntry { SourceType = sourceType, SourceId = sourceId, CreatedDate = DateTime.Now });
-        else entry.UpdatedDate = DateTime.Now;
+        if (entry is null) context.KnowledgeBaseEntries.Add(entry = new KnowledgeBaseEntry { SourceType = sourceType, SourceId = sourceId, CreatedDate = Clock.Now });
+        else entry.UpdatedDate = Clock.Now;
         entry.Content = content;
         entry.EmbeddingJson = JsonSerializer.Serialize(embedding);
         await context.SaveChangesAsync();

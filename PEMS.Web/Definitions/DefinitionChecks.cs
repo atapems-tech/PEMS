@@ -1,4 +1,5 @@
 global using static PEMS.Web.Definitions.DefinitionChecks;
+global using Clock = PEMS.Application.Common.Clock;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
