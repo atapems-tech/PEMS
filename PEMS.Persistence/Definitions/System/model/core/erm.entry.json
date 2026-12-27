@@ -71,7 +71,7 @@
         "slug": "level",
         "type": "choice",
         "list": "erm-level",
-        "formula": "values.rpn >= settings['high-from'] ? 'HIGH' : (values.rpn >= settings['medium-from'] ? 'MEDIUM' : 'LOW')",
+        "formula": "values.rpn >= coalesce(settings['high-from'], 10) ? 'HIGH' : (values.rpn >= coalesce(settings['medium-from'], 6) ? 'MEDIUM' : 'LOW')",
         "settings": "erm.criteria"
       },
       { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
