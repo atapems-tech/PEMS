@@ -10,6 +10,7 @@
 
 - `shared` gives a piece a name; `{ "use": "name" }` stands for it, a list goes into the list it is used in;
 - what stands beside `use` differs: an object goes into the object of the piece, another value takes its place, null takes a line away;
+- `"more": { "fields": [...] }` beside `use`: that list of the piece goes on with these entries, also deeper in it (`"more": { "save": { "steps": [...] } }`);
 - `with` fills `{word}` in the piece; a text that is only `{word}` becomes the value itself;
 - `{ "each": [...], "part": {...} }` in a list is the part once per entry, filled with the entry;
 - `let` names an expression, read as `let.name` in the object that says it and in all it holds;
@@ -30,8 +31,13 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-SHARED, USE, WITH, EACH, PART, LET, ACCESS, MODELS = "shared", "use", "with", "each", "part", "let", "access", "models"
+SHARED, USE, WITH, EACH, PART, LET, MORE, ACCESS, MODELS = "shared", "use", "with", "each", "part", "let", "more", "access", "models"
 LET_NAME = re.compile(r"\blet\.([A-Za-z][A-Za-z0-9-]*)")
+
+
+def is_more(node) -> bool:
+    """The text of a button called more is no list that goes on."""
+    return isinstance(node, dict) and node != {} and all(isinstance(v, (dict, list)) for v in node.values())
 
 
 def is_use(node) -> bool:
@@ -119,15 +125,33 @@ def read_use(use: dict, pieces: dict, within: tuple):
         raise ValueError(f"the piece '{name}' uses itself")
     within = (*within, name)
     said = filled(pieces[name], use.get(WITH) or {})
-    differs = {k: v for k, v in use.items() if k not in (USE, WITH)}
-    if not differs:
+    more = use[MORE] if is_more(use.get(MORE)) else {}
+    differs = {k: v for k, v in use.items() if k not in (USE, WITH) and not (more and k == MORE)}
+    if not differs and not more:
         return read(said, pieces, within)
     if not isinstance(said, dict):
         raise ValueError(f"the piece '{name}' is no object, so nothing can differ from it")
     if is_use(said):
         said = read(said, pieces, within)
     let = over(said.get(LET) if isinstance(said.get(LET), dict) else {}, differs.get(LET) if isinstance(differs.get(LET), dict) else {})
-    return named(over(read_object(said, pieces, within), read_object(differs, pieces, within)), let)
+    made = over(read_object(said, pieces, within), read_object(differs, pieces, within))
+    return named(gone_on(made, read_object(more, pieces, within)), let)
+
+
+def gone_on(made: dict, more: dict) -> dict:
+    """The piece whose lists go on with what `more` says."""
+    out = dict(made)
+    for name, value in more.items():
+        held = out.get(name)
+        if held is None:
+            out[name] = value
+        elif isinstance(held, dict) and isinstance(value, dict):
+            out[name] = gone_on(held, value)
+        elif isinstance(held, list) and isinstance(value, list):
+            out[name] = [*held, *value]
+        else:
+            raise ValueError(f"more goes on with a list, and '{name}' of the piece is none")
+    return out
 
 
 def named(node: dict, let) -> dict:
@@ -233,16 +257,23 @@ def differing(base, now):
         return None
     if any(v is None for v in now.values()) or USE in now or WITH in now:
         return None
-    out = {k: None for k in base if k not in now}
+    out, more = {k: None for k in base if k not in now}, {}
     for name, value in now.items():
         if name not in base:
             out[name] = value
         elif base[name] != value:
+            if isinstance(value, list) and base[name] and isinstance(base[name], list) and value[:len(base[name])] == base[name]:
+                more[name] = value[len(base[name]):]
+                continue
             inner = differing(base[name], value) if isinstance(value, dict) and isinstance(base[name], dict) else None
+            if inner and MORE in inner:
+                more[name] = inner.pop(MORE)
+                if not inner:
+                    continue
             out[name] = value if inner is None else inner
-            if over({name: base[name]}, {name: out[name]}) != {name: value}:
-                return None
-    return out
+    if gone_on(over(base, out), more) != now or more and MORE in now:
+        return None
+    return {**out, MORE: more} if more else out
 
 
 def at(node, pointer: str):

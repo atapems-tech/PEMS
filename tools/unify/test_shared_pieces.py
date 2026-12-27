@@ -13,6 +13,17 @@ class SharedPieces(unittest.TestCase):
         self.assertEqual({"a": {"x": 1, "in": {"p": 1, "q": 3}}, "b": {"in": {"p": 1, "q": 2}}},
                          whole({"shared": {"one": {"x": 1, "in": {"p": 1, "q": 2}}}, "a": {"use": "one", "in": {"q": 3}}, "b": {"use": "one", "x": None}}))
 
+    def test_a_list_of_the_piece_goes_on_with_more_and_back(self):
+        shared = {"shared": {"rows": {"fields": ["a"], "save": {"steps": [1]}, "more": {"en": "More"}}, "z": "z"}}
+        use = {"use": "rows", "key": "k", "more": {"fields": ["b", {"use": "z"}], "save": {"steps": [2]}, "sort": ["a"]}}
+        made = {"fields": ["a", "b", "z"], "save": {"steps": [1, 2]}, "more": {"en": "More"}, "key": "k", "sort": ["a"]}
+        self.assertEqual({"a": made}, whole({**shared, "a": use}))
+        base = {"fields": ["a"], "save": {"steps": [1], "x": 1}}
+        for now in ({"fields": ["a", "b"], "save": {"steps": [1, 2], "x": 2}}, {"fields": ["a", None], "save": {"steps": [3], "x": 1}}):
+            self.assertEqual({"a": now}, whole({"shared": {"rows": base}, "a": {"use": "rows", **sp.differing(base, now)}}))
+        with self.assertRaises(ValueError):
+            whole({**shared, "a": {"use": "rows", "more": {"more": [1]}}})
+
     def test_a_list_goes_into_the_list_and_words_are_filled(self):
         self.assertEqual({"a": [0, {"n": "/d/letter-rows"}, {"n": 7}, 9]},
                          whole({"shared": {"two": [{"n": "/d/{key}-rows"}, {"n": "{count}"}]},

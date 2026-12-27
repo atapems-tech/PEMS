@@ -22,6 +22,13 @@ public class SharedPiecesTests
             """{ "shared": { "one": { "x": 1, "in": { "p": 1, "q": 2 } } }, "a": { "use": "one", "in": { "q": 3 } }, "b": { "use": "one", "x": null } }""");
 
     [Fact]
+    public void A_list_of_the_piece_goes_on_with_more()
+        => Gives("""{ "a": { "fields": [ "a", "b", "z" ], "save": { "steps": [ 1, 2 ] }, "more": { "en": "More" }, "key": "k", "sort": [ "a" ] } }""", """
+            { "shared": { "rows": { "fields": [ "a" ], "save": { "steps": [ 1 ] }, "more": { "en": "More" } }, "z": "z" },
+              "a": { "use": "rows", "key": "k", "more": { "fields": [ "b", { "use": "z" } ], "save": { "steps": [ 2 ] }, "sort": [ "a" ] } } }
+            """);
+
+    [Fact]
     public void A_list_goes_into_the_list_and_words_are_filled()
         => Gives("""{ "a": [ 0, { "n": "/d/letter-rows" }, { "n": 7 }, 9 ] }""",
             """{ "shared": { "two": [ { "n": "/d/{key}-rows" }, { "n": "{count}" } ] }, "a": [ 0, { "use": "two", "with": { "key": "letter", "count": 7 } }, 9 ] }""");
@@ -52,6 +59,7 @@ public class SharedPiecesTests
     [InlineData("""{ "shared": { "a": { "b": { "use": "a" } } }, "x": { "use": "a" } }""", "/x/b/use")]
     [InlineData("""{ "x": { "use": "none" } }""", "/x/use")]
     [InlineData("""{ "x": { "let": { "d": 3 } } }""", "/x/let/d")]
+    [InlineData("""{ "shared": { "a": { "b": "text" } }, "x": { "use": "a", "more": { "b": [ 1 ] } } }""", "/x/more/b")]
     public void What_cannot_be_written_out_is_told_at_its_place(string payload, string at)
     {
         var problems = new List<DefinitionFieldError>();
