@@ -34,7 +34,11 @@
       { "slug": "commissioning-date", "type": "datetime", "title": { "en": "Commissioning date", "fa": "تاریخ راه‌اندازی" } },
       {
         "slug": "status",
-        "choices": [{ "slug": "active", "value": "Active" }, { "slug": "standby", "value": "Standby" }, { "slug": "retired", "value": "Retired" }],
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "standby", "value": "Standby", "title": { "en": "Standby", "fa": "آماده‌به‌کار" } },
+          { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بازنشسته" } }
+        ],
         "multiline": true,
         "default": "Active"
       },

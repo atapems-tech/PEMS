@@ -184,21 +184,7 @@
           "search": ["mr-number", "description"],
           "counts": [{ "name": "quotations", "recordType": "supply.mr-quotation", "parent": "requisition" }],
           "lookups": { "project": "project-id.ProjectName", "discipline": "discipline-id.Name" },
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                "approved": { "en": "Approved", "fa": "تاییدشده" },
-                "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
-                "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-              }
-            }
-          ],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
           "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date", "createdDate": "created-at" }
         }
       },
@@ -225,21 +211,7 @@
         ],
         "args": { "id": "mrs", "idField": "mrNumber" },
         "rows": {
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                "approved": { "en": "Approved", "fa": "تاییدشده" },
-                "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
-                "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-              }
-            }
-          ],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
           "fields": ["mr-number", "state"],
           "as": { "mRNumber": "mr-number", "mRId": "id" },
           "where": { "discipline-id": "param:disciplineId", "project-id": "param:projectId?" }
@@ -275,21 +247,7 @@
               { "name": "linked", "recordType": "assets.equipment", "parent": "related-mr", "on": "id", "where": { "id": "param:id" } },
               { "name": "quotationsCount", "recordType": "supply.mr-quotation", "parent": "requisition" }
             ],
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                  "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                  "approved": { "en": "Approved", "fa": "تاییدشده" },
-                  "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
-                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-                }
-              }
-            ],
+            "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
             "permission": "Equipment.View|MaterialRequisition.View",
             "as": { "mrId": "id", "mrNumber": "mr-number", "requiredDate": "required-date" }
           }
@@ -712,19 +670,7 @@
             ],
             "lookups": { "project": "project-id.ProjectName", "discipline": "discipline-id.Name", "responsible": "engineer-id.{FirstName} {LastName}" },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                  "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                  "approved": { "en": "Approved", "fa": "تاییدشده" },
-                  "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
-                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" },
               {
                 "name": "canCreatePo",
                 "expression": "hasPermission('PurchaseOrder.Create') && row['is-active'] && row.state != 'closed' && row.state != 'cancelled' && (row.state == 'issued' || (coalesce(row.itemCount, 0) > 0 && coalesce(row.itemsWithoutDemand, 0) == 0)) && coalesce(row.openDemands, 0) == 0"
