@@ -3,8 +3,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>SCRUM-1250 (wave 2): the read of a form's <c>load.source</c>: the source is asked as its address asks it, each argument as the parameter
-/// <c>f.name</c>.</summary>
+/// <summary>The read of a form's <c>load.source</c>: the source is asked as its address asks it, each argument as the parameter <c>f.name</c>.</summary>
 public static class FormSourceLoad
 {
     /// <summary>The query of the source: an argument <c>param:name</c> takes the request's value, any other text is the value itself; a missing value

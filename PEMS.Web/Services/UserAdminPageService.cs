@@ -12,8 +12,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-650: the Admin Users pages as operations (the code of the former UsersController, without any view or request type). Every refusal is a
-/// resource key; nothing here shows a page.</summary>
+/// <summary>The Admin Users pages as operations (the code of the former UsersController, without any view or request type). Every refusal is a resource key;
+/// nothing here shows a page.</summary>
 public sealed class UserAdminPageService(
     UserManager<ApplicationUser> users,
     RoleManager<ApplicationRole> roles,
@@ -32,8 +32,6 @@ public sealed class UserAdminPageService(
     private const string CouldNotSaveKey = "The user could not be saved: {0}";
 
     private static UserSaveResult Refuse(string key, string? detail = null) => new(false, key, detail);
-
-    // ---- reads
 
     private async Task<Dictionary<int, List<string>>> RolesByUserAsync(IEnumerable<int>? ids = null)
     {
@@ -118,8 +116,6 @@ public sealed class UserAdminPageService(
                 Decision = a.Decision, Reason = a.Reason, UserId = userId })
             .ToListAsync();
 
-    // ---- validation shared by create and edit (errors are resource keys, nothing is written)
-
     private static List<string> RolesOf(string? cells) =>
         (cells ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .Select(c => c.Split('|')[0]).Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).ToList();
@@ -190,8 +186,6 @@ public sealed class UserAdminPageService(
         return employee.EmployeeId;
     }
 
-    // ---- writes
-
     public async Task<UserSaveResult> CreateAsync(UserSaveInput input)
     {
         var wanted = RolesOf(input.Roles);
@@ -231,7 +225,7 @@ public sealed class UserAdminPageService(
         var user = await users.FindByIdAsync(input.Id.ToString());
         if (user == null) return Refuse("The account was not found.");
 
-        // SCRUM-354: the last active administrator is neither deactivated nor taken out of SystemAdmin (the server decides, not the screen)
+        // The last active administrator is neither deactivated nor taken out of SystemAdmin (the server decides, not the screen)
         if (await adminAccounts.WouldLeaveNoActiveAdminAsync(user.Id, input.IsActive,
             wanted.Contains(SystemRoles.SystemAdmin, StringComparer.OrdinalIgnoreCase))) return Refuse(LastAdminKey);
 
@@ -245,7 +239,7 @@ public sealed class UserAdminPageService(
         string? passwordError = null;
         if (!string.IsNullOrWhiteSpace(input.Password))
         {
-            // SCRUM-357: the reset of an administrator's password has the audit, the session revocation and the notice of the recovery flow
+            // The reset of an administrator's password has the audit, the session revocation and the notice of the recovery flow
             var targetIsAdmin = await users.IsInRoleAsync(user, SystemRoles.SystemAdmin);
             var attempt = new RecoveryAttempt(RecoveryMethods.AdminConsole, user.Id, user.UserName, actorId > 0 ? actorId : null, actorName, ip);
             var token = await users.GeneratePasswordResetTokenAsync(user);

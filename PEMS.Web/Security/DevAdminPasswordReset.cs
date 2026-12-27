@@ -38,7 +38,7 @@ public static class DevAdminPasswordReset
             return;
         }
 
-        // its job is to put the documented seed password back; the password-history rule (SCRUM-412) must not stop it
+        // its job is to put the documented seed password back; the password-history rule must not stop it
         var token = await userManager.GeneratePasswordResetTokenAsync(admin);
         IdentityResult result;
         using (PasswordHistoryBypass.Begin())

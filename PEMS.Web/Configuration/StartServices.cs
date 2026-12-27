@@ -58,7 +58,6 @@ public static class StartServices
         services.AddScoped<NavigationBadgeService>();
     }
 
-    /// <summary>The ways back into an administrator account: another administrator, one-time codes, and the request file on the server.</summary>
     private static void AddRecoveryServices(this IServiceCollection services, IConfiguration configuration, string contentRoot)
     {
         services.AddScoped<IRecoveryEventService, RecoveryEventService>();

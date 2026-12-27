@@ -12,10 +12,8 @@ public sealed class ApiProblemDetails : ProblemDetails
     public IReadOnlyList<ApiFieldError> Errors { get; set; } = Array.Empty<ApiFieldError>();
 }
 
-/// <summary>
-/// Problems the framework builds itself (a bare 400 from the antiforgery check, 404 for a missing route, 405, 415 ...) get the same shape as ours:
-/// a <c>urn:pems:problem:</c> type, a title and an empty <c>errors</c> list (chapter 08, rule 8).
-/// </summary>
+/// <summary>Problems the framework builds itself (a bare 400 from the antiforgery check, 404 for a missing route, 405, 415 ...) get the same shape as ours: a
+/// <c>urn:pems:problem:</c> type, a title and an empty <c>errors</c> list (chapter 08, rule 8).</summary>
 public sealed class ApiProblemDetailsFactory : Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory
 {
     public override ProblemDetails CreateProblemDetails(HttpContext httpContext, int? statusCode = null, string? title = null, string? type = null,

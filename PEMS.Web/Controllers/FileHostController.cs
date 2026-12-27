@@ -5,11 +5,9 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The file host: <c>GET /x/{key}</c> answers a file or JSON from the data source definition {key}, by the answer of its provider
-/// (<see cref="FileAnswers"/>). The definition and what it asks decide who may: a user without the right gets 403, an unknown key, a provider that does not
-/// answer here or a missing argument 404. Nothing is cached by the browser or a proxy.
-/// </summary>
+/// <summary>The file host: <c>GET /x/{key}</c> answers a file or JSON from the data source definition {key}, by the answer of its provider (<see
+/// cref="FileAnswers"/>). The definition and what it asks decide who may: a user without the right gets 403, an unknown key, a provider that does not answer
+/// here or a missing argument 404. Nothing is cached by the browser or a proxy.</summary>
 [Route("x/{key}")]
 public sealed class FileHostController(IDefinitionStore store, IDefinitionAccess access, ICurrentUserService currentUser) : Controller
 {

@@ -11,15 +11,14 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
-/// <summary>SCRUM-637, SCRUM-1387: the nodes are the entries of the side menu itself (the key of a node is the key of its entry), so an entry a definition
-/// brings can be set per role at once.</summary>
+/// <summary>The nodes are the entries of the side menu itself (the key of a node is the key of its entry), so an entry a definition brings can be set per
+/// role at once.</summary>
 public sealed class NavigationVisibilityPageService(INavigationMenuService menu, MenuVisibility visibility, INavigationVisibilityOverrideService overrides,
     RoleManager<ApplicationRole> roles,
     UserManager<ApplicationUser> users, IStringLocalizer<SharedResource> l) : INavigationVisibilityPageService
 {
     private sealed record Node(NavigationMenuItemDto Item, string Section, string Title);
 
-    /// <summary>The entries of the menu in its order, each with the titles of its section and of itself.</summary>
     private async Task<List<Node>> TreeAsync()
     {
         var isFa = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";

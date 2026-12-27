@@ -10,11 +10,9 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The one generic host of the form engine (SCRUM-578, ADR-0014): <c>/f/{key}</c> runs the pipeline for a form definition (resolve, authorize, hydrate),
+/// <summary>The one generic host of the form engine (ADR-0014): <c>/f/{key}</c> runs the pipeline for a form definition (resolve, authorize, hydrate),
 /// evaluates its conditions (ADR-0015) and renders it with the form component; the post validates the values from the definition (both languages) and hands
-/// the valid ones to the action definition named by the form (SCRUM-437). Nothing about a form lives in code: a changed definition is a changed form.
-/// </summary>
+/// the valid ones to the action definition named by the form. Nothing about a form lives in code: a changed definition is a changed form.</summary>
 [Route("f/{key}")]
 public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecutor actions, ICurrentUserService currentUser, IAntiforgery antiforgery,
     IPemsComponentRenderer renderer, ILogger<FormHostController> log, FormLoader? records = null, PEMS.Application.Definitions.PipelineBudgets? budgets = null,
@@ -28,7 +26,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     public async Task<IActionResult> Index([FromRoute] string key, string? id, CancellationToken ct)
     {
         var loaded = await LoadAsync(key, id, ct);
-        // SCRUM-1270: an old form address the route table moved
         if (loaded.Early is NotFoundResult && await RouteTableExtensions.MovedAsync(this, ct) is { } moved) return moved;
         if (loaded.Early is not null) return loaded.Early;
         var start = new FormStartValues(HttpContext, loaded.Form!, loaded.Context, actions, records, reader);
@@ -37,15 +34,15 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         return await Show(key, await ChosenAsync(loaded, start.Values, ct), start.Values, new Dictionary<string, TranslatableText>(), []);
     }
 
-    /// <summary>SCRUM-1384: a searched field knows the options of its chosen values only.</summary>
+    /// <summary>A searched field knows the options of its chosen values only.</summary>
     private async Task<Loaded> ChosenAsync(Loaded loaded, IReadOnlyDictionary<string, string?> values, CancellationToken ct)
         => loaded.Form!.Fields.Where(f => f.Searched).ToList() is { Count: > 0 } searched
             ? loaded with { Options = await HttpContext.RequestServices.GetRequiredService<FormOptionsHydrator>()
                 .ChosenAsync(loaded.Form.Id, searched, loaded.Request!, loaded.Options, values, ct) } : loaded;
 
-    // SCRUM-767: the slug comes from the address only ([FromRoute]); without it MVC takes a posted field named "key" first, and 17 shipped forms have one
+    // The slug comes from the address only ([FromRoute]); without it MVC takes a posted field named "key" first, and 17 shipped forms have one
     [HttpPost("{id?}")]
-    // SCRUM-596: a file field of a form is checked by the file.upload action with the profile the definition names
+    // A file field of a form is checked by the file.upload action with the profile the definition names
     [PEMS.Web.Security.Uploads.DefinitionUploadPolicy]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Submit([FromRoute] string key, string? id, CancellationToken ct)
@@ -60,7 +57,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var validation = FormEngine.Validate(shown, posted, loaded.Context);
         if (!validation.IsValid) return await Show(key, loaded, posted, validation.Errors, validation.FormErrors);
 
-        // SCRUM-840: only a button the definition names counts
+        // Only a button the definition names counts
         var chosenAction = Request.Form.TryGetValue("__submit", out var picked) ? form.SubmitActions?.FirstOrDefault(a => a.Key == picked.ToString()) : null;
         var chosen = chosenAction?.ActionKey;
         var actionKey = chosen ?? form.ActionKey;
@@ -72,13 +69,11 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         switch (result.Status)
         {
             case ActionStatus.Forbidden:
-                // SCRUM-1383: the page that says "no access" shows which right is missing
                 TempData["Error"] = result.Outcome?.Reason?.Resolve(CultureInfo.CurrentUICulture);
                 return Forbid();
             case ActionStatus.NotFound: log.LogWarning("Form definition {Key}: the action \"{Action}\" does not exist.", key, actionKey); return NotFound();
             case ActionStatus.StepUpRequired:
-                // SCRUM-817: the same form comes back with the marker; pems-form-stepup.js runs the security-key ceremony and posts the form again with the
-                // answer
+                // The same form comes back with the marker; pems-form-stepup.js runs the security-key ceremony and posts the form again with the answer
                 return await Show(key, loaded, posted, new Dictionary<string, TranslatableText>(), [], stepUp: true);
             case ActionStatus.Refused:
                 return await Show(key, loaded, posted, result.Outcome!.FieldErrors ?? new Dictionary<string, TranslatableText>(),
@@ -86,7 +81,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         }
         if (result.Outcome?.Secret is { } secret) return await ShownOnceAsync(secret);
         if (result.Message is { IsEmpty: false } message) TempData["Message"] = message.Resolve(CultureInfo.CurrentUICulture);
-        // SCRUM-995: save and next
         if (chosenAction is { Next: true })
             return LocalRedirect(Url.Content("~" + FormEngine.NextAddress(key,
             Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString())), chosenAction, validation.Values)));
@@ -101,12 +95,10 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         // a masked value is stored without separators
         foreach (var f in form.Fields.Where(f => f.Mask is not null)) posted[f.Name] = FieldMask.Canonical(posted[f.Name]);
         foreach (var f in form.Fields.Where(f => f.Kind == FieldKind.File))
-            // a chosen file is the value of its field
             if (Request.HasFormContentType && Request.Form.Files.GetFile(f.Name) is { } uploaded) posted[f.Name] = uploaded.FileName;
         return posted;
     }
 
-    /// <summary>A value that is shown once is part of this answer: no redirect, no TempData, nothing cached.</summary>
     private Task<ViewResult> ShownOnceAsync(ActionSecret secret)
     {
         Response.Headers.CacheControl = "no-store, no-cache";
@@ -128,7 +120,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         var context = new FormRequestContext(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, key, User.Roles(), currentUser.UserName);
         if (!HostRequests.IsKey(key)) return new Loaded(NotFound(), null, context, new Dictionary<string, IReadOnlyList<FieldOption>>(), null);
 
-        // SCRUM-820: optionsArgs read these (and the record id as "id")
         var requestValues = Request.Query.ToDictionary(q => q.Key, q => q.Value.ToString(), StringComparer.Ordinal);
         if (id is not null) requestValues["id"] = id;
         var request = new PipelineRequest("form", key, "core", context.Culture, context.Roles, context.UserName, requestValues);
@@ -142,8 +133,7 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             && o is IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> map ? map : new Dictionary<string, IReadOnlyList<FieldOption>>();
         if (result.Resolved.Hydrated.TryGetValue(FormOptionsHydrator.ProblemsKey, out var p) && p is IEnumerable<string> problems)
             foreach (var problem in problems) log.LogWarning("Form definition {Key}: {Problem}", key, problem);
-        // SCRUM-1225: a form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in
-        // the store
+        // A form with modes has one title per mode (the payload's, after the mode was applied); the definition's own title names the form in the store
         var title = result.Resolved.Hydrated.ContainsKey(FormModes.Property) ? (form.PageTitle ?? form.Title).Resolve(CultureInfo.CurrentUICulture)
             : PageRenderer.TitleOf(result.Resolved.Source.TitleJson, CultureInfo.CurrentUICulture);
         var query = id is null ? Request.QueryString : Request.QueryString.Add("id", id);
@@ -156,7 +146,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
         IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
     {
         var conditions = FormEngine.Evaluate(loaded.Form!, values, loaded.Context);
-        // SCRUM-845: links get the current values
         var shown = FormEngine.WithLinks(FormEngine.Effective(loaded.Form!, conditions, loaded.Options), values, loaded.Context);
         var tokens = antiforgery.GetAndStoreTokens(HttpContext);
         var hidden = conditions.Where(c => !c.Value.Visible).Select(c => c.Key).ToList();
@@ -173,7 +162,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     private static readonly JsonSerializerOptions RulesJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull };
 
-    /// <summary>What the script of the form needs to repeat the conditions in the browser.</summary>
     private static string RulesOf(string key, Loaded loaded, FormDefinition shown) => JsonSerializer.Serialize(new
     {
         user = new { name = loaded.Context.UserName, roles = loaded.Context.Roles },

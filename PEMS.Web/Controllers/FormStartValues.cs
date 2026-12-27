@@ -49,7 +49,6 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
         return DataStatus.Ok;
     }
 
-    /// <summary>The first row of a grid data source (with its permission and the user's row rights) fills the fields of the same name.</summary>
     private async Task<DataStatus> FromSourceAsync(string source, IReadOnlyDictionary<string, string>? args, Dictionary<string, string?> given,
         CancellationToken ct)
     {
@@ -63,7 +62,6 @@ internal sealed class FormStartValues(HttpContext http, FormDefinition form, For
         return given.GetValueOrDefault("id") is not null || args?.Values.Any(Named) == true ? DataStatus.NotFound : DataStatus.Ok;
     }
 
-    /// <summary>The first row of a read operation fills the fields of the same name.</summary>
     private async Task<DataStatus> FromOperationAsync(OperationReader operations, FormLoad load, Dictionary<string, string?> given,
         bool named, CancellationToken ct)
     {

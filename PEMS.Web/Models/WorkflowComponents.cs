@@ -2,8 +2,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Models;
 
-/// <summary>SCRUM-58: how a page shows an act of a flow (<see cref="Definitions.FlowTransition.Action"/>): its button and its line in the history.
-/// Pure.</summary>
+/// <summary>How a page shows an act of a flow (<see cref="Definitions.FlowTransition.Action"/>): its button and its line in the history. Pure.</summary>
 public static class WorkflowComponents
 {
     private static readonly Dictionary<string, (string En, string Fa, string Tone)> Described = new(StringComparer.OrdinalIgnoreCase)

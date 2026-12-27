@@ -9,8 +9,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The vendor package panel operations (SCRUM-584); see <see cref="IPackageBuilder"/>. The definitions of a package are collected and written by
-/// the one service of definition packages (SCRUM-1272).</summary>
+/// <summary>The vendor package panel operations; see <see cref="IPackageBuilder"/>. The definitions of a package are collected and written by the one service
+/// of definition packages.</summary>
 public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPackages packages, ILogger<PackageBuilder> log, EntityCatalog? catalog = null)
     : IPackageBuilder
 {
@@ -144,8 +144,6 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
         }
     }
 
-    /// <summary>The published version of each listed definition (appKey:kind:key) as a file of the package, through
-    /// <see cref="IDefinitionPackages"/>.</summary>
     private async Task<(Dictionary<string, byte[]> Files, List<string> Names, string? Error)> DefinitionFilesAsync(string? refs)
     {
         var versions = new List<DefinitionVersionRef>();
@@ -164,7 +162,7 @@ public sealed class PackageBuilder(IConfiguration configuration, IDefinitionPack
     private static PackageFileResult Refuse(string why) => new() { Success = false, Error = why };
 }
 
-/// <summary>The rows of a feed from JSON or CSV text (SCRUM-815).</summary>
+/// <summary>The rows of a feed from JSON or CSV text.</summary>
 public static class FeedRows
 {
     /// <summary>A JSON array when the text starts with <c>[</c>; otherwise CSV with the field names in the first line. A CSV row with another number of

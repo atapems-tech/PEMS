@@ -2,10 +2,8 @@ using System.Net;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// The scheme of a request behind a proxy that ends HTTPS. Without it the application would redirect for ever and refuse its own secure cookie. Written by
-/// hand, because the middleware of the framework does not compile with the packages of this project.
-/// </summary>
+/// <summary>The scheme of a request behind a proxy that ends HTTPS. Without it the application would redirect for ever and refuse its own secure cookie.
+/// Written by hand, because the middleware of the framework does not compile with the packages of this project.</summary>
 public static class TrustedProxies
 {
     /// <summary>The networks the proxies send from, as CIDR with commas (10.0.0.5/32, 10.1.0.0/16). Left empty, every sender is believed.</summary>

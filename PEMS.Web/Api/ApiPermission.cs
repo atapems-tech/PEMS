@@ -5,10 +5,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Api;
 
-/// <summary>
-/// Maps the permission matrix (<see cref="IPermissionService"/>) onto ASP.NET authorization policies so API endpoints declare
-/// <c>[ApiPermission("DisciplineMaster", "View")]</c> and the policy gate test can see it (chapter 08, rule 13).
-/// </summary>
+/// <summary>Maps the permission matrix (<see cref="IPermissionService"/>) onto ASP.NET authorization policies so API endpoints declare
+/// <c>[ApiPermission("DisciplineMaster", "View")]</c> and the policy gate test can see it (chapter 08, rule 13).</summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class ApiPermissionAttribute : AuthorizeAttribute
 {

@@ -4,11 +4,8 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace PEMS.Web.Hubs;
 
-/// <summary>
-/// اعلان‌های لحظه‌ای بدون Refresh. هویت کاربر فقط از Context.User (کوکی احراز هویت) گرفته می‌شود -
-/// هرگز از پارامتر ارسالی کلاینت (قبلاً JoinUserGroup(userId) هر کسی را عضو گروه دیگران می‌کرد).
-/// عضویت گروه در OnConnectedAsync انجام می‌شود تا بعد از Reconnect خودکار هم برقرار بماند.
-/// </summary>
+/// <summary>اعلان‌های لحظه‌ای بدون Refresh. هویت کاربر فقط از Context.User (کوکی احراز هویت) گرفته می‌شود - هرگز از پارامتر ارسالی کلاینت (قبلاً
+/// JoinUserGroup(userId) هر کسی را عضو گروه دیگران می‌کرد). عضویت گروه در OnConnectedAsync انجام می‌شود تا بعد از Reconnect خودکار هم برقرار بماند.</summary>
 [Authorize]
 public class NotificationHub : Hub
 {

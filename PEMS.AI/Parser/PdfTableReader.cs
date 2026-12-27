@@ -15,11 +15,9 @@ public sealed record PdfTableHeading(IReadOnlyCollection<string> Words, int Leas
 /// <summary>What a PDF holds: the text of every page, and the lines of every page with a table.</summary>
 public sealed record PdfTables(IReadOnlyList<string> Pages, IReadOnlyList<IReadOnlyList<PdfTableLine>> Tables);
 
-/// <summary>
-/// Reads the tables of a PDF that holds text (not a scan) from the places of its words, without AI. A page without the heading (a cover, an index) has no
-/// table. The heading may take several lines: each is split into columns of its own, and columns of different lines are one when they stand above each
-/// other. What the columns mean is not known here.
-/// </summary>
+/// <summary>Reads the tables of a PDF that holds text (not a scan) from the places of its words, without AI. A page without the heading (a cover, an index)
+/// has no table. The heading may take several lines: each is split into columns of its own, and columns of different lines are one when they stand above each
+/// other. What the columns mean is not known here.</summary>
 public static class PdfTableReader
 {
     private const double SameLine = 3;
@@ -63,7 +61,6 @@ public static class PdfTableReader
         return lines.Select(l => l.OrderBy(w => w.Left).ToList()).ToList();
     }
 
-    /// <summary>The first and the last line of the heading; one line in between may lack its words.</summary>
     private static (int First, int Last) HeadingLines(List<List<PdfPiece>> lines, PdfTableHeading heading)
     {
         var (first, last) = (-1, -1);

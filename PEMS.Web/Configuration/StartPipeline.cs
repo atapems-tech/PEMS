@@ -32,7 +32,7 @@ public static class StartPipeline
 
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database
-        // PageRewriting:Off is only for the comparison of the pages with and without this step (SCRUM-1473); both go together
+        // PageRewriting:Off is only for the comparison of the pages with and without this step; both go together
         if (!app.Configuration.GetValue<bool>("PageRewriting:Off")) app.UseMiddleware<PEMS.Web.Localization.LegacyHtmlLocalizationMiddleware>();
         app.UseAntiforgeryHeaderAlias();
         app.UseModelAddresses();
@@ -65,7 +65,6 @@ public static class StartPipeline
         return Task.CompletedTask;
     });
 
-    /// <summary>Who saves, for the audit log: the context writes it on every row it changes.</summary>
     private static void UseAuditUser(this WebApplication app) => app.Use(async (context, next) =>
     {
         var db = context.RequestServices.GetRequiredService<PEMSDbContext>();

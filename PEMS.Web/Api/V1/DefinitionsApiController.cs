@@ -7,11 +7,9 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Api.V1;
 
-/// <summary>
-/// The definition store REST API (SCRUM-434, ADR-0009/0010/0011): create, edit with If-Match, validate, publish, roll back, export and import of UI
+/// <summary>The definition store REST API (ADR-0009/0010/0011): create, edit with If-Match, validate, publish, roll back, export and import of UI
 /// definitions. Designers and integrations are ordinary clients of it. The lifecycle rules live in <see cref="IDefinitionService"/>; every data change is
-/// audited by the DbContext audit trail; publish and rollback need the permission "Approve" of the module "Definitions".
-/// </summary>
+/// audited by the DbContext audit trail; publish and rollback need the permission "Approve" of the module "Definitions".</summary>
 [Route(Prefix + "/definitions")]
 public sealed class DefinitionsApiController(IDefinitionService service, IDefinitionImpact impact, DefinitionPublishGuard guard,
     IAuthorizationService authorization,
@@ -20,8 +18,6 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     private const string Module = "Definitions";
 
     private string Actor => currentUser.UserName ?? User.Identity?.Name ?? "unknown";
-
-    // ------------------------------------------------------------------ reads
 
     [HttpGet]
     [ApiPermission(Module, "View")]
@@ -149,8 +145,6 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         if (input.ToVersion is null or < 1) return NoVersion("Say which version to check.");
         return Ok(ImpactReportResource.From(await impact.PrecheckRollbackAsync(id, input.ToVersion.Value, ct)));
     }
-
-    // ------------------------------------------------------------------ writes
 
     [HttpPost]
     [ApiPermission(Module, "Create")]
@@ -285,8 +279,6 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         return StatusCode(StatusCodes.Status201Created, new DefinitionImportResource(r.Value!.Created, r.Value.Updated, r.Value.DefinitionIds));
     }
 
-    // ------------------------------------------------------------------ helpers
-
     private static List<ApiFieldError> Missing(params (string Name, JsonElement Value)[] required) =>
         required.Where(r => r.Value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
             .Select(r => new ApiFieldError("/" + r.Name, "required", "Def_Err_Required", $"{r.Name} is required.")).ToList();
@@ -305,7 +297,6 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         return r.Success ? await AtRevisionAsync(r.Value!.Summary.Revision, write) : DefinitionProblems.Of(r);
     }
 
-    /// <summary>The same for a write on the open draft.</summary>
     private async Task<IActionResult> AtDraftAsync(int id, Func<long, Task<IActionResult>> write, CancellationToken ct)
     {
         var r = await service.GetDraftAsync(id, ct);

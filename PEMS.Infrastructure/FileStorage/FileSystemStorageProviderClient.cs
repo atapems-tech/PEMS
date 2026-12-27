@@ -90,8 +90,6 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
         var result = new StorageHealthResultDto();
         var probeRelativePath = $"__pems_healthcheck__/{Guid.NewGuid()}.tmp";
 
-        // Connection/Authentication برای Local/NetworkShare معنای شبکه‌ای FTP/SFTP را ندارند -
-        // معادل آن‌ها همان دسترس‌پذیری خودِ مسیر ریشه است
         try
         {
             Directory.CreateDirectory(_rootPath);
@@ -149,9 +147,7 @@ public class FileSystemStorageProviderClient : IStorageProviderClient
     {
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
 
-        // طبق بند ۱۰/۳۰: حتی اگر یک relativePath ناسالم از جایی نشت کند، حاصل نهایی باید همیشه
-        // زیرمجموعه‌ی _rootPath بماند - GetFullPath هر ".." را حل می‌کند و نتیجه با ریشه مقایسه
-        // می‌شود، نه صرفاً اعتماد به ورودی
+        // the result must stay below the root, whatever the key holds: ".." is resolved first, then compared
         var combined = Path.GetFullPath(Path.Combine(_rootPath, normalized));
         var rootFull = Path.GetFullPath(_rootPath);
 

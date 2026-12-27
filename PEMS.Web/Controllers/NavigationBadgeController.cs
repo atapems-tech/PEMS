@@ -5,10 +5,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// شمارنده‌های سایدبار داده‌محور (JSON). هویت فقط از کوکی؛ هیچ userId/employeeId از ورودی پذیرفته نمی‌شود. شمارش‌های ماژولی فقط برای
-/// دارنده‌ی مجوز همان شمارنده محاسبه می‌شوند (NavigationBadgeService)؛ کلید ناشناخته نادیده گرفته می‌شود.
-/// </summary>
+/// <summary>شمارنده‌های سایدبار داده‌محور (JSON). هویت فقط از کوکی؛ هیچ userId/employeeId از ورودی پذیرفته نمی‌شود. شمارش‌های ماژولی فقط برای دارنده‌ی مجوز
+/// همان شمارنده محاسبه می‌شوند (NavigationBadgeService)؛ کلید ناشناخته نادیده گرفته می‌شود.</summary>
 [Authorize]
 public class NavigationBadgeController : Controller
 {

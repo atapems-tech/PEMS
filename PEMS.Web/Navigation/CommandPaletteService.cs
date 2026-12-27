@@ -16,12 +16,10 @@ public sealed record CommandPaletteItem(string Label, string? Sub, string Url, s
 /// <summary>Results of one entity type.</summary>
 public sealed record CommandPaletteGroup(string Type, string Title, string Icon, int Total, IReadOnlyList<CommandPaletteItem> Items);
 
-/// <summary>
-/// SCRUM-64: builds what the command palette and the search page show. Records come from <see cref="IGlobalSearchService.SearchEverywhereAsync"/> (only
-/// types the user may open, each with its row scope), with the title and icon of their definition. Actions are data (SCRUM-1087): the <c>palette</c> of the
-/// models and the <c>paletteActions</c> and <c>topbarLinks</c> of the module settings, each shown to a holder of its permission, so the palette never
-/// offers a page that would answer "access denied"; the switches of theme and language are the platform's own.
-/// </summary>
+/// <summary>Builds what the command palette and the search page show. Records come from <see cref="IGlobalSearchService.SearchEverywhereAsync"/> (only types
+/// the user may open, each with its row scope), with the title and icon of their definition. Actions are data: the <c>palette</c> of the models and the
+/// <c>paletteActions</c> and <c>topbarLinks</c> of the module settings, each shown to a holder of its permission, so the palette never offers a page that
+/// would answer "access denied"; the switches of theme and language are the platform's own.</summary>
 public sealed class CommandPaletteService(IGlobalSearchService search, IStringLocalizer<SharedResource> text, IDefinitionStore? definitions = null,
     IHttpContextAccessor? http = null)
 {
@@ -29,7 +27,6 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
 
     private static bool Persian => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
 
-    /// <summary>A local address under the path the application is served at.</summary>
     private string Local(string? address) => http?.HttpContext?.Request.PathBase.Value + address;
 
     public async Task<IReadOnlyList<CommandPaletteGroup>> SearchAsync(string? query, int perType = 5, CancellationToken ct = default)
@@ -50,7 +47,6 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
                 => new(ModuleSettings.Text(of["title"], language), null, Local(of["url"]!.GetValue<string>()), of["icon"]!.GetValue<string>());
             foreach (var action in await ModelLinks.PaletteAsync(definitions))
                 if (await search.IsAllowedAsync(RuleOf(action["permission"]?.GetValue<string>()))) list.Add(Item(action));
-            // SCRUM-1250 (wave 2f): for every user
             foreach (var link in await ModuleSettings.ListAsync(definitions, ModuleSettings.TopbarLinks)) list.Add(Item(link));
         }
 
@@ -65,7 +61,6 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
         return list;
     }
 
-    /// <summary>The permission an action names; any signed-in user when it names none.</summary>
     private static SearchAccessRule RuleOf(string? permission)
         => (permission ?? "").Split('.', 2) is { Length: 2 } parts ? SearchAccessRule.Permission(parts[0], parts[1]) : SearchAccessRule.AnyUser();
 

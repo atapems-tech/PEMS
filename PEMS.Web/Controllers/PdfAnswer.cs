@@ -29,7 +29,6 @@ internal static class PdfAnswer
             (string.IsNullOrWhiteSpace(fileName) ? "document" : Regex.Replace(fileName, @"[^\w.\- ]", "_")) + ".pdf");
     }
 
-    /// <summary>The rows of one dataset: of a grid data source, or the answer of a read operation.</summary>
     private static async Task<(IActionResult? Refused, JsonArray Rows)> DatasetAsync(FileAsked asked, JsonObject dataset)
     {
         if (FileDatasets.IsSource(dataset))
