@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PEMS.Application.Interfaces;
 using PEMS.Web.Navigation;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
@@ -14,9 +14,9 @@ public class NavigationBadgeController : Controller
 {
     private const int MaxKeys = 20;
     private readonly NavigationBadgeService _badges;
-    private readonly ICurrentUserContext _user;
+    private readonly ICurrentUserService _user;
 
-    public NavigationBadgeController(NavigationBadgeService badges, ICurrentUserContext user)
+    public NavigationBadgeController(NavigationBadgeService badges, ICurrentUserService user)
     {
         _badges = badges;
         _user = user;

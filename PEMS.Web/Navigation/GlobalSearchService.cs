@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using PEMS.Web.Security;
 using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Navigation;
@@ -9,7 +10,7 @@ namespace PEMS.Web.Navigation;
 /// The search of the command palette, the search page and the form pickers. It knows no record type: the models declare the types
 /// (<see cref="ITypedSearch"/>, SCRUM-1087), and a registered <see cref="ISearchableEntityProvider"/> may add a group with an access rule of its own.
 /// </summary>
-public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> providers, IPermissionService permissions, ICurrentUserContext currentUser,
+public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> providers, IPermissionService permissions, ICurrentUserService currentUser,
     ILogger<GlobalSearchService>? logger = null,
     ITypedSearch? typed = null) : IGlobalSearchService
 {
