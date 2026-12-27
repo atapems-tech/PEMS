@@ -6,7 +6,7 @@
 // This file starts a grid and is loaded after its parts, which share window.PemsGridParts. Every part function takes the grid `g`: its definition (cfg,
 // texts T, settings S), its elements (el), its columns (cols) and its state (the query in `state`, the loaded pages, the selection, the cursor).
 //   -columns  columns, header, kept layout      -data     query, pages, requests       -rows    the rows in view, height, status, pager
-//   -cells    one maker per column type         -cards    the variant "cards"          -detail  the small table under a row
+//   -cells    one maker per column type         -cards    the variant "cards"
 //   -actions  row actions, opening a row        -bulk     selection and bulk actions   -filters search, chips, facets
 //   -views    panels and saved views            -dock     what moves into the toolbar  -pane    reading pane, settings        -keys shortcuts
 (function () {
@@ -40,10 +40,9 @@
             cols: cfg.columns.map(function (c) { return Grid.columnOf(c, cfg); }), offsets: {},
             state: { sort: [], filters: {}, search: '', density: cfg.density || 'comfortable' },
             pages: {}, inflight: {}, total: null, failed: false, generation: 0, abort: null, logicalPage: 1, small: null,
-            selection: {}, allMatching: false, cursor: -1, opened: {},
+            selection: {}, allMatching: false, cursor: -1, 
             pane: null, paneItem: null, server: { views: [], roles: [], loaded: false }
         };
-        g.detail = Grid.detailOf(cfg, g.cols);
         g.defaults = { cols: Grid.layoutOf(g.cols), density: g.state.density };   // what "Reset columns" brings back
         return g;
     }

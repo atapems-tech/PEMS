@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using PEMS.UI.Abstractions;
 
@@ -8,27 +7,6 @@ namespace PEMS.UI.Components;
 /// <summary>How the value of one field of a record is read and drawn.</summary>
 public partial class PemsRecordView
 {
-    private static List<Dictionary<string, string?>> ParseChipItems(string? json)
-    {
-        var list = new List<Dictionary<string, string?>>();
-        if (string.IsNullOrWhiteSpace(json) || !json.TrimStart().StartsWith('[')) return list;
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
-            foreach (var el in doc.RootElement.EnumerateArray())
-            {
-                if (el.ValueKind != JsonValueKind.Object) continue;
-                var d = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
-                foreach (var prop in el.EnumerateObject())
-                    d[prop.Name] = prop.Value.ValueKind == JsonValueKind.String ? prop.Value.GetString() : prop.Value.ToString();
-                list.Add(d);
-            }
-        }
-        catch (JsonException) { }
-        return list;
-    }
-
     private RenderFragment ShowField(RecordField f) => b =>
     {
         var raw = f.Template is null ? Options.Values?.GetValueOrDefault(f.Key) : Merge(f.Template);

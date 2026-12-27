@@ -15,7 +15,8 @@ namespace PEMS.Tests.Definitions;
 /// </summary>
 public sealed class Wave2gGenericPartsTests
 {
-    private static IDefinitionStore Store() => new StubDefinitionStore(new PublishedDefinition("module", "core", "core", 1, ShippedDefinitions.Payload("module", "core").ToJsonString(), "h"));
+    private static IDefinitionStore Store() => new StubDefinitionStore(new PublishedDefinition("module", "core", "core", 1,
+        new JsonObject { ["settings"] = new JsonObject { ["codeMatchers"] = ShippedDefinitions.Settings("codeMatchers") } }.ToJsonString(), "h"));
 
     private static async Task<CodeListMatcher> MatcherAsync()
     {
@@ -72,7 +73,7 @@ public sealed class Wave2gGenericPartsTests
     public void The_shipped_matchers_name_entities_and_properties_of_the_product()
     {
         var db = PemsDbContextFactory.CreateInMemory("w2g-shape-" + Guid.NewGuid());
-        foreach (var (key, node) in ShippedDefinitions.Payload("module", "core")["settings"]!["codeMatchers"]!.AsObject())
+        foreach (var (key, node) in ShippedDefinitions.Settings("codeMatchers"))
         {
             var spec = node!.AsObject();
             var entity = db.Model.GetEntityTypes().Single(e => e.ClrType.Name == (string)spec["entity"]!);
@@ -111,7 +112,7 @@ public sealed class Wave2gGenericPartsTests
     public void The_shipped_modules_that_hold_the_new_settings_validate()
     {
         Assert.Empty(new ModuleDefinitionKind().Validate(ShippedDefinitions.Payload("module", "core").ToJsonString(), new DefinitionLimits()));
-        foreach (var module in new[] { "admin", "supply" }) Assert.Empty(Check(ShippedDefinitions.Payload("module", module)["settings"]!.ToJsonString()));
+        foreach (var module in new[] { "admin", "documents", "organization", "permits", "supply", "vdr", "warehouse", "work" }) Assert.Empty(Check(ShippedDefinitions.Payload("module", module)["settings"]!.ToJsonString()));
     }
 
     // ---- resolve with create (createWhenMissing) and a seeded child row that carries a posted value

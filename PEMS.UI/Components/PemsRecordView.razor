@@ -44,17 +44,10 @@ else
                         <dl class="pems-info">
                             @foreach (var f in Options.Fields)
                             {
-                                @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
-                                {
-                                    @ChipsField(f)
-                                }
-                                else
-                                {
-                                    <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                                        <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                                        <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
-                                    </div>
-                                }
+                                <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                                    <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                                    <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                                </div>
                             }
                         </dl>
                     }
@@ -111,17 +104,10 @@ else
                 <dl class="pems-info">
                     @foreach (var f in Options.Fields)
                     {
-                        @if (string.Equals(f.Type, "chips", StringComparison.OrdinalIgnoreCase))
-                        {
-                            @ChipsField(f)
-                        }
-                        else
-                        {
-                            <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-                                <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
-                                <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
-                            </div>
-                        }
+                        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
+                            <dt class="pems-info__label">@Locale.Text(f.Label)</dt>
+                            <dd class="@(f.Mono ? "pems-info__value pems-info__value--mono" : "pems-info__value")">@ShowField(f)</dd>
+                        </div>
                     }
                 </dl>
             }
@@ -289,36 +275,5 @@ else
         return string.IsNullOrWhiteSpace(meta) ? null : meta;
     }
 
-    private static string MergeFrom(string template, IReadOnlyDictionary<string, string?> dict)
-        => MergeToken.Replace(template, m => dict.GetValueOrDefault(m.Groups[1].Value) ?? "");
-
     private string ChipValue(RecordHeroChip chip) => Options.Values?.GetValueOrDefault(chip.Key) ?? "0";
-
-    /// <summary>A field of type chips: the items of its JSON array as chips (links when the field has an item link template); nothing when the
-    /// array is empty.</summary>
-    private RenderFragment ChipsField(RecordField f) => __builder =>
-    {
-        var chipItems = ParseChipItems(Options.Values?.GetValueOrDefault(f.Key));
-        if (chipItems.Count == 0) return;
-        <div class="@(f.Wide ? "pems-info__item pems-info__item--wide" : "pems-info__item")">
-            <dt class="pems-info__label">@Locale.Text(f.Label) (@chipItems.Count)</dt>
-            <dd class="pems-info__value">
-                <div class="pems-ws-chips pems-ws-chips--inline">
-                    @foreach (var item in chipItems)
-                    {
-                        var label = item.GetValueOrDefault(f.ItemLabelKey ?? "name") ?? "";
-                        var href = string.IsNullOrWhiteSpace(f.ItemHrefTemplate) ? null : MergeFrom(f.ItemHrefTemplate, item);
-                        if (!string.IsNullOrWhiteSpace(href) && !href.EndsWith("=", StringComparison.Ordinal))
-                        {
-                            <a href="@href" class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</a>
-                        }
-                        else
-                        {
-                            <span class="pems-ws-chip pems-ws-chip--link" dir="ltr">@label</span>
-                        }
-                    }
-                </div>
-            </dd>
-        </div>
-    };
 }

@@ -6,7 +6,7 @@
 //   [data-pems-close]           closes the dialog it is in; a click on the backdrop and Escape close it (native <dialog>)
 //   [data-pems-tabs]            tablist/tabpanel with arrow keys, Home and End;  [data-goto-tab="key"] opens that tab
 //   [data-pems-menu]            <details> menu: closes on Escape and on an outside click
-//   [data-pems-copy="text"]     copies text to the clipboard;  [data-pems-dismiss] removes its alert
+//   [data-pems-copy="text"]     copies text to the clipboard
 //
 // Questions (the texts are on <body data-pems-confirm-title / -ok / -cancel / -discard>):
 //   data-pems-confirm="text"          on a button, link, input or form: asks first; OK continues the click or the submit, Cancel does nothing
@@ -17,7 +17,7 @@
 //
 // Pages in a dialog:
 //   a form that says "openIn": "dialog" (its key is in <body data-pems-dialog-forms>) and a link with data-pems-modal="1" open here, every other link on
-//   its own page.  PemsDialog.openPage(href, title, opener, onDone) opens one from a script;  PemsDialog.plain(frame) hides the shell of a framed page.
+//   its own page.  PemsDialog.openPage(href, title, opener, onDone) opens one from a script;  PemsDialog.plain(frame) shows the content of a framed page alone.
 (function () {
     'use strict';
 
@@ -111,8 +111,7 @@
             if (dialog) { initDialog(dialog); openDialog(dialog, opener); }
         },
         'data-pems-close': function (closer) { var d = closer.closest('dialog'); if (d) d.close(); },
-        'data-pems-copy': function (copy, text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); },
-        'data-pems-dismiss': function (dismiss) { var a = dismiss.closest('.pems-alert'); if (a) a.remove(); }
+        'data-pems-copy': function (copy, text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); }
     };
 
     document.addEventListener('click', function (e) {
@@ -218,8 +217,6 @@
     var FORM_TITLES = ['main > h1', 'main > h2', 'main > .pems-form__title', '.pems-form-page > h1', '.pems-form-page > h2',
         '#pemsMainContent > h1', '#pemsMainContent > h2', '.pems-form__title'].join(', ');
 
-    function hideAll(doc, selector) { doc.querySelectorAll(selector).forEach(function (el) { el.style.display = 'none'; }); }
-
     /** The dialog is as high as its form needs, within the window. */
     function fitCard(card, content) {
         if (!card) return;
@@ -231,17 +228,15 @@
         setTimeout(fitFrame, 320);
     }
 
-    /** A framed page without its own header, side bar and footer; the dialog shows the title of a form itself. */
-    function hideShell(frame, isForm) {
+    /** A framed page without the header and the menu (pems-shell.css); the dialog shows the title of a form itself. */
+    function showContentOnly(frame, isForm) {
         try {
             var doc = frame.contentDocument;
             if (!doc) return;
-            var main = doc.querySelector('main');
-            hideAll(doc, 'header, .pems-topbar, .pems-sidebar, footer');
-            if (isForm) hideAll(doc, FORM_TITLES);
-            if (main) Object.assign(main.style, { margin: '0', padding: '1rem 1.25rem', maxWidth: '100%' });
-            if (doc.body) doc.body.style.paddingTop = '0';
-            if (isForm) fitCard(frame.closest('.pems-grid__modal-card'), main || doc.body);
+            doc.documentElement.setAttribute('data-framed', '');
+            if (!isForm) return;
+            doc.querySelectorAll(FORM_TITLES).forEach(function (el) { el.style.display = 'none'; });
+            fitCard(frame.closest('.pems-grid__modal-card'), doc.querySelector('main') || doc.body);
         } catch (e) { /* a page of another site: shown as it is */ }
     }
 
@@ -293,7 +288,7 @@
         frame.addEventListener('load', function () {
             var at = '';
             try { at = frame.contentWindow.location.pathname; } catch (e) { return; }
-            if (!isForm || !at || isFormAddress(at)) hideShell(frame, isForm);
+            if (!isForm || !at || isFormAddress(at)) showContentOnly(frame, isForm);
             else if (!followRedirect(frame)) closeModal();
         });
         frame.setAttribute('src', href);
@@ -356,6 +351,6 @@
         confirm: function (message, options) { return askUser(message, options, false); },
         alert: function (message, options) { return askUser(message, options, true).then(function () { }); },
         openPage: openPage,
-        plain: hideShell
+        plain: showContentOnly
     };
 })();

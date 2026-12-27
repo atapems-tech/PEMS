@@ -15,25 +15,12 @@ public class SiteWideUiSystemTests
     private static string Web(params string[] parts) => SourceTree.Text(Path.Combine(new[] { Root(), "PEMS.Web" }.Concat(parts).ToArray()));
 
     [Fact]
-    public void Layout_LoadsUnifiedLayer_AfterAdminCss_AndSharedScript()
+    public void TheSheets_KeepKeyContracts()
     {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
-        var admin = layout.IndexOf("~/css/admin.css", StringComparison.Ordinal);
-        var ws = layout.IndexOf("~/css/pems-workspace.css", StringComparison.Ordinal);
-        Assert.True(admin >= 0 && ws > admin, "pems-workspace.css (unified layer) must load after admin.css");
-        Assert.Contains("~/js/pems-ui.js", layout);
-    }
-
-    [Fact]
-    public void UnifiedLayer_KeepsKeyContracts()
-    {
-        var css = Web("wwwroot", "css", "pems-workspace.css");
-        Assert.Contains("PEMS UNIFIED INDUSTRIAL LAYER", css);
+        Assert.Contains("~/js/pems-ui.js", StyleSheets.Layout);
+        var css = StyleSheets.Main;
         Assert.Contains(".pems-sidebar.pems-opened", css);                       // layout script toggles .pems-opened on tablet/phone
         Assert.Contains("text-bg-success", css);                                  // every badge family shares one tone map
-        Assert.Contains("prefers-reduced-motion", css);
-        Assert.Contains("focus-visible", css);
-        Assert.DoesNotContain("linear-gradient", css.Substring(css.IndexOf("PEMS UNIFIED INDUSTRIAL LAYER", StringComparison.Ordinal))); // no gradients in the unified layer
     }
 
     [Fact]

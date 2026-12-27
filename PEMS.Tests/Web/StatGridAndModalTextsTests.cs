@@ -17,10 +17,10 @@ public class StatGridAndModalTextsTests
     [Fact]
     public void TheStatGrid_IsAGridOnEveryPage()
     {
-        var css = StyleSheets.Text("pems-ui.css");
+        var css = StyleSheets.Main;
         Assert.Matches(@"(^|\n)\.admin-kpi-grid \{ display: grid; grid-template-columns: repeat\(auto-fit, minmax\(185px, 1fr\)\)", css);   // as many as fit (SCRUM-1249); not scoped to .admin-page
-        Assert.Contains("@media (max-width: 992px) { .admin-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }", css);
-        Assert.Contains("@media (max-width: 576px) { .admin-kpi-grid { grid-template-columns: 1fr; } }", css);
+        Assert.Matches(@"@media \(max-width: 992px\)\s*\{[^@]*\.admin-kpi-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}", css);
+        Assert.Matches(@"@media \(max-width: 576px\)\s*\{[^@]*\.admin-kpi-grid \{ grid-template-columns: 1fr; \}", css);
     }
 
     [Fact]

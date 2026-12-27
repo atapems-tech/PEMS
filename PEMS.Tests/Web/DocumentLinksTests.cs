@@ -21,9 +21,9 @@ public class DocumentLinksTests
         Assert.Equal("/EngineeringDocuments/Details/4", DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, targets));
         Assert.Equal("/VDR/Details/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));   // SCRUM-1250 (wave 2g): the vendor document is no entity any more, it is found by its kind
         Assert.Null(DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Unknown" }, targets));
-        Assert.Equal("/Contract/Details/12", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
-        Assert.Equal("/WorkOrder/Details/30", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }, targets));
-        Assert.Equal("/Equipment/Details/21", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 9, EquipmentId = 21 }, targets));
+        Assert.Equal("/p/contract-details?id=12", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
+        Assert.Equal("/p/work-order-details?id=30", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }, targets));
+        Assert.Equal("/p/equipment-passport?id=21", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 9, EquipmentId = 21 }, targets));
         Assert.Null(DocumentLinks.Target(null, targets));
         Assert.Null(DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, null));   // no registry, no guessed link
         Assert.Null(DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, new Dictionary<string, System.Text.Json.Nodes.JsonNode>()));
@@ -43,7 +43,7 @@ public class DocumentLinksTests
 
     private static IReadOnlyDictionary<string, System.Text.Json.Nodes.JsonNode> Shipped()
         => ModelLinksOf("documents.item").Concat(ModelLinksOf("vdr.item"))   // SCRUM-1250 (wave 3, E6): the models hold the page of their records, the module settings the types no model holds yet
-            .Concat(PEMS.Tests.TestSupport.ShippedDefinitions.Payload("module", "core")["settings"]!["documentTargets"]!.AsObject().Select(p => KeyValuePair.Create(p.Key, p.Value!)))
+            .Concat(PEMS.Tests.TestSupport.ShippedDefinitions.Settings("documentTargets").Select(p => KeyValuePair.Create(p.Key, p.Value!)))
             .ToDictionary(p => p.Key, p => p.Value);
 
     private static IEnumerable<KeyValuePair<string, System.Text.Json.Nodes.JsonNode>> ModelLinksOf(string model)

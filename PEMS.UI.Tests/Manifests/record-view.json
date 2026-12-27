@@ -55,18 +55,6 @@
             "modal": {
               "type": "boolean"
             },
-            "itemLabelKey": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "itemHrefTemplate": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "section": {
               "oneOf": [
                 {

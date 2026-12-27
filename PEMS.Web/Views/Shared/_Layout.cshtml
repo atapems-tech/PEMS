@@ -16,9 +16,19 @@
     var currentTheme = PEMS.Web.Controllers.ThemeController.Normalize(Context.Request.Cookies[PEMS.Web.Controllers.ThemeController.CookieName]);
     var currentUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
     // A page in a dialog or a pane of the page around it: no header, no menu, no live notifications, and nothing read for them. Browsers say it over https and
-    // on localhost; elsewhere the script of the dialog hides the shell. A cache may not give the framed page to a window, or the other way round.
+    // on localhost; elsewhere the dialog marks the page. A cache may not give the framed page to a window, or the other way round.
     var framed = string.Equals(Context.Request.Headers["Sec-Fetch-Dest"], "iframe", StringComparison.OrdinalIgnoreCase);
     if (!Context.Response.HasStarted) Context.Response.Headers.Append("Vary", "Sec-Fetch-Dest");
+    // It loads the scripts of what stands in it: a component marks its markup with the name its script looks for. A side panel brings parts of other pages.
+    string? framedBody = null;
+    if (framed)
+    {
+        using var written = new StringWriter();
+        RenderBody().WriteTo(written, HtmlEncoder);
+        framedBody = written.ToString();
+    }
+    bool Has(params string[] marks) => framedBody is null || IsSectionDefined("Scripts")
+        || marks.Append("data-pems-side-panel").Any(m => framedBody.Contains(m, StringComparison.Ordinal));
     // SCRUM-1250 (wave 2f): the context drawer and the topbar links come from the settings of the modules (ModuleSettings), not from the layout
     var contextSettings = framed ? null : await ModuleSettings.ObjectAsync(DefinitionStore, ModuleSettings.Context);
     var contextUrl = (string?)contextSettings?["contextUrl"];
@@ -39,7 +49,7 @@
 }
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" dir="@(isRtl ? "rtl" : "ltr")" data-theme="@currentTheme"
-      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)">
+      data-bs-theme="@(currentTheme is "turquoise" or "dark" ? "dark" : null)" data-framed="@(framed ? "" : null)">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -63,33 +73,19 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/palette-tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-page.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui-minimal.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui-detail.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-ui-floating.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-files.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-navigation.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-record.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-errors.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/jalalidatepicker/jalalidatepicker.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-date.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-org-chart.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site-sidebar.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site-content.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-data-grid.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/admin-cards.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-workspace.css" asp-append-version="true" />
-    @* طبق «PEMS Premium Three-Theme UI/UX Redesign»: لایه‌ی Glass/Persian Geometry/Loading -
-       بعد از همه‌ی فایل‌های دیگر بارگذاری می‌شود تا بتواند override های محدود و هدفمند خودش
-       را (فقط روی Turquoise + کلاس‌های Loading/Skeleton سراسری) اعمال کند. *@
-    <link rel="stylesheet" href="~/css/pems-glass.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-glass-controls.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-themes.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/pems-inline-styles.css" asp-append-version="true" />
-
-    @if (isRtl)
-    {
-        <link rel="stylesheet" href="~/css/admin.rtl.css" asp-append-version="true" />
-    }
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-sidebar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-bootstrap.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-cards.css" asp-append-version="true" />
 
     <link rel="stylesheet" href="~/PEMS.Web.styles.css" asp-append-version="true" />
     @* SCRUM-57: searchable selects on every page (Tom Select, vendored) *@
@@ -98,7 +94,7 @@
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-toolbar.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-strips.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-cards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/_content/PEMS.UI/pems-grid-cells.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-views.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/_content/PEMS.UI/pems-workbench.css" asp-append-version="true" />
     @if (!framed)
@@ -285,7 +281,7 @@
         }
         <main class="pems-content" id="pemsMainContent" tabindex="-1">
             @* هدر عمومی صفحه (عنوان + برچسب ماژول) حذف شده است: عنوان صفحه در تب مرورگر و منوی کناری می‌آید و صفحه‌ها فضای بیشتری برای کار دارند. *@
-            @RenderBody()
+            @(framedBody is null ? RenderBody() : Html.Raw(framedBody))
         </main>
     </div>
 
@@ -324,57 +320,55 @@
     <script src="~/_content/PEMS.UI/pems-date.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-skeleton.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-form.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-expr-values.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-expr-functions.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-expr-parse.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-expr.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-form-rules.js" asp-append-version="true"></script>
+    @if (Has("data-pems-rules", "data-pems-grid"))
+    {
+        <script src="~/_content/PEMS.UI/pems-expr-values.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr-functions.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr-parse.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-expr.js" asp-append-version="true"></script>
+    }
+    @if (Has("data-pems-rules"))
+    {
+        <script src="~/_content/PEMS.UI/pems-form-rules.js" asp-append-version="true"></script>
+    }
     <script src="~/lib/tom-select/tom-select.complete.min.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-select.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-tree-select.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-rte.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/pems-template.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3-flextree.min.js" asp-append-version="true"></script>
-    <script src="~/lib/d3-org-chart/d3-org-chart.min.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-columns.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-data.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-cells.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-cards.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-detail.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-rows.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-actions.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-bulk.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-filters.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-views.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-dock.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-pane.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid-keys.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-grid.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views-base.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views-cards.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views-gantt.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views-calendar.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-views.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-annotate.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-chat.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-org-chart-logic.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-org-chart.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-notification-list.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-mask.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-matrix.js" asp-append-version="true"></script>
+    @if (Has("data-pems-org-chart"))
+    {
+        <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
+        <script src="~/lib/d3-org-chart/d3-flextree.min.js" asp-append-version="true"></script>
+        <script src="~/lib/d3-org-chart/d3-org-chart.min.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-org-chart-logic.js" asp-append-version="true"></script>
+        <script src="~/_content/PEMS.UI/pems-org-chart.js" asp-append-version="true"></script>
+    }
     <script src="~/_content/PEMS.UI/pems-form-depends.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-form-panels.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-item-rows.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-side-panel.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-card-list.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-step-diagram.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-field-watch.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-slug.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-upload.js" asp-append-version="true"></script>
-    <script src="~/_content/PEMS.UI/pems-signature.js" asp-append-version="true"></script>
-    <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
+    @{
+        // the mark of a component and its scripts, in the order they load
+        var parts = new (string Mark, string Scripts)[]
+        {
+            ("data-pems-grid", "pems-grid-columns.js pems-grid-data.js pems-grid-cells.js pems-grid-cards.js pems-grid-rows.js "
+                + "pems-grid-actions.js pems-grid-bulk.js pems-grid-filters.js pems-grid-views.js pems-grid-dock.js "
+                + "pems-grid-pane.js pems-grid-keys.js pems-grid.js"),
+            ("data-pems-view", "pems-views-base.js pems-views-cards.js pems-views-gantt.js pems-views-calendar.js pems-views.js"),
+            ("pems-file-preview", "pems-annotate.js"), ("data-pems-watch", "pems-field-watch.js"), ("data-pems-tree-select", "pems-tree-select.js"),
+            ("data-pems-chat", "pems-chat.js"), ("data-pems-notification-list", "pems-notification-list.js"), ("data-pems-mask", "pems-mask.js"),
+            ("data-pems-matrix", "pems-matrix.js"), ("data-pems-form-panels", "pems-form-panels.js"), ("data-pems-item-rows", "pems-item-rows.js"),
+            ("data-pems-side-panel", "pems-side-panel.js"), ("data-pems-card-list", "pems-card-list.js"),
+            ("data-pems-step-diagram", "pems-step-diagram.js"), ("data-pems-slug", "pems-slug.js"), ("data-pems-upload", "pems-upload.js"),
+            ("data-pems-signature", "pems-signature.js"),
+        };
+    }
+    @foreach (var script in parts.Where(p => Has(p.Mark)).SelectMany(p => p.Scripts.Split(' ')))
+    {
+        <script src="~/_content/PEMS.UI/@script" asp-append-version="true"></script>
+    }
+    @if (Has("data-pems-secret-reveal"))
+    {
+        <script src="~/js/pems-secret-reveal.js" asp-append-version="true"></script>
+    }
     <script src="~/js/webauthn.js" asp-append-version="true"></script>
     <script src="~/_content/PEMS.UI/pems-security-key.js" asp-append-version="true"></script>
     <script src="~/js/pems-ui.js" asp-append-version="true"></script>

@@ -132,7 +132,7 @@ public class UiStandardTests
     [Fact]
     public void WorkspaceCss_CapsDropdownMenusToTheViewport_AndDefinesTheNotificationsMenuWidth()
     {
-        var css = Web("wwwroot", "css", "pems-workspace.css");
+        var css = StyleSheets.Main;
 
         Assert.Contains(".dropdown-menu { max-width: calc(100vw - 16px); }", css);
         Assert.Contains("#notifDropdownBody { width: min(360px, calc(100vw - 16px)); }", css);

@@ -1,10 +1,5 @@
-/* PEMS command palette (SCRUM-64). Colours only from the --pems-* tokens, so Light, Dark and Turquoise follow the theme;
+/* PEMS command palette. Colours only from the --pems-* tokens, so Light, Dark and Turquoise follow the theme;
    logical properties (inline-start/end) so RTL needs no extra rules. Markup is built by pems-command-palette.js. */
-
-/* Colours of this sheet, each named by its use. */
-:root {
-    --pems-cp-scrim: rgba(12, 21, 36, .45);
-}
 
 .pems-cp-backdrop {
     position: fixed;

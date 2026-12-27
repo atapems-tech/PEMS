@@ -19,9 +19,6 @@ public static class ComponentSamples
         ["form-section"] = """{"options":{"title":{"en":"General","fa":"عمومی"},"fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]}}""",
         ["alert"] = """{"title":{"en":"Could not save","fa":"ذخیره نشد"},"tone":"danger","traceId":"00-abc","copyLabel":{"en":"Copy","fa":"کپی"}}""",
         ["drawer"] = """{"id":"d1","title":{"en":"Filters","fa":"فیلترها"},"closeLabel":{"en":"Close","fa":"بستن"},"side":"end"}""",
-        ["tabs"] =
-            """{"id":"t1","label":{"en":"Sections","fa":"بخش‌ها"},"items":[{"key":"a","label":{"en":"General","fa":"عمومی"},"content":{"en":"First","fa":"اول"}},"""
-            + """{"key":"b","label":{"en":"Notes","fa":"یادداشت"}}]}""",
         ["breadcrumb"] =
             """{"label":{"en":"Path","fa":"مسیر"},"items":[{"label":{"en":"Home","fa":"خانه"},"href":"/"},"""
             + """{"label":{"en":"Orders","fa":"سفارش‌ها"}}]}""",
@@ -202,7 +199,8 @@ public static class ComponentSamples
         ["tab"] = """{"target":"tab-info","active":true,"css":"px-3"}""",
         ["tab-pane"] = """{"fade":true,"active":true,"css":"pt-2"}""",
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
-        ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}],"submitLabel":{"en":"Save","fa":"ذخیره"}}}"""
+        ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
+            + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""
     };
 
     public static JsonNode? Get(string key) => Json.TryGetValue(key, out var j) ? JsonNode.Parse(j) : null;
