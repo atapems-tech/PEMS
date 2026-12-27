@@ -105,7 +105,7 @@ public static class RecordWhere
         Entities.Clear();
     }
 
-    private static AdoptedTable? EntityTable(string name) => Model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(Model, n));
+    internal static AdoptedTable? EntityTable(string name) => Model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(Model, n));
 
     /// <summary>SCRUM-1250 (wave 2): the table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
@@ -164,7 +164,7 @@ public static class RecordWhere
             if (name is Exists or NotExists || path.Length == 2 && RecordSql.IsName(path[0]) && path[1] is Exists or NotExists)
             {
                 if (value is not JsonObject e) return false;
-                // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see ExistsSql)
+                // SCRUM-1250 (ERP round 1): without "match" the member rows are not tied to the row: "a member row with these where values exists at all" (see WhereSql.Membership)
                 var match = e["match"] as JsonObject ?? [];
                 if (e["match"] is null ? e["where"] is not JsonObject { Count: > 0 } : match.Count is 0 or > RecordRowAccess.MaxMatch) return false;
                 var entity = e["entity"] is not null;
@@ -178,7 +178,7 @@ public static class RecordWhere
                 if (e[RecordRowAccess.ActiveEmployee] is { } activeOnly && !IsYesNo(activeOnly)) return false;   // SCRUM-1250 (wave 2)
                 if (new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Count(k => e[k] is not null) > 1 || new[] { "user", "userId", "employee", RecordWhereGroups.Department }.Any(k => e[k] is not null && !Member(EntityJson.Str(e[k]))))
                     return false;
-                if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !RecordWhereGroups.MemberShape(p.Value))))
+                if (e["where"] is { } inner && (inner is not JsonObject w || w.Any(p => !Member(p.Key) || !WhereSql.IsValue(p.Value))))
                     return false;
                 continue;
             }
@@ -292,7 +292,7 @@ public static class RecordWhere
         }
         if (name is Exists or NotExists)
         {
-            filter.Add((name == NotExists ? "NOT " : "") + ExistsSql(type, value as JsonObject, userName, filter.Param));
+            filter.Add((name == NotExists ? "NOT " : "") + WhereSql.Membership(type, value as JsonObject, userName, filter.Param));
             return true;
         }
         if (name.Contains('.'))
@@ -305,10 +305,10 @@ public static class RecordWhere
             filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner.Condition})");
             return true;
         }
-        if (value is JsonValue && EntityJson.Str(value) is { } userWord && IsUserWord(userWord))
+        if (value is JsonValue && EntityJson.Str(value) is { } userWord && WhereSql.IsUserWord(userWord))
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-            filter.Add(UserWordSql(RecordSql.Column(type, name), userWord, userName, filter.Param));
+            filter.Add(WhereSql.UserWord(RecordSql.Column(type, name), userWord, userName, filter.Param));
             return true;
         }
         if (value is JsonObject { Count: 1 } standing && standing[RecordTreeWhere.Key] is JsonObject tree)
@@ -351,96 +351,4 @@ public static class RecordWhere
         else return "1 = 0";
         return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id}{links.Only("AND", "l.")})";
     }
-
-    /// <summary>
-    /// The membership sub-select of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias): a row of the member model or entity matches the row, holds the
-    /// <c>where</c> values and, when a user column is named, names the user (the forms of <see cref="RecordRowAccess.ExistsCondition"/>). "1 = 0" for a membership that is not set up, or
-    /// names a user column while there is no user (fail closed; under <c>notExists</c> it then keeps every row the rest of the where keeps, as "no such member row" says).
-    /// </summary>
-    public static string ExistsSql(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param)
-    {
-        if (exists is null) return "1 = 0";
-        // SCRUM-1250 (ERP round 1): no "match" = an existence that does not depend on the row (it needs a where): with "$or" of an exists and such a notExists a list is narrowed by a
-        // map table only while the map has a row for the asked value ("no map row means every row")
-        if (exists["match"] is not JsonObject match) { if (exists["where"] is not JsonObject { Count: > 0 }) return "1 = 0"; match = []; }
-        else if (match.Count == 0) return "1 = 0";
-        var userKey = new[] { "user", "userId", "employee", RecordWhereGroups.Department }.FirstOrDefault(k => exists[k] is not null);
-        if (userKey is not null && userName is null) return "1 = 0";
-        string table;
-        Func<string?, string?> memberColumn;
-        if (EntityJson.Str(exists["entity"]) is { } entityName)
-        {
-            if (EntityTable(entityName) is not { } entityTable) return "1 = 0";
-            table = entityTable.Table;
-            memberColumn = n => n is null ? null : entityTable.Columns.GetValueOrDefault(n);
-        }
-        else
-        {
-            if (EntityJson.Str(exists["model"]) is not { } modelKey || !RecordSql.IsModel(modelKey)) return "1 = 0";
-            table = RecordSql.Quoted(modelKey);
-            memberColumn = RecordRowAccess.ModelColumns(modelKey);
-        }
-        // SCRUM-1250 (wave 2c): a stored column that is an expression (an adopted status stored under another name) is read as it is, not as a column of the member table
-        static string Member(string column) => column.StartsWith('(') ? column : "w_m." + column;
-        var conditions = new List<string>();
-        foreach (var (member, own) in match)
-        {
-            if (memberColumn(member) is not { } memberCol || EntityJson.Str(own) is not { } ownName || RecordFields.Of(type, ownName) is null) return "1 = 0";
-            var ownColumn = RecordSql.Column(type, ownName);
-            conditions.Add($"{Member(memberCol)} = {(ownColumn.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." : "")}{ownColumn}");
-        }
-        if (userKey is not null)
-        {
-            if (memberColumn(EntityJson.Str(exists[userKey])) is not { } userCol) return "1 = 0";
-            // SCRUM-1082: the reader, or who handed their work to the reader
-            var who = userKey == "user" ? null : RecordWhereGroups.UserCondition(exists, userName!, param);
-            if (userKey != "user" && who is null) return "1 = 0";
-            conditions.Add(userKey switch
-            {
-                "userId" => $"{Member(userCol)} IN (SELECT w_u.[Id] FROM [AspNetUsers] w_u WHERE {who})",
-                "employee" => $"{Member(userCol)} IN (SELECT w_u.[EmployeeId] FROM [AspNetUsers] w_u WHERE {who} AND w_u.[EmployeeId] IS NOT NULL)",
-                RecordWhereGroups.Department => $"{Member(userCol)} IN (SELECT w_e.[DepartmentId] FROM [Employees] w_e INNER JOIN [AspNetUsers] w_u ON w_u.[EmployeeId] = w_e.[EmployeeId] WHERE {who})",
-                _ => $"{Member(userCol)} = {param(userName)}",
-            });
-        }
-        foreach (var (member, value) in exists["where"] as JsonObject ?? [])
-        {
-            if (memberColumn(member) is not { } whereCol || !RecordWhereGroups.MemberShape(value)) return "1 = 0";
-            if (value is JsonObject operators) { conditions.Add(RecordWhereGroups.MemberCondition(Member(whereCol), operators, param)); continue; }   // SCRUM-1082
-            if (value is JsonValue && EntityJson.Str(value) is { } userWord && IsUserWord(userWord)) { conditions.Add(UserWordSql(Member(whereCol), userWord, userName, param)); continue; }   // SCRUM-1133
-            object? plain = ModelFlowRouting.Plain(value);
-            conditions.Add(plain is null ? $"{Member(whereCol)} IS NULL" : $"{Member(whereCol)} = {param(plain)}");
-        }
-        if (exists[RecordWhereGroups.Under] is JsonObject under)   // SCRUM-1082
-        {
-            if (memberColumn(EntityJson.Str(under["member"])) is not { } underCol) return "1 = 0";
-            conditions.Add(RecordWhereGroups.UnderCondition(under, Member(underCol), userName, param));
-        }
-        // SCRUM-1250 (wave 2c): "expr": a condition over the member row in the expression language (the subset of ExprKey, columns of the member), e.g. a due date of the member row that has passed
-        if (EntityJson.Str(exists["expr"]) is { } memberExpr)
-        {
-            if (!ExpressionCompiler.TryCompile(memberExpr, out var compiled, out _, ["row"])) return "1 = 0";
-            string sql;
-            try { (sql, _) = compiled.ToSql(n => memberColumn(n) is { } c ? ($"w_m.{c}", false) : null, DateTime.Now); }
-            catch (ExpressionException) { return "1 = 0"; }
-            conditions.Add("(" + sql + ")");
-        }
-        // SCRUM-1250 (wave 2): "activeEmployee": true, as in a row access rule: only while the user's employee is active
-        if (On(exists[RecordRowAccess.ActiveEmployee])) conditions.Add(RecordRowAccess.ActiveEmployeeCondition(userName, param));
-        return $"EXISTS (SELECT 1 FROM {table} w_m WHERE {string.Join(" AND ", conditions)})";
-    }
-
-    /// <summary>One of the words that stand for the reader: $userEmployee, $userId, $userDepartment, $userDisciplines.</summary>
-    private static bool IsUserWord(string word)
-        => word is RecordRowAccess.UserEmployee or RecordRowAccess.UserId or RecordRowAccess.UserDepartment or RecordRowAccess.UserDisciplines;
-
-    /// <summary>The column holds what the word says of the reader (the sub-selects of the row access, word for word); nothing without a reader.</summary>
-    private static string UserWordSql(string column, string word, string? userName, Func<object?, string> param)
-        => userName is null ? "1 = 0" : word switch
-        {
-            RecordRowAccess.UserDepartment => $"{column} IN (SELECT e.[DepartmentId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})",
-            RecordRowAccess.UserDisciplines => $"{column} IN (SELECT e.[DisciplineId] FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})",   // SCRUM-1087
-            RecordRowAccess.UserId => $"{column} IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = {param(userName)} AND u.[Id] IS NOT NULL)",
-            _ => $"{column} IN (SELECT u.[EmployeeId] FROM [AspNetUsers] u WHERE u.[UserName] = {param(userName)} AND u.[EmployeeId] IS NOT NULL)",
-        };
 }

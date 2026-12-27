@@ -23,7 +23,7 @@ public static class SeedFiles
     {
         using var stream = Shipped.GetManifestResourceStream(Prefix + file.Name);
         if (stream is null) return null;
-        var lines = RecordImportAction.Lines(stream, file.Columns.Count, 1, [], MaxRows) ?? [];
+        var lines = StagedImportReader.Lines(stream, file.Columns.Count, 1, [], MaxRows) ?? [];
         return lines.Where(l => l.Cells[0].Length > 0)
             .Select(l => new ShippedRow("row-" + l.Row, DataOwners.Platform, file.Columns.Select((c, i) => (c, l.Cells[i])).Where(v => v.Item2.Length > 0).ToDictionary(v => v.c, v => (string?)v.Item2, StringComparer.Ordinal)))
             .ToList();

@@ -52,18 +52,18 @@ public sealed class CorrespondenceEnginePartsTests
     [Fact]
     public void The_rows_of_an_exists_are_narrowed_with_the_operators_of_a_where()
     {
-        Assert.True(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "ne": "Completed" }""")));
-        Assert.True(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "in": ["a", "b"] }""")));
-        Assert.True(RecordWhereGroups.MemberShape(JsonValue.Create("Pending")));
-        Assert.False(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "like": "x" }""")));
-        Assert.False(RecordWhereGroups.MemberShape(JsonNode.Parse("{}")));
+        Assert.True(WhereSql.IsValue(JsonNode.Parse("""{ "ne": "Completed" }""")));
+        Assert.True(WhereSql.IsValue(JsonNode.Parse("""{ "in": ["a", "b"] }""")));
+        Assert.True(WhereSql.IsValue(JsonValue.Create("Pending")));
+        Assert.False(WhereSql.IsValue(JsonNode.Parse("""{ "like": "x" }""")));
+        Assert.False(WhereSql.IsValue(JsonNode.Parse("{}")));
         var values = new List<object?>();
         string Param(object? v) { values.Add(v); return "@p" + (values.Count - 1); }
-        var sql = RecordWhereGroups.MemberCondition("c.[Status]", JsonNode.Parse("""{ "notIn": ["Closed", "Rejected"] }""")!.AsObject(), Param);
+        var sql = WhereSql.Operators("c.[Status]", JsonNode.Parse("""{ "notIn": ["Closed", "Rejected"] }""")!.AsObject(), Param);
         Assert.Equal(["Closed", "Rejected"], values.Select(v => v?.ToString()));
         Assert.Contains("NOT IN (@p0, @p1)", sql);
         Assert.DoesNotContain("Closed", sql);   // a value is always a parameter
-        RecordWhereGroups.MemberCondition("c.[Due]", JsonNode.Parse("""{ "gte": "$today-90d", "lte": "$today" }""")!.AsObject(), Param);
+        WhereSql.Operators("c.[Due]", JsonNode.Parse("""{ "gte": "$today-90d", "lte": "$today" }""")!.AsObject(), Param);
         Assert.Equal([DateTime.Today.AddDays(-90), DateTime.Today], values.Skip(2));
     }
 
@@ -88,7 +88,7 @@ public sealed class CorrespondenceEnginePartsTests
     }
 
     [Fact]
-    public void A_timer_by_age_needs_a_where_and_a_move()
+    public void A_timer_by_age_needs_a_where_and_w_move()
     {
         Assert.NotEmpty(SlugWorkflowShape.Validate(JsonNode.Parse(Flow(ByAge.Replace(", \"transition\": \"archive\"", "", StringComparison.Ordinal)))!.AsObject()));
         Assert.NotEmpty(SlugWorkflowShape.Validate(JsonNode.Parse(Flow("""{ "age": { "setting": "S", "unit": "years" }, "transition": "archive" }"""))!.AsObject()));

@@ -40,7 +40,6 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     private static readonly string[] WhereRoots = ["posted", "user", "sets"];
     public static readonly IReadOnlyList<string> BaseRoots = ["row", "posted", "user", "sets"];
     private static readonly string[] Functions = ["sum", "count", "min", "max", "first", "list", "join"];
-    private static readonly string[] EntityOperators = ["in", "ne", "notIn"];
 
     private readonly Dictionary<string, List<Dictionary<string, object?>>> _sets = new(StringComparer.Ordinal);
 
@@ -209,20 +208,7 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         string Column(string property) => table.Columns.TryGetValue(property, out var c) ? c : throw new InvalidOperationException($"'{property}' is not a stored property of {entity}.");
         var parameters = new List<object?>();
         string Mark(object? value) => RecordDb.Param(parameters, value);
-        string Many(JsonArray list) => string.Join(", ", list.Select(v => Mark(ModelFlowRouting.Plain(v))));
-        var conditions = new List<string>();
-        foreach (var (property, node) in where)
-        {
-            var column = Column(property);
-            conditions.Add(node switch
-            {
-                null => $"{column} IS NULL",
-                JsonObject o when o["in"] is JsonArray some => $"{column} IN ({Many(some)})",
-                JsonObject o when o["notIn"] is JsonArray none => $"({column} IS NULL OR {column} NOT IN ({Many(none)}))",
-                JsonObject o when o.ContainsKey("ne") => o["ne"] is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {Mark(ModelFlowRouting.Plain(o["ne"]))})",
-                _ => $"{column} = {Mark(ModelFlowRouting.Plain(node))}",
-            });
-        }
+        var conditions = where.Select(w => WhereSql.Value(Column(w.Key), w.Value, Mark)).ToList();
         if (by is not null) conditions.Add($"{Column(by)} IN ({string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)))})");
         return ($"SELECT {string.Join(", ", properties.Select(Column))} FROM {table.Table}{(conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", conditions))} ORDER BY {table.Key};", parameters);
     }

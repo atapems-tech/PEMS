@@ -44,7 +44,7 @@ public sealed class RowAccessMembershipTests
     {
         Assert.Empty(new ModelDefinitionKind().Validate(Letter, new DefinitionLimits()));
         var (sql, values) = Condition("Docs.Reader", "ali");
-        Assert.Equal("(([confidential] = @p0) OR (EXISTS (SELECT 1 FROM [docs].[recipient] a_m WHERE a_m.[letter] = [docs].[letter].[id] AND a_m.[user] = @p1 AND a_m.[role] = @p2)))", sql);
+        Assert.Equal("(([confidential] = @p0) OR (EXISTS (SELECT 1 FROM [docs].[recipient] w_m WHERE w_m.[letter] = [docs].[letter].[id] AND w_m.[user] = @p1 AND w_m.[role] = @p2)))", sql);
         Assert.Equal([false, "ali", "Lead"], values);
     }
 
@@ -54,7 +54,7 @@ public sealed class RowAccessMembershipTests
         var gate = System.Text.Json.Nodes.JsonNode.Parse("""{ "model": "docs.recipient", "match": { "letter": "id" }, "user": "user", "where": { "role": "Lead", "active": true } }""")!.AsObject();
         var values = new List<object?>();
         var sql = RecordRowAccess.ExistsCondition(Type(), gate, "ali", v => { values.Add(v); return "@g" + values.Count.ToString(CultureInfo.InvariantCulture); });
-        Assert.Equal("EXISTS (SELECT 1 FROM [docs].[recipient] a_m WHERE a_m.[letter] = [docs].[letter].[id] AND a_m.[user] = @g1 AND a_m.[role] = @g2 AND a_m.[active] = @g3)", sql);
+        Assert.Equal("EXISTS (SELECT 1 FROM [docs].[recipient] w_m WHERE w_m.[letter] = [docs].[letter].[id] AND w_m.[user] = @g1 AND w_m.[role] = @g2 AND w_m.[active] = @g3)", sql);
         Assert.Equal(["ali", "Lead", true], values);
     }
 

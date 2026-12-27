@@ -15,6 +15,12 @@ namespace PEMS.Web.Definitions;
 public sealed record RecordField(string Name, string Type, int? MaxLength, bool Multiline, int Precision, int Scale, bool Required, bool Unique, string? Target, string? List, string? Workflow,
     JsonNode? Default, decimal? Min, decimal? Max)
 {
+    /// <summary>The title of the field (<c>{ "en", "fa" }</c>), as the definition gives it or the standard texts give its name.</summary>
+    public JsonNode? Title { get; init; }
+
+    /// <summary>What a message calls the field in a language (<c>en</c>, <c>fa</c>); its name when it has no title.</summary>
+    public string Named(string language) => EntityJson.Str((Title as JsonObject)?[language]) is { Length: > 0 } title ? title : Name;
+
     /// <summary>The CLR type a posted value is converted to (the same conversion as the entity handlers).</summary>
     public System.Type ClrType => Type switch
     {
@@ -441,6 +447,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         return new RecordField(name, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2, On(f["required"]), On(f["unique"]),
             EntityJson.Str(f["target"]), EntityJson.Str(f["list"]), EntityJson.Str(f["workflow"]), f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
         {
+            Title = ModelFieldLines.TitleOf(name, f),
             Compute = EntityJson.Str(f["compute"]),
             ComputeSettings = ComputedSettings.Parse(f["settings"]),
             Numbering = EntityJson.Str(f["numbering"]),

@@ -157,7 +157,7 @@ public sealed partial class RecordSets
         if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !IsField(f.Value)))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
-            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or { in | notIn | ne }.");
+            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
         foreach (var expression in WorkedTexts(set["where"])) CheckExpression(expression, s + "/where", WhereRoots, errors);
         if (set["by"] is { } by && !IsBy(by))
             errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: true the values are texts, and the where has no entry of that field.");
@@ -265,10 +265,7 @@ public sealed partial class RecordSets
     }
 
     private static bool IsEntityWhere(JsonNode node)
-        => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue || w.Value is JsonObject { Count: 1 } o && IsTest(o.First().Key, o.First().Value)));
-
-    private static bool IsTest(string test, JsonNode? value)
-        => EntityOperators.Contains(test) && (test == "ne" ? value is null or JsonValue : value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue));
+        => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && WhereSql.IsValue(w.Value));
 
     /// <summary>The columns a join matches on; an expression alone is the column <c>id</c>.</summary>
     private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : EntityJson.Str(on) is { } id ? new JsonObject { ["id"] = id } : null;

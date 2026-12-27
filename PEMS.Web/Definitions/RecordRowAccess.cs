@@ -392,63 +392,10 @@ public static class RecordRowAccess
     /// </summary>
     public static string ExistsCondition(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param, Func<string, string?>? own = null)
     {
-        if (userName is null || exists is null || exists["match"] is not JsonObject { Count: > 0 } match) return "1 = 0";
-        // SCRUM-1324 (G-RA): the member's user column holds the user name (user), the user's id (userId) or the user's employee id (employee)
-        var userKey = new[] { "user", "userId", "employee" }.FirstOrDefault(k => exists[k] is not null);
-        var userField = userKey is null ? null : EntityJson.Str(exists[userKey]);
-        if (userKey is null ? !AsksUserWord(exists) : userField is null) return "1 = 0";
-        string table;
-        Func<string?, string?> memberColumn;
-        // SCRUM-1324 (G-RA): a mapped entity's table, resolved when the type was bound (not bound or not mapped: no row)
-        if (EntityJson.Str(exists["entity"]) is { } entityName)
-        {
-            if (type.RowBound?.Entities.GetValueOrDefault(entityName) is not { } entityTable) return "1 = 0";
-            table = entityTable.Table;
-            memberColumn = name => name is not null && RecordSql.IsProperty(name) ? entityTable.Columns.GetValueOrDefault(name) : null;
-        }
-        else
-        {
-            if (EntityJson.Str(exists["model"]) is not { } modelKey || !RecordSql.IsModel(modelKey)) return "1 = 0";
-            table = RecordSql.Quoted(modelKey);
-            memberColumn = ModelColumns(modelKey);
-        }
-        var conditions = new List<string>();
-        foreach (var (member, ownNode) in match)
-        {
-            if (memberColumn(member) is not { } memberCol || EntityJson.Str(ownNode) is not { } ownName || RecordFields.Of(type, ownName) is null)
-                return "1 = 0";
-            // SCRUM-1250 (wave 2, P19): own gives the SQL of this record's side (a posted value of a create gate); null there lets no row through
-            var ownSide = own is null ? RecordSql.Quoted(type.Key) + "." + RecordSql.Column(type, ownName) : own(ownName);
-            if (ownSide is null) return "1 = 0";
-            conditions.Add($"a_m.{memberCol} = {ownSide}");
-        }
-        var userCol = memberColumn(userField);
-        if (userKey is not null && userCol is null) return "1 = 0";
-        if (userKey is not null) conditions.Add(userKey switch
-        {
-            "userId" => $"a_m.{userCol} IN (SELECT a_u.[Id] FROM [AspNetUsers] a_u WHERE a_u.[UserName] = {param(userName)})",
-            "employee" => $"a_m.{userCol} IN (SELECT a_u.[EmployeeId] FROM [AspNetUsers] a_u WHERE a_u.[UserName] = {param(userName)} AND a_u.[EmployeeId] IS NOT NULL)",
-            _ => $"a_m.{userCol} = {param(userName)}",
-        });
-        foreach (var (member, value) in exists["where"] as JsonObject ?? [])
-        {
-            if (memberColumn(member) is not { } whereCol || value is JsonObject or JsonArray) return "1 = 0";
-            // SCRUM-1250 (wave 2): the member field equals the signed-in user's employee, id or department
-            if (EntityJson.Str(value) is { } word && UserWords.Contains(word))
-            {
-                conditions.Add($"a_m.{whereCol} = " + word switch
-                {
-                    "$userId" => $"(SELECT a_u.[Id] FROM [AspNetUsers] a_u WHERE a_u.[UserName] = {param(userName)})",
-                    "$userEmployee" => $"(SELECT a_u.[EmployeeId] FROM [AspNetUsers] a_u WHERE a_u.[UserName] = {param(userName)})",
-                    _ => $"(SELECT a_e.[DepartmentId] FROM [AspNetUsers] a_u JOIN [Employees] a_e ON a_e.[EmployeeId] = a_u.[EmployeeId] WHERE a_u.[UserName] = {param(userName)})",
-                });
-                continue;
-            }
-            object? plain = ModelFlowRouting.Plain(value);
-            conditions.Add(plain is null ? $"a_m.{whereCol} IS NULL" : $"a_m.{whereCol} = {param(plain)}");
-        }
-        if (On(exists[ActiveEmployee])) conditions.Add(ActiveEmployeeCondition(userName, param));   // SCRUM-1250 (wave 2, P19)
-        return $"EXISTS (SELECT 1 FROM {table} a_m WHERE {string.Join(" AND ", conditions)})";
+        // a member row of nobody in particular would open the rows to everybody: the membership names the reader by a user field or by a word of its where
+        var ofReader = exists is not null && ((exists["user"] ?? exists["userId"] ?? exists["employee"]) is not null || AsksUserWord(exists));
+        if (userName is null || !ofReader || exists!["match"] is not JsonObject { Count: > 0 }) return "1 = 0";
+        return WhereSql.Membership(type, exists, userName, param, entity => type.RowBound?.Entities.GetValueOrDefault(entity), own);
     }
 
     /// <summary>The column of a field of a model by its name (null for a name it cannot have); SCRUM-1324: an adopted model reads the entity's columns.</summary>
@@ -512,17 +459,7 @@ public static class RecordRowAccess
         if (value is null) return column + " IS NULL";
         if (IsEmptyTest(value) is { } empty) return column + (empty ? " IS NULL" : " IS NOT NULL");   // SCRUM-1374
         var word = EntityJson.Str(value);
-        if (word is UserDepartment or UserDisciplines or UserId or UserEmployee && userName is null) return "1 = 0";
-        if (word is UserDepartment or UserDisciplines)   // SCRUM-1032, SCRUM-1302 (E1-A2): of the user's employee; no employee = no row
-        {
-            var own = word is UserDepartment ? "[DepartmentId]" : "[DisciplineId]";
-            return $"{column} IN (SELECT e.{own} FROM [Employees] e INNER JOIN [AspNetUsers] u ON u.[EmployeeId] = e.[EmployeeId] WHERE u.[UserName] = {param(userName)})";
-        }
-        if (word is UserId or UserEmployee)   // SCRUM-1324 (G-RA): the user's id, or the user's employee; no employee = no row
-        {
-            var own = word is UserId ? "[Id]" : "[EmployeeId]";
-            return $"{column} IN (SELECT u.{own} FROM [AspNetUsers] u WHERE u.[UserName] = {param(userName)} AND u.{own} IS NOT NULL)";
-        }
+        if (word is not null && WhereSql.IsUserWord(word)) return WhereSql.UserWord(column, word, userName, param);   // no employee = no row
         var texts = Values(value).Select(v => EntityJson.Str(v) is User ? userName : EntityJson.Str(v) ?? v?.ToJsonString());
         var converted = texts.Select(text => text is null ? null : RecordValues.Convert(field, text, userName)).ToList();
         // "$user" of no user, or a value that does not fit

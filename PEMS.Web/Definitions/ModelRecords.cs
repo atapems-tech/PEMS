@@ -127,6 +127,7 @@ public static class ModelRecords
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
             On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // SCRUM-1284: unique
         {
+            Title = ModelFieldLines.TitleOf(slug, f),
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
                 .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]), Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList(),
             Searchable = text,

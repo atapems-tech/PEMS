@@ -147,7 +147,8 @@ public sealed class ModelFieldLines
         return SystemColumns.TryGetValue(second ?? name, out var s) ? (Text(s.Fa, s.En), s.Type, false) : default;
     }
 
-    private static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
+    /// <summary>The title of a field: its own, else the standard text of its name.</summary>
+    public static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
 
     /// <summary>
     /// SCRUM-1443: a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and the type of the field when

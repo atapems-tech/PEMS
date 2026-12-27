@@ -98,7 +98,7 @@ public sealed class RowAccessConfidentialTests
     {
         var (sql, values) = Condition(Bound([], withEntity: true), "Clerk", "ali");
         Assert.Equal("(([registered-by] IN (SELECT u.[Id] FROM [AspNetUsers] u WHERE u.[UserName] = @p0 AND u.[Id] IS NOT NULL)) OR (([status] IS NULL OR [status] NOT IN (@p1, @p2)) AND "
-            + "EXISTS (SELECT 1 FROM [dbo].[LetterReferrals] a_m WHERE a_m.[LetterId] = [corr].[letter].[id] AND a_m.[ReferredToEmployeeId] IN (SELECT a_u.[EmployeeId] FROM [AspNetUsers] a_u WHERE a_u.[UserName] = @p3 AND a_u.[EmployeeId] IS NOT NULL))))", sql);
+            + "EXISTS (SELECT 1 FROM [dbo].[LetterReferrals] w_m WHERE w_m.[LetterId] = [corr].[letter].[id] AND w_m.[ReferredToEmployeeId] IN (SELECT w_u.[EmployeeId] FROM [AspNetUsers] w_u WHERE w_u.[UserName] = @p3 AND w_u.[EmployeeId] IS NOT NULL))))", sql);
         Assert.Equal(["ali", "Draft", "Rejected", "ali"], values);
     }
 

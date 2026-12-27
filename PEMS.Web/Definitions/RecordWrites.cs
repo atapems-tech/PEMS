@@ -546,7 +546,7 @@ public static class RecordWrites
     internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName, CancellationToken ct)
     {
         if (rows.Count == 0) return;
-        var names = rows[0].Keys.ToList();
+        var names = rows[0].Keys.Where(n => RecordFields.Of(type, n) is not null).ToList();   // a customer's own definition of a work table may not have the newest field yet
         var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)).Prepend(RecordSql.Sys(type, "createdBy")));
         foreach (var part in rows.Chunk(2000 / names.Count))   // SQL Server takes at most 2100 parameters
         {

@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using ClosedXML.Excel;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Uploads;
@@ -70,34 +69,6 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     }
 
     private static int Number(JsonObject p, string name, int fallback) => WholeNumber(p[name]) ?? fallback;
-
-    /// <summary>The text of a cell: a whole number without decimals or an exponent (10100), another number with up to nine decimals, else the trimmed text.</summary>
-    public static string Cell(IXLCell cell)
-    {
-        if (cell.IsEmpty()) return "";
-        if (cell.DataType != XLDataType.Number) return cell.GetString().Trim();
-        var number = cell.GetDouble();
-        return number == Math.Floor(number) ? ((long)number).ToString(CultureInfo.InvariantCulture) : number.ToString("0.#########", CultureInfo.InvariantCulture);
-    }
-
-    /// <summary>The lines of the first sheet as texts per column, with their row number: heading rows and empty lines left out. Null when there are more than <paramref name="maxRows"/>.</summary>
-    public static List<(int Row, string[] Cells)>? Lines(Stream workbookStream, int columns, int skipRows, IReadOnlyList<string> header, int maxRows)
-    {
-        using var workbook = new XLWorkbook(workbookStream);
-        if (workbook.Worksheets.First().RangeUsed() is not { } used) return [];
-        var lines = new List<(int, string[])>();
-        var first = true;
-        foreach (var row in used.Rows().Skip(skipRows))
-        {
-            var cells = Enumerable.Range(1, columns).Select(c => Cell(row.Cell(c))).ToArray();
-            var heading = first && header.Contains(cells[0], StringComparer.OrdinalIgnoreCase);
-            first = false;
-            if (heading || cells.All(c => c.Length == 0)) continue;
-            lines.Add((row.RowNumber(), cells));
-            if (lines.Count > maxRows) return null;
-        }
-        return lines;
-    }
 
     /// <summary>The changes a held row needs: every field of <paramref name="wanted"/> that differs; with one of them the <paramref name="settle"/> values too. Empty: nothing to write. Pure.</summary>
     public static Dictionary<string, object?> ChangedValues(IReadOnlyDictionary<string, object?> held, IReadOnlyDictionary<string, object?> wanted, IReadOnlyDictionary<string, object?> settle)
@@ -188,7 +159,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         try
         {
             await using var stream = file.Open();
-            var lines = Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(), maxRows);
+            var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(), maxRows);
             if (lines is null) return No($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد.");
             return (lines, null);
         }
