@@ -448,13 +448,7 @@
         "permission": "IRN.View",
         "success": { "fa": "Disposition این قلم ثبت شد.", "en": "The disposition of the line was recorded." },
         "redirect": "/p/irn-details?id={id}",
-        "steps": [
-          {
-            "as": "move",
-            "handler": "workflow.transition",
-            "values": { "transition": "literal:disposition-line", "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" }
-          }
-        ]
+        "step": { "take": "disposition-line", "values": { "line": "field:lineId", "accepted": "field:accepted", "rejected": "field:rejected", "hold": "field:hold" } }
       },
       "irn-resolve-hold": {
         "title": { "fa": "رفع تعلیق", "en": "Resolve a hold" },

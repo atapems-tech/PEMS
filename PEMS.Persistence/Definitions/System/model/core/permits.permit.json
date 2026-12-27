@@ -1458,14 +1458,9 @@
                 "handler": "workflow.transition",
                 "when": "steps.permit.state == 'draft'",
                 "values": { "transition": "literal:submit", "reason": "field:reason" }
-              },
-              {
-                "as": "issue",
-                "handler": "workflow.transition",
-                "when": "steps.permit.state == 'approved'",
-                "values": { "transition": "literal:issue", "reason": "field:reason" }
               }
-            ]
+            ],
+            "step": { "take": "issue", "as": "issue", "when": "steps.permit.state == 'approved'", "values": { "reason": "field:reason" } }
           },
           "permit-submit-for-approval": {
             "title": { "en": "Submit permit for approval", "fa": "ارسال مجوز برای تایید" },
