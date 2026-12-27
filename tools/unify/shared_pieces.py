@@ -116,12 +116,9 @@ def read_use(use: dict, pieces: dict, within: tuple):
 def named(node: dict, let) -> dict:
     if not isinstance(let, dict) or not let:
         return node
-    meant: dict[str, str] = {}
 
-    def say(text: str) -> str:
-        return LET_NAME.sub(lambda m: f"({meant[m[1]]})" if m[1] in meant else m[0], text)
-    for name, expression in let.items():
-        meant[name] = say(expression)
+    def say(text: str, within: tuple = ()) -> str:   # a name may stand before or after the names it uses; one that means itself stays as it stands
+        return LET_NAME.sub(lambda m: f"({say(let[m[1]], (*within, m[1]))})" if m[1] in let and m[1] not in within else m[0], text)
     return texts(node, say)
 
 

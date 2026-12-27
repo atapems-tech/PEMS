@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from functools import cached_property
 
-from section_words import DETAILS, FORM, TABLE, details_of, inputs, line, names_of, over, provider_of, standard, whole_field, with_options
+from section_words import DETAILS, FORM, TABLE, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
 SECTIONS = [*PAGES, FORM]
@@ -145,7 +145,7 @@ class Model:
             return dict(RECORD_LINE)
         if isinstance(written, dict) and FIELD in written:
             slug = written[FIELD]
-            out = over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD})
+            out = own_choices(over({**self.form_field(slug), "name": self.filled(slug)}, {k: v for k, v in written.items() if k != FIELD}), written)
         else:
             out = line(written, self.form_field, "name")
         out = with_options(out)

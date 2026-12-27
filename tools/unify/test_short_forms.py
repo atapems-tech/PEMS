@@ -45,6 +45,13 @@ class ShortForms(unittest.TestCase):
         self.assertTrue(lines.form_line("id")["hidden"])
         self.assertNotIn("hidden", lines.form_line({"name": "id"}))
 
+    def test_a_line_with_choices_of_its_own_leaves_out_the_list_of_its_field(self):
+        lines = ms.Model(OWN, {"payload": {"fields": [{"slug": "item", "type": "lookup", "target": "shop.item"}]}})
+        for said, listed in (({"searchSource": "items"}, False), ({"options": [{"value": "a"}]}, False),
+                             ({"searchSource": "items", "kind": "multiSelect"}, True), ({"required": True}, True)):
+            for name in ("name", "field"):
+                self.assertEqual(listed, "optionsFrom" in lines.form_line({name: "item", **said}))
+
     def test_a_part_follows_the_filters_of_its_page_and_back(self):
         find = {"id": "find", "filters": [{"name": "state"}, {"name": "site"}]}
         for part, expected in [

@@ -1130,7 +1130,7 @@
               "demands": {
                 "model": "supply.demand",
                 "fields": { "id": "id", "item": "material-item", "warehouse": "warehouse-id", "quantity": "quantity", "status": "status", "request": "requisition" },
-                "where": { "source-type": "Replenishment", "status": { "in": ["Open", "Converted"] }, "material-item": { "ne": null }, "warehouse-id": { "ne": null } }
+                "where": { "source-type": "Replenishment", "status": { "in": ["Open", "Converted"] }, "material-item": { "null": false }, "warehouse-id": { "null": false } }
               },
               "requests": { "entity": "MaterialRequisition", "fields": { "id": "MRId", "status": "Status" }, "by": { "field": "MRId", "set": "demands", "column": "request" } },
               "requestItems": { "model": "supply.mr-item", "fields": { "id": "id", "demand": "demand" }, "by": { "field": "demand", "set": "demands", "column": "id" } },

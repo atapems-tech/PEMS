@@ -27,6 +27,18 @@ public class SharedPiecesTests
             """{ "shared": { "two": [ { "n": "/d/{key}-rows" }, { "n": "{count}" } ] }, "a": [ 0, { "use": "two", "with": { "key": "letter", "count": 7 } }, 9 ] }""");
 
     [Fact]
+    public void A_named_expression_uses_names_before_and_after_it_as_a_stored_definition_sorts_them()
+    {
+        Gives("""{ "a": { "v": "((1 + 2) * 2) > (1 + 2)" } }""",
+            """{ "a": { "let": { "b": "let.c * 2", "c": "1 + 2" }, "v": "let.b > let.c" } }""");
+        Gives("""{ "a": { "v": "(let.d)" } }""", """{ "a": { "let": { "d": "let.d" }, "v": "let.d" } }""");
+    }
+
+    [Fact]
+    public void The_pieces_of_a_container_are_not_told_as_unread()
+        => Assert.Empty(DefinitionSections.Unread("model", O("""{ "shared": { "code": [ { "slug": "code" } ] }, "model": { "slug": "x" }, "fields": [ { "use": "code" } ] }""")));
+
+    [Fact]
     public void Each_stands_once_per_entry()
         => Gives("""{ "a": [ { "id": "x", "title": { "en": "X", "fa": "ایکس" } }, { "id": "y", "title": null } ] }""",
             """{ "a": [ { "each": [ { "id": "x", "title": { "en": "X", "fa": "ایکس" } }, { "id": "y", "title": null } ], "part": { "id": "{id}", "title": "{title}" } } ] }""");

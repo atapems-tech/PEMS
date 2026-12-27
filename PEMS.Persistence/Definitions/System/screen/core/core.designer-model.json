@@ -155,6 +155,7 @@
               "inputs": { "id": "studio-basic-fields", "label": { "en": "Basic fields", "fa": "فیلدهای پایه" }, "empty": { "en": "There are none.", "fa": "چیزی نیست." } },
               "visible": "isEmpty(params.part) || params.part == 'fields'",
               "bindings": { "fill": { "source": "/d/designer-basic-fields", "into": "items" } },
+              "col": { "lg": 8 },
               "row": "new"
             },
             {
@@ -561,16 +562,16 @@
         "edit": { "title": { "en": "Field", "fa": "فیلد" }, "fields": { "slug": { "slugFrozenWhen": "values.published == 'true'" } }, "actionKey": null },
         "fields": [
           { "name": "ref", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
           { "name": "model", "label": { "en": "Model slug", "fa": "شناسه‌ی مدل" }, "hidden": true, "maxLength": 60 },
           { "name": "chosen", "label": { "en": "Has choices", "fa": "گزینه دارد" }, "hidden": true, "maxLength": 5 },
           { "name": "self", "label": { "en": "Field being edited", "fa": "فیلد در حال ویرایش" }, "hidden": true, "maxLength": 60 },
-          { "name": "published", "hidden": true, "maxLength": 5 },
+          { "name": "published", "label": { "en": "Published", "fa": "منتشرشده" }, "hidden": true, "maxLength": 5 },
           { "name": "taken", "label": { "en": "Slugs of the other fields", "fa": "شناسه‌ی فیلدهای دیگر" }, "hidden": true, "maxLength": 4000 },
-          { "name": "fixedType", "hidden": true, "maxLength": 60 },
-          { "name": "choicesModule", "hidden": true, "maxLength": 60 },
-          { "name": "choicesModel", "hidden": true, "maxLength": 60 },
-          { "name": "choicesField", "hidden": true, "maxLength": 60 },
+          { "name": "fixedType", "label": { "en": "Fixed type", "fa": "نوع ثابت" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModule", "label": { "en": "Module of the choices", "fa": "ماژول گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesModel", "label": { "en": "Model of the choices", "fa": "مدل گزینه‌ها" }, "hidden": true, "maxLength": 60 },
+          { "name": "choicesField", "label": { "en": "Field of the choices", "fa": "فیلد گزینه‌ها" }, "hidden": true, "maxLength": 60 },
           { "name": "titleEn", "label": { "en": "Name (English)", "fa": "نام (انگلیسی)" }, "required": true, "maxLength": 200, "autoFocus": true },
           { "name": "titleFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "required": true, "maxLength": 200 },
           {
@@ -739,8 +740,8 @@
         },
         "fields": [
           { "name": "row", "label": { "en": "Line", "fa": "خط" }, "hidden": true, "maxLength": 400 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "part", "label": { "en": "Part", "fa": "بخش" }, "hidden": true, "maxLength": 20 },
           { "name": "view", "label": { "en": "List or form", "fa": "فهرست یا فرم" }, "hidden": true, "maxLength": 120 },
           {
@@ -831,8 +832,8 @@
         },
         "fields": [
           { "name": "ref", "label": { "en": "Definition", "fa": "تعریف" }, "hidden": true, "maxLength": 300 },
-          { "name": "module", "hidden": true, "maxLength": 60 },
-          { "name": "model", "hidden": true, "maxLength": 120 },
+          { "name": "module", "label": { "en": "Module", "fa": "ماژول" }, "hidden": true, "maxLength": 60 },
+          { "name": "model", "label": { "en": "Model", "fa": "مدل" }, "hidden": true, "maxLength": 120 },
           { "name": "field", "label": { "en": "Field", "fa": "فیلد" }, "hidden": true, "maxLength": 60 },
           { "name": "to", "label": { "en": "New type", "fa": "نوع تازه" }, "hidden": true, "maxLength": 20 },
           { "name": "target", "label": { "en": "Points to the model", "fa": "ارجاع به مدل" }, "hidden": true, "maxLength": 200 },

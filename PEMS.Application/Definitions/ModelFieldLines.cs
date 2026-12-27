@@ -81,10 +81,20 @@ public sealed class ModelFieldLines
 
     private static JsonObject Line(JsonNode? line, Func<string?, JsonObject> defaultOf, string name) => line switch
     {
-        JsonObject o => Over(defaultOf(Word(o[name])), o),
+        JsonObject o => OwnChoices(Over(defaultOf(Word(o[name])), o), o),
         _ when Word(line) is { } alone => Over(defaultOf(alone), []),
         _ => throw new FormatException($"A line is a name or an object with '{name}'."),
     };
+
+    /// <summary>A line that says where its choices come from leaves out the list its field of the model gives; a multiSelect that searches keeps it, for the
+    /// names of what is chosen.</summary>
+    private static JsonObject OwnChoices(JsonObject line, JsonObject written)
+    {
+        var own = written["options"] is not null || written["optionsSource"] is not null
+            || (written["searchSource"] is not null && !string.Equals(Word(line["kind"]), "multiSelect", StringComparison.OrdinalIgnoreCase));
+        if (own && !written.ContainsKey("optionsFrom")) line.Remove("optionsFrom");
+        return line;
+    }
 
     /// <summary>
     /// a line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it fills under a
@@ -95,7 +105,7 @@ public sealed class ModelFieldLines
     {
         if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine();
         var line = written is JsonObject o && Word(o[Fills]) is { } slug
-            ? Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug))))
+            ? OwnChoices(Over(FormField(slug), o.Where(p => p.Key != Fills).Prepend(KeyValuePair.Create("name", (JsonNode?)Filled(slug)))), o)
             : Line(written, FormField, "name");
         if (requiredText is not null && IsTrue(line["required"]) && line["messages"] is null && line["label"] is JsonObject label)
             line["messages"] = new JsonObject

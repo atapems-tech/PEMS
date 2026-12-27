@@ -88,7 +88,13 @@ def details_of(key: str) -> str:
 
 def line(written, default_of, name: str) -> dict:
     """A line is a name alone, or an object with what differs from the default of that name."""
-    return default_of(written) if isinstance(written, str) else over(default_of(written.get(name)), written)
+    return default_of(written) if isinstance(written, str) else own_choices(over(default_of(written.get(name)), written), written)
+
+
+def own_choices(line: dict, written: dict) -> dict:
+    """A line that says where its choices come from leaves out the list its field of the model gives; a multiSelect that searches keeps it."""
+    own = written.get("options") or written.get("optionsSource") or written.get("searchSource") and str(line.get("kind")).lower() != "multiselect"
+    return {k: v for k, v in line.items() if k != "optionsFrom"} if own and "optionsFrom" not in written else line
 
 
 def names_of(parameters: dict) -> dict:

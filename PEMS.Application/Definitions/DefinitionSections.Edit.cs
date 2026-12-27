@@ -148,6 +148,7 @@ public static partial class DefinitionSections
     {
         var found = new List<UnreadPlace>();
         if (!IsContainerKind(kind) || !IsSectioned(kind, payload)) return found;
+        (payload, published) = (SharedPieces.Whole(payload, []), published is null ? null : SharedPieces.Whole(published, []));
         var oldKind = DefaultOrigin[kind];
         if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
         {

@@ -52,6 +52,18 @@ public class ShortFormsTests
         Assert.False(((JsonObject)lines.FormLine(O("""{ "name": "id" }"""), null)).ContainsKey("hidden"));   // a line that says more stays as it was
     }
 
+    [Theory]
+    [InlineData("\"searchSource\": \"items\"", false)]
+    [InlineData("\"options\": [ { \"value\": \"a\" } ]", false)]
+    [InlineData("\"searchSource\": \"items\", \"kind\": \"multiSelect\"", true)]
+    [InlineData("\"required\": true", true)]
+    public void A_line_with_choices_of_its_own_leaves_out_the_list_of_its_field(string said, bool listed)
+    {
+        var lines = new ModelFieldLines(O("""{ "fields": [ { "slug": "item", "type": "lookup", "target": "shop.item" } ] }"""));
+        foreach (var name in new[] { "name", "field" })
+            Assert.Equal(listed, lines.FormLine(O($"{{ \"{name}\": \"item\", {said} }}"), null).ContainsKey("optionsFrom"));
+    }
+
     private const string Filters = """{ "id": "find", "filters": [ { "name": "state" }, { "name": "site" } ] }""";
 
     [Theory]

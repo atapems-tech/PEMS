@@ -123,11 +123,16 @@ public static partial class SharedPieces
         private JsonObject Named(JsonObject read, JsonNode? let, string at)
         {
             if (let is not JsonObject { Count: > 0 } names) return read;
-            var meant = new Dictionary<string, string>(StringComparer.Ordinal);
-            string In(string text) => LetName().Replace(text, m => meant.TryGetValue(m.Groups[1].Value, out var expression) ? "(" + expression + ")" : m.Value);
-            foreach (var (name, node) in names)
-                if (Str(node) is { } expression) meant[name] = In(expression);
-                else problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
+            foreach (var (name, _) in names.Where(n => Str(n.Value) is null)) problems.Add(Wrong($"{at}/{Let}/{name}", "let names an expression: a text."));
+            var open = new HashSet<string>(StringComparer.Ordinal);   // the names being written out: one that means itself stays as it stands
+            string In(string text) => LetName().Replace(text, Meant);
+            string Meant(Match said)
+            {
+                var name = said.Groups[1].Value;
+                if (Str(names[name]) is not { } expression || !open.Add(name)) return said.Value;
+                try { return "(" + In(expression) + ")"; }
+                finally { open.Remove(name); }
+            }
             return (JsonObject)Texts(read, In)!;
         }
     }

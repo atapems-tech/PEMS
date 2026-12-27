@@ -65,7 +65,7 @@
           { "name": "pointer", "required": true, "maxLength": 300, "placeholder": { "en": "/columns/0/header", "fa": "/columns/0/header" } },
           { "name": "back", "label": { "en": "Back to", "fa": "بازگشت به" }, "hidden": true, "maxLength": 300, "default": "/" },
           { "name": "value", "kind": "textArea", "label": { "en": "Value (JSON)", "fa": "مقدار (JSON)" }, "required": true, "maxLength": 100000, "span": 2, "readOnlyWhen": "!isEmpty(values.whole)" },
-          { "name": "whole", "hidden": true, "maxLength": 5 },
+          { "name": "whole", "label": { "en": "Whole part fixed", "fa": "کل بخش ثابت" }, "hidden": true, "maxLength": 5 },
           {
             "name": "fixed",
             "kind": "textArea",
