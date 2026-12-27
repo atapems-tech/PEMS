@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import sys
 
-import model_sections as ms
+import section_words as ms
 
 ROWS = "/d/"
 

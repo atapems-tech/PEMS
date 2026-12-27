@@ -16,8 +16,8 @@ from __future__ import annotations
 import sys
 
 import filtered_parts
-import model_sections as ms
-from model_sections import size
+import section_words as ms
+from section_words import size
 
 SHOWN = "$"   # stands for the address the part names
 KINDS = {
