@@ -264,7 +264,7 @@
             "permission": "MaterialItem.Create",
             "handler": "record.create",
             "map": { "use": "columns" },
-            "required": ["material-code", "description"]
+            "required": ["material-code"]
           }
         },
         "edit": {

@@ -118,8 +118,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "organization", "standardNumber", "title", "category", "description"],
-          "required": ["code", "organization", "standard-number", "title"]
+          "map": ["code", "organization", "standardNumber", "title", "category", "description"]
         },
         "columns": 1,
         "fields": [

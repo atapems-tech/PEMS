@@ -131,7 +131,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["code", "name", "productionProductId", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "notes"],
-          "required": ["code", "name", "base-output-quantity"],
+          "required": ["base-output-quantity"],
           "deny": [
             {
               "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",

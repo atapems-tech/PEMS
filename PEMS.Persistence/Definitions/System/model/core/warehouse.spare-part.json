@@ -154,8 +154,7 @@
             "success": { "en": "Spare part created.", "fa": "قطعه‌ی یدکی ایجاد شد." },
             "redirect": "/p/spare-parts",
             "handler": "record.create",
-            "map": { "use": "values" },
-            "required": ["part-number", "part-name"]
+            "map": { "use": "values" }
           }
         },
         "edit": {

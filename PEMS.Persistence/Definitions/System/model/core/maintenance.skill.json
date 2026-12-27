@@ -104,8 +104,7 @@
             "redirect": "/p/skills",
             "handler": "record.create",
             "gate": "create",
-            "map": ["name", "disciplineId", "description"],
-            "required": ["name"]
+            "map": ["name", "disciplineId", "description"]
           }
         },
         "edit": {
@@ -130,8 +129,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": ["name", "disciplineId", "description"],
-          "required": ["name"]
+          "map": ["name", "disciplineId", "description"]
         },
         "columns": 1,
         "fields": [

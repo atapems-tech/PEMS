@@ -405,7 +405,6 @@
             "redirect": "/p/equipments",
             "handler": "record.create",
             "map": ["tagNumber", "name", "equipmentType", "projectId", "disciplineId", "manufacturer", "model", "serialNumber", "description"],
-            "required": ["tag-number", "name", "equipment-type", "project", "discipline"],
             "defaults": { "status": "Active" }
           }
         },

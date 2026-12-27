@@ -90,8 +90,7 @@
           "redirect": "/p/production-work-centers",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "functionalLocationId", "equipmentId", "description"],
-          "required": ["code", "name", "functional-location"]
+          "map": ["code", "name", "functionalLocationId", "equipmentId", "description"]
         },
         "reads": {
           "production-functional-locations": {

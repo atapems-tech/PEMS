@@ -113,7 +113,6 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["code", "name", "nameFa", "maintenanceTypeId", "description", { "maintenanceGroupId": "group" }],
-          "required": ["group"],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

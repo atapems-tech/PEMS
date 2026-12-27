@@ -475,7 +475,6 @@
               "writes": ["description"],
               "parameters": {
                 "gate": "create",
-                "required": ["title"],
                 "map": [
                   "title",
                   "equipment",

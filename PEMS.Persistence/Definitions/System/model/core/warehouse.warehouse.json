@@ -59,8 +59,7 @@
             "redirect": "/p/warehouses",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "description"],
-            "required": ["code", "name"]
+            "map": ["code", "name", "description"]
           }
         },
         "edit": {

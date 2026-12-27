@@ -171,8 +171,7 @@
               "description",
               "equipmentId",
               { "functionalLocation": "location-text" }
-            ],
-            "required": ["equipment", "asset-number"]
+            ]
           }
         },
         "edit": {

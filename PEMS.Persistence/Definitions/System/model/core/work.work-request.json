@@ -403,7 +403,6 @@
             "reportedDowntimeHours",
             { "priority": "requested-priority" }
           ],
-          "required": ["title"],
           "defaults": {},
           "after": [
             {

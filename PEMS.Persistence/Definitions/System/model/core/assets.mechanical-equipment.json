@@ -238,8 +238,7 @@
             "success": { "en": "Mechanical equipment created.", "fa": "Mechanical Equipment ساخته شد." },
             "redirect": "/p/mechanical-equipments",
             "handler": "record.create",
-            "map": ["equipmentId", "tagNumber", "equipmentType", "manufacturer", "model", "description"],
-            "required": ["tag-number", "equipment-type"]
+            "map": ["equipmentId", "tagNumber", "equipmentType", "manufacturer", "model", "description"]
           }
         },
         "edit": {

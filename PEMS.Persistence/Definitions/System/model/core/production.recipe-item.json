@@ -119,7 +119,7 @@
             "notes",
             { "sequence": "sequence-no", "componentCode": "material-code", "componentName": "material-name", "quantityPerBaseOutput": "standard-quantity-per-base" }
           ],
-          "required": ["production-recipe", "material-code", "material-name", "standard-quantity-per-base"],
+          "required": ["standard-quantity-per-base"],
           "defaults": { "item-type": "RawMaterial" },
           "deny": [
             {

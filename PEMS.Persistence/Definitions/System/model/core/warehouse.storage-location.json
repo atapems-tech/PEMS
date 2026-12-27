@@ -77,8 +77,7 @@
             "redirect": "/p/storage-locations",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "warehouseId", "parentLocationId"],
-            "required": ["code", "name", "warehouse"]
+            "map": ["code", "name", "warehouseId", "parentLocationId"]
           }
         },
         "edit": {

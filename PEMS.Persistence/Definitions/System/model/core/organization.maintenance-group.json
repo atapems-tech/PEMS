@@ -158,7 +158,6 @@
             "handler": "record.create",
             "gate": "create",
             "map": ["code", "name", "disciplineId", "description"],
-            "required": ["code", "name", "discipline"],
             "rules": "form"
           }
         },
@@ -191,7 +190,6 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["code", "name", "disciplineId", "description"],
-          "required": ["code", "name", "discipline"],
           "rules": "mmd"
         },
         "columns": 1,
@@ -211,7 +209,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["code", "name", "disciplineId", "description", { "parentMaintenanceGroupId": "parent-group" }],
-          "required": ["discipline", "parent-group"],
+          "required": ["parent-group"],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

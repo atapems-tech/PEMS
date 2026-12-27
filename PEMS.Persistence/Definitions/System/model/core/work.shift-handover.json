@@ -150,7 +150,6 @@
               "handler": "record.create",
               "parameters": {
                 "gate": "create",
-                "required": ["outgoing-employee", "incoming-employee", "handover-date"],
                 "deny": [
                   {
                     "when": "values.outgoingEmployeeId == values.incomingEmployeeId",

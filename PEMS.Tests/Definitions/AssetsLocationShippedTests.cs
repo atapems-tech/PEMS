@@ -86,7 +86,8 @@ public sealed class AssetsLocationShippedTests
         Assert.Null(parameters["validate"]);
         Assert.Equal("assets.functional-location", parameters["recordType"]!.GetValue<string>());   // the model holds the tree, the unique active code and the active parent
         Assert.Equal("parent", parameters["map"]!["parentId"]!.GetValue<string>());
-        Assert.Equal(new[] { "code", "name" }, parameters["required"]!.AsArray().Select(r => r!.GetValue<string>()));
+        var fields = ShippedDefinitions.Payload("model", "assets.functional-location")["fields"]!.AsArray();
+        Assert.All(new[] { "code", "name" }, name => Assert.True((bool?)fields.Single(f => (string?)f!["slug"] == name)!["required"]));   // of every write
     }
 
     [Fact]

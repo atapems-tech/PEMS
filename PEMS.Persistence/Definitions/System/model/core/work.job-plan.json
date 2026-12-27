@@ -118,8 +118,7 @@
             "redirect": "/p/job-plans",
             "handler": "record.create",
             "gate": "create",
-            "map": { "use": "columns" },
-            "required": ["title"]
+            "map": { "use": "columns" }
           }
         },
         "edit": {

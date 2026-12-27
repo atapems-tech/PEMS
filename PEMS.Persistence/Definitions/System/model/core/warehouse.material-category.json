@@ -77,8 +77,7 @@
             "redirect": "/p/material-categories",
             "handler": "record.create",
             "gate": "create",
-            "map": ["code", "name", "parentCategoryId", "description"],
-            "required": ["code", "name"]
+            "map": ["code", "name", "parentCategoryId", "description"]
           }
         },
         "edit": {

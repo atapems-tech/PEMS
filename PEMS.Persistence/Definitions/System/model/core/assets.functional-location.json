@@ -105,8 +105,7 @@
             "success": { "en": "Functional location created.", "fa": "محل عملکردی ایجاد شد." },
             "redirect": "/p/functional-locations",
             "handler": "record.create",
-            "map": { "use": "columns" },
-            "required": ["code", "name"]
+            "map": { "use": "columns" }
           }
         },
         "edit": {

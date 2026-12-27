@@ -99,8 +99,7 @@
           "redirect": "/p/production-products",
           "handler": "record.create",
           "gate": "create",
-          "map": ["code", "name", "grade", "category", "defaultUnit", "notes"],
-          "required": ["code", "name"]
+          "map": ["code", "name", "grade", "category", "defaultUnit", "notes"]
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]
       }

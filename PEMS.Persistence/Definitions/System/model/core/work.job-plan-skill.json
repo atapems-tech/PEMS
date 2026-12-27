@@ -73,7 +73,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["jobPlanId", "skillId", "plannedHours", { "minimumProficiencyLevel": "minimum-level" }],
-          "required": ["job-plan", "skill"]
+          "required": ["skill"]
         },
         "columns": 1,
         "fields": [

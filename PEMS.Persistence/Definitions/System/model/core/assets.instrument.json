@@ -307,7 +307,6 @@
             "accuracy",
             "calibrationInterval"
           ],
-          "required": ["equipment", "instrument-type"],
           "defaults": { "current-status": "InService" }
         },
         "fields": [

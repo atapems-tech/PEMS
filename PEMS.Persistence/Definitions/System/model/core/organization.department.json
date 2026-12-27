@@ -122,7 +122,6 @@
             "handler": "record.create",
             "gate": "create",
             "map": ["code", "name", "description"],
-            "required": ["name"],
             "rules": "form"
           }
         },

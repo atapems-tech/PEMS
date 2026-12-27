@@ -203,8 +203,7 @@
             "redirect": "/p/vendors",
             "handler": "record.create",
             "gate": "create",
-            "map": { "use": "columns" },
-            "required": ["name"]
+            "map": { "use": "columns" }
           }
         },
         "edit": {
