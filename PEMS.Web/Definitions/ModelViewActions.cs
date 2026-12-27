@@ -105,8 +105,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
             || (mode != "lane" && (startField is null || type.Field(startField) is null || type.Field(endField!) is null))
             || (mode == "lane" && (laneField is null || type.Field(laneField) is null))) return ActionOutcome.NotSetUp;
 
-        var values = invocation.Values;
-        int id = 0;
+        var (values, id) = (invocation.Values, 0);
         Dictionary<string, object?>? row = null;
         ViewMove? moved = null;
         ActionOutcome? stopped = null;
@@ -148,14 +147,17 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         }
         if (mode == "lane" || mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
         {
-            var lane = string.IsNullOrWhiteSpace(values.GetValueOrDefault("to")) ? null
-                : RecordValues.Convert(RecordFields.Of(type, laneField!)!, values.GetValueOrDefault("to"), invocation.UserName);
-            if (lane is EntityJson.NotConvertible) return ActionOutcome.Refused("to", RefusalTexts.NotValid);
-            changes[laneField!] = lane;
+            changes[laneField!] = LaneOf(RecordFields.Of(type, laneField!)!, invocation);
+            if (changes[laneField!] is EntityJson.NotConvertible) return ActionOutcome.Refused("to", RefusalTexts.NotValid);
         }
         var version = values.GetValueOrDefault("version") is { Length: > 0 } posted ? posted : null;
         return await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }
+
+    /// <summary>The value of the lane a card is dropped on; none for the lane of the rows without one.</summary>
+    private static object? LaneOf(RecordField field, ActionInvocation invocation)
+        => string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault("to")) ? null
+            : RecordValues.Convert(field, invocation.Values.GetValueOrDefault("to"), invocation.UserName);
 }
 
 /// <summary>

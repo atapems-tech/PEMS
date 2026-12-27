@@ -81,9 +81,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
                 errors.NotExposed("/sort", $"The default sort '{s}' must be one of the fields, or lookup.field: a field of the record a lookup field of the "
                     + "grid points to.");
         RecordOrderBy.Check(parameters, errors);
-        // value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
+        // value and label name two of the fields (or a "labels" column), so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })
-            // or a "labels" column, so a choice may read "name-code"
             if (parameters?[k] is { } node && !IsField(node, orId: true) && !Named(parameters["labels"]).Contains(Str(node)))
                 errors.NotExposed("/" + k, $"{k} names one of the fields, or a labels column.");
         PhaseColumns.Validate(parameters?[PhaseColumns.Property], fields, errors);
@@ -119,15 +118,21 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
                     + "carries the same value under both.");
         }
         errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));
+        CheckTree(parameters, IsField, errors);
+    }
+
+    /// <summary><c>tree</c> reads the whole tree in order, <c>nodes</c> one level at a time: each names its parent lookup, and only one of them stands.</summary>
+    private static void CheckTree(JsonObject? parameters, Func<JsonNode?, bool, bool> isField, List<DefinitionFieldError> errors)
+    {
         if (parameters?["tree"] is { } tree)
         {
-            if (!IsField((tree as JsonObject)?["parent"])) errors.NotExposed("/tree/parent", "tree names its parent lookup (parent), one of the fields.");
-            else if (tree["label"] is { } label && !IsField(label)) errors.NotExposed("/tree/label", "The label of a tree is one of the fields.");
+            if (!isField((tree as JsonObject)?["parent"], false)) errors.NotExposed("/tree/parent", "tree names its parent lookup (parent), one of the fields.");
+            else if (tree["label"] is { } label && !isField(label, false)) errors.NotExposed("/tree/label", "The label of a tree is one of the fields.");
         }
         if (parameters?["nodes"] is { } nodes)
         {
-            if (!IsField((nodes as JsonObject)?["parent"])) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
-            else if (nodes["label"] is { } label && !IsField(label, orId: true))
+            if (!isField((nodes as JsonObject)?["parent"], false)) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
+            else if (nodes["label"] is { } label && !isField(label, true))
                 errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
             if (parameters["tree"] is not null)
                 errors.Overlap("/nodes", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both.");

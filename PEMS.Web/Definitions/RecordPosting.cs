@@ -102,14 +102,17 @@ public static partial class RecordPosting
                 errors.InvalidName(l + "/stamp", "stamp is a date field of the balance model.");
             if (leg["refuse"] is { } legRefuse) Refusals(legRefuse, l + "/refuse", legRoots, errors);
             if (leg["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, l + "/missing", errors);
-            if (leg["ledger"] is { } ledgerNode)
-            {
-                if (ledgerNode is not JsonObject ledger || !RecordSql.IsTypeKey(Str(ledger["model"]))
-                    || ledger["values"] is not JsonObject { Count: > 0 } values || CatalogInputs.Of("posting.ledger").Unknown(ledger).Any())
-                    errors.WrongType(l + "/ledger", "ledger is { model, values }: the row written for the change, a field of that model to an expression.");
-                else Expressions(values, l + "/ledger/values", legRoots, errors);
-            }
+            if (leg["ledger"] is { } ledger) CheckLedger(ledger, l + "/ledger", legRoots, errors);
         }
+    }
+
+    /// <summary>The row a leg writes for its change: a field of the ledger model to an expression.</summary>
+    private static void CheckLedger(JsonNode node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
+    {
+        if (node is not JsonObject ledger || !RecordSql.IsTypeKey(Str(ledger["model"]))
+            || ledger["values"] is not JsonObject { Count: > 0 } values || CatalogInputs.Of("posting.ledger").Unknown(ledger).Any())
+            errors.WrongType(at, "ledger is { model, values }: the row written for the change, a field of that model to an expression.");
+        else Expressions(values, at + "/values", roots, errors);
     }
 
     private static void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)

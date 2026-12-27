@@ -219,13 +219,7 @@ public static partial class DefinitionSections
             if (rows is null) value = HeadOwn.Contains(prop) ? null : head[prop];
             else if (!rows.TryGetValue(prop, out var row)) return false;
             else if (!used.Add(row)) return true;
-            // read as nothing, its content would be lost without a word
-            else if (row.Property is not null && payload[row.Section] is not (null or JsonObject))
-            {
-                if (problems.All(p => p.Pointer != "/" + row.Section))
-                    problems.Add(new("/" + row.Section, "wrong-type", "Def_Err_Type", $"{row.Section} is an object: {prop} is its property {row.Property}."));
-                return true;
-            }
+            else if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) return NoObject(problems, row, prop);
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
             if (value is not null) flat[prop] = value.DeepClone();
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
@@ -247,6 +241,14 @@ public static partial class DefinitionSections
                     Take(prop);
         if (props is null && flat.Count == 0) return null;   // nothing in the sections (the module core: { slug } alone)
         return new(oldKind, oldKey, flat.ToJsonString(), null, null, null, "");
+    }
+
+    /// <summary>A section that has to be an object and is not: told once, else its content would be lost without a word.</summary>
+    private static bool NoObject(ICollection<DefinitionFieldError> problems, (string Section, string? Property) row, string prop)
+    {
+        if (problems.All(p => p.Pointer != "/" + row.Section))
+            problems.Add(new("/" + row.Section, "wrong-type", "Def_Err_Type", $"{row.Section} is an object: {prop} is its property {row.Property}."));
+        return true;
     }
 
     /// <summary>

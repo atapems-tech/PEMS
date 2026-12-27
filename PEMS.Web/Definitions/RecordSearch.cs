@@ -113,17 +113,7 @@ public static class RecordSearch
             { errors.WrongType("/search", "search is an object { fields, label, subLabel, where, url, title, project, weights }."); return; }
         errors.ExpectOnly(o, CatalogInputs.Of("search"), "/search", "a property of search");
         RecordSearchTyped.Validate(o, type, errors);
-        // subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
-        if (o["subLabel"] is JsonArray subLabels)
-        {
-            if (subLabels.Count is 0 or > MaxSubLabels)
-                errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
-            for (var i = 0; i < subLabels.Count; i++)
-                if (Str(subLabels[i]) is not { } subName
-                    || !(RecordFields.Of(type, subName) is not null
-                    || (RecordGridProvider.LabelSort(subName) is { } subVia && RecordFields.Of(type, subVia.Lookup) is { Type: "lookup" })))
-                    errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the record type, or lookup.property.");
-        }
+        if (o["subLabel"] is JsonArray subLabels) CheckSubLabels(subLabels, type, errors);
         if (o["project"] is { } projectNode
             && (Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
             errors.UnknownField("/search/project", "search.project is a lookup or number field of the record type: the project a search is narrowed by.");
@@ -168,6 +158,24 @@ public static class RecordSearch
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
         if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source
+        CheckWhere(where, type, errors);
+    }
+
+    /// <summary>The second line of a hit may list several fields.</summary>
+    private static void CheckSubLabels(JsonArray subLabels, RecordType type, List<DefinitionFieldError> errors)
+    {
+        if (subLabels.Count is 0 or > MaxSubLabels)
+            errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
+        for (var i = 0; i < subLabels.Count; i++)
+            if (Str(subLabels[i]) is not { } name
+                || !(RecordFields.Of(type, name) is not null
+                || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
+                errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the record type, or lookup.property.");
+    }
+
+    /// <summary>The conditions of a plain search: a field of the record type to a value of it.</summary>
+    private static void CheckWhere(JsonObject where, RecordType type, List<DefinitionFieldError> errors)
+    {
         foreach (var (name, value) in where)
         {
             if (RecordFields.Of(type, name) is not { } field)

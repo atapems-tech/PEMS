@@ -159,8 +159,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
-        string? Filter(string name) => request.Grid.Filters.FirstOrDefault(f => string.Equals(f.Field, name,
-            StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
+        string? Filter(string name) => request.Grid.Filters.FirstOrDefault(f => name.Equals(f.Field, StringComparison.OrdinalIgnoreCase))?.Value?.Trim();
         if (!int.TryParse(Filter("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id <= 0) return ([], 0);
         var part = Filter("part") is { Length: > 0 } p ? p : null;
         if (part is not null && part != "votes" && !Parts.Contains(part)) throw new GridQueryException("part is instance, stages, actions, history or votes.");
@@ -175,7 +174,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         if (flow is null || field is null) return ([], 0);
         var db = services.GetRequiredService<PEMSDbContext>();
         if (await FlowPlace.RowAsync(db, type, id, ct) is not { } row
-            // ruling 3
             || (!await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct)
                 && !await ModelFlowActors.IsSelectedCandidateAsync(db, type, id, request.UserName, ct)))
             return ([], 0);
@@ -196,7 +194,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         if (part is null or "actions")
         {
             var leaving = flow.Leaving(flow.Current(storedStatus));
-            // the actor's and the initiator's employees, read once for all the steps (and only when one has separation of duties)
+            // the employees of the actor and the initiator, read once (and only when a step has separation of duties)
             var parties = leaving.Any(ModelFlowActors.Needs)
                 ? await ModelFlowActors.PartiesAsync(db, flow, type, id, request.UserName, ct, leaving.Any(t => t.FromResponsible))
                 : new FlowParties(null, null);
@@ -204,29 +202,31 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
                 checks.Add((t, flow.Resolved ? gateOpen ? FlowCheck.Yes : new FlowCheck(false, false, null)
                     : await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct, parties)));
         }
-        var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        if (part is null or "history")
-        {
-            var names = history.Select(h => h.GetValueOrDefault("created-by") as string).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            var users = names.Count == 0 ? []
-                : await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct);
-            foreach (var u in users)
-                if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
-        }
+        var actors = part is null or "history" ? await NamesOfAsync(db, history, ct) : new(StringComparer.OrdinalIgnoreCase);
         // the entries of the open tasks of the current status, for its SLA
         var current = flow.Status(flow.Current(storedStatus));
         var entries = part is null or "stages" or "instance" && current?.SlaHours is not null
             ? await ModelFlowActors.OpenEntriesAsync(db, type, id, current.Slug, ct) : [];
-        // a flow with two lifecycles shows the statuses of the record's own; the current stage names the permissions its forward steps wait for, the instance
-        // the name and version of the flow
+        // two lifecycles: the statuses of the record's own; the current stage names the permissions its steps wait for, the instance the version of the flow
         var started = !flow.Transitions.Any(t => t.Lifecycle is not null) || await ModelFlowActors.StartedAsync(db, flow, type, id, ct);
         var shown = flow.Transitions.Any(t => t.Lifecycle is not null) && part is null or "stages" ? flow.StatusesOf(started) : null;
         var published = part is null or "instance"
             ? await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct) : null;
-        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, current is null ? []
-            : WaitingFor(type, flow, current.Slug), shown) { Started = started };
+        var waiting = current is null ? [] : WaitingFor(type, flow, current.Slug);
+        var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, waiting, shown) { Started = started };
         var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
         return (rows, rows.Count);
+    }
+
+    /// <summary>The full names of the users who wrote the lines of a history.</summary>
+    private static async Task<Dictionary<string, string>> NamesOfAsync(PEMSDbContext db, List<Dictionary<string, object?>> history, CancellationToken ct)
+    {
+        var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var names = history.Select(h => h.GetValueOrDefault("created-by") as string).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (names.Count == 0) return actors;
+        foreach (var u in await db.Users.AsNoTracking().Where(u => names.Contains(u.UserName!)).Select(u => new { u.UserName, u.FullName }).ToListAsync(ct))
+            if (u.UserName is not null && !string.IsNullOrWhiteSpace(u.FullName)) actors[u.UserName] = u.FullName.Trim();
+        return actors;
     }
 
     /// <summary>What the rows say beside the flow's own parts: its published name and version, whom the current stage waits for, and the statuses shown (null:

@@ -156,11 +156,9 @@ public static partial class DefinitionSections
             oldKind = k;
         }
         var rows = oldKind == "page" ? null : Heads[oldKind];
-        var whole = rows?.Values.Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal)
-            ?? new HashSet<string>(StringComparer.Ordinal);
-        var parts = rows is null ? new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
-            : rows.Values.Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
-                .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        var whole = (rows?.Values ?? []).Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal);
+        var parts = (rows?.Values ?? []).Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
         void Unknown(JsonNode? node, string section, IEnumerable<string> path, IReadOnlySet<string> allowed, string place)
         {
             if (node is not JsonObject o) return;

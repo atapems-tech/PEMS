@@ -51,11 +51,6 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         void Known(JsonObject node, CatalogInputs inputs, string at) => errors.ExpectOnly(node, inputs, at, "an input here");
         void Expression(JsonNode? node, string at, IReadOnlyCollection<string> roots)
             => errors.ExpectExpression(node, roots, at, "An expression is expected.", int.MaxValue);
-        void Source(JsonNode? key, JsonNode? args, string at, string input)
-        {
-            if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
-            errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
-        }
         void Object(JsonNode? node, string at, int depth)
         {
             if (node is not JsonObject { Count: > 0 and <= MaxParts } parts || depth > MaxDepth)
@@ -73,16 +68,7 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
             if (part["name"] is { } called && Str(called) is not { Length: > 0 and <= 60 }) errors.WrongType(at + "/name", "name is a short text.");
             if (part["permission"] is { } asked && (Permissions(asked) is not { Count: > 0 and <= 5 } several || several.Any(p => !Permission.IsMatch(p))))
                 errors.InvalidName(at + "/permission", "permission is Module.Action, or a list of up to five.");
-            if (part["from"] is { } from)
-            {
-                if (part["object"] is null || from is not JsonArray { Count: > 0 and <= 10 } sources)
-                    errors.WrongType(at + "/from", "from lists the sources an object starts with, 1 to 10.");
-                else
-                    for (var i = 0; i < sources.Count; i++)
-                        if (sources[i] is JsonObject one)
-                            { Known(one, FromInputs, $"{at}/from/{i}"); Source(one["source"], one["args"], $"{at}/from/{i}", "source"); }
-                        else errors.WrongType($"{at}/from/{i}", "An entry of from is { source, args }.");
-            }
+            if (part["from"] is { } from) CheckFrom(from, part["object"] is not null, at, errors);
             if (part["object"] is { } inner) Object(inner, at + "/object", depth + 1);
             if (part["list"] is { } list)
             {
@@ -98,7 +84,7 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
                     errors.WrongType($"{at}/{extra}", $"{extra} belongs to rows.");
                 return;
             }
-            Source(key, part["args"], at, "rows");
+            CheckSource(key, part["args"], at, "rows", errors);
             if (part["maxRows"] is { } max && WholeNumber(max) is not (>= 1 and <= MaxRows))
                 errors.WrongType(at + "/maxRows", $"maxRows is a whole number from 1 to {MaxRows}.");
             if (part["columns"] is not { } columns) return;
@@ -112,6 +98,26 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         if (p["failed"] is { } failed && (Str(failed) is not { } property || !Name.IsMatch(property)))
             errors.WrongType("/failed", "failed is the name of a property.");
         Object(p["object"], "/object", 1);
+    }
+
+    /// <summary>The sources an object starts with.</summary>
+    private static void CheckFrom(JsonNode from, bool isObject, string at, List<DefinitionFieldError> errors)
+    {
+        if (!isObject || from is not JsonArray { Count: > 0 and <= 10 } sources)
+            { errors.WrongType(at + "/from", "from lists the sources an object starts with, 1 to 10."); return; }
+        for (var i = 0; i < sources.Count; i++)
+        {
+            var place = $"{at}/from/{i}";
+            if (sources[i] is not JsonObject one) { errors.WrongType(place, "An entry of from is { source, args }."); continue; }
+            errors.ExpectOnly(one, FromInputs, place, "an input here");
+            CheckSource(one["source"], one["args"], place, "source", errors);
+        }
+    }
+
+    private static void CheckSource(JsonNode? key, JsonNode? args, string at, string input, List<DefinitionFieldError> errors)
+    {
+        if (!IsSlug(key)) errors.Required($"{at}/{input}", $"{input} is the key of a grid data source.");
+        errors.Expect(args, IsSourceArgs, at + "/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
     }
 
     private static List<string>? Permissions(JsonNode? node) => node switch

@@ -207,18 +207,23 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         foreach (var (name, node) in p["flags"] as JsonObject ?? [])
         {
             var flag = (JsonObject)node!;
-            var has = false;
-            if (await registry.GetAsync(Str(flag["recordType"]), ct) is { } child && child.Field(Str(flag["parent"])) is { Type: "lookup" } parent
-                && parent.Target == type.Key
-                && await RecordAccess.CanReadAsync(services, child, request.Roles, ct))
-            {
-                child = await RecordRowAccess.BindAsync(services, child, request.Roles, ct);
-                var where = new JsonObject(((flag["where"] as JsonObject)?.Select(w => KeyValuePair.Create(w.Key, w.Value?.DeepClone())) ?? [])
-                    .Where(w => w.Key != parent.Name)) { [parent.Name] = id };
-                has = (await RowsAsync(services, db, child, where, Query, _ => RecordSql.Sys(child, "id") + " ASC", 1, [], request, ct)).Count > 0;
-            }
-            result[name] = has;
+            result[name] = await registry.GetAsync(Str(flag["recordType"]), ct) is { } child
+                && child.Field(Str(flag["parent"])) is { Type: "lookup" } parent && parent.Target == type.Key
+                && await RecordAccess.CanReadAsync(services, child, request.Roles, ct)
+                && await HasAsync(services, db, child, parent.Name, id, flag["where"] as JsonObject, Query, request, ct);
         }
         return result;
+    }
+
+    /// <summary>Whether the reader sees a row of <paramref name="child"/> under the record that also holds the where of the flag.</summary>
+    private static async Task<bool> HasAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string parent, int id, JsonObject? asked,
+        Func<string, string?> query, DataSourceRequest request, CancellationToken ct)
+    {
+        child = await RecordRowAccess.BindAsync(services, child, request.Roles, ct);
+        var where = new JsonObject((asked?.Select(w => KeyValuePair.Create(w.Key, w.Value?.DeepClone())) ?? []).Where(w => w.Key != parent))
+        {
+            [parent] = id,
+        };
+        return (await RowsAsync(services, db, child, where, query, _ => RecordSql.Sys(child, "id") + " ASC", 1, [], request, ct)).Count > 0;
     }
 }

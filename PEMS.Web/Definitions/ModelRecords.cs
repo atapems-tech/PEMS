@@ -76,13 +76,7 @@ public static class ModelRecords
                 || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;
             if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
         }
-        // a filter names own fields only (a draft that does not validate is never read), and an empty one is no filter
-        for (var i = 0; i < fields.Count; i++)
-            if (fields[i].Filter is { } own)
-            {
-                var kept = own.Where(e => titles.ContainsKey(e.Value)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
-                fields[i] = fields[i] with { Filter = kept.Count == 0 ? null : kept };
-            }
+        KeepOwnFilters(fields, titles.Keys);
         var titleField = Str(root["titleField"]);
         if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal))
             titleField = null;
@@ -128,6 +122,17 @@ public static class ModelRecords
             // the model's unique rules over several fields, read by the engine's unique check as a record type's
             UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),
         }, root);   // the roles of a fixed access
+    }
+
+    /// <summary>A filter names own fields only (a draft that does not validate is never read), and an empty one is no filter.</summary>
+    private static void KeepOwnFilters(List<RecordField> fields, ICollection<string> own)
+    {
+        for (var i = 0; i < fields.Count; i++)
+            if (fields[i].Filter is { } filter)
+            {
+                var kept = filter.Where(e => own.Contains(e.Value)).ToDictionary(e => e.Key, e => e.Value, StringComparer.Ordinal);
+                fields[i] = fields[i] with { Filter = kept.Count == 0 ? null : kept };
+            }
     }
 
     /// <summary>One field of a model; a property that is not for its type is left out.</summary>

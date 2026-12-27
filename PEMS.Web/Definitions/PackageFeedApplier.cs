@@ -131,14 +131,6 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             return null;
         }
 
-        void Fill(T target, IReadOnlyDictionary<string, string?> row)
-        {
-            foreach (var (name, value) in row)
-                if (props.TryGetValue(name, out var pi) && EntityJson.Convert(pi.PropertyType, value) is { } converted
-                    && converted is not EntityJson.NotConvertible) EntityJson.SetValue(pi, target!, converted);
-                else if (props.TryGetValue(name, out var pn) && string.IsNullOrWhiteSpace(value)) EntityJson.SetValue(pn, target!, null);
-        }
-
         var plan = FeedPlanner.Plan(entity.Name, mode, rows, keyFields, existing, Validate);
         Task Write()
         {
@@ -148,15 +140,27 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
                 if (rp.Action == FeedRowAction.Add)
                 {
                     var created = Activator.CreateInstance<T>();
-                    Fill(created, row);
+                    Fill(created, row, props);
                     entity.BeforeCreate?.Invoke(created);
                     db.Add(created);
                 }
                 else if (rp.Action == FeedRowAction.Change && byKey.TryGetValue(rp.Key, out var current))
-                    Fill(current, row.Where(f => rp.ChangedFields.Contains(f.Key)).ToDictionary(f => f.Key, f => f.Value));
+                    Fill(current, row.Where(f => rp.ChangedFields.Contains(f.Key)).ToDictionary(f => f.Key, f => f.Value), props);
             }
             return Task.CompletedTask;
         }
         return (plan, Write);
+    }
+
+    /// <summary>Writes the values of a row of the feed into an object; an empty one clears its property.</summary>
+    private static void Fill(object target, IReadOnlyDictionary<string, string?> row, IReadOnlyDictionary<string, PropertyInfo> props)
+    {
+        foreach (var (name, value) in row)
+        {
+            if (!props.TryGetValue(name, out var property)) continue;
+            if (EntityJson.Convert(property.PropertyType, value) is { } converted && converted is not EntityJson.NotConvertible)
+                EntityJson.SetValue(property, target, converted);
+            else if (string.IsNullOrWhiteSpace(value)) EntityJson.SetValue(property, target, null);
+        }
     }
 }

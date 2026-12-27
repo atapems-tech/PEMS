@@ -320,13 +320,13 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             (shape["cases"] as JsonArray ?? []).OfType<JsonObject>().ToList());
         var needed = Needed(facts, checks, named is null ? shape["when"] : null, named is null ? shape["cases"] : null);
         facts.RemoveAll(f => !needed.Contains(Str(f["as"])!));
-        var ofCase = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var fact in facts)
-            if (fact.ToJsonString() is var text
-                && (text.Contains("param:case.", StringComparison.Ordinal)
-                || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(Str(fact["as"])!);
-        async Task ReadAsync(bool perCase) { foreach (var fact in facts) if (Str(fact["as"]) is { } name
-            && ofCase.Contains(name) == perCase) ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct); }
+        var ofCase = OfCase(facts);
+        async Task ReadAsync(bool perCase)
+        {
+            foreach (var fact in facts)
+                if (Str(fact["as"]) is { } name && ofCase.Contains(name) == perCase)
+                    ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct);
+        }
 
         var now = Clock.Now;
         ExpressionContext Context() => new(Seen(), now);
@@ -350,11 +350,22 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             answers.AddRange(Ask(checks, one, Seen(), culture, now));
         }
         if (shape["summary"] is JsonObject summary) return ([Summary(id, answers, summary)], 1);
-        var rows = answers.Select((a, i) => (IDictionary<string, object?>)new Dictionary<string, object?>(StringComparer.Ordinal)
-        {
-            ["id"] = i + 1, ["case"] = a.Case, ["caseTitle"] = a.CaseTitle, ["category"] = a.Category, ["name"] = a.Name, ["passed"] = a.Passed,
-                ["detail"] = a.Detail, ["advisory"] = a.Advisory,
-        });
-        return GridRows.Page(rows, request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "id", "case" });
+        return GridRows.Page(answers.Select(Row), request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "id", "case" });
+    }
+
+    private static IDictionary<string, object?> Row(Answer a, int index) => new Dictionary<string, object?>(StringComparer.Ordinal)
+    {
+        ["id"] = index + 1, ["case"] = a.Case, ["caseTitle"] = a.CaseTitle, ["category"] = a.Category, ["name"] = a.Name, ["passed"] = a.Passed,
+        ["detail"] = a.Detail, ["advisory"] = a.Advisory,
+    };
+
+    /// <summary>The names of the facts that read the case, themselves or through a fact before them.</summary>
+    private static HashSet<string> OfCase(IEnumerable<JsonObject> facts)
+    {
+        var ofCase = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var fact in facts)
+            if (fact.ToJsonString() is var text && (text.Contains("param:case.", StringComparison.Ordinal)
+                || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(Str(fact["as"])!);
+        return ofCase;
     }
 }

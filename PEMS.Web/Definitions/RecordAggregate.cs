@@ -202,18 +202,7 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         OpenCounts.Check(parameters, errors);
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
         var groups = GroupNames(parameters?["groupBy"]);
-        var groupNode = parameters?["groupBy"];
-        var namesGroups = groups.Count <= 2 && groups.All(g => RecordSql.IsName(g)) && groups.Distinct(StringComparer.Ordinal).Count() == groups.Count;
-        if (groupNode is not null && groups.Count == 0 || !namesGroups)
-            errors.InvalidName("/groupBy", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals.");
-        if (parameters?["bucket"] is { } bucketNode && (Str(bucketNode) != "month" || groups.Count != 1))
-            errors.WrongType("/bucket", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM).");
-        if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !IsYesNo(emptyNode)))
-            errors.WrongType("/emptyMonths",
-                "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0.");
-        if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || WholeNumber(monthsNode) is not (>= 1 and <= AggregateGroups.MaxMonths)))
-            errors.OutOfRange("/months", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the "
-                + "current one, a month without rows counting 0.");
+        CheckGroups(parameters, groups, errors);
         errors.ExpectRange(parameters?["maxRows"], 1, AggregateGroups.AbsoluteMost, "/maxRows",
             $"maxRows is a whole number from 1 to {AggregateGroups.AbsoluteMost}.");
         if (parameters?["measures"] is not JsonArray measures || measures.Count is 0 or > MaxMeasures)
@@ -261,6 +250,23 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         errors.Expect(parameters["as"], n => n is JsonObject second
             && second.All(IsSecondName), "/as", "as maps a second column name (letters and digits) to a field of groupBy.");
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // the label of a lookup group
+    }
+
+    /// <summary>What the rows are grouped by: one or two fields, or the months of a date field.</summary>
+    private static void CheckGroups(JsonObject? parameters, List<string> groups, List<DefinitionFieldError> errors)
+    {
+        var groupNode = parameters?["groupBy"];
+        var namesGroups = groups.Count <= 2 && groups.All(g => RecordSql.IsName(g)) && groups.Distinct(StringComparer.Ordinal).Count() == groups.Count;
+        if (groupNode is not null && groups.Count == 0 || !namesGroups)
+            errors.InvalidName("/groupBy", "groupBy is a field name or a list of two different field names; left out, the result is one row of totals.");
+        if (parameters?["bucket"] is { } bucketNode && (Str(bucketNode) != "month" || groups.Count != 1))
+            errors.WrongType("/bucket", "bucket is \"month\" and groups the one date field of groupBy by month (yyyy-MM).");
+        if (parameters?["emptyMonths"] is { } emptyNode && (parameters["bucket"] is null || parameters["months"] is not null || !IsYesNo(emptyNode)))
+            errors.WrongType("/emptyMonths",
+                "emptyMonths is true or false, with bucket \"month\" and without months: a month without rows between the first and the last one counts 0.");
+        if (parameters?["months"] is { } monthsNode && (parameters["bucket"] is null || WholeNumber(monthsNode) is not (>= 1 and <= AggregateGroups.MaxMonths)))
+            errors.OutOfRange("/months", $"months is a whole number from 1 to {AggregateGroups.MaxMonths}, with bucket \"month\": the last months up to the "
+                + "current one, a month without rows counting 0.");
     }
 
     private static int MostGroups(IReadOnlyDictionary<string, string?> parameters)

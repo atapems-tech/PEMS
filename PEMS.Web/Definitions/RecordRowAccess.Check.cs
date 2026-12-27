@@ -31,21 +31,7 @@ public static partial class RecordRowAccess
             if (rule["from"] is { } fromNode && (ModelOf(type, Str(fromNode)) is not { } fromModel || fromModel == type.Key))
                 errors.WrongType($"{at}/from", "from names a lookup field of this record to another model: the rows whose lookup points to a row the user may "
                     + "see there.");
-            // a rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three
-            var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);
-            if (forWhom > 1) errors.WrongType(at, "A rule names one of roles, permission or everyone.");
-            if (rule["permission"] is { } permissionNode)
-            {
-                if (Str(permissionNode) is not { } permission || !RecordSql.Permission.IsMatch(permission))
-                    errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
-            }
-            else if (rule["everyone"] is { } everyoneNode)
-            {
-                if (everyoneNode is not JsonValue ev || !ev.TryGetValue<bool>(out var every) || !every)
-                    errors.WrongType($"{at}/everyone", "everyone is true: the rule is for every signed-in user.");
-            }
-            else if (rule["roles"] is not JsonArray roles || roles.Count == 0 || roles.Any(r => string.IsNullOrWhiteSpace(Str(r))))
-                errors.Required($"{at}/roles", "roles is a list of role names.");
+            CheckForWhom(rule, at, errors);
             if (rule["where"] is null) continue;
             if (rule["where"] is not JsonObject where) { errors.WrongType($"{at}/where", "where is an object: field to value."); continue; }
             foreach (var (name, value) in where)
@@ -75,6 +61,25 @@ public static partial class RecordRowAccess
                         + $"\"null\": true | false }}.");
             }
         }
+    }
+
+    /// <summary>A rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three.</summary>
+    private static void CheckForWhom(JsonObject rule, string at, List<DefinitionFieldError> errors)
+    {
+        var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);
+        if (forWhom > 1) errors.WrongType(at, "A rule names one of roles, permission or everyone.");
+        if (rule["permission"] is { } permissionNode)
+        {
+            if (Str(permissionNode) is not { } permission || !RecordSql.Permission.IsMatch(permission))
+                errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
+        }
+        else if (rule["everyone"] is { } everyoneNode)
+        {
+            if (everyoneNode is not JsonValue ev || !ev.TryGetValue<bool>(out var every) || !every)
+                errors.WrongType($"{at}/everyone", "everyone is true: the rule is for every signed-in user.");
+        }
+        else if (rule["roles"] is not JsonArray roles || roles.Count == 0 || roles.Any(r => string.IsNullOrWhiteSpace(Str(r))))
+            errors.Required($"{at}/roles", "roles is a list of role names.");
     }
 
     /// <summary>

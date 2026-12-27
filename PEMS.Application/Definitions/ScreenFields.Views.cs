@@ -82,19 +82,7 @@ public static partial class ScreenFields
         foreach (var name in new[] { "height", "pageSize" })
             if (v[name] is { } n && kind.Allowed.Contains(name) && !(n is JsonValue nv && nv.TryGetValue<int>(out var number) && number is >= 1 and <= 2000))
                 errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a whole number from 1 to 2000."));
-        if (v["move"] is { } move && kind.Allowed.Contains("move"))
-        {
-            if (move is JsonValue mv && mv.TryGetValue<bool>(out var on) && !on) { }   // read only
-            else if (move is not JsonObject mo)
-                errors.Add(new("/view/move", "wrong-type", "Def_Err_Type", "move is false (read only) or { \"action\": \"<the key of an action>\" }."));
-            else
-            {
-                if (Str(mo["action"]) is not { Length: > 0 })
-                    errors.Add(new("/view/move/action", "required", "Def_Err_Required", "action is the key of the action a move posts to."));
-                foreach (var (name, _) in mo)
-                    if (name != "action") errors.Add(DefinitionFieldError.Unknown("/view/move/" + name, "move has action only."));
-            }
-        }
+        if (v["move"] is { } move && kind.Allowed.Contains("move")) MoveShape(move, errors);
         if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)
             errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
         if (v["summary"] is { } summary && kind.Allowed.Contains("summary")) SummaryShape(summary, errors);
@@ -110,6 +98,21 @@ public static partial class ScreenFields
                     errors.Add(new("/view/" + name, "wrong-type", "Def_Err_Type", name + " is a field slug of the file model."));
         }
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags")) FlagsShape(flags, errors);
+    }
+
+    /// <summary>What a drag in a view does: nothing, or the action a move posts to.</summary>
+    private static void MoveShape(JsonNode move, List<DefinitionFieldError> errors)
+    {
+        if (move is JsonValue mv && mv.TryGetValue<bool>(out var on) && !on) return;   // read only
+        if (move is not JsonObject mo)
+        {
+            errors.Add(new("/view/move", "wrong-type", "Def_Err_Type", "move is false (read only) or { \"action\": \"<the key of an action>\" }."));
+            return;
+        }
+        if (Str(mo["action"]) is not { Length: > 0 })
+            errors.Add(new("/view/move/action", "required", "Def_Err_Required", "action is the key of the action a move posts to."));
+        foreach (var (name, _) in mo)
+            if (name != "action") errors.Add(DefinitionFieldError.Unknown("/view/move/" + name, "move has action only."));
     }
 
     private static void SummaryShape(JsonNode summary, List<DefinitionFieldError> errors)
