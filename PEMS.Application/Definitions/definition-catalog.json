@@ -1351,6 +1351,7 @@
       "measures": { "description": { "en": "The totals of a group: name to function, column and condition.", "fa": "جمع‌بندی‌های هر گروه: نام به تابع، ستون و شرط." } }
     } },
     "pipeline.join": { "type": "object", "description": { "en": "The inputs of pipeline.join.", "fa": "ورودی‌های pipeline.join." }, "properties": {
+      "when": { "type": "string", "description": { "en": "A condition over param; when it does not hold the source is not read, as if it had no row.", "fa": "شرطی روی param؛ اگر برقرار نباشد منبع خوانده نمی‌شود، گویی ردیفی ندارد." } },
       "many": {
         "description": {
           "en": "true gives one row per matching row of the other source; a row without a match is left out.",
@@ -2568,6 +2569,7 @@
       "askWhenRun": { "type": "boolean", "description": { "en": "The right to the action is asked when the step runs, not before the whole action.", "fa": "مجوز کنش هنگام اجرای گام پرسیده می‌شود، نه پیش از کل کنش." } }
     } },
     "pipeline.union": { "type": "object", "description": { "en": "The inputs of pipeline.union.", "fa": "ورودی‌های pipeline.union." }, "properties": {
+      "when": { "type": "string", "description": { "en": "A condition over param; when it does not hold the source is not read, as if it had no row.", "fa": "شرطی روی param؛ اگر برقرار نباشد منبع خوانده نمی‌شود، گویی ردیفی ندارد." } },
       "source": { "type": "string", "description": { "en": "The key of a grid data source.", "fa": "کلید یک منبع داده‌ی جدولی." } },
       "args": { "type": "object", "description": { "en": "Filters handed to the source: its name to param:name, param:name? or literal:text.", "fa": "فیلترهایی که به منبع داده می‌شود: نام آن به param:name، param:name? یا literal:text." } },
       "columns": { "type": "object", "description": { "en": "The columns of the added rows: new name to the column of the source.", "fa": "ستون‌های ردیف‌های افزوده: نام تازه به ستون منبع." } }

@@ -25,7 +25,7 @@ public static class RowsPipelineStages
     public static readonly IReadOnlySet<string> ComputeFunctions = new HashSet<string>(StringComparer.Ordinal) { "days", "hours", "ln", "exp", "pow" };
     public static readonly IReadOnlySet<string> MeasureFunctions = new HashSet<string>(StringComparer.Ordinal) { "count", "countDistinct", "sum", "avg", "min", "max", "median", "first", "last", "slope", "intercept", "join" };
     public static readonly IReadOnlySet<string> WindowFunctions = new HashSet<string>(StringComparer.Ordinal) { "rank", "previous", "next", "runningSum", "sum", "min", "max", "count" };
-    public static readonly string[] Roots = ["row", "param"];
+    public static readonly string[] Roots = ["row", "param"], Request = ["param"];
 
     /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join or union stage names, read before (by the place of the stage).</summary>
     public static List<Dictionary<string, object?>> Run(JsonArray stages, List<Dictionary<string, object?>> rows, IReadOnlyDictionary<int, List<Dictionary<string, object?>>> joined,
@@ -271,6 +271,9 @@ public static class RowsPipelineStages
         : a is DateTime da && b is DateTime db ? da.CompareTo(db)
         : a is not string && b is not string && Number(a) is { } na && Number(b) is { } nb ? na.CompareTo(nb)
         : string.Compare(Text(a), Text(b), StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Whether the request needs the source of a stage: its <c>when</c> over <c>param</c>.</summary>
+    internal static bool Needed(string when, IReadOnlyDictionary<string, object?> param, DateTime now) => Holds(ExpressionCompiler.Compile(when, Request), [], param, now);
 
     private static bool Holds(CompiledExpression compiled, Dictionary<string, object?> row, IReadOnlyDictionary<string, object?> param, DateTime now)
     {

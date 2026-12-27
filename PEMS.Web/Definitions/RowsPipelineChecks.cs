@@ -150,6 +150,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
                 || ofAllRows && RowsPipelineEach.AllOf(text) is { } all && Column.IsMatch(all));
         errors.Expect(node["args"], args => args is JsonObject map && map.All(a => Handed(a.Value)), at + "/args",
             "args maps a filter of the source to param:name, param:name? or literal:text" + (stage ? ", or row:column of the rows at this stage (rows:column of a join with a match)." : "."));
+        if (stage && node[RowsPipelineEach.When] is { } when) errors.CheckExpression(Str(when) ?? "", RowsPipelineStages.Request, $"{at}/{RowsPipelineEach.When}");
     }
 
     private void Known(JsonObject node, CatalogInputs inputs, string at)
