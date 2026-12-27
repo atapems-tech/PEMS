@@ -365,7 +365,12 @@
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
-          { "name": "message", "expression": "'Active assignment of ' + row.holder + ' ended on ' + left(text(row['end-date']), 10) + '.'" }
+          { "name": "day", "expression": "left(text(row['end-date']), 10)" },
+          {
+            "name": "message",
+            "expression": "'ASSIGNMENT_EXPIRED'",
+            "texts": { "ASSIGNMENT_EXPIRED": { "en": "Active assignment of {holder} ended on {day}.", "fa": "انتصاب فعال {holder} در {day} پایان یافته است." } }
+          }
         ]
       },
       "organization-issue-assignment-early": {
@@ -379,7 +384,12 @@
         "computed": [
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'" },
-          { "name": "message", "expression": "'Assignment of ' + row.holder + ' starts on ' + left(text(row['start-date']), 10) + '.'" }
+          { "name": "day", "expression": "left(text(row['start-date']), 10)" },
+          {
+            "name": "message",
+            "expression": "'ASSIGNMENT_NOT_YET_EFFECTIVE'",
+            "texts": { "ASSIGNMENT_NOT_YET_EFFECTIVE": { "en": "Assignment of {holder} starts on {day}.", "fa": "انتصاب {holder} از {day} آغاز می‌شود." } }
+          }
         ]
       },
       "organization-issue-holder-inactive": {
@@ -397,7 +407,11 @@
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
-          { "name": "message", "expression": "'Holder ' + row.holder + ' is inactive.'" }
+          {
+            "name": "message",
+            "expression": "'HOLDER_EMPLOYEE_INACTIVE'",
+            "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
+          }
         ]
       },
       "organization-issue-primary-inactive": {
@@ -416,7 +430,11 @@
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'PRIMARY_POSITION_INACTIVE'" },
-          { "name": "message", "expression": "'Primary position of ' + row.holder + ' is inactive.'" }
+          {
+            "name": "message",
+            "expression": "'PRIMARY_POSITION_INACTIVE'",
+            "texts": { "PRIMARY_POSITION_INACTIVE": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." } }
+          }
         ]
       },
       "team-assignment-history-base": {

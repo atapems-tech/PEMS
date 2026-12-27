@@ -794,7 +794,7 @@
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'SELF_PARENT'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'Position is its own parent.'" }
+          { "name": "message", "expression": "'SELF_PARENT'", "texts": { "SELF_PARENT": { "en": "Position is its own parent.", "fa": "سمت، مافوق خودش است." } } }
         ]
       },
       "organization-issue-cycle": {
@@ -809,7 +809,11 @@
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HIERARCHY_CYCLE'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'The managerial chain above this position loops back on itself.'" }
+          {
+            "name": "message",
+            "expression": "'HIERARCHY_CYCLE'",
+            "texts": { "HIERARCHY_CYCLE": { "en": "The managerial chain above this position loops back on itself.", "fa": "زنجیره‌ی مدیریتی بالای این سمت به خودش برمی‌گردد." } }
+          }
         ]
       },
       "organization-issue-parent-inactive": {
@@ -824,7 +828,11 @@
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'PARENT_POSITION_INACTIVE'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'Parent position \\'' + row.parentName + '\\' is inactive.'" }
+          {
+            "name": "message",
+            "expression": "'PARENT_POSITION_INACTIVE'",
+            "texts": { "PARENT_POSITION_INACTIVE": { "en": "Parent position '{parentName}' is inactive.", "fa": "سمت مافوق «{parentName}» غیرفعال است." } }
+          }
         ]
       },
       "organization-issue-parent-vacant": {
@@ -849,7 +857,11 @@
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'PARENT_POSITION_VACANT'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'Parent position \\'' + row.parentName + '\\' is vacant.'" }
+          {
+            "name": "message",
+            "expression": "'PARENT_POSITION_VACANT'",
+            "texts": { "PARENT_POSITION_VACANT": { "en": "Parent position '{parentName}' is vacant.", "fa": "سمت مافوق «{parentName}» بدون دارنده است." } }
+          }
         ]
       },
       "organization-issue-no-department": {
@@ -864,7 +876,11 @@
           { "name": "severity", "expression": "'P3'" },
           { "name": "code", "expression": "'POSITION_WITHOUT_DEPARTMENT'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'Position has neither a department nor a team.'" }
+          {
+            "name": "message",
+            "expression": "'POSITION_WITHOUT_DEPARTMENT'",
+            "texts": { "POSITION_WITHOUT_DEPARTMENT": { "en": "Position has neither a department nor a team.", "fa": "سمت نه دپارتمان دارد و نه تیم." } }
+          }
         ]
       },
       "organization-issue-department-inactive": {
@@ -883,7 +899,11 @@
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'POSITION_DEPARTMENT_INACTIVE'" },
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
-          { "name": "message", "expression": "'The position\\'s department is inactive.'" }
+          {
+            "name": "message",
+            "expression": "'POSITION_DEPARTMENT_INACTIVE'",
+            "texts": { "POSITION_DEPARTMENT_INACTIVE": { "en": "The position's department is inactive.", "fa": "دپارتمان این سمت غیرفعال است." } }
+          }
         ]
       },
       "organization-issue-root": {
@@ -909,7 +929,13 @@
           { "name": "subject", "expression": "row.title + (isEmpty(row['position-code']) ? '' : ' (' + row['position-code'] + ')')" },
           {
             "name": "message",
-            "expression": "'Root position: valid, but its holder has no Direct Manager (requests from this position require organization resolution).'"
+            "expression": "'ROOT_POSITION_NO_PARENT'",
+            "texts": {
+              "ROOT_POSITION_NO_PARENT": {
+                "en": "Root position: valid, but its holder has no Direct Manager (requests from this position require organization resolution).",
+                "fa": "سمت ریشه: معتبر است، ولی دارنده‌ی آن مدیر مستقیم ندارد (درخواست‌های این سمت نیازمند تعیین تکلیف سازمانی‌اند)."
+              }
+            }
           }
         ]
       },

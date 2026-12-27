@@ -694,6 +694,8 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET7 | Improvement | The history of a work order used other words than its page: "واگذارشده" for assigned, "معلق" (OnHold) for on hold | The history shows the words of the page: "تخصیص‌یافته" and "متوقف" (On hold); the names stand once, on the field of the status | Work order, status history |
 | ET8 | Improvement | The factors that shorten or lengthen the interval of a plan by criticality (A 0.5, C 1.5) were fixed | They are two fields of the maintenance settings, with the same values until someone changes them | Settings, maintenance; new maintenance plan |
 | ET9 | Improvement | "Closed within 14 days (%)" of the NCR indicators had the 14 days fixed | The days are a field of the new quality settings (14 until someone changes it); the column is called "Closed on time (%)" | Settings, quality; quality indicators |
+| ET10 | Improvement | The findings of the organization check, the reasons in class coverage and in CMMS readiness, and where an offered activity comes from were English sentences also for a Persian reader | Both languages; the English sentences are the same | Organization issues; class coverage; CMMS readiness; equipment passport |
+| ET11 | Improvement | The balance note of a production run was only Persian; the state of a certificate, the type of a demand source and the headings of the classification breakdown were only English | Both languages | Production run; employee details; replenishment details; classification dashboard |
 
 ## Shorter definitions, group tasks (SCRUM-1468)
 

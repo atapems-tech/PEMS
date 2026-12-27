@@ -852,7 +852,16 @@
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'" },
           { "name": "subject", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
-          { "name": "message", "expression": "'Active user has no effective primary position; their direct manager cannot be resolved.'" }
+          {
+            "name": "message",
+            "expression": "'EMPLOYEE_NO_PRIMARY_POSITION'",
+            "texts": {
+              "EMPLOYEE_NO_PRIMARY_POSITION": {
+                "en": "Active user has no effective primary position; their direct manager cannot be resolved.",
+                "fa": "کاربر فعال سمت اصلی مؤثر ندارد؛ مدیر مستقیم او قابل تعیین نیست."
+              }
+            }
+          }
         ]
       },
       "organization-readiness-employees-rows": {

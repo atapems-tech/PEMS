@@ -511,8 +511,14 @@
               { "name": "isComparable", "expression": "let.one-unit", "sortable": false },
               {
                 "name": "reconciliationNote",
-                "expression": "let.one-unit ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
-                "sortable": false
+                "expression": "let.one-unit ? '' : 'mixed-units'",
+                "sortable": false,
+                "texts": {
+                  "mixed-units": {
+                    "en": "Input, output and loss of this run have different units (unit conversion is not available in this version): comparing the numbers directly is misleading.",
+                    "fa": "ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است."
+                  }
+                }
               },
               {
                 "name": "difference",

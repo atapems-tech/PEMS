@@ -1572,7 +1572,24 @@
               "grid": "/d/classification-breakdown",
               "settings": { "pageSize": 50, "height": 520 },
               "idField": "key",
-              "columns": [{ "field": "group", "width": 280 }, { "key": "key", "width": 260 }, { "key": "count", "width": 100, "type": "number" }]
+              "columns": [
+                {
+                  "field": "group",
+                  "width": 280,
+                  "labels": {
+                    "By confidence": { "en": "By confidence", "fa": "به تفکیک اطمینان" },
+                    "By source": { "en": "By source", "fa": "به تفکیک منبع" },
+                    "By equipment class": { "en": "By equipment class", "fa": "به تفکیک کلاس تجهیز" },
+                    "Pending suggestions by confidence": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
+                    "Unclassified by discipline": { "en": "Unclassified by discipline", "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین" },
+                    "Top unclassified equipment types": { "en": "Top unclassified equipment types", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده" },
+                    "Top unclassified equipment names": { "en": "Top unclassified equipment names", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده" },
+                    "Top unclassified tag patterns": { "en": "Top unclassified tag patterns", "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده" }
+                  }
+                },
+                { "key": "key", "width": 260, "labels": { "(بدون الگوی مشخص)": { "en": "(no clear pattern)", "fa": "(بدون الگوی مشخص)" } } },
+                { "key": "count", "width": 100, "type": "number" }
+              ]
             }
           ]
         },

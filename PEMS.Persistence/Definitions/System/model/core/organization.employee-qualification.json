@@ -43,7 +43,17 @@
           { "key": "issuer", "width": 180 },
           { "key": "issueDate", "header": { "en": "Issued", "fa": "صدور" } },
           { "key": "expiryDate", "header": { "en": "Expires", "fa": "انقضا" } },
-          { "key": "expiry", "header": { "en": "Expiry status", "fa": "وضعیت انقضا" }, "width": 130 }
+          {
+            "key": "expiry",
+            "header": { "en": "Expiry status", "fa": "وضعیت انقضا" },
+            "width": 130,
+            "labels": {
+              "Unknown": { "en": "Unknown", "fa": "نامشخص" },
+              "Overdue": { "en": "Overdue", "fa": "منقضی" },
+              "Due soon": { "en": "Due soon", "fa": "رو به پایان" },
+              "OK": { "en": "OK", "fa": "معتبر" }
+            }
+          }
         ],
         "width": 120,
         "buttons": [{ "key": "remove", "url": "/a/employee-qualification-remove", "method": "post", "confirm": { "en": "Remove this item?", "fa": "این مورد حذف شود؟" } }],

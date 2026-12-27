@@ -228,7 +228,12 @@
         "title": { "en": "Sources of the demand", "fa": "منابع تقاضا" },
         "table": "def:related-table",
         "columns": [
-          { "key": "sourceType", "header": { "en": "Type", "fa": "نوع" }, "width": 140 },
+          {
+            "key": "sourceType",
+            "header": { "en": "Type", "fa": "نوع" },
+            "width": 140,
+            "labels": { "Store requisition": { "en": "Store requisition", "fa": "درخواست انبار" }, "Work order": { "en": "Work order", "fa": "دستورکار" } }
+          },
           { "key": "number", "width": 160 },
           { "key": "gross", "header": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
           { "key": "covered", "header": { "en": "Covered", "fa": "پوشش" }, "width": 110, "type": "number" },
