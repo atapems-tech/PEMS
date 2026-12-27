@@ -111,7 +111,8 @@
             { "name": "statusText", "expression": "row.state", "texts": "permits.gas-test.state" },
             {
               "name": "calibrationStatus",
-              "expression": "row['instrument-calibration-due'] == null ? 'Unknown' : row['instrument-calibration-due'] < now() ? 'Overdue' : row['instrument-calibration-due'] < addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24) ? 'DueSoon' : 'OK'"
+              "let": { "due": "row['instrument-calibration-due']", "soon": "addHours(now(), settings['assets.settings']['calibration-soon-days'] * 24)" },
+              "expression": "let.due == null ? 'Unknown' : let.due < now() ? 'Overdue' : let.due < let.soon ? 'DueSoon' : 'OK'"
             },
             {
               "name": "calibrationText",
@@ -218,47 +219,11 @@
               "compute": { "until": "addHours(replace(values.tested, ' ', 'T'), number(values.minutes) / 60)" },
               "values": { "missing": "step:given.missing", "found": "step:rule.found", "minutes": "step:rule.validity-minutes", "tested": "field:testedAt" }
             },
-            {
-              "as": "o2",
-              "handler": "rows.read",
-              "source": "gas-reading-result",
-              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-              "first": { "result": "result" },
-              "values": { "parameter": "literal:O2", "type": "step:permit.permit-type", "value": "field:o2" }
-            },
-            {
-              "as": "lel",
-              "handler": "rows.read",
-              "source": "gas-reading-result",
-              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-              "first": { "result": "result" },
-              "values": { "parameter": "literal:LEL", "type": "step:permit.permit-type", "value": "field:lel" }
-            },
-            {
-              "as": "h2s",
-              "handler": "rows.read",
-              "source": "gas-reading-result",
-              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-              "first": { "result": "result" },
-              "values": { "parameter": "literal:H2S", "type": "step:permit.permit-type", "value": "field:h2s" }
-            },
-            {
-              "as": "co",
-              "handler": "rows.read",
-              "source": "gas-reading-result",
-              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-              "first": { "result": "result" },
-              "values": { "parameter": "literal:CO", "type": "step:permit.permit-type", "value": "field:co" }
-            },
-            {
-              "as": "otherValue",
-              "handler": "rows.read",
-              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
-              "source": "gas-reading-result",
-              "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
-              "first": { "result": "result" },
-              "values": { "parameter": "literal:Other", "type": "step:permit.permit-type", "value": "field:otherValue" }
-            },
+            { "use": "judged-reading", "with": { "name": "o2", "gas": "O2" } },
+            { "use": "judged-reading", "with": { "name": "lel", "gas": "LEL" } },
+            { "use": "judged-reading", "with": { "name": "h2s", "gas": "H2S" } },
+            { "use": "judged-reading", "with": { "name": "co", "gas": "CO" } },
+            { "use": "judged-reading", "with": { "name": "otherValue", "gas": "Other" }, "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)" },
             {
               "as": "made",
               "handler": "record.create",
@@ -266,61 +231,14 @@
               "parameters": { "gate": "create", "map": { "location": "location", "calibrationDue": "instrument-calibration-due", "validUntil": "valid-until" } },
               "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
             },
+            { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },
+            { "use": "stored-reading", "with": { "name": "lel", "gas": "LEL", "unit": "literal:%LEL" } },
+            { "use": "stored-reading", "with": { "name": "h2s", "gas": "H2S", "unit": "literal:PPM" } },
+            { "use": "stored-reading", "with": { "name": "co", "gas": "CO", "unit": "literal:PPM" } },
             {
-              "as": "o2Reading",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-reading",
-                "gate": "create",
-                "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
-                "defaults": { "result": "Unknown" }
-              },
-              "values": { "testId": "step:made.id", "parameter": "literal:O2", "value": "field:o2", "unit": "literal:%VOL", "result": "step:o2.result" }
-            },
-            {
-              "as": "lelReading",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-reading",
-                "gate": "create",
-                "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
-                "defaults": { "result": "Unknown" }
-              },
-              "values": { "testId": "step:made.id", "parameter": "literal:LEL", "value": "field:lel", "unit": "literal:%LEL", "result": "step:lel.result" }
-            },
-            {
-              "as": "h2sReading",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-reading",
-                "gate": "create",
-                "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
-                "defaults": { "result": "Unknown" }
-              },
-              "values": { "testId": "step:made.id", "parameter": "literal:H2S", "value": "field:h2s", "unit": "literal:PPM", "result": "step:h2s.result" }
-            },
-            {
-              "as": "coReading",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-reading",
-                "gate": "create",
-                "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
-                "defaults": { "result": "Unknown" }
-              },
-              "values": { "testId": "step:made.id", "parameter": "literal:CO", "value": "field:co", "unit": "literal:PPM", "result": "step:co.result" }
-            },
-            {
-              "as": "otherValueReading",
-              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "permits.gas-reading",
-                "gate": "create",
-                "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
-                "defaults": { "result": "Unknown" }
-              },
-              "values": { "testId": "step:made.id", "parameter": "literal:Other", "value": "field:otherValue", "unit": "field:otherUnit", "result": "step:otherValue.result" }
+              "use": "stored-reading",
+              "with": { "name": "otherValue", "gas": "Other", "unit": "field:otherUnit" },
+              "when": "!isEmpty(values.otherValue) && !isEmpty(values.otherUnit)"
             },
             {
               "as": "outcome",
@@ -438,6 +356,27 @@
           { "field": "permit", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "kind": "number", "optionsFrom": null },
           { "name": "reason", "maxLength": 1000, "required": true }
         ]
+      }
+    },
+    "shared": {
+      "judged-reading": {
+        "as": "{name}",
+        "handler": "rows.read",
+        "source": "gas-reading-result",
+        "args": { "parameter": "param:parameter", "type": "param:type", "value": "param:value" },
+        "first": { "result": "result" },
+        "values": { "parameter": "literal:{gas}", "type": "step:permit.permit-type", "value": "field:{name}" }
+      },
+      "stored-reading": {
+        "as": "{name}Reading",
+        "handler": "record.create",
+        "parameters": {
+          "recordType": "permits.gas-reading",
+          "gate": "create",
+          "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
+          "defaults": { "result": "Unknown" }
+        },
+        "values": { "testId": "step:made.id", "parameter": "literal:{gas}", "value": "field:{name}", "unit": "{unit}", "result": "step:{name}.result" }
       }
     }
   }

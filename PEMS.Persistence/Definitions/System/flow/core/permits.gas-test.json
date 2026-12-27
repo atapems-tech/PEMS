@@ -10,6 +10,17 @@
   },
   "payload": {
     "flow": { "slug": "gas-test", "model": "gas-test" },
+    "shared": {
+      "first-in-the-history": [
+        {
+          "kind": "create-record",
+          "model": "permits.gas-test-history",
+          "field": "gas-test",
+          "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
+          "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
+        }
+      ]
+    },
     "statuses": [
       { "slug": "recorded", "title": { "fa": "ثبت‌شده", "en": "Recorded" }, "initial": true },
       { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },
@@ -24,15 +35,7 @@
         "to": "passed",
         "gate": "evaluate",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.gas-test-history",
-            "field": "gas-test",
-            "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
-            "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
-          }
-        ]
+        "effects": { "use": "first-in-the-history" }
       },
       {
         "slug": "fail",
@@ -41,15 +44,7 @@
         "to": "failed",
         "gate": "evaluate",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.gas-test-history",
-            "field": "gas-test",
-            "texts": { "first": { "fa": "ثبت اولیه‌ی تست گاز", "en": "First record of the gas test" } },
-            "values": { "from-status": "''", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "step.texts.first" }
-          }
-        ]
+        "effects": { "use": "first-in-the-history" }
       },
       {
         "slug": "invalidate",
