@@ -704,6 +704,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET17 | Improvement | The refusals of a contract review and of a contract revision that is already decided showed the stored word | They show its title in the language of the reader | Contract details, reviews and revisions |
 | ET18 | Improvement | The part "Crew" of a work order had its English name in Persian too, in the page and in a refusal | In Persian it is "گروه کاری" | Work order details; a refusal to change the crew |
 | ET19 | Improvement | Eleven read-only pages of master data and the list "Organization readiness" opened only by typing their address | They are gone. The lists and edit forms of the same data show every field; the readiness figures stay on "Organization issues" | Departments, maintenance groups, material categories, qualifications, skills, spare parts, storage locations, units, warehouses, purchase order limits, contract approval rules; Organization issues |
+| ET20 | Improvement | The history of a part catalogue request showed the new status as a code word ("InApproval") in both languages | It shows the name of the status in the language of the reader; a word that is no status is shown as it is | Part catalogue request, history |
 
 ## Shorter definitions, group tasks (SCRUM-1468)
 
