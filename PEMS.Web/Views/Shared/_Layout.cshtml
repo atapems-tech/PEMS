@@ -336,34 +336,6 @@
     <script src="~/_content/PEMS.UI/pems-rte.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/pems-template.js" asp-append-version="true"></script>
-    @if (Has("data-pems-grid"))
-    {
-        <script src="~/_content/PEMS.UI/pems-grid-columns.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-data.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-cells.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-cards.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-rows.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-actions.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-bulk.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-filters.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-views.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-dock.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-pane.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid-keys.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-grid.js" asp-append-version="true"></script>
-    }
-    @if (Has("data-pems-view"))
-    {
-        <script src="~/_content/PEMS.UI/pems-views-base.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-views-cards.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-views-gantt.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-views-calendar.js" asp-append-version="true"></script>
-        <script src="~/_content/PEMS.UI/pems-views.js" asp-append-version="true"></script>
-    }
-    @if (Has("pems-file-preview"))
-    {
-        <script src="~/_content/PEMS.UI/pems-annotate.js" asp-append-version="true"></script>
-    }
     @if (Has("data-pems-org-chart"))
     {
         <script src="~/lib/d3-org-chart/d3.min.js" asp-append-version="true"></script>
@@ -373,17 +345,25 @@
         <script src="~/_content/PEMS.UI/pems-org-chart.js" asp-append-version="true"></script>
     }
     <script src="~/_content/PEMS.UI/pems-form-depends.js" asp-append-version="true"></script>
-    @if (Has("data-pems-watch"))
-    {
-        <script src="~/_content/PEMS.UI/pems-field-watch.js" asp-append-version="true"></script>
-    }
-    @foreach (var file in new[] { "pems-tree-select.js", "pems-chat.js", "pems-notification-list.js", "pems-mask.js", "pems-matrix.js", "pems-form-panels.js", "pems-item-rows.js",
-        "pems-side-panel.js", "pems-card-list.js", "pems-step-diagram.js", "pems-slug.js", "pems-upload.js", "pems-signature.js" })
-    {
-        if (Has("data-" + file[..^3]))
+    @{
+        // the mark of a component and its scripts, in the order they load
+        var parts = new (string Mark, string Scripts)[]
         {
-            <script src="~/_content/PEMS.UI/@file" asp-append-version="true"></script>
-        }
+            ("data-pems-grid", "pems-grid-columns.js pems-grid-data.js pems-grid-cells.js pems-grid-cards.js pems-grid-rows.js "
+                + "pems-grid-actions.js pems-grid-bulk.js pems-grid-filters.js pems-grid-views.js pems-grid-dock.js "
+                + "pems-grid-pane.js pems-grid-keys.js pems-grid.js"),
+            ("data-pems-view", "pems-views-base.js pems-views-cards.js pems-views-gantt.js pems-views-calendar.js pems-views.js"),
+            ("pems-file-preview", "pems-annotate.js"), ("data-pems-watch", "pems-field-watch.js"), ("data-pems-tree-select", "pems-tree-select.js"),
+            ("data-pems-chat", "pems-chat.js"), ("data-pems-notification-list", "pems-notification-list.js"), ("data-pems-mask", "pems-mask.js"),
+            ("data-pems-matrix", "pems-matrix.js"), ("data-pems-form-panels", "pems-form-panels.js"), ("data-pems-item-rows", "pems-item-rows.js"),
+            ("data-pems-side-panel", "pems-side-panel.js"), ("data-pems-card-list", "pems-card-list.js"),
+            ("data-pems-step-diagram", "pems-step-diagram.js"), ("data-pems-slug", "pems-slug.js"), ("data-pems-upload", "pems-upload.js"),
+            ("data-pems-signature", "pems-signature.js"),
+        };
+    }
+    @foreach (var script in parts.Where(p => Has(p.Mark)).SelectMany(p => p.Scripts.Split(' ')))
+    {
+        <script src="~/_content/PEMS.UI/@script" asp-append-version="true"></script>
     }
     @if (Has("data-pems-secret-reveal"))
     {

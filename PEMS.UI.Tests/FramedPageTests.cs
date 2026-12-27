@@ -55,9 +55,7 @@ public sealed class FramedPageTests
     {
         var components = string.Concat(Directory.GetFiles(Path.Combine(UiScripts.Root, "PEMS.UI", "Components"), "*.razor")
             .Where(f => !f.EndsWith("PemsScriptTemplates.razor", StringComparison.Ordinal)).Select(File.ReadAllText));
-        var marks = Regex.Matches(Layout, @"Has\((""[^)]*"")\)").SelectMany(m => Regex.Matches(m.Groups[1].Value, @"""([\w-]{6,})""")).Select(m => m.Groups[1].Value)
-            .Concat(Regex.Matches(Layout[Layout.IndexOf("var file in", StringComparison.Ordinal)..Layout.IndexOf("Has(\"data-\" + file", StringComparison.Ordinal)], @"""(pems-[\w-]+)\.js""")
-                .Select(m => "data-" + m.Groups[1].Value)).Distinct().ToList();
+        var marks = Regex.Matches(Layout, @"(?:Has\(|, )""((?:data-)?pems-[\w-]+)""\)|\(""([\w-]+)"", ""pems-").Select(m => m.Groups[1].Value + m.Groups[2].Value).Distinct().ToList();
         Assert.True(marks.Count > 15, "the marks of the layout were not found");
         Assert.All(marks, mark => Assert.Contains(mark, components));
         Assert.Contains("marks.Append(\"data-pems-side-panel\")", Layout);   // it brings parts of other pages, so it needs every script
