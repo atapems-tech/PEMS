@@ -11,9 +11,10 @@ public sealed record PlacedPart(string Key, double X, double Y, double Width, do
 public sealed record PlacedStep(StepArrow Step, PlacedPart Label, IReadOnlyList<string> Lines, string Arrow);
 
 /// <summary>
-/// SCRUM-1419: the places of a <see cref="PemsStepDiagram"/>. The boxes stand in rows by how many steps they are away from the first one; between two rows is a row of step labels, a label right before the
-/// box it leads to (below that box for a step that goes back). A line that passes a row gets a place of its own in it, so it crosses no box. The order in a row follows the neighbours, then every part moves
-/// as near to its neighbours as the widths allow. The drawing is as large as it needs to be. Pure; right to left mirrors every x.
+/// SCRUM-1419: the places of a <see cref="PemsStepDiagram"/>. The boxes stand in rows by how many steps they are away from the first one; between two rows
+/// is a row of step labels, a label right before the box it leads to (below that box for a step that goes back). A line that passes a row gets a place of
+/// its own in it, so it crosses no box. The order in a row follows the neighbours, then every part moves as near to its neighbours as the widths allow. The
+/// drawing is as large as it needs to be. Pure; right to left mirrors every x.
 /// </summary>
 public static class StepDiagramLayout
 {
@@ -60,13 +61,15 @@ public static class StepDiagramLayout
         var row = new Dictionary<string, int>(StringComparer.Ordinal) { [first] = 0 };
         var next = new Queue<string>([first]);
         while (next.TryDequeue(out var at))
-            foreach (var to in steps.Where(s => s.From.Contains(at) && known.Contains(s.To) && row.TryAdd(s.To, row[at] + 1)).Select(s => s.To).ToList()) next.Enqueue(to);
+            foreach (var to in steps.Where(s => s.From.Contains(at) && known.Contains(s.To) && row.TryAdd(s.To, row[at] + 1)).Select(s => s.To).ToList())
+                next.Enqueue(to);
         var last = row.Values.Max() + 1;
         foreach (var key in known) row.TryAdd(key, last);
         return row;
     }
 
-    /// <summary>A step that leaves boxes above its end comes in from above; one that leaves boxes at the same height or below comes in from below. A step may do both.</summary>
+    /// <summary>A step that leaves boxes above its end comes in from above; one that leaves boxes at the same height or below comes in from below. A step
+    /// may do both.</summary>
     private static IEnumerable<Way> Ways(StepArrow step, Dictionary<string, Part> boxes, List<Part> all)
     {
         var to = boxes[step.To];
@@ -77,7 +80,8 @@ public static class StepDiagramLayout
         if (back.Count > 0) yield return WayOf(step, back, to, to.Row + 1, all);
     }
 
-    /// <summary>The label next to the end, and one place in every row between it and the farthest start; a start joins the line in the row next to it.</summary>
+    /// <summary>The label next to the end, and one place in every row between it and the farthest start; a start joins the line in the row next to
+    /// it.</summary>
     private static Way WayOf(StepArrow step, List<Part> from, Part to, int row, List<Part> all)
     {
         var width = Math.Clamp(step.Label.Length * 7 + 24, 64, MaxLabelWidth);
@@ -143,7 +147,8 @@ public static class StepDiagramLayout
                 Nearest(row, row.Select(p => Middle(p.Near.ToList(), p.X)).ToList());
     }
 
-    /// <summary>Puts the parts of a row, in their order and without touching, as near to the wanted places as can be (least squares: neighbours that would touch move as one block).</summary>
+    /// <summary>Puts the parts of a row, in their order and without touching, as near to the wanted places as can be (least squares: neighbours that would
+    /// touch move as one block).</summary>
     private static void Nearest(List<Part> row, List<double> wanted)
     {
         var offset = new double[row.Count];
@@ -178,7 +183,8 @@ public static class StepDiagramLayout
         foreach (var part in rows.SelectMany(r => r)) part.X = rtl ? width - (part.X - left) : part.X - left;
         var lines = new Lines(middle, ways);
         return new Result(options.Boxes.DistinctBy(b => b.Key).Select(b => PlacedAt(boxes[b.Key], middle)).ToList(),
-            ways.Select(w => new PlacedStep(w.Step, PlacedAt(w.Label, middle), w.Joins.Select(j => lines.Between(j.From, j.Joins)).Concat(lines.Through(w.Label, w.Passes)).ToList(),
+            ways.Select(w => new PlacedStep(w.Step, PlacedAt(w.Label, middle),
+                w.Joins.Select(j => lines.Between(j.From, j.Joins)).Concat(lines.Through(w.Label, w.Passes)).ToList(),
                 lines.Between(w.Label, w.To))).ToList(),
             width, y - RowGap + Margin);
     }
@@ -187,7 +193,8 @@ public static class StepDiagramLayout
 
     private static PlacedPart PlacedAt(Part part, Dictionary<int, double> middle) => new(part.Key, part.X, middle[part.Row], part.Width, HeightOf(part));
 
-    /// <summary>The lines between placed parts. The lines at one side of a box leave it side by side, in the order of where they lead, so each can be followed.</summary>
+    /// <summary>The lines between placed parts. The lines at one side of a box leave it side by side, in the order of where they lead, so each can be
+    /// followed.</summary>
     private sealed class Lines
     {
         private readonly Dictionary<int, double> _middle;
@@ -211,8 +218,10 @@ public static class StepDiagramLayout
             var side = b.Row > a.Row ? 1 : -1;
             var (x1, y1) = (_port.GetValueOrDefault((a, b), a.X), _middle[a.Row] + side * HeightOf(a) / 2);
             var (x2, y2) = (_port.GetValueOrDefault((b, a), b.X), _middle[b.Row] - side * HeightOf(b) / 2);
-            var half = LayeredDiagramLayout.N((y1 + y2) / 2);
-            return $"M {LayeredDiagramLayout.N(x1)} {LayeredDiagramLayout.N(y1)} C {LayeredDiagramLayout.N(x1)} {half}, {LayeredDiagramLayout.N(x2)} {half}, {LayeredDiagramLayout.N(x2)} {LayeredDiagramLayout.N(y2)}";
+            var half = N((y1 + y2) / 2);
+            return $"M {N(x1)} {N(y1)} C {N(x1)} {half}, {N(x2)} {half}, {N(x2)} {N(y2)}";
+
+            static string N(double v) => LayeredDiagramLayout.N(v);
         }
 
         /// <summary>The rest of a long line: straight through the rows it passes, and from each to the next one nearer to the label.</summary>

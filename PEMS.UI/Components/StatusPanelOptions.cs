@@ -2,7 +2,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-841: the status page (the friendly page of a 4xx or 5xx answer). A page definition (public: it opens without signing in) names the variants; the panel picks the variant of the status code of the request
+// SCRUM-841: the status page (the friendly page of a 4xx or 5xx answer). A page definition (public: it opens without signing in) names the variants; the
+// panel picks the variant of the status code of the request
 // (the query value "code", or the status of the response) and shows its icon, title and text, the code and the trace id of the request.
 
 /// <summary>One variant of the status panel: the status codes it answers, an icon and the texts.</summary>

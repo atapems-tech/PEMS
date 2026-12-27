@@ -17,13 +17,15 @@ public sealed record ComponentManifest
     public string Icon { get; init; } = "";
     /// <summary>Message key of the palette name; the translations live in the message catalog, not in the component.</summary>
     public required string NameKey { get; init; }
-    /// <summary>Name of the single <c>Options</c> parameter whose type IS the instance options JSON, or null when the options object holds the parameters.</summary>
+    /// <summary>Name of the single <c>Options</c> parameter whose type IS the instance options JSON, or null when the options object holds the
+    /// parameters.</summary>
     public string? OptionsParameter { get; init; }
     public int ManifestVersion { get; init; } = 1;
     public required JsonNode Options { get; init; }
     public IReadOnlyList<ManifestParameter> Parameters { get; init; } = [];
     public JsonNode? Sample { get; init; }
-    /// <summary>SCRUM-1217 (guideline 10 section 0.4a): the options that are settings (how it looks and behaves), in schema order; a definition writes them under <c>settings</c>.</summary>
+    /// <summary>SCRUM-1217 (guideline 10 section 0.4a): the options that are settings (how it looks and behaves), in schema order; a definition writes them
+    /// under <c>settings</c>.</summary>
     public IReadOnlyList<string> Settings { get; init; } = [];
     /// <summary>SCRUM-1217: the options that are inputs (what it shows), in schema order; a definition writes them under <c>inputs</c>.</summary>
     public IReadOnlyList<string> Inputs { get; init; } = [];

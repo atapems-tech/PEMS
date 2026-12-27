@@ -2,8 +2,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-339 (#325): the two record-level page parts every Details page repeats: the comments thread (replies, a status per comment, an action per comment such as "answer") and the audit trail (who changed
-// which field, from what to what, when). Both only draw: the page, a hydrator or the workflow mapper gives them already localized entries; the data of comments and audit stays in its own module.
+// SCRUM-339 (#325): the two record-level page parts every Details page repeats: the comments thread (replies, a status per comment, an action per comment
+// such as "answer") and the audit trail (who changed which field, from what to what, when). Both only draw: the page, a hydrator or the workflow mapper
+// gives them already localized entries; the data of comments and audit stays in its own module.
 
 /// <summary>One comment of a thread; <see cref="Replies"/> are drawn under it, one level deep.</summary>
 public sealed record ThreadComment
@@ -28,7 +29,8 @@ public sealed record CommentsThreadOptions : FrameOptions
     public IReadOnlyList<ThreadComment> Comments { get; init; } = [];
     public required TranslatableText Empty { get; init; }
     public string? Css { get; init; }
-    /// <summary>R2 of the Typed Baseline (the baseline conversation view): every message folds to its head line, open at first, with Expand all and Collapse all above the thread. False keeps the flat thread.</summary>
+    /// <summary>R2 of the Typed Baseline (the baseline conversation view): every message folds to its head line, open at first, with Expand all and
+    /// Collapse all above the thread. False keeps the flat thread.</summary>
     public bool Collapsible { get; init; }
     public TranslatableText ExpandAll { get; init; } = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
     public TranslatableText CollapseAll { get; init; } = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));

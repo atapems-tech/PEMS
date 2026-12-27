@@ -19,7 +19,8 @@ public static partial class ComponentLook
     public const string Size = "size";
     public static readonly IReadOnlyList<string> Options = [Variant, Size];
 
-    /// <summary>SCRUM-1217: the third shared setting, extra classes after the component's own; the page engine adds them to the root of a component that does not map css itself.</summary>
+    /// <summary>SCRUM-1217: the third shared setting, extra classes after the component's own; the page engine adds them to the root of a component that
+    /// does not map css itself.</summary>
     public const string Css = "css";
 
     /// <summary>The pattern of a css setting: class names (letters, digits, hyphens, underscores, colons, slashes) separated by spaces.</summary>
@@ -53,7 +54,9 @@ public static partial class ComponentLook
     private static partial Regex NamePattern();
 
     /// <summary>The message of a refused name, the same for components and forms (SCRUM-936).</summary>
-    public const string NameRule = "A variant or size is a general look name in lower case letters, digits and hyphens (default, minimal, toolbar, icons; sm, md, lg), never a screen name.";
+    public const string NameRule =
+        "A variant or size is a general look name in lower case letters, digits and hyphens (default, minimal, toolbar, icons; sm, md, lg), "
+        + "never a screen name.";
 
     public static bool IsValid(string? name) => name is not null && NamePattern().IsMatch(name);
 

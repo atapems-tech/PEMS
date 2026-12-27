@@ -6,10 +6,11 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.UI.TagHelpers;
 
-// SCRUM-522: the text elements of a page as tag helpers: heading, paragraph, link, bullet list, bullet, divider. Each writes today's element with the page's own class and
-// attributes kept (the page's class goes after the component's); the registry components write the markup.
+// SCRUM-522: the text elements of a page as tag helpers: heading, paragraph, link, bullet list, bullet, divider. Each writes today's element with the
+// page's own class and attributes kept (the page's class goes after the component's); the registry components write the markup.
 
-/// <summary>A heading: <c>&lt;pems-heading level="6" class="mb-3"&gt;Title&lt;/pems-heading&gt;</c> writes <c>&lt;h6 class="mb-3"&gt;Title&lt;/h6&gt;</c>.</summary>
+/// <summary>A heading: <c>&lt;pems-heading level="6" class="mb-3"&gt;Title&lt;/pems-heading&gt;</c> writes <c>&lt;h6
+/// class="mb-3"&gt;Title&lt;/h6&gt;</c>.</summary>
 [HtmlTargetElement("pems-heading")]
 [PemsFacade(UiKeys.Heading)]
 public sealed class PemsHeadingTagHelper(IPemsComponentRenderer renderer) : TagHelper
@@ -20,7 +21,8 @@ public sealed class PemsHeadingTagHelper(IPemsComponentRenderer renderer) : TagH
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsHeading>(renderer, output, new HeadingOptions { Level = Level, Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsHeading>(renderer, output, new HeadingOptions { Level = Level, Css = ListRender.Fold(Css, pageClass), Attributes = attrs },
+            await ListRender.Inner(output));
     }
 }
 
@@ -34,12 +36,14 @@ public sealed class PemsTextTagHelper(IPemsComponentRenderer renderer) : TagHelp
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsText>(renderer, output, new TextBlockOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsText>(renderer, output, new TextBlockOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs },
+            await ListRender.Inner(output));
     }
 }
 
 /// <summary>
-/// A link: <c>&lt;pems-link asp-action="Details" asp-route-id="@x"&gt;text&lt;/pems-link&gt;</c> writes <c>&lt;a href="..."&gt;</c>. The routing attributes of the anchor helper work
+/// A link: <c>&lt;pems-link asp-action="Details" asp-route-id="@x"&gt;text&lt;/pems-link&gt;</c> writes <c>&lt;a href="..."&gt;</c>. The routing attributes
+/// of the anchor helper work
 /// (the built-in helper computes the href, the component writes the element); a plain <c>href</c>, <c>target</c>, <c>data-*</c> and <c>class</c> are kept.
 /// </summary>
 [HtmlTargetElement("pems-link")]
@@ -50,10 +54,12 @@ public sealed class PemsLinkTagHelper(IHtmlGenerator generator, IPemsComponentRe
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
-        if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null || Host is not null || Protocol is not null || Fragment is not null || RouteValues.Count > 0)
+        if (Action is not null || Controller is not null || Area is not null || Page is not null || PageHandler is not null || Route is not null
+            || Host is not null || Protocol is not null || Fragment is not null || RouteValues.Count > 0)
             base.Process(context, output);
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsLink>(renderer, output, new LinkOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsLink>(renderer, output, new LinkOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs },
+            await ListRender.Inner(output));
     }
 }
 
@@ -67,7 +73,8 @@ public sealed class PemsBulletTagHelper(IPemsComponentRenderer renderer) : TagHe
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         var (pageClass, attrs) = ListRender.Page(output);
-        await ListRender.Replace<PemsBullet>(renderer, output, new BulletOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs }, await ListRender.Inner(output));
+        await ListRender.Replace<PemsBullet>(renderer, output, new BulletOptions { Css = ListRender.Fold(Css, pageClass), Attributes = attrs },
+            await ListRender.Inner(output));
     }
 }
 
