@@ -101,7 +101,7 @@
           }
         ]
       },
-      "redirect": "/p/reliability-condition-monitoring?equipmentId={equipmentId}",
+      "redirect": "/Reliability/ConditionMonitoring?equipmentId={equipmentId}",
       "success": {
         "en": "The finding was recorded.",
         "fa": "یافته ثبت شد."

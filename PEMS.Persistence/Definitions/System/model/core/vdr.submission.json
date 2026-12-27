@@ -80,7 +80,7 @@
         "choices": [
           { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
           { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
-          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with Comments" } },
+          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
           { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
           { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]

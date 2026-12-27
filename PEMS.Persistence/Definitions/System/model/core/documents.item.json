@@ -718,7 +718,7 @@
                     { "value": "Approved", "label": { "en": "Approved", "fa": "تاییدشده" } },
                     { "value": "Issued", "label": { "en": "Issued", "fa": "صادرشده" } },
                     { "value": "Rejected", "label": { "en": "Rejected", "fa": "ردشده" } },
-                    { "value": "Revise & Resubmit", "label": { "en": "Revise & Resubmit", "fa": "اصلاح و ارسال مجدد" } },
+                    { "value": "Revise & Resubmit", "label": { "en": "Revise & resubmit", "fa": "اصلاح و ارسال مجدد" } },
                     { "value": "Client Approved", "label": { "en": "Client Approved", "fa": "تایید کارفرما" } },
                     { "value": "Frozen", "label": { "en": "Frozen", "fa": "منجمد" } },
                     { "value": "Overdue", "label": { "en": "Overdue", "fa": "دیرکرد" } }

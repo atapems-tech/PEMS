@@ -1475,7 +1475,11 @@
               "component": "breadcrumb",
               "inputs": {
                 "label": { "en": "Breadcrumb", "fa": "مسیر صفحه" },
-                "items": [{ "label": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "href": "/p/vdr" }, { "label": "-", "href": "/p/vendors" }, { "label": "-" }]
+                "items": [
+                  { "label": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" }, "href": "/p/vdr" },
+                  { "label": "-", "href": "/p/vendors" },
+                  { "label": "-" }
+                ]
               },
               "bindings": {
                 "record": {
@@ -1626,7 +1630,7 @@
     },
     "import": {
       "vdr-import": {
-        "label": { "fa": "رجیستر مدارک فروشنده (VDR)", "en": "VDR" },
+        "label": { "fa": "رجیستر مدارک فروشنده (VDR)", "en": "Vendor Document Register (VDR)" },
         "stage": {
           "file": "file",
           "folder": "vdr/imports",

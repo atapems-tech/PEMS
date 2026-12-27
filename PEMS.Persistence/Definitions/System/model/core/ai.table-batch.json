@@ -245,8 +245,8 @@
                 { "key": "totalRows", "label": { "en": "Rows", "fa": "ردیف‌ها" }, "type": "number" },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "datetime" },
                 { "key": "unmatched", "label": { "en": "Unmatched", "fa": "بدون تطبیق" }, "type": "number" },
-                { "key": "matchedNoInstrument", "label": { "en": "Matched - no Instrument yet", "fa": "تطبیق‌یافته - هنوز بدون Instrument" }, "type": "number" },
-                { "key": "matchedHasInstrument", "label": { "en": "Matched - has Instrument", "fa": "تطبیق‌یافته - دارای Instrument" }, "type": "number" },
+                { "key": "matchedNoInstrument", "label": { "en": "Matched - no instrument yet", "fa": "تطبیق‌یافته - هنوز بدون Instrument" }, "type": "number" },
+                { "key": "matchedHasInstrument", "label": { "en": "Matched - has instrument", "fa": "تطبیق‌یافته - دارای Instrument" }, "type": "number" },
                 { "key": "confirmed", "label": { "en": "Confirmed", "fa": "تأییدشده" }, "type": "number" },
                 { "key": "rejected", "label": { "en": "Rejected", "fa": "ردشده" }, "type": "number" }
               ]
