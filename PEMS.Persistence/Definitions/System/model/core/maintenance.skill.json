@@ -145,16 +145,9 @@
         ]
       },
       "mmd-toggle-skill-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate skill", "fa": "فعال یا غیرفعال کردن مهارت" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Skill status updated.", "fa": "وضعیت مهارت به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Skill status updated.", "fa": "وضعیت مهارت به‌روزرسانی شد." } }
       }
     }
   }

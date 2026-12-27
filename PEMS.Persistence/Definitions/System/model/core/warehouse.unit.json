@@ -96,14 +96,6 @@
         "fields": [{ "field": "code", "maxLength": 30 }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     },
-    "actions": {
-      "uoms-toggle": {
-        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-        "redirect": "/p/uoms",
-        "handler": "record.toggle",
-        "parameters": { "permission": "InventoryMasterData.Edit" }
-      }
-    }
+    "actions": { "uoms-toggle": { "use": "warehouse.toggle", "redirect": "/p/uoms" } }
   }
 }

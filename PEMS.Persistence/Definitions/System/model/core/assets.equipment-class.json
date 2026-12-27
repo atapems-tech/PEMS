@@ -101,16 +101,9 @@
         ]
       },
       "mmd-toggle-equipment-class-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate equipment class", "fa": "فعال یا غیرفعال کردن کلاس تجهیز" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Equipment class status updated.", "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Equipment class status updated.", "fa": "وضعیت کلاس تجهیز به‌روزرسانی شد." } }
       }
     },
     "views": {

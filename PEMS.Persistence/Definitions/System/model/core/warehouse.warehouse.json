@@ -83,14 +83,6 @@
         "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
     },
-    "actions": {
-      "warehouses-toggle": {
-        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-        "redirect": "/p/warehouses",
-        "handler": "record.toggle",
-        "parameters": { "permission": "InventoryMasterData.Edit" }
-      }
-    }
+    "actions": { "warehouses-toggle": { "use": "warehouse.toggle", "redirect": "/p/warehouses" } }
   }
 }

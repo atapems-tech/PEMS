@@ -87,16 +87,9 @@
         ]
       },
       "mmd-toggle-maintenance-strategy-type-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance strategy type", "fa": "فعال یا غیرفعال کردن نوع استراتژی تعمیرات" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance strategy type status updated.", "fa": "وضعیت نوع استراتژی به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Maintenance strategy type status updated.", "fa": "وضعیت نوع استراتژی به‌روزرسانی شد." } }
       }
     }
   }

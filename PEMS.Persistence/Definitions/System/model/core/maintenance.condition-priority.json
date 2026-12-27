@@ -88,16 +88,9 @@
         "columns": 1
       },
       "mmd-toggle-condition-priority-mapping-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate condition to priority mapping", "fa": "فعال یا غیرفعال کردن نگاشت وضعیت به اولویت" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Condition to priority mapping status updated.", "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Condition to priority mapping status updated.", "fa": "وضعیت نگاشت وضعیت به اولویت به‌روزرسانی شد." } }
       }
     }
   }

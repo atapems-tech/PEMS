@@ -53,6 +53,12 @@
             "short": { "fn": "join", "expr": "row.short", "separator": ", " }
           }
         }
+      },
+      "toggle": {
+        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+        "handler": "record.toggle",
+        "parameters": { "permission": "InventoryMasterData.Edit" }
       }
     },
     "contents": {

@@ -31,6 +31,12 @@
         "failurefinding": "FailureFinding",
         "redesign": "Redesign",
         "بازطراحی": "Redesign"
+      },
+      "toggle": {
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": { "redirect": "/p/maintenance-master-data", "handler": "record.toggle", "parameters": { "permission": "MaintenanceMasterData.Edit" } },
+        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
+        "columns": 1
       }
     },
     "permissions": {

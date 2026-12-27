@@ -76,28 +76,18 @@
               "id": "export",
               "blocks": [
                 {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}",
-                  "text": { "en": "Download the whole workbook", "fa": "دریافت کل فایل اکسل" }
-                },
-                {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=people",
-                  "text": { "en": "People sheet", "fa": "برگه‌ی افراد" }
-                },
-                {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=activity",
-                  "text": { "en": "Activity sheet", "fa": "برگه‌ی فعالیت" }
-                },
-                {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=equipment",
-                  "text": { "en": "Equipment sheet", "fa": "برگه‌ی تجهیزات" }
-                },
-                {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=parts",
-                  "text": { "en": "Parts sheet", "fa": "برگه‌ی قطعات" }
-                },
-                {
-                  "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}&sheet=stages",
-                  "text": { "en": "Stages sheet", "fa": "برگه‌ی مراحل" }
+                  "each": [
+                    { "sheet": "", "text": { "en": "Download the whole workbook", "fa": "دریافت کل فایل اکسل" } },
+                    { "sheet": "&sheet=people", "text": { "en": "People sheet", "fa": "برگه‌ی افراد" } },
+                    { "sheet": "&sheet=activity", "text": { "en": "Activity sheet", "fa": "برگه‌ی فعالیت" } },
+                    { "sheet": "&sheet=equipment", "text": { "en": "Equipment sheet", "fa": "برگه‌ی تجهیزات" } },
+                    { "sheet": "&sheet=parts", "text": { "en": "Parts sheet", "fa": "برگه‌ی قطعات" } },
+                    { "sheet": "&sheet=stages", "text": { "en": "Stages sheet", "fa": "برگه‌ی مراحل" } }
+                  ],
+                  "part": {
+                    "href": "/x/pc-report-export?period={{params.period|url}}&from={{params.from|url}}&to={{params.to|url}}&sectionId={{params.sectionId|url}}&requestType={{params.requestType|url}}&status={{params.status|url}}&employeeId={{params.employeeId|url}}&equipmentId={{params.equipmentId|url}}{sheet}",
+                    "text": "{text}"
+                  }
                 }
               ]
             },

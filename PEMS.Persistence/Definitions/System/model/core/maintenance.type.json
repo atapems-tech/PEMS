@@ -82,16 +82,9 @@
         ]
       },
       "mmd-toggle-maintenance-type-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance type", "fa": "فعال یا غیرفعال کردن نوع تعمیرات" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance type status updated.", "fa": "وضعیت نوع نگهداری به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Maintenance type status updated.", "fa": "وضعیت نوع نگهداری به‌روزرسانی شد." } }
       }
     }
   }

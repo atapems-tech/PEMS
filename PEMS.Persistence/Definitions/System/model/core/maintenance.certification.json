@@ -76,16 +76,9 @@
         ]
       },
       "mmd-toggle-certification-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate certification", "fa": "فعال یا غیرفعال کردن گواهینامه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." } }
       }
     }
   }

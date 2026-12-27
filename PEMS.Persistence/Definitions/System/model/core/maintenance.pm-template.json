@@ -109,16 +109,9 @@
     },
     "form": {
       "mmd-toggle-p-m-template-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate PM template", "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." } }
       }
     }
   }

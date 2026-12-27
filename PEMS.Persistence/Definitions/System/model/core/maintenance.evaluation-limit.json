@@ -107,16 +107,9 @@
         ]
       },
       "mmd-toggle-evaluation-limit-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate evaluation limit", "fa": "فعال یا غیرفعال کردن آستانه‌ی ارزیابی" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Evaluation limit status updated.", "fa": "وضعیت آستانه‌ی ارزیابی به‌روزرسانی شد." } }
       }
     },
     "sources": {

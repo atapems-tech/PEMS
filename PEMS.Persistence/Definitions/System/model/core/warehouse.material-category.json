@@ -115,14 +115,6 @@
         ]
       }
     },
-    "actions": {
-      "material-categories-toggle": {
-        "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
-        "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
-        "redirect": "/p/material-categories",
-        "handler": "record.toggle",
-        "parameters": { "permission": "InventoryMasterData.Edit" }
-      }
-    }
+    "actions": { "material-categories-toggle": { "use": "warehouse.toggle", "redirect": "/p/material-categories" } }
   }
 }

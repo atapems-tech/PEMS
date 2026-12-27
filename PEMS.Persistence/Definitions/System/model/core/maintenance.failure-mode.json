@@ -268,16 +268,9 @@
         ]
       },
       "mmd-toggle-failure-mode-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate failure mode", "fa": "فعال یا غیرفعال کردن حالت خرابی" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Failure mode status updated.", "fa": "وضعیت حالت خرابی به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Failure mode status updated.", "fa": "وضعیت حالت خرابی به‌روزرسانی شد." } }
       }
     }
   }
