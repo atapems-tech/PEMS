@@ -145,7 +145,7 @@ def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
     container = written_out(container)
-    kind, payload = container["kind"], model_sections.whole(container["payload"])
+    kind, payload = container["kind"], model_sections.whole(container["payload"], container["key"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")
     if origin and origin["kind"] != "page":

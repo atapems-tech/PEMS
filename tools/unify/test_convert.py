@@ -127,7 +127,7 @@ class ConvertTests(unittest.TestCase):
             if "columns" in container:
                 self.assertEqual(ms.whole_storage(container["payload"])["storage"]["adopt"]["columns"], container["columns"])
             if "fields" in container:   # the titles the names and the values give
-                self.assertEqual(ms.whole(container["payload"])["fields"], container["fields"])
+                self.assertEqual(ms.whole(container["payload"], container["key"])["fields"], container["fields"])
             long = readable.lengthened({k: v for k, v in container.items() if k not in ("gives", "columns", "fields")})
             short = shorten.shorten(long, readable.users({"x": long}))
             self.assertEqual(ms.norm(readable.lengthened(short)), ms.norm(long), "shortened, it gives the same")

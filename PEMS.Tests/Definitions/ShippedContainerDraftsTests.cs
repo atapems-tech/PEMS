@@ -350,7 +350,7 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         Payload(asking, "forms", "numbering-edit")["actionKey"] = action;
         var used = new DraftedRow("screen", screen.Key, "core", 2, null, screen.PayloadJson, asking.ToJsonString());
         Assert.True(await e.Derived.ExistsAsync("action", action, new DraftedDefinitions([used])));
-        var holder = world.Package.Single(p => p.Kind == "model" && (string?)JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"]?["recordType"] == recordType);
+        var holder = world.Package.Single(p => p.Kind == "model" && LegacyShapes.RecordTypeOf(JsonNode.Parse(p.PayloadJson)!["model"]?["legacy"], p.Key) == recordType);
         var without = (JsonObject)JsonNode.Parse(holder.PayloadJson)!;
         without.Remove("model");
         var gone = new DraftedDefinitions([used, new DraftedRow("model", holder.Key, "core", 2, null, holder.PayloadJson, without.ToJsonString())]);
