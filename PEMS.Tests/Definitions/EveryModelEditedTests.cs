@@ -13,6 +13,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>SCRUM-1420: every shipped model and flow is changed as an administrator changes it in the designers (a new field, a column, an option, another type, a next status), checked, published and read back.</summary>
+[Collection(PublishedPieces.Name)]
 public sealed class EveryModelEditedTests
 {
     private const string User = "tester";

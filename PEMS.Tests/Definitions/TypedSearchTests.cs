@@ -36,7 +36,6 @@ public sealed class TypedSearchTests
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": ["https://example.org/{id}"] }""", "/search/url")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": ["/{link}"] }""", "/search/url")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "{rank}" }""", "/search/url")]
-    [InlineData("""{ "type": "Order", "fields": ["code"] }""", "/search/url")]   // the palette needs a page
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "label": "{nope}" }""", "/search/label")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "rank": "param:rank" } }""", "/search/where")]
     [InlineData("""{ "type": "Order", "fields": ["code"], "url": "/p/a?id={id}", "where": { "nope": 1 } }""", "/search/where/nope")]

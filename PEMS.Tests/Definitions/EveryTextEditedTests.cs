@@ -10,6 +10,7 @@ namespace PEMS.Tests.Definitions;
 /// SCRUM-1423: "editable from the database" as a test. Every text of every shipped definition (pages, forms, lists, sources, actions, fields, statuses, steps, menu places) is changed through the general editor,
 /// published with the checks of a real publish, and read back by its address, as a page of the users reads it.
 /// </summary>
+[Collection(PublishedPieces.Name)]
 public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IClassFixture<ShippedPackageWorld>
 {
     private const string Mark = " (edited)";
@@ -72,6 +73,7 @@ public sealed partial class EveryTextEditedTests(ShippedPackageWorld world) : IC
                 continue;
             }
             (containers, texts) = (containers + 1, texts + changed);
+            await e.Store.GetPublishedAsync(shipped.Kind, shipped.Key);   // what it takes from a module is that of the last publish
             foreach (var expected in DefinitionSections.Expand(shipped.Kind, shipped.Key, after).Definitions)
             {
                 var served = await e.Store.GetPublishedAsync(expected.Kind, expected.Key);

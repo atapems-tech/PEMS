@@ -9,7 +9,7 @@
     "fa": "تعریف‌های سازمان و کارکنان، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": { "slug": "organization" },
+    "module": { "slug": "organization", "enabled": true },
     "shared": {
       "engineering-managers-only": {
         "deny": [

@@ -202,7 +202,7 @@ public static partial class RecordReminders
         {
             var name = m.Groups[1].Value;
             if (!row.ContainsKey(name)) return m.Value;
-            var value = row[name];
+            var value = culture.TwoLetterISOLanguageName == "fa" && row.GetValueOrDefault(name + "-fa") is string fa && fa.Trim().Length > 0 ? fa : row[name];
             var shown = value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : value is DBNull ? "" : EntityJson.Show(value);
             return escape ? Uri.EscapeDataString(shown) : shown;
         });

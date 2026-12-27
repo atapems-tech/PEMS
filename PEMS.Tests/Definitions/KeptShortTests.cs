@@ -42,6 +42,14 @@ public sealed class KeptShortTests
     }
 
     [Fact]
+    public void A_name_another_name_uses_stays_in_whatever_order_they_are_stored()
+    {
+        var field = JsonNode.Parse("""{ "let": { "a": "let.b", "b": "x", "c": "let.a", "old": "y" }, "formula": "let.c" }""")!.AsObject();
+        SharedPieces.DropUnusedNames(field);
+        Same("""{ "let": { "a": "let.b", "b": "x", "c": "let.a" }, "formula": "let.c" }""", field);
+    }
+
+    [Fact]
     public void One_changed_property_leaves_the_others_and_the_other_lines_short()
     {
         var kept = Kept("fields", f => { f[0]!["title"] = "Shut"; f.AsArray().Add(new JsonObject { ["slug"] = "note" }); })!;

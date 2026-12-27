@@ -39,9 +39,9 @@ public static partial class SharedPieces
         if (node[Let] is not JsonObject named) return;
         var asked = LetName().Matches(string.Join('\n', node.Where(p => p.Key != Let).Select(p => p.Value?.ToJsonString()))).Select(m => m.Groups[1].Value)
             .ToHashSet(StringComparer.Ordinal);
-        foreach (var (name, expression) in named.Reverse().ToList())   // a later name may use an earlier one
-            if (asked.Contains(name)) asked.UnionWith(LetName().Matches(Str(expression) ?? "").Select(m => m.Groups[1].Value));
-            else named.Remove(name);
+        foreach (var _ in named)   // a name may use another one, wherever that stands
+            asked.UnionWith(asked.ToList().SelectMany(name => LetName().Matches(Str(named[name]) ?? "")).Select(m => m.Groups[1].Value));
+        foreach (var name in named.Select(n => n.Key).Where(n => !asked.Contains(n)).ToList()) named.Remove(name);
         if (named.Count == 0) node.Remove(Let);
     }
 

@@ -42,7 +42,8 @@ public class DerivedDataSourcesTests
     public async Task Every_model_that_was_a_record_type_answers_for_its_old_choice_list()
     {
         var store = new DerivedModelStore(new Store(Models));
-        var converted = Models.Select(m => (m.Key, Old: ConvertedKeys.RecordTypeOf(m.PayloadJson))).Where(m => m.Old is not null).ToList();
+        var converted = Models.Select(m => (m.Key, Old: ConvertedKeys.RecordTypeOf(m.PayloadJson)))
+            .Where(m => m.Old is not null && JsonNode.Parse(Models.Single(x => x.Key == m.Key).PayloadJson)!["access"]?["derived"]?.ToString() != "none").ToList();   // such a model gives no list of its own
         Assert.Contains(converted, m => m.Old == "erm-audit");
         foreach (var (key, old) in converted)
         {

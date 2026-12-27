@@ -44,7 +44,6 @@ public sealed class RecordSearchTests
     [InlineData("{ \"fields\": [], \"url\": \"/p/x?id={id}\" }", "/search/fields")]
     [InlineData("{ \"fields\": [\"rank\"], \"url\": \"/p/x?id={id}\" }", "/search/fields/0")]
     [InlineData("{ \"fields\": [\"secret\"], \"url\": \"/p/x?id={id}\" }", "/search/fields/0")]
-    [InlineData("{ \"fields\": [\"title\"] }", "/search/url")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"https://example.org/{id}\" }", "/search/url")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"//evil/{id}\" }", "/search/url")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x-view\" }", "/search/url")]

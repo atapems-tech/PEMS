@@ -18,8 +18,8 @@ public class DocumentLinksTests
     public void EachDocumentType_OpensItsOwnDetailsPage()
     {
         var targets = Shipped();
-        Assert.Equal("/EngineeringDocuments/Details/4", DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, targets));
-        Assert.Equal("/VDR/Details/6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));   // SCRUM-1250 (wave 2g): the vendor document is no entity any more, it is found by its kind
+        Assert.Equal("/p/eng-doc-details?id=4", DocumentLinks.Target(new EngineeringDocument { DocumentId = 4 }, targets));
+        Assert.Equal("/p/vdr-details?id=6", DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Vendor" }, targets));   // SCRUM-1250 (wave 2g): the vendor document is no entity any more, it is found by its kind
         Assert.Null(DocumentLinks.Target(new Document { DocumentId = 6, DocumentKind = "Unknown" }, targets));
         Assert.Equal("/p/contract-details?id=12", DocumentLinks.Target(new ContractDocument { DocumentId = 7, ContractId = 12 }, targets));
         Assert.Equal("/p/work-order-details?id=30", DocumentLinks.Target(new MaintenanceDocument { DocumentId = 8, EquipmentId = 21, WorkOrderId = 30 }, targets));
@@ -74,8 +74,8 @@ public class DocumentLinksTests
         Task<string?> Open(int id) => PEMS.Web.Definitions.LinkToProvider.PathAsync(services, ShippedDefinitions.Payload("data-source", "document-open")["parameters"]!.AsObject(),
             new PEMS.Web.Definitions.DataSourceRequest("en", [], null, new Dictionary<string, string?>(), new Dictionary<string, string?> { ["id"] = id.ToString() }), CancellationToken.None);
 
-        Assert.Equal("/VDR/Details/6", await Open(6));
-        Assert.Equal("/EngineeringDocuments/Details/1", await Open(1));
+        Assert.Equal("/p/vdr-details?id=6", await Open(6));
+        Assert.Equal("/p/eng-doc-details?id=1", await Open(1));
         Assert.Null(await Open(999));
     }
 

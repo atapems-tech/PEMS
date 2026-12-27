@@ -9,7 +9,7 @@
     "fa": "تعریف‌های انبار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": { "slug": "warehouse" },
+    "module": { "slug": "warehouse", "enabled": true },
     "shared": {
       "lines-of-intake": {
         "from": "needs",

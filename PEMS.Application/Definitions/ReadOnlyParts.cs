@@ -35,8 +35,11 @@ public static class ReadOnlyParts
     }
 
     /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
-    /// definition, the product's for one of a platform model.</summary>
+    /// definition, the product's for one of a platform model. A shared piece and what it means are the same.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
+        => Differ(kind, SharedPieces.Whole(given, []), SharedPieces.Whole(draft, []), platform);
+
+    private static IEnumerable<DefinitionFieldError> Differ(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All
            where part.Kind == kind && part.Platform == platform
            from at in Places(part, given)

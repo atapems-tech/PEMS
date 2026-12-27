@@ -9,7 +9,7 @@
     "fa": "تعریف‌های مجوزهای کار، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": { "slug": "permits" },
+    "module": { "slug": "permits", "enabled": true },
     "shared": {
       "allowed-by-the-permit-rules": {
         "as": "allowed",

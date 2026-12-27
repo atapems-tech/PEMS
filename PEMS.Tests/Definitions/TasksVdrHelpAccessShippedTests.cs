@@ -28,6 +28,7 @@ public sealed class TasksVdrHelpAccessShippedTests
         "vdr-comment-action|record.update|vdr.comment", "vdr-comment-add|record.create|vdr.comment", "vdr-comment-add|record.create|vdr.file", "vdr-comment-reply|record.create|vdr.file",
         "vdr-comment-reply|record.update|vdr.comment", "vdr-comment-sheet|record.create|vdr.file", "vdr-comment-sheet|record.update|vdr.submission", "vdr-reply-sheet|record.create|vdr.file",
         "vdr-reply-sheet|record.update|vdr.submission", "vdr-submission-file|record.create|vdr.file",
+        "vdr-import-row-exclude|record.update|core.staged-import-row", "vdr-import-row-include|record.update|core.staged-import-row",   // the row access of the import row decides, by its batch
         "task-add-meeting-item|record.create|tasks.item",   // a meeting action item: no Task.Create gate, as before (TasksMeetingAccessShippedTests); the model is row scoped by Task.View
     };
 

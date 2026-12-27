@@ -57,7 +57,7 @@ public sealed class RecordFilesSqlTests
         {
             await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("desk"));
             await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(ModelTable.Parse("desk", "ticket", JsonNode.Parse(TypeJson)!.AsObject())));
-            await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted("desk-ticket")} ([title], [evidence], [owner]) VALUES (N'Mine', {{0}}, N'hamid'), (N'Theirs', {{1}}, N'sara')", mine, theirs);
+            await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted("desk.ticket")} ([title], [evidence], [owner]) VALUES (N'Mine', {{0}}, N'hamid'), (N'Theirs', {{1}}, N'sara')", mine, theirs);
         }
 
         var store = new Store(("model", "desk.ticket", TypeJson), ("data-source", "desk.ticket", GridJson), ("action", "desk.ticket.file", RecordFilesTests.DownloadAction("desk", "ticket", "evidence").ToJsonString()));
