@@ -84,7 +84,7 @@
       },
       "fields": [{ "name": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "workflow": "shop-approval" }],
       "rules": { "unique": [["code"]], "validation": [{ "when": "x", "message": { "en": "m", "fa": "پ" } }] },
-      "access": { "permissions": { "view": "Shop.View" } },
+      "access": { "permissions": { "read": "Shop.View", "create": "Shop.Sell", "edit": "Shop.Sell", "delete": "Shop.Admin" } },
       "list": { "page": "/p/shop-orders" },
       "defaults": { "code": "A" },
       "seed": {

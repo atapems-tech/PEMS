@@ -69,6 +69,8 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
     {
         if (column["texts"] is not JsonObject texts || kind == SqlKind.Nothing) return sql;
         if (kind is not (SqlKind.Text or SqlKind.YesNo)) throw new ExpressionException("not-translatable", "The texts of a number have no database value.");
+        if (texts.Any(t => new[] { "fa", "en" }.Any(l => RecordReadColumns.Slot.IsMatch(Str(t.Value?[l]) ?? ""))))
+            throw new ExpressionException("not-translatable", "A text with a column in it has no database value.");
         static string Quoted(string text) => "N'" + text.Replace("'", "''", StringComparison.Ordinal) + "'";
         string Text(string key) => Quoted(RecordReadColumns.Text(column, key, culture) as string ?? key);
         if (kind == SqlKind.YesNo) return $"(CASE {sql} WHEN 1 THEN {Text("true")} WHEN 0 THEN {(texts["false"] is null ? "NULL" : Text("false"))} END)";

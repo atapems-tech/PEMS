@@ -143,17 +143,11 @@ public static class RowsPipelineStages
         })).ToList();
     }
 
-    private static readonly Regex Slot = new(@"\{([A-Za-z_][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
-
     private static List<Dictionary<string, object?>> Texts(List<Dictionary<string, object?>> rows, JsonObject stage, string? culture)
     {
         foreach (var (name, node) in stage)
             foreach (var row in rows)
-            {
-                var given = row.GetValueOrDefault(Str(node!["of"])!);
-                var shown = RecordReadColumns.Text((JsonObject)node, given, culture);
-                row[name] = shown is string text && !ReferenceEquals(shown, given) ? Slot.Replace(text, m => row.TryGetValue(m.Groups[1].Value, out var value) ? Text(value) ?? "" : m.Value) : shown;
-            }
+                row[name] = RecordReadColumns.Text((JsonObject)node!, row.GetValueOrDefault(Str(node!["of"])!), culture, row);
         return rows;
     }
 

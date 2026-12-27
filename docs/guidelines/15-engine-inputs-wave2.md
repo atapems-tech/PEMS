@@ -1931,4 +1931,4 @@ Pages `designer-workflow`, `designer-workflow-effects` and `designer-model` are 
 - **The old field names of a converted model** go on in addresses (SCRUM-1425): a link that fills a form by the old name fills the field, and a page filters a total by the name in `as`.
 - **A value list without a page** gets its derived list and form: `derivedOff` without `create` and `edit`, a unique rule on `code`, and a card on the page "Value lists" of the module.
 - Tests: `FieldChoicesTests`, `ParameterSettingsTests`, `ParameterTextsTests`, `EditableModelsShippedTests`, `RecordWhereTests`, `ModelAggregateTests`, `FormOldNamesTests`.
-
+- **A text of a computed column names columns of its row** (`RecordReadColumns.Text`): `"texts": { "Late": { "en": "{days} days late", "fa": "{days} روز دیر" } }`, as in the stage `texts` of a pipeline. Such a column has no value in the database, so it is sorted and filtered over the rows read.

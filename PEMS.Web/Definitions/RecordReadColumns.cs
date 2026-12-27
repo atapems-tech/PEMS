@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Application.Grids;
@@ -41,7 +42,7 @@ public static partial class RecordReadColumns
 
     /// <summary>
     /// SCRUM-1250 (wave 2): <c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's language
-    /// (a code as its name, a flag as a word). A value without an entry is shown as it is; a flag that is off and has no entry shows nothing.
+    /// (a code as its name, a flag as a word); <c>{column}</c> in it is that column of the row. A value without an entry is shown as it is; a flag that is off and has no entry shows nothing.
     /// </summary>
     public static object? Text(JsonObject column, object? value, string? culture)
     {
@@ -51,6 +52,13 @@ public static partial class RecordReadColumns
         var fa = culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         return Str(text[fa ? "fa" : "en"]) ?? Str(text[fa ? "en" : "fa"]) ?? value;
     }
+
+    /// <summary>The text with <c>{column}</c> filled from the row: <c>"{late-days} days late"</c>. A name the row does not have stays as it is written.</summary>
+    public static object? Text(JsonObject column, object? value, string? culture, IReadOnlyDictionary<string, object?> row)
+        => Text(column, value, culture) is var shown && shown is string text && !ReferenceEquals(shown, value)
+            ? Slot.Replace(text, m => row.TryGetValue(m.Groups[1].Value, out var given) ? RowsPipelineStages.Text(given) ?? "" : m.Value) : shown;
+
+    internal static readonly Regex Slot = new(@"\{([A-Za-z_][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
     /// <summary>The field of the child that names the record of a count; SCRUM-1086 (ERP finish B3): or, for "order.customer", that field of the record its lookup points to.</summary>
     private static RecordField? ParentField(RecordType child, string? named, IReadOnlyDictionary<string, RecordType> types)
@@ -168,7 +176,7 @@ public static partial class RecordReadColumns
             foreach (var row in rows)
             {
                 var roots = new Dictionary<string, object?> { ["row"] = new Dictionary<string, object?>(row, StringComparer.Ordinal), ["user"] = user, ["site"] = site };
-                row[name] = Text(c, Cell(compiled, new ExpressionContext(roots, now) { Permissions = permissions }), culture);
+                row[name] = Text(c, Cell(compiled, new ExpressionContext(roots, now) { Permissions = permissions }), culture, row);
             }
         }
     }

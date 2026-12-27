@@ -70,6 +70,9 @@ HEAD_MAP = {
 }
 
 
+RIGHTS = {"read", "create", "edit", "delete"}   # the rights a model may name itself
+
+
 class ConvertError(Exception):
     pass
 
@@ -275,6 +278,9 @@ def check_containers(files: dict[str, str]) -> list[str]:
         unknown = [name for name in payload if name not in SECTION_ORDER[kind]]
         if unknown:
             problems.append(f"{path}: sections {unknown} are not in the spec of a {kind} (docs/guidelines/14-four-kinds-structure.md)")
+        named = (payload.get("access") or {}).get("permissions") if kind == "model" else None
+        if isinstance(named, dict) and set(named) != RIGHTS:
+            problems.append(f"{path}: access.permissions names one permission for each of read, create, edit and delete")   # ModelRights.Validate
         for section in MEMBER_KIND:
             members = payload.get(section)
             if members is None or section not in SECTION_ORDER[kind]:
