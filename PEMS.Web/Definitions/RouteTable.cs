@@ -174,9 +174,20 @@ public sealed class RouteDefinitionKind : IDefinitionKind
 public sealed record RouteMatch(string Location, bool Permanent);
 
 /// <summary>The compiled table: matches a request path and builds the target location. Rebuilt only when the published routes change (the signature of their
-/// content hashes).</summary>
-public sealed class RouteTable(IDefinitionStore store)
+/// content hashes) or the old addresses end.</summary>
+public sealed class RouteTable(IDefinitionStore store, IConfiguration? settings = null, TimeProvider? clock = null)
 {
+    /// <summary>The setting with the last day (<c>yyyy-MM-dd</c>) the old addresses answer: the rows of <see cref="OldAddressRows"/> and the naming rule.
+    /// Empty = no end.</summary>
+    public const string OldAddressesUntil = "Routes:OldAddressesUntil";
+    private const string OldAddressRows = "legacy-redirects";
+
+    /// <summary>The last day of the old addresses; a value that is no date stops the start (<see cref="RouteTableExtensions.UseRouteTable"/>).</summary>
+    public static DateOnly? LastDay(IConfiguration? settings)
+        => settings?[OldAddressesUntil] is not { Length: > 0 } day ? null
+            : DateOnly.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var last)
+                ? last : throw new InvalidOperationException($"{OldAddressesUntil} is a date, yyyy-MM-dd.");
+
     private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key, IReadOnlyList<string> FromQuery,
         bool Filters);
     private sealed record Compiled(string Signature, IReadOnlyList<Entry> Entries, RouteConvention Convention);
@@ -248,7 +259,9 @@ public sealed class RouteTable(IDefinitionStore store)
         var routes = await store.ListPublishedAsync("route", appKey, ct);
         var pages = await store.ListPublishedAsync("page", appKey, ct);
         var forms = await store.ListPublishedAsync("form", appKey, ct);
-        var signature = Signature(routes, pages, forms);
+        var ended = LastDay(settings) is { } last && DateOnly.FromDateTime((clock ?? TimeProvider.System).GetLocalNow().DateTime) > last;
+        if (ended) routes = routes.Where(r => r.Key != OldAddressRows).ToList();
+        var signature = Signature(routes, pages, forms) + (ended ? "-ended" : "");
         var current = _compiled;
         if (current.Signature == signature) return current;
 
@@ -281,7 +294,7 @@ public sealed class RouteTable(IDefinitionStore store)
         }
         // OrderBy is stable, so the rows of one route list keep their order
         var compiled = new Compiled(signature, entries.OrderBy(e => e.Pattern.Contains('{') ? 1 : 0).ThenBy(e => e.Key, StringComparer.Ordinal).ToList(),
-            new RouteConvention(pages.Select(p => p.Key), forms.Select(f => f.Key)));
+            ended ? RouteConvention.Empty : new RouteConvention(pages.Select(p => p.Key), forms.Select(f => f.Key)));
         _compiled = compiled;
         return compiled;
     }

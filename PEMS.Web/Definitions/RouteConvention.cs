@@ -73,7 +73,13 @@ public static class RouteTableExtensions
     /// Asks the route table for every GET (and HEAD) that no endpoint answered; a match redirects to the generic host. Place it after routing and
     /// authentication, before the endpoints.
     /// </summary>
-    public static IApplicationBuilder UseRouteTable(this IApplicationBuilder app) => app.Use(async (context, next) =>
+    public static IApplicationBuilder UseRouteTable(this IApplicationBuilder app)
+    {
+        RouteTable.LastDay(app.ApplicationServices.GetService<IConfiguration>());   // a wrong date is told at the start, not at the first old link
+        return app.Use(AskAsync);
+    }
+
+    private static async Task AskAsync(HttpContext context, RequestDelegate next)
     {
         if (context.GetEndpoint() is null && (HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
             && context.Request.Path.HasValue && context.Request.Path.Value != "/")
@@ -86,8 +92,8 @@ public static class RouteTableExtensions
                 return;
             }
         }
-        await next();
-    });
+        await next(context);
+    }
 
     /// <summary>
     /// the page and form hosts ask this when their definition does not exist: a row of the route table for the old address (<c>p/key</c>, <c>f/key/{id}</c>)

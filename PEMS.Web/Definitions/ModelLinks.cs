@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 // where the page of a record of a document type is, is a part of the model that holds the record. The model's section link
-//   "link": { "EngineeringDocument": { "address": "/EngineeringDocuments/Details/{id}" }, "kind:Vendor": [ { "model": "vdr.item", "id": "DocumentId", "when":
+//   "link": { "EngineeringDocument": { "address": "/engineering/document/{id}" }, "kind:Vendor": [ { "model": "vdr.item", "id": "DocumentId", "when":
 //   "VendorId" } ] }
 // maps the name of a document type (an entity name, or kind:<DocumentKind> for a document no entity of the product stands for) to one entry or a list of
 // entries { address | model, id, when }, tried in order (DocumentLinks.Target reads them). The types no model holds yet stay in the documentTargets of the
