@@ -22,7 +22,7 @@ public static partial class ModelDefaults
         if (f.Min is { } min) field["min"] = min;
         if (f.Max is { } max) field["max"] = max;
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
-        else if (f.Numbering is not null) field["helpText"] = T("Given on save", "هنگام ذخیره داده می‌شود");
+        else if (f.Numbering is not null) field["helpText"] = EngineJson("model.givenOnSave");
         if (f.Default is { } d) field["default"] = d;
         // a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record
         // engine refuses either way)
@@ -143,8 +143,8 @@ public static partial class ModelDefaults
             cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
         }
         // the screen's titles of the two modes
-        var newTitle = arrangement.Titles?["create"] as JsonObject ?? T($"New {Lang(model.Title, "en")}", $"ثبت {Lang(model.Title, "fa")}");
-        var editTitle = arrangement.Titles?["edit"] as JsonObject ?? T($"Edit {Lang(model.Title, "en")}", $"ویرایش {Lang(model.Title, "fa")}");
+        var newTitle = arrangement.Titles?["create"] as JsonObject ?? EngineJson("model.new", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
+        var editTitle = arrangement.Titles?["edit"] as JsonObject ?? EngineJson("model.edit", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
         var form = new JsonObject
         {
             ["id"] = id ?? model.Key,
@@ -216,7 +216,7 @@ public static partial class ModelDefaults
             parameters["update"] = edit is null ? (JsonNode)false : new JsonObject { ["map"] = Map(edit) };
         }
         var action = Handler(model, "record.save", model.SavePermission, parameters);   // the handler checks create or edit per row
-        action["success"] = T($"{Lang(model.Title, "en")} saved.", $"{Lang(model.Title, "fa")} ذخیره شد.");
+        action["success"] = EngineJson("model.saved", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa")));
         action["redirect"] = exposure?.AfterSave == "list" ? model.Address : model.Address + "/{id}";
         return action;
     }
@@ -229,7 +229,7 @@ public static partial class ModelDefaults
     public static JsonObject ToggleAction(ModelInfo model)
     {
         var action = Handler(model, "record.toggle", model.EditPermission);
-        action["success"] = T("Status changed.", "وضعیت تغییر کرد.");
+        action["success"] = EngineJson("success.toggle");
         action["redirect"] = model.Address;
         return action;
     }
@@ -238,7 +238,7 @@ public static partial class ModelDefaults
     public static JsonObject DeleteAction(ModelInfo model)
     {
         var action = Handler(model, "record.delete", model.DeletePermission);   // its own permission
-        action["success"] = T("Row deleted.", "ردیف حذف شد.");
+        action["success"] = EngineJson("success.delete");
         return action;
     }
 

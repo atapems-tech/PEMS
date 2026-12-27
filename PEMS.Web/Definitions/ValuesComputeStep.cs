@@ -122,7 +122,7 @@ public sealed class ValuesComputeStep(IConfiguration? configuration = null, ISer
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        var notWorkedOut = ActionOutcome.Refused(TranslatableText.Of(("en", "The value could not be worked out."), ("fa", "مقدار محاسبه نشد.")));
+        var notWorkedOut = ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut2"));
         var expressions = Values(invocation.Parameters).Select(v => Str(v.Value))
             .Concat((invocation.Parameters?["refuse"] as JsonArray ?? []).OfType<JsonObject>().Select(r => Str(r["when"]))).OfType<string>().ToList();
         var (user, permissions) = await UserAsync(expressions, invocation, ct);

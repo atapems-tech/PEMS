@@ -33,7 +33,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         if (show == "page")
             return ModelSections.IsTable(views[key]) ? []
                 : [new JsonObject { ["key"] = key, ["icon"] = "bi-box-arrow-up-right",
-                ["title"] = view.Say("Open the page of the users", "باز کردن صفحه کاربران"), ["url"] = view.Address(url, ("view", key)) }];
+                ["title"] = view.Say(EngineText("definition.openPageUsers")), ["url"] = view.Address(url, ("view", key)) }];
         var lines = (JsonArray)views[key][property]!;
         var pointer = JsonPointer.Of([section, key, property]);
         var fields = Objects(view.Current["fields"]).Where(f => Str(f["slug"]) is not null).DistinctBy(f => Str(f["slug"])).ToDictionary(f => Str(f["slug"])!);
@@ -51,7 +51,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         {
             ["key"] = row,
             ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"])
-                ?? (actions ? view.Say("Row buttons", "دکمه‌های ردیف") : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"])
+                ?? (actions ? view.Say(EngineText("definition.rowButtons")) : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"])
                 ?? System(view, name) ?? name),
             ["muted"] = DefinitionChecks.On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
             ["url"] = actions ? null : view.Address(url, ("pointer", pointer), ("row", row)), ["buttons"] = actions ? new JsonArray()

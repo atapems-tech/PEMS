@@ -25,7 +25,7 @@ public sealed partial class RecordCreateFromAction
             var posted = invocation.Values.GetValueOrDefault("parentId") ?? invocation.Values.GetValueOrDefault("id");
             parentId = RecordValues.Convert(parentField, posted, invocation.UserName);
             if (parentId is null or EntityJson.NotConvertible)
-                return ActionOutcome.Refused(Msg("The parent record is missing.", "رکورد اصلی مشخص نیست."));
+                return ActionOutcome.Refused(EngineText("record.parentRecordMissing"));
         }
         var (rows, refused) = await TemplateRowsAsync(services, db, readable, p, invocation, ct);
         if (refused is not null) return refused;
@@ -49,8 +49,7 @@ public sealed partial class RecordCreateFromAction
         {
             var value = RecordValues.Convert(RecordFields.Of(type, name)!, invocation.Values.GetValueOrDefault(Str(valueName) ?? ""), invocation.UserName);
             if (value is EntityJson.NotConvertible)
-                return ([], ActionOutcome.Refused(Msg(
-                    "The value that selects the template rows is not valid.", "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست.")));
+                return ([], ActionOutcome.Refused(EngineText("record.valueSelectsTemplateRowsNot")));
             filter.Add(RecordSql.Column(type, name) + (value is null ? " IS NULL" : " = " + filter.Param(value)));
         }
         // a step that works its rows out reads every field of the source (its expressions name them), else only the mapped ones
@@ -64,7 +63,7 @@ public sealed partial class RecordCreateFromAction
             + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         if (rows.Count > limit)
-            return ([], ActionOutcome.Refused(Msg($"The template has more than {limit} rows.", $"الگو بیش از {limit} ردیف دارد.")));
+            return ([], ActionOutcome.Refused(EngineText("record.templateMoreThanRows", limit)));
         if (rows.Count == 0 && RecordCreateFromValues.EmptyText(p) is { } empty) return ([], ActionOutcome.Refused(empty));
         if (source[RecordCreateFromValues.Lookups] is JsonArray lookups)
             await RecordLookups.ApplyAsync(services, db, type, rows, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
@@ -82,10 +81,9 @@ public sealed partial class RecordCreateFromAction
         {
             var row = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (MapRow(type, map, source, invocation.UserName, row) is { } bad)
-                return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
+                return ActionOutcome.Refused(EngineText("record.templateValueDoesNotFit", bad));
             if (RecordCreateFromValues.Work(type, p, source, invocation.Values, invocation.UserName, row, Clock.Now) is { } unworked)
-                return ActionOutcome.Refused(Msg(
-                    $"The value of '{unworked}' could not be worked out for the record.", $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
+                return ActionOutcome.Refused(EngineText("record.valueCouldNotWorkedOut", unworked));
             if (Str(p["parent"]) is { } parent) row[parent] = parentId;
             var refused = await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct);
             if (refused is not null) return refused;

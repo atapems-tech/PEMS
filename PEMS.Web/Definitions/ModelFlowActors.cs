@@ -20,16 +20,15 @@ public static partial class ModelFlowActors
 
     /// <summary>The reason of the explicit rule, the old engine's text (WorkflowRuntimeService.cs:384).</summary>
     public static TranslatableText InitiatorMayNotTakeThisStep { get; } =
-        Msg("Separation of duties: the workflow initiator cannot take this action.", "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد.");
+        EngineText("model.separationDutiesWorkflowInitiatorCannot");
 
     /// <summary>An actor with no employee may not act on a responsible status, the old engine's text (WorkflowRuntimeService.cs:363).</summary>
     public static TranslatableText KnownEmployeeOnly { get;
-        } = Msg("You must be a known employee to act on this stage.", "برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید.");
+        } = EngineText("model.youMustKnownEmployeeAct");
 
     /// <summary>The actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
     public static TranslatableText NotACandidate { get;
-        } = Msg("You do not have the role needed to act on the current stage of this workflow, "
-        + "or you have already acted.", "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
+        } = EngineText("model.youDoNotHaveRole");
 
     /// <summary>The most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
     public const int MaxSkips = 100;
@@ -66,8 +65,7 @@ public static partial class ModelFlowActors
 
     /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
-        Msg("Separation of duties: "
-            + "the workflow initiator cannot act on its approval stages.", "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند.");
+        EngineText("model.separationDutiesWorkflowInitiatorCannotAct");
 
     /// <summary>
     /// The explicit rule: true (refused) when <paramref name="forbidInitiator"/> is set, the actor has an employee and it is the initiator's. No initiator
@@ -198,7 +196,7 @@ public static partial class ModelFlowActors
 
     /// <summary>The refusal of a Failed resolution, with the resolver's state.</summary>
     public static TranslatableText NoOneCanTakeThisStep(string state)
-        => Msg($"No one can take this step: {state}.", $"کسی نمی‌تواند این گام را بردارد: {state}.");
+        => EngineText("model.noOneCanTakeStep", state);
 
     /// <summary>
     /// The entry of a record into <paramref name="status"/>, leaving <paramref name="left"/> (null on create): the open task of the status left is closed, then
@@ -242,7 +240,7 @@ public static partial class ModelFlowActors
             if (await entry.SkipAsync(s, skip, resolution.SkipReason ?? "NotApplicable", ct) is { } refused) return refused;
             status = skip.To;
         }
-        return ActionOutcome.Refused(Msg("The automatic stage-skip loop exceeded its limit.", "حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت."));
+        return ActionOutcome.Refused(EngineText("model.automaticStageSkipLoopExceeded"));
     }
 
     /// <summary>The resolver's answer as a flow keeps it: not applicable takes the skip step, an answer nobody can act on fails, the rest are the

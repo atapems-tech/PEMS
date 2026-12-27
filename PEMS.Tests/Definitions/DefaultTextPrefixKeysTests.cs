@@ -46,6 +46,11 @@ public sealed class DefaultTextPrefixKeysTests
     }
 
     [Fact]
+    public void Every_constraint_code_has_a_text()
+        => AllIn(ValidationMessages.Prefix, typeof(PEMS.Application.Validation.ConstraintCodes).GetFields().Where(f => f.IsLiteral)
+            .Select(f => (string)f.GetRawConstantValue()!));
+
+    [Fact]
     public void Every_package_action_has_a_text_and_a_refused_package_has_its_own_sentence()
     {
         // MigratorCenter: a refused package is told by migrator.refused; every other action names itself through migrator.action.{action}

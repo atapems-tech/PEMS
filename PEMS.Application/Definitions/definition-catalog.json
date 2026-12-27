@@ -2413,10 +2413,15 @@
       "topbarLinks": { "type": "array", "items": { "$ref": "#/inputs/module.topbarLink" }, "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
       "linkTargets": { "type": "object", "description": { "en": "A flow beside a record to the address of its page ({id}).", "fa": "گردش کار کنار رکورد به نشانی صفحه آن ({id})." } },
       "codeMatchers": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.codeMatcher" }, "description": { "en": "Named code lists for imports: entity, code, name, aliases, active, steps.", "fa": "فهرست‌های کد نام‌دار برای ایمپورت: entity، code، name، aliases، active، steps." } },
+      "texts": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.settings.text" }, "description": { "en": "The engine texts this installation changes, by key (the page definition-texts lists them): { en, fa }.", "fa": "متن‌های موتورها که این نصب تغییر می‌دهد، با کلیدشان (صفحه definition-texts فهرستشان است): ‎{ en, fa }‎." } },
       "numberingTypes": { "type": "object", "description": { "en": "The document types an administrator may number with a scheme, each with its first pattern.", "fa": "نوع سندهایی که مدیر می‌تواند با الگو شماره‌گذاری کند، هرکدام با الگوی نخست." } },
       "permissionMatrix": { "type": "array", "items": { "type": "string" }, "description": { "en": "The rows of the permission matrix, in their order: the resource names a role gets rights on.", "fa": "ردیف‌های ماتریس دسترسی به ترتیب: نام منبع‌هایی که نقش روی آن‌ها حق می‌گیرد." } },
       "documentTargets": { "type": "object", "description": { "en": "The page of a document by its type name or kind:<Kind>: address or model, id, when.", "fa": "صفحه سند بر پایه نام نوع یا kind:<Kind>: address یا model، id، when." } },
       "paletteActions": { "description": { "en": "The command palette actions of the module.", "fa": "کنش‌های پالت فرمان ماژول." } }
+    } },
+    "module.settings.text": { "type": "object", "description": { "en": "One engine text; a language left out keeps the shipped words, and values such as {0} stay as they are.", "fa": "یک متن موتور؛ زبانی که نوشته نشود همان متن عرضه‌شده می‌ماند و مقدارهایی مانند {0} همان‌طور می‌مانند." }, "properties": {
+      "en": { "type": "string", "description": { "en": "The English text.", "fa": "متن انگلیسی." } },
+      "fa": { "type": "string", "description": { "en": "The Persian text.", "fa": "متن فارسی." } }
     } },
     "module.codeMatcher": { "type": "object", "description": { "en": "The inputs of module.codeMatcher.", "fa": "ورودی‌های module.codeMatcher." }, "properties": {
       "entity": { "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
@@ -2875,6 +2880,7 @@
     "source:definition-problems": { "type": "object", "description": { "en": "The parameters of the data provider definition-problems.", "fa": "پارامترهای فراهم‌کننده داده definition-problems." } },
     "source:definition-schema": { "type": "object", "description": { "en": "The parameters of the data provider definition-schema.", "fa": "پارامترهای فراهم‌کننده داده definition-schema." } },
     "source:definition-sod": { "type": "object", "description": { "en": "The parameters of the data provider definition-sod.", "fa": "پارامترهای فراهم‌کننده داده definition-sod." } },
+    "source:definition-texts": { "type": "object", "description": { "en": "The parameters of the data provider definition-texts.", "fa": "پارامترهای فراهم‌کننده داده definition-texts." } },
     "source:definition-translations": { "type": "object", "description": { "en": "The parameters of the data provider definition-translations.", "fa": "پارامترهای فراهم‌کننده داده definition-translations." } },
     "source:definition-upstream": { "type": "object", "description": { "en": "The parameters of the data provider definition-upstream.", "fa": "پارامترهای فراهم‌کننده داده definition-upstream." } },
     "source:definition-usages": { "type": "object", "description": { "en": "The parameters of the data provider definition-usages.", "fa": "پارامترهای فراهم‌کننده داده definition-usages." } },

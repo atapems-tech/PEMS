@@ -22,8 +22,7 @@ public static class FileTable
     public static FileReading Read(string path, string ending, JsonObject table, FileAnswer answer)
     {
         if (!ending.Equals(".pdf", StringComparison.OrdinalIgnoreCase))
-            return FileReading.Failed(
-                $"A table is read without AI only from a PDF (this file: {ending}).", $"استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {ending}).");
+            return FileReading.Failed(EngineText("file.tableReadWithoutAiOnly", ending));
         var heading = table["heading"]!;
         var found = PdfTableReader.Read(path,
             new PdfTableHeading(EntityJson.Names(heading["words"]), (int)heading["least"]!, EntityJson.Names(heading["counting"])));
@@ -35,7 +34,7 @@ public static class FileTable
             About = found.Pages.Select(page => About(page, table["about"] as JsonObject ?? [], answer)).FirstOrDefault(a => a.Values.Any(v => v is not null)),
             Lists = new() { [list.Name] = found.Tables.SelectMany(lines => Rows(lines, table, list)).ToList() },
             Warnings = found.Tables.Count > 0 ? []
-                : [FileReading.Say("No page has a table with a known heading.", "هیچ صفحه‌ای جدولی با سرستون شناخته‌شده ندارد.")],
+                : [FileReading.Say(EngineText("file.noPageTableKnownHeading"))],
         };
     }
 

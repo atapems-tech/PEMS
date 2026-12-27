@@ -19,9 +19,10 @@ public sealed class LostPartsTests
             "own": { "version": 1, "title": { "en": "Own", "fa": "خود" }, "payload": { "kind": "handler", "handler": "shop.save", "parameters": {} } } } }
         """)!;
 
-    private static async Task<IReadOnlyList<DefinitionFieldError>> FindAsync(JsonObject payload, JsonObject? published = null)
+    private static async Task<IReadOnlyList<DefinitionFieldError>> FindAsync(JsonObject payload, JsonObject? published = null, JsonObject? elsewhere = null)
         => await LostParts.FindAsync("module", "shop", payload, published,
-            (kind, key) => Task.FromResult(kind == "layout" ? RegisteredDefinitions.Get(kind, key)?.PayloadJson : null));
+            (kind, key) => Task.FromResult(kind == "layout" ? RegisteredDefinitions.Get(kind, key)?.PayloadJson
+                : elsewhere?[kind + "s"]?[key]?["payload"]?.ToJsonString()));
 
     [Theory]
     [InlineData("save")]
@@ -50,6 +51,15 @@ public sealed class LostPartsTests
         var published = Module("""{ "name": "note", "kind": "text" }""");
         Assert.Empty(await FindAsync(published, published));
         var error = Assert.Single(await FindAsync(Module("""{ "name": "note", "kind": "text" }, { "name": "more", "kind": "text" }"""), published));
+        Assert.Contains("'more'", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task What_a_form_loses_where_it_is_served_today_is_not_refused_when_it_moves()
+    {
+        var today = Module("""{ "name": "note", "kind": "text" }""");
+        Assert.Empty(await FindAsync(today, elsewhere: today));
+        var error = Assert.Single(await FindAsync(Module("""{ "name": "note", "kind": "text" }, { "name": "more", "kind": "text" }"""), elsewhere: today));
         Assert.Contains("'more'", error.Message, StringComparison.Ordinal);
     }
 

@@ -111,21 +111,18 @@ public static class StagedImportCommit
         List<StagedRow> chosen;
         if (options.Partial)
         {
-            if (selection is null) return new([], false, Msg("Choose the rows to commit.", "ردیف‌هایی را که ثبت نهایی می‌شوند انتخاب کنید."));
+            if (selection is null) return new([], false, EngineText("stagedImport.chooseRowsCommit"));
             var picked = live.Where(r => selection.Ids.Contains(r.Id) || (selection.Status is { } s && r.Status == s)).ToList();
             if (picked.Any(r => r.Level == StagedImportClassifier.Levels.Error))
-                return new([], false, Msg(
-                    "Invalid rows cannot be committed; they can only be rejected.", "ردیف‌های Invalid قابل Commit نیستند - فقط قابل Reject هستند."));
+                return new([], false, EngineText("stagedImport.invalidRowsCannotCommittedThey"));
             chosen = picked.Where(Committable).ToList();
         }
         else
         {
             if (options.Mode == AllOrNothing && live.Any(r => r.Level == StagedImportClassifier.Levels.Error))
-                return new([], true, Msg("The file has rows with errors, so nothing was committed. "
-                    + "Fix the file and stage it again.", "فایل ردیف‌های دارای خطا دارد، پس چیزی ثبت نشد. فایل را اصلاح و دوباره بارگذاری کنید."));
+                return new([], true, EngineText("stagedImport.fileRowsErrorsSoNothing"));
             if (live.Any(r => r.Decision == Include && r.Level == StagedImportClassifier.Levels.Error))
-                return new([], false, Msg("An included row has errors. Exclude it, "
-                    + "or fix the file and stage it again.", "یک ردیف انتخاب‌شده خطا دارد. آن را کنار بگذارید یا فایل را اصلاح و دوباره بارگذاری کنید."));
+                return new([], false, EngineText("stagedImport.includedRowErrorsExcludeOr"));
             chosen = live.Where(r => r.Decision == Include && Committable(r)).ToList();
         }
 

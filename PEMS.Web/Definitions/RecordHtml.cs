@@ -92,21 +92,20 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         ["permission"] = ModelRights.Shared(module, model, rights ?? [], named),
         ["parameters"] = new JsonObject { ["recordType"] = Slug.Address(module, model),
             ["upload"] = new JsonObject { ["profile"] = "image", ["maxFileMb"] = MaxFileMb } },
-        ["success"] = new JsonObject { ["en"] = "The picture was stored.", ["fa"] = "تصویر ذخیره شد." },
+        ["success"] = EngineJson("record.pictureStored"),
     };
 
     /// <summary>No picture was posted (the words of <c>LetterCompose.EditorImage</c>).</summary>
-    public static readonly TranslatableText NoPicture = Msg("Choose a picture.", "یک تصویر انتخاب کنید.");
+    public static TranslatableText NoPicture => EngineText("record.choosePicture");
 
     /// <summary>The posted file is not a picture the editor can show (or its content does not match its type, or the scan refused it).</summary>
-    public static readonly TranslatableText NotAPicture = Msg(
-        "This file is not a picture that can be shown in the text.", "این فایل تصویری نیست که در متن نشان داده شود.");
+    public static TranslatableText NotAPicture => EngineText("record.fileNotPictureCanShown");
 
     /// <summary>The user holds neither the create nor the edit permission of the model.</summary>
-    public static readonly TranslatableText NotAllowed = Msg("You may not add pictures to this record.", "اجازه‌ی افزودن تصویر به این رکورد را ندارید.");
+    public static TranslatableText NotAllowed => EngineText("record.youMayNotAddPictures");
 
     /// <summary>The posted picture is larger than the limit.</summary>
-    public static TranslatableText TooLarge(int mb) => Msg($"The picture is larger than {mb} MB.", $"حجم تصویر بیش از {mb} مگابایت است.");
+    public static TranslatableText TooLarge(int mb) => EngineText("record.pictureLargerThanMb", mb);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {

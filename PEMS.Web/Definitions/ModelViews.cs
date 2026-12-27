@@ -12,15 +12,14 @@ namespace PEMS.Web.Definitions;
 public static class ModelViews
 {
     /// <summary>A drop on a column no single transition leads to (the text of the task board).</summary>
-    public static readonly TranslatableText NotAllowed = Msg("Only allowed transitions are accepted.", "فقط گذارهای مجاز پذیرفته می‌شود.");
+    public static TranslatableText NotAllowed => EngineText("engine.onlyAllowedTransitionsAccepted");
 
     /// <summary>A drop on a status that more than one transition leads to: the user takes the step from the record, where each transition is its own
     /// button.</summary>
-    public static readonly TranslatableText Ambiguous = Msg(
-        "More than one step leads to this status; take the step from the record.", "بیش از یک گام به این وضعیت می‌رسد؛ گام را از خود رکورد بردارید.");
+    public static TranslatableText Ambiguous => EngineText("model.moreThanOneStepLeads");
 
-    public static readonly TranslatableText NoSpan = Msg("The record has no start or end to move.", "رکورد شروع یا پایانی برای جابه‌جایی ندارد.");
-    public static readonly TranslatableText EndNotAfterStart = Msg("The end must be after the start.", "پایان باید بعد از شروع باشد.");
+    public static TranslatableText NoSpan => EngineText("model.recordNoStartOrEnd");
+    public static TranslatableText EndNotAfterStart => EngineText("model.endMustAfterStart");
 
     // ---- the board
 

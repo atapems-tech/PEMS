@@ -96,7 +96,7 @@ public static class RecordReadPick
         if (DiffersSql(type, p, p["where"] as JsonObject, invocation.Values, picked, invocation.Roles, invocation.UserName) is not { } question)
             return ActionOutcome.NotSetUp;
         if (await RecordDb.CountAsync(db, question.Sql, question.Parameters, ct) == 0) return null;
-        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("The rows do not agree.", "ردیف‌ها با هم یکی نیستند.");
+        var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText("record.rowsDoNotAgree");
         var rows = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (RefusalTexts.HasSlots(message))
             foreach (var field in (agree["fields"] as JsonArray ?? []).Select(f => type.Field(Str(f))).OfType<RecordField>()

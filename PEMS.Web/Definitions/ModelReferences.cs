@@ -40,7 +40,7 @@ public static class ModelReferences
         if (field["targets"] is not JsonArray targets || targets.Count is 0 or > MaxTargets)
         {
             errors.Required(at + "/targets",
-                Both($"A reference names 1 to {MaxTargets} targets (module.model).", $"فیلد ارجاع چندگانه 1 تا {MaxTargets} مقصد نام می‌برد."));
+                EngineBoth("model.referenceNamesTargetsModuleModel", MaxTargets));
             return;
         }
         var seen = new HashSet<string>(StringComparer.Ordinal);

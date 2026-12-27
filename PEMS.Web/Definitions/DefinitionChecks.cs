@@ -1,6 +1,7 @@
 global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
 global using Clock = PEMS.Application.Common.Clock;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
@@ -14,6 +15,18 @@ namespace PEMS.Web.Definitions;
 internal static class DefinitionChecks
 {
     public static TranslatableText Msg(string? en, string? fa) => TranslatableText.Of(("en", en), ("fa", fa));
+
+    /// <summary>The engine text of a key of <c>default-texts.json</c> in both languages, or as an administrator changed it; its places {0}, {1}, ... take the
+    /// values, written as the reader's culture writes them.</summary>
+    public static TranslatableText EngineText(string key, params object?[] values)
+        => values.Length == 0 ? DefaultTexts.Text(key) : DefaultTexts.Format(CultureInfo.CurrentCulture, key, values);
+
+    /// <summary><see cref="EngineText"/> as the JSON map a definition writes.</summary>
+    public static JsonObject EngineJson(string key, params object?[] values) => DefaultTexts.Json(EngineText(key, values));
+
+    /// <summary><see cref="EngineText"/> as the message of a wrong definition (<see cref="Both"/>).</summary>
+    public static string EngineBoth(string key, params object?[] values)
+        => EngineText(key, values) is var text ? Both(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa")) : "";
 
     /// <summary>The message of a wrong definition in both languages, one text.</summary>
     public static string Both(string en, string fa) => en + " | " + fa;

@@ -21,11 +21,9 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
     PEMS.Persistence.Services.DefinitionStore cache,
     ILogger<ChangeSetService> log, IConfiguration? configuration = null) : IDefinitionSetPublisher
 {
-    private static readonly ChangeSetOutcome Missing = ChangeSetOutcome.Refused("The change set does not exist.", "بستهٔ تغییر وجود ندارد.");
-    private static readonly ChangeSetOutcome Nothing = ChangeSetOutcome.Refused(
-        "The change set holds no draft: there is nothing to publish.", "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست.");
-    private static readonly ChangeSetOutcome Moved = ChangeSetOutcome.Refused(
-        "The change set was changed by someone else meanwhile; open it again.", "بسته در این فاصله به دست کس دیگری تغییر کرد؛ دوباره بازش کنید.");
+    private static ChangeSetOutcome Missing => ChangeSetOutcome.Refused(EngineText("changeSet.changeSetDoesNotExist"));
+    private static ChangeSetOutcome Nothing => ChangeSetOutcome.Refused(EngineText("changeSet.changeSetHoldsNoDraft"));
+    private static ChangeSetOutcome Moved => ChangeSetOutcome.Refused(EngineText("changeSet.changeSetChangedBySomeone"));
 
     // ------------------------------------------------------------------ send and send back
 
@@ -35,12 +33,11 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         var check = await CheckAsync(id, ct);
         if (check is null) return Missing;
         if (check.Set.Status != ChangeSetStatus.Open)
-            return ChangeSetOutcome.Refused("Only an open change set can be sent to be published.", "فقط بستهٔ باز را می‌توان برای انتشار فرستاد.");
+            return ChangeSetOutcome.Refused(EngineText("changeSet.onlyOpenChangeSetCan"));
         if (check.Drafts.Count == 0) return Nothing;
         if (check.Blocked) return BlockedBy(check);
         return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Open], ChangeSetStatus.Ready, actor, ct)
-            ? ChangeSetOutcome.Done(
-                "The change set is ready to publish and waits in the administrators' queue.", "بسته آمادهٔ انتشار است و در صف مدیران منتظر است.")
+            ? ChangeSetOutcome.Done(EngineText("changeSet.changeSetReadyPublishWaits"))
             : Moved;
     }
 
@@ -49,8 +46,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
     {
         if (await ChangeSetTables.GetAsync(db, id, ct) is null) return Missing;
         return await ChangeSetTables.SetStatusAsync(db, id, [ChangeSetStatus.Ready], ChangeSetStatus.Open, actor, ct)
-            ? ChangeSetOutcome.Done("The change set is open again.", "بسته دوباره باز است.")
-            : ChangeSetOutcome.Refused("Only a change set that is ready to publish can be sent back.", "فقط بستهٔ آمادهٔ انتشار را می‌توان برگرداند.");
+            ? ChangeSetOutcome.Done(EngineText("changeSet.changeSetOpenAgain"))
+            : ChangeSetOutcome.Refused(EngineText("changeSet.onlyChangeSetReadyPublish"));
     }
 
     // ------------------------------------------------------------------ publish
@@ -64,7 +61,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         var check = await CheckAsync(id, ct);
         if (check is null) return Missing;
         if (check.Set.Status is not (ChangeSetStatus.Open or ChangeSetStatus.Ready))
-            return ChangeSetOutcome.Refused("Only an open or ready change set can be published.", "فقط بستهٔ باز یا آماده منتشر می‌شود.");
+            return ChangeSetOutcome.Refused(EngineText("changeSet.onlyOpenOrReadyChangeSet"));
         var drafts = check.Drafts.OrderBy(d => ChangeSetTables.Order(d.Kind)).ToList();
         if (drafts.Count == 0) return Nothing;
         if (check.Blocked) return BlockedBy(check);
@@ -107,7 +104,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         foreach (var d in drafts)
         {
             if (await DraftOfAsync(ids, d, ct) is not { } draft)
-                return ChangeSetOutcome.Refused($"{d.Reference}: the draft is gone.", $"{d.Reference}: پیش‌نویس دیگر نیست.");
+                return ChangeSetOutcome.Refused(EngineText("changeSet.draftGone", d.Reference));
             changed.AddRange(await ChangedAsync(d, draft.Id, draft.Version.PayloadJson, ct));
             if (Refusal(d, await definitions.PublishAsync(draft.Id, draft.Version.Info.Revision, actor, ct)) is { } refused) return refused;
             if (ScopeRefusal(scope) is { } failed) return failed;
@@ -239,8 +236,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             log.LogError(ex, "Change set {Id}: the transaction failed and was rolled back.", id);
-            failure = ChangeSetOutcome.Refused("Nothing was changed: "
-                + "the program had an error; its details are in the log.", "هیچ چیز تغییر نکرد: در برنامه خطایی رخ داد؛ جزئیات در گزارش برنامه است.");
+            failure = ChangeSetOutcome.Refused(EngineText("changeSet.nothingChangedProgramHadError"));
         }
         finally
         {
@@ -275,22 +271,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
     }
 
     /// <summary>What a planned change of the schema does, for the check page.</summary>
-    public static ChangeSetText SqlNote(string change) => change switch
-    {
-        "create-schema" => new("Creates the schema of the module.", "شِمای ماژول را می‌سازد."),
-        "create-table" => new("Creates the table of the model.", "جدول مدل را می‌سازد."),
-        "add-column" => new("Adds a column (empty for the rows there are).", "ستونی می‌افزاید (برای ردیف‌های موجود خالی)."),
-        "add-index" => new("Adds an index.", "نمایه‌ای می‌افزاید."),
-        "widen-column" => new("Widens a column; no value is lost.", "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود."),
-        "drop-index" => new("Takes an index off a column whose type changes; "
-            + "it is made again on the new column.", "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."),
-        "rename-column" => new("Keeps the old column with all its values under an archive name.", "ستون پیشین را با همه مقدارهایش با نام بایگانی نگه می‌دارد."),
-        "add-default" => new("Gives an old column that must have a value a default, "
-            + "so new rows can be saved.", "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."),
-        "fill-column" => new("Fills the new column with the values that fit the new type; "
-            + "the others stay in the old column.", "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."),
-        _ => new(change, change),
-    };
+    public static ChangeSetText SqlNote(string change)
+        => DefaultTexts.Find("changeSet.sql." + change) is { } text ? ChangeSetText.From(text) : new(change, change);
 
     private static ChangeSetOutcome? Refusal<T>(ChangeSetItem item, DefinitionOutcome<T> outcome)
     {
@@ -298,11 +280,11 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         var first = outcome.Errors?.FirstOrDefault();
         var reason = first is null ? outcome.Code ?? "refused" : $"{first.Pointer} {first.Message}".Trim();
         var fa = first?.MessageFa is { } told ? $"{first.Pointer} {told}".Trim() : reason;
-        return ChangeSetOutcome.Refused($"{item.Reference}: {reason}; nothing was changed.", $"{item.Reference}: {fa}؛ چیزی تغییر نکرد.");
+        return ChangeSetOutcome.Refused(EngineText("changeSet.nothingChanged", item.Reference, Msg(reason, fa)));
     }
 
     private static ChangeSetOutcome? ScopeRefusal(DefinitionPublishScope scope)
-        => scope.Problems.Count == 0 ? null : ChangeSetOutcome.Refused($"{scope.Problems[0]}; nothing was changed.", $"{scope.Problems[0]}؛ چیزی تغییر نکرد.");
+        => scope.Problems.Count == 0 ? null : ChangeSetOutcome.Refused(EngineText("changeSet.nothingChanged2", scope.Problems[0]));
 
     private static ChangeSetOutcome BlockedBy(ChangeSetCheck check)
     {

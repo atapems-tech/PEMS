@@ -13,7 +13,8 @@ namespace PEMS.Application.Definitions;
 public static class ModuleSettings
 {
     public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers",
-        NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions";
+        NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions",
+        Texts = "texts";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
     public static async Task<JsonObject?> ObjectAsync(IDefinitionStore store, string group, CancellationToken ct = default)

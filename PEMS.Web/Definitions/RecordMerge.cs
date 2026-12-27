@@ -176,13 +176,12 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 if (target.Field(slug) is not { } field) return ActionOutcome.NotSetUp;
                 object? result;
                 try { result = Evaluate(expression, allowed, context); }
-                catch (ExpressionException) { return ActionOutcome.Refused(Msg(
-                    $"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود.")); }
+                catch (ExpressionException) { return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", slug)); }
                 var text = result is System.Collections.IEnumerable and not string ? RecordSets.TextOf(result) : RecordPosting.Text(result);
                 if (cut && field.Type == "text" && text is not null && field.MaxLength is { } max && text.Length > max) text = text[..max];
                 var value = RecordValues.Convert(field, text, invocation.UserName);
                 if (value is EntityJson.NotConvertible)
-                    return ActionOutcome.Refused(Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست."));
+                    return ActionOutcome.Refused(EngineText("engine.valueDoesNotFitIts", slug));
                 into[slug] = value;
             }
             return null;
@@ -215,7 +214,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                     db.ChangeTracker.Clear();
                     if (attempt >= attempts)
                         outcome = ActionOutcome.Refused(log["conflict"] is { } text ? RecordPosting.Message(text, head)
-                            : Msg("Other changes were made at the same time; nothing was changed.", "تغییر هم‌زمان رخ داد؛ چیزی تغییر نکرد."));
+                            : EngineText("record.otherChangesWereMadeAt"));
                 }
             }
             if (outcome.Ok || ambient) return outcome;
@@ -234,7 +233,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
             var replayed = Str(log["replayed"]) is not { } when || ExpressionCompiler.Compile(when, ["log"]).EvaluateCondition(Context(roots));
             return replayed ? ActionOutcome.Done()
                 : ActionOutcome.Refused(log["refused"] is { } text ? RecordPosting.Message(text, roots)
-                : Msg("The earlier request with this key did not finish.", "درخواست قبلی با همین کلید کامل نشده است."));
+                : EngineText("record.earlierRequestKeyDidNot"));
         }
 
         private async Task<ActionOutcome?> WriteLogAsync(RecordType logType, int id, JsonNode? values, IReadOnlyDictionary<string, object?> roots)
@@ -261,8 +260,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
                 "DECLARE @r int; EXEC @r = sp_getapplock @Resource = @p0, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @p1; SELECT @r;",
                 [resource.Length > 255 ? resource[..255] : resource, LockTimeoutMs], ct);
             if (granted is not int and not long || Convert.ToInt32(granted, CultureInfo.InvariantCulture) < 0)
-                return ActionOutcome.Refused(Msg(
-                    "Another user is doing the same; try again shortly.", "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."));
+                return ActionOutcome.Refused(EngineText("record.anotherUserDoingSameTry"));
 
             var sets = new RecordSets(services, db, (IReadOnlyDictionary<string, object?>)head["posted"]!, (IReadOnlyDictionary<string, object?>)head["user"]!,
                 _now, permissions);

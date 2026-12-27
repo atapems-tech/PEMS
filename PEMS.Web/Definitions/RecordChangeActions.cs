@@ -136,8 +136,8 @@ public sealed class RecordSaveAction(IServiceScopeFactory scopes) : DefinitionHa
         var own = p?[update ? "update" : "create"];
         if (own is JsonValue v && v.TryGetValue<bool>(out var offered) && !offered)
             return Task.FromResult(ActionOutcome.Refused(update
-                ? TranslatableText.Of(("en", "This record cannot be changed here."), ("fa", "این رکورد اینجا تغییر نمی‌کند."))
-                : TranslatableText.Of(("en", "A record cannot be added here."), ("fa", "اینجا رکوردی افزوده نمی‌شود."))));
+                ? EngineText("record.recordCannotChangedHere")
+                : EngineText("record.recordCannotAddedHere")));
         if (p is not null)
         {
             var effective = (JsonObject)p.DeepClone();

@@ -5,7 +5,7 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>
 /// What a container shows and the program loses: a form field the user fills in and no step of its action reads (the form says "saved"), and a part of a page
-/// in a region its layout does not have (the page stays empty there). Said at validate and publish; what the published version has too is not named, so a
+/// in a region its layout does not have (the page stays empty there). Said at validate and publish; what is lost today too is not named, so a
 /// stored definition is never refused for it. tools/unify/lost_parts.py holds the same rules.
 /// </summary>
 public static partial class LostParts
@@ -21,13 +21,21 @@ public static partial class LostParts
     [GeneratedRegex(@"[A-Za-z_][\w-]*", RegexOptions.CultureInvariant)]
     private static partial Regex Word();
 
-    /// <param name="served">The payload of a layout, or of an action of another container, as it is served now (kind, key); null when there is none.</param>
+    /// <param name="served">The payload of a layout, a form, a page or an action as it is served now (kind, key); null when there is none.</param>
     public static async Task<IReadOnlyList<DefinitionFieldError>> FindAsync(string kind, string key, JsonObject payload, JsonObject? published,
         Func<string, string, Task<string?>> served)
     {
+        var found = await PlacesAsync(kind, key, payload, served);
+        if (found.Count == 0) return [];
         var known = published is null ? [] : (await PlacesAsync(kind, key, published, served)).Select(p => (p.Kind, p.Key, p.Name)).ToHashSet();
-        return (await PlacesAsync(kind, key, payload, served)).Where(p => !known.Contains((p.Kind, p.Key, p.Name))).Select(p => p.Error).ToList();
+        // a form or a page that is served from another place today (its own row, a screen it moves out of) loses there what it lost before
+        foreach (var (k, name) in found.Where(p => !known.Contains((p.Kind, p.Key, p.Name))).Select(p => (p.Kind, p.Key)).Distinct().ToList())
+            if (await served(k, name) is { } now)
+                known.UnionWith((await PlacesAsync(new(k, name, now, null, null, null, ""), None, served)).Select(p => (p.Kind, p.Key, p.Name)));
+        return found.Where(p => !known.Contains((p.Kind, p.Key, p.Name))).Select(p => p.Error).ToList();
     }
+
+    private static readonly IReadOnlyDictionary<string, string> None = new Dictionary<string, string>();
 
     private sealed record Place(string Kind, string Key, string Name, DefinitionFieldError Error);
 
@@ -37,17 +45,21 @@ public static partial class LostParts
         var held = DefinitionSections.Expand(kind, key, payload).Definitions;
         var own = held.Where(d => d.Kind == "action").GroupBy(d => d.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First().PayloadJson);
         var found = new List<Place>();
-        foreach (var d in held.Where(d => d.Kind is "form" or "page"))
-        {
-            if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
-            if (d.Kind == "page") { found.AddRange(Regions(d, root, await served("layout", Str(root["layout"]) ?? ""))); continue; }
-            var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
-            var filled = fields.Where(IsFilled).ToList();
-            if (filled.Count == 0 || await ReadAsync(root, async k => own.GetValueOrDefault(k) ?? await served("action", k)) is not { } read) continue;
-            foreach (var name in filled.Select(f => Str(f[Name])!).Where(n => !read.Contains(n) && !Steers(n, root, fields)))
-                found.Add(new(d.Kind, d.Key, name, Unread(d, name, fields.FindIndex(f => Str(f[Name]) == name))));
-        }
+        foreach (var d in held.Where(d => d.Kind is "form" or "page")) found.AddRange(await PlacesAsync(d, own, served));
         return found;
+    }
+
+    /// <param name="own">The actions of the container of the form or page, by key.</param>
+    private static async Task<IReadOnlyList<Place>> PlacesAsync(SectionedDefinition d, IReadOnlyDictionary<string, string> own,
+        Func<string, string, Task<string?>> served)
+    {
+        if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) return [];
+        if (d.Kind == "page") return Regions(d, root, await served("layout", Str(root["layout"]) ?? "")).ToList();
+        var fields = (root["fields"] as JsonArray ?? []).OfType<JsonObject>().ToList();
+        var filled = fields.Where(IsFilled).ToList();
+        if (filled.Count == 0 || await ReadAsync(root, async k => own.GetValueOrDefault(k) ?? await served("action", k)) is not { } read) return [];
+        return filled.Select(f => Str(f[Name])!).Where(n => !read.Contains(n) && !Steers(n, root, fields))
+            .Select(n => new Place(d.Kind, d.Key, n, Unread(d, n, fields.FindIndex(f => Str(f[Name]) == n)))).ToList();
     }
 
     private static DefinitionFieldError Unread(SectionedDefinition form, string field, int at)

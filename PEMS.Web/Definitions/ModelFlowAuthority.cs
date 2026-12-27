@@ -137,8 +137,7 @@ public static class ModelFlowAuthority
     public static TranslatableText NoMatch(FlowAuthority authority, int found) => found <= MaxRules
         ? Message(authority.NoMatch, null, "No approval rule fits this record; "
             + "the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است.")
-        : Msg($"None of the first {MaxRules} approval rules fits this record, and the rules after them are not asked; reduce "
-            + "the rules.", $"هیچ‌یک از {MaxRules} قاعده‌ی نخست تأیید با این رکورد جور نیست و قاعده‌های پس از آن بررسی نمی‌شود؛ قاعده‌ها را کمتر کنید.");
+        : EngineText("model.noneFirstApprovalRulesFits", MaxRules);
 
     /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot
     /// be read refuses (fail closed).</summary>

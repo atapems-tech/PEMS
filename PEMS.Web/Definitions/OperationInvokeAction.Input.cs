@@ -49,7 +49,7 @@ public sealed partial class OperationInvokeAction
         var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
         var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
         if (type == typeof(byte[]) && chosen.Count == 0)
-            return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
+            return (null, ActionOutcome.Refused(fileField, EngineText("engine.chooseFile")));
         if (chosen.Count == 0) return (type == typeof(OperationFile) ? null : new List<OperationFile>(), null);
         var upload = invocation.Parameters?["upload"] as JsonObject;
         var uploadGuard = services.GetService<IUploadGuard>();
@@ -61,11 +61,11 @@ public sealed partial class OperationInvokeAction
         {
             if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
                 return (null, ActionOutcome.Refused(fileField,
-                    Msg($"File {file.FileName} is larger than {limitMb} MB.", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است.")));
+                    EngineText("engine.fileLargerThanMb", file.FileName, limitMb)));
             var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
             if (!check.Ok)
                 return (null, ActionOutcome.Refused(fileField,
-                    Msg($"File {file.FileName} was refused ({check.Error}).", $"فایل {file.FileName} رد شد ({check.Error}).")));
+                    EngineText("engine.fileRefused", file.FileName, check.Error)));
             await using var stream = file.Open();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer, ct);

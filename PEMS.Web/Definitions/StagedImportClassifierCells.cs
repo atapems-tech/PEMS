@@ -31,14 +31,13 @@ public static partial class StagedImportClassifier
             {
                 var shown = label(field.Name);
                 if (lenient.Contains(field.Name))
-                    messages.Say(shown.Path, "invalid", Levels.Warning,
-                        $"{shown.En}: invalid value '{text}'; the field is left empty.", $"{shown.Fa}: مقدار «{text}» معتبر نیست؛ این فیلد خالی می‌ماند.");
-                else messages.Say(shown.Path, "invalid", Levels.Error, $"{shown.En}: invalid value '{text}'", $"{shown.Fa}: مقدار «{text}» معتبر نیست");
+                    messages.Say(shown.Path, "invalid", Levels.Warning, EngineText("stagedImport.invalidValueFieldLeftEmpty", Msg(shown.En, shown.Fa), text));
+                else messages.Say(shown.Path, "invalid", Levels.Error, EngineText("stagedImport.invalidValue", Msg(shown.En, shown.Fa), text));
             }
         }
 
         public void Missing(string name)
-            => messages.Say(label(name).Path, "required", Levels.Error, $"{label(name).En}: required", $"{label(name).Fa}: الزامی است");
+            => messages.Say(label(name).Path, "required", Levels.Error, EngineText("stagedImport.required", Msg(label(name).En, label(name).Fa)));
 
         /// <summary>
         /// the lookups by text, in declaration order (a lookup within a parent comes after it). A text matches the pool of its field by the spec's ways in
@@ -59,12 +58,12 @@ public static partial class StagedImportClassifier
             {
                 if (spec.WhenBlank is not { } blank)
                 {
-                    if (spec.WarnBlank) messages.Say(spec.Field, "blank", Levels.Warning, $"{shown.En}: not given.", $"{shown.Fa}: مشخص نشده است.");
+                    if (spec.WarnBlank) messages.Say(spec.Field, "blank", Levels.Warning, EngineText("stagedImport.notGiven", Msg(shown.En, shown.Fa)));
                     TakeFirst(spec, rows);
                     return;
                 }
                 text = blank;
-                messages.Say(spec.Field, "blank", Levels.Warning, $"{shown.En}: empty; '{blank}' is used.", $"{shown.Fa}: خالی است؛ «{blank}» استفاده می‌شود.");
+                messages.Say(spec.Field, "blank", Levels.Warning, EngineText("stagedImport.emptyUsed", Msg(shown.En, shown.Fa), blank));
             }
             var hits = Hits(spec, rows, text);
             if (hits is null) return;
@@ -75,8 +74,7 @@ public static partial class StagedImportClassifier
             else if (TakeFirst(spec, rows) || spec.Ignore) return;   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Create) Creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
             else if (spec.Soft)
-                messages.Say(spec.Field, "not-found", Levels.Warning,
-                    $"{shown.En}: '{text}' was not found; the field is left empty.", $"{shown.Fa}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند.");
+                messages.Say(spec.Field, "not-found", Levels.Warning, EngineText("stagedImport.notFoundFieldLeftEmpty", Msg(shown.En, shown.Fa), text));
             else Fail(Outcomes.Unresolved, spec, "not-found", $"{shown.En}: '{text}' was not found.", $"{shown.Fa}: «{text}» پیدا نشد.");
         }
 
@@ -110,7 +108,7 @@ public static partial class StagedImportClassifier
 
         private void Fail(string outcome, LookupSpec spec, string code, string en, string fa)
         {
-            messages.Say(spec.Field, code, Levels.Error, en, fa);
+            messages.Say(spec.Field, code, Levels.Error, Msg(en, fa));
             Failure ??= (outcome, spec.Field);
         }
     }

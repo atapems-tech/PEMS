@@ -77,14 +77,14 @@ public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : Definition
         var name = invocation.Values.GetValueOrDefault("name")?.Trim();
         var state = invocation.Values.GetValueOrDefault("state") ?? "";
         if (string.IsNullOrEmpty(viewsKey) || viewsKey.Length > 100)
-            return ActionOutcome.Refused("viewsKey", Msg("The list is not named.", "فهرست نام ندارد."));
+            return ActionOutcome.Refused("viewsKey", EngineText("grid.listNotNamed"));
         if (string.IsNullOrEmpty(name) || name.Length > 100)
-            return ActionOutcome.Refused("name", Msg("Give the view a name of up to 100 characters.", "برای نما نامی تا ۱۰۰ نویسه بنویسید."));
+            return ActionOutcome.Refused("name", EngineText("grid.giveViewNameUpCharacters"));
         if (state.Length > ViewScopes.MaxStateChars || !IsObject(state))
-            return ActionOutcome.Refused("state", Msg("The view is not valid.", "نما معتبر نیست."));
+            return ActionOutcome.Refused("state", EngineText("grid.viewNotValid"));
         if (ViewScopes.Parse(invocation.Values.GetValueOrDefault("scope")) is not { } parsed
             || ViewScopes.Resolve(parsed, invocation.UserName, invocation.Roles) is not { } scopeKey)
-            return ActionOutcome.Refused("scope", Msg("You may not save a view for this scope.", "اجازه ذخیره نما برای این دامنه را ندارید."));
+            return ActionOutcome.Refused("scope", EngineText("grid.youMayNotSaveView"));
 
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
@@ -95,7 +95,7 @@ public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : Definition
             if (await db.GridSavedViews.CountAsync(v => v.ViewsKey == viewsKey && v.ScopeKind == parsed.Kind
                 && v.ScopeKey == scopeKey, ct) >= ViewScopes.MaxViewsPerScope)
                 return ActionOutcome.Refused("name",
-                    Msg($"At most {ViewScopes.MaxViewsPerScope} views per list.", $"حداکثر {ViewScopes.MaxViewsPerScope} نما برای هر فهرست."));
+                    EngineText("grid.atMostViewsPerList", ViewScopes.MaxViewsPerScope));
             db.GridSavedViews.Add(new GridSavedView { ViewsKey = viewsKey, Name = name, ScopeKind = parsed.Kind, ScopeKey = scopeKey, StateJson = state,
                 CreatedBy = invocation.UserName, CreatedDate = Clock.UtcNow });
         }
@@ -124,7 +124,7 @@ public sealed class GridViewDeleteAction(IServiceScopeFactory scopes) : Definiti
         if (string.IsNullOrEmpty(viewsKey) || string.IsNullOrEmpty(name)
             || ViewScopes.Parse(invocation.Values.GetValueOrDefault("scope")) is not { } parsed
                 || ViewScopes.Resolve(parsed, invocation.UserName, invocation.Roles) is not { } scopeKey)
-            return ActionOutcome.Refused(Msg("You may not delete this view.", "اجازه حذف این نما را ندارید."));
+            return ActionOutcome.Refused(EngineText("grid.youMayNotDeleteView"));
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var view = await db.GridSavedViews.FirstOrDefaultAsync(v => v.ViewsKey == viewsKey && v.ScopeKind == parsed.Kind && v.ScopeKey == scopeKey

@@ -93,12 +93,12 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
                     var value = RecordValues.Convert(field, ExpressionCompiler.Compile(Str(node)!, Roots).Evaluate(context) is { } result
                         ? EntityJson.Show(result) : null, userName);
                     if (value is EntityJson.NotConvertible)
-                        return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
+                        return (null, EngineText("engine.valueDoesNotFitIts", name));
                     record[name] = value;
                 }
                 records.Add(record);
             }
-            catch (ExpressionException) { return (null, Msg("The value could not be worked out.", "مقدار محاسبه نشد.")); }
+            catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut2")); }
         }
         return (records, null);
     }

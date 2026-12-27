@@ -106,7 +106,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
         if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)
-            return ActionOutcome.Refused(fileField, Msg($"At most {most} files are allowed.", $"حداکثر {most} فایل مجاز است."));
+            return ActionOutcome.Refused(fileField, EngineText("model.atMostFilesAllowed", most));
         var names = new List<string>();
         foreach (var file in files)
         {

@@ -174,6 +174,10 @@ public sealed class HelpSeedTests
     [InlineData("{ \"context\": { \"contextUrl\": \"/x/c\", \"articleUrl\": \"/p/a\", \"indexUrl\": \"/p/i\" } }", false)]                              // no {code}
     [InlineData("{ \"context\": { \"contextUrl\": \"/x/c\", \"articleUrl\": \"/p/a?c={code}\", \"indexUrl\": \"/p/i\", \"texts\": { \"nope\": { \"fa\": \"ا\", \"en\": \"A\" } } } }", false)]
     [InlineData("{ \"colour\": 1 }", false)]
+    [InlineData("{ \"texts\": { \"engine.required\": { \"en\": \"Fill {0}.\", \"fa\": \"«{0}» را پر کنید.\" } } }", true)]
+    [InlineData("{ \"texts\": { \"engine.required\": { \"fa\": \"پر کنید.\" }, \"no.longer.known\": { \"en\": \"x\" } } }", true)]   // one language, an old key
+    [InlineData("{ \"texts\": { \"engine.required\": { \"en\": \"Fill {3}.\" } } }", false)]   // a value the text does not have
+    [InlineData("{ \"texts\": { \"engine.required\": \"Fill it.\" } }", false)]
     public void The_settings_groups_are_checked(string settings, bool valid) => Assert.Equal(valid, Valid(settings));
 
     [Fact]

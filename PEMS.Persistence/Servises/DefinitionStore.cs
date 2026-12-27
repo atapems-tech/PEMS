@@ -5,6 +5,8 @@ using PEMS.Application.Definitions;
 using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using DefaultTexts = PEMS.UI.Abstractions.DefaultTexts;
+using TranslatableText = PEMS.UI.Abstractions.TranslatableText;
 
 namespace PEMS.Persistence.Services;
 
@@ -168,11 +170,15 @@ public sealed class DefinitionStore : IDefinitionStore
     }
 
     private const string SectionsKey = "defsections";
+    private static IReadOnlyDictionary<string, (string? En, string? Fa)>? _texts;   // the changed engine texts as last told
 
-    /// <summary>Only the index that is served says which module pieces are published, also after a change that was rolled back.</summary>
+    /// <summary>Only the index that is served says which module pieces and changed engine texts are published, also after a change that was rolled
+    /// back.</summary>
     private static DefinitionSectionIndex Served(DefinitionSectionIndex index)
     {
         index.Pieces.Publish();
+        if (Interlocked.Exchange(ref _texts, index.Texts) != index.Texts)
+            DefaultTexts.Change(index.Texts.ToDictionary(t => t.Key, t => TranslatableText.Of(("en", t.Value.En), ("fa", t.Value.Fa)), StringComparer.Ordinal));
         return index;
     }
 

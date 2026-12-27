@@ -56,6 +56,7 @@
         "core.definition-kinds",
         "core.definition-sod",
         "core.definition-storage",
+        "core.definition-texts",
         "core.definition-translations",
         "core.definition-workbench",
         "core.designer",

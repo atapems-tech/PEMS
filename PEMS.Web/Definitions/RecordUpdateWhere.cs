@@ -103,10 +103,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         {
             object? result;
             try { result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context); }
-            catch (ExpressionException) { return (null, Msg($"The value of '{name}' could not be worked out.", $"مقدار «{name}» قابل محاسبه نبود.")); }
+            catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut", name)); }
             if (name == active)
             {
-                if (result is not bool flag) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
+                if (result is not bool flag) return (null, EngineText("engine.valueDoesNotFitIts", name));
                 changes[name] = flag;
                 continue;
             }
@@ -115,7 +115,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
                 : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible)
-                return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
+                return (null, EngineText("engine.valueDoesNotFitIts", name));
             changes[name] = value;
         }
         return (changes, null);
@@ -170,8 +170,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var count = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct);
         var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;
         if (!RowsInBatches.Asked(p) && top.Length == 0 && count > most)
-            return ActionOutcome.Refused(Msg($"This step would change {count} records, "
-                + $"more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
+            return ActionOutcome.Refused(EngineText("engine.stepWouldChangeRecordsMore", count, most));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct))
             .Select(r => RecordDb.IdOf(r)).ToList();
         var changed = 0;

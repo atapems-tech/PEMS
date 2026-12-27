@@ -264,10 +264,8 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         var (filled, suggested, problems) = await RuleTableRun.RunAsync(services, table, invocation.UserName ?? "system:rules", ct);
         if (problems.Count > 0)
-            return ActionOutcome.Refused(Msg($"{filled} records were filled and {suggested} suggestions made; "
-                + $"some were refused: {problems[0]}", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {problems[0]}"));
-        return ActionOutcome.Done(Msg(
-            $"{filled} records were filled and {suggested} suggestions made.", $"{filled} رکورد پر شد و {suggested} پیشنهاد ساخته شد."));
+            return ActionOutcome.Refused(EngineText("record.recordsWereFilledSuggestionsMade", filled, suggested, problems[0]));
+        return ActionOutcome.Done(EngineText("record.recordsWereFilledSuggestionsMade2", filled, suggested));
     }
 }
 

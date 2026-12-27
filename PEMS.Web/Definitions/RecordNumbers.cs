@@ -184,7 +184,7 @@ public static class RecordNumbers
             {
                 // the first letters of the text itself
                 if (part.Else is { } fallback) { resolved[part] = NumberTokens.Letters(raw, part.Width, fallback); continue; }
-                return Msg($"No code of the list '{part.Text}' fits '{raw}'.", $"هیچ کدی از فهرست «{part.Text}» با «{raw}» جور نیست.");
+                return EngineText("record.noCodeListFits", part.Text, raw);
             }
             resolved[part] = match.Code;
         }
@@ -246,9 +246,9 @@ public static class RecordNumbers
         return NumberTokens.CounterMax(shape, rows.Select(r => r.GetValueOrDefault(field) as string));
     }
 
-    private static TranslatableText NotSetUp => Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.");
+    private static TranslatableText NotSetUp => EngineText("record.numberNotSetUp");
     private static TranslatableText Empty(string path)
-        => Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");
+        => EngineText("record.numberNeedsValueWhichEmpty", path);
 }
 
 /// <summary>
@@ -314,8 +314,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
                     into[0], id);
             if (refusal is not null || number is null) return ActionOutcome.Refused(refusal ?? RefusalTexts.NotSetUp);
             if (into.Select(n => type.Field(n)!.MaxLength).Any(max => max is { } limit && number.Length > limit))
-                return ActionOutcome.Refused(Msg(
-                    $"The number '{number}' is longer than its field allows.", $"شماره‌ی «{number}» از اندازه‌ی فیلد بلندتر است."));
+                return ActionOutcome.Refused(EngineText("record.numberLongerThanItsField", number));
             var changes = into.ToDictionary(n => n, _ => (object?)number, StringComparer.Ordinal);
             var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id, number };
             await RecordAudit.UpdateAsync(db, type,

@@ -155,7 +155,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
             if (locked)
             {
                 if (value is not EntityJson.NotConvertible && Same(value, current?.GetValueOrDefault(field.Name))) continue;
-                return ActionOutcome.Refused(formField, Msg("You may not change this field.", "اجازه‌ی تغییر این فیلد را ندارید."));
+                return ActionOutcome.Refused(formField, EngineText("record.youMayNotChangeField"));
             }
             // a choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a
             // new value must be one
@@ -317,7 +317,7 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
         if (sourceType is null || RecordSchemaApplier.SourceUsage("action", p, new Dictionary<string, RecordType> { [sourceType.Key] = sourceType }).Any())
             return GateResult.Stop(ActionOutcome.NotSetUp);
         if (await RecordAccess.ReaderAsync(services, sourceType, Str(source[RecordAccess.Permission]), invocation.Roles, ct) is null)
-            return GateResult.Deny(ActionOutcome.Refused(Msg("You may not read the template list.", "اجازه‌ی خواندن فهرست الگو را ندارید.")));
+            return GateResult.Deny(ActionOutcome.Refused(EngineText("record.youMayNotReadTemplate")));
         // the copied fields are read from the source and written into the child with the user's field roles
         if (map.Any(m => sourceType.Field(m.Key) is { } src && !src.CanRead(invocation.Roles) || type.Field(Str(m.Value)) is { } dst
             && !dst.CanWrite(invocation.Roles)))

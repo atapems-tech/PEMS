@@ -21,8 +21,8 @@ public static class StagedImportProfile
     /// <summary>A profile key: lowercase slugs, optionally joined by dots.</summary>
     public static readonly Regex KeyRule = new(@"^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*){0,3}$", RegexOptions.Compiled);
 
-    public static TranslatableText NotAvailable => Msg("The import profile is not available.", "پروفایل ایمپورت در دسترس نیست.");
-    public static TranslatableText DifferentImport => Msg("This batch belongs to a different import.", "این دسته متعلق به ایمپورت دیگری است.");
+    public static TranslatableText NotAvailable => EngineText("stagedImport.importProfileNotAvailable");
+    public static TranslatableText DifferentImport => EngineText("stagedImport.batchBelongsDifferentImport");
 
     private static readonly IReadOnlyCollection<string> SheetModes = ["all", "first", "named", "most-rows"];
     private static readonly Regex PropertyName = new("^[A-Za-z][A-Za-z0-9-]{0,63}$", RegexOptions.Compiled);

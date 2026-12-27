@@ -30,7 +30,7 @@ public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : Defini
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (Parse(invocation.Values.GetValueOrDefault("id")) is not { } target)
-            return ActionOutcome.Refused("id", Msg("Choose a version to export.", "نسخه‌ای برای خروجی انتخاب کنید."));
+            return ActionOutcome.Refused("id", EngineText("definition.chooseVersionExport"));
         using var scope = ActionScope.Open(scopes);
         var parts = target.Reference.Split(':');
         var stem = $"{parts[0]}.{parts[1]}.{parts[2]}" + (target.Version is { } n ? $".v{n}" : "");
@@ -55,8 +55,8 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : Defini
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var file = invocation.Files?.FirstOrDefault(f => f.Field == "package");
-        if (file is null) return ActionOutcome.Refused("package", Msg("Choose a package file.", "یک فایل بسته انتخاب کنید."));
-        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", Msg("The package is larger than 5 MB.", "حجم بسته بیش از ۵ مگابایت است."));
+        if (file is null) return ActionOutcome.Refused("package", EngineText("definition.choosePackageFile"));
+        if (file.Length > MaxBytes) return ActionOutcome.Refused("package", EngineText("definition.packageLargerThanMb"));
 
         byte[] bytes;
         await using (var stream = file.Open())

@@ -137,7 +137,7 @@ public static partial class RecordWrites
         try { return await write(); }
         catch (Microsoft.Data.SqlClient.SqlException e) when (e.Number == 547 && RecordSideRows.Any(type, written))
         {
-            return ActionOutcome.Refused(Msg("A linked row does not exist.", "ردیف پیوندی وجود ندارد."));
+            return ActionOutcome.Refused(EngineText("record.linkedRowDoesNotExist"));
         }
     }
 

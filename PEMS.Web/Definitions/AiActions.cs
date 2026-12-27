@@ -143,10 +143,10 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var question = invocation.Values.GetValueOrDefault(questionField)?.Trim();
         if (string.IsNullOrEmpty(question))
             return ActionOutcome.Refused(questionField, p["empty"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                ?? TranslatableText.Of(("en", "Write a question."), ("fa", "سؤال خود را بنویسید.")));
+                ?? EngineText("ai.writeQuestion"));
         var maxQuestion = WholeNumber(p["maxQuestion"]) ?? DefaultMaxQuestion;
         if (question.Length > maxQuestion)
-            return ActionOutcome.Refused(questionField, Msg($"The question has at most {maxQuestion} characters.", $"سؤال حداکثر {maxQuestion} نویسه دارد."));
+            return ActionOutcome.Refused(questionField, EngineText("ai.questionAtMostCharacters", maxQuestion));
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
@@ -178,8 +178,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
             p["temperature"] is JsonValue tv && tv.TryGetValue<double>(out var temperature) ? temperature : 0.2, WholeNumber(p["maxTokens"]) ?? 300), ct);
 
         TranslatableText Label(string name, TranslatableText text) => answer[name]?.Deserialize<TranslatableText>(PemsJson.Options) ?? text;
-        var answerText = TranslatableText.Of(("en", "Answer"), ("fa", "پاسخ"));
-        var backText = TranslatableText.Of(("en", "Back"), ("fa", "بازگشت"));
+        var answerText = EngineText("ai.answer");
+        var backText = EngineText("ai.back");
         return ActionOutcome.Revealed(new ActionSecret(Label("title", answerText), answer["note"]?.Deserialize<TranslatableText>(PemsJson.Options),
             [new SecretItem(Label("label", answerText), Shown(result, p, invocation.Culture))], Back(answer, hasContext, invocation.Values),
                 Label("backLabel", backText)));

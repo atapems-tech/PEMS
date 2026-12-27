@@ -148,7 +148,9 @@ public static partial class StagedImportClassifier
             if (Str(rule["group"]) is { } group && WholeNumber(rule["count"]) is { } count && (_children?.GetValueOrDefault(group)?.Count ?? 0) != count)
                 return;
             var message = rule["message"] as JsonObject;
-            _messages.Say(null, "warn-when", Levels.Warning, Str(message?["en"]) ?? "Check this row.", Str(message?["fa"]) ?? "این ردیف را بررسی کنید.");
+            var standard = EngineText("stagedImport.checkRow");
+            _messages.Say(null, "warn-when", Levels.Warning,
+                Msg(Str(message?["en"]) ?? DefaultTexts.In(standard, "en"), Str(message?["fa"]) ?? DefaultTexts.In(standard, "fa")));
         }
 
         /// <summary>The defaults, the identity key, the required fields and the profile's own refusals.</summary>
@@ -230,11 +232,10 @@ public static partial class StagedImportClassifier
             var row = first.Row.ToString(CultureInfo.InvariantCulture);
             if (_run.ConflictOn.Any(f => Conflicts(f, first.Line, first.Groups, line, _children)))
             {
-                _messages.Say(null, "contradiction", Levels.Error,
-                    $"Row {row} of the file has the same key with other data.", $"ردیف {row} فایل همین کلید را با داده‌ی دیگری دارد.");
+                _messages.Say(null, "contradiction", Levels.Error, EngineText("stagedImport.rowFileSameKeyOther", row));
                 return Outcomes.Contradiction;
             }
-            _messages.Say(null, "duplicate-in-file", InFileLevel, $"This row repeats row {row} of the file.", $"این ردیف تکرار ردیف {row} فایل است.");
+            _messages.Say(null, "duplicate-in-file", InFileLevel, EngineText("stagedImport.rowRepeatsRowFile", row));
             return Outcomes.DuplicateInFile;
         }
 
@@ -245,23 +246,21 @@ public static partial class StagedImportClassifier
             if (_run.SkipWhen is { Count: > 0 } skip
                 && skip.All(w => string.Equals(EntityJson.Show(old.GetValueOrDefault(w.Key)), w.Value?.ToString(), StringComparison.OrdinalIgnoreCase)))
             {
-                _messages.Say(null, "skipped", Levels.Warning, "The existing record is left as it is.", "رکورد موجود بدون تغییر می‌ماند.");
+                _messages.Say(null, "skipped", Levels.Warning, EngineText("stagedImport.existingRecordLeftAs"));
                 return Outcomes.Existing;
             }
             switch (_run.Update.Mode)
             {
                 case Modes.Skip:
                     if (Different(old).Count == 0) return Outcomes.Existing;
-                    _messages.Say(null, "conflict", Levels.Warning,
-                        "The record already exists with other data.", "این رکورد از قبل با داده‌ی دیگری وجود دارد.");
+                    _messages.Say(null, "conflict", Levels.Warning, EngineText("stagedImport.recordAlreadyExistsOtherData"));
                     return Outcomes.Conflict;
                 case Modes.Confirm:
                     var changes = Different(old);
                     if (changes.Count == 0) return Outcomes.NoChange;
                     _changes = changes;
                     if (StagedImportConfirm.Fills(changes.Keys, old)) return Outcomes.Update;   // nothing is overwritten
-                    _messages.Say(null, "already-assigned", Levels.Warning,
-                        "The record already has another value; set replace to change it.", "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید.");
+                    _messages.Say(null, "already-assigned", Levels.Warning, EngineText("stagedImport.recordAlreadyAnotherValueSet"));
                     return Outcomes.AlreadyAssigned;
                 case Modes.Use:   // nothing of the record changes: the row is committed against it (its postings and links run)
                     return Outcomes.Update;
@@ -274,8 +273,7 @@ public static partial class StagedImportClassifier
                     _changes = updated;
                     return Outcomes.Update;
                 default:
-                    _messages.Say(null, "duplicate-existing", Levels.Warning,
-                        "A record with this key already exists.", "رکوردی با همین کلید از قبل وجود دارد.");
+                    _messages.Say(null, "duplicate-existing", Levels.Warning, EngineText("stagedImport.recordKeyAlreadyExists"));
                     return Outcomes.DuplicateExisting;
             }
         }

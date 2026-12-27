@@ -4,10 +4,34 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Definitions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
 // What the definitions hold: their texts, their payload, the operations they call, the menu and the duties kept apart.
+
+/// <summary>
+/// The texts the engines write themselves (<see cref="DefaultTexts"/>), one row each: <c>key</c>, <c>en</c> and <c>fa</c> as they are shown now, and
+/// <c>changed</c>. They are changed in the settings of a module (<c>settings.texts</c>). The search looks at all three.
+/// </summary>
+public sealed class DefinitionTextsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-texts"), IGridDataProvider
+{
+    public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
+    {
+        using var scope = scopes.CreateScope();
+        var services = scope.ServiceProvider;
+        var changed = (await WorkbenchRows.SectionsAsync(services, services.GetRequiredService<PEMSDbContext>(), ct)).Texts;
+        var search = (request.Grid.Search ?? "").Trim();
+        var rows = DefaultTexts.Keys.Select(key => (Key: key, Text: DefaultTexts.Text(key)))
+            .Where(t => search.Length == 0 || t.Text.Texts.Values.Append(t.Key).Any(w => w.Contains(search, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(t => t.Key, StringComparer.Ordinal).ToList();
+        var page = Math.Max(1, request.Grid.Page);
+        return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).Select(t => (object)new Dictionary<string, object?>
+        {
+            ["key"] = t.Key, ["en"] = DefaultTexts.In(t.Text, "en"), ["fa"] = DefaultTexts.In(t.Text, "fa"), ["changed"] = changed.ContainsKey(t.Key),
+        }).ToList(), rows.Count);
+    }
+}
 
 /// <summary>
 /// Missing translations of published definitions: every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose other

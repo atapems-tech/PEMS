@@ -156,8 +156,8 @@ public static class StagedImportRuns
             return hits.Count switch
             {
                 1 => (EntityJson.Show(RecordValues.Shown(hits[0].GetValueOrDefault(Str(spec["value"]) ?? "id"))), null),
-                0 => (null, Said("none") ?? Msg("No row has these values.", "ردیفی با این مقدارها پیدا نشد.")),
-                _ => (null, Said("many") ?? Msg("More than one row has these values.", "بیش از یک ردیف این مقدارها را دارد.")),
+                0 => (null, Said("none") ?? EngineText("stagedImport.noRowTheseValues")),
+                _ => (null, Said("many") ?? EngineText("stagedImport.moreThanOneRowThese")),
             };
         }
         return (null, Said("blank"));
@@ -219,7 +219,7 @@ public static class StagedImportRuns
         foreach (var refusal in Objects(check["refuse"]))
         {
             try { if (ExpressionCompiler.Compile(Str(refusal["when"]) ?? "false", CheckRoots)
-                .EvaluateCondition(context)) return Filled(TextOf(refusal["message"]), row) ?? Msg("This row is refused.", "این ردیف پذیرفته نمی‌شود."); }
+                .EvaluateCondition(context)) return Filled(TextOf(refusal["message"]), row) ?? EngineText("stagedImport.rowRefused"); }
             catch (ExpressionException) { }
         }
         return null;
@@ -306,7 +306,7 @@ public static class StagedImportRuns
         var result = await services.GetRequiredService<ActionExecutor>()
             .RunAsync(run.Key, invocation with { Values = Posted(run, rows.Select(r => r.Payload).ToList()), Parameters = null, Files = null }, "core", ct);
         if (result.Status != ActionStatus.Ok)
-            return (0, 0, result.Outcome is { } outcome ? Reason(outcome) : Msg("The action is not available.", "کنش در دسترس نیست."));
+            return (0, 0, result.Outcome is { } outcome ? Reason(outcome) : EngineText("stagedImport.actionNotAvailable"));
         int? Returned(string? name) => name is not null
             && int.TryParse(result.Outcome?.Returned?.GetValueOrDefault(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) ? number
             : null;
@@ -319,5 +319,5 @@ public static class StagedImportRuns
     internal static TranslatableText Reason(ActionOutcome refused)
         => RefusalTexts.Join([refused.FormError, .. (refused.FieldErrors ?? new Dictionary<string, TranslatableText>())
             .Select(e => Msg(e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("en")),
-                e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))]) ?? Msg("The row was not written.", "ردیف ثبت نشد.");
+                e.Key + ": " + e.Value.Resolve(CultureInfo.GetCultureInfo("fa"))))]) ?? EngineText("stagedImport.rowNotWritten");
 }

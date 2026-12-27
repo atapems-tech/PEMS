@@ -137,7 +137,7 @@ public static partial class RecordRules
     }
 
     public static TranslatableText MessageOf(RecordRule rule)
-        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This breaks a rule of the record.", "این مقدار با قاعده‌ی رکورد جور نیست.");
+        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText("record.breaksRuleRecord");
 
     /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in
     /// user. <paramref name="id"/> is the record's id (null while it is new).</summary>

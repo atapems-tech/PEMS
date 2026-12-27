@@ -116,7 +116,7 @@ public static class RecordLines
         var cells = (lines["cells"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
         var rows = Parse(invocation.Values.GetValueOrDefault(Str(lines["from"]) ?? ""), cells, Str(lines["separator"]) ?? "|");
         if (rows.Count == 0) return null;
-        if (rows.Count > MaxLines) return ActionOutcome.Refused(Msg($"At most {MaxLines} lines are taken.", $"حداکثر {MaxLines} ردیف پذیرفته می‌شود."));
+        if (rows.Count > MaxLines) return ActionOutcome.Refused(EngineText("record.atMostLinesTaken", MaxLines));
         if (RecordLookups.Id(created.GetValueOrDefault("id")) is not { } parentId) return notSetUp;
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(lines["recordType"]), ct) is not { } child
             || child.Field(Str(lines["parent"]) ?? "") is not { Type: "lookup" } parent || parent.Target != type.Key) return notSetUp;

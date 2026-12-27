@@ -75,7 +75,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : Defini
         var service = scope.ServiceProvider.GetRequiredService<INotificationService>();
         var dismiss = Str(invocation.Parameters?["mark"]) == "dismissed";
         var all = On(invocation.Parameters?["all"]);
-        var missing = ActionOutcome.Refused(Msg("Notification not found.", "اعلان پیدا نشد."));
+        var missing = ActionOutcome.Refused(EngineText("notification.notificationNotFound"));
         if (SignedInUser.From(scope.ServiceProvider, invocation.UserName).Id is not { } user) return missing;
         if (all) { await (dismiss ? service.DismissAllAsync(user) : service.MarkAllAsReadAsync(user)); return ActionOutcome.Done(); }
         if (!int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return missing;

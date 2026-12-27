@@ -123,11 +123,21 @@ public static class SystemDefinitionSeeder
             .Where(d => containers.Contains(d.Kind) && d.PublishedVersionId != null
                 && (d.IsCustomized || d.Origin == PEMS.Domain.Entities.Definitions.DefinitionOrigin.Customer))
             .Select(d => new { d.AppKey, d.Kind, d.Key, d.PublishedVersion!.PayloadJson }).ToListAsync(ct);
+        var index = changed.Count == 0 ? null : await PEMS.Persistence.Services.DefinitionStore.BuildSectionsAsync(db, ct);
         foreach (var d in changed)
-            foreach (var e in PEMS.Persistence.Services.DefinitionService.UnreadErrors(d.Kind, d.PayloadJson))
+            foreach (var e in PEMS.Persistence.Services.DefinitionService.UnreadErrors(d.Kind, d.PayloadJson)
+                .Concat(await LostAsync(index, d.AppKey, d.Kind, d.Key, d.PayloadJson)))
                 lines.Add($"{d.AppKey}:{d.Kind}:{d.Key} {e.Pointer}: {e.Message}");
         return lines;
     }
+
+    // the form fields a stored container loses today (LostParts): told, never refused
+    private static async Task<IReadOnlyList<DefinitionFieldError>> LostAsync(DefinitionSectionIndex? index, string appKey, string kind, string key,
+        string payloadJson)
+        => index is not null && System.Text.Json.Nodes.JsonNode.Parse(payloadJson) is System.Text.Json.Nodes.JsonObject payload
+            && DefinitionSections.IsSectioned(kind, payload)
+            ? await LostParts.FindAsync(kind, key, payload, null,
+                (k, name) => Task.FromResult(k is "form" or "page" ? null : index.Find(k, name, appKey)?.Definition.PayloadJson)) : [];
 
     /// <summary>
     /// SCRUM-1315: every file of the package as it is, one shipped definition per file (a container under its own kind and key, with its sections), for the

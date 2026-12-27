@@ -16,7 +16,7 @@ public static partial class ModelAdoptions
     {
         if (root["adopt"] is not { } node) return;
         if (node is not JsonObject adopt)
-            { errors.WrongType(At, Both("adopt is { entity, columns, system, write }.", "adopt به شکل { entity, columns, system, write } است.")); return; }
+            { errors.WrongType(At, EngineBoth("model.adoptEntityColumnsSystemWrite")); return; }
         new AdoptionCheck(root, adopt, catalog, errors).Run(fieldTypes, referenceTargets);
     }
 
@@ -38,23 +38,20 @@ public static partial class ModelAdoptions
             errors.ExpectOnly(adopt, CatalogInputs.Of("model.adopt"), At, "a property of adopt");
             if (root["legacy"] is not null)
                 errors.Add(new("/legacy", "not-applicable", "Def_Err_Type",
-                    Both(
-                    "An adopted model takes no legacy record type: its table is the entity's.", "مدلِ پذیرفته‌شده legacy ندارد: جدول آن جدولِ موجودیت است.")));
+                    EngineBoth("model.adoptedModelTakesNoLegacy")));
             if (root["indexes"] is not null)
                 errors.Add(new("/indexes", "not-applicable", "Def_Err_Type",
-                    Both(
-                    "An adopted model declares no indexes: its table is the entity's.", "مدلِ پذیرفته‌شده ایندکس تعریف نمی‌کند: جدول آن جدولِ موجودیت است.")));
+                    EngineBoth("model.adoptedModelDeclaresNoIndexes")));
             if (!IsPlace()) return;
             var columns = adopt["columns"] as JsonObject ?? [];
             // base names the catalog entity that is the mapped base type of the adopted one (its base table holds part of the columns)
             if (!_tableOnly && adopt["base"] is { } baseNode && !IsBaseOf(catalog.Get(Str(baseNode))?.ClrType, _entity!.ClrType))
                 errors.Add(new($"{At}/base", "unknown-entity", "Def_Err_UnknownEntity",
-                    Both($"base is the "
-                    + $"catalog entity {Label} inherits from (its base table).", $"base موجودیتِ کاتالوگ است که {Label} از آن ارث می‌برد (جدولِ پایه‌ی آن).")));
+                    EngineBoth("model.baseCatalogEntityInheritsFrom", Label)));
             foreach (var (slug, type) in fieldTypes.Where(f => columns.ContainsKey(f.Key)))   // a field without an entry has a column of its own
                 Column(slug, type, columns[slug], referenceTargets?.GetValueOrDefault(slug) ?? []);
             foreach (var slug in columns.Select(c => c.Key).Where(slug => !fieldTypes.ContainsKey(slug)))
-                errors.UnknownField($"{At}/columns/{slug}", Both($"'{slug}' is not a field of the model.", $"«{slug}» فیلدِ مدل نیست."));
+                errors.UnknownField($"{At}/columns/{slug}", EngineBoth("model.notFieldModel", slug));
             SystemColumns();
         }
 
@@ -76,13 +73,11 @@ public static partial class ModelAdoptions
                 && !AreIdentifiers([parent.Name, parent.Key, parent.Schema, .. parent.Columns]))
             {
                 errors.WrongType($"{At}/table",
-                    Both("table is { name, key, schema (optional), base (optional: "
-                    + "{ name, key, schema, columns }) } with plain identifiers.", "table به شکل { name, key, schema, base } با شناسه‌های ساده است."));
+                    EngineBoth("model.tableNameKeySchemaOptional"));
                 return false;
             }
             if (adopt["base"] is not null)
-                NotAllowed($"{At}/base", Both(
-                    "A table-only adoption names its base table inside table.base.", "پذیرشِ فقط‌جدول جدولِ پایه را در table.base می‌آورد."));
+                NotAllowed($"{At}/base", EngineBoth("model.tableOnlyAdoptionNamesIts"));
             return true;
         }
 
@@ -106,9 +101,9 @@ public static partial class ModelAdoptions
                 else StoredValues(slug, type, parts, at);
             }
             else if (Str(map) is not { } name)
-                errors.Required(at, Both($"The field '{slug}' is mapped to a property of {Label}.", $"فیلد «{slug}» به ویژگی‌ای از {Label} نگاشت می‌شود."));
+                errors.Required(at, EngineBoth("model.fieldMappedProperty", slug, Label));
             else if (!Named(name, _ => true))
-                errors.Unknown(at, Both($"'{name}' is not a mapped property of {Label}.", $"«{name}» ویژگیِ نگاشت‌شده‌ی {Label} نیست."));
+                errors.Unknown(at, EngineBoth("model.notMappedProperty", name, Label));
             else if (!_tableOnly && Property(name)!.PropertyType is var clr && !Fits(type, clr))
                 errors.WrongType(at, Both($"The field '{slug}' ({type}) does not fit {name} ({clr.Name}).", $"فیلد «{slug}» با نوعِ {name} جور نیست."));
         }
@@ -127,12 +122,10 @@ public static partial class ModelAdoptions
             errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.sideRow"), at,
                 "a property of a side-row column map (child, key, where, column, table, rowKey, new)");
             if (!IsColumn(map["child"]) || !IsColumn(map["key"]) || !IsColumn(map["column"]))
-                errors.WrongType(at, Both("A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), "
-                    + "column (the property read and written) }.", "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است."));
+                errors.WrongType(at, EngineBoth("model.sideRowFieldChildMapped"));
             // a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
             if (map["where"] is { } where && !AreFixed(where, 1, 3, 100))
-                errors.Required(at + "/where", Both("where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when "
-                    + "the side table holds one row per record.", "where یک تا سه مقدارِ ثابتِ متنیِ آن یک ردیفِ جانبی است؛ وگرنه ننویسید."));
+                errors.Required(at + "/where", EngineBoth("model.whereGivesFixedTextValues"));
             // a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row,
             // {now} = the time of the write)
             var hasTable = map["table"] is not null;
@@ -143,7 +136,7 @@ public static partial class ModelAdoptions
                 && AreFixed(values, 0, 10), at + "/new",
                 "new gives the fixed values (column to text, {now} for the time) of the other required columns of a new side row (with table).");
             if (type is not ("text" or "number" or "decimal" or "date" or "datetime" or "bool" or "choice"))
-                NotAllowed(at, Both($"A {type} field cannot be stored in a side row.", $"فیلدِ {type} در ردیفِ جانبی ذخیره نمی‌شود."));
+                NotAllowed(at, EngineBoth("model.fieldCannotStoredSideRow", type));
             SideUse(slug, at);
         }
 
@@ -170,16 +163,14 @@ public static partial class ModelAdoptions
                 && WholeNumber(most) is > 0, at + "/max", "max is a whole number above zero, on a link list with a target.");
             errors.Expect(map["table"], IsColumn, at + "/table", "table is the plain name of the join table (instead of a mapped entity).");
             if (!IsColumn(map["links"]) || !IsColumn(map["key"]) || !IsColumn(map["value"]) || Str(map["key"]) == Str(map["value"]))
-                errors.WrongType(at, Both("A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with "
-                    + "the linked id), exceptSelf, set }.", "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است."));
+                errors.WrongType(at, EngineBoth("model.linkListFieldLinksMapped"));
             errors.Expect(map["exceptSelf"], IsYesNo, at + "/exceptSelf", "exceptSelf is true or false.");
             errors.Expect(map["set"], values => AreFixed(values, 0, 10), at + "/set",
-                Both("set gives the fixed "
-                + "values (property to value) of the other columns of a new link row.", "set مقدارهای ثابتِ ستون‌های دیگرِ ردیفِ پیوندِ تازه را می‌دهد."));
+                EngineBoth("model.setGivesFixedValuesProperty"));
             errors.Expect(map["where"], values => AreFixed(values, 1, 5), at + "/where",
                 "where gives the fixed values (property to value) of the rows that belong to this list, when several lists share the join table.");
             if (type != "text")
-                NotAllowed(at, Both("A link list is a text field (the ids, separated by commas).", "فهرستِ پیوند یک فیلدِ متنی است (شناسه‌ها با ویرگول)."));
+                NotAllowed(at, EngineBoth("model.linkListTextFieldIds"));
             SideUse(slug, at);
         }
 
@@ -194,11 +185,9 @@ public static partial class ModelAdoptions
             var field = Objects(root["fields"]).FirstOrDefault(f => Str(f["slug"]) == slug);
             foreach (var use in new[] { "unique", "numbering", "rollup", "rank", "compute", "filter", "tree" })
                 if (field?[use] is { } used && (On(used) || !IsYesNo(used)))
-                    NotAllowed(at, Both($"The field '{slug}' is stored outside the record's own row, "
-                        + $"so it takes no {use}.", $"فیلد «{slug}» بیرون از ردیفِ خودِ رکورد ذخیره می‌شود و {use} نمی‌گیرد."));
+                    NotAllowed(at, EngineBoth("model.fieldStoredOutsideRecordS", slug, use));
             foreach (var _ in Objects(root["unique"]).Where(rule => EntityJson.Names(rule["fields"]).Contains(slug)))
-                NotAllowed(at, Both($"The field '{slug}' is stored outside the record's own row, "
-                    + "so no unique rule names it.", $"فیلد «{slug}» بیرون از ردیفِ خودِ رکورد ذخیره می‌شود و در قاعده‌ی یکتایی نمی‌آید."));
+                NotAllowed(at, EngineBoth("model.fieldStoredOutsideRecordSOwn", slug));
         }
 
         // a reference field on the entity's two columns: { id, type, types }
@@ -206,27 +195,24 @@ public static partial class ModelAdoptions
         {
             errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.reference"), at, "a property of a reference column map (id, type, types)");
             if (!Named(Str(map["id"]), t => Fits("number", t)))
-                errors.Unknown(at + "/id", Both($"id is a whole-number property of {Label}, "
-                    + "the key of the row the reference points to.", $"id ویژگیِ عددیِ {Label} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند."));
+                errors.Unknown(at + "/id", EngineBoth("model.idWholeNumberPropertyKey", Label));
             if (map["type"] is null)
             {
                 if (targets.Count != 1)
-                    errors.Required(at + "/type", Both("A reference "
-                        + "with more than one target maps the type (or module) column too.", "ارجاعِ چندمقصدی ستونِ نوع (یا ماژول) را هم نگاشت می‌کند."));
+                    errors.Required(at + "/type", EngineBoth("model.referenceMoreThanOneTarget"));
                 return;
             }
             if (!Named(Str(map["type"]), t => Fits("text", t)))
-                errors.Unknown(at + "/type", Both(
-                    $"type is a text property of {Label}, the type or module of the row.", $"type ویژگیِ متنیِ {Label} است، نوع یا ماژولِ ردیف."));
+                errors.Unknown(at + "/type", EngineBoth("model.typeTextPropertyTypeOr", Label));
             var types = map["types"] as JsonObject ?? [];
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var target in targets)
                 if (Str(types[target]) is not { Length: > 0 } stored || !seen.Add(stored))
                     errors.Required($"{at}/types/{target}",
-                        Both($"The target '{target}' has its own value of the type column.", $"مقصدِ «{target}» مقدارِ خودش را در ستونِ نوع دارد."));
+                        EngineBoth("model.targetItsOwnValueType", target));
             foreach (var listed in types.Select(t => t.Key).Where(t => !targets.Contains(t, StringComparer.Ordinal)))
                 errors.Add(new($"{at}/types/{listed}", "unknown-target", "Def_Err_Type",
-                    Both($"'{listed}' is not a target of the field.", $"«{listed}» مقصدِ این فیلد نیست.")));
+                    EngineBoth("model.notTargetField", listed)));
         }
 
         // a field that keeps the entity's stored values: { column, values }, a text property and a distinct stored value per slug
@@ -234,16 +220,14 @@ public static partial class ModelAdoptions
         {
             errors.ExpectOnly(map, CatalogInputs.Of("model.adopt.storedValues"), at, "a property of a stored-values column map (column, values, empty)");
             if (!Named(Str(map["column"]), t => Fits("text", t) && Fits(type, t)))
-                errors.Unknown(at + "/column", Both($"column is a "
-                    + $"text property of {Label} that holds the field '{slug}'.", $"column ویژگیِ متنیِ {Label} است که فیلدِ «{slug}» را نگه می‌دارد."));
+                errors.Unknown(at + "/column", EngineBoth("model.columnTextPropertyHoldsField", Label, slug));
             errors.Expect(map["empty"], none => none is JsonValue text
                 && text.TryGetValue<string>(out _), at + "/empty", "empty is the text the column stores for no value.");
             if (map["values"] is null && map["empty"] is not null) return;   // only what an empty value is stored as
             if (map["values"] is not JsonObject { Count: > 0 } listed)
             {
                 errors.Required(at + "/values",
-                    Both("values maps "
-                    + "each slug of the field to the value the column stores.", "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."));
+                    EngineBoth("model.valuesMapsEachSlugField"));
                 return;
             }
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -251,7 +235,7 @@ public static partial class ModelAdoptions
                 // statuses of a flow may share one
                 if (!Slug.IsValid(value) || Str(stored) is not { Length: > 0 } text || !seen.Add(text) && type != "status")
                     errors.WrongType($"{at}/values/{value}",
-                        Both("Each slug maps to its own non-empty stored value.", "هر مقدار به مقدارِ ذخیره‌شده‌ی ناتهیِ خودش نگاشت می‌شود."));
+                        EngineBoth("model.eachSlugMapsItsOwn"));
         }
 
         private void SystemColumns()
@@ -275,8 +259,7 @@ public static partial class ModelAdoptions
             if (write && _entity is { } entity
                 && (entity.Writable.Count > 0 || entity.CreatePermission is not null || entity.EditPermission is not null
                 || entity.DeletePermission is not null))
-                NotAllowed($"{At}/write", Both($"The catalog writes {Label}; "
-                    + "an adoption of it is read only (one writer per table).", $"کاتالوگ {Label} را می‌نویسد؛ پذیرش آن فقط‌خواندنی است."));
+                NotAllowed($"{At}/write", EngineBoth("model.catalogWritesAdoptionReadOnly", Label));
         }
 
         /// <summary>The row version: a byte[] property of an entity, a plain identifier of a table.</summary>

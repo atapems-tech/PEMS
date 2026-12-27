@@ -45,9 +45,8 @@ public static class StagedImportConfirm
             var given = cells.GetValueOrDefault(cell);
             var held = found.Compared?.GetValueOrDefault(other);
             if (string.IsNullOrWhiteSpace(given) || string.IsNullOrWhiteSpace(held) || StagedImportClassifier.SameText(given, held)) continue;
-            yield return new(field, "disagrees", StagedImportClassifier.Levels.Error, TranslatableText.Of(
-                ("en", $"{cell}: the file says '{given.Trim()}', but {field} '{found.Code ?? found.Name}' has '{held.Trim()}'."),
-                ("fa", $"{cell}: فایل «{given.Trim()}» دارد، ولی {field} «{found.Code ?? found.Name}» مقدار «{held.Trim()}» دارد.")));
+            yield return new(field, "disagrees", StagedImportClassifier.Levels.Error,
+                EngineText("stagedImport.fileSaysBut", cell, given.Trim(), field, found.Code ?? found.Name, held.Trim()));
         }
     }
 

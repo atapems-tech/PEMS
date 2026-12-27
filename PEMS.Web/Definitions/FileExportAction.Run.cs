@@ -37,7 +37,7 @@ public sealed partial class FileExportAction
         if (scope.ServiceProvider.GetService<HiddenFields>() is { } unreadable && await unreadable.OfAsync(key, invocation.Roles, ct) is { Count: > 0 } hidden)
             columns.RemoveAll(c => Str(c["field"]) is { } field && hidden.Contains(field));
         if (columns.Count == 0)
-            return ActionOutcome.Refused(Msg("You may not read any column of this export.", "اجازه خواندن هیچ ستونی از این خروجی را ندارید."));
+            return ActionOutcome.Refused(EngineText("file.youMayNotReadAny"));
         var headers = columns.Select(c => c["header"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? Str(c["field"])!).ToList();
         ActionOutcome? refused = null;
         var pages = PagesAsync(data, key, invocation, narrowing, columns, culture, maxRows, no => refused = no, ct);
@@ -104,13 +104,11 @@ public sealed partial class FileExportAction
             var (most, found) = (Number(maxRows), Number(result.Total));
             var refused = result.Status switch
             {
-                DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
+                DataStatus.NotFound => EngineText("file.dataNotSetUp"),
                 DataStatus.Forbidden => RefusalTexts.NotPermitted,
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // a filter that matches more rows than maxRows is refused, never cut silently
-                _ when result.Total > maxRows => TranslatableText.Of(
-                    ("en", $"Export limited to {most} rows; the current filter matches {found}. Narrow the filter and try again."),
-                    ("fa", $"خروجی حداکثر {most} ردیف است؛ فیلتر فعلی {found} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")),
+                _ when result.Total > maxRows => EngineText("file.exportLimitedRowsCurrentFilter", most, found),
                 _ => null,
             };
             if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }

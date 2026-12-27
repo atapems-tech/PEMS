@@ -18,12 +18,12 @@ namespace PEMS.Web.Definitions;
 public abstract class StagedImportAction(IServiceScopeFactory scopes, string key, string verb) : DefinitionHandler(key), IActionHandler,
     IAccessGate<ActionInvocation>
 {
-    protected static TranslatableText NotSetUp => Msg("The import action is not set up.", "کنش ایمپورت درست تنظیم نشده است.");
-    protected static TranslatableText NoTypes => Msg("Import record types are not available.", "نوع رکوردهای ایمپورت در دسترس نیستند.");
-    protected static TranslatableText NoBatchId => Msg("Batch ID is missing or invalid.", "شناسه دسته ایمپورت معتبر نیست.");
+    protected static TranslatableText NotSetUp => EngineText("stagedImport.importActionNotSetUp");
+    protected static TranslatableText NoTypes => EngineText("stagedImport.importRecordTypesNotAvailable");
+    protected static TranslatableText NoBatchId => EngineText("stagedImport.batchIdMissingOrInvalid");
     protected static TranslatableText MayNotImport
-        => Msg("You do not have permission to import into this register.", "اجازه‌ی ایمپورت در این فهرست را ندارید.");
-    protected static TranslatableText MayNotCommit => Msg("You do not have permission to commit this import.", "اجازه‌ی ثبت نهایی این ایمپورت را ندارید.");
+        => EngineText("stagedImport.youDoNotHavePermission");
+    protected static TranslatableText MayNotCommit => EngineText("stagedImport.youDoNotHavePermissionCommit");
 
     protected IServiceScopeFactory Scopes { get; } = scopes;
 
@@ -99,9 +99,9 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
         string[] read = ["target-record-type", "status", "committed-rows", "profile-key"];
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
             $"SELECT {batches.Columns(read)} FROM {batches.Name} WHERE {batches["id"]} = @p0;", [batchId], read, ct);
-        if (rows.FirstOrDefault() is not { } row) return (null, Msg("Import batch was not found.", "دسته‌ی ایمپورت یافت نشد."));
+        if (rows.FirstOrDefault() is not { } row) return (null, EngineText("stagedImport.importBatchNotFound"));
         if (row["target-record-type"] as string != target.KeptKey)
-            return (null, Msg("This batch belongs to a different register.", "این دسته متعلق به فهرست دیگری است."));
+            return (null, EngineText("stagedImport.batchBelongsDifferentRegister"));
         var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profile-key"] as string, target.KeptKey);
         return different is not null ? (null, different)
             : (new Batch(batchId, target, parameters!, row["status"] as string, Convert.ToInt32(row["committed-rows"] ?? 0, CultureInfo.InvariantCulture)),
@@ -151,16 +151,15 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The commit action is not set up.", "کنش ثبت نهایی درست تنظیم نشده است."));
+        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.commitActionNotSetUp"));
         if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId, MayNotCommit, ct, StagedImportStageAction.BatchRecordType,
             StagedImportStageAction.RowRecordType);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (batch!.Is("Discarded")) return ActionOutcome.Refused(Msg("A discarded batch cannot be committed.", "دسته‌ی لغوشده قابل ثبت نهایی نیست."));
+        if (batch!.Is("Discarded")) return ActionOutcome.Refused(EngineText("stagedImport.discardedBatchCannotCommitted"));
         if (batch.Is("Committed"))
-            return Done(Msg($"This batch was already committed ({batch.Committed} rows). "
-                + "No duplicates were created.", $"این دسته قبلاً ثبت نهایی شده است ({batch.Committed} ردیف)؛ ردیف تکراری ایجاد نشد."),
+            return Done(EngineText("stagedImport.batchAlreadyCommittedRowsNo", batch.Committed),
                 p, new() { ["id"] = Text(batchId), ["committed"] = "0", ["skipped"] = "0" });
 
         var selection = StagedImportCommit.Options.From(batch.Parameters).Partial ? StagedImportCommit.Selection.From(invocation.Values) : null;
@@ -199,21 +198,19 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The discard action is not set up.", "کنش لغو درست تنظیم نشده است."));
+        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.discardActionNotSetUp"));
         if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
-            Msg("You do not have permission to discard this import.", "اجازه‌ی لغو این ایمپورت را ندارید."), ct, StagedImportStageAction.BatchRecordType);
+            EngineText("stagedImport.youDoNotHavePermissionDiscard"), ct, StagedImportStageAction.BatchRecordType);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Is("Committed"))
-            return ActionOutcome.Refused(Msg(
-                "A committed batch is immutable and cannot be discarded.", "دسته‌ی ثبت‌نهایی‌شده تغییرناپذیر است و قابل لغو نیست."));
+            return ActionOutcome.Refused(EngineText("stagedImport.committedBatchImmutableCannotDiscarded"));
         if (batch.Is(StagedImportCommit.InReview))
-            return ActionOutcome.Refused(Msg("Some rows of this batch are committed, so it cannot be discarded. "
-                + "Reject the rows that are left.", "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."));
+            return ActionOutcome.Refused(EngineText("stagedImport.someRowsBatchCommittedSo"));
 
         await CloseAsync(scope.ServiceProvider, batchId, "Discarded", invocation.UserName, ct);
-        return Done(Msg("Import batch discarded.", "دسته‌ی ایمپورت لغو شد."), p, new() { ["id"] = Text(batchId) });
+        return Done(EngineText("stagedImport.importBatchDiscarded"), p, new() { ["id"] = Text(batchId) });
     }
 }
 
@@ -230,22 +227,20 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The reject action is not set up.", "کنش رد درست تنظیم نشده است."));
+        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(EngineText("stagedImport.rejectActionNotSetUp"));
         if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
         if (StagedImportCommit.Selection.From(invocation.Values) is not { } selection)
-            return ActionOutcome.Refused(Msg("Choose the rows to reject.", "ردیف‌هایی را که رد می‌شوند انتخاب کنید."));
+            return ActionOutcome.Refused(EngineText("stagedImport.chooseRowsReject"));
         if (selection.Ids.Count > MaxRows)
-            return ActionOutcome.Refused(Msg(
-                $"Choose at most {MaxRows} rows, or reject by status.", $"حداکثر {MaxRows} ردیف انتخاب کنید یا بر اساس وضعیت رد کنید."));
+            return ActionOutcome.Refused(EngineText("stagedImport.chooseAtMostRowsOr", MaxRows));
 
         using var scope = ActionScope.Open(Scopes);
         var (batch, refusal) = await OpenBatchAsync(scope.ServiceProvider, invocation, batchId,
-            Msg("You do not have permission to reject rows of this import.", "اجازه‌ی رد ردیف‌های این ایمپورت را ندارید."), ct,
+            EngineText("stagedImport.youDoNotHavePermissionReject"), ct,
             StagedImportStageAction.RowRecordType);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
         if (batch!.Status is "Committed" or "Discarded")
-            return ActionOutcome.Refused(Msg(
-                "Rows of a committed or discarded batch cannot be rejected.", "ردیف‌های دسته‌ی ثبت‌نهایی‌شده یا لغوشده قابل رد نیستند."));
+            return ActionOutcome.Refused(EngineText("stagedImport.rowsCommittedOrDiscardedBatch"));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
@@ -260,7 +255,7 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
                 + $"WHERE {staged["batch"]} = @p1 AND {staged["committed-record-id"]} IS NULL AND {which};", parameters, ct);
         if (batch.Is(StagedImportCommit.InReview) && !await PendingAsync(db, staged, batchId, ct))
             await CloseAsync(scope.ServiceProvider, batchId, "Committed", invocation.UserName, ct);
-        return Done(Msg($"{count} rows rejected.", $"{count} ردیف رد شد."), p, new() { ["id"] = Text(batchId), ["rejected"] = Text(count) });
+        return Done(EngineText("stagedImport.rowsRejected", count), p, new() { ["id"] = Text(batchId), ["rejected"] = Text(count) });
     }
 }
 

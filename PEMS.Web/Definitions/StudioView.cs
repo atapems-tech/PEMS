@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Services;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -46,6 +47,8 @@ public sealed partial class StudioView
 
     public string Say(string en, string fa) => Persian ? fa : en;
 
+    public string Say(TranslatableText text) => DefaultTexts.In(text, Persian ? "fa" : "en");
+
     /// <summary>The words of a list with the comma of the language.</summary>
     public string Join(IEnumerable<string> words) => string.Join((Persian ? '،' : ',') + " ", words);
 
@@ -61,8 +64,8 @@ public sealed partial class StudioView
     /// <summary>How an item of a list differs from the published version, as a mark; null when it does not.</summary>
     public JsonObject? ChangeMark(string list, string slug) => Changes.FirstOrDefault(c => c.List == list && c.Slug == slug && slug.Length > 0)?.Kind switch
     {
-        "added" => Mark(Say("Newly added", "تازه"), "info"),
-        "changed" => Mark(Say("Changed here", "تغییر کرده"), "warning"),
+        "added" => Mark(Say(EngineText("studio.newlyAdded")), "info"),
+        "changed" => Mark(Say(EngineText("studio.changedHere")), "warning"),
         _ => null,
     };
 

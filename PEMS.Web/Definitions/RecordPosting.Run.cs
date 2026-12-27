@@ -84,8 +84,7 @@ public static partial class RecordPosting
             + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var rows = await RecordDb.RowsAsync(run.Db, sql, parameters, names, run.Ct);
         if (rows.Count > MaxLines)
-            return ([], ActionOutcome.Refused(Msg(
-                $"This posting has more than {MaxLines} lines; it is refused.", $"این ثبت بیش از {MaxLines} ردیف دارد؛ پذیرفته نشد.")));
+            return ([], ActionOutcome.Refused(EngineText("record.postingMoreThanLinesRefused", MaxLines)));
         return (rows.Cast<Dictionary<string, object?>?>().ToList(), null);
     }
 
@@ -134,7 +133,7 @@ public static partial class RecordPosting
         // the change, then the refusals over balance, after and delta
         var (changes, delta, problem) = Change(leg, type, before, roots, user, run.Now);
         if (changes is null)
-            return ActionOutcome.Refused(Msg($"The value of '{problem}' could not be worked out.", $"مقدار «{problem}» قابل محاسبه نبود."));
+            return ActionOutcome.Refused(EngineText("engine.valueCouldNotWorkedOut", problem));
         var after = new Dictionary<string, object?>(before, StringComparer.Ordinal);
         foreach (var (name, value) in changes) after[name] = value;
         var legRoots = new Dictionary<string, object?>(roots, StringComparer.Ordinal)
@@ -145,7 +144,7 @@ public static partial class RecordPosting
             return ActionOutcome.Refused(Refused(leg["refuse"], legRoots, run.Now, await UnreadAsync(run, type, id))!);
         if (id is not { } rowId)
             return ActionOutcome.Refused(leg["missing"] is JsonObject missing ? Message(missing, legRoots, await UnreadAsync(run, type, id))
-                : Msg($"There is no row of {type.Key} for this posting.", $"ردیفی از {type.Key} برای این ثبت وجود ندارد."));
+                : EngineText("record.thereNoRowPosting", type.Key));
         if (changes.Count == 0) return null;   // nothing changes: no write, no ledger row
 
         if (Str(leg["stamp"]) is { } stamp)
@@ -211,7 +210,7 @@ public static partial class RecordPosting
             if (type.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUp();
             var value = RecordValues.Convert(field, Text(ExpressionCompiler.Compile(expression, allowed).Evaluate(context)), user);
             if (value is EntityJson.NotConvertible)
-                return ActionOutcome.Refused(Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست."));
+                return ActionOutcome.Refused(EngineText("engine.valueDoesNotFitIts", slug));
             entry[slug] = value;
         }
         if (await RecordWrites.CreateAsync(run.Services, run.Db, type, entry, user, run.Invocation.Roles, null, run.Ct) is { } unlogged) return unlogged;

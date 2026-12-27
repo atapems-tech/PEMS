@@ -35,7 +35,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:account.create"),
         SecretProperties = CatalogInputs.Of("action:account.create.secret");
     private static readonly string[] Texts = ["title", "label", "note", "backLabel"];
-    private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(Msg(en, fa));
+    private static ActionOutcome Refuse(TranslatableText why) => ActionOutcome.Refused(why);
 
     public override IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["id"];
@@ -62,19 +62,19 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
     {
         if (invocation.Parameters?["secret"] is not JsonObject secret || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         string? Value(string name) => invocation.Values.GetValueOrDefault(name)?.Trim() is { Length: > 0 } text ? text : null;
-        if (Value("userName") is not { } userName) return Refuse("A user name is required for an account.", "برای ساخت یوزر، نام کاربری الزامی است.");
+        if (Value("userName") is not { } userName) return Refuse(EngineText("account.userNameRequiredAccount"));
         if (!int.TryParse(Value("employeeId"), out var employeeId) || employeeId <= 0)
-            return Refuse("The account needs a person.", "حساب کاربری به یک فرد نیاز دارد.");
+            return Refuse(EngineText("account.accountNeedsPerson"));
 
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PEMSDbContext>();
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
         if (await users.FindByNameAsync(userName) is not null)
-            return Refuse($"The user name '{userName}' is already used.", $"نام کاربری «{userName}» قبلاً استفاده شده است.");
-        if (!await db.Employees.AnyAsync(e => e.EmployeeId == employeeId, ct)) return Refuse("The person was not found.", "کارمند پیدا نشد.");
+            return Refuse(EngineText("account.userNameAlreadyUsed", userName));
+        if (!await db.Employees.AnyAsync(e => e.EmployeeId == employeeId, ct)) return Refuse(EngineText("account.personNotFound"));
         if (await db.Users.AnyAsync(u => u.EmployeeId == employeeId, ct))
-            return Refuse("This person already has an account.", "این کارمند هم‌اکنون حساب کاربری دارد.");
+            return Refuse(EngineText("account.personAlreadyAccount"));
 
         var password = TemporaryPasswordGenerator.Generate();   // random per account, shown once, never a fixed default
         var account = new ApplicationUser
@@ -86,7 +86,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
         if (!created.Succeeded)
         {
             var problems = string.Join(", ", created.Errors.Select(e => e.Description));
-            return Refuse("The account was not created: " + problems, "ساخت یوزر ناموفق بود: " + problems);
+            return Refuse(EngineText("account.accountNotCreated", problems));
         }
         await services.GetRequiredService<IUserRoleAssignmentSynchronizer>().SyncAsync(account.Id, ct);
         return ActionOutcome.Revealed(Secret(secret,

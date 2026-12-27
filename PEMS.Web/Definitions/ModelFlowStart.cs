@@ -68,7 +68,7 @@ public static partial class ModelFlows
             await FlowPlace.HoldAsync(db, type, id, ct);
             if (await FlowPlace.RowAsync(db, type, id, ct) is not { } row) return type.NotFound();
             var ended = row.GetValueOrDefault(FlowPlace.Name) as string;
-            if (!flow.Idle(ended)) return ActionOutcome.Refused(Msg("The workflow of this record is already running.", "گردش‌کار این رکورد در جریان است."));
+            if (!flow.Idle(ended)) return ActionOutcome.Refused(EngineText("model.workflowRecordAlreadyRunning"));
             row[FlowPlace.Name] = null;
             if (ended is not null) await new FlowEntry(services, db, type, row, FlowPlace.Field, null, invocation).CloseAsync(ended, ct);
             return await StartedAsync(services, db, flow, type, row, invocation, ct);

@@ -385,6 +385,886 @@
     "migrator.converted": {
       "en": "{0} definition versions converted to settings and inputs.",
       "fa": "{0} نسخهٔ تعریف به تنظیمات و ورودی‌ها تبدیل شد."
-    }
+    },
+
+    "account.accountNeedsPerson": { "en": "The account needs a person.", "fa": "حساب کاربری به یک فرد نیاز دارد." },
+    "account.accountNotCreated": { "en": "The account was not created: {0}", "fa": "ساخت یوزر ناموفق بود: {0}" },
+    "account.personAlreadyAccount": { "en": "This person already has an account.", "fa": "این کارمند هم‌اکنون حساب کاربری دارد." },
+    "account.personNotFound": { "en": "The person was not found.", "fa": "کارمند پیدا نشد." },
+    "account.userNameAlreadyUsed": { "en": "The user name '{0}' is already used.", "fa": "نام کاربری «{0}» قبلاً استفاده شده است." },
+    "account.userNameRequiredAccount": { "en": "A user name is required for an account.", "fa": "برای ساخت یوزر، نام کاربری الزامی است." },
+    "action.programHadErrorAdministratorFinds": {
+      "en": "The program had an error; the administrator finds it in the log.",
+      "fa": "در برنامه خطایی رخ داد؛ مدیر سیستم آن را در گزارش برنامه می‌بیند."
+    },
+    "ai.aiEngineCurrentlyUnreachableDetail": {
+      "en": "The AI engine is currently unreachable. {detail}",
+      "fa": "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. {detail}"
+    },
+    "ai.answer": { "en": "Answer", "fa": "پاسخ" },
+    "ai.back": { "en": "Back", "fa": "بازگشت" },
+    "ai.noResponseReceivedFromAi": { "en": "No response was received from the AI engine.", "fa": "پاسخی از موتور هوش مصنوعی دریافت نشد." },
+    "ai.questionAtMostCharacters": { "en": "The question has at most {0} characters.", "fa": "سؤال حداکثر {0} نویسه دارد." },
+    "ai.writeQuestion": { "en": "Write a question.", "fa": "سؤال خود را بنویسید." },
+    "borrowed.accessKeyAnotherModelModule": {
+      "en": "access.of is the key of another model of the module that says its access itself.",
+      "fa": "access.of کلید مدل دیگری از همین ماژول است که دسترسی‌اش را خودش می‌گوید."
+    },
+    "borrowed.notFieldModuleChoicesIts": {
+      "en": "'{0}' is not a field of the module with choices of its own (module.model.field).",
+      "fa": "«{0}» فیلدی از همین ماژول با گزینه‌های خودش نیست (module.model.field)."
+    },
+    "borrowed.takesPartModel": { "en": "{0} takes a part of this model: {1}", "fa": "{0} بخشی از این مدل را می‌گیرد: {1}" },
+    "broken.conditionOrValueStepCould": {
+      "en": "A condition or a value of this step could not be worked out, so nothing was saved. Tell the administrator.",
+      "fa": "یکی از شرط‌ها یا مقدارهای این گام قابل محاسبه نبود و چیزی ذخیره نشد. به مدیر سیستم اطلاع دهید."
+    },
+    "changeSet.changeSetChangedBySomeone": {
+      "en": "The change set was changed by someone else meanwhile; open it again.",
+      "fa": "بسته در این فاصله به دست کس دیگری تغییر کرد؛ دوباره بازش کنید."
+    },
+    "changeSet.changeSetDoesNotExist": { "en": "The change set does not exist.", "fa": "بستهٔ تغییر وجود ندارد." },
+    "changeSet.changeSetHoldsNoDraft": {
+      "en": "The change set holds no draft: there is nothing to publish.",
+      "fa": "این بسته پیش‌نویسی ندارد؛ چیزی برای انتشار نیست."
+    },
+    "changeSet.changeSetOpenAgain": { "en": "The change set is open again.", "fa": "بسته دوباره باز است." },
+    "changeSet.changeSetPublishedNothing": { "en": "The change set published nothing.", "fa": "این بسته چیزی منتشر نکرده است." },
+    "changeSet.changeSetPublishedNothingUndo": { "en": "The change set published nothing to undo.", "fa": "این بسته چیزی منتشر نکرده که برگردانده شود." },
+    "changeSet.changeSetReadyPublishWaits": {
+      "en": "The change set is ready to publish and waits in the administrators' queue.",
+      "fa": "بسته آمادهٔ انتشار است و در صف مدیران منتظر است."
+    },
+    "changeSet.changeSetRenamed": { "en": "The change set was renamed.", "fa": "نام بسته تغییر کرد." },
+    "changeSet.chooseChangeSet": { "en": "Choose a change set.", "fa": "یک بستهٔ تغییر انتخاب کنید." },
+    "changeSet.couldNotTakenOutPublished": { "en": "{0} could not be taken out of the published set.", "fa": "{0} از تعریف‌های منتشرشده بیرون برده نشد." },
+    "changeSet.draftGone": { "en": "{0}: the draft is gone.", "fa": "{0}: پیش‌نویس دیگر نیست." },
+    "changeSet.nothingChanged": { "en": "{0}: {1}; nothing was changed.", "fa": "{0}: {1}؛ چیزی تغییر نکرد." },
+    "changeSet.nothingChanged2": { "en": "{0}; nothing was changed.", "fa": "{0}؛ چیزی تغییر نکرد." },
+    "changeSet.nothingChangedProgramHadError": {
+      "en": "Nothing was changed: the program had an error; its details are in the log.",
+      "fa": "هیچ چیز تغییر نکرد: در برنامه خطایی رخ داد؛ جزئیات در گزارش برنامه است."
+    },
+    "changeSet.onlyChangeSetReadyPublish": {
+      "en": "Only a change set that is ready to publish can be sent back.",
+      "fa": "فقط بستهٔ آمادهٔ انتشار را می‌توان برگرداند."
+    },
+    "changeSet.onlyOpenChangeSetCan": { "en": "Only an open change set can be sent to be published.", "fa": "فقط بستهٔ باز را می‌توان برای انتشار فرستاد." },
+    "changeSet.onlyOpenOrReadyChange": {
+      "en": "Only an open or ready change set can be renamed.",
+      "fa": "فقط بستهٔ باز یا آماده را می‌توان دوباره نام‌گذاری کرد."
+    },
+    "changeSet.onlyOpenOrReadyChangeSet": { "en": "Only an open or ready change set can be published.", "fa": "فقط بستهٔ باز یا آماده منتشر می‌شود." },
+    "changeSet.onlyPublishedChangeSetCan": { "en": "Only a published change set can be exported.", "fa": "فقط بستهٔ منتشرشده خروجی می‌گیرد." },
+    "changeSet.onlyPublishedChangeSetCanUndone": { "en": "Only a published change set can be undone.", "fa": "فقط بستهٔ منتشرشده را می‌توان برگرداند." },
+    "changeSet.onlyWhoOwnsChangeSet": {
+      "en": "Only {0}, who owns the change set, or an administrator may do this.",
+      "fa": "این کار را فقط {0}، صاحب بسته، یا مدیر می‌تواند انجام دهد."
+    },
+    "changeSet.versionMissing": { "en": "{0}: a version is missing.", "fa": "{0}: نسخه‌ای پیدا نشد." },
+    "changeSet.writeNameUpCharacters": { "en": "Write a name of up to 200 characters.", "fa": "نامی تا ۲۰۰ نویسه بنویسید." },
+    "definition.choosePackageFile": { "en": "Choose a package file.", "fa": "یک فایل بسته انتخاب کنید." },
+    "definition.chooseVersionExport": { "en": "Choose a version to export.", "fa": "نسخه‌ای برای خروجی انتخاب کنید." },
+    "definition.confirmYourSecurityKeyContinue": { "en": "Confirm with your security key to continue.", "fa": "برای ادامه با کلید امنیتی خود تأیید کنید." },
+    "definition.textPlaceUnknown": {
+      "en": "{0} is not a value of this text; it has: {1}.",
+      "fa": "{0} مقداری از این متن نیست؛ مقدارهای آن: {1}."
+    },
+    "definition.example": { "en": "For example: {0}", "fa": "نمونه: {0}" },
+    "definition.modelWrittenOlderFormYou": {
+      "en": "This model is written in the older form. You can read it here and change it in the general editor.",
+      "fa": "این مدل به شکل قدیمی نوشته شده است. اینجا آن را می‌بینید و در ویرایشگر عمومی تغییرش می‌دهید."
+    },
+    "definition.mustFilled": { "en": "Must be filled", "fa": "الزامی" },
+    "definition.nameKnownByHereExample": {
+      "en": "The name it is known by here, for example a field, an address or a key.",
+      "fa": "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید."
+    },
+    "definition.nameNewPart": { "en": "Name of the new part", "fa": "نام بخش تازه" },
+    "definition.noLongerUsed": { "en": "No longer used", "fa": "دیگر به کار نمی‌رود" },
+    "definition.notPublishedYet": { "en": "Not published yet", "fa": "هنوز منتشر نشده" },
+    "definition.openGeneralEditor": { "en": "Open the general editor", "fa": "باز کردن ویرایشگر عمومی" },
+    "definition.openPageUsers": { "en": "Open the page of the users", "fa": "باز کردن صفحه کاربران" },
+    "definition.openPageUsers2": { "en": "Open the page of the users", "fa": "باز کردن صفحه‌ی کاربران" },
+    "definition.packageLargerThanMb": { "en": "The package is larger than 5 MB.", "fa": "حجم بسته بیش از ۵ مگابایت است." },
+    "definition.publishedUsersSeeFromNow": { "en": "Published. The users see it from now on.", "fa": "منتشر شد. کاربران از این پس همین را می‌بینند." },
+    "definition.rowButtons": { "en": "Row buttons", "fa": "دکمه‌های ردیف" },
+    "definition.securityKeyConfirmationRefused": { "en": "The security key confirmation was refused.", "fa": "تأیید با کلید امنیتی پذیرفته نشد." },
+    "definition.value": { "en": "Value", "fa": "مقدار" },
+    "definition.workedOut": { "en": "Worked out", "fa": "محاسبه‌ای" },
+    "definition.yourRoleDoesNotHave": {
+      "en": "Your role does not have the right «{0}» of the module «{1}».",
+      "fa": "نقش کاربر اجازه‌ی «{0}» روی ماژول «{1}» را ندارد."
+    },
+    "engine.atMostItemsCanChosen": { "en": "At most {0} items can be chosen.", "fa": "حداکثر {0} مورد را می‌توان انتخاب کرد." },
+    "engine.chooseFile": { "en": "Choose a file.", "fa": "یک فایل انتخاب کنید." },
+    "engine.fileLargerThanMb": { "en": "File {0} is larger than {1} MB.", "fa": "حجم فایل {0} بیش از {1} مگابایت است." },
+    "engine.fileRefused": { "en": "File {0} was refused ({1}).", "fa": "فایل {0} رد شد ({1})." },
+    "engine.no": { "en": "No", "fa": "خیر" },
+    "engine.oneChosenItemsDoesNot": {
+      "en": "One of the chosen items does not exist or is inactive.",
+      "fa": "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است."
+    },
+    "engine.onlyAllowedTransitionsAccepted": { "en": "Only allowed transitions are accepted.", "fa": "فقط گذارهای مجاز پذیرفته می‌شود." },
+    "engine.required": { "en": "'{0}' is required.", "fa": "«{0}» الزامی است." },
+    "engine.stepWouldChangeRecordsMore": {
+      "en": "This step would change {0} records, more than {1}; it is refused.",
+      "fa": "این گام {0} رکورد را تغییر می‌داد، بیش از {1}؛ پذیرفته نشد."
+    },
+    "engine.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out.", "fa": "مقدار «{0}» قابل محاسبه نبود." },
+    "engine.valueCouldNotWorkedOut2": { "en": "The value could not be worked out.", "fa": "مقدار محاسبه نشد." },
+    "engine.valueDoesNotFitIts": { "en": "The value of '{0}' does not fit its field.", "fa": "مقدار «{0}» با فیلد خود جور نیست." },
+    "engine.workflowNotSetUp": { "en": "The workflow is not set up.", "fa": "گردش‌کار درست تنظیم نشده است." },
+    "engine.yes": { "en": "Yes", "fa": "بله" },
+    "entity.notAllowed": { "en": "This is not allowed.", "fa": "این کار مجاز نیست." },
+    "field.typeCannotChangeItsOld": {
+      "en": "the type of '{0}' cannot change: its old column {1}.{2} must have a value of its own in every new row. Add a new field instead.",
+      "fa": "نوع «{0}» تغییر نمی‌کند: ستون {1}.{2} در هر ردیف مقدار می‌خواهد. فیلد تازه بیفزایید."
+    },
+    "field.typeCannotChangeItsOldColumn": {
+      "en": "the type of '{0}' cannot change: its old column cannot be read as storage.changed names it.",
+      "fa": "نوع «{0}» نمی‌تواند تغییر کند: ستون پیشین آن به شکلی که storage.changed نام می‌برد خوانده نمی‌شود."
+    },
+    "file.aiEngineGaveNoAnswer": { "en": "the AI engine gave no answer.", "fa": "موتور هوش مصنوعی پاسخ نداد." },
+    "file.answerAiCouldNotRead": {
+      "en": "the answer of the AI could not be read; a larger model may read it.",
+      "fa": "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."
+    },
+    "file.chooseAtMostFilesAt": { "en": "Choose at most {0} files at a time.", "fa": "در هر بار حداکثر {0} فایل انتخاب کنید." },
+    "file.chooseImage": { "en": "Choose an image.", "fa": "یک تصویر انتخاب کنید." },
+    "file.dataNotSetUp": { "en": "The data is not set up.", "fa": "منبع داده درست تنظیم نشده است." },
+    "file.drawingEmptyOrNotValid": { "en": "The drawing is empty or not valid; draw it again.", "fa": "امضا خالی است یا معتبر نیست؛ دوباره امضا کنید." },
+    "file.exportLimitedRowsCurrentFilter": {
+      "en": "Export limited to {0} rows; the current filter matches {1}. Narrow the filter and try again.",
+      "fa": "خروجی حداکثر {0} ردیف است؛ فیلتر فعلی {1} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید."
+    },
+    "file.fileCannotDownloadedHere": { "en": "This file cannot be downloaded here.", "fa": "این فایل از اینجا قابل دریافت نیست." },
+    "file.fileContentDoesNotMatch": { "en": "File {0}: the content does not match its type.", "fa": "فایل {0}: محتوا با نوع فایل مطابقت ندارد." },
+    "file.fileCouldNotCheckedRefused": { "en": "File {0} could not be checked and was refused.", "fa": "فایل {0} بررسی نشد و رد شد." },
+    "file.fileEmpty": { "en": "The file is empty.", "fa": "فایل خالی است." },
+    "file.fileFileTypeNotAllowed": { "en": "File {0}: this file type is not allowed here.", "fa": "فایل {0}: این نوع فایل در اینجا مجاز نیست." },
+    "file.fileNotFound": { "en": "The file was not found.", "fa": "فایل پیدا نشد." },
+    "file.fileRefusedByVirusScan": { "en": "File {0} was refused by the virus scan.", "fa": "فایل {0} توسط ضدویروس رد شد." },
+    "file.fileTooLargeDownloadHere": { "en": "The file is too large to download here.", "fa": "حجم فایل برای دریافت از اینجا بیش از حد است." },
+    "file.imageLargerThanMb": { "en": "The image is larger than {0} MB.", "fa": "حجم تصویر بیش از {0} مگابایت است." },
+    "file.imageTypeNotSupportedOr": {
+      "en": "This image type is not supported or its content does not match.",
+      "fa": "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد."
+    },
+    "file.noPageTableKnownHeading": { "en": "No page has a table with a known heading.", "fa": "هیچ صفحه‌ای جدولی با سرستون شناخته‌شده ندارد." },
+    "file.noRecordYoursFoundSave": { "en": "No record of yours was found to save the image on.", "fa": "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد." },
+    "file.part": { "en": "Part {0} of {1}: ", "fa": "بخش {0} از {1}: " },
+    "file.youMayNotReadAny": { "en": "You may not read any column of this export.", "fa": "اجازه خواندن هیچ ستونی از این خروجی را ندارید." },
+    "flow.addFirstStatus": { "en": "Add the first status", "fa": "افزودن نخستین وضعیت" },
+    "flow.approvalStepBelongsNotStarted": {
+      "en": "The approval this step belongs to was not started for this record.",
+      "fa": "تأییدی که این گام به آن تعلق دارد برای این رکورد شروع نشده است."
+    },
+    "flow.effectsAfter": { "en": "effects after it", "fa": "اثر پس از آن" },
+    "flow.end": { "en": "end", "fa": "پایان" },
+    "flow.itsCondition": { "en": "with its condition", "fa": "با شرط" },
+    "flow.noLongerUsed": { "en": "no longer used", "fa": "دیگر به کار نمی‌رود" },
+    "flow.noStepLeadsHere": { "en": "No step leads here", "fa": "هیچ گامی به اینجا نمی‌رسد" },
+    "flow.recordsStartHere": { "en": "records start here", "fa": "رکوردها از اینجا آغاز می‌شوند" },
+    "flow.ruleStepCouldNotWorked": { "en": "The rule of this step could not be worked out.", "fa": "قاعده‌ی این گام قابل محاسبه نبود." },
+    "flow.statusesFlowStepsBetweenThem": { "en": "The statuses of the flow and the steps between them", "fa": "وضعیت‌های گردش‌کار و گام‌های میان آن‌ها" },
+    "flow.step": { "en": "Step {0}", "fa": "گام {0}" },
+    "flow.stepComesAfterApprovalRecord": {
+      "en": "This step comes after the approval of the record, which stands at «{0}».",
+      "fa": "این گام پس از تأییدِ رکورد انجام می‌شود که اکنون در «{0}» است."
+    },
+    "grid.atMostViewsPerList": { "en": "At most {0} views per list.", "fa": "حداکثر {0} نما برای هر فهرست." },
+    "grid.giveViewNameUpCharacters": { "en": "Give the view a name of up to 100 characters.", "fa": "برای نما نامی تا ۱۰۰ نویسه بنویسید." },
+    "grid.listNotNamed": { "en": "The list is not named.", "fa": "فهرست نام ندارد." },
+    "grid.viewNotValid": { "en": "The view is not valid.", "fa": "نما معتبر نیست." },
+    "grid.youMayNotDeleteView": { "en": "You may not delete this view.", "fa": "اجازه حذف این نما را ندارید." },
+    "grid.youMayNotSaveView": { "en": "You may not save a view for this scope.", "fa": "اجازه ذخیره نما برای این دامنه را ندارید." },
+    "model.adoptEntityColumnsSystemWrite": {
+      "en": "adopt is { entity, columns, system, write }.",
+      "fa": "adopt به شکل { entity, columns, system, write } است."
+    },
+    "model.adoptedModelDeclaresNoIndexes": {
+      "en": "An adopted model declares no indexes: its table is the entity's.",
+      "fa": "مدلِ پذیرفته‌شده ایندکس تعریف نمی‌کند: جدول آن جدولِ موجودیت است."
+    },
+    "model.adoptedModelTakesNoLegacy": {
+      "en": "An adopted model takes no legacy record type: its table is the entity's.",
+      "fa": "مدلِ پذیرفته‌شده legacy ندارد: جدول آن جدولِ موجودیت است."
+    },
+    "model.atMostFilesAllowed": { "en": "At most {0} files are allowed.", "fa": "حداکثر {0} فایل مجاز است." },
+    "model.automaticStageSkipLoopExceeded": {
+      "en": "The automatic stage-skip loop exceeded its limit.",
+      "fa": "حلقه‌ی Skip خودکار مراحل گردش‌کار از حد مجاز گذشت."
+    },
+    "model.baseCatalogEntityInheritsFrom": {
+      "en": "base is the catalog entity {0} inherits from (its base table).",
+      "fa": "base موجودیتِ کاتالوگ است که {0} از آن ارث می‌برد (جدولِ پایه‌ی آن)."
+    },
+    "model.catalogWritesAdoptionReadOnly": {
+      "en": "The catalog writes {0}; an adoption of it is read only (one writer per table).",
+      "fa": "کاتالوگ {0} را می‌نویسد؛ پذیرش آن فقط‌خواندنی است."
+    },
+    "model.choiceNumberFieldNumberAs": { "en": "A choice of a number field has the number as its value.", "fa": "گزینهٔ یک فیلد عددی، عدد را در value دارد." },
+    "model.choicesChoiceTextOrNumber": { "en": "choices is for a choice, a text or a number field.", "fa": "choices برای فیلد انتخابی، متنی یا عددی است." },
+    "model.columnTextPropertyHoldsField": {
+      "en": "column is a text property of {0} that holds the field '{1}'.",
+      "fa": "column ویژگیِ متنیِ {0} است که فیلدِ «{1}» را نگه می‌دارد."
+    },
+    "model.commentAtMostCharacters": { "en": "The comment has at most {0} characters.", "fa": "توضیح حداکثر {0} نویسه است." },
+    "model.commentRequiredStep": { "en": "A comment is required for this step.", "fa": "برای این گام توضیح الزامی است." },
+    "model.conditionStepCouldNotWorked": { "en": "The condition of this step could not be worked out.", "fa": "شرط این گام قابل محاسبه نبود." },
+    "model.conditionStepDoesNotHold": { "en": "The condition of this step does not hold yet.", "fa": "شرط این گام هنوز برقرار نیست." },
+    "model.currentStageNoPendingParticipant": {
+      "en": "The current stage has no pending participant.",
+      "fa": "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد."
+    },
+    "model.currentStagePastItsTime": { "en": "The current stage is past its time.", "fa": "مهلت مرحله‌ی جاری گذشته است." },
+    "model.databaseLoginMayNotAlter": {
+      "en": "the database login may not alter {0}, so a new field has no column yet: the model works on without it, it reads empty and takes no value. GRANT ALTER ON {0} TO [login-user]; the next start adds it.",
+      "fa": "کاربر پایگاه داده اجازه تغییر {0} را ندارد؛ فیلد تازه خالی می‌ماند تا GRANT ALTER ON {0} TO [login-user] اجرا شود."
+    },
+    "model.decisionNotOneChoicesVote": { "en": "The decision is not one of the choices of this vote.", "fa": "تصمیم یکی از گزینه‌های این رأی‌گیری نیست." },
+    "model.deleteRow": { "en": "Delete this {0} row?", "fa": "این ردیف «{0}» حذف شود؟" },
+    "model.eachSlugMapsItsOwn": {
+      "en": "Each slug maps to its own non-empty stored value.",
+      "fa": "هر مقدار به مقدارِ ذخیره‌شده‌ی ناتهیِ خودش نگاشت می‌شود."
+    },
+    "model.edit": { "en": "Edit {0}", "fa": "ویرایش {0}" },
+    "model.endMustAfterStart": { "en": "The end must be after the start.", "fa": "پایان باید بعد از شروع باشد." },
+    "model.fieldCannotStoredSideRow": { "en": "A {0} field cannot be stored in a side row.", "fa": "فیلدِ {0} در ردیفِ جانبی ذخیره نمی‌شود." },
+    "model.fieldMappedProperty": { "en": "The field '{0}' is mapped to a property of {1}.", "fa": "فیلد «{0}» به ویژگی‌ای از {1} نگاشت می‌شود." },
+    "model.fieldStoredOutsideRecordS": {
+      "en": "The field '{0}' is stored outside the record's own row, so it takes no {1}.",
+      "fa": "فیلد «{0}» بیرون از ردیفِ خودِ رکورد ذخیره می‌شود و {1} نمی‌گیرد."
+    },
+    "model.fieldStoredOutsideRecordSOwn": {
+      "en": "The field '{0}' is stored outside the record's own row, so no unique rule names it.",
+      "fa": "فیلد «{0}» بیرون از ردیفِ خودِ رکورد ذخیره می‌شود و در قاعده‌ی یکتایی نمی‌آید."
+    },
+    "model.filterAtMostEntries": { "en": "A filter has at most {0} entries.", "fa": "filter حداکثر {0} مورد دارد." },
+    "model.filterLookupFieldModelTarget": {
+      "en": "filter is for a lookup field to a model: { target field: own field }, 1 to 3 entries.",
+      "fa": "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."
+    },
+    "model.filterNamesFieldSlugTarget": { "en": "A filter names a field slug of the target model.", "fa": "filter نام فیلدی از مدل مقصد را می‌آورد." },
+    "model.formatHtmlOnTextField": { "en": "format is html, on a text field.", "fa": "format مقدار html است، روی فیلد متنی." },
+    "model.formeroptionsKeyChoiceListChoices": {
+      "en": "formerOptions is the key of the choice list the choices of this field replaced.",
+      "fa": "formerOptions کلید فهرستی است که گزینه‌های این فیلد جای آن را گرفته‌اند."
+    },
+    "model.givenOnSave": { "en": "Given on save", "fa": "هنگام ذخیره داده می‌شود" },
+    "model.idWholeNumberPropertyKey": {
+      "en": "id is a whole-number property of {0}, the key of the row the reference points to.",
+      "fa": "id ویژگیِ عددیِ {0} است، کلیدِ ردیفی که ارجاع به آن اشاره می‌کند."
+    },
+    "model.imagesTrueOrFalseOn": {
+      "en": "images is true or false, on a field of format html.",
+      "fa": "images مقدار true یا false است، روی فیلد با format html."
+    },
+    "model.linkListFieldLinksMapped": {
+      "en": "A link-list field is { links (a mapped entity), key (its property with the record's id), value (its property with the linked id), exceptSelf, set }.",
+      "fa": "فیلدِ فهرستِ پیوند به شکل { links, key, value, exceptSelf, set } است."
+    },
+    "model.linkListTextFieldIds": {
+      "en": "A link list is a text field (the ids, separated by commas).",
+      "fa": "فهرستِ پیوند یک فیلدِ متنی است (شناسه‌ها با ویرگول)."
+    },
+    "model.listKeyValueListChoice": {
+      "en": "list is the key of a value list, for a choice field without its own choices.",
+      "fa": "list کلید یک فهرست مقدار است، برای فیلد انتخابی بدون گزینه‌های خودش."
+    },
+    "model.lookupNamesModelPointsAs": {
+      "en": "A lookup names the model it points to as module.model (slugs).",
+      "fa": "فیلد ارجاعی مدل مقصد را به شکل module.model نام می‌برد."
+    },
+    "model.lookupNotFilteredByItself": { "en": "A lookup is not filtered by itself.", "fa": "یک فیلد ارجاعی با خودش پالایش نمی‌شود." },
+    "model.maxdepthWholeNumberFromTree": {
+      "en": "maxDepth is a whole number from {0} to {1}, with tree.",
+      "fa": "maxDepth عددی صحیح از {0} تا {1} است، همراه tree."
+    },
+    "model.modelItsTableOrOld": {
+      "en": "model {0}.{1}: its table or an old column it names is not found, so its new fields have no column.",
+      "fa": "مدل {0}.{1}: جدول یا ستون پیشینش پیدا نشد، پس فیلدهای تازه‌اش ستونی ندارند."
+    },
+    "model.moreThanOneStepLeads": {
+      "en": "More than one step leads to this status; take the step from the record.",
+      "fa": "بیش از یک گام به این وضعیت می‌رسد؛ گام را از خود رکورد بردارید."
+    },
+    "model.moveRefused": { "en": "The move was refused.", "fa": "جابه‌جایی پذیرفته نشد." },
+    "model.mustexistWhereMessageOnLookup": {
+      "en": "mustExist is { where, message } on a lookup: the row must exist (and hold the where values) when the value is set or changed; message is the refusal in fa and en.",
+      "fa": "mustExist = { where, message } روی فیلد ارجاعی: ردیف (با مقادیر where) باید باشد؛ message متن رد به فارسی و انگلیسی است."
+    },
+    "model.new": { "en": "New {0}", "fa": "ثبت {0}" },
+    "model.noOneCanTakeStep": { "en": "No one can take this step: {0}.", "fa": "کسی نمی‌تواند این گام را بردارد: {0}." },
+    "model.noOneCanTakeThese": { "en": "No one can take these steps: {0}.", "fa": "برای این گام‌ها فرد واجد شرایطی نیست: {0}." },
+    "model.noneFirstApprovalRulesFits": {
+      "en": "None of the first {0} approval rules fits this record, and the rules after them are not asked; reduce the rules.",
+      "fa": "هیچ‌یک از {0} قاعده‌ی نخست تأیید با این رکورد جور نیست و قاعده‌های پس از آن بررسی نمی‌شود؛ قاعده‌ها را کمتر کنید."
+    },
+    "model.notFieldModel": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدِ مدل نیست." },
+    "model.notFieldModel2": { "en": "'{0}' is not a field of the model.", "fa": "«{0}» فیلدی از این مدل نیست." },
+    "model.notMappedProperty": { "en": "'{0}' is not a mapped property of {1}.", "fa": "«{0}» ویژگیِ نگاشت‌شده‌ی {1} نیست." },
+    "model.notTargetField": { "en": "'{0}' is not a target of the field.", "fa": "«{0}» مقصدِ این فیلد نیست." },
+    "model.permissionRequired": { "en": "Permission \"{0}\" is required.", "fa": "مجوز «{0}» لازم است." },
+    "model.permissionsNamesPermissionModuleAction": {
+      "en": "permissions names a permission Module.Action for each of read, create, edit and delete, and stands without rights.",
+      "fa": "permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید."
+    },
+    "model.rankBelongsDecimalField": { "en": "rank belongs to a decimal field.", "fa": "rank متعلق به فیلد اعشاری است." },
+    "model.recordBeenMoreThanHours": {
+      "en": "{0} record {1} has been in '{2}' for more than {3} hours.",
+      "fa": "رکورد {1} از {0} بیش از {3} ساعت در مرحله‌ی «{2}» مانده است."
+    },
+    "model.recordNoStartOrEnd": { "en": "The record has no start or end to move.", "fa": "رکورد شروع یا پایانی برای جابه‌جایی ندارد." },
+    "model.referenceMoreThanOneTarget": {
+      "en": "A reference with more than one target maps the type (or module) column too.",
+      "fa": "ارجاعِ چندمقصدی ستونِ نوع (یا ماژول) را هم نگاشت می‌کند."
+    },
+    "model.referenceNamesTargetsModuleModel": {
+      "en": "A reference names 1 to {0} targets (module.model).",
+      "fa": "فیلد ارجاع چندگانه 1 تا {0} مقصد نام می‌برد."
+    },
+    "model.requireactiveTrueOrFalseOn": {
+      "en": "requireActive is true or false, on a lookup to a model.",
+      "fa": "requireActive مقدار true یا false است، روی فیلد ارجاعی به یک مدل."
+    },
+    "model.rightsListsCreateOrEdit": { "en": "rights lists create and/or edit, once each.", "fa": "rights فهرستی از create و/یا edit است، هر کدام یک بار." },
+    "model.saved": { "en": "{0} saved.", "fa": "{0} ذخیره شد." },
+    "model.savedWorkflowTaskStaysOpen": {
+      "en": "Saved. The workflow task stays open: its action is not available to you.",
+      "fa": "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست."
+    },
+    "model.scopeNoActiveInitialStatus": { "en": "The scope has no active initial status.", "fa": "این دامنه وضعیت آغازین فعال ندارد." },
+    "model.separationDutiesWorkflowInitiatorCannot": {
+      "en": "Separation of duties: the workflow initiator cannot take this action.",
+      "fa": "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد."
+    },
+    "model.separationDutiesWorkflowInitiatorCannotAct": {
+      "en": "Separation of duties: the workflow initiator cannot act on its approval stages.",
+      "fa": "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند روی مراحل تأیید آن اقدام کند."
+    },
+    "model.setGivesFixedValuesProperty": {
+      "en": "set gives the fixed values (property to value) of the other columns of a new link row.",
+      "fa": "set مقدارهای ثابتِ ستون‌های دیگرِ ردیفِ پیوندِ تازه را می‌دهد."
+    },
+    "model.sideRowFieldChildMapped": {
+      "en": "A side-row field is { child (a mapped entity), key (its property with the record's id), where (fixed values), column (the property read and written) }.",
+      "fa": "فیلدِ ردیفِ جانبی به شکل { child, key, where, column } است."
+    },
+    "model.singletonSettingsModelNoWorkflow": { "en": "A singleton settings model has no workflow.", "fa": "مدل تنظیماتِ تک‌ردیفی گردش کار ندارد." },
+    "model.singletonTrueOrFalse": { "en": "singleton is true or false.", "fa": "singleton مقدار true یا false است." },
+    "model.stepBelongsOtherLifecycleRecord": {
+      "en": "This step belongs to the other lifecycle of the record.",
+      "fa": "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد."
+    },
+    "model.stepDone": { "en": "Step done.", "fa": "گام انجام شد." },
+    "model.systemModelNoUserWrites": {
+      "en": "A system model has no user writes: no rights and no singleton.",
+      "fa": "مدل سامانه‌ای نوشتن کاربر ندارد: نه rights و نه singleton."
+    },
+    "model.systemTrueOrFalse": { "en": "system is true or false.", "fa": "system مقدار true یا false است." },
+    "model.tableNameKeySchemaOptional": {
+      "en": "table is { name, key, schema (optional), base (optional: { name, key, schema, columns }) } with plain identifiers.",
+      "fa": "table به شکل { name, key, schema, base } با شناسه‌های ساده است."
+    },
+    "model.tableOnlyAdoptionNamesIts": {
+      "en": "A table-only adoption names its base table inside table.base.",
+      "fa": "پذیرشِ فقط‌جدول جدولِ پایه را در table.base می‌آورد."
+    },
+    "model.targetItsOwnValueType": { "en": "The target '{0}' has its own value of the type column.", "fa": "مقصدِ «{0}» مقدارِ خودش را در ستونِ نوع دارد." },
+    "model.targetlabelFieldModelLookupPoints": {
+      "en": "targetLabel is a field of the model a lookup points to, or a template of its fields such as \"{first-name} {last-name}\".",
+      "fa": "targetLabel فیلدی از مدل مقصد است، یا الگویی مانند \"{first-name} {last-name}\"."
+    },
+    "model.theseRecordsCannotSwitchedOff": {
+      "en": "These records cannot be switched off: their table has no active column.",
+      "fa": "این رکوردها غیرفعال نمی‌شوند: جدول آن‌ها ستون فعال ندارد."
+    },
+    "model.theseRecordsKeptBySystem": {
+      "en": "These records are kept by the system; they can only be read.",
+      "fa": "این رکوردها را سامانه نگه می‌دارد و فقط خواندنی هستند."
+    },
+    "model.theseSettingsHaveOneActive": {
+      "en": "These settings have one active row; edit it instead of adding another.",
+      "fa": "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید."
+    },
+    "model.tokenFieldStartsLookupModel": {
+      "en": "The token {{field:{0}}} starts with a lookup of the model to a model ({{field:x.id}}: any lookup).",
+      "fa": "توکن {{field:{0}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."
+    },
+    "model.treeTrueOrFalseOn": {
+      "en": "tree is true or false, on a lookup of the model to itself.",
+      "fa": "tree مقدار true یا false است، روی فیلد ارجاعیِ مدل به خودش."
+    },
+    "model.twinSlugAnotherTextField": {
+      "en": "twin is the slug of another text field of the model (one that names no twin itself), on a text field: a Persian reader sees it when it is not empty.",
+      "fa": "twin نامک فیلد متنی دیگری از همین مدل است (بدون twin خودش): خواننده فارسی آن را می‌بیند اگر خالی نباشد."
+    },
+    "model.twoChoicesHold": { "en": "Two choices hold '{0}'.", "fa": "دو گزینه مقدار '{0}' دارند." },
+    "model.typeTextPropertyTypeOr": {
+      "en": "type is a text property of {0}, the type or module of the row.",
+      "fa": "type ویژگیِ متنیِ {0} است، نوع یا ماژولِ ردیف."
+    },
+    "model.valueTextTableKeepsAt": {
+      "en": "value is the text the table keeps, at most 100 characters, on a field without a map of values.",
+      "fa": "value متنی است که جدول نگه می‌دارد، حداکثر ۱۰۰ نویسه، روی فیلدی بدون نگاشت values."
+    },
+    "model.valuesMapsEachSlugField": {
+      "en": "values maps each slug of the field to the value the column stores.",
+      "fa": "values هر مقدارِ فیلد را به مقداری که ستون نگه می‌دارد نگاشت می‌کند."
+    },
+    "model.whereGivesFixedTextValues": {
+      "en": "where gives 1 to 3 fixed text values (property to value) that pick the one side row; leave it out when the side table holds one row per record.",
+      "fa": "where یک تا سه مقدارِ ثابتِ متنیِ آن یک ردیفِ جانبی است؛ وگرنه ننویسید."
+    },
+    "model.workflowRecordAlreadyRunning": { "en": "The workflow of this record is already running.", "fa": "گردش‌کار این رکورد در جریان است." },
+    "model.youDoNotHaveRole": {
+      "en": "You do not have the role needed to act on the current stage of this workflow, or you have already acted.",
+      "fa": "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید."
+    },
+    "model.youHaveNoVoteOn": { "en": "You have no vote on this step, or you have already voted.", "fa": "در این گام رأی ندارید، یا قبلاً رأی داده‌اید." },
+    "model.youMayNotTakeStep": { "en": "You may not take this step.", "fa": "اجازه‌ی این گام را ندارید." },
+    "model.youMustKnownEmployeeAct": {
+      "en": "You must be a known employee to act on this stage.",
+      "fa": "برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید."
+    },
+    "model.yourRoleMayNotTake": { "en": "Your role may not take this step.", "fa": "نقش شما اجازه‌ی این گام را ندارد." },
+    "notification.notificationNotFound": { "en": "Notification not found.", "fa": "اعلان پیدا نشد." },
+    "operation.operationRefused": { "en": "The operation was refused.", "fa": "عملیات پذیرفته نشد." },
+    "operation.valueNotValid": { "en": "The value of '{0}' is not valid.", "fa": "مقدار «{0}» معتبر نیست." },
+    "record.actionNotKnown": { "en": "This action is not known.", "fa": "این کنش شناخته‌شده نیست." },
+    "record.anotherUserDoingSameTry": {
+      "en": "Another user is doing the same; try again shortly.",
+      "fa": "کاربر دیگری در حال انجام همین کار است؛ چند لحظه بعد دوباره تلاش کنید."
+    },
+    "record.atLeastOneValidNode": {
+      "en": "At least one valid NODE line is needed (format: NODE|id|labelEn|labelFa).",
+      "fa": "حداقل یک خط NODE معتبر لازم است (فرمت: NODE|id|labelEn|labelFa)."
+    },
+    "record.atMostLinesTaken": { "en": "At most {0} lines are taken.", "fa": "حداکثر {0} ردیف پذیرفته می‌شود." },
+    "record.atMostRowsCanChanged": { "en": "At most {0} rows can be changed at once.", "fa": "حداکثر {0} ردیف را می‌توان یک‌جا تغییر داد." },
+    "record.breaksRuleRecord": { "en": "This breaks a rule of the record.", "fa": "این مقدار با قاعده‌ی رکورد جور نیست." },
+    "record.choiceMakesLoopChosenParent": {
+      "en": "This choice makes a loop: the chosen parent sits under this record.",
+      "fa": "این انتخاب باعث یک حلقه در ساختار درختی می‌شود: والد انتخاب‌شده زیرمجموعه‌ی همین رکورد است."
+    },
+    "record.chooseFileImport": { "en": "Choose a file to import.", "fa": "یک فایل انتخاب کنید." },
+    "record.choosePicture": { "en": "Choose a picture.", "fa": "یک تصویر انتخاب کنید." },
+    "record.chosenTargetClosedOrBelongs": {
+      "en": "The chosen target is closed or belongs to another group.",
+      "fa": "مقصد انتخاب‌شده بسته است یا به گروه دیگری تعلق دارد."
+    },
+    "record.computedValueCouldNotWorked": { "en": "The computed value '{0}' could not be worked out.", "fa": "مقدار محاسبه‌ای «{0}» به دست نیامد." },
+    "record.doneDoneFailedFailedFailedlabels": {
+      "en": "{done} done, {failed} failed: {failedLabels}",
+      "fa": "{done} انجام شد، {failed} ناموفق: {failedLabels}"
+    },
+    "record.earlierRequestKeyDidNot": { "en": "The earlier request with this key did not finish.", "fa": "درخواست قبلی با همین کلید کامل نشده است." },
+    "record.edgeLineRefersInvalidNode": {
+      "en": "An EDGE line refers to an invalid node: {0} -> {1}",
+      "fa": "یک خط EDGE به گره‌ی نامعتبری ارجاع می‌دهد: {0} -> {1}"
+    },
+    "record.emailSwitchedOffOnServer": { "en": "Email is switched off on this server.", "fa": "ایمیل روی این سرور خاموش است." },
+    "record.fieldCannotSavedYetIts": {
+      "en": "This field cannot be saved yet: its column is not in the database. Ask the administrator.",
+      "fa": "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید."
+    },
+    "record.fieldComputedOrNumberedNot": { "en": "A field is computed or numbered, not both.", "fa": "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو." },
+    "record.fieldSCodecNotSet": { "en": "The field's codec is not set up.", "fa": "رمزگذار این فیلد درست تنظیم نشده است." },
+    "record.fileCouldNotReadAs": { "en": "The file could not be read as a spreadsheet.", "fa": "فایل به‌عنوان صفحه‌گسترده خوانده نشد." },
+    "record.fileLargerThanMb": { "en": "The file is larger than {0} MB.", "fa": "حجم فایل بیش از {0} مگابایت است." },
+    "record.fileNotAcceptedChooseXlsx": {
+      "en": "This file is not accepted: choose an .xlsx spreadsheet.",
+      "fa": "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید."
+    },
+    "record.fileNotPictureCanShown": {
+      "en": "This file is not a picture that can be shown in the text.",
+      "fa": "این فایل تصویری نیست که در متن نشان داده شود."
+    },
+    "record.fitsSeveralRows": { "en": "\"{0}\" fits several rows", "fa": "«{0}» با چند ردیف جور است" },
+    "record.ignoreemptyTrueOrFalse": { "en": "ignoreEmpty is true or false.", "fa": "ignoreEmpty درست یا نادرست است." },
+    "record.importFinishedAddedUpdatedUnchanged": {
+      "en": "Import finished: {0} added, {1} updated, {2} unchanged, {3} skipped.{4}",
+      "fa": "ایمپورت تمام شد: {0} اضافه، {1} به‌روز، {2} بدون تغییر، {3} رد شد.{4}"
+    },
+    "record.linkedRowDoesNotExist": { "en": "A linked row does not exist.", "fa": "ردیف پیوندی وجود ندارد." },
+    "record.listChangedMeanwhileReloadTry": {
+      "en": "The list changed meanwhile. Reload and try again.",
+      "fa": "فهرست در این فاصله تغییر کرده است. بارگذاری مجدد کنید و دوباره تلاش کنید."
+    },
+    "record.listpagePathSite": { "en": "listPage is a path of this site.", "fa": "listPage یک مسیر همین سایت است." },
+    "record.moreThanRowsWouldCreated": { "en": "More than {0} rows would be created.", "fa": "بیش از {0} ردیف ساخته می‌شود." },
+    "record.noCodeListFits": { "en": "No code of the list '{0}' fits '{1}'.", "fa": "هیچ کدی از فهرست «{0}» با «{1}» جور نیست." },
+    "record.noRowCouldImportedRows": { "en": "No row could be imported. Rows with a problem: {0}", "fa": "هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {0}" },
+    "record.noRowValue": { "en": "No row has this value.", "fa": "ردیفی با این مقدار وجود ندارد." },
+    "record.notField": { "en": "'{0}' is not a field of the {1}.", "fa": "«{0}» فیلدی از این {1} نیست." },
+    "record.notFoundOrInactive": { "en": "\"{0}\" was not found or is inactive", "fa": "«{0}» یافت نشد یا غیرفعال است" },
+    "record.numberLongerThanItsField": { "en": "The number '{0}' is longer than its field allows.", "fa": "شماره‌ی «{0}» از اندازه‌ی فیلد بلندتر است." },
+    "record.numberNeedsValueWhichEmpty": { "en": "The number needs a value of '{0}', which is empty.", "fa": "شماره به مقدارِ «{0}» نیاز دارد که خالی است." },
+    "record.numberNotSetUp": { "en": "The number is not set up.", "fa": "شماره‌گذاری درست تنظیم نشده است." },
+    "record.numberingTextFieldFixedLetters": {
+      "en": "numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending with {seq:N} (1 to 9).",
+      "fa": "numbering برای متن: حرف، رقم و - / . _ با {yyyy} {jyyyy} {mm} {jmm}، و پایان {seq:N} (N از 1 تا 9)."
+    },
+    "record.otherChangesWereMadeAt": {
+      "en": "Other changes were made at the same time; nothing was changed.",
+      "fa": "تغییر هم‌زمان رخ داد؛ چیزی تغییر نکرد."
+    },
+    "record.parentRecordMissing": { "en": "The parent record is missing.", "fa": "رکورد اصلی مشخص نیست." },
+    "record.pictureLargerThanMb": { "en": "The picture is larger than {0} MB.", "fa": "حجم تصویر بیش از {0} مگابایت است." },
+    "record.pictureStored": { "en": "The picture was stored.", "fa": "تصویر ذخیره شد." },
+    "record.postingMoreThanLinesRefused": { "en": "This posting has more than {0} lines; it is refused.", "fa": "این ثبت بیش از {0} ردیف دارد؛ پذیرفته نشد." },
+    "record.postingNotSetUp": { "en": "The posting is not set up.", "fa": "ثبت مقدار درست تنظیم نشده است." },
+    "record.recordCannotAddedHere": { "en": "A record cannot be added here.", "fa": "اینجا رکوردی افزوده نمی‌شود." },
+    "record.recordCannotChangedHere": { "en": "This record cannot be changed here.", "fa": "این رکورد اینجا تغییر نمی‌کند." },
+    "record.recordCannotItsOwnParent": { "en": "A record cannot be its own parent.", "fa": "یک رکورد نمی‌تواند والد خودش باشد." },
+    "record.recordsWereFilledSuggestionsMade": {
+      "en": "{0} records were filled and {1} suggestions made; some were refused: {2}",
+      "fa": "{0} رکورد پر شد و {1} پیشنهاد ساخته شد؛ برخی پذیرفته نشدند: {2}"
+    },
+    "record.recordsWereFilledSuggestionsMade2": { "en": "{0} records were filled and {1} suggestions made.", "fa": "{0} رکورد پر شد و {1} پیشنهاد ساخته شد." },
+    "record.rowChosenDoesNotExist": { "en": "The row chosen for '{0}' does not exist.", "fa": "ردیف انتخاب‌شده برای «{0}» وجود ندارد." },
+    "record.rowChosenNotActive": { "en": "The row chosen for '{0}' is not active.", "fa": "ردیف انتخاب‌شده برای «{0}» فعال نیست." },
+    "record.rowsDoNotAgree": { "en": "The rows do not agree.", "fa": "ردیف‌ها با هم یکی نیستند." },
+    "record.selectAtLeastOneRow": { "en": "Select at least one row.", "fa": "دست‌کم یک ردیف را انتخاب کنید." },
+    "record.severalRowsHoldKeyIds": {
+      "en": "Several rows of {0} hold this key (ids {1}); the posting was stopped and nothing was changed. Reconcile the rows first.",
+      "fa": "چند ردیف از {0} همین کلید را دارند (شناسه‌ها: {1})؛ ثبت متوقف شد و هیچ چیزی تغییر نکرد. ابتدا ردیف‌ها را یکی کنید."
+    },
+    "record.sheetMoreThanRows": { "en": "The sheet has more than {0} rows.", "fa": "فایل بیش از {0} ردیف دارد." },
+    "record.statusChangesOnlyThroughSteps": {
+      "en": "The status changes only through the steps of the workflow.",
+      "fa": "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند."
+    },
+    "record.stepWouldSendMoreThan": {
+      "en": "This step would send more than {0} messages; it is refused.",
+      "fa": "این گام بیش از {0} پیام می‌فرستاد؛ پذیرفته نشد."
+    },
+    "record.symmetricTrueOrFalseOn": {
+      "en": "symmetric is true or false, on a rule of exactly two fields.",
+      "fa": "symmetric درست یا نادرست است، روی قاعده‌ای با دقیقاً دو فیلد."
+    },
+    "record.templateMoreThanRows": { "en": "The template has more than {0} rows.", "fa": "الگو بیش از {0} ردیف دارد." },
+    "record.templateValueDoesNotFit": { "en": "The template value '{0}' does not fit the record.", "fa": "مقدار «{0}» الگو با رکورد جور نیست." },
+    "record.thereNoRowPosting": { "en": "There is no row of {0} for this posting.", "fa": "ردیفی از {0} برای این ثبت وجود ندارد." },
+    "record.theseRecordsReadOnlyHere": { "en": "These records are read only here.", "fa": "این رکوردها در اینجا فقط‌خواندنی هستند." },
+    "record.treeMayAtMostLevels": { "en": "The tree may be at most {0} levels deep.", "fa": "درخت حداکثر {0} سطح عمق دارد." },
+    "record.uniqueListRules": { "en": "unique is a list of rules.", "fa": "unique فهرستی از قاعده‌هاست." },
+    "record.uniqueRuleFieldsMessageIgnoreempty": {
+      "en": "A unique rule is { fields, message, ignoreEmpty, whenChanged, where }, with one field or more.",
+      "fa": "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."
+    },
+    "record.uniqueTrueOrFalse": { "en": "unique is true or false.", "fa": "unique درست یا نادرست است." },
+    "record.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out for the record.", "fa": "مقدار «{0}» برای رکورد قابل محاسبه نبود." },
+    "record.valueSelectsTemplateRowsNot": {
+      "en": "The value that selects the template rows is not valid.",
+      "fa": "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست."
+    },
+    "record.valueStepCouldNotWorked": { "en": "A value of this step could not be worked out.", "fa": "یک مقدار این گام قابل محاسبه نبود." },
+    "record.whenchangedTrueOrFalse": { "en": "whenChanged is true or false.", "fa": "whenChanged درست یا نادرست است." },
+    "record.whereObjectFieldValue": { "en": "where is an object: field to value.", "fa": "where یک شیء است: فیلد به مقدار." },
+    "record.youMayNotAddPictures": { "en": "You may not add pictures to this record.", "fa": "اجازه‌ی افزودن تصویر به این رکورد را ندارید." },
+    "record.youMayNotAttachRecord": { "en": "You may not attach this to that record.", "fa": "اجازه‌ی پیوست کردن به آن رکورد را ندارید." },
+    "record.youMayNotChangeField": { "en": "You may not change this field.", "fa": "اجازه‌ی تغییر این فیلد را ندارید." },
+    "record.youMayNotReadTemplate": { "en": "You may not read the template list.", "fa": "اجازه‌ی خواندن فهرست الگو را ندارید." },
+    "record.youNotAllowedDo": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." },
+    "refusal.actionNotSetUp": { "en": "The action is not set up.", "fa": "کنش درست تنظیم نشده است." },
+    "refusal.alreadyExists": { "en": "This already exists.", "fa": "این مورد از قبل وجود دارد." },
+    "refusal.fieldRequired": { "en": "This field is required.", "fa": "این فیلد الزامی است." },
+    "refusal.recordChangedMeanwhileReloadTry": {
+      "en": "The record was changed meanwhile; reload and try again.",
+      "fa": "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."
+    },
+    "refusal.recordMissing": { "en": "The record is missing.", "fa": "رکورد مشخص نیست." },
+    "refusal.recordNoLongerExists": { "en": "{0}The record no longer exists.", "fa": "{0}رکورد دیگر وجود ندارد." },
+    "refusal.recordNoLongerExists2": { "en": "The record no longer exists.", "fa": "رکورد دیگر وجود ندارد." },
+    "refusal.recordUseCannotDeleted": { "en": "This record is in use and cannot be deleted.", "fa": "این رکورد در حال استفاده است و حذف نمی‌شود." },
+    "refusal.stepNotAvailableAtRecord": {
+      "en": "This step is not available at the record's current status.",
+      "fa": "این گام در وضعیت فعلی رکورد در دسترس نیست."
+    },
+    "refusal.stepNotAvailableAtStatus": {
+      "en": "This step is not available at the status «{0}» of the record; it is taken from {1}.",
+      "fa": "این گام در وضعیت فعلی رکورد، «{0}»، در دسترس نیست؛ از وضعیت {1} انجام می‌شود."
+    },
+    "refusal.underSeparationDutiesPolicyYou": {
+      "en": "Under the separation-of-duties policy you may not do this.",
+      "fa": "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست."
+    },
+    "refusal.valueNotValid": { "en": "The value is not valid.", "fa": "مقدار معتبر نیست." },
+    "refusal.youMayNotDo": { "en": "You may not do this.", "fa": "اجازه‌ی انجام این کار را ندارید." },
+    "sample.sample": { "en": "Sample", "fa": "نمونه" },
+    "sample.sampleRows": { "en": "Sample rows", "fa": "ردیف‌های نمونه" },
+    "screen.backList": { "en": "Back to the list", "fa": "بازگشت به فهرست" },
+    "screen.by": { "en": "By", "fa": "توسط" },
+    "screen.conflict": { "en": "Conflict", "fa": "تداخل" },
+    "screen.conflict2": { "en": "{0} Conflict", "fa": "{0} تداخل" },
+    "screen.couldNotLoad": { "en": "Could not load", "fa": "بارگذاری نشد" },
+    "screen.export": { "en": "Export", "fa": "خروجی" },
+    "screen.file": { "en": "File", "fa": "فایل" },
+    "screen.files": { "en": "Files", "fa": "فایل‌ها" },
+    "screen.gregorian": { "en": "Gregorian", "fa": "میلادی" },
+    "screen.jalali": { "en": "Jalali", "fa": "شمسی" },
+    "screen.loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+    "screen.more": { "en": "More", "fa": "بیشتر" },
+    "screen.more2": { "en": "+{0} more", "fa": "{0}+ مورد دیگر" },
+    "screen.next": { "en": "Next", "fa": "بعدی" },
+    "screen.nothingHere": { "en": "Nothing here", "fa": "موردی نیست" },
+    "screen.other": { "en": "Other", "fa": "سایر" },
+    "screen.overdue": { "en": "Overdue", "fa": "عقب‌افتاده" },
+    "screen.overdue2": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" },
+    "screen.pinPlacedOnlyOnPreviewed": {
+      "en": "A pin is placed only on the previewed file of the record.",
+      "fa": "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود."
+    },
+    "screen.previous": { "en": "Previous", "fa": "قبلی" },
+    "screen.today": { "en": "Today", "fa": "امروز" },
+    "screen.uploadFile": { "en": "Upload a file", "fa": "بارگذاری فایل" },
+    "screen.uploaded": { "en": "Uploaded", "fa": "بارگذاری" },
+    "screen.youMayNotChangeRecord": { "en": "You may not change this record.", "fa": "اجازه‌ی تغییر این رکورد را ندارید." },
+    "stagedImport.actionNotAvailable": { "en": "The action is not available.", "fa": "کنش در دسترس نیست." },
+    "stagedImport.alreadyExists": { "en": "Already exists", "fa": "از قبل موجود" },
+    "stagedImport.batchAlreadyCommittedRowsNo": {
+      "en": "This batch was already committed ({0} rows). No duplicates were created.",
+      "fa": "این دسته قبلاً ثبت نهایی شده است ({0} ردیف)؛ ردیف تکراری ایجاد نشد."
+    },
+    "stagedImport.batchBelongsDifferentImport": { "en": "This batch belongs to a different import.", "fa": "این دسته متعلق به ایمپورت دیگری است." },
+    "stagedImport.batchBelongsDifferentRegister": { "en": "This batch belongs to a different register.", "fa": "این دسته متعلق به فهرست دیگری است." },
+    "stagedImport.batchClosedByAnotherRequest": {
+      "en": "This batch was closed by another request in the meantime; nothing was written.",
+      "fa": "این دسته در همین فاصله با درخواست دیگری بسته شد؛ چیزی ثبت نشد."
+    },
+    "stagedImport.batchIdMissingOrInvalid": { "en": "Batch ID is missing or invalid.", "fa": "شناسه دسته ایمپورت معتبر نیست." },
+    "stagedImport.chooseAtMostRowsOr": {
+      "en": "Choose at most {0} rows, or reject by status.",
+      "fa": "حداکثر {0} ردیف انتخاب کنید یا بر اساس وضعیت رد کنید."
+    },
+    "stagedImport.choosePdfFile": { "en": "Choose a PDF file.", "fa": "یک فایل PDF انتخاب کنید." },
+    "stagedImport.chooseRowsCommit": { "en": "Choose the rows to commit.", "fa": "ردیف‌هایی را که ثبت نهایی می‌شوند انتخاب کنید." },
+    "stagedImport.chooseRowsReject": { "en": "Choose the rows to reject.", "fa": "ردیف‌هایی را که رد می‌شوند انتخاب کنید." },
+    "stagedImport.chooseXlsxOrCsvFile": { "en": "Choose an .xlsx or .csv file.", "fa": "یک فایل اکسل (.xlsx) یا CSV انتخاب کنید." },
+    "stagedImport.commitActionNotSetUp": { "en": "The commit action is not set up.", "fa": "کنش ثبت نهایی درست تنظیم نشده است." },
+    "stagedImport.committed2": { "en": "Committed", "fa": "ثبت‌شده" },
+    "stagedImport.committedBatchImmutableCannotDiscarded": {
+      "en": "A committed batch is immutable and cannot be discarded.",
+      "fa": "دسته‌ی ثبت‌نهایی‌شده تغییرناپذیر است و قابل لغو نیست."
+    },
+    "stagedImport.derivedValueDoesNotFit": { "en": "{0}: the derived value does not fit.", "fa": "{0}: مقدار محاسبه‌شده معتبر نیست." },
+    "stagedImport.discardActionNotSetUp": { "en": "The discard action is not set up.", "fa": "کنش لغو درست تنظیم نشده است." },
+    "stagedImport.discardedBatchCannotCommitted": { "en": "A discarded batch cannot be committed.", "fa": "دسته‌ی لغوشده قابل ثبت نهایی نیست." },
+    "stagedImport.duplicateFile": { "en": "Duplicate in the file", "fa": "تکراری در فایل" },
+    "stagedImport.emptyUsed": { "en": "{0}: empty; '{1}' is used.", "fa": "{0}: خالی است؛ «{1}» استفاده می‌شود." },
+    "stagedImport.errorReportActionNotSet": { "en": "The error report action is not set up.", "fa": "کنش گزارش خطا درست تنظیم نشده است." },
+    "stagedImport.errors": { "en": "Errors", "fa": "خطاها" },
+    "stagedImport.existingRecordLeftAs": { "en": "The existing record is left as it is.", "fa": "رکورد موجود بدون تغییر می‌ماند." },
+    "stagedImport.fileCouldNotReadAs": { "en": "The file could not be read as XLSX or CSV.", "fa": "فایل به‌عنوان اکسل یا CSV خوانده نشد." },
+    "stagedImport.fileExceedsMaximumRows": { "en": "The file exceeds the maximum of {0} rows.", "fa": "تعداد ردیف‌های فایل از سقف {0} بیشتر است." },
+    "stagedImport.fileRowsErrorsSoNothing": {
+      "en": "The file has rows with errors, so nothing was committed. Fix the file and stage it again.",
+      "fa": "فایل ردیف‌های دارای خطا دارد، پس چیزی ثبت نشد. فایل را اصلاح و دوباره بارگذاری کنید."
+    },
+    "stagedImport.fileSaysBut": { "en": "{0}: the file says '{1}', but {2} '{3}' has '{4}'.", "fa": "{0}: فایل «{1}» دارد، ولی {2} «{3}» مقدار «{4}» دارد." },
+    "stagedImport.importActionNotSetUp": { "en": "The import action is not set up.", "fa": "کنش ایمپورت درست تنظیم نشده است." },
+    "stagedImport.importBatchDiscarded": { "en": "Import batch discarded.", "fa": "دسته‌ی ایمپورت لغو شد." },
+    "stagedImport.importBatchNotFound": { "en": "Import batch was not found.", "fa": "دسته‌ی ایمپورت یافت نشد." },
+    "stagedImport.importNoColumnsTemplate": { "en": "The import has no columns for a template.", "fa": "ایمپورت ستونی برای قالب ندارد." },
+    "stagedImport.importProfileNotAvailable": { "en": "The import profile is not available.", "fa": "پروفایل ایمپورت در دسترس نیست." },
+    "stagedImport.importRecordTypesNotAvailable": { "en": "Import record types are not available.", "fa": "نوع رکوردهای ایمپورت در دسترس نیستند." },
+    "stagedImport.includedRowErrorsExcludeOr": {
+      "en": "An included row has errors. Exclude it, or fix the file and stage it again.",
+      "fa": "یک ردیف انتخاب‌شده خطا دارد. آن را کنار بگذارید یا فایل را اصلاح و دوباره بارگذاری کنید."
+    },
+    "stagedImport.invalid": { "en": "Invalid", "fa": "نامعتبر" },
+    "stagedImport.invalidRowsCannotCommittedThey": {
+      "en": "Invalid rows cannot be committed; they can only be rejected.",
+      "fa": "ردیف‌های Invalid قابل Commit نیستند - فقط قابل Reject هستند."
+    },
+    "stagedImport.invalidValue": { "en": "{0}: invalid value '{1}'", "fa": "{0}: مقدار «{1}» معتبر نیست" },
+    "stagedImport.invalidValueFieldLeftEmpty": {
+      "en": "{0}: invalid value '{1}'; the field is left empty.",
+      "fa": "{0}: مقدار «{1}» معتبر نیست؛ این فیلد خالی می‌ماند."
+    },
+    "stagedImport.linkNamesEntityNotCatalog": {
+      "en": "The link names an entity that is not in the catalog.",
+      "fa": "پیوند به موجودیتی اشاره دارد که در فهرست نیست."
+    },
+    "stagedImport.listFieldCannotReadImport": {
+      "en": "The list of the field {0} cannot be read for the import.",
+      "fa": "فهرست فیلد {0} برای ایمپورت خوانده نمی‌شود."
+    },
+    "stagedImport.lookupCannotCreateRows": { "en": "The lookup {0} cannot create rows.", "fa": "فیلد {0} نمی‌تواند ردیف بسازد." },
+    "stagedImport.lookupNoKeyProperty": { "en": "The lookup {0} has no key property.", "fa": "فیلد {0} ویژگی کلید ندارد." },
+    "stagedImport.message": { "en": "Message", "fa": "پیام" },
+    "stagedImport.moreThanOneRowThese": { "en": "More than one row has these values.", "fa": "بیش از یک ردیف این مقدارها را دارد." },
+    "stagedImport.noHeaderRowFoundSheet": { "en": "No header row was found in the sheet '{0}'.", "fa": "ردیف عنوان در شیت «{0}» پیدا نشد." },
+    "stagedImport.noRowTheseValues": { "en": "No row has these values.", "fa": "ردیفی با این مقدارها پیدا نشد." },
+    "stagedImport.notFoundFieldLeftEmpty": { "en": "{0}: '{1}' was not found; the field is left empty.", "fa": "{0}: «{1}» پیدا نشد؛ این فیلد خالی می‌ماند." },
+    "stagedImport.notGiven": { "en": "{0}: not given.", "fa": "{0}: مشخص نشده است." },
+    "stagedImport.notWritableProperty": { "en": "'{0}' is not a writable property of {1}.", "fa": "«{0}» ویژگی قابل نوشتن {1} نیست." },
+    "stagedImport.notWrittenSoNothingCommitted": {
+      "en": "{0}: '{1}' was not written, so nothing was committed.",
+      "fa": "{0}: «{1}» ثبت نشد؛ پس چیزی ثبت نهایی نشد."
+    },
+    "stagedImport.nothingFoundTextFile": { "en": "Nothing was found in the text of the file.", "fa": "چیزی در متن فایل پیدا نشد." },
+    "stagedImport.onlyXlsxXlsmOrCsv": {
+      "en": "Only .xlsx, .xlsm or .csv files are accepted for staged import.",
+      "fa": "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند."
+    },
+    "stagedImport.recordAlreadyAnotherRow": { "en": "The record already has another row.", "fa": "این رکورد ردیف دیگری دارد." },
+    "stagedImport.recordAlreadyAnotherValueSet": {
+      "en": "The record already has another value; set replace to change it.",
+      "fa": "این رکورد مقدار دیگری دارد؛ برای تغییر، جایگزینی را بزنید."
+    },
+    "stagedImport.recordAlreadyExistsOtherData": { "en": "The record already exists with other data.", "fa": "این رکورد از قبل با داده‌ی دیگری وجود دارد." },
+    "stagedImport.recordKeyAlreadyExists": { "en": "A record with this key already exists.", "fa": "رکوردی با همین کلید از قبل وجود دارد." },
+    "stagedImport.recordTypeGroupNotAvailable": { "en": "The record type of the group {0} is not available.", "fa": "نوع رکورد گروه {0} در دسترس نیست." },
+    "stagedImport.reference": { "en": "Reference", "fa": "مرجع" },
+    "stagedImport.rejectActionNotSetUp": { "en": "The reject action is not set up.", "fa": "کنش رد درست تنظیم نشده است." },
+    "stagedImport.checkRow": { "en": "Check this row.", "fa": "این ردیف را بررسی کنید." },
+    "stagedImport.required": { "en": "{0}: required", "fa": "{0}: الزامی است" },
+    "stagedImport.row": { "en": "Row", "fa": "ردیف" },
+    "stagedImport.rowCouldNotRead": { "en": "The row '{0}' could not be read: {1}", "fa": "ردیف «{0}» خوانده نشد: {1}" },
+    "stagedImport.rowFileSameKeyOther": {
+      "en": "Row {0} of the file has the same key with other data.",
+      "fa": "ردیف {0} فایل همین کلید را با داده‌ی دیگری دارد."
+    },
+    "stagedImport.rowNotWritten": { "en": "The row was not written.", "fa": "ردیف ثبت نشد." },
+    "stagedImport.rowRefused": { "en": "This row is refused.", "fa": "این ردیف پذیرفته نمی‌شود." },
+    "stagedImport.rowRepeatsRowFile": { "en": "This row repeats row {0} of the file.", "fa": "این ردیف تکرار ردیف {0} فایل است." },
+    "stagedImport.rowsCannotReadImport": { "en": "The rows of '{0}' cannot be read for the import.", "fa": "ردیف‌های «{0}» برای ایمپورت خوانده نمی‌شوند." },
+    "stagedImport.rowsCommittedOrDiscardedBatch": {
+      "en": "Rows of a committed or discarded batch cannot be rejected.",
+      "fa": "ردیف‌های دسته‌ی ثبت‌نهایی‌شده یا لغوشده قابل رد نیستند."
+    },
+    "stagedImport.rowsRejected": { "en": "{0} rows rejected.", "fa": "{0} ردیف رد شد." },
+    "stagedImport.selectedValueNotValid": { "en": "The selected value is not valid.", "fa": "مقدار انتخاب‌شده معتبر نیست." },
+    "stagedImport.sheet": { "en": "Sheet", "fa": "برگه" },
+    "stagedImport.sheetMissingColumns": { "en": "The sheet '{0}' is missing the columns: {1}.", "fa": "ستون‌های زیر در شیت «{0}» نیستند: {1}." },
+    "stagedImport.sheetNotFoundFile": { "en": "The sheet '{0}' was not found in the file.", "fa": "شیت «{0}» در فایل پیدا نشد." },
+    "stagedImport.sheetTemplateCannotWrittenWhole": {
+      "en": "The sheet \"{0}\" of the template cannot be written whole.",
+      "fa": "برگه «{0}» قالب را نمی‌توان کامل نوشت."
+    },
+    "stagedImport.someRowsBatchCommittedSo": {
+      "en": "Some rows of this batch are committed, so it cannot be discarded. Reject the rows that are left.",
+      "fa": "برخی ردیف‌های این دسته ثبت نهایی شده‌اند و دسته قابل لغو نیست. ردیف‌های باقی‌مانده را رد کنید."
+    },
+    "stagedImport.status": { "en": "Status", "fa": "وضعیت" },
+    "stagedImport.uploadedFileContainsNoData": { "en": "The uploaded file contains no data rows.", "fa": "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد." },
+    "stagedImport.uploadedFileFailedSecurityValidation": {
+      "en": "The uploaded file failed security validation.",
+      "fa": "فایل بارگذاری‌شده در بررسی امنیتی رد شد."
+    },
+    "stagedImport.valid": { "en": "Valid", "fa": "معتبر" },
+    "stagedImport.valueCouldNotWorkedOut": { "en": "The value of '{0}' could not be worked out: {1}", "fa": "مقدار «{0}» به دست نیامد: {1}" },
+    "stagedImport.valueDoesNotFit": { "en": "The value of '{0}' does not fit.", "fa": "مقدار «{0}» معتبر نیست." },
+    "stagedImport.valueWorkedOutDoesNot": {
+      "en": "The value worked out for '{0}' does not fit the field.",
+      "fa": "مقدار به‌دست‌آمده برای «{0}» با فیلد جور نیست."
+    },
+    "stagedImport.youDoNotHavePermission": {
+      "en": "You do not have permission to import into this register.",
+      "fa": "اجازه‌ی ایمپورت در این فهرست را ندارید."
+    },
+    "stagedImport.youDoNotHavePermissionChange": {
+      "en": "You do not have permission to change the existing rows of this register.",
+      "fa": "اجازه‌ی تغییر ردیف‌های موجود این فهرست را ندارید."
+    },
+    "stagedImport.youDoNotHavePermissionCommit": {
+      "en": "You do not have permission to commit this import.",
+      "fa": "اجازه‌ی ثبت نهایی این ایمپورت را ندارید."
+    },
+    "stagedImport.youDoNotHavePermissionDiscard": { "en": "You do not have permission to discard this import.", "fa": "اجازه‌ی لغو این ایمپورت را ندارید." },
+    "stagedImport.youDoNotHavePermissionReject": {
+      "en": "You do not have permission to reject rows of this import.",
+      "fa": "اجازه‌ی رد ردیف‌های این ایمپورت را ندارید."
+    },
+    "stagedImport.youDoNotHavePermissionSee": { "en": "You do not have permission to see this import.", "fa": "اجازه‌ی دیدن این ایمپورت را ندارید." },
+    "stagedImport.youMayNotFillSome": { "en": "You may not fill some of the imported fields.", "fa": "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید." },
+    "stagedImport.youMayNotReadList": { "en": "You may not read the list of the field {0}.", "fa": "اجازه‌ی خواندن فهرست فیلد {0} را ندارید." },
+    "studio.changedHere": { "en": "Changed here", "fa": "تغییر کرده" },
+    "studio.newlyAdded": { "en": "Newly added", "fa": "تازه" },
+    "write.sameRecordSavedBySomeone": {
+      "en": "The same record was saved by someone else at this moment, or it already exists; reload and try again.",
+      "fa": "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."
+    },
+
+    "validation.required": { "en": "This field is required.", "fa": "این فیلد الزامی است." },
+    "validation.max-length": { "en": "At most {max} characters.", "fa": "حداکثر {max} نویسه مجاز است." },
+    "validation.min-length": { "en": "At least {min} characters.", "fa": "حداقل {min} نویسه لازم است." },
+    "validation.not-a-number": { "en": "Enter a number.", "fa": "یک عدد وارد کنید." },
+    "validation.min": { "en": "The smallest allowed value is {min}.", "fa": "کمترین مقدار مجاز {min} است." },
+    "validation.max": { "en": "The largest allowed value is {max}.", "fa": "بیشترین مقدار مجاز {max} است." },
+    "validation.scale": { "en": "At most {scale} digits after the decimal point.", "fa": "حداکثر {scale} رقم اعشار مجاز است." },
+    "validation.not-a-date": { "en": "Enter a valid date.", "fa": "یک تاریخ معتبر وارد کنید." },
+    "validation.not-a-date-time": { "en": "Enter a valid date and time.", "fa": "تاریخ و ساعت معتبر وارد کنید." },
+    "validation.date-before": { "en": "The date cannot be before {min}.", "fa": "تاریخ نمی‌تواند پیش از {min} باشد." },
+    "validation.date-after": { "en": "The date cannot be after {max}.", "fa": "تاریخ نمی‌تواند پس از {max} باشد." },
+    "validation.not-a-time": { "en": "Enter a valid time.", "fa": "یک ساعت معتبر وارد کنید." },
+    "validation.not-allowed": { "en": "Choose one of the listed values.", "fa": "یکی از مقدارهای فهرست را انتخاب کنید." },
+    "validation.pattern": { "en": "The value is not in the expected format.", "fa": "قالب مقدار درست نیست." },
+    "validation.min-items": { "en": "Enter at least {min} items.", "fa": "حداقل {min} مورد وارد کنید." },
+    "validation.max-items": { "en": "Enter at most {max} items.", "fa": "حداکثر {max} مورد وارد کنید." },
+    "validation.file-too-large": { "en": "The file is larger than {max} MB.", "fa": "حجم فایل بیشتر از {max} مگابایت است." },
+    "validation.file-type": { "en": "This type of file is not allowed.", "fa": "این نوع فایل مجاز نیست." },
+    "validation.file-count": { "en": "Too many files (at most {max}).", "fa": "تعداد فایل‌ها بیش از حد است (حداکثر {max})." },
+    "allocation.short": { "en": "There is not enough free quantity for line {line}.", "fa": "مقدار آزاد کافی برای ردیف {line} وجود ندارد." },
+    "allocation.ambiguous": {
+      "en": "Several balance rows fit line {line} (rows {ids}); merge them first.",
+      "fa": "چند ردیف موجودی با ردیف {line} جور است (ردیف‌های {ids})؛ ابتدا آن‌ها را یکی کنید."
+    },
+    "allocation.noBalance": { "en": "The balance row of line {line} was not found.", "fa": "ردیف موجودی ردیف {line} یافت نشد." },
+    "allocation.insufficient": { "en": "The balance of line {line} does not cover {quantity}.", "fa": "موجودی ردیف {line} برای {quantity} کافی نیست." },
+    "allocation.negative": { "en": "The quantity of line {line} cannot be negative.", "fa": "مقدار ردیف {line} نمی‌تواند منفی باشد." },
+    "allocation.overHeld": {
+      "en": "The quantity of line {line} ({quantity}) is more than what is held for it ({held}).",
+      "fa": "مقدار ردیف {line} ({quantity}) از مقدار نگه‌داشته‌شده ({held}) بیشتر است."
+    },
+    "allocation.overCap": { "en": "Line {line} cannot go beyond {cap}.", "fa": "ردیف {line} نمی‌تواند از {cap} بیشتر شود." },
+    "allocation.nothing": { "en": "There is nothing to take.", "fa": "مقداری برای برداشت وجود ندارد." },
+    "allocation.notLine": { "en": "Line {line} does not belong to this record.", "fa": "ردیف {line} به این رکورد تعلق ندارد." },
+    "allocation.orphan": {
+      "en": "An older allocation of {item} cannot be given to one line; correct or release it first.",
+      "fa": "یک تخصیص قدیمی {item} به یک ردیف یکتا قابل انتساب نیست؛ ابتدا آن را اصلاح یا آزاد کنید."
+    },
+    "changeSet.sql.create-schema": { "en": "Creates the schema of the module.", "fa": "شِمای ماژول را می‌سازد." },
+    "changeSet.sql.create-table": { "en": "Creates the table of the model.", "fa": "جدول مدل را می‌سازد." },
+    "changeSet.sql.add-column": { "en": "Adds a column (empty for the rows there are).", "fa": "ستونی می‌افزاید (برای ردیف‌های موجود خالی)." },
+    "changeSet.sql.add-index": { "en": "Adds an index.", "fa": "نمایه‌ای می‌افزاید." },
+    "changeSet.sql.widen-column": { "en": "Widens a column; no value is lost.", "fa": "ستونی را پهن‌تر می‌کند؛ مقداری از دست نمی‌رود." },
+    "changeSet.sql.drop-index": {
+      "en": "Takes an index off a column whose type changes; it is made again on the new column.",
+      "fa": "نمایه را از ستونی که نوعش تغییر می‌کند برمی‌دارد؛ روی ستون تازه دوباره ساخته می‌شود."
+    },
+    "changeSet.sql.rename-column": {
+      "en": "Keeps the old column with all its values under an archive name.",
+      "fa": "ستون پیشین را با همه مقدارهایش با نام بایگانی نگه می‌دارد."
+    },
+    "changeSet.sql.add-default": {
+      "en": "Gives an old column that must have a value a default, so new rows can be saved.",
+      "fa": "به ستون پیشینی که باید مقدار داشته باشد مقدار پیش‌فرض می‌دهد تا ردیف‌های تازه ذخیره شوند."
+    },
+    "changeSet.sql.fill-column": {
+      "en": "Fills the new column with the values that fit the new type; the others stay in the old column.",
+      "fa": "ستون تازه را با مقدارهایی که در نوع تازه جا می‌شوند پر می‌کند؛ بقیه در ستون پیشین می‌مانند."
+    },
+
+    "file.fileCouldNotReadAdministrator": {
+      "en": "The file could not be read; the administrator finds the reason in the log.",
+      "fa": "فایل خوانده نشد؛ مدیر سیستم دلیل آن را در گزارش برنامه می‌بیند."
+    },
+    "file.fileTypeCannotRead": { "en": "A file of the type {0} cannot be read.", "fa": "فایل از نوع {0} خوانده نمی‌شود." },
+    "file.noTextFoundFilePoor": {
+      "en": "No text was found in the file (a poor scan, or an empty file).",
+      "fa": "متنی در فایل پیدا نشد (اسکن کم‌کیفیت یا فایل خالی)."
+    },
+    "file.recordNoFile": { "en": "The record has no file.", "fa": "این رکورد فایلی ندارد." },
+    "file.storedFileNotFound": { "en": "The stored file was not found.", "fa": "فایل روی دیسک یافت نشد." },
+    "file.tableReadWithoutAiOnly": {
+      "en": "A table is read without AI only from a PDF (this file: {0}).",
+      "fa": "استخراج بدون AI فقط برای PDF پشتیبانی می‌شود (فایل فعلی: {0})."
+    },
+    "file.typeFileNotKnown": { "en": "The type of the file is not known.", "fa": "نوع فایل مشخص نیست." }
   }
 }
