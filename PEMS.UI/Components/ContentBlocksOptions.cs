@@ -2,8 +2,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-666..757 (batch 5): the pages that only show text (the k6 performance notes, the quick-setup guide, the knowledge-base introduction) are a definition, not a view: one generic component renders a list of
-// text blocks the definition writes in both languages. Nothing here reads data; the text is escaped, never markup.
+// SCRUM-666..757 (batch 5): the pages that only show text (the k6 performance notes, the quick-setup guide, the knowledge-base introduction) are a
+// definition, not a view: one generic component renders a list of text blocks the definition writes in both languages. Nothing here reads data; the text is
+// escaped, never markup.
 
 /// <summary>A card of a <c>cards</c> block: a Bootstrap icon name (bi-...), a title, a short text and its links (buttons to paths of this site).</summary>
 public sealed record ContentCard
@@ -18,19 +19,24 @@ public sealed record ContentCard
 public sealed record ContentLink
 {
     public string? Href { get; init; }
-    /// <summary>R2 of the Typed Baseline (the baseline "View all" of a summary card): the key of a tab of this page; the link selects that tab (<c>data-goto-tab</c>) and needs no href.</summary>
+    /// <summary>R2 of the Typed Baseline (the baseline "View all" of a summary card): the key of a tab of this page; the link selects that tab
+    /// (<c>data-goto-tab</c>) and needs no href.</summary>
     public string? Tab { get; init; }
     public TranslatableText Label { get; init; } = TranslatableText.Of(("en", "Open"), ("fa", "باز کردن"));
 }
 
-/// <summary>One block: <c>heading</c> (Level 1 to 6), <c>text</c>, <c>alert</c> (Tone info, success, warning or danger, optional Title), <c>list</c> (Items, Ordered), <c>code</c>, <c>link</c> (Href is a path of this site), <c>cards</c> (Cards in Columns per row: 1, 2, 3, 4 or 6) or <c>divider</c>.</summary>
+/// <summary>One block: <c>heading</c> (Level 1 to 6), <c>text</c>, <c>alert</c> (Tone info, success, warning or danger, optional Title), <c>list</c>
+/// (Items, Ordered), <c>code</c>, <c>link</c> (Href is a path of this site), <c>cards</c> (Cards in Columns per row: 1, 2, 3, 4 or 6) or
+/// <c>divider</c>.</summary>
 public sealed record ContentBlock
 {
-    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the block out for a user without it. The server decides again when the page opens.</summary>
+    /// <summary>SCRUM-1385: the permission the page of the link asks (Module.Action): the page engine leaves the block out for a user without it. The
+    /// server decides again when the page opens.</summary>
     public string? Permission { get; init; }
     /// <summary>SCRUM-1385: an expression over the page and the bound <c>record</c>: the page engine leaves the block out while it does not hold.</summary>
     public string? ShowWhen { get; init; }
-    /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a text.</summary>
+    /// <summary>What the block is. Left out, a block with an <see cref="Href"/> is a link, one with a <see cref="Level"/> a heading, any other a
+    /// text.</summary>
     public string Type { get => _type ?? (Href is not null ? "link" : _level is not null ? "heading" : "text"); init => _type = value; }
     private readonly string? _type;
     public TranslatableText? Text { get; init; }
@@ -54,7 +60,10 @@ public sealed record ContentBlocksOptions : FrameOptions
     public string? Id { get; init; }
     public string? Css { get; init; }
     public IReadOnlyList<ContentBlock> Blocks { get; init; } = [];
-    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>, so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar) are CSS/script variants.</summary>
+    /// <summary>Typed Baseline (SCRUM-1024: variant): null or <c>default</c> draws a run of two or more link blocks as tabs (the baseline module
+    /// navigation); <c>buttons</c> draws it as a row of buttons (the baseline quick actions of a report); the root carries it as <c>data-pems-variant</c>,
+    /// so <c>strip</c>, <c>minimal</c>, <c>floating-strip</c> (top-end floating pill) and <c>toolbar-strip</c> (docked into the start of the grid toolbar)
+    /// are CSS/script variants.</summary>
     public string? Variant { get; init; }
     public TranslatableText Empty { get; init; } = TranslatableText.Of(("en", "Nothing to show"), ("fa", "موردی برای نمایش نیست"));
 }

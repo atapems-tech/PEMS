@@ -113,6 +113,17 @@
               ]
             },
             {
+              "id": "fixed",
+              "component": "card-list",
+              "settings": { "showHeader": true },
+              "inputs": {
+                "id": "studio-fixed",
+                "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+                "empty": { "en": "Everything here can be changed.", "fa": "هر چیزی در اینجا قابل تغییر است." }
+              },
+              "bindings": { "fill": { "source": "/d/designer-read-only?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}", "into": "items" } }
+            },
+            {
               "id": "definition-editor-parts",
               "grid": "/d/definition-payload-grid?f.ref=eq:{{params.ref|url}}&f.pointer=eq:{{params.pointer|url}}",
               "idField": "rowId",
@@ -128,12 +139,13 @@
                   "actions": [
                     { "key": "open", "url": "{raw.openUrl}", "showWhen": "row.openUrl != ''", "icon": "bi-box-arrow-in-down-right" },
                     { "key": "edit", "url": "{raw.editUrl}", "showWhen": "row.editUrl != ''" },
-                    { "key": "up", "url": "/a/designer-move-up", "method": "post", "icon": "bi-arrow-up" },
-                    { "key": "down", "url": "/a/designer-move-down", "method": "post", "icon": "bi-arrow-down" },
-                    { "key": "json", "label": { "en": "As JSON", "fa": "به شکل JSON" }, "url": "{raw.jsonUrl}", "icon": "bi-braces" },
+                    { "key": "up", "url": "/a/designer-move-up", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-up" },
+                    { "key": "down", "url": "/a/designer-move-down", "showWhen": "row.readOnly == ''", "method": "post", "icon": "bi-arrow-down" },
+                    { "key": "json", "label": { "en": "As JSON", "fa": "به شکل JSON" }, "url": "{raw.jsonUrl}", "showWhen": "row.jsonUrl != ''", "icon": "bi-braces" },
                     {
                       "key": "remove",
                       "url": "/a/designer-remove-row",
+                      "showWhen": "row.readOnly == ''",
                       "method": "post",
                       "tone": "danger",
                       "confirm": { "en": "Remove this part from the draft?", "fa": "این بخش از پیش‌نویس حذف شود؟" }
@@ -277,6 +289,16 @@
             "maxLength": 1000000,
             "span": 2,
             "helpText": { "en": "The JSON payload of the definition, checked by the kind when you save.", "fa": "بار JSON تعریف؛ هنگام ذخیره توسط نوع آن بررسی می‌شود." }
+          },
+          {
+            "name": "fixed",
+            "kind": "textArea",
+            "label": { "en": "What cannot be changed", "fa": "آنچه تغییر نمی‌کند" },
+            "readOnly": true,
+            "rows": 4,
+            "maxLength": 20000,
+            "span": 2,
+            "visible": "!isEmpty(values.fixed)"
           },
           { "name": "changeSummary", "label": { "en": "What changed", "fa": "چه تغییر کرد" }, "maxLength": 500, "span": 2 }
         ]

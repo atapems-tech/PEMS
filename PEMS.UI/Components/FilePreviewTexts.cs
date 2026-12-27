@@ -2,7 +2,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-/// <summary>SCRUM-775: the texts of the annotation bar and note form of <see cref="PemsFilePreview"/> (inputs, ADR-0008); the defaults are the platform's two languages.</summary>
+/// <summary>SCRUM-775: the texts of the annotation bar and note form of <see cref="PemsFilePreview"/> (inputs, ADR-0008); the defaults are the platform's
+/// two languages.</summary>
 public sealed record FilePreviewTexts
 {
     public TranslatableText Annotate { get; init; } = TranslatableText.Of(("en", "Add note"), ("fa", "افزودن یادداشت"));
@@ -15,5 +16,6 @@ public sealed record FilePreviewTexts
     public TranslatableText Remove { get; init; } = TranslatableText.Of(("en", "Delete"), ("fa", "حذف"));
     public TranslatableText Cancel { get; init; } = TranslatableText.Of(("en", "Cancel"), ("fa", "انصراف"));
     public TranslatableText Loading { get; init; } = TranslatableText.Of(("en", "Loading notes..."), ("fa", "در حال بارگیری یادداشت‌ها..."));
-    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "The note could not be saved or loaded."), ("fa", "یادداشت ذخیره یا بارگیری نشد."));
+    public TranslatableText Error { get; init; } = TranslatableText.Of(("en", "The note could not be saved or loaded."),
+        ("fa", "یادداشت ذخیره یا بارگیری نشد."));
 }

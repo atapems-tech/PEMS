@@ -46,8 +46,8 @@ assert.strictEqual(steps.joinUrl('/f/step?ref=r&from={from}&to={to}', 'in-review
 
 // a select column reads its source once, with the values of the form in it, and keeps a value nobody offers
 const source = fs.readFileSync(path.join(folder, 'pems-item-rows.js'), 'utf8').replace(/\r\n/g, '\n');
-const helper = source.match(/ {4}function itemsOf\([^\n]*\n|^ {4}function optionsOf\([\s\S]*?\n {4}\}\n|^ {4}function choices\([\s\S]*?\n {4}\}\n/gm);
-assert.strictEqual(helper && helper.length, 3, 'itemsOf, optionsOf and choices are in pems-item-rows.js');
+const helper = source.match(/^ {4}function optionsOf\([\s\S]*?\n {4}\}\n|^ {4}function choices\([\s\S]*?\n {4}\}\n/gm);
+assert.strictEqual(helper && helper.length, 2, 'optionsOf and choices are in pems-item-rows.js');
 
 const asked = [];
 function Option(text, value) { this.text = text; this.value = value; }

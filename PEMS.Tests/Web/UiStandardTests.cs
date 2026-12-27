@@ -107,7 +107,7 @@ public class UiStandardTests
         Assert.Contains("new MutationObserver", js);
         Assert.Contains("dataset.pemsAuto", js);                // nodes created by pems-ui are ignored (no feedback loop)
         Assert.Contains("setTimeout(flush", js);                // debounced
-        Assert.Contains("window.PemsUi = { refresh: run }", js);
+        Assert.Contains("window.PemsUi = { refresh: enhancePage }", js);
     }
 
     // ---------------------------------------------------------------- D6: tab state survives a POST -> redirect

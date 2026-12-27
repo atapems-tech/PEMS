@@ -18,7 +18,7 @@
     var PAGE_SIZE = 20;
     var body = document.body;
 
-    function text(name) { return (body && body.getAttribute('data-pems-select-' + name)) || ''; }
+    function selectText(name) { return (body && body.getAttribute('data-pems-select-' + name)) || ''; }
 
     function wanted(select) {
         if (select.tomselect || typeof window.TomSelect !== 'function') return false;
@@ -102,11 +102,11 @@
             create: false,
             copyClassesToDropdown: false,
             dropdownParent: inlineHost(select) ? null : 'body',
-            placeholder: select.getAttribute('data-placeholder') || text('placeholder'),
+            placeholder: select.getAttribute('data-placeholder') || selectText('placeholder'),
             searchField: ['text'],
             render: {
-                no_results: function () { return messageDiv('no-results', text('no-results')); },
-                loading: function () { return messageDiv('spinner-text', text('loading')); }
+                no_results: function () { return messageDiv('no-results', selectText('no-results')); },
+                loading: function () { return messageDiv('spinner-text', selectText('loading')); }
             },
             onInitialize: function () {
                 // keep the accessible name of the original control on the typing box
@@ -157,23 +157,23 @@
         if (blank) blank.remove();
     }
 
-    function init(select) {
+    function initSelect(select) {
         if (!wanted(select)) return;
         select.tomselect = new window.TomSelect(select, settingsOf(select));
         select.setAttribute('data-pems-select-ready', '');
 
         // a page that replaces the options (cascading dropdowns): only a real change of the option set is read again
         var known = signature(select);
-        function refresh() { reread(select); known = signature(select); }
+        function refreshSelect() { reread(select); known = signature(select); }
         if (!isRemote(select)) {
-            var observer = new MutationObserver(function () { if (signature(select) !== known) refresh(); });
+            var observer = new MutationObserver(function () { if (signature(select) !== known) refreshSelect(); });
             observer.observe(select, { childList: true, subtree: true, characterData: true });
         }
-        select.addEventListener('pems:select-refresh', refresh);
+        select.addEventListener('pems:select-refresh', refreshSelect);
     }
 
     // selects that arrive later too: a dialog, a part read again, rows added by a script; never the ones Tom Select makes itself
-    Dom.mount('select', init, '.ts-wrapper, .ts-dropdown');
+    Dom.mount('select', initSelect, '.ts-wrapper, .ts-dropdown');
 
-    window.PemsSelect = { init: init, refresh: function (select) { select.dispatchEvent(new Event('pems:select-refresh')); } };
+    window.PemsSelect = { init: initSelect, refresh: function (select) { select.dispatchEvent(new Event('pems:select-refresh')); } };
 })();

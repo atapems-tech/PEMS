@@ -13,7 +13,7 @@
 (function () {
     'use strict';
 
-    function lookup(name) {
+    function functionNamed(name) {
         var parts = String(name || '').split('.'), owner = window, i;
         for (i = 0; i < parts.length - 1 && owner != null; i++) owner = owner[parts[i]];
         var fn = owner == null ? null : owner[parts[parts.length - 1]];
@@ -26,7 +26,7 @@
         prevent: function (el, e) { e.preventDefault(); },
         'submit-form': function (el) { if (el.form) el.form.submit(); },
         call: function (el) {
-            var target = lookup(el.getAttribute('data-pems-fn'));
+            var target = functionNamed(el.getAttribute('data-pems-fn'));
             if (!target) return;
             var arg = el.getAttribute('data-pems-arg') || 'none', args = [];
             if (arg === 'this') args.push(el); else if (arg === 'value') args.push(el.value);

@@ -6,7 +6,7 @@
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, text = Dom.text;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
-    function value(item, column) { return column ? text(item[column.key]) : ''; }
+    function cellText(item, column) { return column ? text(item[column.key]) : ''; }
 
     // an empty title or description takes no room
     function hideEmpty(el, name, value) { if (!value) slot(el, name).hidden = true; }
@@ -20,7 +20,7 @@
         return row;
     }
 
-    function button(g, a, item) {
+    function cardButton(g, a, item) {
         var el = tpl('dg-row-link'), link = slot(el, 'link');
         link.className = 'btn btn-sm btn-outline-primary pems-grid__card-btn';
         link.appendChild(Grid.icon((a.icon || 'bi-box-arrow-in-right') + ' me-1'));
@@ -30,14 +30,14 @@
     }
 
     function cardOf(g, item, columns, actions) {
-        var icon = typeof item.icon === 'string' && item.icon ? item.icon : 'bi-cloud-arrow-up', about = value(item, columns[2]);
+        var icon = typeof item.icon === 'string' && item.icon ? item.icon : 'bi-cloud-arrow-up', about = cellText(item, columns[2]);
         var card = tpl('dg-card', {
-            title: value(item, columns[1] || columns[0]), desc: about,
+            title: cellText(item, columns[1] || columns[0]), desc: about,
             icon: { attrs: { class: icon.indexOf('bi ') === 0 ? icon : 'bi ' + icon } }
         });
         hideEmpty(card, 'desc', about);
         columns.slice(3).forEach(function (c) { if (Grid.has(item[c.key])) slot(card, 'meta').appendChild(line(c, item)); });
-        actions.forEach(function (a) { if (Grid.holds(a.showWhen, item)) slot(card, 'foot').appendChild(button(g, a, item)); });
+        actions.forEach(function (a) { if (Grid.holds(a.showWhen, item)) slot(card, 'foot').appendChild(cardButton(g, a, item)); });
         return card;
     }
 
@@ -51,7 +51,7 @@
         for (var i = 0; i < count; i++) {
             var item = Grid.rowAt(g, i);
             if (!item) continue;
-            var name = value(item, columns[0]);
+            var name = cellText(item, columns[0]);
             if (!groups.has(name)) {
                 var group = tpl('dg-card-group', { title: name });
                 hideEmpty(group, 'title', name);

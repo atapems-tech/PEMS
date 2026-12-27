@@ -39,7 +39,7 @@
         dialog.dispatchEvent(new CustomEvent('pems:dialog-open', { bubbles: true, detail: { rowKey: key } }));
     }
 
-    function once(el) {
+    function firstTime(el) {
         if (el.dataset.pemsInit) return false;
         el.dataset.pemsInit = '1';
         return true;
@@ -48,7 +48,7 @@
     // a click on the backdrop is a click on the dialog element itself, outside its panel
     function closesOnBackdrop(dialog, close) { dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); }); }
 
-    function initDialog(dialog) { if (once(dialog)) closesOnBackdrop(dialog, function () { dialog.close(); }); }
+    function initDialog(dialog) { if (firstTime(dialog)) closesOnBackdrop(dialog, function () { dialog.close(); }); }
 
     function selectTab(tabs, tab) {
         tabs.forEach(function (t) {
@@ -61,7 +61,7 @@
     }
 
     // a tab hidden after load (an empty dataset) or by a filter takes no arrow, Home or End
-    function shown(tab) { return !tab.hidden && !tab.closest('[hidden]') && getComputedStyle(tab).display !== 'none'; }
+    function isShown(tab) { return !tab.hidden && !tab.closest('[hidden]') && getComputedStyle(tab).display !== 'none'; }
 
     /** The tab a key goes to from this one; undefined for any other key. */
     function tabAfter(key, visible, tab, rtl) {
@@ -72,12 +72,12 @@
     }
 
     function initTabs(root) {
-        if (!once(root)) return;
+        if (!firstTime(root)) return;
         var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
         tabs.forEach(function (tab) {
             tab.addEventListener('click', function () { selectTab(tabs, tab); });
             tab.addEventListener('keydown', function (e) {
-                var visible = tabs.filter(shown);
+                var visible = tabs.filter(isShown);
                 var next = visible.length ? tabAfter(e.key, visible, tab, Dom.isRtl(root)) : null;
                 if (!next) return;
                 e.preventDefault();
@@ -88,7 +88,7 @@
     }
 
     function initMenu(menu) {
-        if (!once(menu)) return;
+        if (!firstTime(menu)) return;
         menu.addEventListener('keydown', function (e) {
             if (e.key !== 'Escape' || !menu.open) return;
             menu.open = false;
@@ -97,7 +97,7 @@
         });
     }
 
-    function init(scope) {
+    function initDialogs(scope) {
         var root = scope || document;
         root.querySelectorAll('dialog[data-pems-dialog]').forEach(initDialog);
         root.querySelectorAll('[data-pems-tabs]').forEach(initTabs);
@@ -150,7 +150,7 @@
     }
 
     // One question at a time; resolves true on OK, false on Cancel, Escape or a click on the backdrop.
-    function ask(message, options, alertOnly) {
+    function askUser(message, options, alertOnly) {
         options = options || {};
         return new Promise(function (resolve) {
             var d = questionDialog();
@@ -173,7 +173,7 @@
         var counter = node.getAttribute('data-pems-confirm-count');
         var source = counter ? document.querySelector(counter) : null;
         var message = node.getAttribute('data-pems-confirm');
-        ask(source ? message.replace('{n}', source.textContent) : message, {
+        askUser(source ? message.replace('{n}', source.textContent) : message, {
             tone: node.getAttribute('data-pems-confirm-tone'), title: node.getAttribute('data-pems-confirm-title')
         }, false).then(function (yes) {
             if (!yes) return;
@@ -193,23 +193,23 @@
         return false;
     }
 
-    function stop(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    function stopEvent(e) { e.preventDefault(); e.stopImmediatePropagation(); }
 
     // capture phase: before the page's own handlers, so nothing starts (loading overlay, dirty guard) until the user agrees
     document.addEventListener('click', function (e) {
         var node = closest(e, '[data-pems-confirm],[data-pems-require]');
         if (!node || node.tagName === 'FORM' || agreed.delete(node)) return;
         if (node.disabled || node.getAttribute('aria-disabled') === 'true') return;
-        if (!requirementMet(node)) { stop(e); return; }
+        if (!requirementMet(node)) { stopEvent(e); return; }
         if (!node.getAttribute('data-pems-confirm')) return;
-        stop(e);
+        stopEvent(e);
         askFor(node, function () { node.click(); });
     }, true);
 
     document.addEventListener('submit', function (e) {
         var form = e.target, submitter = e.submitter || null;
         if (!form || form.tagName !== 'FORM' || !form.getAttribute('data-pems-confirm') || agreed.delete(form)) return;
-        stop(e);
+        stopEvent(e);
         askFor(form, function () { if (typeof form.requestSubmit === 'function') form.requestSubmit(submitter); else form.submit(); });
     }, true);
 
@@ -223,16 +223,16 @@
     /** The dialog is as high as its form needs, within the window. */
     function fitCard(card, content) {
         if (!card) return;
-        function fit() {
+        function fitFrame() {
             var height = (content ? content.scrollHeight : 0) + 68;
             if (height > 180) card.style.blockSize = Math.min(Math.max(height, 240), Math.floor(window.innerHeight * 0.88)) + 'px';
         }
-        setTimeout(fit, 80);    // twice: fields that become editors or pickers grow a moment later
-        setTimeout(fit, 320);
+        setTimeout(fitFrame, 80);    // twice: fields that become editors or pickers grow a moment later
+        setTimeout(fitFrame, 320);
     }
 
     /** A framed page without its own header, side bar and footer; the dialog shows the title of a form itself. */
-    function plain(frame, isForm) {
+    function hideShell(frame, isForm) {
         try {
             var doc = frame.contentDocument;
             if (!doc) return;
@@ -249,7 +249,7 @@
     function mayDiscard(frame) {
         var dirty = false;
         try { dirty = !!frame.contentWindow.PemsForm.isDirty(); } catch (e) { /* no form in the frame */ }
-        return dirty ? ask(bodyText('discard'), { tone: 'danger' }, false) : Promise.resolve(true);
+        return dirty ? askUser(bodyText('discard'), { tone: 'danger' }, false) : Promise.resolve(true);
     }
 
     // a form that answers with another page (a new record, an import review) takes the whole window there;
@@ -275,8 +275,8 @@
     function openPage(href, title, opener, onDone) {
         var isForm = isFormAddress(href), asking = false;
         var modal = pageDialog(title), frame = Dom.slot(modal, 'frame'), closeBtn = Dom.slot(modal, 'close');
-        function close() {
-            document.removeEventListener('keydown', onKey);
+        function closeModal() {
+            document.removeEventListener('keydown', onModalKey);
             modal.remove();
             if (opener && opener.focus) opener.focus();
             if (onDone) onDone();
@@ -284,17 +284,17 @@
         function dismiss() {
             if (asking) return;
             asking = true;
-            mayDiscard(frame).then(function (yes) { asking = false; if (yes) close(); });
+            mayDiscard(frame).then(function (yes) { asking = false; if (yes) closeModal(); });
         }
-        function onKey(e) { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); }
-        document.addEventListener('keydown', onKey);
+        function onModalKey(e) { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); }
+        document.addEventListener('keydown', onModalKey);
         closeBtn.addEventListener('click', dismiss);
         closesOnBackdrop(modal, dismiss);
         frame.addEventListener('load', function () {
             var at = '';
             try { at = frame.contentWindow.location.pathname; } catch (e) { return; }
-            if (!isForm || !at || isFormAddress(at)) plain(frame, isForm);
-            else if (!followRedirect(frame)) close();
+            if (!isForm || !at || isFormAddress(at)) hideShell(frame, isForm);
+            else if (!followRedirect(frame)) closeModal();
         });
         frame.setAttribute('src', href);
         document.body.appendChild(modal);
@@ -343,7 +343,7 @@
     }
 
     Dom.ready(function () {
-        init();
+        initDialogs();
         document.addEventListener('click', function (e) {
             if (gotoTab(e)) return;
             if (e.metaKey || e.ctrlKey || e.shiftKey) return;   // the browser opens these in a new tab or window
@@ -351,11 +351,11 @@
         });
     });
 
-    window.PemsOverlay = { init: init };
+    window.PemsOverlay = { init: initDialogs };
     window.PemsDialog = {
-        confirm: function (message, options) { return ask(message, options, false); },
-        alert: function (message, options) { return ask(message, options, true).then(function () { }); },
+        confirm: function (message, options) { return askUser(message, options, false); },
+        alert: function (message, options) { return askUser(message, options, true).then(function () { }); },
         openPage: openPage,
-        plain: plain
+        plain: hideShell
     };
 })();

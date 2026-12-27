@@ -20,7 +20,7 @@
         gregorian: function (v, kind) { v.calendar = kind; Views.showCalendar(v); }
     };
 
-    function init(root) {
+    function initView(root) {
         if (root.hasAttribute('data-pems-view-ready')) return;
         root.setAttribute('data-pems-view-ready', '');
         var cfg = JSON.parse(root.getAttribute('data-config')), T = cfg.texts, show = SHOW[cfg.view] || Views.showCalendar;
@@ -41,5 +41,5 @@
         root.pemsView = { reload: function () { show(v); } };
     }
 
-    window.PemsViews = { init: init, scan: Dom.mount('[data-pems-view]', init), jparts: Views.jparts, jFirst: Views.jFirst };
+    window.PemsViews = { init: initView, scan: Dom.mount('[data-pems-view]', initView), jparts: Views.jparts, jFirst: Views.jFirst };
 })();

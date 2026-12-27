@@ -12,7 +12,7 @@
     var MAX_MENUS = 8, MAX_ACTIONS = 6, MIN_RECORD_CHARS = 2, DEBOUNCE_MS = 220;
 
     // Every word of the query must appear in the text (spaces inside Persian compounds are ignored).
-    function matches(text, query) {
+    function hasEveryWord(text, query) {
         var hay = normalize(text).replace(/ /g, "");
         var words = normalize(query).split(" ").filter(Boolean);
         return words.length > 0 && words.every(function (w) { return hay.indexOf(w) !== -1; });
@@ -22,7 +22,7 @@
     function filterLocal(items, query, max) {
         var q = normalize(query);
         if (!q) return items.slice(0, max);
-        var hits = items.filter(function (it) { return matches(it.label + " " + (it.sub || ""), q); });
+        var hits = items.filter(function (it) { return hasEveryWord(it.label + " " + (it.sub || ""), q); });
         hits.sort(function (a, b) {
             var sa = normalize(a.label).indexOf(q) === 0 ? 0 : 1, sb = normalize(b.label).indexOf(q) === 0 ? 0 : 1;
             return sa - sb;
@@ -55,7 +55,7 @@
 
     // ---- one palette `p`: its elements, the lists it searches, and the state of the search
 
-    function build(doc, cfg) {
+    function buildPalette(doc, cfg) {
         var t = cfg.texts || {}, uid = "pems-cp-" + Math.random().toString(36).slice(2, 8);
         var backdrop = Dom.tpl("cp-palette", { esc: "Esc", keys: t.keys || "" }, doc);   // built once, hidden until opened
         var p = {
@@ -83,7 +83,7 @@
         Dom.getJson(Dom.withQuery(p.cfg.actionsUrl, "returnUrl=" + encodeURIComponent(location.pathname + location.search)))
             .then(function (data) { p.actions = data.items || []; })
             .catch(function () { p.actions = []; })
-            .then(function () { p.actionsLoading = false; render(p); });
+            .then(function () { p.actionsLoading = false; renderPalette(p); });
     }
 
     function stopSearch(p) {
@@ -98,12 +98,12 @@
         // while a longer question is answered, the records of its beginning stay on screen
         p.records = { query: q, groups: p.records.query && q.indexOf(p.records.query) === 0 ? p.records.groups : [], state: "loading" };
         var mine = ++p.seq;
-        function done(groups, state) { if (mine === p.seq) { p.records = { query: q, groups: groups, state: state }; render(p); } }
+        function showRecords(groups, state) { if (mine === p.seq) { p.records = { query: q, groups: groups, state: state }; renderPalette(p); } }
         p.timer = setTimeout(function () {
             p.controller = new AbortController();
             Dom.getJson(Dom.withQuery(p.cfg.searchUrl, "q=" + encodeURIComponent(q)), { signal: p.controller.signal })
-                .then(function (data) { done(data.groups || [], "done"); })
-                .catch(function (e) { if (e.name !== "AbortError") done([], "error"); });
+                .then(function (data) { showRecords(data.groups || [], "done"); })
+                .catch(function (e) { if (e.name !== "AbortError") showRecords([], "error"); });
         }, DEBOUNCE_MS);
     }
 
@@ -141,7 +141,7 @@
 
     function hrefOf(option) { return option.getAttribute("href"); }
 
-    function render(p) {
+    function renderPalette(p) {
         if (p.backdrop.hidden) return;
         var q = p.input.value, asked = normalize(q), t = p.t;
         // keep the highlighted entry only when the user moved to it; otherwise start on the first one
@@ -163,19 +163,19 @@
     }
 
     function setActive(p, i, scroll) {
-        function mark(option, on) { option.classList.toggle("active", on); option.setAttribute("aria-selected", on ? "true" : "false"); }
+        function markOption(option, on) { option.classList.toggle("active", on); option.setAttribute("aria-selected", on ? "true" : "false"); }
         var next = p.options[i];
-        if (p.options[p.active]) mark(p.options[p.active], false);
+        if (p.options[p.active]) markOption(p.options[p.active], false);
         p.active = i;
         if (!next) { p.input.removeAttribute("aria-activedescendant"); return; }
-        mark(next, true);
+        markOption(next, true);
         p.input.setAttribute("aria-activedescendant", next.id);
         if (scroll !== false) next.scrollIntoView({ block: "nearest" });
     }
 
     // ---- open, close, and what the keys do
 
-    function open(p, initial) {
+    function openPalette(p, initial) {
         if (p.backdrop.hidden) {
             p.opener = p.doc.activeElement;
             p.backdrop.hidden = false;
@@ -185,13 +185,13 @@
             p.menus = null;
             loadActions(p);
             searchRecords(p, p.input.value);
-            render(p);
+            renderPalette(p);
         }
         p.input.focus();
         p.input.select();
     }
 
-    function close(p) {
+    function closePalette(p) {
         if (p.backdrop.hidden) return;
         p.backdrop.hidden = true;
         p.doc.documentElement.classList.remove("pems-cp-open");
@@ -204,7 +204,7 @@
         if (!option) return;
         var href = hrefOf(option);
         if (newTab) { window.open(href, "_blank", "noopener"); return; }
-        close(p);
+        closePalette(p);
         location.assign(href);
     }
 
@@ -215,22 +215,22 @@
         setActive(p, (Math.max(p.active, -1) + by + n) % n);
     }
 
-    function onKey(p, e) {
+    function onPaletteKey(p, e) {
         var jump = e.ctrlKey && p.options.length > 0, last = p.options.length - 1;
         if (e.key === "ArrowDown") step(p, 1);
         else if (e.key === "ArrowUp") step(p, -1);
         else if (e.key === "Home" && jump) setActive(p, 0);
         else if (e.key === "End" && jump) setActive(p, last);
         else if (e.key === "Enter") go(p, p.options[p.active], e.ctrlKey || e.metaKey);
-        else if (e.key === "Escape") close(p);
+        else if (e.key === "Escape") closePalette(p);
         else if (e.key !== "Tab") return;   // Tab does nothing: the input is the only tab stop of the dialog
         e.preventDefault();
     }
 
-    function wire(p) {
-        p.input.addEventListener("input", function () { p.moved = false; searchRecords(p, p.input.value); render(p); });
-        p.input.addEventListener("keydown", function (e) { onKey(p, e); });
-        p.backdrop.addEventListener("mousedown", function (e) { if (e.target === p.backdrop) close(p); });
+    function wirePalette(p) {
+        p.input.addEventListener("input", function () { p.moved = false; searchRecords(p, p.input.value); renderPalette(p); });
+        p.input.addEventListener("keydown", function (e) { onPaletteKey(p, e); });
+        p.backdrop.addEventListener("mousedown", function (e) { if (e.target === p.backdrop) closePalette(p); });
         p.list.addEventListener("click", function (e) {
             var a = e.target.closest("a.pems-cp-option");
             if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // let the browser open new tabs
@@ -240,28 +240,28 @@
         p.doc.addEventListener("keydown", function (e) {
             if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || (e.key !== "k" && e.key !== "K" && e.code !== "KeyK")) return;
             e.preventDefault();
-            if (p.backdrop.hidden) open(p, ""); else close(p);
+            if (p.backdrop.hidden) openPalette(p, ""); else closePalette(p);
         });
         // the top-bar search box opens the palette with what was typed; without JavaScript it stays a normal form
         p.doc.querySelectorAll("[data-pems-command-palette-trigger]").forEach(function (box) {
-            function fromBox() { var v = box.value || ""; box.blur(); open(p, v); }
+            function fromBox() { var v = box.value || ""; box.blur(); openPalette(p, v); }
             box.addEventListener("focus", fromBox);
             box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); fromBox(); } });
         });
         p.doc.querySelectorAll("[data-pems-command-palette-open]").forEach(function (btn) {
-            btn.addEventListener("click", function (e) { e.preventDefault(); open(p, ""); });
+            btn.addEventListener("click", function (e) { e.preventDefault(); openPalette(p, ""); });
         });
     }
 
-    function init(doc, cfg) {
+    function initPalette(doc, cfg) {
         if (doc.querySelector(".pems-cp-backdrop")) return null;
-        var p = build(doc, cfg);
-        wire(p);
-        return { open: function (initial) { open(p, initial); }, close: function () { close(p); }, input: p.input, list: p.list };
+        var p = buildPalette(doc, cfg);
+        wirePalette(p);
+        return { open: function (initial) { openPalette(p, initial); }, close: function () { closePalette(p); }, input: p.input, list: p.list };
     }
 
     var ds = document.currentScript.dataset;
-    Dom.ready(function () { init(document, { searchUrl: ds.searchUrl, actionsUrl: ds.actionsUrl, allUrl: ds.allUrl, texts: ds }); });
+    Dom.ready(function () { initPalette(document, { searchUrl: ds.searchUrl, actionsUrl: ds.actionsUrl, allUrl: ds.allUrl, texts: ds }); });
 
-    window.PemsCommandPalette = { normalize: normalize, matches: matches, filterLocal: filterLocal, readMenus: readMenus, init: init };
+    window.PemsCommandPalette = { normalize: normalize, matches: hasEveryWord, filterLocal: filterLocal, readMenus: readMenus, init: initPalette };
 })();

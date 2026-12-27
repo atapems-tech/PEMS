@@ -21,14 +21,14 @@
             .catch(function () { });
     }
 
-    function token() {
+    function hubToken() {
         var input = document.querySelector('#notifAf input[name="__RequestVerificationToken"]');
         return input ? input.value : '';
     }
 
-    function post(url, id) {
+    function postNotification(url, id) {
         var body = new URLSearchParams();
-        body.append('__RequestVerificationToken', token());
+        body.append('__RequestVerificationToken', hubToken());
         if (id) body.append('id', id);
         return fetch(url, {
             method: 'POST',
@@ -47,14 +47,14 @@
         var action = btn.getAttribute('data-notif-action');
         if (action === 'dismiss') {
             var id = btn.getAttribute('data-notif-id');
-            post('/a/notification-dismiss', id).then(function (d) {
+            postNotification('/a/notification-dismiss', id).then(function (d) {
                 if (!d) return;
                 var row = btn.closest('[data-notif-id]');
                 if (row) row.remove();
                 refreshCount();
             });
         } else if (action === 'markAll') {
-            post('/a/notification-mark-all-read').then(function (d) {
+            postNotification('/a/notification-mark-all-read').then(function (d) {
                 if (!d) return;
                 refreshCount();
                 if (typeof loadNotifDropdown === 'function') loadNotifDropdown();

@@ -46,12 +46,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get one definition")]
     [EndpointDescription("Returns the envelope with its versions and the actions the user may take; the ETag is the envelope revision.")]
     public async Task<IActionResult> Get(int id, CancellationToken ct)
-    {
-        var r = await service.GetAsync(id, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Summary.Revision);
-        return Ok(await ResourceAsync(r.Value));
-    }
+        => await DetailResultAsync(await service.GetAsync(id, ct));
 
     [HttpGet("{id:int}/versions/{number:int}")]
     [ApiPermission(Module, "View")]
@@ -60,12 +55,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get one version with its payload")]
     [EndpointDescription("Returns any version (draft, published or retired) with its payload.")]
     public async Task<IActionResult> GetVersion(int id, int number, CancellationToken ct)
-    {
-        var r = await service.GetVersionAsync(id, number, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Info.Revision);
-        return Ok(DefinitionVersionPayloadResource.From(r.Value));
-    }
+        => VersionResult(await service.GetVersionAsync(id, number, ct));
 
     [HttpGet("{id:int}/draft")]
     [ApiPermission(Module, "View")]
@@ -74,12 +64,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get the open draft")]
     [EndpointDescription("Returns the open draft (Draft or Validated) with its payload; the ETag is the draft revision.")]
     public async Task<IActionResult> GetDraft(int id, CancellationToken ct)
-    {
-        var r = await service.GetDraftAsync(id, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Info.Revision);
-        return Ok(DefinitionVersionPayloadResource.From(r.Value));
-    }
+        => VersionResult(await service.GetDraftAsync(id, ct));
 
     [HttpGet("{id:int}/export")]
     [ApiPermission(Module, "View")]
@@ -99,7 +84,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionUpstreamResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound, ApiProblem.ContentType)]
     [EndpointSummary("Compare a customised shipped definition with the shipped one")]
-    [EndpointDescription("For a definition that ships with the product: whether the customer changed it, whether a newer shipped version exists, and the differences between the published payload and the shipped payload.")]
+    [EndpointDescription("For a definition that ships with the product: whether the customer changed it, whether a newer shipped version exists, "
+        + "and the differences between the published payload and the shipped payload.")]
     public async Task<IActionResult> GetUpstream(int id, CancellationToken ct)
     {
         var r = await service.GetUpstreamAsync(id, ct);
@@ -111,7 +97,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionUsedByResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound, ApiProblem.ContentType)]
     [EndpointSummary("Which published definitions use this one")]
-    [EndpointDescription("The published definitions whose published version points at this definition (a page that renders a component definition, a form that uses a data source, an action a form submits to). Read only.")]
+    [EndpointDescription("The published definitions whose published version points at this definition (a page that renders a component definition, "
+        + "a form that uses a data source, an action a form submits to). Read only.")]
     public async Task<IActionResult> UsedBy(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
@@ -125,7 +112,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionReferencesResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound, ApiProblem.ContentType)]
     [EndpointSummary("What this definition points at")]
-    [EndpointDescription("The definitions the published version points at, each with whether it exists and is published. A target that does not exist stops a publish of a draft that points at it. Read only.")]
+    [EndpointDescription("The definitions the published version points at, each with whether it exists and is published. "
+        + "A target that does not exist stops a publish of a draft that points at it. Read only.")]
     public async Task<IActionResult> References(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
@@ -139,7 +127,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ImpactReportResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound, ApiProblem.ContentType)]
     [EndpointSummary("What publishing the draft would do")]
-    [EndpointDescription("The verdict (allowed, warnings or blocked) and the findings of publishing the open draft: missing or unpublished references and changes that would drop stored data. Changes nothing.")]
+    [EndpointDescription("The verdict (allowed, warnings or blocked) and the findings of publishing the open draft: "
+        + "missing or unpublished references and changes that would drop stored data. Changes nothing.")]
     public async Task<IActionResult> PrecheckPublish(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
@@ -151,7 +140,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ImpactReportResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status404NotFound, ApiProblem.ContentType)]
     [EndpointSummary("Whether an older version can be published again")]
-    [EndpointDescription("The verdict and the findings of publishing the version toVersion again, against today's definitions: allowed, warnings or blocked with the reasons. Changes nothing.")]
+    [EndpointDescription("The verdict and the findings of publishing the version toVersion again, against today's definitions: allowed, "
+        + "warnings or blocked with the reasons. Changes nothing.")]
     public async Task<IActionResult> PrecheckRollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
@@ -247,7 +237,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionVersionPayloadResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Validate the draft")]
-    [EndpointDescription("Checks the draft against its kind (components, options, limits) and records its references; answers 422 with pointers when invalid. Needs If-Match with the draft ETag.")]
+    [EndpointDescription("Checks the draft against its kind (components, options, limits) and records its references; "
+        + "answers 422 with pointers when invalid. Needs If-Match with the draft ETag.")]
     public async Task<IActionResult> Validate(int id, CancellationToken ct)
     {
         var (gate, revision) = await DraftGateAsync(id, ct);
@@ -260,7 +251,10 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status422UnprocessableEntity, ApiProblem.ContentType)]
     [EndpointSummary("Publish the draft")]
-    [EndpointDescription("Checks the references first (a missing or unpublished target answers 422 with the pointer), then validates and publishes the draft as the current version; the previous version is retired. A change that only warns (a field changes type, a field becomes required) needs ?acknowledge=true and answers 409 without it. After the publish a smoke check runs; when it fails the previous version is published again automatically (409 auto-rolled-back, change summary 'auto-rollback: reason'). Needs permission Approve and If-Match with the draft ETag.")]
+    [EndpointDescription("Checks the references first (a missing or unpublished target answers 422 with the pointer), then validates and publishes the "
+        + "draft as the current version; the previous version is retired. A change that only warns (a field changes type, a field becomes required) needs "
+        + "?acknowledge=true and answers 409 without it. After the publish a smoke check runs; when it fails the previous version is published again "
+        + "automatically (409 auto-rolled-back, change summary 'auto-rollback: reason'). Needs permission Approve and If-Match with the draft ETag.")]
     public async Task<IActionResult> Publish(int id, [FromQuery] bool acknowledge, CancellationToken ct)
     {
         var (gate, revision) = await DraftGateAsync(id, ct);
@@ -287,7 +281,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status409Conflict, ApiProblem.ContentType)]
     [EndpointSummary("Roll back to an older version")]
-    [EndpointDescription("Publishes an older version again as a new version number; history is never rewritten. Needs permission Approve and If-Match with the envelope ETag.")]
+    [EndpointDescription("Publishes an older version again as a new version number; history is never rewritten. "
+        + "Needs permission Approve and If-Match with the envelope ETag.")]
     public async Task<IActionResult> Rollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
     {
         var (gate, revision) = await EnvelopeGateAsync(id, ct);
@@ -302,7 +297,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<DefinitionResource>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status409Conflict, ApiProblem.ContentType)]
     [EndpointSummary("Reset a definition to the shipped version")]
-    [EndpointDescription("Publishes the shipped payload again as a new version; the customer's versions stay in the history. Needs permission Approve and If-Match with the envelope ETag.")]
+    [EndpointDescription("Publishes the shipped payload again as a new version; the customer's versions stay in the history. "
+        + "Needs permission Approve and If-Match with the envelope ETag.")]
     public async Task<IActionResult> ResetToShipped(int id, CancellationToken ct)
     {
         var (gate, revision) = await EnvelopeGateAsync(id, ct);

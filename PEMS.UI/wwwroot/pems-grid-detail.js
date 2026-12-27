@@ -13,7 +13,7 @@
         return detail;
     }
 
-    function itemsOf(g, item) { var v = item[g.detail.key]; return Array.isArray(v) ? v : []; }
+    function detailItems(g, item) { var v = item[g.detail.key]; return Array.isArray(v) ? v : []; }
 
     /** True when the table of this row is open; the row is known by its place and its id, so another row at the place is not. */
     function isOpen(g, item, at) { return !!(g.opened[at] && g.opened[at].id === Grid.idOf(g, item)); }
@@ -24,7 +24,7 @@
     }
 
     function detailCell(g, c, item, at) {
-        var cell = tpl('dg-cell', { text: '' }), count = itemsOf(g, item).length;
+        var cell = tpl('dg-cell', { text: '' }), count = detailItems(g, item).length;
         if (!count) return cell;
         var label = Dom.fmt(g.detail.toggle, count);
         var attrs = { 'aria-expanded': String(isOpen(g, item, at)), 'aria-label': (c.header ? c.header + ': ' : '') + label, title: c.header || '' };
@@ -49,7 +49,7 @@
         box.setAttribute('data-detail-at', String(at));
         box.style.inlineSize = g.el.scroller.clientWidth + 'px';   // the table stays in view when the list scrolls sideways
         g.detail.columns.forEach(function (c) { head.appendChild(tpl('dg-detail-hcell', { text: c.header || c.key })); });
-        itemsOf(g, item).forEach(function (entry) {
+        detailItems(g, item).forEach(function (entry) {
             var row = tpl('dg-detail-row');
             g.detail.columns.forEach(function (c) { row.appendChild(tpl('dg-detail-cell', { text: Dom.text(valueIn(g, entry, c.key)) })); });
             body.appendChild(row);

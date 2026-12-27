@@ -49,7 +49,7 @@
         if (a.method === 'post') Grid.runRowAction(g, a, item); else window.location.href = Grid.actionUrl(g, a, item);
     }
 
-    function run(g, k) {
+    function runKey(g, k) {
         var item = g.cursor >= 0 ? Grid.rowAt(g, g.cursor) : null;
         if (COMMANDS[k.command]) return COMMANDS[k.command](g, item);
         if (k.href) { window.location.href = k.href; return true; }
@@ -77,7 +77,7 @@
             if (at === g.el.search && e.key === 'Escape') { at.blur(); Grid.closePopovers(g); e.preventDefault(); return; }
             if ((at.closest && at.closest(TYPING)) || at.isContentEditable || isOpenDialog()) return;
             var k = keys.filter(function (x) { return isKey(x.key, e); })[0];
-            if (k && run(g, k) !== false) e.preventDefault();
+            if (k && runKey(g, k) !== false) e.preventDefault();
         });
     }
 

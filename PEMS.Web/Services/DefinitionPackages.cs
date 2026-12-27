@@ -57,8 +57,11 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
     public IReadOnlyDictionary<string, byte[]> Files(IReadOnlyList<DefinitionPackageItem> items)
     {
         var files = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-        for (var i = 0; i < items.Count; i++)
-            files[$"{MigrationPackage.DefinitionsFolder}{(i + 1).ToString("D4", CultureInfo.InvariantCulture)}-{items[i].AppKey}.{items[i].Kind}.{items[i].Key}.json"] = JsonSerializer.SerializeToUtf8Bytes(items[i], Json);
+        foreach (var item in items)
+        {
+            var number = (files.Count + 1).ToString("D4", CultureInfo.InvariantCulture);
+            files[$"{MigrationPackage.DefinitionsFolder}{number}-{item.AppKey}.{item.Kind}.{item.Key}.json"] = JsonSerializer.SerializeToUtf8Bytes(item, Json);
+        }
         return files;
     }
 
@@ -123,7 +126,8 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         try { resource = JsonSerializer.Deserialize<DefinitionPackageResource>(json, Json); }
         catch (JsonException) { resource = null; }
         if (resource is null || resource.Format != DefinitionPackage.CurrentFormat)
-            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
+            return DefinitionPackageFile.Refused("The file is neither a migrator package (.zip) "
+                + "nor a definition package (pems.definitions/1).", "این فایل نه بستهٔ مهاجرت (‎.zip) است و نه بستهٔ تعریف (pems.definitions/1).");
         return new(null, null, new Dictionary<string, byte[]>(), resource.ToPackage().Items, null);
     }
 

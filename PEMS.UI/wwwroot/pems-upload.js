@@ -6,7 +6,7 @@
 
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt, isFa = Dom.isFa;
 
-    function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+    function fileSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
     function fileIcon(name, type) {
         var n = (name || '').toLowerCase(), t = (type || '').toLowerCase();
         if (t.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return 'bi-file-earmark-image';
@@ -61,7 +61,7 @@
     };
 
     function openPreview(file) {
-        var dialog = tpl('up-preview', { title: file.name + ' (' + size(file.size) + ')' });
+        var dialog = tpl('up-preview', { title: file.name + ' (' + fileSize(file.size) + ')' });
         var closer = slot(dialog, 'close'), url = URL.createObjectURL(file);
         slot(dialog, 'body').appendChild(PREVIEW[previewKind(file)](file, url));
         closer.setAttribute('aria-label', isFa() ? 'بستن' : 'Close');
@@ -94,26 +94,26 @@
         return allowed(file, u.cfg.accept) ? '' : fmt(u.texts.wrongType, file.name, u.cfg.accept);
     }
 
-    function rowOf(u, file, index) {
-        var row = tpl('up-file', { name: file.name, size: size(file.size) });
-        function button(name, label, run) {
+    function fileRow(u, file, index) {
+        var row = tpl('up-file', { name: file.name, size: fileSize(file.size) });
+        function fileButton(name, label, run) {
             var b = slot(row, name);
             b.setAttribute('title', label);
             b.setAttribute('aria-label', label + ' ' + file.name);
             b.addEventListener('click', run);
         }
         slot(row, 'icon').className = 'bi ' + fileIcon(file.name, file.type) + ' pems-upload__ficon';
-        button('preview', isFa() ? 'پیش‌نمایش' : 'Preview', function () { openPreview(file); });
-        button('remove', u.texts.remove || (isFa() ? 'حذف' : 'Remove'), function () {
+        fileButton('preview', isFa() ? 'پیش‌نمایش' : 'Preview', function () { openPreview(file); });
+        fileButton('remove', u.texts.remove || (isFa() ? 'حذف' : 'Remove'), function () {
             replace(u, filesOf(u).filter(function (f, i) { return i !== index; }));
         });
         return row;
     }
 
-    function render(u) {
+    function renderChosen(u) {
         var files = filesOf(u), bad = files.map(function (f) { return problemOf(u, f); }).filter(Boolean).join(' ');
         u.list.textContent = '';
-        files.forEach(function (f, i) { u.list.appendChild(rowOf(u, f, i)); });
+        files.forEach(function (f, i) { u.list.appendChild(fileRow(u, f, i)); });
         u.message.textContent = bad;
         u.input.setCustomValidity(bad);
         u.root.classList.toggle('has-error', !!bad);
@@ -125,10 +125,10 @@
         var transfer = new DataTransfer();
         files.forEach(function (f) { transfer.items.add(f); });
         u.input.files = transfer.files;
-        render(u);
+        renderChosen(u);
     }
 
-    function init(root) {
+    function initUpload(root) {
         var input = root.querySelector('input[type="file"]'), cfg = {};
         if (!input || root.hasAttribute('data-pems-upload-ready')) return;
         root.setAttribute('data-pems-upload-ready', '');
@@ -139,7 +139,7 @@
         root.classList.add('is-enhanced');
         slot(shell, 'choose').addEventListener('click', function (e) { e.stopPropagation(); input.click(); });
         zone.addEventListener('click', function () { input.click(); });
-        input.addEventListener('change', function () { render(u); });
+        input.addEventListener('change', function () { renderChosen(u); });
         ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (type, i) {
             zone.addEventListener(type, function (e) { e.preventDefault(); zone.classList.toggle('is-over', i < 2); });
         });
@@ -149,8 +149,8 @@
             replace(u, cfg.multiple ? filesOf(u).concat(dropped) : dropped.slice(0, 1));
             input.dispatchEvent(new Event('input', { bubbles: true }));
         });
-        render(u);
+        renderChosen(u);
     }
 
-    window.PemsUpload = { init: init, scan: Dom.mount('[data-pems-upload]', init), allowed: allowed, openPreview: openPreview };
+    window.PemsUpload = { init: initUpload, scan: Dom.mount('[data-pems-upload]', initUpload), allowed: allowed, openPreview: openPreview };
 })();

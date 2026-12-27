@@ -24,7 +24,7 @@
         return { rows: rows.filter(function (r) { return r.from < days; }), first: first, days: days };
     }
 
-    function place(el, scale, from, span) {
+    function placeBar(el, scale, from, span) {
         el.style.setProperty('--from', String(from / scale.days * 100));
         if (span !== undefined) el.style.setProperty('--span', String(span / scale.days * 100));
     }
@@ -33,7 +33,7 @@
         var name = Views.formatter(v, v.calendar, { month: 'short', day: 'numeric' }), step = Math.max(1, Math.ceil(scale.days / 8));
         for (var d = 0; d < scale.days; d += step) {
             var tick = tpl('dv-gantt-tick', { tick: name.format(Views.addDays(scale.first, d)) });
-            place(tick, scale, d);
+            placeBar(tick, scale, d);
             box.appendChild(tick);
         }
     }
@@ -45,10 +45,10 @@
 
     // ---- changing a bar
 
-    function paint(b) { place(b.bar, b.scale, b.row.from, b.row.span); }
+    function paint(b) { placeBar(b.bar, b.scale, b.row.from, b.row.span); }
 
     /** The bar as it was, moved by some days, or with one edge moved; it stays inside the scale and keeps at least one day. */
-    function changed(mode, days, was, delta) {
+    function movedSpan(mode, days, was, delta) {
         var last = was.from + was.span;
         if (mode === 'move') return { from: Math.max(0, Math.min(days - was.span, was.from + delta)), span: was.span };
         if (mode === 'end') return { from: was.from, span: Math.max(1, Math.min(days - was.from, was.span + delta)) };
@@ -56,11 +56,11 @@
         return { from: from, span: last - from };
     }
 
-    function apply(b, mode, was, delta) { Object.assign(b.row, changed(mode, b.scale.days, was, delta)); paint(b); }
+    function applyDrag(b, mode, was, delta) { Object.assign(b.row, movedSpan(mode, b.scale.days, was, delta)); paint(b); }
 
     function now(b) { return { from: b.row.from, span: b.row.span }; }
 
-    function save(b, was) {
+    function saveSpan(b, was) {
         var v = b.v, r = b.row, F = v.F;
         if (was.from === r.from && was.span === r.span) return;
         var start = Views.iso(Views.addDays(b.scale.first, r.from)), end = Views.iso(Views.addDays(b.scale.first, r.from + r.span - 1));
@@ -87,15 +87,15 @@
             var delta = Math.round((Dom.isRtl(b.v.root) ? drag.x - e.clientX : e.clientX - drag.x) / drag.day);
             if (!delta && !moved) return;
             moved = true;
-            apply(b, drag.mode, drag.was, delta);
+            applyDrag(b, drag.mode, drag.was, delta);
         });
         b.bar.addEventListener('pointerup', function () {
-            if (drag && moved) save(b, drag.was);
+            if (drag && moved) saveSpan(b, drag.was);
             drag = null;
         });
         b.bar.addEventListener('pointercancel', function () {
             if (!drag) return;
-            apply(b, 'move', drag.was, 0);
+            applyDrag(b, 'move', drag.was, 0);
             drag = null;
             moved = false;
         });
@@ -114,16 +114,16 @@
         wirePointer(b, track);
         Views.arrows(v, bar, { ArrowLeft: -1, ArrowRight: 1 }, function (step, e) {
             var was = now(b);
-            apply(b, e.shiftKey ? 'end' : 'move', was, step);
-            save(b, was);
+            applyDrag(b, e.shiftKey ? 'end' : 'move', was, step);
+            saveSpan(b, was);
         });
     }
 
-    function rowOf(v, scale, r) {
+    function ganttRow(v, scale, r) {
         var row = tpl('dv-gantt-row'), label = slot(row, 'label'), bar = slot(row, 'bar');
         label.textContent = Views.field(v, r.item, 'title');
         if (v.cfg.itemUrl) { Views.setLink(v, label, r.item); Views.setLink(v, bar, r.item); }
-        place(bar, scale, r.from, r.span);
+        placeBar(bar, scale, r.from, r.span);
         bar.setAttribute('title', titleOf(v, r.item));
         if (v.cfg.moveUrl) wireBar(v, scale, r, bar, slot(row, 'track'));
         return row;
@@ -137,11 +137,11 @@
             var scale = scaleOf(v, items), box = tpl('dv-gantt');
             if (!scale.rows.length) { Views.say(v, v.T.empty); return; }
             drawTicks(v, slot(box, 'scale'), scale);
-            scale.rows.forEach(function (r) { slot(box, 'rows').appendChild(rowOf(v, scale, r)); });
+            scale.rows.forEach(function (r) { slot(box, 'rows').appendChild(ganttRow(v, scale, r)); });
             v.el.body.appendChild(box);
             Views.say(v, '');
         });
     }
 
-    Object.assign(Views, { showGantt: showGantt, scaleOf: scaleOf, changed: changed });
+    Object.assign(Views, { showGantt: showGantt, scaleOf: scaleOf, changed: movedSpan });
 })();

@@ -263,7 +263,7 @@
                 "id": "sign",
                 "component": "icon",
                 "settings": {
-                  "css": "pems-s-73ec564c"
+                  "css": "auth-notice-icon"
                 },
                 "inputs": {
                   "name": "bi-shield-lock-fill"

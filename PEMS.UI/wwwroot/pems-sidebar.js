@@ -27,7 +27,7 @@
 
     // the browser may refuse the storage: then nothing is remembered
     function remembered(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-    function remember(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not remembered */ } }
+    function rememberState(key, value) { try { localStorage.setItem(key, value); } catch (e) { /* not remembered */ } }
 
     function initRail(box) {
         var rail = box.querySelector(':scope > .pems-mailbox__rail');
@@ -35,7 +35,7 @@
         var btn = window.PemsTemplate.clone('mailbox-rail-toggle'), icon = btn.querySelector('[data-slot="icon"]');
         var isRtl = document.documentElement.dir.toLowerCase() === 'rtl';
 
-        function apply(collapsed) {
+        function applyRail(collapsed) {
             box.classList.toggle('is-rail-collapsed', collapsed);
             btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
             var tip = btn.getAttribute(collapsed ? 'data-label-expand' : 'data-label-collapse');
@@ -48,11 +48,11 @@
             var text = (a.querySelector('.pems-sidenav__label span') || a).textContent.trim();
             if (text) a.setAttribute('title', text);
         });
-        apply(remembered(RAIL_KEY) === '1');
+        applyRail(remembered(RAIL_KEY) === '1');
         btn.addEventListener('click', function () {
             var next = !box.classList.contains('is-rail-collapsed');
-            apply(next);
-            remember(RAIL_KEY, next ? '1' : '0');
+            applyRail(next);
+            rememberState(RAIL_KEY, next ? '1' : '0');
         });
         rail.insertBefore(btn, rail.firstChild);
     }
@@ -86,7 +86,7 @@
             e.stopPropagation();
             fold(on);
             if (on) folded[key] = 1; else delete folded[key];
-            remember(TREE_KEY, JSON.stringify(folded));
+            rememberState(TREE_KEY, JSON.stringify(folded));
         });
     }
 

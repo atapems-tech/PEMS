@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.Persistence.Definitions;
 using PEMS.UI.Abstractions;
 using PEMS.UI.Manifest;
 
@@ -26,9 +27,14 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
             Default = shape } };
         if (shape == DefinitionParts.Entry)
             fields.Add(new() { Name = DefinitionParts.NameField, Label = EntryName, HelpText = EntryHelp, Required = true, MaxLength = 200, Dir = "ltr" });
-        fields.AddRange(inputs.SelectMany(i => Fields(i, from)));
+        fields.AddRange(inputs.SelectMany(i => Fixed(Fields(i, from), schema.Fixed.At(
+            shape == DefinitionParts.Whole && i.Name.Length > 0 ? JsonPointer.Append(pointer, i.Name) : pointer))));
         return fields;
     }
+
+    /// <summary>The fields of a read-only part are shown with the reason and not filled in.</summary>
+    private static IEnumerable<FieldDescriptor> Fixed(IEnumerable<FieldDescriptor> fields, ReadOnlyPart? part)
+        => part is null ? fields : fields.Select(f => f with { ReadOnly = true, HelpText = Msg(part.Reason(persian: false), part.Reason(persian: true)) });
 
     /// <summary>What the form writes at the pointer, and its inputs: the object there, the list of plain texts there, or a new item or entry (of the type of
     /// the ones beside it).</summary>

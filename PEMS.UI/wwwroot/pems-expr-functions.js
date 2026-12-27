@@ -23,7 +23,7 @@
     function fail(message) { throw V.error('type', message); }
     function isText(v) { return typeof v === 'string'; }
     function present(list) { return list.filter(function (e) { return e !== null; }); }
-    function words(text) { return text.split(/\s+/).filter(Boolean).join(' '); }
+    function joinedWords(text) { return text.split(/\s+/).filter(Boolean).join(' '); }
 
     // ---- choosing
 
@@ -62,13 +62,13 @@
     ofText('upper', function (s) { return s.toUpperCase(); });
     ofText('trim', function (s) { return s.trim(); });
     ofText('normalize', V.normalizeText);
-    ofText('collapse', words);
+    ofText('collapse', joinedWords);
     ofText('digits', function (s) { return s.replace(/[^0-9]/g, ''); });
 
     /** The items of the first list that are not in the second; null is an empty list. */
     define('except', 2, 2, function (a) {
-        function list(v) { return v === null || Array.isArray(v); }
-        if (!list(a[0]) || !list(a[1])) fail('except needs two lists, not ' + V.kind(a[0]) + ' and ' + V.kind(a[1]) + '.');
+        function isListOrEmpty(v) { return v === null || Array.isArray(v); }
+        if (!isListOrEmpty(a[0]) || !isListOrEmpty(a[1])) fail('except needs two lists, not ' + V.kind(a[0]) + ' and ' + V.kind(a[1]) + '.');
         return (a[0] || []).filter(function (e) { return !(a[1] || []).some(function (k) { return equal(e, k); }); });
     });
 
@@ -78,11 +78,11 @@
         return find ? s.split(find).join(str(a[2], 'replace')) : s;
     }, 3);
 
-    function part(name, cut) {
+    function cutFunction(name, cut) {
         ofText(name, function (s, a) { return cut(s, Math.min(Math.max(Math.floor(num(a[1], name)), 0), s.length)); }, 2);
     }
-    part('left', function (s, n) { return s.slice(0, n); });
-    part('right', function (s, n) { return s.slice(s.length - n); });
+    cutFunction('left', function (s, n) { return s.slice(0, n); });
+    cutFunction('right', function (s, n) { return s.slice(s.length - n); });
 
     ofText('before', function (s, a) {
         var mark = str(a[1], 'before'), at = mark ? s.indexOf(mark) : -1;
@@ -114,7 +114,7 @@
     /** The words of a rich text: tags inside a word join it, other tags part it. */
     ofText('plainText', function (s) {
         var text = s.replace(/<\/?(?:a|b|i|u|s|em|strong|span|font|sub|sup|small|mark|code)(?:[\s\/][^>]*)?>/gi, '').replace(/<[^>]*>/g, ' ');
-        return words(text.replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+        return joinedWords(text.replace(/&nbsp;|&#160;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
             .replace(/&amp;/g, '&'));
     });
 

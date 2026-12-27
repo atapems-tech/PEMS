@@ -1,0 +1,21 @@
+/* Colours that more than one sheet uses, each named by its use; the same in every theme (SCRUM-1473).
+   A colour that changes with the theme stands in tokens.css, a colour of one sheet at the head of that sheet. */
+
+:root {
+    --auth-title-shadow: rgba(0, 0, 0, .5);
+    --pems-cta-hover-start: #ffcb78;
+    --pems-danger-line-soft: rgba(255, 143, 132, .55);
+    --pems-danger-text-soft: #ff8f84;
+    --pems-glass-cta-hover-start: #ffe08b;
+    --pems-glass-cta-line: rgba(255, 255, 255, .14);
+    --pems-glass-focus-ring: rgba(95, 224, 210, .24);
+    --pems-link-layout: #07c;
+    --pems-shadow-dialog: rgba(15, 23, 42, .24);
+    --pems-shadow-hover: rgba(15, 23, 42, .06);
+    --pems-shadow-menu: rgba(15, 23, 42, .14);
+    --pems-shadow-rest: rgba(15, 23, 42, .04);
+    --pems-sidebar-link: #cbd6e4;
+    --pems-table-stripe-dark: rgba(255, 255, 255, .03);
+    --pems-text-bright: #fff;
+    --pems-text-on-color: #fff;
+}

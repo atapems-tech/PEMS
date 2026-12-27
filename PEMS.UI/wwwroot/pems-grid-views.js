@@ -19,14 +19,14 @@
 
     function columnItem(g, c) {
         var item = tpl('dg-menu-item', { text: c.header }), box = slot(item, 'box'), pin = slot(item, 'pin');
-        function changed() { Grid.rebuild(g); Grid.remember(g); }
+        function columnChanged() { Grid.rebuild(g); Grid.remember(g); }
         box.checked = c.visible;
-        box.addEventListener('change', function () { c.visible = box.checked; changed(); });
+        box.addEventListener('change', function () { c.visible = box.checked; columnChanged(); });
         pin.setAttribute('data-pin', c.pinned || 'none');
         pin.addEventListener('click', function () {
             c.pinned = NEXT_PIN[c.pinned || 'none'];
             pin.setAttribute('data-pin', c.pinned || 'none');
-            changed();
+            columnChanged();
         });
         return item;
     }

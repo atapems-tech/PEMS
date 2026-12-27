@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Coming soon", "fa": "به‌زودی" },
-  "description": { "en": "Coming soon", "fa": "به‌زودی" },
+  "description": { "en": "Notice for a part of the system that is not ready yet", "fa": "اطلاع برای بخشی از سامانه که هنوز آماده نیست" },
   "payload": {
     "screen": { "module": "core", "slug": "coming-soon" },
     "pages": {

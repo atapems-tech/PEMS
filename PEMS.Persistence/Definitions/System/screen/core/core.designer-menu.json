@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Menu designer: items (open it with ?ref=appKey:kind:key)", "fa": "طراح منو: آیتم‌ها" },
-  "description": { "en": "Menu designer: items (open it with ?ref=appKey:kind:key)", "fa": "طراح منو: آیتم‌ها" },
+  "description": { "en": "The items of a menu in their order: add, edit, move and remove them in the draft", "fa": "آیتم‌های یک منو به ترتیب: افزودن، ویرایش، جابه‌جایی و حذف در پیش‌نویس" },
   "payload": {
     "screen": { "module": "core", "slug": "designer-menu" },
     "menu": {

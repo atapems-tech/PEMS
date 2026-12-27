@@ -4,7 +4,7 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
-  "description": { "en": "Privacy policy", "fa": "سیاست حریم خصوصی" },
+  "description": { "en": "The page of the privacy policy", "fa": "صفحه‌ی سیاست حریم خصوصی" },
   "payload": {
     "screen": { "module": "core", "slug": "privacy" },
     "pages": {

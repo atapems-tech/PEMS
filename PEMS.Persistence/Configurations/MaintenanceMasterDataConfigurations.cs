@@ -97,17 +97,11 @@ public sealed class MaintenanceActivityStandardReferenceConfiguration() : Mappin
 // کد/Import موجودی که فقط EquipmentType رشته‌ای را می‌نویسد)
 public sealed class EquipmentClassLinkConfiguration() : Mapping<Equipment>(builder =>
 {
-    builder.HasOne(x => x.EquipmentClassRef)
-        .WithMany()
-        .HasForeignKey(x => x.EquipmentClassId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.EquipmentClassRef, x => x.EquipmentClassId);
 });
 
 // طبق بند ۹: ارتباط افزودنی/اختیاری MaintenanceStrategy (رکورد تراکنشی RCM) → MaintenanceStrategyType
 public sealed class MaintenanceStrategyTypeLinkConfiguration() : Mapping<MaintenanceStrategy>(builder =>
 {
-    builder.HasOne(x => x.MaintenanceStrategyTypeRef)
-        .WithMany()
-        .HasForeignKey(x => x.MaintenanceStrategyTypeId)
-        .OnDelete(DeleteBehavior.Restrict);
+    builder.RestrictBy(x => x.MaintenanceStrategyTypeRef, x => x.MaintenanceStrategyTypeId);
 });

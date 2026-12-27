@@ -7,7 +7,8 @@
         <p class="pems-state pems-state--empty" role="status">@Locale.Text(Options.Empty)</p>
         @if (Options.Start is { } start)
         {
-            <p class="text-center"><PemsButton Options="@(new ButtonOptions { Label = start.Label, Href = start.Url, Icon = start.Icon, Tone = Tone.Primary })" /></p>
+            <p class="text-center"><PemsButton
+                Options="@(new ButtonOptions { Label = start.Label, Href = start.Url, Icon = start.Icon, Tone = Tone.Primary })" /></p>
         }
     }
     @if (Options.Boxes.Count > 0)
@@ -21,9 +22,11 @@
             </div>
         </div>
         <div class="pems-steps__view" data-steps-view>
-            <svg class="pems-steps__svg" width="@N(Shown.Width)" height="@N(Shown.Height)" viewBox="0 0 @N(Shown.Width) @N(Shown.Height)" direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" role="group" aria-label="@Locale.Text(Options.Title)">
+            <svg class="pems-steps__svg" width="@N(Shown.Width)" height="@N(Shown.Height)" viewBox="0 0 @N(Shown.Width) @N(Shown.Height)"
+                direction="@(Locale.IsRightToLeft ? "rtl" : "ltr")" role="group" aria-label="@Locale.Text(Options.Title)">
                 <defs>
-                    <marker id="@(Options.Id)-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" class="pems-steps__head" /></marker>
+                    <marker id="@(Options.Id)-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path
+                        d="M 0 0 L 10 5 L 0 10 z" class="pems-steps__head" /></marker>
                 </defs>
                 @foreach (var step in Shown.Steps)
                 {
@@ -106,16 +109,19 @@
 
     private string LabelOf(string key) => Options.Boxes.FirstOrDefault(b => b.Key == key)?.Label ?? key;
 
-    private string Towards(StepArrow step) => (Locale.IsRightToLeft ? "← " : "→ ") + LabelOf(step.To) + (step.Note is { Length: > 0 } note ? " (" + note + ")" : "");
+    private string Towards(StepArrow step) => (Locale.IsRightToLeft ? "← " : "→ ") + LabelOf(step.To)
+        + (step.Note is { Length: > 0 } note ? " (" + note + ")" : "");
 
     private static string Spoken(StepBox box) => Sentence(box.Label, box.Note, box.Problem);
 
-    private string Spoken(StepArrow step) => Sentence(step.Label + ": " + string.Join(", ", step.From.Select(LabelOf)) + " → " + LabelOf(step.To), step.Note, step.Problem);
+    private string Spoken(StepArrow step) => Sentence(step.Label + ": " + string.Join(", ", step.From.Select(LabelOf)) + " → " + LabelOf(step.To), step.Note,
+        step.Problem);
 
     private static string Sentence(params string?[] parts) => string.Join(". ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
 
     private RenderFragment Zoom(string way, string icon, TranslatableText text)
-        => @<button type="button" class="btn btn-outline-secondary" data-step-zoom="@way" title="@Locale.Text(text)" aria-label="@Locale.Text(text)"><i class="@("bi " + icon)" aria-hidden="true"></i></button>;
+        => @<button type="button" class="btn btn-outline-secondary" data-step-zoom="@way" title="@Locale.Text(text)" aria-label="@Locale.Text(text)"><i
+            class="@("bi " + icon)" aria-hidden="true"></i></button>;
 
     private static RenderFragment Named(string? url, string label) => b =>
     {
@@ -149,7 +155,8 @@
         }
         @foreach (var (line, k, y) in TextLines(box, at))
         {
-            <g class="@(k == NoteLine ? "pems-steps__note" : null)"><text x="@N(at.X)" y="@N(y)" text-anchor="middle" dominant-baseline="middle">@line</text></g>
+            <g class="@(k == NoteLine ? "pems-steps__note" : null)"><text x="@N(at.X)" y="@N(y)" text-anchor="middle"
+                dominant-baseline="middle">@line</text></g>
         }
     </g>;
 
@@ -164,7 +171,8 @@
         return lines.Select((l, i) => (l.Line, l.Kind, top + i * LineHeight));
     }
 
-    private static string StepCss(StepArrow step) => "pems-steps__step" + (step.Muted ? " pems-steps__step--muted" : "") + (step.Problem is { Length: > 0 } ? " pems-steps__step--problem" : "");
+    private static string StepCss(StepArrow step) => "pems-steps__step" + (step.Muted ? " pems-steps__step--muted" : "")
+        + (step.Problem is { Length: > 0 } ? " pems-steps__step--problem" : "");
 
     private RenderFragment StepShape(PlacedStep step) => @<g class="@StepCss(step.Step)">
         <title>@Spoken(step.Step)</title>

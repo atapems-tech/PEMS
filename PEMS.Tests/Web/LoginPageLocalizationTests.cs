@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using PEMS.Tests.TestSupport;
 
 namespace PEMS.Tests.Web;
 
@@ -29,7 +30,7 @@ public class LoginPageLocalizationTests
         markup = Regex.Replace(markup, @"@\*.*?\*@", " ", RegexOptions.Singleline);
         markup = Regex.Replace(markup, @"^@(model|using|inject)\b.*$", " ", RegexOptions.Multiline);
         markup = Regex.Replace(markup, @"@\{.*?\n\}", " ", RegexOptions.Singleline);
-        markup = Regex.Replace(markup, @"@if\s*\([^)]*\)", " ");
+        markup = Regex.Replace(markup, @"@(?:if|foreach)\s*\([^)]*\)", " ");
         markup = Regex.Replace(markup, @"@section\b.*", " ", RegexOptions.Singleline);
         markup = Regex.Replace(markup, @"@await\s+[\w.]+\([^)]*\)", " ");
         markup = Regex.Replace(markup, @"<script\b.*?</script>", " ", RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -71,7 +72,7 @@ public class LoginPageLocalizationTests
     {
         var login = Read(LoginPage);
         var layout = Read(AuthLayout);
-        var css = Read("wwwroot/css/auth.css");
+        var css = StyleSheets.Text("auth.css");
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
         Assert.Contains("\"frame\": \"showcase\"", login);

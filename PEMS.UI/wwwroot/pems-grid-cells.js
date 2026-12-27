@@ -14,7 +14,7 @@
 
     function own(map, key) { return map && Object.prototype.hasOwnProperty.call(map, key) ? map[key] : null; }
     function has(v) { return v !== null && v !== undefined && v !== ''; }
-    function labelOf(c, v) { var label = own(c.labels, String(v)); return label === null ? String(v) : label; }
+    function valueLabel(c, v) { var label = own(c.labels, String(v)); return label === null ? String(v) : label; }
 
     /** An icon by its Bootstrap class; the label makes it a picture with a meaning, without one it is decoration. */
     function icon(classes, label) {
@@ -22,7 +22,7 @@
         return tpl('dg-row-icon', { icon: { attrs: Object.assign({ class: 'bi ' + classes }, attrs) } });
     }
 
-    function number(n) { return n.toLocaleString(isFa() ? 'fa-IR' : 'en'); }
+    function numberText(n) { return n.toLocaleString(isFa() ? 'fa-IR' : 'en'); }
 
     function dateText(v) {
         var iso = String(v).slice(0, 10);
@@ -55,10 +55,10 @@
     // ---- badge: its label, colour and icon come from the definition, by the value or by the row property toneField
 
     /** The tone the definition gives a badge: its own value, or the value of the row property toneField; nothing said = no colour. */
-    function toneOf(c, item, v) { return own(c.tones, String(c.toneField ? item[c.toneField] : v)) || ''; }
+    function cellTone(c, item, v) { return own(c.tones, String(c.toneField ? item[c.toneField] : v)) || ''; }
 
     function badgeCell(g, c, item, v) {
-        var name = own(c.icons, String(c.toneField ? item[c.toneField] : v)), text = labelOf(c, v), tone = toneOf(c, item, v);
+        var name = own(c.icons, String(c.toneField ? item[c.toneField] : v)), text = valueLabel(c, v), tone = cellTone(c, item, v);
         var cell = name
             ? tpl('dg-cell-badge-icon', { text: text, icon: { attrs: { class: 'bi ' + name + ' pems-grid__badge-icon' } } })
             : tpl('dg-cell-badge', { text: text });
@@ -78,7 +78,7 @@
         if (days < 0) text = n === 1 ? T.dayOverdue : T.daysOverdue;
         else if (days === 0) text = T.dueToday;
         else if (soon) text = n === 1 ? T.dayLeft : T.daysLeft;
-        return text.replace('{0}', isFa() ? number(n) : n);
+        return text.replace('{0}', isFa() ? numberText(n) : n);
     }
 
     function dueCell(g, c, item, v) {
@@ -99,8 +99,8 @@
         if (c.type === 'bool') return v ? '✓' : '';
         if (c.type === 'date' || c.type === 'due-date') return dateText(v);
         if (c.type === 'datetime') return String(v).slice(0, 16).replace('T', ' ');
-        if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : number(v);
-        return labelOf(c, v);
+        if (c.type === 'number' && typeof v === 'number') return c.hideZero && v === 0 ? '—' : numberText(v);
+        return valueLabel(c, v);
     }
 
     function avatarCell(text) {
@@ -164,5 +164,5 @@
         return cell;
     }
 
-    Object.assign(Grid, { has: has, icon: icon, number: number, dueText: dueText, toneOf: toneOf, cellFor: cellFor });
+    Object.assign(Grid, { has: has, icon: icon, number: numberText, dueText: dueText, toneOf: cellTone, cellFor: cellFor });
 })();

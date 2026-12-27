@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -89,7 +90,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems,
-            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null);
+            at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null, ReadOnlyPlaces.Of(served, version));
         // the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
         if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections
             && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
@@ -104,21 +105,22 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
 
     /// <summary>
     /// The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value. In a list
-    /// <paramref name="shortens"/> tells, a plain text is a part written short (a column by its field alone), so it is edited as one.
+    /// <paramref name="shortens"/> tells, a plain text is a part written short (a column by its field alone), so it is edited as one. A read-only part
+    /// (<paramref name="places"/>) has the reason in <c>readOnly</c> and is only opened.
     /// </summary>
     public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems,
-        Func<string, bool>? shortens = null)
+        Func<string, bool>? shortens = null, ReadOnlyPlaces? places = null)
     {
         var rows = new List<object>();
         if (node is JsonArray array)
-            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems, shortens));
+            for (var i = 0; i < array.Count; i++) rows.Add(Row(i.ToString(), array[i], reference, pointer, problems, shortens, places));
         else if (node is JsonObject obj)
-            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems, shortens));
+            foreach (var p in obj) rows.Add(Row(p.Key, p.Value, reference, pointer, problems, shortens, places));
         return rows;
     }
 
     private static object Row(string index, JsonNode? item, string reference, string pointer, IReadOnlyList<DefinitionFieldError> problems,
-        Func<string, bool>? shortens)
+        Func<string, bool>? shortens, ReadOnlyPlaces? places)
     {
         string summary = item is JsonObject o
             ? (o["name"] ?? o["key"] ?? o["id"] ?? o["component"] ?? o["title"])?.ToString() ?? ""
@@ -129,6 +131,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         // a list of parts is opened, not edited as a whole; a part written short is edited as a part
         var part = type == DefinitionValueTypes.List ? !DefinitionParts.IsPlain(item) || shortens?.Invoke(path) == true : type == DefinitionValueTypes.Text
             && shortens?.Invoke(path) == true;
+        var reason = places?.At(path)?.Reason();
         var problem = problems.FirstOrDefault(p => p.Pointer == path || p.Pointer.StartsWith(path + "/", StringComparison.Ordinal));
         return new Dictionary<string, object?>
         {
@@ -137,9 +140,9 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
             ["en"] = texts?["en"]?.GetValue<string>() ?? "", ["fa"] = texts?["fa"]?.GetValue<string>() ?? "",
             ["problem"] = problem is null ? "" : (problem.Pointer == path ? problem.Message : $"{problem.Pointer}: {problem.Message}"),
             ["openUrl"] = type is DefinitionValueTypes.Object or DefinitionValueTypes.List ? DefinitionEditorLinks.Open(reference, path) : "",
-            ["editUrl"] = part && type == DefinitionValueTypes.List ? ""
+            ["editUrl"] = reason is not null || part && type == DefinitionValueTypes.List ? ""
                 : DefinitionEditorLinks.Edit(reference, path, part ? DefinitionValueTypes.Object : type, pointer),
-            ["jsonUrl"] = DefinitionEditorLinks.Json(reference, path, pointer)
+            ["jsonUrl"] = reason is null ? DefinitionEditorLinks.Json(reference, path, pointer) : "", ["readOnly"] = reason ?? ""
         };
     }
 }

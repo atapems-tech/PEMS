@@ -85,4 +85,5 @@ public interface IDefinitionDesigner
 }
 
 /// <summary>A value of a definition for the editor's forms; the field names of the forms are these names in camel case.</summary>
-public sealed record DefinitionValueRow(string Ref, string Pointer, string Back, string Type, string Value, string Text, string TextEn, string TextFa);
+public sealed record DefinitionValueRow(string Ref, string Pointer, string Back, string Type, string Value, string Text, string TextEn, string TextFa,
+    string Fixed = "", string Whole = "");

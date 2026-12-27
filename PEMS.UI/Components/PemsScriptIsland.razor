@@ -15,7 +15,8 @@
 
     /// <summary>Only files of this site under /dist/ (no scheme, no parent segment, the right extension).</summary>
     private static IEnumerable<string> Paths(IEnumerable<string> paths, string extension)
-        => paths.Where(p => p.StartsWith("/dist/", StringComparison.Ordinal) && !p.Contains("..") && !p.Contains("//") && !p.Contains('?') && p.EndsWith(extension, StringComparison.Ordinal));
+        => paths.Where(p => p.StartsWith("/dist/", StringComparison.Ordinal) && !p.Contains("..") && !p.Contains("//") && !p.Contains('?')
+            && p.EndsWith(extension, StringComparison.Ordinal));
 
     /// <summary>The boot data as JSON; a less-than sign is escaped so the text can never close the script element.</summary>
     private string Boot()

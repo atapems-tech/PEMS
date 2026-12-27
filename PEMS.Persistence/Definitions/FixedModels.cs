@@ -47,7 +47,8 @@ public sealed class FixedModels
     /// <summary>The model as the package has it; null when it is not a fixed one.</summary>
     public JsonObject? Of(string key) => _payloads.GetValueOrDefault(key);
 
-    /// <summary>The model as the package has it when its read-only parts are the package's: a fixed one or one of the admin module; null for any other.</summary>
+    /// <summary>The model as the package has it when its read-only parts are the package's: a fixed one or one of the admin module; null for any
+    /// other.</summary>
     public JsonObject? PlatformOf(string key) => _platform.GetValueOrDefault(key);
 
     /// <summary>The fixed model that owns a table; null when none does.</summary>
@@ -56,7 +57,8 @@ public sealed class FixedModels
     /// <summary>The definition as it is served: a model of the platform with the read-only parts of the package, any other as it is.</summary>
     public PublishedDefinition Over(PublishedDefinition stored)
     {
-        if (stored.Kind != Kind || stored.AppKey != "core" || PlatformOf(stored.Key) is not { } package || JsonNode.Parse(stored.PayloadJson) is not JsonObject own) return stored;
+        if (stored.Kind != Kind || stored.AppKey != "core" || PlatformOf(stored.Key) is not { } package
+            || JsonNode.Parse(stored.PayloadJson) is not JsonObject own) return stored;
         var served = ReadOnlyParts.Over(Kind, own, package);
         if (JsonNode.DeepEquals(served, own)) return stored;
         var payload = served.ToJsonString();

@@ -89,21 +89,21 @@
 
     // ---- the buttons of the toolbar, the pager and the bulk bar, by their data-act
 
-    function openPanel(g, button, kind) { Grid.closePopovers(g, 'panel'); Grid.openPanel(g, kind); }
-    function turnPage(g, button, kind) { Grid.turnPage(g, kind); }
+    function togglePanel(g, button, kind) { Grid.closePopovers(g, 'panel'); Grid.openPanel(g, kind); }
+    function turnGridPage(g, button, kind) { Grid.turnPage(g, kind); }
 
     var ACTS = {
         searchToggle: function (g) { Grid.toggleSearch(g); },
         pageFilters: function (g) { Grid.togglePageFilters(g); },
         summary: function (g, button) { g.summary.hidden = !g.summary.hidden; Grid.press(button, !g.summary.hidden); },
         filters: function (g, button) { g.el.filterRow.hidden = !g.el.filterRow.hidden; Grid.press(button, !g.el.filterRow.hidden); },
-        columns: openPanel, density: openPanel, views: openPanel, settings: openPanel,
+        columns: togglePanel, density: togglePanel, views: togglePanel, settings: togglePanel,
         export: function (g, link) { link.setAttribute('href', Dom.withQuery(g.cfg.exportUrl, Grid.query(g, 0).toString())); },
         clearSel: function (g) { Grid.clearSelection(g); Grid.draw(g); },
-        firstPage: turnPage, prevPage: turnPage, nextPage: turnPage, lastPage: turnPage
+        firstPage: turnGridPage, prevPage: turnGridPage, nextPage: turnGridPage, lastPage: turnGridPage
     };
 
-    function wire(g) {
+    function wireGrid(g) {
         g.shell.addEventListener('click', function (e) {
             var button = e.target.closest('[data-act]'), kind = button ? button.getAttribute('data-act') : '';
             if (ACTS[kind]) ACTS[kind](g, button, kind);
@@ -116,7 +116,7 @@
         if (g.fitViewport && !g.singleRow) Grid.followWindow(g);
     }
 
-    function init(root) {
+    function initGrid(root) {
         if (root.hasAttribute('data-pems-grid-ready')) return;
         root.setAttribute('data-pems-grid-ready', '');
         var g = gridOf(root);
@@ -133,7 +133,7 @@
         Grid.dockNavigation(g);
         var kept = Grid.store(g.stateKey);
         if (kept) Grid.applyView(g, kept, true);
-        wire(g);
+        wireGrid(g);
         Grid.loadPrefs(g);
         Grid.setUpFacets(g);
         Grid.setUpKeys(g);
@@ -145,5 +145,5 @@
     }
 
     Object.assign(Grid, { lookOf: lookOf, plainTool: plainTool });
-    window.PemsGrid = { init: init, scan: Dom.mount('[data-pems-grid]', init, '[data-pems-grid-ready]') };
+    window.PemsGrid = { init: initGrid, scan: Dom.mount('[data-pems-grid]', initGrid, '[data-pems-grid-ready]') };
 })();

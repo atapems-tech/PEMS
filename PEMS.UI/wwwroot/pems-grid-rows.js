@@ -31,14 +31,14 @@
 
     function followWindow(g) {
         var waiting = false;
-        function fit() {
+        function fitBody() {
             if (waiting) return;
             waiting = true;
             requestAnimationFrame(function () { waiting = false; fitHeight(g); Grid.redraw(g); });
         }
-        window.addEventListener('resize', fit);
-        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fit).observe(g.root);
-        requestAnimationFrame(fit);
+        window.addEventListener('resize', fitBody);
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitBody).observe(g.root);
+        requestAnimationFrame(fitBody);
     }
 
     // a small list is as high as its rows; the height is set only when that changes, not on every scroll step
@@ -88,7 +88,7 @@
         return cell;
     }
 
-    function rowOf(g, item, at, columns, height) {
+    function gridRow(g, item, at, columns, height) {
         var row = tpl('dg-row'), classes = rowClasses(g, item, at);
         row.style.blockSize = height + 'px';
         row.setAttribute('aria-rowindex', String(at + 2));
@@ -107,7 +107,7 @@
         box.style.transform = 'translateY(' + (part.first * height + Grid.heightBefore(g, part.first)) + 'px)';
         for (var i = part.first; i <= part.last; i++) {
             var item = Grid.rowAt(g, i);
-            box.appendChild(rowOf(g, item, i, columns, height));
+            box.appendChild(gridRow(g, item, i, columns, height));
             if (g.detail && item && Grid.isDetailOpen(g, item, i)) box.appendChild(Grid.detailTable(g, item, i));
         }
         Grid.measureDetails(g);
@@ -195,7 +195,7 @@
         if (next) next.click();
     }
 
-    function draw(g) {
+    function drawGrid(g) {
         var count = g.total || 0;
         if (g.root.getAttribute('data-pems-variant') === 'cards') { Grid.drawCards(g, count); drawStatus(g); return; }
         drawRows(g, count);
@@ -209,5 +209,5 @@
         drawHeaderCheck(g);
     }
 
-    Object.assign(Grid, { draw: draw, setHeight: setHeight, followWindow: followWindow, followScroll: followScroll, turnPage: turnPage });
+    Object.assign(Grid, { draw: drawGrid, setHeight: setHeight, followWindow: followWindow, followScroll: followScroll, turnPage: turnPage });
 })();

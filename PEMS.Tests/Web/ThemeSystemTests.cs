@@ -44,14 +44,16 @@ public class ThemeSystemTests
     [InlineData("pems-workspace.css")]
     [InlineData("pems-themes.css")]
     [InlineData("site.css")]
-    public void TheShared_stylesheets_hold_no_literal_hex_colours_only_palette_tokens(string file)
+    [InlineData("admin.css")]
+    [InlineData("auth.css")]
+    [InlineData("pems-glass.css")]
+    public void TheShared_stylesheets_hold_no_literal_hex_colours_in_a_rule_only_named_ones(string file)
     {
-        // SCRUM-476: a colour is a token (tokens.css), never a literal in these three files; comments and url(...) are not colours
-        var css = System.Text.RegularExpressions.Regex.Replace(Web("wwwroot", "css", file), @"/\*.*?\*/|url\([^)]*\)", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+        // SCRUM-476, SCRUM-1473: a rule names its colours by their use; the value stands only where the name is declared. Comments and url(...) are not colours
+        var css = System.Text.RegularExpressions.Regex.Replace(StyleSheets.Text(file), @"/\*.*?\*/|url\([^)]*\)|--(?:pems|auth)-[\w-]+:\s*#[0-9a-fA-F]+;", "", System.Text.RegularExpressions.RegexOptions.Singleline);
         var hits = System.Text.RegularExpressions.Regex.Matches(css, @"(?<![\w&%#-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])[^{;}]*[;}]").Select(m => m.Value.Trim()).ToList();
         Assert.True(hits.Count == 0, file + " has literal hex colours: " + string.Join(" | ", hits.Take(5)));
-        foreach (var token in System.Text.RegularExpressions.Regex.Matches(css, @"var\((--pems-color-[0-9a-f]+)\)").Select(m => m.Groups[1].Value).Distinct())
-            Assert.Contains(token + ":", Tokens());
+        Assert.DoesNotContain("--pems-color-", css);
     }
 
     [Fact]
@@ -79,7 +81,7 @@ public class ThemeSystemTests
     [Fact]
     public void SiteCss_DefinesTokensForAllThreeThemes()
     {
-        var css = Tokens() + Web("wwwroot", "css", "site.css");
+        var css = Tokens() + StyleSheets.Text("site.css");
 
         Assert.Contains(":root {", css);
         Assert.Contains("[data-theme=\"dark\"]", css);
@@ -93,7 +95,7 @@ public class ThemeSystemTests
     [Fact]
     public void SiteCss_ChartTokens_ExistForRootAndTurquoise()
     {
-        var css = Tokens() + Web("wwwroot", "css", "site.css");
+        var css = Tokens() + StyleSheets.Text("site.css");
         Assert.Contains("--pems-chart-primary:", css);
         Assert.Contains("--pems-chart-positive:", css);
         Assert.Contains("--pems-chart-negative:", css);

@@ -7,7 +7,7 @@
     var keys = Array.from(new Set(Array.from(badges).map(function (b) { return b.getAttribute('data-nav-badge'); })));
     var inFlight = false;
 
-    function apply(counts) {
+    function showCounts(counts) {
         badges.forEach(function (b) {
             var n = parseInt(counts[b.getAttribute('data-nav-badge')], 10) || 0;
             b.textContent = n > 99 ? '99+' : (n > 0 ? String(n) : '');
@@ -21,19 +21,19 @@
         });
     }
 
-    function refresh() {
+    function refreshBadges() {
         if (inFlight || document.hidden) return;
         inFlight = true;
         var qs = keys.map(function (k) { return 'keys=' + encodeURIComponent(k); }).join('&');
         fetch('/NavigationBadge/Counts?' + qs, { cache: 'no-store', credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (d) { if (d) apply(d); })
+            .then(function (d) { if (d) showCounts(d); })
             .catch(function () { /* شمارنده اختیاری است؛ خطای شبکه نباید صفحه را مختل کند */ })
             .finally(function () { inFlight = false; });
     }
 
-    refresh();
-    setInterval(refresh, 60000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
-    document.addEventListener('pems:notifications-changed', refresh);
+    refreshBadges();
+    setInterval(refreshBadges, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshBadges(); });
+    document.addEventListener('pems:notifications-changed', refreshBadges);
 })();
