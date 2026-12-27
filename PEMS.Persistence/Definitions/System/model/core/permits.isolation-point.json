@@ -187,10 +187,10 @@
     },
     "form": {
       "isolation-cancel": {
-        "use": "permits.step-of-a-permit",
-        "with": { "take": "cancel", "right": "LOTO.Cancel", "permit": "{permitId}" },
+        "use": "permits.step-of-its-permit",
         "title": { "en": "Cancel the isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
         "submitLabel": { "en": "Cancel the point", "fa": "لغو نقطه" },
+        "step": { "take": "cancel", "permission": "LOTO.Cancel" },
         "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
         "fields": [{ "use": "chosen-point" }, { "name": "reason", "maxLength": 1000 }]
       },
@@ -249,19 +249,18 @@
         ]
       },
       "isolation-deisolate": {
-        "use": "permits.step-of-a-permit",
-        "with": { "take": "deisolate", "right": "LOTO.Deisolate", "permit": "{permitId}" },
+        "use": "permits.step-of-its-permit",
         "title": { "en": "De-isolate the point", "fa": "برداشتن ایزوله‌سازی" },
         "submitLabel": { "en": "De-isolate", "fa": "برداشتن" },
+        "step": { "take": "deisolate", "permission": "LOTO.Deisolate" },
         "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
         "fields": [{ "use": "chosen-point" }, { "name": "reason", "maxLength": 1000 }]
       },
       "isolation-mark-isolated": {
-        "use": "permits.step-of-a-permit",
-        "with": { "take": "isolate", "right": "LOTO.Isolate", "permit": "{permitId}" },
+        "use": "permits.step-of-its-permit",
         "title": { "en": "Isolate the point", "fa": "ایزوله کردن نقطه" },
         "submitLabel": { "en": "Isolate", "fa": "ایزوله" },
-        "step": { "values": { "lock": "field:lockNumber", "tag": "field:tagNumber" } },
+        "step": { "take": "isolate", "permission": "LOTO.Isolate", "values": { "lock": "field:lockNumber", "tag": "field:tagNumber" } },
         "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
         "fields": [
           { "use": "chosen-point" },
@@ -271,10 +270,10 @@
         ]
       },
       "isolation-verify": {
-        "use": "permits.step-of-a-permit",
-        "with": { "take": "verify", "right": "LOTO.Verify", "permit": "{permitId}" },
+        "use": "permits.step-of-its-permit",
         "title": { "en": "Verify the isolation", "fa": "تأیید ایزوله‌سازی" },
         "submitLabel": { "en": "Verify", "fa": "تأیید" },
+        "step": { "take": "verify", "permission": "LOTO.Verify" },
         "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
         "stepUp": { "resource": "LOTO", "action": "Verify" },
         "save": {

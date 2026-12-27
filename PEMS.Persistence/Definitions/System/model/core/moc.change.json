@@ -12,13 +12,7 @@
     "model": { "module": "moc", "slug": "change", "titleField": "moc-number", "workflow": "change" },
     "shared": {
       "chosen-change": { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true },
-      "step-of-the-change": {
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "step": { "id": "mocId" },
-        "redirect": "/moc/change/{mocId}",
-        "columns": 1,
-        "fields": [{ "use": "chosen-change" }]
-      }
+      "step-of-the-change": { "submitLabel": { "en": "Submit", "fa": "ثبت" }, "step": { "id": "mocId" }, "redirect": "/moc/change/{mocId}", "fields": [{ "use": "chosen-change" }] }
     },
     "menu": {
       "in": "sec.quality",

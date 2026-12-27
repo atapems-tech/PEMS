@@ -2687,14 +2687,11 @@
           ]
         },
         "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
-        "redirect": "/p/eng-doc-details?id={id}",
-        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }],
-        "columns": 1
+        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }]
       },
       "eng-doc-submit": {
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "step": {
           "take": "submit",
           "deny": [
@@ -2708,7 +2705,6 @@
           ]
         },
         "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
-        "redirect": "/p/eng-doc-details?id={id}",
         "save": {
           "steps": [
             {
@@ -2719,7 +2715,6 @@
             }
           ]
         },
-        "columns": 1,
         "reads": {
           "eng-doc-submit-disciplines-opts": {
             "title": { "fa": "دیسیپلین‌های IDC", "en": "Disciplines for the IDC" },

@@ -469,10 +469,8 @@
       },
       "transmittal-cancel": {
         "title": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
-        "submitLabel": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
         "step": "cancel",
         "success": { "fa": "ترانسمیتال لغو شد.", "en": "Transmittal cancelled" },
-        "redirect": "/p/transmittal-details?id={id}",
         "save": {
           "steps": [
             {
@@ -492,9 +490,8 @@
       },
       "transmittal-mark-sent": {
         "title": { "en": "Mark as sent", "fa": "ثبت ارسال" },
-        "step": { "take": "send", "values": { "responseDueWorkingDays": "field:responseDueWorkingDays" } },
+        "step": { "take": "send" },
         "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
-        "redirect": "/p/transmittal-details?id={id}",
         "columns": 2,
         "fields": [
           {

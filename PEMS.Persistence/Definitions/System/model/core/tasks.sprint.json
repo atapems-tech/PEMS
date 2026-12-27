@@ -180,7 +180,7 @@
       "tm-complete-sprint": {
         "use": "step-of-the-sprint",
         "title": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
-        "step": { "take": "complete", "values": { "moveTo": "field:moveTo" } },
+        "step": { "take": "complete" },
         "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
         "fields": [
           { "use": "sprint-id" },

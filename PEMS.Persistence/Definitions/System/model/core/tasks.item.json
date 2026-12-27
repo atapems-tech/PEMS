@@ -893,21 +893,11 @@
     "form": {
       "task-update-status": {
         "title": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
-        "save": {
-          "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" },
-          "success": { "en": "The status was changed.", "fa": "وضعیت تغییر کرد." },
-          "redirect": "/p/task-actions",
-          "steps": [
-            {
-              "handler": "workflow.transition",
-              "id": "field:taskItemId",
-              "version": "rowVersion",
-              "stale": { "use": "changed-by-someone-else" },
-              "values": { "transition": "field:status", "comment": "field:completionNote" }
-            }
-          ]
-        },
+        "step": { "take": "field:status", "id": "taskItemId", "comment": "completionNote", "version": "rowVersion", "stale": { "use": "changed-by-someone-else" } },
+        "success": { "en": "The status was changed.", "fa": "وضعیت تغییر کرد." },
+        "redirect": "/p/task-actions",
+        "save": { "title": { "en": "Change the status of a task", "fa": "تغییر وضعیت وظیفه" } },
+        "columns": 2,
         "fields": [
           { "name": "taskItemId", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
           {

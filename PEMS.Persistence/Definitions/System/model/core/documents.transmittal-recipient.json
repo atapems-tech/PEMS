@@ -109,7 +109,6 @@
     "form": {
       "transmittal-acknowledge": {
         "title": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
-        "submitLabel": { "en": "Record the acknowledgement", "fa": "ثبت تأیید دریافت" },
         "step": { "take": "acknowledge", "when": "number(steps.open.pending) == 0", "recordType": "documents.transmittal" },
         "success": { "fa": "تأیید دریافت ثبت شد.", "en": "Acknowledgement recorded" },
         "redirect": "/p/transmittal-details?id={id}",

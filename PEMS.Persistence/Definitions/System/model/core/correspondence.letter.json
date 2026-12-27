@@ -417,7 +417,6 @@
       "sent-back-with-a-reason": {
         "openIn": "dialog",
         "step": { "id": "letterId", "comment": "reason" },
-        "redirect": "/p/letter-details?id={letterId}",
         "save": { "permission": "Correspondence.View" },
         "columns": 2,
         "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
@@ -2475,7 +2474,6 @@
         ],
         "step": { "take": "resubmit", "id": "letterId" },
         "success": { "en": "Letter revised and resubmitted for review.", "fa": "نامه اصلاح و دوباره برای بازبینی ارسال شد." },
-        "redirect": "/p/letter-details?id={letterId}",
         "save": {
           "permission": "Correspondence.View",
           "steps": [
@@ -2504,7 +2502,6 @@
             }
           ]
         },
-        "columns": 1,
         "reads": {
           "letter-resubmit-form": {
             "title": { "fa": "نامه‌ی برگشت‌خورده‌ی کاربر", "en": "Returned letter of the user" },
