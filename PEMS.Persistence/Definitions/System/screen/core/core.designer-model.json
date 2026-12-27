@@ -67,6 +67,7 @@
                 "openTab": "{{params.part}}",
                 "links": [
                   { "label": { "en": "Module", "fa": "ماژول" }, "icon": "bi-arrow-return-left", "url": "/p/designer-module?module={{params.module|url}}" },
+                  { "label": { "en": "History", "fa": "تاریخچه نسخه‌ها" }, "icon": "bi-clock-history", "url": "/p/definition-history?ref=core:model:{{params.key|url}}" },
                   { "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "icon": "bi-eye", "url": "/preview/definition?ref=core:model:{{params.key|url}}" },
                   {
                     "label": { "en": "Publish", "fa": "انتشار" },
