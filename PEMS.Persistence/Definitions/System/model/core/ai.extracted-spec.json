@@ -44,16 +44,7 @@
       { "slug": "field-value", "title": { "en": "Value", "fa": "مقدار" } },
       { "slug": "unit" },
       { "slug": "confidence", "type": "decimal" },
-      {
-        "slug": "review-status",
-        "maxLength": 20,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
