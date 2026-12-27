@@ -182,8 +182,7 @@ public static partial class ModelFlows
         foreach (var name in (effect.Field is { } link ? new[] { link } : []).Concat(effect.Key))
         {
             if (target.Field(name) is null || row.GetValueOrDefault(name) is not { } value) return null;
-            same.Add($"{RecordSql.Column(target, name)} = @p{parameters.Count}");
-            parameters.Add(value);
+            same.Add($"{RecordSql.Column(target, name)} = {RecordDb.Param(parameters, value)}");
         }
         var id = RecordSql.Sys(target, "id");
         var found = await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id} FROM {RecordSql.Quoted(target.Key)} WHERE {string.Join(" AND ", same)} ORDER BY {id};", parameters, ct);

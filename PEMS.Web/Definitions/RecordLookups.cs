@@ -294,10 +294,7 @@ public static class RecordLookups
         var p = values.Cast<object?>().ToList();
         var where = $"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})";
         if (options.Field("list") is not null && ListName(listJson) is { } name)
-        {
-            p.Add(name);
-            where += $" AND {RecordSql.Column(options, "list")} = @p{(p.Count - 1).ToString(CultureInfo.InvariantCulture)}";
-        }
+            where += $" AND {RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}";
         var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
         foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
         return labels;

@@ -15,8 +15,6 @@ public sealed record SideStatement(string Sql, IReadOnlyList<object?> Parameters
 
 public static class RecordSideRows
 {
-    private static string P(int i) => "@p" + i.ToString(CultureInfo.InvariantCulture);
-
     /// <summary>Whether <paramref name="written"/> holds a field of <paramref name="type"/> that is stored outside the record's own row.</summary>
     public static bool Any(RecordType type, IReadOnlyDictionary<string, object?> written)
         => type.Adopt is { } adopt && (adopt.Children.Count > 0 || adopt.Links.Count > 0) && written.Keys.Any(adopt.IsSide);
@@ -38,8 +36,7 @@ public static class RecordSideRows
             foreach (var (slug, value) in group)
             {
                 var child = table.Children[slug];
-                parameters.Add(value);
-                sets.Add((child.Column, P(parameters.Count - 1)));
+                sets.Add((child.Column, RecordDb.Param(parameters, value)));
                 audit.Add(new RecordAuditColumn(child.Column, child.Column.Trim('[', ']'), value, type.Field(slug)?.ReadRoles is not null));
             }
             var picked = $"{first.Key} = @p0{string.Concat(fixedValues.Select(w => $" AND {w.Key} = {ModelAdoptions.Literal(w.Value)}"))}";
@@ -55,9 +52,8 @@ public static class RecordSideRows
             foreach (var (column, value) in first.Defaults())
             {
                 if (columns.Contains(column, StringComparer.Ordinal)) continue;
-                insertParameters.Add(value);
                 columns.Add(column);
-                values.Add(P(insertParameters.Count - 1));
+                values.Add(RecordDb.Param(insertParameters, value));
             }
             statements.Add(new SideStatement($"INSERT INTO {first.Child} ({string.Join(", ", columns)}) OUTPUT INSERTED.{rowKey} VALUES ({string.Join(", ", values)});", insertParameters, OnlyIfNone: true, Entity: first.Entity));
         }

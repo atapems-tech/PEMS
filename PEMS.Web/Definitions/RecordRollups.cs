@@ -148,8 +148,7 @@ public static class RecordRollups
         var sets = new List<string>();
         foreach (var f in computed)
         {
-            parameters.Add(row.GetValueOrDefault(f.Name));
-            sets.Add($"{RecordSql.Column(type, f.Name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
+            sets.Add($"{RecordSql.Column(type, f.Name)} = {RecordDb.Param(parameters, row.GetValueOrDefault(f.Name))}");
         }
         await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p0", parameters,
             computed.ToDictionary(f => f.Name, f => row.GetValueOrDefault(f.Name), StringComparer.Ordinal), userName, ct);

@@ -302,9 +302,8 @@ public static partial class RecordReferenceDataApplier
         if (ModelAdoptions.HasSystem(type, "createdBy")) { columns.Add(RecordSql.Sys(type, "createdBy")); values.Add("N'system'"); }   // SCRUM-1323 (G-WA)
         foreach (var (name, text) in all)
         {
-            parameters.Add(Value(type, name, text));
             columns.Add(RecordSql.Column(type, name));
-            values.Add("@p" + (parameters.Count - 1).ToString(CultureInfo.InvariantCulture));
+            values.Add(RecordDb.Param(parameters, Value(type, name, text)));
         }
         await RecordAudit.InsertAsync(db, type, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Sys(type, "id")} VALUES ({string.Join(", ", values)});",
             parameters, ["id"], "system", ct);
@@ -322,8 +321,7 @@ public static partial class RecordReferenceDataApplier
             // SCRUM-1250 (P3, P4): written after the record's own row
             if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }
             if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
-            parameters.Add(Value(type, name, text));
-            sets.Add($"{RecordSql.Column(type, name)} = @p{(parameters.Count - 1).ToString(CultureInfo.InvariantCulture)}");
+            sets.Add($"{RecordSql.Column(type, name)} = {RecordDb.Param(parameters, Value(type, name, text))}");
             changes[name] = parameters[^1];
         }
         if (sets.Count > 0) await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, keyName)} = @p0", parameters, changes, "system", ct);
