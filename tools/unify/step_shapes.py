@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1444: the short way to write a step of `steps`, the same rules as PEMS.Application/Definitions/StepShapes.cs.
+"""The short way to write a step of `steps`, the same rules as PEMS.Application/Definitions/StepShapes.cs.
 
     python tools/unify/step_shapes.py --write [module ...]    # writes the steps of the containers short (of every module when none is named)
     python tools/unify/step_shapes.py --check                 # answers 1 when a step could be shorter, or when its short form is not the same step

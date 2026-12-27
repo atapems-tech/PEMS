@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1479: a list of names in place of an object whose names only repeat each other, the same rules as PEMS.Application/Definitions/ModelFieldLines.cs.
+"""A list of names in place of an object whose names only repeat each other, the same rules as PEMS.Application/Definitions/ModelFieldLines.cs.
 
     python tools/unify/name_lists.py [module ...] --write     # writes the names of the containers short (of every module when none is named)
     python tools/unify/name_lists.py --check                 # answers 1 when a container could be shorter

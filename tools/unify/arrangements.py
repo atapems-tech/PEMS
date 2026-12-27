@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1424: the screens at the slug addresses of a model (`/m/x`), written in the model itself (docs/guidelines/14-four-kinds-structure.md, section 2a).
+"""The screens at the slug addresses of a model (`/m/x`), written in the model itself (docs/guidelines/14-four-kinds-structure.md, section 2a).
 
     python tools/unify/arrangements.py --convert services survey    # the list, form and detail screens of these modules move into their model
     python tools/unify/arrangements.py --compare <git revision>     # every screen and its actions now against that revision; answers 1 on a difference

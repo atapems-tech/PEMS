@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: one grant for every permission the same roles get, the same rule as PEMS.Application/Definitions/GrantShapes.cs.
+"""One grant for every permission the same roles get, the same rule as PEMS.Application/Definitions/GrantShapes.cs.
 
     python tools/unify/grant_shapes.py --write [module ...]    # writes the grants of the permission sets short (of every module when none is named)
     python tools/unify/grant_shapes.py --check [module ...]    # answers 1 when grants could be shorter

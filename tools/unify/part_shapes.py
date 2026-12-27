@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1446: the short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as
+"""The short way to write a table, a grid, a record or the filters among the parts of a page, the same rules as
 PEMS.Application/Definitions/PartShapes.cs.
 
     python tools/unify/part_shapes.py --write [module ...]    # writes the parts of the containers short (of every module when none is named)

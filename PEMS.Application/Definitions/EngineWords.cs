@@ -22,7 +22,8 @@ public static class EngineWords
 
     /// <summary>The words of a list with the comma of each language, as a value of another text.</summary>
     public static TranslatableText Joined(IReadOnlyCollection<string> words)
-        => TranslatableText.Of(DefaultTexts.Languages.Select(l => (l, (string?)string.Join(DefaultTexts.In(DefaultTexts.Text("list.comma"), l), words))).ToArray());
+        => TranslatableText.Of(DefaultTexts.Languages
+            .Select(l => (l, (string?)string.Join(DefaultTexts.In(DefaultTexts.Text("list.comma"), l), words))).ToArray());
 
     /// <summary>The text the program ships: what the engines write into a definition does not follow a text an administrator changed.</summary>
     public static JsonObject Shipped(string key)

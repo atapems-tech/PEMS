@@ -1,4 +1,4 @@
-"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). SCRUM-1429: a
+"""The readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). a
 page, form, source or action
 in the member section of any container may be written the same short way (`HELD`): an entry without a `payload`.
 
@@ -163,7 +163,7 @@ def held(m: Model, doc: dict) -> list[tuple[str, str, dict, str]]:
 
 
 def gives_screen(payload: dict, section: str, key: str) -> bool:
-    """SCRUM-1424: an entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
+    """An entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
     head = payload.get("model") or {}
     return section != "views" and key.startswith(f"{head.get('module')}.{head.get('slug')}.")
 

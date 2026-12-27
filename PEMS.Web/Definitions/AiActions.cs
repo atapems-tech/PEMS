@@ -112,8 +112,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         if (result.Answer is { } answer) return answer;
         return result.Unreachable
-            ? (Text(p["failure"], culture) ?? Say(fa, "ai.unreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
-            : Text(p["noAnswer"], culture) ?? Say(fa, "ai.noAnswer");
+            ? (Text(p["failure"], culture) ?? Say(fa, "operation.aiUnreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
+            : Text(p["noAnswer"], culture) ?? Say(fa, "operation.aiNoAnswer");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

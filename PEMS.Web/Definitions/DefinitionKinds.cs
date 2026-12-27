@@ -181,7 +181,7 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         errors.Expect(root["route"], IsWord, "/route", "The route must be text.");
         errors.Expect(root["permission"], IsWord, "/permission", "The permission must be text.");
         errors.Expect(root[RowGrantOpenGate.Property], grant => !string.IsNullOrWhiteSpace(Str(grant)), "/" + RowGrantOpenGate.Property,
-            "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312).");
+            "grant is the name of a row grant source: the page opens only for a user it grants a value.");
         errors.Expect(root["context"], context => Str(context) is { Length: <= 100 } key && !string.IsNullOrWhiteSpace(key), "/context",
             "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
         errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");

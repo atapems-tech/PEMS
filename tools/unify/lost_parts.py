@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1467: the form fields a user fills in and no step of the action reads, the same rules as PEMS.Application/Definitions/LostParts.cs (the regions a
+"""The form fields a user fills in and no step of the action reads, the same rules as PEMS.Application/Definitions/LostParts.cs (the regions a
 layout does not have are told by convert.py --check).
 
     python tools/unify/lost_parts.py     # answers 1 when a shipped form loses a field

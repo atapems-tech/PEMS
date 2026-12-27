@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1328: writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py), and proves that
-nothing changed.
+"""Writes the old members of a model (`pages`, `forms`, `sources`, `actions`) as its readable sections (model_sections.py) and proves it.
 
     python tools/unify/readable.py --convert corp-strategy erm     # the models of these modules (or one model by its key), with the screens that show one of
     these models only
