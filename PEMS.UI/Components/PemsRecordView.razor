@@ -20,7 +20,8 @@ else
                         {
                             <span class="pems-ws-collapse-title">@Options.Values.GetValueOrDefault(chero.SubtitleKey)</span>
                         }
-                        <span class="pems-ws-collapse-num" dir="ltr">@(Options.Values.GetValueOrDefault(chero.TitleKey) ?? Locale.Text(Options.Texts.Empty))</span>
+                        <span class="pems-ws-collapse-num" dir="ltr">@(Options.Values.GetValueOrDefault(chero.TitleKey)
+                            ?? Locale.Text(Options.Texts.Empty))</span>
                     </span>
                     @if (chero.Badges is not null)
                     {
@@ -97,7 +98,8 @@ else
                     <div class="pems-ws-actions">
                         @foreach (var act in Visible(hero.Actions))
                         {
-                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")" data-pems-modal="@(act.Modal ? "1" : null)">
+                            <a href="@Merge(act.Href)" class="@(act.Primary ? "pems-ws-btn pems-ws-btn--primary" : "pems-ws-btn")"
+                                data-pems-modal="@(act.Modal ? "1" : null)">
                                 @if (!string.IsNullOrWhiteSpace(act.Icon)) { <i class="bi @act.Icon" aria-hidden="true"></i> }
                                 @Locale.Text(act.Label)
                             </a>
@@ -212,14 +214,16 @@ else
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 
-    private static readonly System.Text.RegularExpressions.Regex MergeToken = new(@"\{\{([A-Za-z0-9_]{1,64})\}\}", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex MergeToken = new(@"\{\{([A-Za-z0-9_]{1,64})\}\}",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>The template with every {{key}} replaced by the record's property (empty when the record has none).</summary>
     private string Merge(string template) => MergeToken.Replace(template, m => Options.Values?.GetValueOrDefault(m.Groups[1].Value) ?? "");
 
     /// <summary>The badges of the hero that have a value in the record, with that value.</summary>
     private IEnumerable<(RecordHeroBadge Badge, string Value)> HeroBadges(RecordHeroOptions hero)
-        => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x => !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
+        => (hero.Badges ?? []).Select(b => (Badge: b, Value: Options.Values?.GetValueOrDefault(b.Key))).Where(x =>
+            !string.IsNullOrWhiteSpace(x.Value)).Select(x => (x.Badge, x.Value!));
 
     /// <summary>The fields in the order given, split where the Section changes; a field without a Section joins the group before it.</summary>
     private IEnumerable<(TranslatableText? Title, string? Icon, List<RecordField> Fields)> FieldSections()
@@ -228,16 +232,21 @@ else
         foreach (var f in Options.Fields)
         {
             var current = groups.Count > 0 ? groups[^1] : default;
-            if (groups.Count == 0 || (f.Section is not null && Locale.Text(f.Section) != (current.Title is null ? null : Locale.Text(current.Title)))) groups.Add((f.Section, f.SectionIcon, [f]));
+            if (groups.Count == 0
+                || (f.Section is not null && Locale.Text(f.Section) != (current.Title is null ? null : Locale.Text(current.Title)))) groups.Add((f.Section,
+                f.SectionIcon, [f]));
             else current.Fields.Add(f);
         }
         return groups;
     }
 
-    /// <summary>The notices that show for this record, with their text: the fixed Text or the value of Key, only while it is not empty and the When property (if any) is true.</summary>
+    /// <summary>The notices that show for this record, with their text: the fixed Text or the value of Key, only while it is not empty and the
+    /// When property (if any) is true.</summary>
     private IEnumerable<(RecordNotice Notice, string Text)> Notices(IReadOnlyList<RecordNotice>? notices)
-        => (notices ?? []).Where(n => string.IsNullOrWhiteSpace(n.When) || string.Equals(Options.Values?.GetValueOrDefault(n.When), "true", StringComparison.OrdinalIgnoreCase))
-            .Select(n => (Notice: n, Text: n.Text is not null ? Locale.Text(n.Text) : string.IsNullOrWhiteSpace(n.Key) ? null : Options.Values?.GetValueOrDefault(n.Key)))
+        => (notices ?? []).Where(n => string.IsNullOrWhiteSpace(n.When)
+            || string.Equals(Options.Values?.GetValueOrDefault(n.When), "true", StringComparison.OrdinalIgnoreCase))
+            .Select(n => (Notice: n, Text: n.Text is not null ? Locale.Text(n.Text) : string.IsNullOrWhiteSpace(n.Key) ? null
+                : Options.Values?.GetValueOrDefault(n.Key)))
             .Where(x => !string.IsNullOrWhiteSpace(x.Text)).Select(x => (x.Notice, x.Text!));
 
     /// <summary>The notices as the hero draws them (a tone, an icon, a prefix, the text and the actions that show).</summary>
@@ -264,7 +273,8 @@ else
 
     /// <summary>The actions that show for this record: those without a When property, and those whose When property is true.</summary>
     private IEnumerable<RecordHeroAction> Visible(IReadOnlyList<RecordHeroAction>? actions)
-        => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When) || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
+        => (actions ?? []).Where(a => string.IsNullOrWhiteSpace(a.When)
+            || string.Equals(Options.Values?.GetValueOrDefault(a.When), "true", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The tone of a badge for its value, or for the value of its ToneField: the entry of its Tones map, else its own Tone.</summary>
     private string BadgeTone(RecordHeroBadge badge, string value)
@@ -286,7 +296,8 @@ else
 
     private string ChipValue(RecordHeroChip chip) => Options.Values?.GetValueOrDefault(chip.Key) ?? "0";
 
-    /// <summary>A field of type chips: the items of its JSON array as chips (links when the field has an item link template); nothing when the array is empty.</summary>
+    /// <summary>A field of type chips: the items of its JSON array as chips (links when the field has an item link template); nothing when the
+    /// array is empty.</summary>
     private RenderFragment ChipsField(RecordField f) => __builder =>
     {
         var chipItems = ParseChipItems(Options.Values?.GetValueOrDefault(f.Key));
@@ -367,7 +378,8 @@ else
         {
             // R2 of the Typed Baseline: the field's own empty text, and a link to fill it (the baseline "No preview yet. Upload a file")
             b.AddContent(0, Locale.Text(f.EmptyText ?? Options.Texts.Empty));
-            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
+            if (f.EmptyLabel is not null && !string.IsNullOrWhiteSpace(f.EmptyHref) && Merge(f.EmptyHref) is { Length: > 0 } emptyHref
+                && emptyHref.StartsWith('/') && !emptyHref.StartsWith("//", StringComparison.Ordinal) && !emptyHref.EndsWith('='))
             {
                 b.AddContent(17, " ");
                 b.OpenElement(18, "a");
@@ -391,7 +403,8 @@ else
                 b.CloseElement();
                 break;
             case "number" when decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var n):
-                b.OpenElement(5, "span"); b.AddAttribute(6, "class", "pems-info__num"); b.AddAttribute(7, "dir", "ltr"); b.AddContent(8, Locale.Format(n, ValueKind.Number)); b.CloseElement();
+                b.OpenElement(5, "span"); b.AddAttribute(6, "class", "pems-info__num"); b.AddAttribute(7, "dir", "ltr");
+                    b.AddContent(8, Locale.Format(n, ValueKind.Number)); b.CloseElement();
                 break;
             case "date" when DateTime.TryParse(raw, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d):
                 b.AddContent(9, Locale.Format(d, ValueKind.Date));

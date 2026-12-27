@@ -29,11 +29,13 @@
 }
 else if (!string.IsNullOrEmpty(Options.Href))
 {
-    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@Options.Href" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
+    <a class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" href="@Options.Href"
+        title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</a>
 }
 else
 {
-    <div class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)" @attributes="Options.Attributes">@Body</div>
+    <div class="@Css" data-pems-variant="@PEMS.UI.Rendering.ComponentLook.Named(Options.Variant)" title="@(string.IsNullOrEmpty(HintText) ? null : HintText)"
+        @attributes="Options.Attributes">@Body</div>
 }
 @code {
     [Parameter, EditorRequired] public KpiTileOptions Options { get; set; } = default!;
@@ -50,7 +52,8 @@ else
     private string LabelText => Locale.Text(Options.Label);
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
     /// <summary>A row links to a path of this site only.</summary>
-    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/') && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
+    private static string? SafeHref(string? href) => !string.IsNullOrWhiteSpace(href) && href.StartsWith('/')
+        && !href.StartsWith("//", StringComparison.Ordinal) && !href.Contains('\\') ? href : null;
     private string SubText => Options.Sub is null ? "" : Locale.Text(Options.Sub);
     private string HintText => Options.Hint is null ? "" : Locale.Text(Options.Hint);
     /// <summary>The stored value in its format, or the empty text (a dash by default).</summary>
