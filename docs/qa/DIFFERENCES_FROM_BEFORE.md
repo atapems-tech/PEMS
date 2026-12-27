@@ -669,3 +669,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 |---|---|---|---|---|
 | ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
 | ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |
+
+## Shorter definitions, group tasks (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NT1 | Improvement | "Archive" and "Restore" of tasks turned the state round: a task that was archived already came back when it was archived again, also from the bulk form of a list, where the choice "restore" was not read at all | The state asked for is set, one that is there already stays, and the bulk form does what its choice says | Page of a task, bulk forms of the task lists |
+| NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
+| NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |

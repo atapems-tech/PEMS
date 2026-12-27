@@ -36,9 +36,11 @@
         "choices": [
           { "slug": "member", "value": "Member", "title": { "fa": "عضو", "en": "Member" } },
           { "slug": "lead", "value": "Lead", "title": { "fa": "سرپرست", "en": "Lead" } }
-        ]
+        ],
+        "required": true
       }
     ],
+    "rules": { "validation": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "en": "Invalid role.", "fa": "نقش نامعتبر است." } }] },
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -103,18 +105,13 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["work-space", "employee", "role"],
-              "parameters": {
-                "key": ["work-space", "employee"],
-                "onExisting": "update",
-                "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }],
-                "map": { "isActive": "is-active" }
-              },
+              "parameters": { "key": ["work-space", "employee"], "onExisting": "update", "map": { "isActive": "is-active" } },
               "values": { "isActive": "literal:true" }
             }
           ]
         },
         "fields": [
-          { "field": "work-space", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "optionsFrom": null },
+          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           {
             "field": "employee",
             "optionsSource": {
@@ -131,7 +128,7 @@
             },
             "optionsArgs": { "id": "workSpaceId" }
           },
-          { "field": "role", "required": true, "maxLength": null }
+          { "field": "role", "maxLength": null }
         ]
       },
       "tm-set-member": {
@@ -141,20 +138,12 @@
           "title": { "en": "Change a space member", "fa": "تغییر عضو فضا" },
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
-          "steps": [
-            {
-              "as": "member",
-              "handler": "record.update",
-              "id": "field:memberId",
-              "writes": ["role", "is-active"],
-              "parameters": { "deny": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "fa": "نقش نامعتبر است.", "en": "Invalid role." } }] }
-            }
-          ]
+          "steps": [{ "as": "member", "handler": "record.update", "id": "field:memberId", "writes": ["role", "is-active"] }]
         },
         "fields": [
           { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
-          { "field": "role", "required": true, "maxLength": null },
+          { "field": "role", "maxLength": null },
           { "name": "isActive", "kind": "checkbox" }
         ]
       }
