@@ -190,7 +190,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             else if (!handlers.TryGetValue(handlerKey, out var handler)) errors.Add(new($"{at}/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handlerKey}' is not a registered action handler."));
             else
             {
-                errors.AddRange(handler.ValidateParameters(step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
+                errors.AddRange(CatalogCheck.With(handler.ValidateParameters(step["parameters"] as JsonObject), "action:" + handlerKey, step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
                 if (handler is IStepResultKeys keyed) returnedKeys = keyed.ReturnedKeys(step["parameters"] as JsonObject);
             }
 
